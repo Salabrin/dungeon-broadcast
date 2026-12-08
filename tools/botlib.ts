@@ -3,7 +3,7 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { ITEMS, RULES, advance, check, createGame, heroAtk, heroDef, issue, maxHp, maxStamina, neighbours, route, type GameState, type Room, type Slot } from '../src/sim';
+import { RULES, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'rush';
 
@@ -17,14 +17,26 @@ export interface Result {
   rooms: number;
   scouted: number;
   camps: number;
+  left: number;
+  drunk: number;
 }
 
 export function equipBest(s: GameState): void {
-  for (const item of [...s.hero.pack]) {
-    const def = ITEMS[item]!;
-    const cur = ITEMS[s.hero.gear[def.slot as Slot] ?? ''];
-    const score = (d?: { atk?: number; def?: number }): number => (d?.atk ?? 0) + (d?.def ?? 0);
-    if (score(def) > score(cur)) issue(s, { type: 'equip', item });
+  const here = s.hero.items.filter(i => i.place.type==='floor' && i.place.room===s.hero.at);
+  for (const item of [...carried(s),...here]) {
+    const change=changeIfWorn(s,item);
+    if (change) {
+      const d=change.delta;
+      if (d.atk*3+d.def*2+d.sight+d.stamina/10>0) issue(s,{type:'wear',item:item.id});
+    }
+    if (item.def==='health' && item.place.type!=='pocket') issue(s,{type:'pocket',item:item.id});
+    if (item.place.type!=='floor') continue;
+    const score=(i:typeof item)=>i.def==='pickaxe' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
+    if (!firstFit(s,item)) {
+      const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
+      if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
+    }
+    issue(s,{type:'pickUp',item:item.id});
   }
 }
 
@@ -44,8 +56,8 @@ export function chooseCareful(s: GameState): void {
   const camps = s.rooms.filter((r) => r.camp);
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
-  const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= maxStamina(h.level) - 0.5;
-  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < maxStamina(h.level) * 0.8)) return; // rest
+  const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
+  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) return; // rest
   if (low) {
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && !check(s, { type: 'camp', room: here.id })) {
       issue(s, { type: 'camp', room: here.id });
@@ -96,6 +108,10 @@ function chooseRush(s: GameState): void {
 export function play(seed: number, policy: Policy, maxMinutes = 240): Result {
   const s = createGame(seed);
   while (!s.won && s.time < maxMinutes * 60) {
+    if (policy==='careful' && s.hero.hp<maxHp(s.hero.level)*0.4) {
+      const drink=s.hero.items.find(i=>i.def==='health' && !check(s,{type:'drink',item:i.id}));
+      if (drink) issue(s,{type:'drink',item:drink.id});
+    }
     if (s.act.type === 'idle') {
       equipBest(s);
       (policy === 'careful' ? chooseCareful : chooseRush)(s);
@@ -104,6 +120,7 @@ export function play(seed: number, policy: Policy, maxMinutes = 240): Result {
   }
   return {
     seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
+    left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk,
     cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, camps: s.rooms.filter((r) => r.camp).length,
   };
 }

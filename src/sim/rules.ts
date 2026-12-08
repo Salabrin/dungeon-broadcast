@@ -1,5 +1,8 @@
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
+  packWidth: 6, packHeight: 6, pouchWidth: 2,
+  stackCap: 3, mergeCap: 3, healthDrink: 40, staminaDrink: 50, beltPockets: 3,
+  draughtLootChance: 0.24, draughtSearchChance: 0.30,
   perception: 2,
   lampBonus: 1,
   patrolTime: 10,

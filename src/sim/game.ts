@@ -1,5 +1,6 @@
 import { arrive, foesAt, groupAt, moveGroups, neighbours, observe, roomThought } from './living';
-import { ITEMS, type Slot } from './content';
+import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
+import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
@@ -19,13 +20,13 @@ export function createGame(seed: number): GameState {
     seed, rng, time: 0, carry: 0, rooms, edges, groups,
     hero: {
       level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
-      gear: { head: null, body: null, hands: null, weapon: 'ladle' },
-      pack: [], tools: [], supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
+      items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
+      supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
       intuition: 0, hunches: 0, searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
     },
     act: { type: 'idle' },
     won: false,
-    stats: { kills: 0, knockouts: 0, cleared: 0, scouted: 0, blind: 0 },
+    stats: { drunk:0, kills: 0, knockouts: 0, cleared: 0, scouted: 0, blind: 0 },
   };
   arrive(state, start, []);
   roomThought(state, start, []);
@@ -34,9 +35,8 @@ export function createGame(seed: number): GameState {
 
 // ---------- queries ----------
 
-export const heroAtk = (s: GameState): number => 4 + 2 * s.hero.level + (ITEMS[s.hero.gear.weapon ?? '']?.atk ?? 0);
-export const heroDef = (s: GameState): number =>
-  (['head', 'body', 'hands'] as Slot[]).reduce((n, slot) => n + (ITEMS[s.hero.gear[slot] ?? '']?.def ?? 0), 0);
+export const heroAtk = (s: GameState): number => 4 + 2 * s.hero.level + gearStat(s,'atk');
+export const heroDef = (s: GameState): number => gearStat(s,'def');
 export const heroPower = (s: GameState): number => heroAtk(s) * 3 + heroDef(s) * 4 + maxHp(s.hero.level);
 export const exhausted = (s: GameState): boolean => s.hero.stamina <= 0;
 export const fighting = (s: GameState): boolean => s.act.type === 'fight';
@@ -44,7 +44,7 @@ export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 export const searchChance = (s: GameState, room: Room): number =>
   RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
-export const usablePickaxe = (s: GameState) => s.hero.tools.find((tool) => tool.kind === 'pickaxe' && tool.usesLeft > 0);
+export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.usesLeft > 0);
 
 /** Where the hero stands for planning: the room being walked into, if any. */
 function planFrom(s: GameState): RoomId {
@@ -96,10 +96,7 @@ function standNextTo(s: GameState, from: RoomId, target: RoomId, throughWalls: b
 export function check(s: GameState, order: Order): Refusal | null {
   if (s.won) return 'won';
   if (s.act.type === 'ko') return 'knockedOut';
-  if (order.type === 'equip') {
-    if (!s.hero.pack.includes(order.item)) return 'notInPack';
-    return fighting(s) ? 'busyFighting' : null;
-  }
+  if ('item' in order) return checkItem(s,order);
   const room = s.rooms[order.room];
   if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
   const from = planFrom(s);
@@ -119,7 +116,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     case 'dig':
       if (fighting(s)) return 'fightFirst';
       if (!room.sealed) return 'notSealed';
-      if (!s.hero.tools.length) return 'noPickaxe';
+      if (!toolsInPack(s).length) return 'noPickaxe';
       if (!usablePickaxe(s)) return 'pickaxeBroken';
       if (exhausted(s)) return 'tooTired';
       return standNextTo(s, from, room.id, true) ? null : 'noRoute';
@@ -148,13 +145,8 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal = check(s, order);
   if (refusal) return refusal;
-  if (order.type === 'equip') {
-    const def = ITEMS[order.item]!;
-    const slot = def.slot as Slot;
-    const old = s.hero.gear[slot];
-    s.hero.pack.splice(s.hero.pack.indexOf(order.item), 1);
-    if (old) s.hero.pack.push(old);
-    s.hero.gear[slot] = order.item;
+  if ('item' in order) {
+    applyItem(s,order,events);
     observe(s);
     return null;
   }
@@ -190,7 +182,9 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
     spend(s, RULES.searchCost, events);
     s.act = { type: 'search', t: 0 };
   } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); s.act = { type: 'scout', room: after.room, t: 0 }; }
-  else if (after.type === 'dig') { spend(s, RULES.digCost, events); s.act = { type: 'dig', room: after.room, t: 0 }; events.push({ type: 'digStart', room: after.room }); }
+  else if (after.type === 'dig') {
+    if (!usablePickaxe(s)) { s.act = {type:'idle'}; return; }
+    spend(s, RULES.digCost, events); s.act = { type: 'dig', room: after.room, t: 0 }; events.push({ type: 'digStart', room: after.room }); }
   else if (h.supplies >= RULES.campSupplies && !s.rooms[h.at]!.camp) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
 }
@@ -231,7 +225,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'idle': {
       const room = s.rooms[h.at]!;
       if (room.camp) {
-        h.stamina = Math.min(maxStamina(h.level), h.stamina + RULES.campStaminaPerSec * dt);
+        h.stamina = Math.min(staminaLimit(s), h.stamina + RULES.campStaminaPerSec * dt);
         h.hp = Math.min(maxHp(h.level), h.hp + maxHp(h.level) * RULES.campHealPerSec * dt);
       }
       return;
@@ -339,7 +333,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       h.at = nearestCamp(s, h.at);
       observe(s);
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
-      h.stamina = Math.max(h.stamina, Math.ceil(maxStamina(h.level) * RULES.wakeStamina));
+      h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
       s.act = { type: 'idle' };
       return;
@@ -403,9 +397,7 @@ function gainXp(s: GameState, xp: number, events: GameEvent[]): void {
 }
 
 function giveItem(s: GameState, item: string, events: GameEvent[]): void {
-  if (item === 'pickaxe') s.hero.tools.push({ kind: item, usesLeft: RULES.pickaxeUses });
-  else s.hero.pack.push(item);
-  events.push({ type: 'loot', item });
+  grant(s,item,events);
 }
 
 function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
@@ -414,6 +406,8 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   const found = room.searchRoll < searchChance(s, room);
   events.push({ type: 'searched', room: room.id, found });
   if (found) {
+    if (room.pouchCache) { s.hero.pouch=true; events.push({type:'pouch'}); }
+    if (room.searchDraught) grant(s,room.searchDraught,events);
     const roll = next(s.rng);
     if (roll < RULES.searchGearShare) {
       const tier = Math.ceil(room.level / RULES.levelsPerGearTier);

@@ -1,4 +1,4 @@
-import { foesAt, groupAt } from '../src/sim';
+import { carried, foesAt, groupAt } from '../src/sim';
 import { describe, expect, it } from 'vitest';
 import { RULES, advance, check, createGame, issue, maxStamina, neighbours, route } from '../src/sim';
 import { play } from '../tools/botlib';
@@ -120,12 +120,12 @@ describe('rewards', () => {
     issue(s, { type: 'go', room: target.id });
     advance(s, 30);
     expect(target.knowledge).toBe('cleared');
-    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
     advance(s, 10);
     issue(s, { type: 'go', room: target.id });
     advance(s, 10);
-    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     expect(s.stats.cleared).toBe(1);
   });
 });

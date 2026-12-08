@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, arrive, check, createGame, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
+import { grant, advance, arrive, check, createGame, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
 
 describe('a living floor', () => {
   it('holds a frozen sighting outside perception and remembers a scouted group at its next position', () => {
@@ -17,7 +17,7 @@ describe('a living floor', () => {
     expect(home.memory).toEqual(remembered);
     expect(s.rooms[9]!.memory.kind).toBe(remembered.kind);
     expect(s.rooms[7]!.visible).toBe(false);
-    s.hero.gear.head = 'lampcap';
+    expect(issue(s,{type:'wear',item:grant(s,'lampcap').id})).toBeNull();
     observe(s);
     expect(perception(s)).toBe(3);
     expect(s.rooms[7]!.visible).toBe(true);

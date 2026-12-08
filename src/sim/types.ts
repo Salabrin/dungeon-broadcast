@@ -49,6 +49,8 @@ export interface Room {
   direction: RoomId | null;
   mark: SearchMark;
   searched: boolean;
+  pouchCache: boolean;
+  searchDraught: string | null;
   id: RoomId;
   col: number;
   row: number;
@@ -86,10 +88,29 @@ export type Activity =
   | { type: 'fight'; t: number }
   | { type: 'ko'; t: number };
 
-export interface Tool {
-  kind: 'pickaxe';
+export type Place =
+  | {type:'pack'; x:number; y:number}
+  | {type:'body'; slot:Slot}
+  | {type:'pocket'; index:number}
+  | {type:'floor'; room:RoomId};
+
+export interface Item {
+  id: number;
+  def: string;
+  level: number;
+  turn: number;
+  place: Place;
+  count: number;
   usesLeft: number;
 }
+
+export type ItemOrder =
+  | {type:'move'; item:number; x:number; y:number; turn:number}
+  | {type:'wear'; item:number; slot?:Slot}
+  | {type:'pocket'; item:number; index?:number}
+  | {type:'turn'; item:number; turn:number}
+  | {type:'takeOff' | 'leave' | 'pickUp' | 'drink'; item:number}
+  | {type:'merge'; item:number; target:number};
 
 export interface Hero {
   level: number;
@@ -97,9 +118,9 @@ export interface Hero {
   hp: number;
   stamina: number;
   at: RoomId;
-  gear: Record<Slot, string | null>;
-  pack: string[];
-  tools: Tool[];
+  items: Item[];
+  nextItem: number;
+  pouch: boolean;
   supplies: number;
   intuition: number;
   hunches: number;
@@ -122,7 +143,7 @@ export interface GameState {
   hero: Hero;
   act: Activity;
   won: boolean;
-  stats: { kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
+  stats: { drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
 }
 
 export type Order =
@@ -131,13 +152,14 @@ export type Order =
   | { type: 'dig'; room: RoomId }
   | { type: 'search'; room: RoomId }
   | { type: 'camp'; room: RoomId }
-  | { type: 'equip'; item: string };
+  | ItemOrder;
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
+  | 'noFit' | 'wrongSlot' | 'outOfReach' | 'notTwins' | 'atCap' | 'notDraught' | 'packInFight' | 'toolBusy'
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
@@ -146,6 +168,7 @@ export type GameEvent =
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }
   | { type: 'hurt'; dmg: number }
   | { type: 'clear'; room: RoomId; empty: boolean }
+  | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
   | { type: 'loot'; item: string }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }

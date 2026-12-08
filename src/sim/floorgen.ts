@@ -24,7 +24,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     const room: Room = {
       id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
       memory: { present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, entrance: false, exit: false,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
     };
     inhabitants.push([]);
     rooms.push(room);
@@ -177,6 +177,13 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     }
     groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
       hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
+  }
+  const pouch = pick(rng, open);
+  pouch.pouchCache = true;
+  pouch.searchRoll = next(rng) * RULES.searchChance[pouch.mark];
+  for (const room of open) {
+    if (chance(rng,RULES.draughtLootChance)) room.loot.push(pick(rng,['health','tonic']));
+    if (chance(rng,RULES.draughtSearchChance)) room.searchDraught = pick(rng,['health','tonic']);
   }
   return { rooms, edges, groups };
 }

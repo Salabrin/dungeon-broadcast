@@ -1,4 +1,4 @@
-import { foesAt, groupAt } from '../src/sim';
+import { carried, toolsInPack, foesAt, groupAt } from '../src/sim';
 import { next as rollNext } from '../src/sim/rng';
 import { describe, expect, it } from 'vitest';
 import { ITEMS, RULES, searchChance, advance, check, createGame, issue, maxHp, maxStamina, neighbours } from '../src/sim';
@@ -64,7 +64,7 @@ it('wears the found tool only on completed digs and refuses the third wall', () 
   first.loot = ['pickaxe'];
   issue(s, { type: 'go', room: first.id });
   advance(s, RULES.walkTime);
-  expect(s.hero.tools).toEqual([{kind: 'pickaxe', usesLeft: 2}]);
+  expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual([{kind: 'pickaxe', usesLeft: 2}]);
   for (const r of s.rooms) if (!r.sealed) r.knowledge = 'cleared';
   s.groups = []; // isolate tool wear from walk-ins
   const walls = s.rooms.filter(r => r.sealed);
@@ -79,10 +79,10 @@ it('wears the found tool only on completed digs and refuses the third wall', () 
     }
     expect(issue(s, order)).toBeNull();
     advance(s, RULES.digTime - 1);
-    expect(s.hero.tools[0]!.usesLeft).toBe(2-i);
+    expect(toolsInPack(s)[0]!.usesLeft).toBe(2-i);
     advance(s, 1.2);
     expect(wall.sealed).toBe(false);
-    expect(s.hero.tools[0]!.usesLeft).toBe(1-i);
+    expect(toolsInPack(s)[0]!.usesLeft).toBe(1-i);
   }
 });
 
@@ -146,8 +146,8 @@ describe('searching a cleared room', () => {
       const events = advance(s, 0.1);
       expect(events[0]).toEqual({type:'searched',room:id,found:outcome !== 'miss'});
       expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
-      expect(s.hero.tools).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:2}] : []);
-      expect(s.hero.pack.map(id => ITEMS[id]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
+      expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:2}] : []);
+      expect(carried(s).filter(i => i.def!=='pickaxe').map(i => ITEMS[i.def]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
       s = JSON.parse(JSON.stringify(s));
       expect(issue(s, order)).toBe('alreadySearched');
       expect(advance(s, 20)).toEqual([]);

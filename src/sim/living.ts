@@ -1,8 +1,10 @@
+import { gearStat } from './pack';
+import { ITEMS } from './content';
 import { next } from './rng';
 import { RULES } from './rules';
 import type { Edge, GameEvent, GameState, Group, Room, RoomId } from './types';
 
-export const perception = (s: GameState) => RULES.perception + (s.hero.gear.head === 'lampcap' ? RULES.lampBonus : 0);
+export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
 export const foesAt = (s: GameState, id: number) => groupAt(s, id)?.foes ?? [];
 
@@ -107,7 +109,7 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
   for (const n of explore(s, room.id, range)) {
     if (!n.distance || distances.get(n.first)! < distances.get(room.id)!) continue;
     const target = s.rooms[n.id]!;
-    const score = target.loot.includes('pickaxe') ? 3 : target.loot.length ? 2 :
+    const score = target.loot.includes('pickaxe') ? 3 : target.loot.some(id => ITEMS[id]!.slot !== 'draught') ? 2 :
       n.distance < range && neighbours(s, n.id, true).some(p => p.edge.kind === 'wall') ? 1 : 0;
     if (score) candidates.push({...n,score});
   }
