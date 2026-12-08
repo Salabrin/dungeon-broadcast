@@ -1,6 +1,6 @@
 /** Exercise a built floor in Chrome using real pointer/buttons and the opt-in debug clock. */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { preview } from 'vite';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { tsImport } from 'tsx/esm/api';
@@ -9,15 +9,13 @@ const { createGame, advance, check, issue } = await tsImport('../src/sim/index.t
 const { chooseCareful, equipBest } = await tsImport('./botlib.ts', import.meta.url);
 const out = `artifacts/shots/${new Date().toISOString().replace(/[:.]/g, '-')}`;
 mkdirSync(out, { recursive: true });
-const port = 4173 + Math.floor(Math.random() * 500);
-const url = `http://localhost:${port}/#debug`;
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+const server = await preview({configFile:false, preview:{host:'127.0.0.1', port:0}});
+const url = `http://127.0.0.1:${server.httpServer.address().port}/#debug`;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const errors = [];
 const summary = {};
 let browser;
 try {
-  await sleep(2000);
   browser = await puppeteer.launch({
     executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
     args: ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader'],
@@ -262,7 +260,7 @@ try {
   writeFileSync(out + '/result.json', JSON.stringify({errors,summary}, null, 2));
   console.log(JSON.stringify({out,errors,summary}));
   await browser?.close();
-  server.kill();
+  await server.close();
 }
 if (errors.length) process.exitCode = 1;
 
