@@ -15,7 +15,11 @@ export interface Foe {
   xp: number;
 }
 
+export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
+
 export interface Room {
+  mark: SearchMark;
+  searched: boolean;
   id: RoomId;
   col: number;
   row: number;
@@ -42,13 +46,14 @@ export interface Edge {
   kind: 'door' | 'ladder' | 'wall';
 }
 
-export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | null;
+export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
 
 export type Activity =
   | { type: 'idle' }
   | { type: 'walk'; path: RoomId[]; t: number; after: After }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
+  | { type: 'search'; t: number }
   | { type: 'camp'; t: number }
   | { type: 'fight'; t: number }
   | { type: 'ko'; t: number };
@@ -70,6 +75,9 @@ export interface Hero {
   supplies: number;
   scoutSkill: number;
   scoutUses: number;
+  searchSkill: number;
+  searchUses: number;
+  foundSparePickaxe: boolean;
 }
 
 export interface GameState {
@@ -90,6 +98,7 @@ export type Order =
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
   | { type: 'dig'; room: RoomId }
+  | { type: 'search'; room: RoomId }
   | { type: 'camp'; room: RoomId }
   | { type: 'equip'; item: string };
 
@@ -97,6 +106,7 @@ export type Order =
 export type Refusal =
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
@@ -111,6 +121,8 @@ export type GameEvent =
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
   | { type: 'noticed'; room: RoomId }
   | { type: 'pickaxeBroke' }
+  | { type: 'searched'; room: RoomId; found: boolean }
+  | { type: 'searchSkill'; skill: number }
   | { type: 'scoutSkill'; skill: number }
   | { type: 'digStart'; room: RoomId }
   | { type: 'dug'; room: RoomId }

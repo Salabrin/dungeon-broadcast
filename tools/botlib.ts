@@ -59,6 +59,11 @@ function chooseCareful(s: GameState): void {
     issue(s, { type: 'camp', room: here.id });
     return;
   }
+  // Search promising rooms while already there, keeping a reserve for the trip home.
+  if (here.mark === 'cluttered' && h.stamina >= RULES.searchCost + 30 && !check(s, {type: 'search', room: here.id})) {
+    issue(s, {type: 'search', room: here.id});
+    return;
+  }
   // Spend limited uses at the nearest reachable wall.
   const sealed = s.rooms.filter((r) => r.sealed && r.knowledge !== 'unknown' && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];

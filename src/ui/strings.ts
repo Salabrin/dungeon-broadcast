@@ -21,6 +21,12 @@ export const ITEM: Record<string, string> = {
 
 export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
+export const searchText = {
+  marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
+  done: 'Searched', active: 'Searching', skill: 'Searching skill',
+  odds: (p: number) => Math.round(p * 100) + '% chance of a find',
+  action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
+};
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
 export const supplyCache = 'Quiet · supply cache';
@@ -49,7 +55,10 @@ export const REFUSAL: Record<Refusal, string> = {
   noPickaxe: 'Needs a pickaxe.',
   pickaxeBroken: 'Pickaxe broken (0 uses left).',
   notSealed: 'There is no wall to dig here.',
-  notCleared: 'Clear the room before camping in it.',
+  notCleared: 'Clear the room first.',
+  alreadySearched: 'Already searched.',
+  searchUnderway: 'The search is underway.',
+  searchStamina: 'Mara needs enough stamina for the walk and the search.',
   alreadyCamp: 'There is already a camp here.',
   noSupplies: 'Not enough supplies for a camp.',
   notInPack: 'That item is not in the pack.',
@@ -70,6 +79,8 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
+    case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds nothing.', ''];
+    case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara into the ' + roomName(e.room) + ' and strike first.', 'bad'];
     case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];

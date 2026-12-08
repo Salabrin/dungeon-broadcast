@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
-import { ITEMS, RULES, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
+import { ITEMS, RULES, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, toolName, mapHelp, scoutRisk, supplyCache, foes, logLine } from './strings';
+import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, toolName, mapHelp, scoutRisk, searchText, supplyCache, foes, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -49,8 +49,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     setMeter('hp', h.hp, maxHp(h.level));
     setMeter('st', h.stamina, maxStamina(h.level));
     setMeter('xp', h.xp, xpNeed(h.level));
-    const doing = { idle: s.rooms[h.at]!.camp ? 'Resting at camp' : 'Waiting', walk: exhausted(s) ? 'Trudging, exhausted' : 'Walking', scout: 'Scouting', dig: 'Digging', camp: 'Setting up camp', fight: 'Fighting', ko: 'Knocked out' }[s.act.type];
-    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
+    const doing = { search: searchText.active, idle: s.rooms[h.at]!.camp ? 'Resting at camp' : 'Waiting', walk: exhausted(s) ? 'Trudging, exhausted' : 'Walking', scout: 'Scouting', dig: 'Digging', camp: 'Setting up camp', fight: 'Fighting', ko: 'Knocked out' }[s.act.type];
+    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;
     $('cls').textContent = 'Level ' + h.level + ' ' + (TITLE[h.level] ?? 'Floor breaker') + ' · ' + doing;
@@ -70,6 +70,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     $('carried').innerHTML =
       `<li><span class="k">Supplies</span><span>${h.supplies} ${h.supplies === 1 ? 'crate' : 'crates'} (a camp takes ${RULES.campSupplies})</span></li>` +
       `<li><span class="k">Scouting</span><span>Skill ${h.scoutSkill} of ${RULES.maxScoutSkill}</span></li>` +
+      `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${RULES.maxSearchSkill}</span></li>` +
       (h.tools.length ? h.tools.map((t) => `<li><span class="k">Tool</span><span>${esc(toolName(t.usesLeft))}</span></li>`).join('') : '<li><span class="k">Tool</span><span class="none">None yet</span></li>');
     const g = Object.values(h.gear).join();
     if (g !== gearKey) {
@@ -80,7 +81,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
   }
   const bonus = (def: { atk?: number; def?: number }): string => (def.atk ? 'attack +' + def.atk : 'armour +' + (def.def ?? 0));
 
-  interface Act { order: 'go' | 'scout' | 'dig' | 'camp'; label: string; main?: boolean }
+  interface Act { order: 'go' | 'scout' | 'dig' | 'camp' | 'search'; label: string; main?: boolean }
   function refreshRoom(s: GameState): void {
     const id = host.selected();
     const room: Room | undefined = id === null ? undefined : s.rooms[id];
@@ -108,6 +109,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         title = ROOM[room.name] ?? 'Room';
         facts = [room.camp ? 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.' : 'Cleared. No camp, so Mara does not recover here.', trip];
         acts = [{ order: 'go', label: fighting(s) ? 'Retreat here' : 'Go here', main: true }];
+        facts.push(searchText.marks[room.mark] + ' · ' + (room.searched ? searchText.done : searchText.odds(searchChance(s, room))));
+        acts.push({ order: 'search', label: room.searched ? searchText.done : searchText.action });
         if (!room.camp) acts.push({ order: 'camp', label: `Make camp (${RULES.campSupplies} supplies)` });
       }
     }

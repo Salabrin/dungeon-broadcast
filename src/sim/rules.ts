@@ -12,6 +12,16 @@ export const RULES = {
   step: 0.1, // seconds per simulation step
   walkTime: 3, // seconds to cross into the next room
   scoutTime: 4,
+  searchTime: 6,
+  searchCost: 8,
+  searchChance: { bare: 0.10, ordinary: 0.30, cluttered: 0.60 },
+  searchSkillBonus: 0.05,
+  searchesPerSkill: 4,
+  maxSearchSkill: 3,
+  sparePickaxeShare: 0.05, // share of successful searches
+  searchGearShare: 0.30,
+  searchSupplyCrates: 1,
+  levelsPerGearTier: 2,
   digTime: 10,
   campTime: 8,
   roundTime: 1.5, // seconds per exchange of blows

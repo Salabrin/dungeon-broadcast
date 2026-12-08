@@ -22,7 +22,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
     const name = names.length ? names.splice(Math.floor(next(rng) * names.length), 1)[0]! : 'room';
     const room: Room = {
       id: rooms.length, col, row, name, depth: 0, level: 1, foes: [], loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, entrance: false, exit: false,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, entrance: false, exit: false,
     };
     rooms.push(room);
     return room;
@@ -152,5 +152,6 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
   const pickRooms = open.filter((room) => room.depth >= 3 && room.depth <= 8);
   (pickRooms.length ? pick(rng, pickRooms) : pick(rng, open)).loot.push('pickaxe');
 
+  for (const room of rooms) room.mark = pick(rng, ['bare', 'ordinary', 'cluttered'] as const);
   return { rooms, edges };
 }

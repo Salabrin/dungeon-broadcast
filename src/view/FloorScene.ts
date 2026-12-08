@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { RULES, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
-import { foundName, noticedBeat, REFUSAL, ROOM, supplyCache, toolName } from '../ui/strings';
+import { foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -190,6 +190,7 @@ export class FloorScene extends Phaser.Scene {
         nameColor = C.text;
         if (room.camp) { info = 'Camp'; infoColor = '#6fcf8a'; this.drawCamp(g, x + W * 0.56, y + H - FLOOR); }
         if (room.exit) { info = 'The way down'; infoColor = '#f0b64a'; }
+        info = [info, searchText.marks[room.mark], room.searched ? searchText.done : ''].filter(Boolean).join(' · ');
       }
       if (room.exit && room.knowledge !== 'detected') this.drawGate(g, x + W * 0.34, y + H - FLOOR, room.knowledge === 'cleared');
       if (s.hero.at === room.id && s.act.type !== 'walk') g.lineStyle(2, C.accent, 1).strokeRoundedRect(x, y, W, H, 5);
@@ -307,7 +308,7 @@ export class FloorScene extends Phaser.Scene {
     this.bar(g, p.x, top, 46, h.hp / maxHp(h.level), C.good);
     this.bar(g, p.x, top + 7, 46, h.stamina / maxStamina(h.level), C.accent);
     const act = s.act;
-    const progress = act.type === 'scout' ? act.t / RULES.scoutTime : act.type === 'dig' ? act.t / RULES.digTime : act.type === 'camp' ? act.t / RULES.campTime : act.type === 'ko' ? act.t / RULES.koTime : -1;
+    const progress = act.type === 'search' ? act.t / RULES.searchTime : act.type === 'scout' ? act.t / RULES.scoutTime : act.type === 'dig' ? act.t / RULES.digTime : act.type === 'camp' ? act.t / RULES.campTime : act.type === 'ko' ? act.t / RULES.koTime : -1;
     if (progress >= 0) this.bar(g, p.x, top + 14, 46, progress, C.info);
   }
 

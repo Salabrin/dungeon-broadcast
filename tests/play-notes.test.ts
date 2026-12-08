@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, advance, check, createGame, issue, maxHp, maxStamina, neighbours } from '../src/sim';
+import { ITEMS, RULES, searchChance, advance, check, createGame, issue, maxHp, maxStamina, neighbours } from '../src/sim';
 
 describe('two successive ways forward', () => {
   it('offers independent long and short routes with useful dead ends on 30 floors', () => {
@@ -121,4 +121,73 @@ it('rest fills both meters in about twelve seconds', () => {
   advance(s, 2);
   expect(s.hero.hp).toBe(maxHp(1));
   expect(s.hero.stamina).toBe(maxStamina(1));
+});
+
+describe('searching a cleared room', () => {
+  it.each([[0, 'gear'], [1, 'miss'], [8, 'supplies'], [19, 'spare']] as const)(
+    'resolves roll %i once (%s), including mid-search and post-search reloads', (roll, outcome) => {
+      let s = createGame(1);
+      const id = s.hero.at;
+      s.rooms[id]!.mark = 'cluttered';
+      s.rooms[id]!.level = 6;
+      s.rng.s = roll;
+      const order = {type: 'search' as const, room: id};
+      expect(issue(s, order)).toBeNull();
+      expect(s.hero.stamina).toBe(maxStamina(1) - 8);
+      expect(issue(s, order)).toBe('searchUnderway');
+      expect(advance(s, 5.9)).toEqual([]);
+      expect(s.rooms[id]!.searched).toBe(false);
+      s = JSON.parse(JSON.stringify(s));
+      const events = advance(s, 0.1);
+      expect(events[0]).toEqual({type:'searched',room:id,found:outcome !== 'miss'});
+      expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
+      expect(s.hero.tools).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:2}] : []);
+      expect(s.hero.pack.map(id => ITEMS[id]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
+      s = JSON.parse(JSON.stringify(s));
+      expect(issue(s, order)).toBe('alreadySearched');
+      expect(advance(s, 20)).toEqual([]);
+      expect(s.hero.searchUses).toBe(1);
+    });
+
+  it('keeps a paid search spent after retreat and knockout', () => {
+    const s = createGame(2);
+    const home = s.hero.at;
+    s.rooms[home]!.mark = 'cluttered';
+    s.rng.s = 8;
+    issue(s,{type:'search',room:home});
+    advance(s,6);
+    const target = neighbours(s,home)[0]!.room;
+    target.foes = [{kind:'warden',level:8,hp:500,maxHp:500,atk:90,xp:1}];
+    issue(s,{type:'go',room:target.id});
+    advance(s,RULES.walkTime);
+    expect(s.act.type).toBe('fight');
+    expect(issue(s,{type:'go',room:home})).toBeNull();
+    advance(s,RULES.walkTime);
+    expect(check(s,{type:'search',room:home})).toBe('alreadySearched');
+    issue(s,{type:'go',room:target.id});
+    advance(s,20);
+    expect(s.stats.knockouts).toBe(1);
+    expect(s.hero.at).toBe(home);
+    expect(check(s,{type:'search',room:home})).toBe('alreadySearched');
+    expect(s.hero.supplies).toBe(RULES.startSupplies + 1);
+  });
+
+  it('requires clearance and stamina for the walk and work, and grants skill on completion', () => {
+    const s = createGame(3);
+    const r = neighbours(s,s.hero.at)[0]!.room;
+    const order = {type:'search' as const,room:r.id};
+    expect(issue(s,order)).toBe('notCleared');
+    r.knowledge = 'cleared';
+    s.hero.stamina = RULES.walkCost + RULES.searchCost - 1;
+    expect(issue(s,order)).toBe('searchStamina');
+    s.hero.stamina++;
+    s.hero.searchUses = RULES.searchesPerSkill-1;
+    const before = searchChance(s,r);
+    expect(issue(s,order)).toBeNull();
+    advance(s,RULES.walkTime + RULES.searchTime);
+    expect(s.hero.stamina).toBe(0);
+    expect(r.searched).toBe(true);
+    expect(s.hero.searchSkill).toBe(1);
+    expect(searchChance(s,r)).toBeCloseTo(before + 0.05);
+  });
 });
