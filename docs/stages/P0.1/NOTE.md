@@ -71,4 +71,16 @@ rush: 1/30 finished | minutes 237.1 | level 3.7 | knockouts 385.8 | cleared 7.7/
 
 Known wrong: phone inventory and logs require scrolling. The full-floor view hides small map labels; select a room or zoom in for details. Playtesting still needs to establish whether both routes feel tempting.
 
+## Planner review (Claude, 2026-12-08)
+
+Reviewed at `b279f63`, by reading the diff and re-running every check on a clean install. Published to the play link with footer `b279f63 (2026-12-08 14:48 UTC)`.
+
+- Reproduced: 22/22 tests, type check, docs check, bot 30 seeds (careful 30/30 at 13.1 minutes, rush 1/30), clock 1.00×, zero console errors, 12 screenshots read. Codex's numbers hold.
+- All seven items are present and match the brief. Rules stay in `src/sim`, text in `strings.ts`; the view awards nothing. Good catch outside the brief: a dug wall between two rows now becomes a ladder.
+- Finding 1, floor variety: the generator always lays a straight 14-room corridor on the middle row, two side loops and three sealed one-room stubs. 200 seeds give 8 outlines. It meets the brief as written; the brief did not ask for variety. Likely the next thing Gilad notices.
+- Finding 2, the fork as a choice: the careful bot clears 30.2 of 31 rooms, so nothing yet makes a player give up one way. Whether that matters is the stage's fun question and is Gilad's to answer by playing.
+- Finding 3: search gear can duplicate what Mara owns. Small.
+- Finding 4: a search is refused when stamina does not cover the walk plus the search (`searchStamina`). Sensible; it was not in the recorded assumptions, so it is noted here.
+- Not checked: the published link opened inside claude.ai; the same files were tested served locally.
+
 Verdict: not played yet.
