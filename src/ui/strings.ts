@@ -1,5 +1,5 @@
 /** Every word the player reads. Kept in one table so the game can be translated later. */
-import { RULES, type GameEvent, type Refusal } from '../sim';
+import { RULES, type GameState, type GameEvent, type Refusal } from '../sim';
 
 export const ROOM: Record<string, string> = {
   entrance: 'Entrance', gate: 'Gate hall', room: 'Side room',
@@ -21,6 +21,35 @@ export const ITEM: Record<string, string> = {
 
 export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
+export const ui = {
+  health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
+  portrait: 'Mara, wearing her current gear', hero: 'Mara', power: 'Power ', floorBreaker: 'Floor breaker',
+  attack: 'Attack ', armour: ' · Armour ', level: 'Level ', nothing: 'Nothing', empty: 'Empty', wear: 'Wear',
+  better: ', better', supplies: 'Supplies', scout: 'Scouting', tool: 'Tool', noneYet: 'None yet',
+  rest: 'Resting at camp', waiting: 'Waiting', exhaustedWalk: 'Trudging, exhausted', walk: 'Walking', dig: 'Digging',
+  settingCamp: 'Setting up camp', fighting: 'Fighting', knockedOut: 'Knocked out',
+  time: 'Time ', room: 'Room', noSelection: 'No room selected', cracked: 'Cracked wall', digging: 'Digging…',
+  detected: 'Unexplored', unknownDetail: 'Not scouted. Anything could be in there.', quiet: 'Quiet',
+  camp: 'Camp', wayDown: 'The way down', unknownRoom: 'Unexplored room', behindWall: 'Something is behind it.',
+  digThrough: 'Dig through', goBlind: 'Enter blind', enter: 'Enter', scoutAgain: 'Scout again', go: 'Go here',
+  retreat: 'Retreat here', here: 'Mara is here.', noRoute: 'No cleared route to it yet.',
+  unknownFacts: 'There is a way in, and nothing else is known. Scout it from next door, or walk in blind.',
+  quietScout: 'Scouted: quiet. Nothing is moving in there.',
+  campFacts: 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.',
+  clearFacts: 'Cleared. No camp, so Mara does not recover here.',
+  opening: 'Mara steps out of the lift into the Undercroft. The gate down is somewhere far to the right.',
+  digCost: 'Digging takes ' + RULES.digTime + ' seconds and ' + RULES.digCost + ' stamina.',
+  scoutCost: 'Scout (' + RULES.scoutCost + ' stamina)', makeCamp: 'Make camp (' + RULES.campSupplies + ' supplies)',
+  bonus: (atk?: number, def?: number) => atk ? 'attack +' + atk : 'armour +' + (def ?? 0),
+  trip: (n: number) => n + (n === 1 ? ' room away, about ' : ' rooms away, about ') + n * RULES.walkCost + ' stamina to walk.',
+  carriedSupplies: (n: number) => n + (n === 1 ? ' crate' : ' crates') + ' (a camp takes ' + RULES.campSupplies + ')',
+  scoutingSkill: (n: number) => 'Skill ' + n + ' of ' + RULES.maxScoutSkill,
+  estimate: (lo: number, hi: number) => 'About ' + level(lo, hi),
+  scoutFacts: (kind: string, count: number, lo: number, hi: number, hero: number) =>
+    'Scouted: ' + foes(kind, count) + ', about ' + level(lo, hi) + '. Mara is level ' + hero + '.',
+  cleared: (n: number, total: number) => 'Rooms cleared ' + n + ' of ' + total,
+  supplyGain: (n: number) => '+' + n + ' supplies',
+};
 export const searchText = {
   marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
   done: 'Searched', active: 'Searching', skill: 'Searching skill',
@@ -94,4 +123,16 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'wake': return ['Mara comes round at the camp in the ' + roomName(e.room) + '.', ''];
     case 'win': return ['The Gatekeeper falls. The way down is open.', 'gold'];
   }
+}
+
+export const shellText = {
+  title: 'Dungeon Broadcast Prototype', floor: 'Floor 1: The Undercroft', speed: 'Game speed',
+  pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Find Mara', fresh: 'New floor',
+  won: 'Floor 1 cleared',
+};
+export const buildStamp = (build: string, seed: number): string => `Prototype build ${build} · floor seed ${seed} · progress is kept in this browser only`;
+export function winText(state: GameState): string {
+  const s = state.stats;
+  const mins = Math.round(state.time / 60);
+  return `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
 }

@@ -19,7 +19,7 @@ export interface Result {
   camps: number;
 }
 
-function equipBest(s: GameState): void {
+export function equipBest(s: GameState): void {
   for (const item of [...s.hero.pack]) {
     const def = ITEMS[item]!;
     const cur = ITEMS[s.hero.gear[def.slot as Slot] ?? ''];
@@ -38,7 +38,7 @@ function winnable(s: GameState, room: Room, level: number): boolean {
   return rounds * perRound * 0.8 < maxHp(s.hero.level) * 0.9;
 }
 
-function chooseCareful(s: GameState): void {
+export function chooseCareful(s: GameState): void {
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => r.camp);

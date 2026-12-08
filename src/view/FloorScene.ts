@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { RULES, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
-import { foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName } from '../ui/strings';
+import { foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -168,29 +168,29 @@ export class FloorScene extends Phaser.Scene {
         g.lineStyle(2, C.crack, 0.9).strokeRoundedRect(x, y, W, H, 5);
         g.lineStyle(2, C.crack, 0.5);
         g.lineBetween(x + 60, y + 60, x + 95, y + 92).lineBetween(x + 95, y + 92, x + 84, y + 128).lineBetween(x + 95, y + 92, x + 140, y + 104);
-        name = 'Cracked wall';
+        name = ui.cracked;
         nameColor = '#e2bf87';
-        info = s.act.type === 'dig' && s.act.room === room.id ? 'Diggingâ€¦' : s.hero.tools.length ? toolName(s.hero.tools.find(t => t.usesLeft > 0)?.usesLeft ?? 0) : REFUSAL.noPickaxe;
+        info = s.act.type === 'dig' && s.act.room === room.id ? ui.digging : s.hero.tools.length ? toolName(s.hero.tools.find(t => t.usesLeft > 0)?.usesLeft ?? 0) : REFUSAL.noPickaxe;
       } else if (room.knowledge === 'detected') {
         g.fillStyle(C.dark).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 0.8).strokeRoundedRect(x, y, W, H, 5);
-        name = 'Unexplored';
-        info = 'Not scouted. Anything could be in there.';
+        name = ui.detected;
+        info = ui.unknownDetail;
       } else if (room.knowledge === 'scouted') {
         g.fillStyle(C.dim).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 1).strokeRoundedRect(x, y, W, H, 5);
         g.fillStyle(C.dimFloor).fillRect(x, y + H - FLOOR, W, FLOOR);
         if (room.foes.length) {
-          info = room.estLo === room.estHi ? 'About level ' + room.estLo : 'About level ' + room.estLo + ' to ' + room.estHi;
+          info = ui.estimate(room.estLo, room.estHi);
           infoColor = room.estLo > heroLevel ? '#ff8d7c' : room.estHi >= heroLevel ? '#f0b64a' : C.mute;
-        } else info = room.supplies ? supplyCache : 'Quiet';
+        } else info = room.supplies ? supplyCache : ui.quiet;
       } else {
         g.fillStyle(C.lit).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.line, 1).strokeRoundedRect(x, y, W, H, 5);
         g.fillStyle(C.floor).fillRect(x, y + H - FLOOR, W, FLOOR);
         nameColor = C.text;
-        if (room.camp) { info = 'Camp'; infoColor = '#6fcf8a'; this.drawCamp(g, x + W * 0.56, y + H - FLOOR); }
-        if (room.exit) { info = 'The way down'; infoColor = '#f0b64a'; }
+        if (room.camp) { info = ui.camp; infoColor = '#6fcf8a'; this.drawCamp(g, x + W * 0.56, y + H - FLOOR); }
+        if (room.exit) { info = ui.wayDown; infoColor = '#f0b64a'; }
         info = [info, searchText.marks[room.mark], room.searched ? searchText.done : ''].filter(Boolean).join(' · ');
       }
       if (room.exit && room.knowledge !== 'detected') this.drawGate(g, x + W * 0.34, y + H - FLOOR, room.knowledge === 'cleared');
@@ -198,8 +198,10 @@ export class FloorScene extends Phaser.Scene {
       if (sel === room.id) g.lineStyle(3, C.info, 1).strokeRoundedRect(x - 3, y - 3, W + 6, H + 6, 7);
       if (l.name.text !== name) l.name.setText(name);
       if (l.info.text !== info) l.info.setText(info);
-      l.name.setColor(nameColor);
-      l.info.setColor(infoColor);
+      // The full-floor scale is for navigation. Details remain in the selected-room panel.
+      const showLabels = this.cameras.main.zoom >= 0.60;
+      l.name.setColor(nameColor).setVisible(showLabels);
+      l.info.setColor(infoColor).setVisible(showLabels);
     }
     // Doors, ladders and cracked walls show once one side is cleared.
     for (const e of s.edges) {
@@ -305,7 +307,7 @@ export class FloorScene extends Phaser.Scene {
     } else {
       this.parts(g, heroParts(h.gear), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
-    const top = p.y - 92 * HERO_SCALE;
+    const top = p.y - 74 * HERO_SCALE;
     this.bar(g, p.x, top, 46, h.hp / maxHp(h.level), C.good);
     this.bar(g, p.x, top + 7, 46, h.stamina / maxStamina(h.level), C.accent);
     const act = s.act;
@@ -336,9 +338,9 @@ export class FloorScene extends Phaser.Scene {
         this.float(hero.x, hero.y - 100, '-' + e.dmg, '#ff8d7c');
         break;
       case 'noticed': this.float(hero.x + 36, hero.y - 75, noticedBeat, '#ff8d7c'); break;
-      case 'levelup': this.float(hero.x, hero.y - 118, 'Level ' + e.level, '#f0b64a'); break;
+      case 'levelup': this.float(hero.x, hero.y - 118, ui.level + e.level, '#f0b64a'); break;
       case 'loot': this.float(hero.x + 30, hero.y - 60, foundName(e.item), '#f0b64a'); break;
-      case 'supplies': this.float(hero.x + 30, hero.y - 40, '+' + e.n + ' supplies', '#f0b64a'); break;
+      case 'supplies': this.float(hero.x + 30, hero.y - 40, ui.supplyGain(e.n), '#f0b64a'); break;
       default: break;
     }
   }

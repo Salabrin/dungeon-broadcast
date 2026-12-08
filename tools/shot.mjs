@@ -5,7 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { tsImport } from 'tsx/esm/api';
 
-const { createGame } = await tsImport('../src/sim/index.ts', import.meta.url);
+const { createGame, advance, check, issue } = await tsImport('../src/sim/index.ts', import.meta.url);
+const { chooseCareful, equipBest } = await tsImport('./botlib.ts', import.meta.url);
 const out = `artifacts/shots/${new Date().toISOString().replace(/[:.]/g, '-')}`;
 mkdirSync(out, { recursive: true });
 const port = 4173 + Math.floor(Math.random() * 500);
@@ -46,7 +47,7 @@ try {
   assert.deepEqual(summary.oldSave, {version:2,rooms:32,cleared:0,tools:[]});
   await oldPage.close();
 
-  const page = await openSave(JSON.stringify({v:2,state:createGame(3)}));
+  let page = await openSave(JSON.stringify({v:2,state:createGame(3)}));
   const shot = label => page.screenshot({path:out + '/' + label + '.png'});
   const point = async id => {
     const box = await (await page.$('#map canvas')).boundingBox();
@@ -201,6 +202,50 @@ try {
   await page.evaluate(() => { window.__game.state().won = true; });
   await sleep(300);
   await shot('7-end-screen');
+  await page.close();
+
+  // Capture the failure paths from natural-play states, without editing the rooms or inventory.
+  let spottedSeed;
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = createGame(seed);
+    const first = s.rooms.find(r => r.knowledge === 'detected' && !r.sealed);
+    issue(s, {type:'scout',room:first.id});
+    if (advance(s,4).some(e => e.type === 'noticed')) { spottedSeed = seed; break; }
+  }
+  assert.ok(spottedSeed, 'no opening ambush in 30 seeds');
+  page = await openSave(JSON.stringify({v:2,state:createGame(spottedSeed)}));
+  const unseen = await page.evaluate(() => window.__game.state().rooms.find(r => r.knowledge === 'detected').id);
+  await clickRoom(unseen);
+  await act('scout');
+  await waitAct('fight');
+  await shot('8-noticed');
+  assert.match(await page.$eval('#log', e => e.textContent), /strike first/);
+  const lift = await page.evaluate(() => window.__game.state().rooms.find(r => r.entrance).id);
+  await clickRoom(lift);
+  await act('go');
+  await waitAct('walk');
+  summary.ambushRetreat = true;
+  await page.close();
+
+  const s = createGame(3);
+  const spentWall = () => s.rooms.find(r => r.sealed && check(s,{type:'dig',room:r.id}) === 'pickaxeBroken');
+  while (!s.won && s.time < 3600 && !(s.act.type === 'idle' && spentWall())) {
+    if (s.act.type === 'idle') { equipBest(s); chooseCareful(s); }
+    advance(s,0.5);
+  }
+  const wall = spentWall();
+  assert.ok(wall, 'careful play must discover a third wall with a spent pickaxe');
+  page = await openSave(JSON.stringify({v:2,state:s}));
+  const map = await (await page.$('#map canvas')).boundingBox();
+  await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
+  await page.mouse.wheel({deltaY:4000});
+  await sleep(400);
+  await clickRoom(wall.id);
+  const refusal = await page.$eval('#room button[data-order="dig"]', b => ({disabled:b.disabled,text:b.textContent}));
+  assert.equal(refusal.disabled,true);
+  assert.match(refusal.text,/broken \(0 uses left\)/i);
+  summary.thirdWall = refusal.text;
+  await shot('9-third-wall');
 } catch (err) {
   errors.push(String(err));
   process.exitCode = 1;

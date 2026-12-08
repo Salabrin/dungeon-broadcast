@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -18,6 +19,11 @@ function save(state: GameState): void {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
+for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+  el.textContent = shellText[el.dataset.copy as keyof typeof shellText];
+}
+$('map').setAttribute('aria-label', mapHelp);
+document.querySelector('.speed')!.setAttribute('aria-label', shellText.speed);
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
 let state = load() ?? createGame(freshSeed());
@@ -56,9 +62,7 @@ const scene = new FloorScene({
 
 function showWin(): void {
   if ($('win').classList.contains('on')) return;
-  const s = state.stats;
-  const mins = Math.round(state.time / 60);
-  $('ws').textContent = `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
+  $('ws').textContent = winText(state);
   $('win').classList.add('on');
 }
 function newFloor(): void {
@@ -75,7 +79,7 @@ function setSpeed(n: number): void {
   speed = n;
   document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === n)));
 }
-const stamp = (): void => { $('build').textContent = `Prototype build ${__BUILD__} · floor seed ${state.seed} · progress is kept in this browser only`; };
+const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed); };
 
 document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
 $('find').addEventListener('click', () => scene.followHero());
