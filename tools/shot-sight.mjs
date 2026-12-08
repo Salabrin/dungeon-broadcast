@@ -53,16 +53,20 @@ export async function inspectSight({open,folder,summary}) {
       const where=await point(p,target,0,-24);
       await p.mouse.click(where.x,where.y);
       await p.waitForFunction(()=>document.querySelector('.map-hint:not([hidden])')?.textContent==='Holding room');
-      const panel=await p.$eval('#room',e=>e.textContent);
-      assert.match(panel,/Holding room/);
-      assert.doesNotMatch(panel,/warden|known danger|helm|container|clutter|ossuary/i);
+      assert.match(await p.$eval('.map-hint',e=>e.textContent),/Holding room/);
+      for(const kind of ['go','scout']){
+        await p.hover('.map-action[data-action="'+kind+'"][data-room="'+target+'"]');
+        await p.waitForSelector('#action-cost:not([hidden])');
+        assert.doesNotMatch(await p.$eval('#action-cost',e=>e.textContent),/warden|known danger|last seen occupied|helm|container|clutter|ossuary/i);
+      }
+      await p.mouse.move(where.x,where.y);
       assert.equal(await p.$(floorHelm),null);
       await shot(p,'seen-only-hover-panel');
       await p.click('#openPack');
       assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
       await p.click('#closePack');
       await shot(p,'unentered-occupied');
-      await p.click('#room [data-order=go]');
+      await p.locator('.map-action[data-action=go][data-room="'+target+'"]').click();
       await p.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(p);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'fight');
       const foe=await point(p,target,14,48);
@@ -76,7 +80,7 @@ export async function inspectSight({open,folder,summary}) {
       await scout.mouse.move(680,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
       const aim=await point(scout,target,0,-24);
       await scout.mouse.click(aim.x,aim.y);
-      await scout.click('#room [data-order=scout]');
+      await scout.locator('.map-action[data-action=scout][data-room="'+target+'"]').click();
       await scout.evaluate(t=>window.__game.advance(t),RULES.scoutTime); await settle(scout);
       const read=await scout.evaluate(id=>{const r=window.__game.state().rooms[id];return [r.scouted,r.visited,r.inSight,r.memory.present];},target);
       assert.deepEqual(read,[true,false,true,true]);
@@ -84,7 +88,7 @@ export async function inspectSight({open,folder,summary}) {
       await scout.mouse.move(2,2); await shot(scout,'junction-scouted');
       const perch=await point(scout,branch.id,0,-24);
       await scout.mouse.click(perch.x,perch.y);
-      await scout.click('#room [data-order=go]');
+      await scout.locator('.map-action[data-action=go][data-room="'+branch.id+'"]').click();
       await scout.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(scout);
       const memory=await scout.evaluate(id=>{
         const s=window.__game.state(),r=s.rooms[id],next=s.rooms[id+1];

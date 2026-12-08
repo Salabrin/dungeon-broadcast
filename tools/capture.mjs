@@ -63,3 +63,33 @@ export async function capture(stage, version, legacy, inspect) {
   }
 }
 
+
+export const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+
+export async function selectRoom(p,id) {
+  const coords=()=>p.evaluate(id=>{
+    const b=document.querySelector('#map canvas').getBoundingClientRect(), c=window.__game.roomPoint(id);
+    return {x:b.x+c.x,y:b.y+c.y-22,l:b.left,t:b.top,w:b.width,h:b.height};
+  },id);
+  for(let n=0;n<24;n++) {
+    const a=await coords();
+    if(a.x>a.l+85 && a.x<a.l+a.w-85 && a.y>a.t+50 && a.y<a.t+a.h-60) {
+      // Click exposed canvas within the room, away from icons.
+      const spot=await p.evaluate(({a,id})=>{
+        const c=window.__game.roomPoint(id),rooms=window.__game.state().rooms;
+        const other=rooms.find(r=>r.col!==rooms[id].col);
+        const zoom=(window.__game.roomPoint(other.id).x-c.x)/((other.col-rooms[id].col)*246);
+        for(const dy of [-40,-12,0,20,45]) for(const dx of [0,-40,40,-85,85]) {
+          const x=a.l+c.x+dx*zoom,y=a.t+c.y+dy*zoom;
+          if(document.elementFromPoint(x,y)?.matches('#map canvas')) return {x,y};
+        }
+      },{a,id});
+      if(spot){await p.mouse.click(spot.x,spot.y);await frames(p);return;}
+    }
+    const x=a.l+a.w*.5,y=a.t+32;
+    await p.mouse.move(x,y);await p.mouse.down();
+    await p.mouse.move(x+Math.max(-a.w*.44,Math.min(a.w*.44,a.l+a.w/2-a.x)),
+      y+Math.max(-20,Math.min(a.h*.68,a.t+a.h/2-a.y)),{steps:5});await p.mouse.up();await frames(p);
+  }
+  throw Error('Could not pan to room '+id);
+}
