@@ -123,7 +123,8 @@ export class FloorScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     const dt = Math.min(0.25, deltaMs / 1000);
-    const events = this.host.frame(dt);
+    // Phaser smooths animation deltas. The simulation clock needs actual elapsed time.
+    const events = this.host.frame(Math.min(0.25, this.game.loop.rawDelta / 1000));
     const s = this.host.state();
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);

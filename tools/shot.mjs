@@ -66,9 +66,18 @@ try {
   summary.stamp = await page.$eval('#build', e => e.textContent);
   await shot('1-start');
   summary.rate = await page.evaluate(async () => {
-    const s = window.__game.state(), t = s.time, start = performance.now();
+    // Sample on animation frames and include received time banked for the next fixed step.
+    const sample = () => new Promise(resolve => requestAnimationFrame(wall => {
+      const s = window.__game.state();
+      resolve({wall, sim:s.time + s.carry, stepped:s.time});
+    }));
+    const start = await sample();
     await new Promise(r => setTimeout(r, 5000));
-    return (s.time - t) / ((performance.now() - start) / 1000);
+    const end = await sample();
+    const elapsed = (end.wall - start.wall) / 1000;
+    const steppedRate = (end.stepped - start.stepped) / elapsed;
+    if (steppedRate < 0.7 || steppedRate > 1.15) throw new Error('fixed-step clock at ' + steppedRate + 'x');
+    return (end.sim - start.sim) / elapsed;
   });
   if (summary.rate < 0.7 || summary.rate > 1.15) errors.push('game clock at ' + summary.rate.toFixed(2) + 'x');
   const first = await page.evaluate(() => window.__game.state().rooms.find(r => r.knowledge === 'detected').id);
