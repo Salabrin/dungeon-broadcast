@@ -35,5 +35,6 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Waiting on the director
 
+- Whether to adopt "Oxygen Not Included at room scale" as the framework for parties and the settlement, and whether to try an order list for Mara first: [research](reference/RESEARCH-2026-12-08-oxygen-not-included.md).
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
