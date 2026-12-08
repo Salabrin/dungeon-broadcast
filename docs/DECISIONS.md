@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (after P0.1): wanted next: fog of war by a Perception stat; enemies that move, with a behaviour per kind and some that never move; consumables for each thing that runs down; an intuition mechanic that says "search here", "do not bother" or "something good that way"; walking by the shortest line through a room; a classic inventory with body slots, pack slots and packs that add slots; discarding items; merging items later, in the manner of NGU Idle.
 - 2026-12-08: Add a "search room" action in P0.1, with room marks: each cleared room can be searched once for time and stamina, and rooms show as bare, ordinary or cluttered so that searching is a choice. (Time, stamina and odds in the brief are still assumed.)
 - 2026-12-08 (after playing P0): the scroll wheel zooms; a pickaxe has limited uses, with better and repairable ones later; scouting has a chance to trigger the encounter, improved later by scouting and stealth skills; health and stamina restore faster at camp for now; floors need more forks and less of a single line.
 - 2026-12-08: Codex continues from the P0 build Claude made; it is not rebuilt. Codex does the tuning from Gilad's play notes and every stage after.
@@ -20,6 +21,10 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (staging): the asks above are two stages. P0.2 is fog, moving enemies, intuition and the walk fix. P0.3 is the inventory screen, discarding, draughts and merging, and waits for Gilad to pick a mock.
+- 2026-12-08 (P0.2): Perception is sight range in rooms, base 2, +1 from the lamp cap. In sight shows that something is there, not what; scouting still gives the details. Rooms seen before stay on the map dimmed with what was last known.
+- 2026-12-08 (P0.2): three behaviours: sit, patrol, hunt. Movers may enter cleared rooms but never a camp or the gate hall. A walk-in while Mara is busy strikes first.
+- 2026-12-08 (P0.2): Intuition is its own skill grown through use. Hunches are always true and failed rolls are never shown. Whether a search finds something is fixed when the floor is made.
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
 - 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
 - 2026-12-08 (P0.1): a full rest at camp takes about 12 seconds.
