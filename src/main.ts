@@ -105,5 +105,6 @@ if (location.hash === '#debug') {
   (window as unknown as Record<string, unknown>).__game = {
     state: () => state, issue: (o: Order) => issue(state, o, pending), advance: (t: number) => { pending.push(...advance(state, t)); },
     select: (id: RoomId | null) => { selected = id; }, setSpeed,
+    roomPoint: (id: RoomId) => scene.roomPoint(state.rooms[id]!),
   };
 }

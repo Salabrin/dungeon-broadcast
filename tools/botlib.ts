@@ -3,7 +3,7 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { ITEMS, RULES, advance, check, createGame, heroAtk, heroDef, issue, maxHp, maxStamina, route, type GameState, type Room, type Slot } from '../src/sim';
+import { ITEMS, RULES, advance, check, createGame, heroAtk, heroDef, issue, maxHp, maxStamina, neighbours, route, type GameState, type Room, type Slot } from '../src/sim';
 
 export type Policy = 'careful' | 'rush';
 
@@ -59,7 +59,9 @@ function chooseCareful(s: GameState): void {
     issue(s, { type: 'camp', room: here.id });
     return;
   }
-  const sealed = s.rooms.find((r) => r.sealed && r.knowledge !== 'unknown' && !check(s, { type: 'dig', room: r.id }));
+  // Spend limited uses at the nearest reachable wall.
+  const sealed = s.rooms.filter((r) => r.sealed && r.knowledge !== 'unknown' && !check(s, { type: 'dig', room: r.id }))
+    .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
