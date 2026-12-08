@@ -4,18 +4,14 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0.4 is built and reviewed, not accepted. Waiting for Gilad to play.** It is on `stage/p0.4-senses`; brief and results in its NOTE.md there, planner review: [P0.4](stages/P0.4/REVIEW.md). P0 to P0.3 are accepted and on main; their open findings: [P0.2](stages/P0.2/REVIEW.md), [P0.3](stages/P0.3/REVIEW.md).
+**P0 to P0.4 are accepted and on main. P0.5 (walls and rubble) is briefed and waiting for the builder:** [brief](stages/P0.5/NOTE.md), branch `stage/p0.5-walls` from main. Open findings from earlier reviews: [P0.2](stages/P0.2/REVIEW.md), [P0.3](stages/P0.3/REVIEW.md), [P0.4](stages/P0.4/REVIEW.md).
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.4, footer stamp `b3ffc78 (2026-12-08 18:14 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-1. Clear a room with loot and watch it land. Hover it, click it. Click loot in a room you have left.
-2. Fill the pack, then click something on the floor: does the hop and "No room" read at once?
-3. Stand still near unexplored rooms and watch the dark for a rustle. Did you notice it without looking for it?
-4. Search rooms until Mara feels a draught, come back wearing the lamp cap, and search again.
-5. Use a found passage. Did it change your route, or only shorten it?
+Nothing new until P0.5 comes back. The play link shows the accepted P0.4.
 
 ## Known wrong
 
@@ -29,8 +25,8 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- Gilad's verdict on P0.4, then merge.
-- Bigger rooms, and walls or ceilings to knock down or build, as Gilad raised on 2026-12-08: a proposal is with him; no brief yet.
+- Codex builds P0.5; the planner reviews and republishes; Gilad plays.
+- After it: bigger rooms (taking a wall out so two rooms become one, generated halls and shafts), as Gilad asked on 2026-12-08. No brief yet.
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. Drinking mid-fight is a first taste of it. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director

@@ -1,0 +1,55 @@
+# P0.5: Walls and rubble
+
+Fun question: when the short way is under rubble, the pickaxe has three swings left and any wall might be a door, is "dig through or fight around" a choice Gilad stops to think about, and does putting up a barricade feel like shaping the floor?
+
+Builder: Codex. Branch: `stage/p0.5-walls`, cut from `main`, which holds the accepted P0.4. Source: Gilad's note of 2026-12-08 (*"in some direction you have to dig or excavate to move through (similar to what we do now with the pickaxe) and I also want bigger rooms (maybe ... just knocking down walls or ceiling, and building walls or ceiling, instead of full room excavation)"*) and his pick of "walls and rubble first", both in [DECISIONS](../../DECISIONS.md). Every number and small rule below is the planner's, listed there under "Assumed", and lives in `rules.ts`.
+
+Why this stage: four reviews in a row found that nothing makes a player skip a route (the careful automated player clears 30 of 31 rooms every time). This stage makes a route cost something to open.
+
+## Scope
+
+**1. Rubble on the way.**
+- About 3 doors or ladders a floor start under rubble. One closes the only way into a side pocket of at least 2 rooms. The others sit on the short side of a loop, so the way round is at least 3 rooms longer. Never on an edge of the entrance, and never so that the gate needs digging.
+- A rubbled edge is closed to routes, sight, hearing and enemies until cleared. It is drawn as rubble as soon as either room is seen, so the player knows there is a way.
+- Mara clears it from either side. By hand: 40 seconds, 40 stamina. With a pickaxe: one use, 10 seconds, 20 stamina. The order names the edge and the method; with a pickaxe in the pack the player still chooses.
+- Clearing is an activity like digging today: it can be interrupted by an arriving group, and an interrupted clear keeps no progress.
+
+**2. Knocking through.**
+- Every place where two rooms touch on the grid with no door or ladder between them is a wall. Mara can knock through a wall of the room she stands in: one pickaxe use, 20 seconds, 30 stamina. Side by side makes a doorway; above or below makes a hole with a ladder. From then on it is an ordinary door or ladder for everything, enemies included.
+- She may knock through to a room she has never seen. That is exploring by digging and it is allowed; the room beyond is revealed like any room she can now see into.
+- Not knockable: any wall of the gate, and any wall of a sealed room other than its cracked wall (which works as today). A wall hiding a secret passage is knockable like any other and the passage then counts as found.
+- With a pickaxe in the pack, the walls she can knock through in her current room show a mark; hovering one gives cost and time, clicking it sends the order. The room panel offers the same orders as buttons.
+
+**3. Barricades.**
+- Mara can barricade a door or ladder of the room she stands in: 1 supply crate, 8 seconds. Not during a fight.
+- A barricaded edge is closed to routes, sight and hearing. A patrol turns back at it. A hunter stops, breaks it in 20 seconds and comes through; the barricade is then gone and the log says so.
+- Mara takes her own barricade down in 4 seconds and gets nothing back. Barricades are saved with the floor and drawn on the map.
+
+**4. The tool.** A basic pickaxe has 3 uses, up from 2. A pickaxe that spends its last use leaves the pack, and the log says it broke (from the P0.4 review).
+
+**Below the cut line: build only if everything above is done and checked.**
+- Noise. Starting to clear rubble or knock through is loud: any hunting group within 3 rooms heads for the room, as if it had seen her.
+- The search button in a room with a draught says that Mara needs sharper senses, instead of offering the same search (from the P0.4 review).
+
+## Out of scope
+
+Removing a wall completely so two rooms become one bigger room, and generated halls and shafts: that is the next stage. Thick rock and better tools. Building walls where there is no doorway. Enemies that dig. Sound. The settlement and the audience.
+
+## Checks
+
+- Rules tests: a rubbled edge is unused by routes, sight, hearing and movers until cleared; both clearing methods cost what they say and only the pickaxe one spends a use; an interrupted clear keeps nothing; a knock-through makes the right kind of edge, spends one use, reveals the far room, and is refused for the gate, for sealed rooms, without a pickaxe and when too tired; knocking a wall that hides a passage finds the passage; a barricade spends one crate, turns a patrol, holds a hunter for the set time and then breaks; a used-up pickaxe leaves the pack; over 30 seeds every floor has its rubble where the rules say and is finishable with no digging at all; replay is exact.
+- `npm run bot 30` before and after, with two careful players: one that never digs, and one that clears rubble or knocks through when it saves at least 3 rooms or opens a pocket. Report for each: minutes, knock-outs, rooms cleared, rubble cleared by hand and by pickaxe, knock-throughs, barricades. The stage has done its job if the two lines differ in minutes or in rooms cleared; if they do not, say so plainly instead of tuning until they do.
+- `npm run shot` with real hovers and clicks: rubble on a door and on a ladder; a clear in progress; knockable walls marked with the hover line; a new doorway and a new ladder hole; a knock-through into an unseen room; a barricade with a patrol turned back; the refusal without a pickaxe. Read the PNGs. Zero console errors, clock 1.00×.
+- A P0.4 save is refused cleanly.
+
+## Deliver
+
+Push the branch, fill in the section below, report. Do not merge. The planner reviews, republishes and tells Gilad what to try.
+
+---
+
+## Built
+
+Not built yet.
+
+Verdict: not played yet.
