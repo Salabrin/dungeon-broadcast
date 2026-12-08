@@ -2,7 +2,7 @@
 
 Fun question: when Mara sees only a short way and the floor changes while she is not looking, do sight, hunches and scouting each earn their place, and does a cleared floor stop feeling solved?
 
-Builder: Codex. Branch: `stage/p0.2-living-floor`, cut from `main` if P0.1 has been merged, otherwise from `origin/stage/p0.1-play-notes` (pull first; it carries two planner document commits after `b279f63`). Source: Gilad's notes of 2026-12-08 after P0.1, quoted under each item. The numbers are assumed (DECISIONS, P0.2 lines) and live in `src/sim/rules.ts`.
+Builder: Codex. Branch: `stage/p0.2-living-floor`, cut from `main` if P0.1 has been merged, otherwise from `origin/stage/p0.1-play-notes` (pull first; it carries two planner document commits after `b279f63`). Source: Gilad's notes of 2026-12-08 after P0.1, quoted under each item. Gilad approved this brief on 2026-12-08 (DECISIONS). The numbers stay tunable and live in `src/sim/rules.ts`.
 
 ## Scope
 

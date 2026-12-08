@@ -22,4 +22,14 @@ Source material for P0.2 and P0.3. It explains intent; it is not a specification
 | Backpack Hero | Arranging the pack is the game: where an item sits changes what it does. [Article](https://store.epicgames.com/news/backpack-hero-makes-inventory-management-a-blissful-delight) |
 | Destiny 2, Diablo IV | Slot-first screens: pick a body slot and see only what fits it, with the difference from what is worn (memory). |
 
+## Picking things up when the pack is a puzzle
+
+| Game | What happens on pickup |
+|---|---|
+| Diablo II, Path of Exile | The item drops into the first gap of its shape. With no such gap it stays on the ground; nothing is rearranged for the player (memory). |
+| Resident Evil 4 | If the item does not fit, the case opens with the new item held outside the grid. The player rearranges, turns or discards until it fits, or gives it up (memory). The remake added an auto-sort. |
+| Deus Ex: Human Revolution | The game re-sorts and turns items by itself to make room. [TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Main/InventoryTetris) |
+| Backpack Hero | Loot appears loose beside the pack. The player drags it in and turns it with right-click; what is left outside is left behind (the last part from memory). [About](https://ashedletsky-pov.github.io/backpack-hero) |
+| Dredge | A catch goes to the cargo grid held on the cursor; place it or throw it back (memory). |
+
 Mocks of the three options: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q

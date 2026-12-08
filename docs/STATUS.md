@@ -29,8 +29,8 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Next
 
 - Gilad's verdict on P0.1. Until he accepts it, it stays on its branch.
-- P0.2, a floor that moves, is briefed for Codex: [stages/P0.2/NOTE.md](stages/P0.2/NOTE.md). It starts when Gilad agrees to the P0.2 lines under "Assumed" in [DECISIONS](DECISIONS.md).
-- P0.3, the pack, gets its brief when Gilad picks an inventory mock: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research behind both: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
+- P0.2, a floor that moves, is approved by Gilad and ready for Codex: [stages/P0.2/NOTE.md](stages/P0.2/NOTE.md).
+- P0.3, the pack: Gilad leans towards the shape pack and is trying the revised mocks before deciding: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. The brief follows his pick. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
