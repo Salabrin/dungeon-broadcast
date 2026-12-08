@@ -11,15 +11,16 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 1 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 2 && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
 let state = load() ?? createGame(freshSeed());
+save(state); // Replace a previous-format save as soon as the new floor exists.
 let selected: RoomId | null = null;
 let speed = 1;
 let sinceSave = 0;

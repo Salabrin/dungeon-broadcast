@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { RULES, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
-import { ITEM, ROOM } from '../ui/strings';
+import { foundName, noticedBeat, REFUSAL, ROOM, supplyCache, toolName } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -140,7 +140,7 @@ export class FloorScene extends Phaser.Scene {
         g.lineBetween(x + 60, y + 60, x + 95, y + 92).lineBetween(x + 95, y + 92, x + 84, y + 128).lineBetween(x + 95, y + 92, x + 140, y + 104);
         name = 'Cracked wall';
         nameColor = '#e2bf87';
-        info = s.act.type === 'dig' && s.act.room === room.id ? 'Digging…' : s.hero.tools.includes('pickaxe') ? 'Can be dug out with the pickaxe' : 'Something is behind it. Needs a pickaxe.';
+        info = s.act.type === 'dig' && s.act.room === room.id ? 'Digging…' : s.hero.tools.length ? toolName(s.hero.tools.find(t => t.usesLeft > 0)?.usesLeft ?? 0) : REFUSAL.noPickaxe;
       } else if (room.knowledge === 'detected') {
         g.fillStyle(C.dark).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 0.8).strokeRoundedRect(x, y, W, H, 5);
@@ -153,7 +153,7 @@ export class FloorScene extends Phaser.Scene {
         if (room.foes.length) {
           info = room.estLo === room.estHi ? 'About level ' + room.estLo : 'About level ' + room.estLo + ' to ' + room.estHi;
           infoColor = room.estLo > heroLevel ? '#ff8d7c' : room.estHi >= heroLevel ? '#f0b64a' : C.mute;
-        } else info = 'Quiet';
+        } else info = room.supplies ? supplyCache : 'Quiet';
       } else {
         g.fillStyle(C.lit).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.line, 1).strokeRoundedRect(x, y, W, H, 5);
@@ -290,8 +290,9 @@ export class FloorScene extends Phaser.Scene {
         this.flash.set('hero', 0.18);
         this.float(hero.x, hero.y - 100, '-' + e.dmg, '#ff8d7c');
         break;
+      case 'noticed': this.float(hero.x + 36, hero.y - 75, noticedBeat, '#ff8d7c'); break;
       case 'levelup': this.float(hero.x, hero.y - 118, 'Level ' + e.level, '#f0b64a'); break;
-      case 'loot': this.float(hero.x + 30, hero.y - 60, ITEM[e.item] ?? e.item, '#f0b64a'); break;
+      case 'loot': this.float(hero.x + 30, hero.y - 60, foundName(e.item), '#f0b64a'); break;
       case 'supplies': this.float(hero.x + 30, hero.y - 40, '+' + e.n + ' supplies', '#f0b64a'); break;
       default: break;
     }

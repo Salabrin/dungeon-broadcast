@@ -4,6 +4,10 @@ export const RULES = {
   rows: 3,
   roomTarget: 32,
   sealedRooms: 3,
+  forkMinSpan: 4, // three interior rooms on the direct path
+  forkLevelPremium: 1,
+  pickaxeUses: 2,
+  scoutNotice: [0.20, 0.15, 0.10, 0.05],
 
   step: 0.1, // seconds per simulation step
   walkTime: 3, // seconds to cross into the next room
@@ -21,8 +25,8 @@ export const RULES = {
   campSupplies: 2,
   startSupplies: 2,
 
-  campStaminaPerSec: 3,
-  campHealPerSec: 0.025, // share of max health
+  campStaminaPerSec: 9,
+  campHealPerSec: 1 / 12, // share of max health
   exhaustedWalkHp: 1,
   wakeHp: 0.5,
   wakeStamina: 0.4,

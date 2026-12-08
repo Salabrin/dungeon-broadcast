@@ -53,6 +53,11 @@ export type Activity =
   | { type: 'fight'; t: number }
   | { type: 'ko'; t: number };
 
+export interface Tool {
+  kind: 'pickaxe';
+  usesLeft: number;
+}
+
 export interface Hero {
   level: number;
   xp: number;
@@ -61,7 +66,7 @@ export interface Hero {
   at: RoomId;
   gear: Record<Slot, string | null>;
   pack: string[];
-  tools: string[];
+  tools: Tool[];
   supplies: number;
   scoutSkill: number;
   scoutUses: number;
@@ -91,7 +96,7 @@ export type Order =
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
-  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
@@ -104,6 +109,8 @@ export type GameEvent =
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type: 'noticed'; room: RoomId }
+  | { type: 'pickaxeBroke' }
   | { type: 'scoutSkill'; skill: number }
   | { type: 'digStart'; room: RoomId }
   | { type: 'dug'; room: RoomId }

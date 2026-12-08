@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { ITEMS, RULES, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, foes, logLine } from './strings';
+import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, toolName, mapHelp, scoutRisk, supplyCache, foes, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -50,7 +50,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     setMeter('st', h.stamina, maxStamina(h.level));
     setMeter('xp', h.xp, xpNeed(h.level));
     const doing = { idle: s.rooms[h.at]!.camp ? 'Resting at camp' : 'Waiting', walk: exhausted(s) ? 'Trudging, exhausted' : 'Walking', scout: 'Scouting', dig: 'Digging', camp: 'Setting up camp', fight: 'Fighting', ko: 'Knocked out' }[s.act.type];
-    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.tools.join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
+    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;
     $('cls').textContent = 'Level ' + h.level + ' ' + (TITLE[h.level] ?? 'Floor breaker') + ' · ' + doing;
@@ -70,7 +70,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     $('carried').innerHTML =
       `<li><span class="k">Supplies</span><span>${h.supplies} ${h.supplies === 1 ? 'crate' : 'crates'} (a camp takes ${RULES.campSupplies})</span></li>` +
       `<li><span class="k">Scouting</span><span>Skill ${h.scoutSkill} of ${RULES.maxScoutSkill}</span></li>` +
-      (h.tools.length ? h.tools.map((t) => `<li><span class="k">Tool</span><span>${esc(ITEM[t]!)}</span></li>`).join('') : '<li><span class="k">Tool</span><span class="none">None yet</span></li>');
+      (h.tools.length ? h.tools.map((t) => `<li><span class="k">Tool</span><span>${esc(toolName(t.usesLeft))}</span></li>`).join('') : '<li><span class="k">Tool</span><span class="none">None yet</span></li>');
     const g = Object.values(h.gear).join();
     if (g !== gearKey) {
       gearKey = g;
@@ -84,7 +84,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
   function refreshRoom(s: GameState): void {
     const id = host.selected();
     const room: Room | undefined = id === null ? undefined : s.rooms[id];
-    let title = 'No room selected', facts: string[] = ['Click a room to choose what Mara does there. Drag the map to look along the floor.'];
+    let title = 'No room selected', facts: string[] = [mapHelp];
     let acts: Act[] = [];
     if (room && room.knowledge !== 'unknown') {
       const here = s.hero.at === room.id && s.act.type !== 'walk';
@@ -96,12 +96,12 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         acts = [{ order: 'dig', label: 'Dig through', main: true }];
       } else if (room.knowledge === 'detected') {
         title = 'Unexplored room';
-        facts = ['There is a way in, and nothing else is known. Scout it from next door, or walk in blind.', trip];
+        facts = ['There is a way in, and nothing else is known. Scout it from next door, or walk in blind.', scoutRisk(s.hero.scoutSkill), trip];
         acts = [{ order: 'scout', label: `Scout (${RULES.scoutCost} stamina)`, main: true }, { order: 'go', label: 'Enter blind' }];
       } else if (room.knowledge === 'scouted') {
         title = ROOM[room.name] ?? 'Room';
         const lv = room.estLo === room.estHi ? 'level ' + room.estLo : 'level ' + room.estLo + ' to ' + room.estHi;
-        facts = [room.foes.length ? 'Scouted: ' + foes(room.foes[0]!.kind, room.foes.length) + ', about ' + lv + '. Mara is level ' + s.hero.level + '.' : 'Scouted: quiet. Nothing is moving in there.', trip];
+        facts = [room.foes.length ? 'Scouted: ' + foes(room.foes[0]!.kind, room.foes.length) + ', about ' + lv + '. Mara is level ' + s.hero.level + '.' : room.supplies ? supplyCache : 'Scouted: quiet. Nothing is moving in there.', trip];
         acts = [{ order: 'go', label: here ? 'Fighting' : 'Enter', main: true }, { order: 'scout', label: 'Scout again' }];
         if (here) { facts = [FOE[room.foes[0]!.kind]![room.foes.length > 1 ? 1 : 0] + ' here. Click a cleared room and choose Retreat to back out.']; acts = []; }
       } else {
@@ -112,12 +112,12 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       }
     }
     const model = acts.map((a) => ({ ...a, why: check(s, { type: a.order, room: room!.id }) }));
-    const key = JSON.stringify([title, facts, model]);
+    const key = JSON.stringify([id, title, facts, model]);
     if (key === roomKey) return;
     roomKey = key;
     const why = model.find((a) => a.why && a.why !== 'alreadyThere')?.why;
     $('room').innerHTML = `<h2>${esc(title)}</h2>${facts.map((f) => `<p>${esc(f)}</p>`).join('')}` +
-      (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.label)}</button>`).join('')}</div>` : '') +
+      (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.why === 'pickaxeBroken' ? REFUSAL[a.why] : a.label)}</button>`).join('')}</div>` : '') +
       (why ? `<div class="why">${esc(REFUSAL[why])}</div>` : '');
   }
 

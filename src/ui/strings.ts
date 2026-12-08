@@ -1,5 +1,5 @@
 /** Every word the player reads. Kept in one table so the game can be translated later. */
-import type { GameEvent, Refusal } from '../sim';
+import { RULES, type GameEvent, type Refusal } from '../sim';
 
 export const ROOM: Record<string, string> = {
   entrance: 'Entrance', gate: 'Gate hall', room: 'Side room',
@@ -19,6 +19,12 @@ export const ITEM: Record<string, string> = {
   gloves: 'Rubber gloves', mitts: 'Oven mitts', gauntlets: 'Mismatched gauntlets', pickaxe: "Miner's pickaxe",
 };
 
+export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
+export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
+export const noticedBeat = 'Spotted!';
+export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
+export const supplyCache = 'Quiet · supply cache';
+export const mapHelp = 'Click a room to choose an order. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
   slime: ['Drain slime', 'Drain slimes'], armour: ['Rattling armour', 'Rattling armours'], imp: ['Steam imp', 'Steam imps'],
@@ -41,6 +47,7 @@ export const REFUSAL: Record<Refusal, string> = {
   alreadyCleared: 'This room is already cleared.',
   tooTired: 'Mara is exhausted. Rest at a camp first.',
   noPickaxe: 'Needs a pickaxe.',
+  pickaxeBroken: 'Pickaxe broken (0 uses left).',
   notSealed: 'There is no wall to dig here.',
   notCleared: 'Clear the room before camping in it.',
   alreadyCamp: 'There is already a camp here.',
@@ -59,10 +66,12 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
     case 'hurt': return ['Mara takes ' + e.dmg + ' damage.', 'bad'];
     case 'clear': return [e.empty ? 'The ' + roomName(e.room) + ' is empty. Cleared.' : 'The ' + roomName(e.room) + ' is cleared.', 'good'];
-    case 'loot': return ['Found: ' + ITEM[e.item] + '.', 'gold'];
+    case 'loot': return ['Found: ' + foundName(e.item) + '.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
+    case 'noticed': return ['Spotted at the door! The enemies pull Mara into the ' + roomName(e.room) + ' and strike first.', 'bad'];
+    case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];
     case 'dug': return ['The wall gives way. There is a room behind it.', 'gold'];

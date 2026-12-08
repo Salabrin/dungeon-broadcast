@@ -38,6 +38,8 @@ export const heroPower = (s: GameState): number => heroAtk(s) * 3 + heroDef(s) *
 export const exhausted = (s: GameState): boolean => s.hero.stamina <= 0;
 export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 
+export const usablePickaxe = (s: GameState) => s.hero.tools.find((tool) => tool.kind === 'pickaxe' && tool.usesLeft > 0);
+
 export function neighbours(s: GameState, id: RoomId, throughWalls = false): { room: Room; edge: Edge }[] {
   const out: { room: Room; edge: Edge }[] = [];
   for (const edge of s.edges) {
@@ -116,7 +118,8 @@ export function check(s: GameState, order: Order): Refusal | null {
     case 'dig':
       if (fighting(s)) return 'fightFirst';
       if (!room.sealed) return 'notSealed';
-      if (!s.hero.tools.includes('pickaxe')) return 'noPickaxe';
+      if (!s.hero.tools.length) return 'noPickaxe';
+      if (!usablePickaxe(s)) return 'pickaxeBroken';
       if (exhausted(s)) return 'tooTired';
       return standNextTo(s, from, room.id, true) ? null : 'noRoute';
     case 'camp':
@@ -238,6 +241,13 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t += dt;
       if (act.t < RULES.scoutTime) return;
       const room = s.rooms[act.room]!;
+      if (room.foes.some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
+        h.at = room.id;
+        s.act = { type: 'fight', t: 0 };
+        events.push({ type: 'noticed', room: room.id });
+        enemyStrike(s, room, events);
+        return;
+      }
       const width = Math.max(0, RULES.maxScoutSkill - h.scoutSkill);
       room.estLo = Math.max(1, room.level - int(s.rng, 0, width));
       room.estHi = room.estLo + width;
@@ -256,8 +266,11 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t += dt;
       if (act.t < RULES.digTime) return;
       const room = s.rooms[act.room]!;
+      const tool = usablePickaxe(s)!;
+      tool.usesLeft--;
+      if (!tool.usesLeft) events.push({ type: 'pickaxeBroke' });
       room.sealed = false;
-      for (const e of s.edges) if (e.kind === 'wall' && (e.a === room.id || e.b === room.id)) e.kind = 'door';
+      for (const e of s.edges) if (e.kind === 'wall' && (e.a === room.id || e.b === room.id)) e.kind = s.rooms[e.a]!.row === s.rooms[e.b]!.row ? 'door' : 'ladder';
       events.push({ type: 'dug', room: room.id });
       s.act = { type: 'idle' };
       return;
@@ -308,6 +321,15 @@ function fightRound(s: GameState, events: GameEvent[]): void {
   } else {
     events.push({ type: 'hit', kind: target.kind, dmg, index });
   }
+  enemyStrike(s, room, events);
+  if (h.hp > 0 && !room.foes.some((f) => f.hp > 0)) {
+    clearRoom(s, room, events);
+    s.act = { type: 'idle' };
+  }
+}
+
+function enemyStrike(s: GameState, room: Room, events: GameEvent[]): void {
+  const h = s.hero;
   let taken = 0;
   for (const foe of room.foes) if (foe.hp > 0) taken += Math.max(1, Math.round((foe.atk - heroDef(s)) * swing(s)));
   if (taken) {
@@ -319,9 +341,6 @@ function fightRound(s: GameState, events: GameEvent[]): void {
     s.stats.knockouts++;
     s.act = { type: 'ko', t: 0 };
     events.push({ type: 'ko' });
-  } else if (!room.foes.some((f) => f.hp > 0)) {
-    clearRoom(s, room, events);
-    s.act = { type: 'idle' };
   }
 }
 
@@ -341,7 +360,7 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[]): void {
   s.stats.cleared++;
   events.push({ type: 'clear', room: room.id, empty: room.foes.length === 0 });
   for (const item of room.loot) {
-    if (ITEMS[item]!.slot === 'tool') s.hero.tools.push(item);
+    if (ITEMS[item]!.slot === 'tool') s.hero.tools.push({ kind: 'pickaxe', usesLeft: RULES.pickaxeUses });
     else s.hero.pack.push(item);
     events.push({ type: 'loot', item });
   }
