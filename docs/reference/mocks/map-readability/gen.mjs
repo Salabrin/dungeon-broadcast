@@ -383,6 +383,100 @@ sizes.Levels2 = page('Levels2.dc.html', '1b. A level plate per enemy, read by Pe
 ], 'Nothing equivalent. Creatures have no level and nothing is drawn above them; their details are in a card when you hover or select one. That card is the closest thing to the tooltip here. (From memory.)',
   'Rule A. It makes Perception do something you can feel: with bare senses the dangerous creatures are the ones you cannot read, and the lamp cap or a scouted room turns “?” into a number. It also keeps the existing scouting skill, which today only narrows a range. The four numbers in the table are examples, not tuned.');
 
+// ---- 6. room actions ----
+const AI = {
+  search: c => circ(-2, -2, 5, c) + line(2, 2, 7, 7, c),
+  pick: c => line(-6, 7, 4, -3, c) + path('M -4 -7 q 9 0 11 9', c),
+  planks: c => line(-7, -5, 7, -5, c) + line(-7, 0, 7, 0, c) + line(-7, 5, 7, 5, c) + line(-4, 7, 4, -7, c),
+  tent: c => pline('-8,6 0,-6 8,6', c) + line(-8, 6, 8, 6, c) + line(0, -1, 0, 6, c),
+  eye: c => path('M -8 0 q 8 -8 16 0 q -8 8 -16 0 z', c) + circ(0, 0, 2, c),
+  go: c => line(-7, 0, 6, 0, c) + pline('2,-4 6,0 2,4', c),
+  stop: c => line(-5, -5, 5, 5, c) + line(5, -5, -5, 5, c),
+};
+const lt = (x, y, t, s = '') => text(x, y, t, `text-anchor: start; ${s}`);
+const dot = (cx, cy, icon, col, o = {}) => circ(cx, cy, o.r || 12, `fill: ${C.ink}; stroke: ${col}; stroke-width: ${o.sw || 1.6}${o.dash ? '; stroke-dasharray: 3 3' : ''}`) + g(`translate(${cx} ${cy}) scale(${o.sc || 0.85})`, AI[icon](st(col, 1.8)));
+const ring = (cx, cy) => circ(cx, cy, 12, `fill: ${C.ink}; stroke: #55627c; stroke-width: 3`) + path(`M ${cx} ${cy - 12} a 12 12 0 1 1 -11.4 8.3`, st(C.gold, 3)) + g(`translate(${cx} ${cy}) scale(0.7)`, AI.stop(st(C.text, 2)));
+const badge = (cx, cy, n) => circ(cx, cy, 8, `fill: ${C.gold}`) + text(cx, cy + 4, n, `fill: ${C.ink}; font-weight: 600`);
+const rubble = (cx, fy) => poly(`${cx - 14},${fy} ${cx - 9},${fy - 12} ${cx - 2},${fy - 9} ${cx + 1},${fy}`, 'fill: #6c7280') + poly(`${cx - 3},${fy} ${cx + 2},${fy - 18} ${cx + 10},${fy - 13} ${cx + 14},${fy}`, 'fill: #838a99') + poly(`${cx - 8},${fy - 10} ${cx - 3},${fy - 22} ${cx + 4},${fy - 17} ${cx + 1},${fy - 9}`, 'fill: #5b6170');
+function actScene(o = {}) {
+  const fy = 160;
+  let s = room(6, 28, 56, 140, { fill: C.dim }) + room(358, 28, 56, 140, o.rightLit ? {} : { fill: C.dim });
+  s += rect(70, 176, 280, 34, `fill: ${C.dim}; stroke: ${C.edge}; stroke-width: 1.5`, 4);
+  s += room(70, 28, 280, 140, o.sel ? { stroke: C.gold, sw: 2 } : {});
+  s += rect(62, 118, 8, 42, `fill: ${C.room}`) + rect(350, 118, 8, 42, `fill: ${C.room}`);
+  s += pline('244,168 250,171 246,173 252,176', st('#8a97b0', 1.5));
+  s += crate(92, fy, 20, true) + crate(116, fy, 20, true) + barrel(262, fy) + crate(284, fy, 20) + sack(322, fy);
+  s += rubble(66, fy) + hero(200, fy);
+  if (o.rightLit) s += crate(376, fy, 20);
+  return s;
+}
+function actions(kind) {
+  let s = actScene({ sel: kind === 'B', rightLit: kind === 'C' });
+  if (kind === 'A') {
+    s += dot(162, 118, 'tent', C.text) + text(162, 144, '2 supplies', 'font-size: 10px');
+    s += ring(296, 104);
+    s += dot(354, 96, 'planks', C.text) + text(354, 114, '8 s', 'font-size: 10px');
+    s += dot(250, 172, 'pick', C.text) + lt(268, 176, '20 s', 'font-size: 10px');
+    s += dot(66, 96, 'pick', C.gold, { sw: 2.2 }) + text(66, 114, '40 s', `font-size: 10px; fill: ${C.gold}`);
+    s += rect(84, 38, 196, 56, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.2`, 5);
+    s += lt(94, 54, 'Clear the rubble', `fill: ${C.text}; font-weight: 600`) + lt(94, 70, 'By hand: 40 s, 40 stamina', 'font-size: 10px') + lt(94, 85, 'Pickaxe: 10 s, 20 stamina, 1 use', 'font-size: 10px');
+    s += dot(70, 250, 'search', C.text) + text(70, 282, 'Can do', '');
+    s += dot(210, 250, 'pick', C.amber, { dash: true }) + text(210, 282, 'No tool: slower', '');
+    s += ring(350, 250) + text(350, 282, 'Running: × stops it', '');
+    s += text(210, 312, 'On a phone, the first tap shows the cost and the second does it', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += rect(50, 134, 34, 30, `fill: none; stroke: ${C.gold}; stroke-width: 1.5; stroke-dasharray: 3 3`, 4);
+    s += rect(6, 222, 408, 102, `fill: ${C.panel}; stroke: ${C.line}; stroke-width: 1`, 6);
+    const B = [['S', 'search', 'Search', '6 s', '8 stamina'], ['C', 'tent', 'Camp', '2 supplies', ''], ['Q', 'pick', 'Clear west', '40 s', '40 stamina'], ['E', 'planks', 'Block east', '8 s', '1 crate'], ['X', 'pick', 'Knock below', '20 s, 1 use', '30 stamina']];
+    B.forEach(([k, ic, name, c1, c2], i) => {
+      const x = 13 + i * 80, y = 232, on = i === 2, col = on ? C.gold : '#7b88a3';
+      s += rect(x, y, 74, 82, `fill: ${on ? '#3a3220' : C.ink}; stroke: ${col}; stroke-width: ${on ? 2 : 1.2}`, 6);
+      s += lt(x + 7, y + 14, k, `font-size: 10px; font-weight: 600; fill: ${col}`);
+      s += g(`translate(${x + 37} ${y + 22})`, AI[ic](st(on ? C.gold : C.text, 1.8)));
+      s += text(x + 37, y + 48, name, `fill: ${C.text}; font-weight: 600`) + text(x + 37, y + 62, c1, 'font-size: 10px') + text(x + 37, y + 75, c2, 'font-size: 10px');
+    });
+  }
+  if (kind === 'C') {
+    const tgt = (x, y, w, h) => rect(x, y, w, h, `fill: none; stroke: ${C.gold}; stroke-width: 1.5; stroke-dasharray: 3 3`, 4);
+    s += tgt(50, 134, 34, 30) + badge(66, 122, '1');
+    s += badge(296, 118, '2');
+    s += tgt(232, 164, 36, 16) + badge(250, 190, '3');
+    s += badge(386, 124, '4');
+    s += lt(8, 236, 'Orders, in turn', `fill: ${C.text}; font-weight: 600`);
+    ['Clear the rubble', 'Search this room', 'Knock through below', 'Search next door'].forEach((t, i) => {
+      const y = 244 + i * 20;
+      s += rect(8, y, 190, 17, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4) + text(18, y + 12.5, String(i + 1), `fill: ${C.gold}; font-weight: 600`) + lt(30, y + 12.5, t, `fill: ${C.text}; font-size: 10px`) + g(`translate(188 ${y + 8.5}) scale(0.5)`, AI.stop(st(C.mute, 2.4)));
+    });
+    s += lt(214, 250, 'Tools', `fill: ${C.text}; font-weight: 600`);
+    [['go', 'G'], ['eye', 'V'], ['search', 'S'], ['pick', 'D'], ['planks', 'B'], ['tent', 'C'], ['stop', 'X']].forEach(([ic, k], i) => {
+      const x = 214 + i * 29, on = ic === 'pick', col = on ? C.gold : '#7b88a3';
+      s += rect(x, 260, 26, 26, `fill: ${on ? '#3a3220' : C.ink}; stroke: ${col}; stroke-width: ${on ? 2 : 1.2}`, 5) + g(`translate(${x + 13} 273) scale(0.75)`, AI[ic](st(on ? C.gold : C.text, 2))) + text(x + 13, 300, k, `font-size: 10px; fill: ${col}`);
+    });
+    s += lt(214, 318, 'Dig is picked: its targets light up', 'font-size: 10px');
+  }
+  return svg(420, 330, 'Mara in a storeroom with rubble to the west, an open door east and a cracked wall below', s);
+}
+sizes.Actions = page('Actions.dc.html', '6. Room actions',
+  'Today a selected room opens a side panel: lines of text, buttons such as “Search room (6s, 8 stamina)”, and a row of small chips for every wall and door. Each option shows the same moment: Mara in a storeroom with a search half done, rubble in the west door, an open door east and a wall below that she could knock through.', 1480, [
+  card('A', 'On the things themselves', actions('A'), [
+    ['How it reads', 'Everything Mara can act on carries a round icon where it stands: the crates, the rubble, the doorway, the cracked wall. The time sits under the icon, hover gives the full cost, and a click does it. A running job turns into a ring with × to stop it. The side panel goes away.'],
+    ['Seen in', 'This War of Mine: “icons on all objects of interest”, and a started task is “a round progress bar” cancelled with its × icon. Fallout Shelter puts an icon on a room when its goods are ready and you click it to collect.'],
+    ['Watch out', 'Only the time fits under an icon; stamina and tool uses wait for the hover card. A thing with two possible actions needs a small ring of choices around it, as The Sims does. A crowded room is a crowd of icons.'],
+  ], true),
+  card('B', 'A command bar for the selected room', actions('B'), [
+    ['How it reads', 'Click a room and one row of large buttons appears along the bottom of the screen: picture, name, full cost and a hotkey. Pointing at a button outlines the thing it acts on. The buttons replace the text rows and the chips.'],
+    ['Seen in', 'RimWorld and StarCraft: selecting something shows its command buttons, with hotkeys, at the bottom of the screen. (From memory.) Fallout Shelter: selecting a room brings up its upgrade and rush controls.'],
+    ['Watch out', 'The closest to today, so the cheapest to build, and every cost is readable at once. Attention is still split: the thing is in the room and its button is somewhere else. Three walls with two actions each is already six buttons.'],
+  ]),
+  card('C', 'Pick a tool, then mark targets', actions('C'), [
+    ['How it reads', 'A fixed toolbar holds the verbs: go, scout, search, dig, build, camp, cancel. Pick one and every valid target in sight lights up. Click targets in any room to add them to a list, and Mara works through the list in order.'],
+    ['Seen in', 'Oxygen Not Included and RimWorld: choose dig or sweep, mark the tiles, and the colonists get to it when they can. Every tool has a hotkey. (RimWorld from memory.)'],
+    ['Watch out', 'The only option that gives orders outside her room, and the natural base for handing work over to Mara later. It is also a new system, not only a new look: the list needs rules for what happens when a hunter arrives or stamina runs out.'],
+  ]),
+], 'Orders live in a toolbar in the bottom right corner: dig (G), mop (M), sweep (K), cancel (C), deconstruct (X), prioritize (P). You pick a tool and drag it over tiles, and each marked tile shows the tool’s icon until a duplicant has done it. Nobody is ordered by clicking a duplicant. Selecting a building opens a side panel with that building’s own buttons. (Corner and hotkeys are from a guide and the wiki. The marks on tiles, the 1 to 9 priority next to an active tool and the building panel are from memory.)',
+  'A. It finishes what you chose on boards 3 and 4: the room already shows what is in it and where the exits are, so it should also be where you act, and the marks between rooms from P0.5 simply become the buttons. I would add hotkeys so nothing needs a precise click. Keep C for the audience phase, when Mara should carry out a list by herself; A’s icons become C’s targets, so nothing is thrown away. I would not build the list now: it is a new system and it would push the audience out again.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -390,6 +484,7 @@ const boards = {
   'Intuition.dc.html': { x: 0, y: 1460, w: 1520, h: 1250, title: '4. Intuition' },
   'RoomKinds.dc.html': { x: 1600, y: 1460, w: 1520, h: 1250, title: '5. Rooms without names' },
   'Levels2.dc.html': { x: 3200, y: 1460, w: 1520, h: 1340, title: '1b. A level plate per enemy, read by Perception' },
+  'Actions.dc.html': { x: 0, y: 2920, w: 1520, h: 1480, title: '6. Room actions' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

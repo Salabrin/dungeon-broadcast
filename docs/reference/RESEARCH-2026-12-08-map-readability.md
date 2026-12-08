@@ -35,6 +35,14 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 - Fallout Shelter and This War of Mine show rooms with no labels; a room is known by what stands in it (memory).
 - A tint and a sign per room type: XCOM's base view, Two Point Hospital (memory).
 
+## Room actions
+
+- This War of Mine: point and click, "supplemented with icons on all objects of interest"; "any started task is illustrated with a round progress bar and can be canceled by pushing the x icon" ([analysis](https://gamedeveloper.com/design/learning-and-improving-upon-this-war-of-mine-a-ux-ui-analysis)). The same article finds the door icons needless clutter.
+- Fallout Shelter: a room that has produced something shows an icon to click; selecting a room shows its rush and upgrade controls ([guide](https://www.gamepressure.com/falloutshelter/interface-and-icons/z57a85)).
+- Oxygen Not Included: orders for duplicants sit in the bottom right corner ([guide](https://www.gamepressure.com/oxygen-not-included/main-screen/z39cfa)); dig G, mop M, sweep K, cancel C, deconstruct X, prioritize P ([wiki](https://oxygennotincluded.wiki.gg/wiki/Controls)). Pick a tool, drag over tiles, the tiles stay marked until done; a 1 to 9 priority sits beside the active tool; a selected building opens a side panel with its own buttons (these three from memory).
+- RimWorld and StarCraft: selecting something shows a row or grid of command buttons with hotkeys at the bottom of the screen (memory).
+- Pie menus: The Sims "extensively utilized pie menus for player-directed interaction"; about 3 to 12 items fit; selection depends on direction, not distance ([Wikipedia](https://en.wikipedia.org/wiki/Pie_menu)).
+
 ## Planner's recommendations (not decided)
 
 1. Level: a number plate above the group, coloured against Mara's level, "?" when only heard.
@@ -42,3 +50,4 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 3. Searched: the floor line changes colour once nothing is left; clutter is drawn as props.
 4. Intuition: a thought bubble with one of three signs above Mara, plus a mark left on the room.
 5. Rooms: about six families, each with a wall treatment and a few props; names on hover only.
+6. Room actions: icons on the things themselves with the time beneath and the full cost on hover, plus hotkeys; a tool-and-order-list interface kept for when Mara works from a list.

@@ -26,11 +26,11 @@ Nothing new until P0.7 comes back. The play link shows the accepted P0.6.
 ## Next
 
 - Codex builds P0.7; the planner reviews and republishes; Gilad plays.
-- The room-actions interface: options and references are being mocked for Gilad to pick from; a stage follows his pick.
+- The room-actions interface: three options are on board 6 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) (planner's pick: icons on the things themselves); a stage follows Gilad's pick.
 - After that: bigger rooms and a second tool, then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- A pick for the room-actions interface, once the mocks are up.
+- A pick for the room-actions interface: board 6 of the mock canvas.
 - The "+N" label on pack tiles was built as the planner proposed; say if you wanted only the arrow.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
