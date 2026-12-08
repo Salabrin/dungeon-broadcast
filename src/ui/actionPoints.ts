@@ -61,16 +61,18 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
     return retreat ? [destination(s,retreat,'retreat')] : [];
   }
   const points:ActionPoint[]=[];
+  const approach=act.type==='walk' ? trip(s,room) : null;
+  const travelTime=approach?.seconds ?? 0, travelStamina=(approach?.steps ?? 0)*RULES.walkCost;
   if(room.knowledge==='cleared' && (!room.searched || room.draught)) {
     const count=containerCount(room), fraction=room.searched ? 1 : 1-room.opened/Math.max(1,count);
     const title=room.draught ? senses.retry : text.search;
     const hunch=searchHunch(room);
-    points.push(point(room.id,'search',title,[choice(s,{type:'search',room:room.id},title,RULES.searchTime*fraction,RULES.searchCost*fraction)],
+    points.push(point(room.id,'search',title,[choice(s,{type:'search',room:room.id},title,travelTime+RULES.searchTime*fraction,travelStamina+RULES.searchCost*fraction)],
       [searchText.marks[room.mark], count ? searchText.resume(room.opened,count) : '',
         hunch ? living.thought[hunch] : '',room.draught && hiddenAt(s,room.id) ? senses.draught : '',searchText.odds(searchChance(s,room))]));
   }
   if(room.knowledge==='cleared' && !room.camp) {
-    points.push(point(room.id,'camp',text.camp,[choice(s,{type:'camp',room:room.id},text.camp,RULES.campTime,RULES.campCost)],
+    points.push(point(room.id,'camp',text.camp,[choice(s,{type:'camp',room:room.id},text.camp,travelTime+RULES.campTime,travelStamina+RULES.campCost)],
       [text.supply(RULES.campSupplies),ui.clearFacts]));
   }
   for(const dest of s.rooms) {
@@ -95,8 +97,9 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
   } else if(act.type==='search' || act.type==='camp') {
     running=points.find(p=>p.kind===act.type); duration=act.type==='search'?RULES.searchTime:RULES.campTime;
   } else if(act.type==='scout' || act.type==='walk') {
-    const id=act.type==='scout' ? act.room : act.path[0]!;
-    const kind=act.type==='scout' ? 'scout' : 'go';
+    const scout=act.type==='scout' ? act : act.after?.type==='scout' ? act.after : null;
+    const id=scout?.room ?? (act.type==='walk' ? act.path[act.path.length-1]! : act.room);
+    const kind=scout ? 'scout' : 'go';
     running=points.find(p=>p.room===id && p.kind===kind);
     if(!running) {running=destination(s,s.rooms[id]!,kind);points.push(running);}
     duration=act.type==='scout' ? RULES.scoutTime : RULES.walkTime*(s.hero.stamina<=0?2:1);
@@ -116,7 +119,7 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
       // At the entrance there may be no cleared neighbour. Offer a legal scout
       // from here before considering a blind crossing.
       const neighbour=neighbours(s,room.id).map(n=>n.room).find(r=>!check(s,{type:'scout',room:r.id}) && !(act.type==='scout' && act.room===r.id));
-      const alternate=points.find(p=>p!==running && p.state==='can do' && (p.kind==='search' || p.kind==='camp'));
+      const alternate=points.find(p=>p!==running && p.state==='can do' && (p.kind==='search' || p.kind==='camp' || p.kind==='remove'));
       running.interrupt=neighbour ? destination(s,neighbour,'scout').choices[0] : alternate?.choices[0];
       if(!running.interrupt) {
         const other=s.rooms.find(r=>!check(s,{type:'go',room:r.id}));

@@ -207,13 +207,13 @@ export const walls = {
     walls.method(id), time+' s', stamina ? stamina+' stamina' : '',
     id==='build' ? RULES.barricadeCost+' crate' : !['remove','hands'].includes(id) ? '1 use' : '',
   ].filter(Boolean).join(' · '),
+  attackWarning:'Barricade under attack',
   attack: (room:string) => 'Barricade under attack — '+room,
   remaining: (seconds:number) => Math.ceil(seconds)+' s left',
   locate: 'Show on map', approach:'Stand beside it to work here.',
   working: (method:string,toWall:boolean) => method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
     toWall ? 'Knocking through' : 'Clearing rubble',
   direction:(x:number,y:number) => x<0 ? 'West' : x>0 ? 'East' : y<0 ? 'Above' : 'Below',
-  choose:'Choose how to clear it in the room panel.',
 };
 
 export const creatureCard = {
@@ -227,8 +227,8 @@ export const creatureCard = {
 
 export const actionText = {
   search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
-  choose:'Choose a method', interrupt:'Choose a replacement order', stopAfterStep:'Stop after this crossing',
-  confirm:'Confirm', retreat:'Retreat', travel:'On the way', time:(s:number)=>Number(s.toFixed(1))+' s',
+  interrupt:'Interrupt with', stopAfterStep:'Stop after this crossing',
+  confirm:'Confirm', retreat:'Retreat', time:(s:number)=>Number(s.toFixed(1))+' s',
   cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
-  supply:(n:number)=>n+' supplies', uses:'1 tool use', noTrip:'—', chooseRoom:'Select a destination on the map.',
+  supply:(n:number)=>n+' supplies',
 };

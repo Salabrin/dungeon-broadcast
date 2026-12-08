@@ -1,9 +1,11 @@
+import { createMapActions } from '../ui/mapActions';
+import type { ActionPoint } from '../ui/actionPoints';
 import { placeCard } from '../ui/itemCard';
 import { RoomArt, containerTypes, containerX } from './roomArt';
 import { FOES, BOSS } from '../sim/content';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, type EdgeOrder, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { roomView, knowsContents, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems } from '../ui/floorItems';
 import { roomLabel, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -11,7 +13,7 @@ import { foeHeight, foeParts, heroParts, type Part } from './looks';
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
   state(): GameState;
-  edge(order: EdgeOrder): void;
+  order(order: Order): void;
   collect(id:number): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -39,11 +41,24 @@ const ladderLeft = (r: Room): number => roomX(r) + W - 38;
 const doorLeft = (a: Room, b: Room): number => roomX(a.col < b.col ? a : b) + W;
 
 export class FloorScene extends Phaser.Scene {
-  private edgeMarks = createMapEdges(id=>this.host.select(id),o=>this.host.edge(o),(a,b)=>{
+  private edgeMarks = createMapEdges((a,b)=>{
     this.follow = false;
     const s=this.host.state(), p=this.edgePosition(s.rooms[a]!,s.rooms[b]!);
     this.cameras.main.centerOn(p.x,p.y);
   });
+  private actions = createMapActions(o=>this.host.order(o));
+  invalidateActions():void { this.actions.invalidate(); }
+  private actionPosition(s:GameState,p:ActionPoint) {
+    const r=s.rooms[p.room]!, cam=this.cameras.main;
+    let x=roomX(r)+W/2,y=roomY(r)+H*.46;
+    if(p.to!==undefined) ({x,y}=this.edgePosition(r,s.rooms[p.to]!));
+    else if(p.kind==='camp') {x=roomX(r)+W*.57;y=groundY(r)-25;}
+    else if(p.kind==='search') {
+      x=roomX(r)+(containerX(Math.min(r.opened,Math.max(0,containerCount(r)-1))) ?? 22);
+      y=groundY(r)-50;
+    } else x+=(p.kind==='scout'?30:-30);
+    return {x:cam.width/2+(x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(y-cam.midPoint.y)*cam.zoom};
+  }
   private edgePosition(a:Room,b:Room) {
     const up=a.row<b.row?a:b;
     const wall= !this.host.state().edges.some(e=>e.kind!=='wall' &&
@@ -127,6 +142,7 @@ export class FloorScene extends Phaser.Scene {
   reset(): void {
     this.flash.clear();
     this.floorItems.reset();
+    this.actions.close();
     this.follow = true;
   }
 
@@ -167,6 +183,7 @@ export class FloorScene extends Phaser.Scene {
       this.occupied.push({x:p.x,y:p.y+20/cam.zoom,halfWidth:22/cam.zoom,height:40/cam.zoom});
       return {x:cam.width/2+(p.x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(p.y-cam.midPoint.y)*cam.zoom};
     });
+    this.actions.update(s,this.host.selected(),p=>this.actionPosition(s,p));
     this.hoverZones=[];
     this.actors.clear();
     this.drawRooms(s);

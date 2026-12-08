@@ -1,13 +1,11 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
-import { edgeOptions } from './edgeControls';
-import { roomView, obstacleAt, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchHunch, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
+import { obstacleAt, RULES, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { roomLabel, walls, senses, living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
+import { roomLabel, walls, living, TITLE, ui, toolName, searchText, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
-  selected(): RoomId | null;
-  order(order: Order): void;
+
 }
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
@@ -23,13 +21,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     <h3>${ui.carried}</h3><ul class="slots" id="carried"></ul>`;
   const portrait = ($('portrait') as HTMLCanvasElement).getContext('2d')!;
   const lines: [string, string][] = [];
-  let roomKey = '', sideKey = '', gearKey = '';
-
-  $('room').addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest('button');
-    if (b?.dataset.method) host.order({type:'edge',from:Number(b.dataset.from),to:Number(b.dataset.to),method:b.dataset.method});
-    else if (b?.dataset.order) host.order({ type: b.dataset.order as 'go', room: Number(b.dataset.room) });
-  });
+  let sideKey = '', gearKey = '';
 
   function meter(id: string, label: string, color: string): string {
     return `<div class="meter"><div><span>${label}</span><span id="${id}t"></span></div><div class="track"><i id="${id}b" style="background:${color}"></i></div></div>`;
@@ -66,69 +58,10 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       drawParts2d(portrait, heroParts(outfit(s)), 84, 222, 2.5);
     }
   }
-  interface Act { order: 'go' | 'scout' | 'dig' | 'camp' | 'search'; label: string; main?: boolean }
-  function refreshRoom(s: GameState): void {
-    const id = host.selected();
-    const room: Room | undefined = id === null ? undefined : s.rooms[id];
-    let title = ui.noSelection, facts: string[] = [mapHelp];
-    let acts: Act[] = [];
-    if (room && (room.knowledge !== 'unknown' || room.wallKnown)) {
-      const view = roomView(room);
-      const here = s.hero.at === room.id && s.act.type !== 'walk';
-      const steps = route(s, s.hero.at, room.id)?.length;
-      const trip = here ? ui.here : steps === undefined ? ui.noRoute : ui.trip(steps);
-      if (room.sealed) {
-        title = ui.cracked;
-        facts = [ui.behindWall, ui.digCost];
-        acts = [{ order: 'dig', label: ui.digThrough, main: true }];
-      } else if (here && fighting(s)) {
-        title = room.knowledge === 'detected' ? ui.fighting : ROOM[room.name] ?? ui.room;
-        const alive = foesAt(s,room.id).filter(f => f.hp > 0);
-        facts = [fightHere(FOE[alive[0]!.kind]![alive.length > 1 ? 1 : 0])];
-      } else if (view.look === 'seen') {
-        title = roomLabel(room);
-        facts = [ui.unknownFacts, scoutRisk(s.hero.scoutSkill), trip];
-        acts = [{ order: 'scout', label: ui.scoutCost, main: true }, { order: 'go', label: ui.goBlind }];
-      } else if (room.knowledge === 'scouted') {
-        title = ROOM[room.name] ?? ui.room;
-        facts = [room.memory.kind ? FOE[room.memory.kind]![room.memory.count>1 ? 1 : 0] : room.supplies ? supplyCache : '', trip];
-        acts = [{ order: 'go', label: here ? ui.fighting : ui.enter, main: true }, { order: 'scout', label: ui.scoutAgain }];
-      } else {
-        title = ROOM[room.name] ?? ui.room;
-        facts = [room.camp ? ui.campFacts : ui.clearFacts, trip];
-        acts = [{ order: 'go', label: fighting(s) ? ui.retreat : ui.go, main: true }];
-        facts.push([searchText.marks[room.mark],room.draught ? senses.draught : room.searched ? searchText.done : room.hunch || room.direction !== null ? '' : searchText.odds(searchChance(s,room))].filter(Boolean).join(' · '));
-        acts.push({ order: 'search', label: room.draught ? senses.retry : room.searched ? searchText.done : room.opened ? searchText.resume(room.opened,RULES.containers[room.mark]) : searchText.action });
-        if (!room.camp) acts.push({ order: 'camp', label: ui.makeCamp });
-      }
-      if (view.contents && !room.sealed) {
-        const m = view.contents.memory;
-        const hunch=searchHunch(room);
-        if (hunch) facts.push('“' + living.thought[hunch] + '”');
-        if (room.direction !== null) facts.push(living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction);
-        if (room.knowledge === 'cleared' && m.present) acts.push({order:'scout',label:ui.scoutCost});
-      }
-      if (!room.sealed && route(s,s.hero.at,room.id)?.some(id => s.rooms[id]!.memory.present)) facts.push(living.danger);
-    }
-    const model = acts.map((a) => ({ ...a, why: check(s, { type: a.order, room: room!.id }) }));
-    const options = id === s.hero.at ? s.rooms.flatMap(r => edgeOptions(s,id,r.id)) : [];
-    const key = JSON.stringify([id, title, facts, model, options]);
-    if (key === roomKey) return;
-    roomKey = key;
-    const why = model.find((a) => a.why && a.why !== 'alreadyThere' && a.why !== 'pickaxeBroken')?.why;
-    $('room').innerHTML = `<h2>${esc(title)}</h2>${facts.map((f) => `<p>${esc(f)}</p>`).join('')}` +
-      (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.why === 'pickaxeBroken' || a.why === 'sharperSenses' ? REFUSAL[a.why] : a.label)}</button>`).join('')}</div>` : '') +
-      (options.length ? `<div class="edge-orders">${options.map(({order:o,label,direction,why,refusal}) =>
-        `<button class="edge-order" data-from="${o.from}" data-to="${o.to}" data-method="${o.method}" title="${esc(refusal || label)}" ${why ? 'disabled' : ''}>
-          <strong>${esc(direction)}</strong> ${esc(label)}${why === 'noPickaxe' ? ' · '+esc(refusal) : ''}</button>`).join('')}</div>` : '') +
-      (why ? `<div class="why">${esc(REFUSAL[why])}</div>` : '');
-  }
-
   return {
     refresh(): void {
       const s = host.state();
       refreshSide(s);
-      refreshRoom(s);
       $('clock').textContent = ui.time + clock(s.time);
       $('count').textContent = ui.cleared(s.stats.cleared, s.rooms.length - 1);
     },
@@ -146,7 +79,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       lines.length = 0;
       lines.push([host.state().time > 0 ? ui.resumed : ui.opening, '']);
       $('log').innerHTML = `<li>${esc(lines[0]![0])}</li>`;
-      roomKey = sideKey = gearKey = '';
+      sideKey = gearKey = '';
     },
   };
 }
