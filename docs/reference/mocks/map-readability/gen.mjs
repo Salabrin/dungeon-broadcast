@@ -715,6 +715,23 @@ sizes.Tiers = page('Tiers.dc.html', '9b. Crate tiers',
 ], 'Nothing equivalent.',
   'One ladder for crates and for items, with the tier fixed when the crate is earned and shown at once by its colour, so the drop itself tells you how well you did. All sizes and times are first guesses from the measured floor.');
 
+// ---- 10. audience-only items ----
+const shapeGlyph = (cells, col) => { const u = 9, w = (Math.max(...cells.map(c => c[0])) + 1) * u, h = (Math.max(...cells.map(c => c[1])) + 1) * u; return `<svg role="img" aria-label="Pack shape" width="${w + 2}" height="${h + 2}" viewBox="0 0 ${w + 2} ${h + 2}" style="display: block; flex-shrink: 0">${cells.map(([a, b]) => rect(1 + a * u, 1 + b * u, u, u, `fill: ${C.panel}; stroke: ${col}; stroke-width: 1.4`)).join('')}</svg>`; };
+const gitem = (tier, name, cells, where, effect) => { const col = TIER[tier]; return `<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 2px; border-top: 1px solid ${C.line}"><div style="width: 40px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 3px">${shapeGlyph(cells, col)}</div><div style="flex-grow: 1; min-width: 0"><div style="font-weight: 600; color: ${col}; font-size: 15px">${name}</div><div style="color: ${C.mute}; font-size: 12px">${where}</div><div style="font-size: 13px; margin-top: 3px">${effect}</div></div></div>`; };
+const tierHead = (tier, label) => `<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px"><span style="width: 12px; height: 12px; border-radius: 3px; background: ${TIER[tier]}"></span><span style="${H}; font-weight: 600; font-size: 15px; color: ${TIER[tier]}">${label}</span></div>`;
+sizes.Gifts = page('Gifts.dc.html', '10. Audience-only items',
+  'Ten items that only a gift chest can hold, two per tier. Each one fits a slot and a pack shape the game already has, and each does one thing to the audience rules on board 8. Names are stand-ins and every number is a first guess.', 1400, [
+  plain('Common and uncommon', tierHead('common', 'Common') + `<div>${gitem('common', 'Ribbon', [[0, 0], [0, 1]], 'Neck · 2 cells', 'Dead air starts after 20 seconds without action, not 15.')}${gitem('common', 'Painted pot', [[0, 0], [1, 0], [0, 1]], 'Head · 3 cells · armour 1', 'A first fight against a kind of creature pays 2%, not 1%.')}</div>` +
+    tierHead('uncommon', 'Uncommon') + `<div>${gitem('uncommon', 'Showman’s gloves', [[0, 0], [1, 0]], 'Hands · 2 cells · armour 1', 'Each win in a streak pays 1% more, not 0.5%.')}${gitem('uncommon', 'Bell boots', [[0, 0], [0, 1], [1, 1]], 'Feet · 3 cells · armour 1', 'Walking never counts as dead air.')}</div>`),
+  plain('Rare and epic', tierHead('rare', 'Rare') + `<div>${gitem('rare', 'Sequin vest', [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]], 'Body · 5 cells · armour 2', 'Winning a fight she walked into blind pays 5% more, not 3%.')}${gitem('rare', 'Crowd’s cleaver', [[0, 0], [1, 0], [1, 1]], 'One hand · 3 cells · attack 4', 'A win against something above her level pays 2% more on top.')}</div>` +
+    tierHead('epic', 'Epic') + `<div>${gitem('epic', 'Daredevil’s buckle', [[0, 0], [1, 0], [2, 0]], 'Belt · 3 cells · armour 1 · opens the belt pockets', 'A win on a sliver of health pays double: 8% under a quarter, 16% under a tenth.')}${gitem('epic', 'Encore ring', [[0, 0]], 'Ring · 1 cell · stamina 10', 'The first knock-out on each floor costs no viewers.')}</div>`),
+  plain('Legendary, and the rules', tierHead('legendary', 'Legendary') + `<div>${gitem('legendary', 'Headliner’s halberd', [[0, 0], [1, 0], [0, 1], [0, 2], [0, 3]], 'Two hands · 5 cells · attack 12', 'Every bump of 5% or more is half again as large.')}${gitem('legendary', 'Gilded pickaxe', [[0, 0], [1, 0], [2, 0], [1, 1]], 'Tool · 4 cells · 6 uses', 'Each wall knocked through pays 5%.')}</div>` +
+    box('What a chest holds', '<div>One item of the chest’s own tier, either of the two with equal chance. A second copy can be merged like any other item, which raises its attack or armour and leaves its audience effect as it is.</div>') +
+    box('How the effects add up', '<div>Each effect changes one line of the table on board 8. Effects from different items add together. Nothing here changes how a fight is fought.</div>') +
+    para('Watch out', 'The effects only matter if the player can see them working, so a bump raised by an item should show the item’s mark beside the number. The legendary halberd makes surges much more likely; that is intended, and is the first thing to tune.')),
+], 'Nothing equivalent.',
+  'One audience effect per item and no new fight rules, so the first cut stays small. Together the ten let an outfit lean toward a style of play: walking in blind, close calls, streaks or pace. That is the first step toward the “oddly dressed” audience of the brief, where what Mara wears is part of the show.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -728,6 +745,7 @@ const boards = {
   'Triggers.dc.html': { x: 0, y: 4480, w: 1520, h: 1400, title: '8. What moves viewers' },
   'Chest.dc.html': { x: 1600, y: 4480, w: 1520, h: 1480, title: '9. Opening a gift' },
   'Tiers.dc.html': { x: 3200, y: 4480, w: 1520, h: 1340, title: '9b. Crate tiers' },
+  'Gifts.dc.html': { x: 0, y: 6040, w: 1520, h: 1400, title: '10. Audience-only items' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

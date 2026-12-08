@@ -37,6 +37,6 @@ P0.7 on the play link. An older save starts a fresh floor.
 
 ## Waiting on the director
 
-- Viewers: display, surge and triggers are approved (boards 7, 7b, 8 of the mock canvas); a gift is a tiered chest with an item found nowhere else. Waiting on his pick of the opening sequence (board 9) and his marks on the tier rule (9b), then the item list.
+- Viewers and gifts: display, surge, triggers, chest tiers and the full-screen opening are approved (boards 7 to 9b of the mock canvas). Waiting on his marks on the ten audience-only items (board 10); then the planner briefs it as two stages, viewers first and gifts second.
 - The "+N" label on pack tiles was built as the planner proposed; say if you wanted only the arrow.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
