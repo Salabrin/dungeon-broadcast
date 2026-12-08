@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: the character has leg and foot slots, jewellery slots, a belt slot that lets her carry more draughts, and one-handed weapons, two-handed weapons and shields. The slots are drawn over the matching part of her body, following games such as Path of Exile 2 and Diablo.
 - 2026-12-08: P0.2 is approved as briefed: Perception as sight range (base 2, +1 from the lamp cap) showing presence but not detail, with remembered rooms dimmed; sit, patrol and hunt behaviours, movers allowed into cleared rooms but never camps; Intuition as its own skill with hunches that are always true. The numbers stay tunable.
 - 2026-12-08: the asks after P0.1 run as two stages, P0.2 then P0.3 (the pack). Codex builds P0.2 while the inventory is still being chosen.
 - 2026-12-08: "Merge all" is a convenience that starts locked and is earned later (a skill, a passive, a piece of gear or the settlement).
@@ -25,6 +26,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.3): eleven slots: head, neck, body, belt, legs, feet, hands, main hand, off hand and two rings. A two-handed weapon empties the off hand and a shield takes a two-handed weapon off. Draughts are drunk from belt pockets: one without a belt, more with one. Different kinds of equipment may share a shape; kinds are told apart by picture and colour.
 - 2026-12-08 (P0.3, if the shape pack is chosen): body slots are laid over a silhouette of Mara, each at its place (asked for by Gilad). Items have small irregular shapes of 1 to 5 cells that hint at the object and turn in four directions (he asked for more than lines and squares); one shape family per kind of equipment, growing with grade.
 - 2026-12-08 (P0.3, if the shape pack is chosen): body slots sit beside the pack and gear is dragged between them. Controls are direct, as in other shape inventories: drag to move, right-click to wear or take off, a key or right-click to turn a held item, drop on a twin to merge, drop outside to leave on the floor. No side panel of buttons. Locked cells are shown as one hatched block with a lock.
 - 2026-12-08 (P0.3, if the shape pack is chosen): a pickup goes straight into the pack when a gap of its shape exists; otherwise it waits on the room's floor as an outline until the player makes room or leaves it. Auto-pack is a convenience earned later, like "merge all".

@@ -36,4 +36,8 @@ Source material for P0.2 and P0.3. It explains intent; it is not a specification
 
 Two traditions. Loot games (Diablo II, Path of Exile, Resident Evil 4) use rectangles only, sized by kind: in Diablo II from 1 by 1 for a potion to 2 by 4 for a great bow ([wiki](https://purediablo.com/d2wiki/Inventory_size)), with helms 2 by 2, body armour 2 by 3 and belts 2 by 1 (memory). Packing games (Dredge, Backpack Hero, Backpack Battles, Save Room) use irregular shapes that echo the object, with no shared standard ([overview](https://www.gaming.net/best-games-with-inventory-tetris/)).
 
+## Equipment slots
+
+Diablo 4 has helm, chest, gloves, legs and boots, an amulet and two rings, and a main and an off hand ([list](https://segmentnext.com/diablo-4/mechanics/item-slot-types)); the slots stand in two columns beside the character model (memory). Path of Exile 2 has helmet, body armour, gloves, boots, belt, amulet, two rings, two hands with a weapon swap, flasks and up to three charm slots, and the belt decides how many charm slots are open ([guide](https://mobalytics.gg/poe-2/guides/equipment-guide)); its slots are arranged like a body, helmet at the top, armour in the middle, weapons at the sides, belt under the armour, gloves and boots at the lower corners (memory). Diablo II draws the same arrangement over a figure, and its belts add rows of potion slots (memory).
+
 Mocks of the three options: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q
