@@ -56,7 +56,7 @@ function showWin(): void {
   if ($('win').classList.contains('on')) return;
   const s = state.stats;
   const mins = Math.round(state.time / 60);
-  $('ws').textContent = `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} rooms, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
+  $('ws').textContent = `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
   $('win').classList.add('on');
 }
 function newFloor(): void {
