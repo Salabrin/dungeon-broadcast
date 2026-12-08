@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { RULES, groupAt, exhausted, maxHp, staminaLimit, outfit, toolsInPack, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { createMapEdges } from '../ui/mapEdges';
+import { type EdgeOrder, RULES, groupAt, exhausted, maxHp, staminaLimit, outfit, toolsInPack, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems } from '../ui/floorItems';
 import { senses, living, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -7,6 +8,7 @@ import { foeHeight, foeParts, heroParts, type Part } from './looks';
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
   state(): GameState;
+  edge(order: EdgeOrder): void;
   collect(id:number): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -34,6 +36,16 @@ const ladderLeft = (r: Room): number => roomX(r) + W - 38;
 const doorLeft = (a: Room, b: Room): number => roomX(a.col < b.col ? a : b) + W;
 
 export class FloorScene extends Phaser.Scene {
+  private edgeMarks = createMapEdges(id=>this.host.select(id),o=>this.host.edge(o),(a,b)=>{
+    this.follow = false;
+    const s=this.host.state(), p=this.edgePosition(s.rooms[a]!,s.rooms[b]!);
+    this.cameras.main.centerOn(p.x,p.y);
+  });
+  private edgePosition(a:Room,b:Room) {
+    const up=a.row<b.row?a:b;
+    return a.row===b.row ? {x:doorLeft(a,b)+GAP/2,y:groundY(a)-24}
+      : {x:ladderLeft(up)+ladderWidth/2,y:roomY(up)+H+GAP/2};
+  }
   private floorItems = createFloorItems(id=>this.host.collect(id));
   private g!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
@@ -132,6 +144,10 @@ export class FloorScene extends Phaser.Scene {
     const s = this.host.state();
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
+    this.edgeMarks.update(s,(a,b)=>{
+      const cam=this.cameras.main, p=this.edgePosition(a,b);
+      return {x:cam.width/2+(p.x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(p.y-cam.midPoint.y)*cam.zoom};
+    });
     this.drawRooms(s);
     this.drawActors(s);
     this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom);
@@ -230,7 +246,7 @@ export class FloorScene extends Phaser.Scene {
     // Doors, ladders and cracked walls show once one side is cleared.
     for (const e of s.edges) {
       const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      if (a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
+      if (e.obstacle || e.barricade || a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
       if (a.row === b.row) {
         const left = a.col < b.col ? a : b;
         const x = doorLeft(a, b), y = groundY(left) - 48;

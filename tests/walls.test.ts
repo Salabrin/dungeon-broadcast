@@ -84,7 +84,7 @@ it('opens unseen rooms, horizontal and vertical walls and hidden passages, with 
     advance(s,19.9);
     expect(edgeBetween(s,pair.a,pair.b)).toBeUndefined();
     const events=advance(s,.1);
-    expect(events).toContainEqual({type:'pickaxeBroke'});
+    expect(events).toContainEqual({type:'toolBroke',tool:'pickaxe'});
     expect(s.hero.items).not.toContain(tool);
     expect(far.visible).toBe(true);
     expect(edgeBetween(s,pair.a,pair.b)?.kind).toBe(s.rooms[pair.a]!.row===far.row?'door':'ladder');
@@ -139,7 +139,7 @@ it('turns patrols away; a pursuing hunter announces and breaks through after exa
   expect([s.rooms[1]!.visible,hearing(s).includes(1),route(s,2,1)]).toEqual([false,false,null]);
   advance(s,.1);
   expect([g.at,g.direction]).toEqual([1,-1]);
-  Object.assign(g,{behaviour:'hunt',hunting:true,due:s.time});
+  Object.assign(g,{behaviour:'hunt',hunting:true,trail:2,due:s.time});
   expect(advance(s,.1)).toContainEqual({type:'attackStart',room:1});
   expect(edge.barricade!.attack!.remaining).toBe(20);
   const abandoned=structuredClone(s);

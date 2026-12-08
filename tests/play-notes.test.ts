@@ -86,7 +86,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
     expect(wall.sealed).toBe(false);
     if (i < 2) expect(toolsInPack(s)[0]!.usesLeft).toBe(2-i);
     else {
-      expect(completed).toContainEqual({type:'pickaxeBroke'});
+      expect(completed).toContainEqual({type:'toolBroke',tool:'pickaxe'});
       expect(toolsInPack(s)).toHaveLength(0);
     }
   }

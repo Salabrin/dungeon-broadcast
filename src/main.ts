@@ -52,6 +52,7 @@ const pack = createPack({state:()=>state,order:o=>{
 }});
 
 const scene = new FloorScene({
+  edge: o => { issue(state,o,pending); hud.refresh(); },
   collect: id => {
     const why=issue(state,{type:'pickUp',item:id},pending);
     if (!why && state.act.type==='walk') scene.followHero();

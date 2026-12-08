@@ -6,7 +6,7 @@ import { shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
-const tag=(i:Item)=>i.count>1?'×'+i.count:i.def==='pickaxe'?String(i.usesLeft):i.level?'+'+i.level:'';
+const tag=(i:Item)=>i.count>1?'×'+i.count:ITEMS[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
 const cells=(i:Item)=>footprint(i.def,i.turn);
 const bodyPositions: Record<Slot, number[]> = {
   head:[47,9,20,14],neck:[70,17,14,11],body:[47,34,24,23],belt:[47,51,23,10],legs:[47,68,22,19],feet:[47,88,21,12],

@@ -1,6 +1,6 @@
 export * from './types';
 export * from './obstacles';
-export { methodsFor } from './content';
+export { methodsFor, type ObstacleKind } from './content';
 export * from './game';
 export { RULES, maxHp, maxStamina, xpNeed } from './rules';
 export { ITEMS, type ItemDef, type Slot } from './content';

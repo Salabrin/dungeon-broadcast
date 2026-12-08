@@ -95,15 +95,19 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       dest = g.run[index + g.direction];
       if (dest !== undefined && !neighbours(s,g.at).some(n => n.room.id === dest)) {
         g.direction *= -1;
+        if (edgeBetween(s,g.at,dest)?.barricade && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
         continue;
       }
     } else {
       const near = explore(s, g.at, RULES.giveUpRange).find(n => n.id === s.hero.at);
-      // A hunter can continue an existing pursuit up to a barricade, but
-      // cannot acquire Mara by seeing or hearing through one.
-      if (!near && !(g.hunting && explore(s,g.at,RULES.giveUpRange,() => true,true).some(n => n.id === s.hero.at))) g.hunting = false;
-      else if (near && near.distance <= RULES.huntRange) g.hunting = true;
-      const goal = g.hunting ? s.hero.at : g.home;
+      if (near && (near.distance <= RULES.huntRange || g.hunting)) {
+        g.hunting = true;
+        g.trail = s.hero.at;
+      } else if (g.at === g.trail || g.trail === undefined) {
+        g.hunting = false;
+        delete g.trail;
+      }
+      const goal = g.hunting ? g.trail! : g.home;
       if (goal !== g.at) dest = explore(s, g.at, Infinity, pass,true).find(n => n.id === goal)?.first;
     }
     if (dest === undefined || !pass(s.rooms[dest]!)) continue;

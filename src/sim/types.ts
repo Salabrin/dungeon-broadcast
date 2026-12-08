@@ -25,6 +25,7 @@ export interface Group {
   run: RoomId[];
   direction: number;
   hunting: boolean;
+  trail?: RoomId;
   due: number;
   from: RoomId;
   movedAt: number;
@@ -180,7 +181,7 @@ export type Refusal =
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
-  | { type: 'attackStart' | 'barricadeBroken' | 'edgeOpened' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
+  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'edgeOpened' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }
@@ -196,7 +197,7 @@ export type GameEvent =
   | { type: 'noticed'; room: RoomId }
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }
-  | { type: 'pickaxeBroke' }
+  | { type: 'toolBroke'; tool: string }
   | { type: 'searched'; room: RoomId; found: boolean }
   | { type: 'searchSkill'; skill: number }
   | { type: 'scoutSkill'; skill: number }

@@ -47,7 +47,7 @@ export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
 export function wearTool(s: GameState, tool: Item, events: GameEvent[]) {
   if (--tool.usesLeft === 0) {
     s.hero.items.splice(s.hero.items.indexOf(tool),1);
-    events.push({type:'pickaxeBroke'});
+    events.push({type:'toolBroke',tool:tool.def});
   }
 }
 
