@@ -32,6 +32,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.4, by the builder): the side pouch is a one-cell floor pickup. Collecting it opens its two columns. This applies the floor-loot rule to the P0.3 expansion.
 - 2026-12-08 (P0.4): supply crates are still collected automatically. Tapping loot in another room walks Mara there first. Hearing reaches Perception + 2 rooms; only groups that move make a rustle; a rustle in a never-seen room shows a mark with no outline. Two passages a floor, both shortcuts, needing Perception 2 and 3; a search that falls short reports a draught and may be repeated; a found passage is an ordinary door, for enemies too. The in-sight label "Movement" becomes "Occupied".
 - 2026-12-08 (P0.3, by the builder): merging pickaxes adds the gained levels to the surviving tool's remaining uses. The side pouch opens its two columns as soon as it is found. D drinks the hovered pocket or pack draught.
 - 2026-12-08 (P0.2, by the builder): when several extras are in hunch range, prefer the pickaxe, then gear, then a cracked wall; equal choices favour the nearer room.

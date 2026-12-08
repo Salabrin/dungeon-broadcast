@@ -18,7 +18,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 5. Hover a two-handed weapon while holding a shield, read the card, then wear it.
 6. Merge a twin. Put a draught on the belt and drink in a fight you are losing.
 
-## Known wrong
+## Known wrong in the published P0.3
 
 - Draughts may make fights too safe: a belt pocket holds a stack of 3, and the careful automated player is knocked out no more often than before enemies moved.
 - Items in the pack show only an icon, with no name or merge level. The figure behind the body slots is hard to read.
@@ -30,7 +30,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- P0.4, things you notice (loot on the floor, rustles, secret passages), from Gilad's notes after playing P0.3: brief ready for Codex, branching from main, at [stages/P0.4/NOTE.md](stages/P0.4/NOTE.md).
+- P0.4 is built on `stage/p0.4-senses`. The planner reviews the branch and republishes for Gilad's playtest. [Build stamp and evidence](stages/P0.4/NOTE.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. Drinking mid-fight is a first taste of it. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
