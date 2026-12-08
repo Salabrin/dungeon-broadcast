@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
-const {createGame,advance,issue,reachable,changeIfWorn,firstFit,carried}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : {v:3,state:{rooms:[],time:20}};
 
@@ -18,10 +18,12 @@ function findPack(){
           const copy=structuredClone(s);
           issue(copy,{type:'wear',item:shield.id});
           issue(copy,{type:'wear',item:belt.id});
+          const oneHand=copy.hero.items.find(i=>reachable(copy,i) && ITEMS[i.def].hands===1);
+          if (oneHand) issue(copy,{type:'wear',item:oneHand.id});
           const weapon=copy.hero.items.find(i=>i.id===axe.id);
           if(weapon.place.type==='floor') issue(copy,{type:'pickUp',item:weapon.id});
           const delta=changeIfWorn(copy,weapon)?.delta;
-          if(weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+          if(oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
             return {s:copy,axe:axe.id};
           }
         }
@@ -33,6 +35,19 @@ function findPack(){
   throw Error('no natural two-hand, shield and belt capture state');
 }
 await capture('p03',4,legacy,async({open,folder,summary,clock})=>{
+  const opening=await open(createGame(4));
+  await opening.click('button[data-speed="4"]');
+  const room=await opening.evaluate(()=>window.__game.roomPoint(1));
+  const bounds=await (await opening.$('#map canvas')).boundingBox();
+  await opening.mouse.click(bounds.x+room.x,bounds.y+room.y);
+  await opening.click('#room button[data-order="go"]');
+  await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
+  await opening.click('#room button[data-order="search"]');
+  await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
+  await opening.click('#openPack');
+  await opening.waitForFunction(()=>window.__game.state().time>=60);
+  await opening.close();
+  summary.playedOpeningMinute=true;
   const {s,axe}=findPack();
   const page=await open(s);
   const shot=name=>page.screenshot({path:folder+'/'+name+'.png'});
@@ -91,6 +106,14 @@ await capture('p03',4,legacy,async({open,folder,summary,clock})=>{
   await page.setViewport({width:420,height:800});await wait(200);
   assert.ok(await page.$eval('.pack-scroll',e=>e.scrollWidth<=e.clientWidth+1));
   await shot('08-phone');
+  await page.setViewport({width:1440,height:900});
+  // Drink directly from the hovered belt pocket. Verify the same stack the player used.
+  const pocket=(await state()).hero.items.find(i=>i.def==='health' && i.place.type==='pocket');
+  assert.ok(pocket);
+  await pos('#pockets [data-item="'+pocket.id+'"]');
+  const drinks=(await state()).stats.drunk;
+  await page.keyboard.press('d');
+  assert.equal((await state()).stats.drunk,drinks+1);
   const stored=await state();
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__game);

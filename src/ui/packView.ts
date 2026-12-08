@@ -6,6 +6,13 @@ import { ITEM, REFUSAL, ROOM, SLOT, packText as T } from './strings';
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
 const icons: Record<string,string> = {
+  ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
+  cleaver:'M5 27l8-9 3 3-8 8z M12 17l9-12 8 6-11 12z',
+  shovel:'M4 27l12-12 M16 15l-2-5 9-7q8 5 4 12l-8 3z',
+  fireaxe:'M5 28 23 5 M15 8q6 3 9-1l5 7q-4 5-9 5l-1-5-7-1z',
+  halberd:'M6 29 23 5 27 2 25 9 M16 13q6 1 9-4l2 8q-5 4-10 3',
+  health:'M12 4h8m-6 0v8L7 23q-2 5 3 5h12q5 0 3-5l-7-11V4 M12 21h8m-4-4v8',
+  tonic:'M12 4h8m-6 0v8L7 23q-2 5 3 5h12q5 0 3-5l-7-11V4 M17 16l-4 5h5l-4 5',
   weapon:'M6 27 24 8 27 5 M16 9 24 17 M6 27 9 21', head:'M5 21a11 11 0 0 1 22 0v3H5z M10 24v3m12-3v3',
   body:'m6 9 6-4 4 4 4-4 6 4-3 6-3-2v14H11V13l-3 2z', hands:'M8 26V14q2-4 4 0V9q2-4 4 0v4-6q3-3 4 1v6q4-4 4 1v11z',
   tool:'M6 28 22 8 M10 6q13-3 18 11', shield:'M6 6h20v11q-2 7-10 11Q6 21 6 17z', belt:'M3 12h26v8H3z M12 10h8v12h-8z',
@@ -13,7 +20,12 @@ const icons: Record<string,string> = {
   ring1:'M8 20a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M12 10l4-5 4 5-4 4z',
   neck:'M5 5q8 24 11 17Q23 15 27 5 M13 24l3-5 4 5-4 5z', draught:'M12 5h8m-6 0v8L7 24q-1 4 3 4h12q4 0 3-4l-7-11V5',
 };
-const icon=(item:Item)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[ITEMS[item.def]!.slot]}" /></svg>`;
+const hues:Record<string,string> = {
+  health:'#f1a39b',tonic:'#85d9cf',weapon:'#c4d6e8',fireaxe:'#eab080',halberd:'#ccbddb',
+  shield:'#97b7c8',body:'#a1c4be',head:'#d0c3ad',hands:'#c7b298',belt:'#d6ad80',tool:'#dfbd86',
+  feet:'#ccb39d',legs:'#a1b3c9',ring1:'#d9c390',neck:'#9fcaca',
+};
+const icon=(item:Item)=>`<svg style="color:${hues[item.def]??hues[ITEMS[item.def]!.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[item.def]??icons[ITEMS[item.def]!.slot]}" /></svg>`;
 const name=(i:Item)=>ITEM[i.def]+(i.level?' +'+i.level:'');
 const cells=(i:Item)=>footprint(i.def,i.turn);
 const tag=(i:Item)=>i.count>1?'×'+i.count:i.def==='pickaxe'?String(i.usesLeft):i.level?'+'+i.level:'';
@@ -63,7 +75,7 @@ export function createPack(host:PackHost) {
     if(held && (!itemById(held.id) || !reachable(s,itemById(held.id)!))) held=null;
     const pack=carried(s), width=packWidth(s);
     el('spaceLeft').textContent=T.free(width*RULES.packHeight-pack.reduce((v,i)=>v+cells(i).length,0));
-    el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><span>${T.locked}</span></div>`:'')+
+    el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span>${T.locked}</span></div>`:'')+
       pack.map(i=>shapeHtml(i,false)).join('');
     const onFloor=s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at);
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
@@ -117,7 +129,7 @@ export function createPack(host:PackHost) {
     const e=document.elementFromPoint(held.px,held.py);
     const under=itemElement(e);
     const other=under && itemById(Number(under.dataset.item));
-    if(other && other.id!==i.id && other.def===i.def && ITEMS[i.def]!.slot!=='tool')
+    if(other && other.id!==i.id && other.def===i.def)
       return {type:'merge',item:i.id,target:other.id};
     const slot=e?.closest<HTMLElement>('[data-slot]')?.dataset.slot as Slot|undefined;
     if(slot) return {type:'wear',item:i.id,slot};

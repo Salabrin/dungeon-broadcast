@@ -115,3 +115,15 @@ it('replays identical inventory orders through saves', () => {
   expect(run()).toEqual(run());
 });
 
+
+it('adds only the gained level to the surviving pickaxe uses and keeps occupied gear locked in a fight', () => {
+  const s=createGame(4), a=grant(s,'pickaxe'), b=grant(s,'pickaxe');
+  b.usesLeft=1;
+  expect(issue(s,{type:'merge',item:a.id,target:b.id})).toBeNull();
+  expect([b.level,b.usesLeft]).toEqual([1,2]);
+  const axe=grant(s,'fireaxe');
+  s.act={type:'fight',t:0};
+  expect(issue(s,{type:'wear',item:axe.id})).toBe('busyFighting');
+  expect(issue(s,{type:'leave',item:1})).toBe('busyFighting');
+  expect(s.hero.items[0]!.place).toEqual({type:'body',slot:'weapon'});
+});

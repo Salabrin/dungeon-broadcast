@@ -106,7 +106,7 @@ export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
     return s.act.type==='fight' && p.type!=='pocket' ? 'packInFight' : null;
   }
   if (s.act.type==='fight') return 'busyFighting';
-  if (s.act.type==='dig' && i.def==='pickaxe' && p.type==='pack' && order.type==='leave') return 'toolBusy';
+  if (s.act.type==='dig' && i.def==='pickaxe' && p.type==='pack' && (order.type==='leave' || order.type==='merge')) return 'toolBusy';
   switch (order.type) {
     case 'move': return fits(s,i,order.x,order.y,order.turn) ? null : 'noFit';
     case 'turn': return p.type==='pack' && fits(s,i,p.x,p.y,order.turn) ? null : 'noFit';
@@ -124,7 +124,7 @@ export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
     }
     case 'merge': {
       const target=s.hero.items.find(o=>o.id===order.target);
-      if (!target || target.id===i.id || target.def!==i.def || !reachable(s,target) || kind==='tool') return 'notTwins';
+      if (!target || target.id===i.id || target.def!==i.def || !reachable(s,target)) return 'notTwins';
       return (kind==='draught' ? target.count>=RULES.stackCap : target.level>=RULES.mergeCap) ? 'atCap' : null;
     }
   }
@@ -152,7 +152,11 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
         const n=Math.min(RULES.stackCap-other.count,i.count);
         other.count+=n; i.count-=n;
         if (!i.count) remove();
-      } else { other.level=Math.min(RULES.mergeCap,other.level+i.level+1); remove(); }
+      } else {
+        const level=Math.min(RULES.mergeCap,other.level+i.level+1);
+        if (other.def==='pickaxe') other.usesLeft+=level-other.level;
+        other.level=level; remove();
+      }
       break;
     }
     case 'drink':
