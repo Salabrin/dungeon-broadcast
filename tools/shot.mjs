@@ -1,100 +1,198 @@
-/**
- * `npm run shot` plays the built game in a real browser and saves screenshots to artifacts/shots/<stamp>/.
- * It is how an agent looks at its own work: read the PNGs, do not trust the exit code alone.
- * It drives the game only through the opt-in #debug handle and real clicks.
- */
+/** Exercise a built floor in Chrome using real pointer/buttons and the opt-in debug clock. */
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
+import { tsImport } from 'tsx/esm/api';
 
+const { createGame } = await tsImport('../src/sim/index.ts', import.meta.url);
 const out = `artifacts/shots/${new Date().toISOString().replace(/[:.]/g, '-')}`;
 mkdirSync(out, { recursive: true });
 const port = 4173 + Math.floor(Math.random() * 500);
-// Run Vite's own script with node, so that kill() stops the server itself and not just a wrapper.
+const url = `http://localhost:${port}/#debug`;
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const errors = [];
+const summary = {};
 let browser;
 try {
-  await sleep(2500);
+  await sleep(2000);
   browser = await puppeteer.launch({
     executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-    args: ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader', '--window-size=1440,900'],
+    args: ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader'],
     defaultViewport: { width: 1440, height: 900 },
   });
-  const page = await browser.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });
-  await page.goto(`http://localhost:${port}/#debug`, { waitUntil: 'networkidle0' });
-  await sleep(1500);
-  await page.screenshot({ path: `${out}/1-start.png` });
+  async function openSave(raw) {
+    const page = await browser.newPage();
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.evaluateOnNewDocument(save => {
+      if (sessionStorage.getItem('injected')) return;
+      sessionStorage.setItem('injected', '1');
+      localStorage.setItem('dungeon-broadcast-save-v1', save);
+    }, raw);
+    await page.goto(url, { waitUntil: 'networkidle0' });
+    await page.waitForSelector('#map canvas');
+    return page;
+  }
 
-  // The game clock must keep real time at 1x. A fast clock here means the frame loop is double-counting.
-  const rate = await page.evaluate(async () => {
-    const s = window.__game.state(); const t0 = s.time, r0 = performance.now();
-    await new Promise((r) => setTimeout(r, 3000));
-    return (s.time - t0) / ((performance.now() - r0) / 1000);
+  const legacy = process.env.P0_SAVE ? readFileSync(process.env.P0_SAVE, 'utf8') :
+    JSON.stringify({v:1,state:{rooms:[],hero:{tools:['pickaxe']}}});
+  const oldPage = await openSave(legacy);
+  summary.oldSave = await oldPage.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1'));
+    return {version:stored.v, rooms:stored.state.rooms.length, cleared:stored.state.stats.cleared, tools:stored.state.hero.tools};
   });
-  if (rate < 0.7 || rate > 1.15) errors.push(`game clock runs at ${rate.toFixed(2)}x real time at 1x speed`);
+  assert.deepEqual(summary.oldSave, {version:2,rooms:32,cleared:0,tools:[]});
+  await oldPage.close();
 
-  // Scout the first room, then walk in, using the real buttons.
-  const canvas = await page.$('#map canvas');
-  const box = await canvas.boundingBox();
-  const first = await page.evaluate(() => { const s = window.__game.state(); return s.rooms.find((r) => r.knowledge === 'detected' && !r.sealed).id; });
-  await page.evaluate((id) => window.__game.select(id), first);
-  await sleep(300);
-  await page.click('#room button[data-order="scout"]');
-  await page.evaluate(() => window.__game.setSpeed(4));
-  await sleep(2500);
-  await page.screenshot({ path: `${out}/2-scouted.png` });
-  await page.click('#room button[data-order="go"]');
-  await sleep(1800);
-  await page.screenshot({ path: `${out}/3-fight.png` });
-  await sleep(6000);
-  // A real click on the map: the middle of the canvas, to prove clicks select rooms.
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await sleep(300);
-  await page.screenshot({ path: `${out}/4-after.png` });
-  // Jump far ahead through the debug handle to see a mid-game screen.
-  const summary = await page.evaluate(() => {
-    const g = window.__game; const s = g.state();
-    for (let i = 0; i < 400 && !s.won; i++) {
+  const page = await openSave(JSON.stringify({v:2,state:createGame(3)}));
+  const shot = label => page.screenshot({path:out + '/' + label + '.png'});
+  const point = async id => {
+    const box = await (await page.$('#map canvas')).boundingBox();
+    const pos = await page.evaluate(id => window.__game.roomPoint(id), id);
+    return {x:box.x + pos.x, y:box.y + pos.y};
+  };
+  const clickRoom = async id => {
+    const p = await point(id);
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('#room button[data-room="' + id + '"]');
+  };
+  const act = async order => page.click('#room button[data-order="' + order + '"]:enabled');
+  const waitAct = type => page.waitForFunction(type => window.__game.state().act.type === type, {}, type);
+  const tick = async t => { await page.evaluate(t => window.__game.advance(t),t); await sleep(120); };
+
+  summary.stamp = await page.$eval('#build', e => e.textContent);
+  await shot('1-start');
+  summary.rate = await page.evaluate(async () => {
+    const s = window.__game.state(), t = s.time, start = performance.now();
+    await new Promise(r => setTimeout(r, 5000));
+    return (s.time - t) / ((performance.now() - start) / 1000);
+  });
+  if (summary.rate < 0.7 || summary.rate > 1.15) errors.push('game clock at ' + summary.rate.toFixed(2) + 'x');
+  const first = await page.evaluate(() => window.__game.state().rooms.find(r => r.knowledge === 'detected').id);
+  await clickRoom(first);
+  await act('scout');
+  await waitAct('idle');
+  await shot('2-scouted');
+  await act('go');
+  await waitAct('fight');
+  await shot('3-fight');
+  await waitAct('idle');
+  await clickRoom(first);
+  await shot('4-after');
+  await act('search');
+  await waitAct('idle');
+  const searched = await page.evaluate(() => {
+    window.__game.setSpeed(0);
+    const s = window.__game.state();
+    return {hero:s.hero, room:s.rooms[s.hero.at], rng:s.rng};
+  });
+  await page.reload({waitUntil:'networkidle0'});
+  const restored = await page.evaluate(() => {
+    window.__game.setSpeed(0);
+    const s = window.__game.state();
+    return {hero:s.hero, room:s.rooms[s.hero.at], rng:s.rng};
+  });
+  assert.deepEqual(restored,searched);
+  assert.equal(restored.room.searched,true);
+  summary.searchReload = true;
+
+  // The first fork has a ladder. Choose the room at its far end by clicking its drawing.
+  const ladder = await page.evaluate(() => {
+    const s = window.__game.state(), id = s.hero.at;
+    const e = s.edges.find(e => e.kind === 'ladder' && (e.a === id || e.b === id));
+    return e.a === id ? e.b : e.a;
+  });
+  await clickRoom(ladder);
+  await act('go');
+  await tick(1.5);
+  await sleep(800);
+  assert.equal(await page.evaluate(() => window.__game.state().act.type),'walk');
+  await shot('4b-mid-climb');
+  await tick(20);
+
+  // Play on from the climb. Every action goes through issue; stop at a cleared non-camp room.
+  summary.midgame = await page.evaluate(() => {
+    const g = window.__game, s = g.state();
+    const home = s.rooms.find(r => r.entrance);
+    for (let n = 0; n < 3000; n++) {
+      const here = s.rooms[s.hero.at];
       if (s.act.type === 'idle') {
-        const here = s.rooms[s.hero.at];
-        if (!(here.camp && s.hero.hp < 40)) {
-          const t = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed).sort((a, b) => a.level - b.level)[0];
-          if (t && g.issue({ type: 'go', room: t.id })) g.issue({ type: 'go', room: s.rooms.find((r) => r.entrance).id });
+        if (s.stats.cleared >= 10 && !here.camp && s.hero.stamina > 10) break;
+        const low = s.hero.hp < 30 || s.hero.stamina < 32;
+        if (here.camp && (s.hero.hp < 30 + 8*s.hero.level || s.hero.stamina < 90)) {
+          g.advance(2); continue;
+        }
+        if (low && !here.camp) g.issue({type:'go',room:home.id});
+        else {
+          const targets = s.rooms.filter(r => ['detected','scouted'].includes(r.knowledge) && !r.sealed)
+            .sort((a,b) => a.depth-b.depth);
+          g.issue({type:'go',room:targets[0].id});
         }
       }
-      g.advance(2);
-      if (s.stats.cleared >= 9) break;
+      g.advance(0.5);
     }
-    return { cleared: s.stats.cleared, level: s.hero.level, ko: s.stats.knockouts, time: Math.round(s.time) };
+    return {cleared:s.stats.cleared, level:s.hero.level, knockouts:s.stats.knockouts};
   });
-  await sleep(1200);
-  await page.screenshot({ path: `${out}/5-midgame.png` });
-  // Gear and camp through the real buttons: wear the first pack item, then set up camp where Mara stands.
-  const wore = await page.evaluate(() => { const b = document.querySelector('#pack button[data-item]:not([disabled])'); if (b) b.click(); return !!b; });
-  await page.evaluate(() => { const g = window.__game; g.select(g.state().hero.at); });
+  assert.ok(summary.midgame.cleared >= 10);
+  await page.click('#find');
+  await sleep(1600);
+  const here = await page.evaluate(() => window.__game.state().hero.at);
+  await clickRoom(here);
+  await shot('5-midgame');
+
+  // Real wheel, in both directions. A room under the cursor stays there between free zoom levels.
+  await page.mouse.move(...Object.values(await point(here)));
+  await page.mouse.wheel({deltaY:150});
   await sleep(400);
-  const camped = await page.evaluate(() => { const b = document.querySelector('#room button[data-order="camp"]:not([disabled])'); if (b) b.click(); return !!b; });
-  await sleep(3500);
-  await page.screenshot({ path: `${out}/5b-gear-camp.png` });
-  Object.assign(summary, { wore, camped, campsAfter: await page.evaluate(() => window.__game.state().rooms.filter((r) => r.camp).length) });
-  await page.setViewport({ width: 420, height: 800 });
-  await sleep(800);
-  await page.screenshot({ path: `${out}/6-phone.png` });
-  // The end screen, forced: this checks the overlay only, not that the floor can be won (the bot tests cover that).
-  await page.setViewport({ width: 1440, height: 900 });
-  await page.evaluate(() => { window.__game.state().won = true; });
+  const before = await point(here);
+  await page.mouse.move(before.x,before.y);
+  await page.mouse.wheel({deltaY:-80});
+  await sleep(400);
+  const after = await point(here);
+  assert.ok(Math.hypot(after.x-before.x,after.y-before.y) < 4, 'wheel anchor drift');
+  await page.mouse.wheel({deltaY:-3000});
+  await sleep(400);
+  const drag = await point(here);
+  await page.mouse.move(drag.x,drag.y);
+  await page.mouse.down();
+  await page.mouse.move(drag.x-70,drag.y+40,{steps:8});
+  await page.mouse.up();
+  await sleep(200);
+  const moved = await point(here);
+  assert.ok(Math.abs(moved.x-drag.x)>30 && Math.abs(moved.y-drag.y)>10,'two-axis drag');
+  await page.mouse.wheel({deltaY:4000});
+  await sleep(400);
+  await shot('5a-whole-floor');
+  await clickRoom(here);
+  await page.click('#pack button[data-item]:enabled');
+  await act('camp');
+  await tick(8.2);
+  assert.equal(await page.evaluate(() => window.__game.state().rooms[window.__game.state().hero.at].camp),true);
+  await shot('5b-gear-camp');
+  await page.setViewport({width:420,height:800});
+  await page.click('#find');
   await sleep(600);
-  await page.screenshot({ path: `${out}/7-end-screen.png` });
-  writeFileSync(`${out}/result.json`, JSON.stringify({ errors, summary, rate }, null, 1));
-  console.log(`shots: ${out}  errors: ${errors.length}  clock ${rate.toFixed(2)}x  ${JSON.stringify(summary)}`);
-  for (const e of errors.slice(0, 5)) console.log('  error:', e.slice(0, 300));
+  const phone = await point(here);
+  await page.mouse.move(phone.x,phone.y);
+  await page.mouse.wheel({deltaY:-720});
+  await sleep(400);
+  await clickRoom(here);
+  await shot('6-phone');
+  await page.setViewport({width:1440,height:900});
+  // Only the end overlay is staged. Floor completion is covered by normal bot play.
+  await page.evaluate(() => { window.__game.state().won = true; });
+  await sleep(300);
+  await shot('7-end-screen');
+} catch (err) {
+  errors.push(String(err));
+  process.exitCode = 1;
 } finally {
+  writeFileSync(out + '/result.json', JSON.stringify({errors,summary}, null, 2));
+  console.log(JSON.stringify({out,errors,summary}));
   await browser?.close();
   server.kill();
 }
-process.exit(errors.length ? 1 : 0);
+if (errors.length) process.exitCode = 1;
+

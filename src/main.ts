@@ -17,6 +17,7 @@ function load(): GameState | null {
 function save(state: GameState): void {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
+window.addEventListener('pagehide', () => save(state));
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
 let state = load() ?? createGame(freshSeed());
