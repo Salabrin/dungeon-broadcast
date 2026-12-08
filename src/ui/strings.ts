@@ -174,6 +174,7 @@ export const living = {
 };
 
 export const packText = {
+  upgrade:'Higher main stat than equipped',
   extraCells:'Additional cells',tap:'Tap / click',open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
   belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
   free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',

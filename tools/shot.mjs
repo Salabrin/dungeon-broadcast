@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
+import {inspectSlots} from './shot-slots.mjs';
 import {inspectShow} from './shot-show.mjs';
 import {inspectWalls} from './shot-walls.mjs';
 import {inspectSenses} from './shot-senses.mjs';
@@ -45,6 +46,7 @@ function findPack(){
   throw Error('no natural two-hand, shield and belt capture state');
 }
 await capture('p06',7,legacy,async({open,folder,summary,clock})=>{
+  await inspectSlots({open,folder,summary});
   await inspectShow({open,folder,summary});
   await inspectWalls({open,folder,summary});
   await inspectSenses({open,folder,summary});

@@ -54,6 +54,17 @@ export function heroParts(gear: Record<Slot, string | null>): Part[] {
   ];
 }
 
+// Front-facing equipment figure. Coordinates share the socket layout's 100 x 100 grid.
+export const equipmentFigure:Part[]=[
+  rect(40,53,6.5,32,0x546178,3), rect(48,53,6.5,32,0x546178,3),
+  rect(38,82,8.5,10,0x765d4b,2), rect(48,82,8.5,10,0x765d4b,2),
+  rect(24,27,7,30,0x826d59,3), rect(63,27,7,30,0x826d59,3),
+  ell(27,57,7,10,SKIN), ell(66,57,7,10,SKIN),
+  rect(26,24,42,10,0x95734e,4), rect(35,25,24,30,0x977653,5),
+  rect(35,52,24,4,0x5c483b,1), rect(44,16,6,9,SKIN,2),
+  ell(47,11,13,15,SKIN), rect(40.5,4,13,5,0x4b2f22,2),
+];
+
 const EYE = 0x101319;
 const FOE: Record<string, Part[]> = {
   rat: [ell(0, -7, 26, 14, 0xb5564b), rect(12, -6, 10, 2, 0xb5564b), circ(-7, -9, 1.3, EYE)],

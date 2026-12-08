@@ -1,6 +1,6 @@
-import { ITEMS, RULES, slots, carried, check, fits, footprint, outfit, packWidth, pockets,
+import { ITEMS, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
-import { drawParts2d, heroParts } from '../view/looks';
+import { drawParts2d, equipmentFigure } from '../view/looks';
 import { icon, name, dimensions, showItemCard } from './itemCard';
 import { shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
 
@@ -9,8 +9,8 @@ type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number}
 const tag=(i:Item)=>i.count>1?'×'+i.count:ITEMS[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
 const cells=(i:Item)=>footprint(i.def,i.turn);
 const bodyPositions: Record<Slot, number[]> = {
-  head:[47,9,20,14],neck:[70,17,14,11],body:[47,34,24,23],belt:[47,51,23,10],legs:[47,68,22,19],feet:[47,88,21,12],
-  weapon:[12,40,21,32],shield:[86,40,21,32],hands:[13,68,20,14],ring1:[28,53,12,10],ring2:[67,53,12,10],
+  head:[47,8,20,14],neck:[47,20.5,14,11],body:[47,37.5,24,23],belt:[47,54,23,10],legs:[47,70,22,19],feet:[47,89,21,12],
+  weapon:[12,40,21,32],shield:[86,40,21,32],hands:[24,67,20,14],ring1:[29,55,12,10],ring2:[66,55,12,10],
 };
 
 export function createPack(host:PackHost) {
@@ -18,7 +18,7 @@ export function createPack(host:PackHost) {
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
   opener.textContent=T.open+' [I]';
   dialog.innerHTML=`<header class="pack-head"><h2 id="packTitle">${T.title}</h2><button class="ghost" id="closePack">${T.close} ×</button></header>
-  <div class="pack-scroll"><div class="pack-columns"><section><h3>${T.worn}</h3><div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div>
+  <div class="pack-scroll"><div class="pack-columns"><section><h3>${T.worn} <output id="slotHint"></output></h3><div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div>
   <h3>${T.belt}</h3><div id="pockets"></div></section>
   <section><div class="pack-caption"><h3>${T.storage}</h3><span id="spaceLeft"></span></div><div id="rack"><div id="items"></div><div id="ghost"></div></div>
   <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div></section></div>
@@ -31,14 +31,27 @@ export function createPack(host:PackHost) {
   const itemElement=(target:EventTarget|null)=>(target instanceof Element?target.closest<HTMLElement>('[data-item]'):null);
   const cellSize=()=>rack.getBoundingClientRect().width/(RULES.packWidth+RULES.pouchWidth);
   const place=(i:Item)=>`data-item="${i.id}" aria-label="${name(i)}"`;
-  const badge=(i:Item)=>`<i class="pack-icon">${icon(i)}<small>${tag(i)}</small></i>`;
+  const badge=(i:Item,label=tag(i))=>`<i class="pack-icon">${icon(i)}<small>${label}</small></i>`;
+  function socket(slot:Slot,item:Item|undefined) {
+    const family=slot==='ring2' ? 'ring1' : slot;
+    const shape=item ? cells(item) : Object.values(ITEMS).find(d=>d.slot===family)!.shape;
+    const [w,h]=dimensions(shape), anchor=Math.floor((shape.length-1)/2);
+    return `<span class="socket" style="--cols:${w};--rows:${h}" aria-hidden="true">${shape.map(([x,y],n)=>
+      `<i style="grid-column:${x+1};grid-row:${y+1}">${item && n===anchor?icon(item):''}</i>`).join('')}</span>`;
+  }
+  function upgrade(i:Item) {
+    const s=host.state(),slot=slotFor(s,i),stat=headline(i);
+    if(!slot || !stat) return false;
+    const worn=wornAt(s,slot);
+    return bonus(i,stat)>(worn?bonus(worn,stat):0);
+  }
   function shapeHtml(i:Item,loose:boolean) {
     const shape=cells(i), [w,h]=dimensions(shape);
     const p=i.place;
     const anchor=shape[Math.floor((shape.length-1)/2)]!;
     const blocks=shape.map(([x,y])=>{
       const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
-      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i):''}</button>`;
+      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
     }).join('');
     // Use the longest unbroken row so a label never covers another piece's cells.
     let label = {x:0,y:0,width:0};
@@ -47,7 +60,7 @@ export function createPack(host:PackHost) {
       while (shape.some(([a,b])=>a===x+width && b===y)) width++;
       if (width > label.width) label = {x,y,width};
     }
-    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${shortName(i.def)} <b>+${i.level}</b></span>`;
+    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${shortName(i.def)} ${i.level?'<b>+'+i.level+'</b>':''}${upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':''}</span>`;
     return `<div class="shape ${loose?'loose':''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
   }
   new ResizeObserver(()=>dialog.style.setProperty('--unit',cellSize()+'px')).observe(rack);
@@ -68,14 +81,17 @@ export function createPack(host:PackHost) {
     el('bodySlots').innerHTML=slots.map(slot=>{
       const [left,top,w,h]=bodyPositions[slot], i=wornAt(s,slot);
       const blocked=slot==='shield' && ITEMS[wornAt(s,'weapon')?.def ?? '']?.hands===2;
-      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" ${i?place(i):''} style="left:${left}%;top:${top}%;width:${w}%;height:${h}%">${i?badge(i):''}<span>${blocked?T.bothHands:SLOT[slot]}</span></button>`;
+      const hint=[SLOT[slot],i?name(i):blocked?T.bothHands:''].filter(Boolean).join(' · ');
+      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="left:${left}%;top:${top}%;width:${w}%;height:${h}%">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
       const i=s.hero.items.find(i=>i.place.type==='pocket' && i.place.index===index);
       return `<button class="pocket ${index>=pockets(s)?'hatched':''}" data-pocket="${index}" ${i?place(i):''}>${i?badge(i):index>=pockets(s)?T.needsBelt:String(index+1)}</button>`;
     }).join('');
     const canvas=dialog.querySelector('canvas')!,ctx=canvas.getContext('2d')!;
-    ctx.clearRect(0,0,canvas.width,canvas.height);drawParts2d(ctx,heroParts(outfit(s)),170,450,7.8);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();ctx.scale(canvas.width/100,canvas.height/100);
+    drawParts2d(ctx,equipmentFigure,0,0,1);ctx.restore();
     if(held) drawHeld(); else if(focusId!==null) showCard(focusId,pointer.x,pointer.y);
   }
 
@@ -139,6 +155,13 @@ export function createPack(host:PackHost) {
     if(order) send(order);
   }
   function open() { dialog.showModal();key='';focusId=null;el('packMsg').textContent='';refresh(); }
+  const slotHint=(target:EventTarget|null)=>{
+    el('slotHint').textContent=target instanceof Element ? target.closest<HTMLElement>('[data-slot]')?.dataset.hint ?? '' : '';
+  };
+  dialog.addEventListener('pointerover',e=>slotHint(e.target));
+  dialog.addEventListener('pointerout',e=>slotHint(e.relatedTarget));
+  dialog.addEventListener('focusin',e=>slotHint(e.target));
+  dialog.addEventListener('focusout',e=>slotHint(e.relatedTarget));
   opener.onclick=open;el('closePack').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{endDrag(false);card.hidden=true;focusId=null;opener.focus();});
   window.addEventListener('keydown',e=>{
