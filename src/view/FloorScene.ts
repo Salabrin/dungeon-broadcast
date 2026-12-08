@@ -218,12 +218,12 @@ export class FloorScene extends Phaser.Scene {
       if (sel===room.id) g.lineStyle(3,C.info).strokeRoundedRect(x-3,y-3,W+6,H+6,7);
     }
     g=this.links;g.clear();
-    // Doors, ladders and cracked walls show once one side is cleared.
+    // Show the opening on the discovered face. The room beyond it can still be dark.
     for (const e of s.edges) {
       const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      if (e.kind === 'wall') continue;
+      const seenA=a.knowledge!=='unknown', seenB=b.knowledge!=='unknown';
+      if (e.kind === 'wall' || (!seenA && !seenB)) continue;
       if (e.obstacle || e.barricade) {
-        if (a.knowledge === 'unknown' && b.knowledge === 'unknown') continue;
         const p = this.edgePosition(a,b);
         if (a.row === b.row) {
           g.lineStyle(3,C.door).strokeRect(p.x-GAP/2-3,p.y-26,GAP+6,51);
@@ -237,15 +237,19 @@ export class FloorScene extends Phaser.Scene {
         }
         continue;
       }
-      if (a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
       if (a.row === b.row) {
         const left = a.col < b.col ? a : b;
         const x = doorLeft(a, b), y = groundY(left) - 48;
-        g.fillStyle(e.passage ? C.info : C.door).fillRect(x - 1, y, GAP + 2, 48);
+        const start=left.knowledge==='unknown' ? x+GAP/2 : x-1;
+        const right=left===a ? b : a;
+        const end=right.knowledge==='unknown' ? x+GAP/2 : x+GAP+1;
+        g.fillStyle(e.passage ? C.info : C.door).fillRect(start,y,end-start,48);
       } else {
         const up = a.row < b.row ? a : b, down = up === a ? b : a;
-        const x = ladderLeft(up), top = groundY(up) - 4, bottom = groundY(down);
-        g.fillStyle(C.rock).fillRect(x - 3, top + 4, 28, GAP + FLOOR); // hatch through the floor
+        const x=ladderLeft(up), middle=roomY(up)+H+GAP/2;
+        const top=up.knowledge==='unknown' ? middle : groundY(up)-4;
+        const bottom=down.knowledge==='unknown' ? middle : groundY(down);
+        if(up.knowledge!=='unknown') g.fillStyle(C.rock).fillRect(x-3,groundY(up),28,Math.min(bottom,roomY(down))-groundY(up));
         g.fillStyle(e.passage ? C.info : C.ladder).fillRect(x, top, 3, bottom - top).fillRect(x + ladderWidth - 3, top, 3, bottom - top);
         for (let ry = top + 8; ry < bottom - 4; ry += 14) g.fillRect(x, ry, ladderWidth, 3);
       }

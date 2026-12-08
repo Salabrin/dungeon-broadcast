@@ -71,7 +71,10 @@ it.each(['scout','go'] as const)('only reveals containers, loot and enemies afte
 
 it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden loot and clutter',policy=>{
   const s=createGame(7); s.hero.at=1; s.rooms[1]!.knowledge='cleared'; observe(s);
-  const target=neighbours(s,1).find(n=>n.room.knowledge==='detected')!.room.id;
+  // Place the tempting contents in the other branch, away from the first scout order.
+  const frontier=neighbours(s,1).filter(n=>n.room.knowledge==='detected');
+  expect(frontier.length).toBeGreaterThan(1);
+  const target=frontier[frontier.length-1]!.room.id;
   function choose(rich:boolean) {
     const copy=structuredClone(s);
     if(rich) {
@@ -84,6 +87,7 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
   }
   const choice=choose(false);
   expect(choice.type).toBe('scout');
+  if(choice.type==='scout') expect(choice.room).not.toBe(target);
   expect(choose(true)).toEqual(choice);
 });
 
