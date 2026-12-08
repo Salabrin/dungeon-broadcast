@@ -25,6 +25,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.3, if the shape pack is chosen): body slots sit beside the pack and gear is dragged between them. Controls are direct, as in other shape inventories: drag to move, right-click to wear or take off, a key or right-click to turn a held item, drop on a twin to merge, drop outside to leave on the floor. No side panel of buttons. Locked cells are shown as one hatched block with a lock.
 - 2026-12-08 (P0.3, if the shape pack is chosen): a pickup goes straight into the pack when a gap of its shape exists; otherwise it waits on the room's floor as an outline until the player makes room or leaves it. Auto-pack is a convenience earned later, like "merge all".
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
 - 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
