@@ -66,7 +66,8 @@
 #ghost .blocked {background:#b84d4d66;border-color:#ff8d7c}
 .drop-good {outline:2px solid #8be3a3}.drop-bad {outline:2px solid #ff8d7c}
 #heldIcon,.item-card {position:fixed;pointer-events:none;z-index:8}
-.body-slot.drop-good .socket {visibility:hidden}
+.body-slot.drop-good .socket {display:none}
+.body-slot.drop-good::after {content:"";width:var(--preview-width);height:var(--preview-height);flex:none}
 #heldIcon.snapped i {background:#345944;border:2px solid #b6efb9}
 #heldIcon i {display:grid;place-items:center;position:absolute;color:#fff;background:#b7cfdd26;border:1px solid #e7f4fa80}
 .item-card {width:220px;max-width:calc(100vw - 20px);max-height:94dvh;overflow:auto;padding:13px 15px;background:#19212bf7;border:1px solid #788b9c;border-radius:5px;box-shadow:0 8px 28px #0009;font-size:13px;line-height:1.45}

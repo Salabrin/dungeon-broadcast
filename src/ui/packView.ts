@@ -139,8 +139,12 @@ export function createPack(host:PackHost) {
       under?.closest('#floorStrip') ? 28 : cellSize();
     let left=held.px-(held.ax+.5)*unit, top=held.py-(held.ay+.5)*unit;
     if(o?.type==='wear' && !check(host.state(),o)) {
-      const socket=under!.closest('[data-slot]')!.getBoundingClientRect();
+      const button=under!.closest<HTMLElement>('[data-slot]')!;
       const [w,h]=dimensions(shape);
+      // Let the grid reserve the incoming footprint before measuring its center.
+      button.style.setProperty('--preview-width',w*unit+'px');
+      button.style.setProperty('--preview-height',h*unit+'px');
+      const socket=button.getBoundingClientRect();
       left=socket.left+(socket.width-w*unit)/2;
       top=socket.top+(socket.height-h*unit)/2;
       floating.classList.add('snapped');

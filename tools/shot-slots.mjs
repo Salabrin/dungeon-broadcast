@@ -14,6 +14,7 @@ export async function inspectSlots({open,folder,summary}) {
   const axe=add('cleaver'), twin=add('cleaver');
   assert.equal(issue(s,{type:'merge',item:twin.id,target:axe.id}),null);
   const ordinary=add('pot');
+  const longWeapon=add('halberd');
   const page=await open(s);
   await page.click('#openPack');
   const captions=id=>'#items .shape:has([data-item="'+id+'"]) .piece-name';
@@ -45,6 +46,13 @@ export async function inspectSlots({open,folder,summary}) {
   assert.equal(await page.$$eval('[data-slot=weapon] .socket svg',els=>els.length),1);
   const equipped=await positions('[data-slot=weapon] .socket i');
   assert.deepEqual(equipped,snapped);
+  // A four-cell weapon needs more height than the default hand socket.
+  await page.hover('#items .piece[data-item="'+longWeapon.id+'"]');
+  await page.mouse.down();await page.hover('[data-slot=weapon]');
+  const longPreview=await positions('#heldIcon i');
+  assert.equal(longPreview.length,footprint(longWeapon.def,longWeapon.turn).length);
+  await page.mouse.up();
+  assert.deepEqual(await positions('[data-slot=weapon] .socket i'),longPreview);
   await page.setViewport({width:420,height:800});
   await page.mouse.move(1,1);
   assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
