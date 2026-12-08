@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: Codex continues from the P0 build Claude made; it is not rebuilt. Codex does the tuning from Gilad's play notes and every stage after.
 - 2026-12-08: Codex builds, Claude plans and reviews, Gilad directs. (Claude built P0 itself after misreading "the suggested pipeline"; that was Claude's error, not a decision.)
 - 2026-12-08: Build in TypeScript for the browser.
 - 2026-12-08: It must be possible to ship as a Windows program on Steam (planned through a desktop wrapper).

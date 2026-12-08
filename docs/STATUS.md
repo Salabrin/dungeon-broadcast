@@ -26,11 +26,10 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- Gilad's verdict on P0, then tuning from his notes.
+- Gilad's verdict on P0. Claude then writes the tuning brief from his notes and Codex builds it (Codex continues from this build; decided 2026-12-08).
 - P1 (the audience) needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
-- P0 was built by Claude, against the agreed split (Codex builds). Gilad to say whether Codex continues from it or rebuilds it.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
