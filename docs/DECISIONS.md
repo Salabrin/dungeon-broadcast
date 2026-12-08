@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: the inventory is the shape pack (option B of the mocks): items take up room and must be fitted in. This settles the "if the shape pack is chosen" lines below.
 - 2026-12-08: a rarity ladder for items, and effects that depend on which items sit next to each other in the pack, are both wanted. No stage yet ("we'll get to that at some point").
 - 2026-12-08 (P0.3, if the shape pack is chosen): item tooltips use the full card: fixed sections for name, kind line, footprint, headline number, extras, change if worn, and controls as key caps (option 1 of the mocks).
 - 2026-12-08 (P0.3, if the shape pack is chosen): turning a held item accepts every input players usually reach for: R, right-click and a press of the middle button, and whatever else is common.

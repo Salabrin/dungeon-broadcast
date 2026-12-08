@@ -1,10 +1,10 @@
 # P0.3: The pack
 
-**Draft. Not approved.** Gilad chose the tooltip layout and the controls on 2026-12-08 and leans towards the shape pack; his final pick was asked the same day. Do not build until this line is replaced.
+**Ready to build once P0.2 is delivered.** Gilad locked the shape pack, the full-card tooltip and the turning inputs on 2026-12-08. The numbers and small rules marked assumed in DECISIONS are the planner's and change at his word.
 
 Fun question: when loot has a shape and the pack is small, is deciding what to carry, wear and leave behind a pleasure or a chore? Does a draught on the belt make pushing on tempting?
 
-Builder: Codex. Branch: `stage/p0.3-pack`, cut from the P0.2 branch (or `main` once P0.2 is merged). Source: Gilad's notes of 2026-12-08, recorded in [DECISIONS](../../DECISIONS.md). Layout and behaviour reference: [the mock's source](../../reference/mocks/pack-shape-mock.dc.html), whose logic class is plain JavaScript and whose pixel positions are a starting point. Where the mock and this note differ, this note wins. Numbers are tunable and live in `rules.ts`; shapes and items in `content.ts`.
+Builder: Codex. Branch: `stage/p0.3-pack`, cut from `origin/stage/p0.2-living-floor` after P0.2 is pushed (or from `main` once P0.2 is merged). Do not start before then. Source: Gilad's notes of 2026-12-08, recorded in [DECISIONS](../../DECISIONS.md). Layout and behaviour reference: [the mock's source](../../reference/mocks/pack-shape-mock.dc.html), whose logic class is plain JavaScript and whose pixel positions are a starting point. Where the mock and this note differ, this note wins. Numbers are tunable and live in `rules.ts`; shapes and items in `content.ts`.
 
 ## Scope, in build order
 

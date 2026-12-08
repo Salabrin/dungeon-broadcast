@@ -30,11 +30,10 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 - Gilad's verdict on P0.1. Until he accepts it, it stays on its branch.
 - P0.2, a floor that moves, is approved by Gilad and ready for Codex: [stages/P0.2/NOTE.md](stages/P0.2/NOTE.md).
-- P0.3, the pack: drafted for the shape pack at [stages/P0.3/NOTE.md](stages/P0.3/NOTE.md), not approved. Gilad chose the full-card tooltip and the turning inputs; his final pick of the shape pack is asked. Mocks: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
+- P0.3, the pack: Gilad locked the shape pack. Brief ready for Codex after P0.2: [stages/P0.3/NOTE.md](stages/P0.3/NOTE.md). Mocks: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
-- Lock the shape pack (or not), which approves or redirects the P0.3 draft.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
