@@ -91,3 +91,39 @@ The hearing ripple is still brief. Rooms in the same family still use identical 
 - Loose loot takes 24-unit floor spaces from right to left, with clearance for actors, props and edge markers. Overflow joins the last free space. If all spaces are occupied, one smaller stack sits on the front lip. Its count sums item quantities. A map click collects the represented item first; the pack's floor strip still offers individual items.
 
 Verdict: built for planner review. Director playtest pending.
+
+### Fix round 1
+
+Game commit `aa771d2`. The running build displayed `Prototype build aa771d2 (2026-12-08 21:46 UTC)`.
+
+**Checks.** All 79 tests passed across eight files, including exact replay, both reveal paths, room memory after losing sight, and careful bots choosing between rooms with hidden contents. The production build and document checks passed. Loading a pre-fix P0.7 save started a fresh version 9 floor at time zero with zero rooms cleared.
+
+**Browser evidence.** Inspected the 66 PNGs in `artifacts/shots/p07-fix1-2026-12-08T21-46-50-377Z/`. The browser reported zero console errors and a 1.00× clock. Compare `sight-junction-open.png` with `sight-junction-scouted.png`. The holding room starts as grey bars and openings. After Mara scouts, the same room shows two containers, floor loot and a warden. In `sight-remembered-beside-seen-only.png` its dim colour and contents remain visible beside a grey room. In `sight-unentered-occupied.png` the warden is hidden. In `sight-seen-only-hover-panel.png` the hover and selection panel identify only the room family.
+
+**30-seed bots before the fix**
+
+```text
+hands: 30/30 finished | minutes 10.4 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.8 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.5 | blind 0.8 | hand 0.0 | pick 0.7 | knock-throughs 1.3 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+**30-seed bots after the fix**
+
+```text
+hands: 30/30 finished | minutes 10.5 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.9 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.6 | blind 0.9 | hand 0.0 | pick 0.7 | knock-throughs 1.2 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+Both careful players finished all 30 seeds and each averaged 0.1 more scouting orders per floor. Hands took 0.1 minute longer. The tool player averaged 0.1 more blind entries and 0.1 fewer knock-throughs. Knock-outs and rooms cleared held steady for both. Rush again finished 5/30.
+
+**Known limitations.** No new defect observed in the requested cases. Old P0.7 saves start a new floor. Gilad's playtest of the revised fog is pending.
+
+#### Assumed by the builder
+
+- Fixed furniture includes bars and bare shelving. Boxes, even on shelves, count as contents. Grey rooms keep the same neutral tone after leaving sight.
+- Openings keep their existing map colours. At the dark boundary only the discovered end of a door or ladder is drawn.
+- The room family is sufficient identification on hover and in the selection panel until a scout or entry. The specific room name waits for that reveal.
+- Following a previously identified patrol into a seen-only room does not reveal the room or show its occupants. Anonymous hearing cues and existing barricade alarms retain their prior rules.
+- Refuse version 8 saves. Their scouting flag could also be set by a known patrol walking through a room, so it cannot reliably prove a scout or entry.
