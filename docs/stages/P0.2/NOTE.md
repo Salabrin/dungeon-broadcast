@@ -44,6 +44,26 @@ Push the branch, fill in the section below, report. Do not merge. The planner re
 
 ---
 
-Built: not yet.
+## Built
 
-Verdict: not played yet.
+Playable source `a692884`. Footer `Prototype build a692884 (2026-12-08 16:45 UTC)`. Build/typecheck and all 28 tests passed. Rules checks include ten-minute replay and movement, perception memory, an interrupted search, and hunch truth across 30 seeds. Existing test fixtures now set the encounter and floor-time search roll explicitly.
+
+Before, 30 seeds
+
+```text
+careful: 30/30 finished | minutes 13.1 | level 6.1 | knockouts 0.3 | cleared 30.2/31.0 | scouted 28.5 | camps 4.9
+rush: 1/30 finished | minutes 237.1 | level 3.7 | knockouts 385.8 | cleared 7.7/31.0 | scouted 0.0 | camps 1.0
+```
+
+After, same seeds
+
+```text
+careful: 30/30 finished | minutes 13.6 | level 6.1 | knockouts 0.9 | cleared 30.2/31.0 | scouted 28.3 | camps 5.1
+rush: 1/30 finished | minutes 234.3 | level 4.4 | knockouts 366.3 | cleared 8.9/31.0 | scouted 0.0 | camps 1.0
+```
+
+Chrome completed a minute from the opening buttons, reloaded the exact state, and replaced a real P0.1 save. Clock 1.00×, zero console errors. Inspected eight PNGs in `artifacts/shots/p02-2026-12-08T16-45-08-684Z/` locally, including a three-frame middle-room crossing, the unidentified group crossing a door, both hunches and phone framing. Reproduce with `npm run build` and `npm run shot`.
+
+Known limits: the careful player still clears about 30 of 31 rooms. A patrol whose next room is occupied waits, so some runs see little traffic. At phone width the lower panels need scrolling. Human play verdict pending.
+
+Verdict: accepted by Gilad on 2026-12-08 ("Stages so far are accepted"). Merged to main.

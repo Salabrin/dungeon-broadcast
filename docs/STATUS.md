@@ -4,7 +4,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0.2 and P0.3 are built and reviewed, not accepted. Waiting for Gilad to play.** The play link shows P0.3, which contains P0.2. Briefs and the builder's results are in each stage's NOTE.md on its branch (`stage/p0.2-living-floor`, `stage/p0.3-pack`); planner reviews: [P0.2](stages/P0.2/REVIEW.md), [P0.3](stages/P0.3/REVIEW.md). P0.1 is also still unaccepted. Main holds P0 and the documents.
+**P0 to P0.3 are accepted by Gilad and merged to main.** The play link shows P0.3. Each stage's brief and results are in its NOTE.md; planner reviews with the findings still open: [P0.2](stages/P0.2/REVIEW.md), [P0.3](stages/P0.3/REVIEW.md).
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.3, footer stamp `8fe8bf6 (2026-12-08 17:26 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -30,8 +30,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- Gilad's verdicts on P0.1, P0.2 and P0.3. Accepted branches merge in order; fixes go back to Codex.
-- P0.4, things you notice (loot on the floor, rustles, secret passages), from Gilad's notes after playing P0.3: brief ready for Codex at [stages/P0.4/NOTE.md](stages/P0.4/NOTE.md).
+- P0.4, things you notice (loot on the floor, rustles, secret passages), from Gilad's notes after playing P0.3: brief ready for Codex, branching from main, at [stages/P0.4/NOTE.md](stages/P0.4/NOTE.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. Drinking mid-fight is a first taste of it. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director

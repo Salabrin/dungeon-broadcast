@@ -1,100 +1,125 @@
-/**
- * `npm run shot` plays the built game in a real browser and saves screenshots to artifacts/shots/<stamp>/.
- * It is how an agent looks at its own work: read the PNGs, do not trust the exit code alone.
- * It drives the game only through the opt-in #debug handle and real clicks.
- */
-import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import puppeteer from 'puppeteer-core';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {tsImport} from 'tsx/esm/api';
+import {capture} from './capture.mjs';
+const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : {v:3,state:{rooms:[],time:20}};
 
-const out = `artifacts/shots/${new Date().toISOString().replace(/[:.]/g, '-')}`;
-mkdirSync(out, { recursive: true });
-const port = 4173 + Math.floor(Math.random() * 500);
-// Run Vite's own script with node, so that kill() stops the server itself and not just a wrapper.
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const errors = [];
-let browser;
-try {
-  await sleep(2500);
-  browser = await puppeteer.launch({
-    executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-    args: ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader', '--window-size=1440,900'],
-    defaultViewport: { width: 1440, height: 900 },
-  });
-  const page = await browser.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });
-  await page.goto(`http://localhost:${port}/#debug`, { waitUntil: 'networkidle0' });
-  await sleep(1500);
-  await page.screenshot({ path: `${out}/1-start.png` });
-
-  // The game clock must keep real time at 1x. A fast clock here means the frame loop is double-counting.
-  const rate = await page.evaluate(async () => {
-    const s = window.__game.state(); const t0 = s.time, r0 = performance.now();
-    await new Promise((r) => setTimeout(r, 3000));
-    return (s.time - t0) / ((performance.now() - r0) / 1000);
-  });
-  if (rate < 0.7 || rate > 1.15) errors.push(`game clock runs at ${rate.toFixed(2)}x real time at 1x speed`);
-
-  // Scout the first room, then walk in, using the real buttons.
-  const canvas = await page.$('#map canvas');
-  const box = await canvas.boundingBox();
-  const first = await page.evaluate(() => { const s = window.__game.state(); return s.rooms.find((r) => r.knowledge === 'detected' && !r.sealed).id; });
-  await page.evaluate((id) => window.__game.select(id), first);
-  await sleep(300);
-  await page.click('#room button[data-order="scout"]');
-  await page.evaluate(() => window.__game.setSpeed(4));
-  await sleep(2500);
-  await page.screenshot({ path: `${out}/2-scouted.png` });
-  await page.click('#room button[data-order="go"]');
-  await sleep(1800);
-  await page.screenshot({ path: `${out}/3-fight.png` });
-  await sleep(6000);
-  // A real click on the map: the middle of the canvas, to prove clicks select rooms.
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await sleep(300);
-  await page.screenshot({ path: `${out}/4-after.png` });
-  // Jump far ahead through the debug handle to see a mid-game screen.
-  const summary = await page.evaluate(() => {
-    const g = window.__game; const s = g.state();
-    for (let i = 0; i < 400 && !s.won; i++) {
-      if (s.act.type === 'idle') {
-        const here = s.rooms[s.hero.at];
-        if (!(here.camp && s.hero.hp < 40)) {
-          const t = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed).sort((a, b) => a.level - b.level)[0];
-          if (t && g.issue({ type: 'go', room: t.id })) g.issue({ type: 'go', room: s.rooms.find((r) => r.entrance).id });
+// Find these specific pieces by playing. Arrange them through the same gear orders as a player.
+function findPack(){
+  for(let seed=1;seed<=30;seed++){
+    const s=createGame(seed);
+    while(!s.won && s.time<1800){
+      if(s.act.type==='idle'){
+        const get=id=>s.hero.items.find(i=>i.def===id && reachable(s,i));
+        const axe=get('fireaxe')??get('halberd'), shield=get('shield'), belt=get('belt');
+        if(axe && shield && belt && s.rooms[s.hero.at].camp){
+          const copy=structuredClone(s);
+          issue(copy,{type:'wear',item:shield.id});
+          issue(copy,{type:'wear',item:belt.id});
+          const oneHand=copy.hero.items.find(i=>reachable(copy,i) && ITEMS[i.def].hands===1);
+          if (oneHand) issue(copy,{type:'wear',item:oneHand.id});
+          const weapon=copy.hero.items.find(i=>i.id===axe.id);
+          if(weapon.place.type==='floor') issue(copy,{type:'pickUp',item:weapon.id});
+          const delta=changeIfWorn(copy,weapon)?.delta;
+          if(oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+            return {s:copy,axe:axe.id};
+          }
         }
+        equipBest(s);chooseCareful(s);
       }
-      g.advance(2);
-      if (s.stats.cleared >= 9) break;
+      advance(s,.5);
     }
-    return { cleared: s.stats.cleared, level: s.hero.level, ko: s.stats.knockouts, time: Math.round(s.time) };
-  });
-  await sleep(1200);
-  await page.screenshot({ path: `${out}/5-midgame.png` });
-  // Gear and camp through the real buttons: wear the first pack item, then set up camp where Mara stands.
-  const wore = await page.evaluate(() => { const b = document.querySelector('#pack button[data-item]:not([disabled])'); if (b) b.click(); return !!b; });
-  await page.evaluate(() => { const g = window.__game; g.select(g.state().hero.at); });
-  await sleep(400);
-  const camped = await page.evaluate(() => { const b = document.querySelector('#room button[data-order="camp"]:not([disabled])'); if (b) b.click(); return !!b; });
-  await sleep(3500);
-  await page.screenshot({ path: `${out}/5b-gear-camp.png` });
-  Object.assign(summary, { wore, camped, campsAfter: await page.evaluate(() => window.__game.state().rooms.filter((r) => r.camp).length) });
-  await page.setViewport({ width: 420, height: 800 });
-  await sleep(800);
-  await page.screenshot({ path: `${out}/6-phone.png` });
-  // The end screen, forced: this checks the overlay only, not that the floor can be won (the bot tests cover that).
-  await page.setViewport({ width: 1440, height: 900 });
-  await page.evaluate(() => { window.__game.state().won = true; });
-  await sleep(600);
-  await page.screenshot({ path: `${out}/7-end-screen.png` });
-  writeFileSync(`${out}/result.json`, JSON.stringify({ errors, summary, rate }, null, 1));
-  console.log(`shots: ${out}  errors: ${errors.length}  clock ${rate.toFixed(2)}x  ${JSON.stringify(summary)}`);
-  for (const e of errors.slice(0, 5)) console.log('  error:', e.slice(0, 300));
-} finally {
-  await browser?.close();
-  server.kill();
+  }
+  throw Error('no natural two-hand, shield and belt capture state');
 }
-process.exit(errors.length ? 1 : 0);
+await capture('p03',4,legacy,async({open,folder,summary,clock})=>{
+  const opening=await open(createGame(4));
+  await opening.click('button[data-speed="4"]');
+  const room=await opening.evaluate(()=>window.__game.roomPoint(1));
+  const bounds=await (await opening.$('#map canvas')).boundingBox();
+  await opening.mouse.click(bounds.x+room.x,bounds.y+room.y);
+  await opening.click('#room button[data-order="go"]');
+  await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
+  await opening.click('#room button[data-order="search"]');
+  await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
+  await opening.click('#openPack');
+  await opening.waitForFunction(()=>window.__game.state().time>=60);
+  await opening.close();
+  summary.playedOpeningMinute=true;
+  const {s,axe}=findPack();
+  const page=await open(s);
+  const shot=name=>page.screenshot({path:folder+'/'+name+'.png'});
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const state=()=>page.evaluate(()=>window.__game.state());
+  const point=async selector=>{
+    const box=await (await page.waitForSelector(selector,{visible:true})).boundingBox();
+    return {x:box.x+box.width/2,y:box.y+box.height/2};
+  };
+  const pos=async(sel)=>{const p=await point(sel);await page.mouse.move(p.x,p.y);return p;};
+  await page.keyboard.press('i');
+  await page.waitForSelector('#inventory[open]');
+  await shot('01-open-pack');
+  const piece='#items .piece[data-item="'+axe+'"]';
+  await pos(piece);
+  await page.waitForSelector('#itemCard:not([hidden]) .gain');
+  assert.ok(await page.$('#itemCard .loss'));
+  await shot('02-two-handed-card');
+  const initial=s.hero.items.find(i=>i.id===axe);
+  const rack=await (await page.$('#rack')).boundingBox(), unit=rack.width/8;
+  const heldCell=await page.$eval(piece,e=>[Number(e.dataset.cx),Number(e.dataset.cy)]);
+  await page.mouse.down();
+  const atCell=async(x,y)=>page.mouse.move(rack.x+(x+.5)*unit,rack.y+(y+.5)*unit,{steps:5});
+  await atCell(initial.place.x+heldCell[0],initial.place.y+heldCell[1]);
+  await page.waitForSelector('#ghost .fits');await shot('03-green-footprint');
+  const preview=()=>page.$$eval('#ghost i',els=>els.map(e=>e.getAttribute('style')));
+  const original=await preview();
+  await page.keyboard.press('r');assert.notDeepEqual(await preview(),original);
+  await shot('04-turned-R');
+  await page.keyboard.press('q');assert.deepEqual(await preview(),original);
+  for(const key of ['e','Space']){await page.keyboard.press(key);assert.notDeepEqual(await preview(),original);await page.keyboard.press('q');}
+  for(const button of ['right','middle']){
+    await page.mouse.down({button});await page.mouse.up({button});
+    assert.notDeepEqual(await preview(),original,button+' turns held item');
+    await page.keyboard.press('q');assert.deepEqual(await preview(),original);
+  }
+  await page.mouse.wheel({deltaY:100});await wait(100);assert.notDeepEqual(await preview(),original);
+  await page.mouse.wheel({deltaY:-100});await wait(100);assert.deepEqual(await preview(),original);
+  await atCell(7,5);
+  await page.waitForSelector('#ghost .blocked');await shot('05-red-footprint');
+  await page.mouse.up();
+  assert.deepEqual((await state()).hero.items.find(i=>i.id===axe),initial);
+  await pos(piece);await page.mouse.down();await pos('#floorStrip');await page.mouse.up();
+  assert.deepEqual((await state()).hero.items.find(i=>i.id===axe).place,{type:'floor',room:s.hero.at});
+  await page.mouse.move(10,10);await shot('06-floor-outline');
+  const floorItem='#floorStrip .piece[data-item="'+axe+'"]';
+  await pos(floorItem);await page.mouse.down();await pos('[data-slot="weapon"]');await page.mouse.up();
+  assert.equal((await state()).hero.items.find(i=>i.id===axe).place.slot,'weapon');
+  assert.equal((await state()).hero.items.some(i=>i.place.slot==='shield'),false);
+  await page.click('[data-slot="weapon"]',{button:'right'});
+  assert.equal((await state()).hero.items.find(i=>i.id===axe).place.type,'pack');
+  assert.equal(await page.$$eval('#pockets button:not(.hatched)',els=>els.length),3);
+  await page.mouse.move(10,10);await shot('07-three-pockets');
+  await clock(page);
+  await page.keyboard.press('i');await page.click('#openPack');
+  await page.setViewport({width:420,height:800});await wait(200);
+  assert.ok(await page.$eval('.pack-scroll',e=>e.scrollWidth<=e.clientWidth+1));
+  await shot('08-phone');
+  await page.setViewport({width:1440,height:900});
+  // Drink directly from the hovered belt pocket. Verify the same stack the player used.
+  const pocket=(await state()).hero.items.find(i=>i.def==='health' && i.place.type==='pocket');
+  assert.ok(pocket);
+  await pos('#pockets [data-item="'+pocket.id+'"]');
+  const drinks=(await state()).stats.drunk;
+  await page.keyboard.press('d');
+  assert.equal((await state()).stats.drunk,drinks+1);
+  const stored=await state();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__game);
+  assert.deepEqual((await state()).hero.items,stored.hero.items);
+  summary.seed=s.seed;summary.room=s.hero.at;summary.captureTime=s.time;
+  summary.inputs='I, button, drag, R, E, Space, Q, right, middle, wheel both ways, floor to body, right-click take off';
+  await page.close();
+});
+

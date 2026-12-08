@@ -1,3 +1,4 @@
+import { carried, foesAt, groupAt } from '../src/sim';
 import { describe, expect, it } from 'vitest';
 import { RULES, advance, check, createGame, issue, maxStamina, neighbours, route } from '../src/sim';
 import { play } from '../tools/botlib';
@@ -38,17 +39,20 @@ describe('floor', () => {
 });
 
 describe('knowledge', () => {
-  it('starts with only the entrance cleared and its neighbours detected, with no details', () => {
+  it('starts with only the entrance cleared and its two-room sight range detected, with no details', () => {
     const s = createGame(3);
     const known = s.rooms.filter((r) => r.knowledge !== 'unknown');
     expect(known.filter((r) => r.knowledge === 'cleared').map((r) => r.entrance)).toEqual([true]);
-    expect(known.length).toBe(1 + neighbours(s, s.hero.at, true).length);
+    const first = neighbours(s, s.hero.at);
+    const visible = new Set([s.hero.at, ...first.map(n => n.room.id), ...first.flatMap(n => neighbours(s,n.room.id).map(o => o.room.id))]);
+    expect(new Set(known.map(r => r.id))).toEqual(visible);
     expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(0);
   });
 
   it('scouting costs time and stamina and gives a level range that contains the truth', () => {
     const s = createGame(3);
     const target = neighbours(s, s.hero.at)[0]!.room;
+    s.rng.s = 1; // successful scout
     expect(issue(s, { type: 'scout', room: target.id })).toBeNull();
     advance(s, RULES.scoutTime - 0.5);
     expect(target.knowledge).toBe('detected');
@@ -70,8 +74,8 @@ describe('knowledge', () => {
 describe('stamina and rest', () => {
   it('walking spends stamina, and it only comes back while idle in a camp', () => {
     const s = createGame(5);
-    const next = neighbours(s, s.hero.at).map((n) => n.room).find((r) => r.foes.length === 0) ?? neighbours(s, s.hero.at)[0]!.room;
-    next.foes = [];
+    const next = neighbours(s, s.hero.at).map((n) => n.room).find((r) => foesAt(s,r.id).length === 0) ?? neighbours(s, s.hero.at)[0]!.room;
+    s.groups = []; // quiet floor for the idle regeneration check
     issue(s, { type: 'go', room: next.id });
     advance(s, RULES.walkTime + 0.2);
     expect(s.hero.at).toBe(next.id);
@@ -89,7 +93,7 @@ describe('stamina and rest', () => {
     s.hero.stamina = 0;
     const target = neighbours(s, s.hero.at)[0]!.room;
     expect(check(s, { type: 'scout', room: target.id })).toBe('tooTired');
-    target.foes = [];
+    s.groups = s.groups.filter(g => g.at !== target.id);
     issue(s, { type: 'go', room: target.id });
     advance(s, RULES.walkTime + 0.2);
     expect(s.hero.at).not.toBe(target.id);
@@ -102,25 +106,26 @@ describe('rewards', () => {
   it('a room pays out once, and a knockout returns the hero to a camp with the enemies healed', () => {
     const s = createGame(9);
     const target = neighbours(s, s.hero.at)[0]!.room;
-    target.foes = [{ kind: 'warden', level: 8, hp: 500, maxHp: 500, atk: 40, xp: 1 }];
+    groupAt(s,target.id)!.behaviour = 'sit';
+    groupAt(s,target.id)!.foes = [{ kind: 'warden', level: 8, hp: 500, maxHp: 500, atk: 40, xp: 1 }];
     issue(s, { type: 'go', room: target.id });
     advance(s, 30);
     expect(s.stats.knockouts).toBe(1);
     expect(s.rooms[s.hero.at]!.camp).toBe(true);
-    expect(target.foes[0]!.hp).toBe(500);
+    expect(foesAt(s,target.id)[0]!.hp).toBe(500);
     expect(target.knowledge).not.toBe('cleared');
-    target.foes[0]!.hp = 1;
+    foesAt(s,target.id)[0]!.hp = 1;
     target.loot = ['pot'];
     advance(s, 60);
     issue(s, { type: 'go', room: target.id });
     advance(s, 30);
     expect(target.knowledge).toBe('cleared');
-    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
     advance(s, 10);
     issue(s, { type: 'go', room: target.id });
     advance(s, 10);
-    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     expect(s.stats.cleared).toBe(1);
   });
 });

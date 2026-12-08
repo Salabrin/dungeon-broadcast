@@ -15,14 +15,48 @@ export interface Foe {
   xp: number;
 }
 
+export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
+
+export interface Group {
+  home: RoomId;
+  at: RoomId;
+  foes: Foe[];
+  behaviour: 'sit' | 'patrol' | 'hunt';
+  run: RoomId[];
+  direction: number;
+  hunting: boolean;
+  due: number;
+  from: RoomId;
+  movedAt: number;
+  estimate: [number, number] | null;
+}
+
+export interface Sighting {
+  present: boolean;
+  kind: string;
+  count: number;
+  lo: number;
+  hi: number;
+}
+
 export interface Room {
+  visible: boolean;
+  wallKnown: boolean;
+  memory: Sighting;
+  searchRoll: number;
+  visited: boolean;
+  hunch: 'worth' | 'empty' | null;
+  direction: RoomId | null;
+  mark: SearchMark;
+  searched: boolean;
+  pouchCache: boolean;
+  searchDraught: string | null;
   id: RoomId;
   col: number;
   row: number;
   name: string;
   depth: number;
   level: number;
-  foes: Foe[];
   loot: string[];
   supplies: number;
   knowledge: Knowledge;
@@ -42,16 +76,41 @@ export interface Edge {
   kind: 'door' | 'ladder' | 'wall';
 }
 
-export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | null;
+export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
 
 export type Activity =
   | { type: 'idle' }
-  | { type: 'walk'; path: RoomId[]; t: number; after: After }
+  | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
+  | { type: 'search'; t: number }
   | { type: 'camp'; t: number }
   | { type: 'fight'; t: number }
   | { type: 'ko'; t: number };
+
+export type Place =
+  | {type:'pack'; x:number; y:number}
+  | {type:'body'; slot:Slot}
+  | {type:'pocket'; index:number}
+  | {type:'floor'; room:RoomId};
+
+export interface Item {
+  id: number;
+  def: string;
+  level: number;
+  turn: number;
+  place: Place;
+  count: number;
+  usesLeft: number;
+}
+
+export type ItemOrder =
+  | {type:'move'; item:number; x:number; y:number; turn:number}
+  | {type:'wear'; item:number; slot?:Slot}
+  | {type:'pocket'; item:number; index?:number}
+  | {type:'turn'; item:number; turn:number}
+  | {type:'takeOff' | 'leave' | 'pickUp' | 'drink'; item:number}
+  | {type:'merge'; item:number; target:number};
 
 export interface Hero {
   level: number;
@@ -59,12 +118,17 @@ export interface Hero {
   hp: number;
   stamina: number;
   at: RoomId;
-  gear: Record<Slot, string | null>;
-  pack: string[];
-  tools: string[];
+  items: Item[];
+  nextItem: number;
+  pouch: boolean;
   supplies: number;
+  intuition: number;
+  hunches: number;
   scoutSkill: number;
   scoutUses: number;
+  searchSkill: number;
+  searchUses: number;
+  foundSparePickaxe: boolean;
 }
 
 export interface GameState {
@@ -73,25 +137,29 @@ export interface GameState {
   time: number;
   /** Seconds received but not yet simulated (less than one step). */
   carry: number;
+  groups: Group[];
   rooms: Room[];
   edges: Edge[];
   hero: Hero;
   act: Activity;
   won: boolean;
-  stats: { kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
+  stats: { drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
 }
 
 export type Order =
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
   | { type: 'dig'; room: RoomId }
+  | { type: 'search'; room: RoomId }
   | { type: 'camp'; room: RoomId }
-  | { type: 'equip'; item: string };
+  | ItemOrder;
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
-  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
+  | 'noFit' | 'wrongSlot' | 'outOfReach' | 'notTwins' | 'atCap' | 'notDraught' | 'packInFight' | 'toolBusy'
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
@@ -100,10 +168,17 @@ export type GameEvent =
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }
   | { type: 'hurt'; dmg: number }
   | { type: 'clear'; room: RoomId; empty: boolean }
+  | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
   | { type: 'loot'; item: string }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type: 'noticed'; room: RoomId }
+  | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
+  | { type: 'walkIn'; room: number }
+  | { type: 'pickaxeBroke' }
+  | { type: 'searched'; room: RoomId; found: boolean }
+  | { type: 'searchSkill'; skill: number }
   | { type: 'scoutSkill'; skill: number }
   | { type: 'digStart'; room: RoomId }
   | { type: 'dug'; room: RoomId }

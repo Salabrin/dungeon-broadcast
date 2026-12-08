@@ -1,13 +1,39 @@
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
+  packWidth: 6, packHeight: 6, pouchWidth: 2,
+  stackCap: 3, mergeCap: 3, healthDrink: 40, staminaDrink: 50, beltPockets: 3,
+  draughtLootChance: 0.24, draughtSearchChance: 0.30,
+  perception: 2,
+  lampBonus: 1,
+  patrolTime: 10,
+  huntTime: 8,
+  huntRange: 2,
+  giveUpRange: 4,
+  hunchRangeBonus: 2,
+  hunchChance: [0.25, 0.40, 0.55, 0.70],
+  hunchesPerSkill: 4,
   cols: 14,
   rows: 3,
   roomTarget: 32,
   sealedRooms: 3,
+  forkMinSpan: 4, // three interior rooms on the direct path
+  forkLevelPremium: 1,
+  pickaxeUses: 2,
+  scoutNotice: [0.20, 0.15, 0.10, 0.05],
 
   step: 0.1, // seconds per simulation step
   walkTime: 3, // seconds to cross into the next room
   scoutTime: 4,
+  searchTime: 6,
+  searchCost: 8,
+  searchChance: { bare: 0.10, ordinary: 0.30, cluttered: 0.60 },
+  searchSkillBonus: 0.05,
+  searchesPerSkill: 4,
+  maxSearchSkill: 3,
+  sparePickaxeShare: 0.05, // share of successful searches
+  searchGearShare: 0.30,
+  searchSupplyCrates: 1,
+  levelsPerGearTier: 2,
   digTime: 10,
   campTime: 8,
   roundTime: 1.5, // seconds per exchange of blows
@@ -21,8 +47,8 @@ export const RULES = {
   campSupplies: 2,
   startSupplies: 2,
 
-  campStaminaPerSec: 3,
-  campHealPerSec: 0.025, // share of max health
+  campStaminaPerSec: 9,
+  campHealPerSec: 1 / 12, // share of max health
   exhaustedWalkHp: 1,
   wakeHp: 0.5,
   wakeStamina: 0.4,

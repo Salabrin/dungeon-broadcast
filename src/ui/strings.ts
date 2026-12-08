@@ -1,5 +1,5 @@
 /** Every word the player reads. Kept in one table so the game can be translated later. */
-import type { GameEvent, Refusal } from '../sim';
+import { RULES, type GameState, type GameEvent, type Refusal } from '../sim';
 
 export const ROOM: Record<string, string> = {
   entrance: 'Entrance', gate: 'Gate hall', room: 'Side room',
@@ -14,11 +14,56 @@ export const ROOM: Record<string, string> = {
 
 export const ITEM: Record<string, string> = {
   ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
+  shield:'Hatch shield', trousers:'Patch trousers', boots:'Furnace boots', belt:'Utility belt', ring:'Runner’s ring', pendant:'Lookout pendant',
+  health:'Health draught', tonic:'Stamina tonic',
   pot: 'Dented pot helm', lampcap: "Miner's lamp cap", colander: 'Ceremonial colander',
   vest: 'Padded vest', apron: 'Butcher’s apron', plate: 'Chipped breastplate', boilersuit: 'Riveted boiler suit',
   gloves: 'Rubber gloves', mitts: 'Oven mitts', gauntlets: 'Mismatched gauntlets', pickaxe: "Miner's pickaxe",
 };
 
+export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
+export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
+export const ui = {
+  health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
+  portrait: 'Mara, wearing her current gear', hero: 'Mara', power: 'Power ', floorBreaker: 'Floor breaker',
+  attack: 'Attack ', armour: ' · Armour ', level: 'Level ', nothing: 'Nothing', empty: 'Empty', wear: 'Wear',
+  better: ', better', supplies: 'Supplies', scout: 'Scouting', tool: 'Tool', noneYet: 'None yet',
+  rest: 'Resting at camp', waiting: 'Waiting', exhaustedWalk: 'Trudging, exhausted', walk: 'Walking', dig: 'Digging',
+  settingCamp: 'Setting up camp', fighting: 'Fighting', knockedOut: 'Knocked out',
+  time: 'Time ', room: 'Room', noSelection: 'No room selected', cracked: 'Cracked wall', digging: 'Digging…',
+  detected: 'Unexplored', unknownDetail: 'Not scouted. Anything could be in there.', quiet: 'Quiet',
+  camp: 'Camp', wayDown: 'The way down', unknownRoom: 'Unexplored room', behindWall: 'Something is behind it.',
+  digThrough: 'Dig through', goBlind: 'Enter blind', enter: 'Enter', scoutAgain: 'Scout again', go: 'Go here',
+  retreat: 'Retreat here', here: 'Mara is here.', noRoute: 'No cleared route to it yet.',
+  unknownFacts: 'Scout from next door to identify what is here, or enter without scouting.',
+  quietScout: 'Scouted: quiet. Nothing is moving in there.',
+  campFacts: 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.',
+  clearFacts: 'Cleared. No camp, so Mara does not recover here.',
+  resumed: 'Expedition resumed.',
+  opening: 'Mara steps out of the lift into the Undercroft. The gate down is somewhere far to the right.',
+  digCost: 'Digging takes ' + RULES.digTime + ' seconds and ' + RULES.digCost + ' stamina.',
+  scoutCost: 'Scout (' + RULES.scoutCost + ' stamina)', makeCamp: 'Make camp (' + RULES.campSupplies + ' supplies)',
+  bonus: (atk?: number, def?: number) => atk ? 'attack +' + atk : 'armour +' + (def ?? 0),
+  trip: (n: number) => n + (n === 1 ? ' room away, about ' : ' rooms away, about ') + n * RULES.walkCost + ' stamina to walk.',
+  carriedSupplies: (n: number) => n + (n === 1 ? ' crate' : ' crates') + ' (a camp takes ' + RULES.campSupplies + ')',
+  scoutingSkill: (n: number) => 'Skill ' + n + ' of ' + RULES.maxScoutSkill,
+  estimate: (lo: number, hi: number) => 'About ' + level(lo, hi),
+  scoutFacts: (kind: string, count: number, lo: number, hi: number, hero: number) =>
+    'Scouted: ' + foes(kind, count) + ', about ' + level(lo, hi) + '. Mara is level ' + hero + '.',
+  cleared: (n: number, total: number) => 'Rooms cleared ' + n + ' of ' + total,
+  supplyGain: (n: number) => '+' + n + ' supplies',
+};
+export const searchText = {
+  marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
+  done: 'Searched', active: 'Searching', skill: 'Searching skill',
+  odds: (p: number) => Math.round(p * 100) + '% chance of a find',
+  action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
+};
+export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
+export const noticedBeat = 'Spotted!';
+export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
+export const supplyCache = 'Quiet · supply cache';
+export const mapHelp = 'Click a room to choose an order. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
   slime: ['Drain slime', 'Drain slimes'], armour: ['Rattling armour', 'Rattling armours'], imp: ['Steam imp', 'Steam imps'],
@@ -26,10 +71,14 @@ export const FOE: Record<string, [string, string]> = {
 };
 export const foes = (kind: string, n: number): string => (n === 1 ? 'a ' + FOE[kind]![0].toLowerCase() : n + ' ' + FOE[kind]![1].toLowerCase());
 
-export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Weapon' };
+export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Main hand', shield:'Off hand', neck:'Neck', legs:'Legs', feet:'Feet', belt:'Belt', ring1:'Ring', ring2:'Ring', draught:'Draught', tool:'Tool' };
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
+  outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
+  atCap:'Already at its limit.', notDraught:'Choose a carried draught.', packInFight:'Only belt pockets are within reach in a fight.',
+  toolBusy:'Mara is using the pickaxe.',
   won: 'The floor is finished.',
   knockedOut: 'Mara is out cold.',
   unknownRoom: 'Nothing is known about that spot.',
@@ -41,8 +90,12 @@ export const REFUSAL: Record<Refusal, string> = {
   alreadyCleared: 'This room is already cleared.',
   tooTired: 'Mara is exhausted. Rest at a camp first.',
   noPickaxe: 'Needs a pickaxe.',
+  pickaxeBroken: 'Pickaxe broken (0 uses left).',
   notSealed: 'There is no wall to dig here.',
-  notCleared: 'Clear the room before camping in it.',
+  notCleared: 'Clear the room first.',
+  alreadySearched: 'Already searched.',
+  searchUnderway: 'The search is underway.',
+  searchStamina: 'Mara needs enough stamina for the walk and the search.',
   alreadyCamp: 'There is already a camp here.',
   noSupplies: 'Not enough supplies for a camp.',
   notInPack: 'That item is not in the pack.',
@@ -54,15 +107,24 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
+    case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
+    case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
+    case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
+    case 'drank': return ['Mara drinks the '+ITEM[e.item]+'.','good'];
+    case 'pouch': return ['Found a side pouch. Two more columns are open.','gold'];
     case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind, e.foes) + '.', e.blind ? 'bad' : ''];
     case 'hit': return ['Mara hits the ' + FOE[e.kind]![0].toLowerCase() + ' for ' + e.dmg + '.', ''];
     case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
     case 'hurt': return ['Mara takes ' + e.dmg + ' damage.', 'bad'];
     case 'clear': return [e.empty ? 'The ' + roomName(e.room) + ' is empty. Cleared.' : 'The ' + roomName(e.room) + ' is cleared.', 'good'];
-    case 'loot': return ['Found: ' + ITEM[e.item] + '.', 'gold'];
+    case 'loot': return ['Found: ' + foundName(e.item) + '.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
+    case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds nothing.', ''];
+    case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
+    case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
+    case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];
     case 'dug': return ['The wall gives way. There is a room behind it.', 'gold'];
@@ -74,3 +136,36 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'win': return ['The Gatekeeper falls. The way down is open.', 'gold'];
   }
 }
+
+export const shellText = {
+  title: 'Dungeon Broadcast Prototype', floor: 'Floor 1: The Undercroft', speed: 'Game speed',
+  pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Find Mara', fresh: 'New floor',
+  won: 'Floor 1 cleared',
+};
+export const buildStamp = (build: string, seed: number): string => `Prototype build ${build} · floor seed ${seed} · progress is kept in this browser only`;
+export function winText(state: GameState): string {
+  const s = state.stats;
+  const mins = Math.round(state.time / 60);
+  return `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
+}
+
+export const living = {
+  movement: 'Movement', quiet: 'No movement', remembered: 'Last seen', perception: ' · Sight ', intuition: 'Intuition',
+  danger: 'The route crosses a room last seen occupied.',
+  thought: {worth: 'Worth a search.', empty: 'Nothing here.', direction: 'Something good that way.'},
+  arrow: (from: {col:number;row:number}, to: {col:number;row:number}) =>
+    to.col > from.col ? '→' : to.col < from.col ? '←' : to.row > from.row ? '↓' : '↑',
+};
+
+export const packText = {
+  open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
+  belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
+  free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
+  off:'Comes off', one:'One-handed', two:'Two-handed', stack:'Stack', uses:'Uses left', health:'Health restored',
+  tonic:'Stamina restored', pockets:'+2 belt pockets', stats:{atk:'Attack',def:'Armour',sight:'Perception',stamina:'Stamina'},
+  family:{head:'Helm',body:'Body armour',hands:'Gloves',weapon:'Weapon',shield:'Shield',neck:'Necklace',ring1:'Ring',ring2:'Ring',
+    legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool'},
+  controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
+  floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
+  merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,
+};

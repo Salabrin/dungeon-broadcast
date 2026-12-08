@@ -12,4 +12,4 @@ The build matches the brief. Findings, none blocking:
 4. A patrol whose next room is occupied waits, so some floors show little traffic (builder's note).
 5. The careful player still clears 30 of 31 rooms. Moving enemies did not create a reason to skip a route.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-08 ("Stages so far are accepted"). The findings above stay open; those picked up by P0.4 are listed in its brief.

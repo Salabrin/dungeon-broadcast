@@ -1,9 +1,7 @@
 import { BOSS, FOES, ITEMS, ROOM_NAMES, foeAtk, foeHp, foeXp, type FoeDef } from './content';
 import { chance, int, next, pick, type Rng } from './rng';
 import { RULES } from './rules';
-import type { Edge, Foe, Room } from './types';
-
-const key = (c: number, r: number): string => c + ',' + r;
+import type { Edge, Foe, Group, Room } from './types';
 
 function makeFoe(def: FoeDef, level: number, share: number): Foe {
   const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));
@@ -14,93 +12,93 @@ function makeFoe(def: FoeDef, level: number, share: number): Foe {
  * A floor is a wide, shallow band of rooms: a main route from the entrance on the left
  * to the exit on the right, side branches, a few loops and a few sealed dead ends.
  */
-export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
+export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[] } {
   const { cols, rows } = RULES;
-  const at = new Map<string, Room>();
   const rooms: Room[] = [];
   const edges: Edge[] = [];
+  const inhabitants: Foe[][] = [];
   const names = [...ROOM_NAMES];
 
   const add = (col: number, row: number): Room => {
     const name = names.length ? names.splice(Math.floor(next(rng) * names.length), 1)[0]! : 'room';
     const room: Room = {
-      id: rooms.length, col, row, name, depth: 0, level: 1, foes: [], loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, entrance: false, exit: false,
+      id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
+      memory: { present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
     };
+    inhabitants.push([]);
     rooms.push(room);
-    at.set(key(col, row), room);
     return room;
   };
   const link = (a: Room, b: Room): void => {
     edges.push({ a: a.id, b: b.id, kind: a.row === b.row ? 'door' : 'ladder' });
   };
 
-  // 1. Main route, left to right, with the odd step up or down.
-  let cur = add(0, Math.floor(rows / 2));
-  cur.entrance = true;
-  cur.name = 'entrance';
-  let lastVertical = true;
-  while (cur.col < cols - 1) {
-    const ups = [-1, 1].filter((d) => cur.row + d >= 0 && cur.row + d < rows && !at.has(key(cur.col, cur.row + d)));
-    let nextRoom: Room;
-    if (!lastVertical && ups.length && cur.col > 0 && cur.col < cols - 2 && chance(rng, 0.3)) {
-      nextRoom = add(cur.col, cur.row + pick(rng, ups));
-      lastVertical = true;
-    } else {
-      nextRoom = add(cur.col + 1, cur.row);
-      lastVertical = false;
-    }
-    link(cur, nextRoom);
-    cur = nextRoom;
-  }
-  const exit = cur;
+  // Two independent detours alongside the middle storey. Only their ends have ladders.
+  const mid = Math.floor(rows / 2);
+  const spine = Array.from({ length: cols }, (_, col) => add(col, mid));
+  spine.forEach((room, i) => { if (i) link(spine[i - 1]!, room); });
+  spine[0]!.entrance = true;
+  spine[0]!.name = 'entrance';
+  const exit = spine[cols - 1]!;
   exit.exit = true;
   exit.name = 'gate';
 
-  // 2. Side branches. Sideways growth is three times as likely as up or down.
-  let tries = 0;
-  while (rooms.length < RULES.roomTarget && tries++ < 4000) {
-    const from = pick(rng, rooms);
-    if (from.exit) continue;
-    const dirs: [number, number][] = [[1, 0], [-1, 0], [1, 0], [-1, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
-    const [dc, dr] = pick(rng, dirs);
-    const c = from.col + dc, r = from.row + dr;
-    if (c < 0 || c >= cols || r < 0 || r >= rows || at.has(key(c, r))) continue;
-    link(from, add(c, r));
-  }
-
-  // 3. A few loops so there is more than one way round.
-  const linked = (a: Room, b: Room): boolean => edges.some((e) => (e.a === a.id && e.b === b.id) || (e.a === b.id && e.b === a.id));
-  for (const a of rooms) {
-    for (const [dc, dr, p] of [[1, 0, 0.22], [0, 1, 0.08]] as const) {
-      const b = at.get(key(a.col + dc, a.row + dr));
-      if (b && !a.exit && !b.exit && !linked(a, b) && chance(rng, p)) link(a, b);
+  const hard = new Set<Room>();
+  const stores = new Set<Room>();
+  const firstSpan = RULES.forkMinSpan + int(rng, 0, 1);
+  const spans = [firstSpan, RULES.forkMinSpan * 2 + 1 - firstSpan];
+  let start = 1;
+  for (const [index, span] of spans.entries()) {
+    const end = start + span;
+    const side = pick(rng, [mid - 1, mid + 1]);
+    const other = rows - 1 - side;
+    let previous = spine[start]!;
+    for (let col = start; col <= end; col++) {
+      const room = add(col, side);
+      link(previous, room);
+      previous = room;
+      if (col > start && col < end) hard.add(spine[col]!);
+      if (col === start + 1) stores.add(room);
     }
-  }
+    link(previous, spine[end]!);
 
-  // 4. Depth from the entrance, then levels.
-  const degree = (room: Room): number => edges.filter((e) => e.a === room.id || e.b === room.id).length;
-  const queue = [rooms[0]!];
-  const seen = new Set([0]);
-  while (queue.length) {
-    const a = queue.shift()!;
-    for (const e of edges) {
-      const other = e.a === a.id ? e.b : e.b === a.id ? e.a : -1;
-      if (other >= 0 && !seen.has(other)) {
-        seen.add(other);
-        rooms[other]!.depth = a.depth + 1;
-        queue.push(rooms[other]!);
+    // Three treasure passages, all off the through routes. Only their tips are sealed.
+    const passage = (col: number, direction: number, length: number): void => {
+      let from = spine[col]!;
+      for (let i = 0; i < length; i++) {
+        const room = add(col + i * direction, other);
+        link(from, room);
+        if (i === length - 1) {
+          room.sealed = true;
+          edges[edges.length - 1]!.kind = 'wall';
+        }
+        from = room;
       }
+    };
+    if (index === 0) {
+      passage(start, 1, 2);
+      passage(end, -1, 2);
+    } else {
+      passage(end, -1, RULES.roomTarget - rooms.length);
+    }
+    start = end + 1;
+  }
+
+  const queue = [spine[0]!];
+  const seen = new Set([spine[0]!.id]);
+  for (const room of queue) {
+    for (const edge of edges) {
+      const id = edge.a === room.id ? edge.b : edge.b === room.id ? edge.a : -1;
+      if (id < 0 || seen.has(id)) continue;
+      seen.add(id);
+      rooms[id]!.depth = room.depth + 1;
+      queue.push(rooms[id]!);
     }
   }
-  for (const room of rooms) room.level = Math.min(RULES.maxLevel, 1 + Math.floor(room.depth * RULES.levelPerDepth));
-
-  // 5. Sealed dead ends behind cracked walls.
-  const leaves = rooms.filter((room) => degree(room) === 1 && !room.entrance && !room.exit && room.depth >= 3);
-  for (let i = 0; i < RULES.sealedRooms && leaves.length; i++) {
-    const room = leaves.splice(Math.floor(next(rng) * leaves.length), 1)[0]!;
-    room.sealed = true;
-    edges.find((e) => e.a === room.id || e.b === room.id)!.kind = 'wall';
+  for (const room of rooms) {
+    const base = 1 + Math.floor(room.col * RULES.levelPerDepth);
+    room.level = Math.min(RULES.maxLevel, base + (hard.has(room) ? RULES.forkLevelPremium : 0));
   }
 
   // 6. Contents.
@@ -118,7 +116,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
     if (room.entrance) continue;
     if (room.exit) {
       room.level = Math.min(RULES.maxLevel, room.level + 1);
-      room.foes = [makeFoe(BOSS, room.level, 1)];
+      inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1)];
       continue;
     }
     if (room.sealed) {
@@ -127,6 +125,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
       room.supplies = 2;
       continue;
     }
+    if (stores.has(room)) { room.supplies = RULES.campSupplies; continue; }
     const roll = next(rng);
     if (roll < 0.12 && room.depth > 1) {
       const item = lootFor(room.level, 0);
@@ -137,7 +136,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
       const pool = FOES.filter((f) => room.level >= f.minLevel && room.level <= f.maxLevel);
       const def = pick(rng, pool);
       const count = room.level === 1 ? 1 : int(rng, 1, 2);
-      for (let i = 0; i < count; i++) room.foes.push(makeFoe(def, room.level, count === 1 ? 1 : 0.65));
+      for (let i = 0; i < count; i++) inhabitants[room.id]!.push(makeFoe(def, room.level, count === 1 ? 1 : 0.65));
       if (chance(rng, 0.5)) {
         const item = lootFor(room.level, 0);
         if (item) room.loot.push(item);
@@ -156,5 +155,35 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
   const pickRooms = open.filter((room) => room.depth >= 3 && room.depth <= 8);
   (pickRooms.length ? pick(rng, pickRooms) : pick(rng, open)).loot.push('pickaxe');
 
-  return { rooms, edges };
+  for (const room of rooms) room.mark = pick(rng, ['bare', 'ordinary', 'cluttered'] as const);
+  // Keep layout and starting content independent of movement and search rolls.
+  const groups: Group[] = [];
+  for (const room of rooms) {
+    room.searchRoll = next(rng);
+    const foes = inhabitants[room.id]!;
+    if (!foes.length) continue;
+    const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
+    const run = [room.id];
+    if (behaviour === 'patrol') {
+      const length = int(rng, 2, 4);
+      while (run.length < length) {
+        const last = run[run.length - 1]!;
+        const options = edges.filter(e => e.kind !== 'wall' && (e.a === last || e.b === last))
+          .map(e => rooms[e.a === last ? e.b : e.a]!)
+          .filter(r => !r.entrance && !r.exit && !r.sealed && !run.includes(r.id));
+        if (!options.length) break;
+        run.push(pick(rng, options).id);
+      }
+    }
+    groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
+      hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
+  }
+  const pouch = pick(rng, open);
+  pouch.pouchCache = true;
+  pouch.searchRoll = next(rng) * RULES.searchChance[pouch.mark];
+  for (const room of open) {
+    if (chance(rng,RULES.draughtLootChance)) room.loot.push(pick(rng,['health','tonic']));
+    if (chance(rng,RULES.draughtSearchChance)) room.searchDraught = pick(rng,['health','tonic']);
+  }
+  return { rooms, edges, groups };
 }

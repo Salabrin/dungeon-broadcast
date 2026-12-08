@@ -14,4 +14,4 @@ All seven scope items were delivered, including the two past the cut line. Findi
 6. A found draught tops up a stack in the pack, never one on the belt.
 7. The tooltip can run past the bottom of the pack window and cover the floor strip.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-08 ("Stages so far are accepted"). The findings above stay open; those picked up by P0.4 are listed in its brief.

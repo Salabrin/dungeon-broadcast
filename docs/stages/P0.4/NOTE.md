@@ -2,7 +2,7 @@
 
 Fun question: when loot lies where it fell, the dark makes noises and walls may hide a door, does Mara's floor feel like a place worth stopping to look at, or like more clicking?
 
-Builder: Codex. Branch: `stage/p0.4-senses`, cut from `origin/stage/p0.3-pack`. Source: Gilad's notes of 2026-12-08 after playing P0.3, quoted under each item and recorded in [DECISIONS](../../DECISIONS.md). The numbers and small rules are the planner's, listed there under "Assumed", tunable in `rules.ts`.
+Builder: Codex. Branch: `stage/p0.4-senses`, cut from `main`, which holds the accepted P0.3. Source: Gilad's notes of 2026-12-08 after playing P0.3, quoted under each item and recorded in [DECISIONS](../../DECISIONS.md). The numbers and small rules are the planner's, listed there under "Assumed", tunable in `rules.ts`.
 
 ## Scope
 

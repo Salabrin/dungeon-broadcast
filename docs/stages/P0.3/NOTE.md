@@ -43,6 +43,30 @@ Push the branch, fill in the section below, report. Do not merge. The planner re
 
 ---
 
-Built: not yet.
+## Built
 
-Verdict: not played yet.
+Playable source `b0a91a2`, based on the pushed P0.2 delivery `a71dc49`. Footer `Prototype build b0a91a2 (2026-12-08 16:55 UTC)`. Delivered all seven items, including draughts, belt pockets and merging beyond the cut line.
+
+Typecheck and production build passed. All 37 tests passed, including 9 pack tests covering rotation, bounds, overlap, first fit, floor persistence, both hand conflicts, pouch and belt capacity, merge cap, dose accounting, combat restrictions and replay.
+
+Before, 30 seeds
+
+```text
+careful: 30/30 finished | minutes 13.6 | level 6.1 | knockouts 0.9 | cleared 30.2/31.0 | scouted 28.3 | camps 5.1
+rush: 1/30 finished | minutes 234.3 | level 4.4 | knockouts 366.3 | cleared 8.9/31.0 | scouted 0.0 | camps 1.0
+```
+
+After, same seeds
+
+```text
+careful: 30/30 finished | minutes 13.1 | level 6.1 | knockouts 0.3 | cleared 30.0/31.0 | scouted 27.7 | camps 5.1 | left behind 3.8 | drunk 1.0
+rush: 3/30 finished | minutes 229.5 | level 4.5 | knockouts 339.6 | cleared 9.8/31.0 | scouted 0.0 | camps 1.0 | left behind 0.0 | drunk 0.0
+```
+
+“Left behind” counts item instances still on room floors at the end of each run. “Drunk” counts doses. Neither existed on the baseline. Combat tuning stayed at P0.2 values.
+
+Inspected eight PNGs in `artifacts/shots/p03-2026-12-08T16-55-13-755Z/` locally. Chrome played the opening minute using the real buttons. A second run used gear acquired by normal play on seed 6. Drag and turning checks covered both mouse buttons, both wheel directions, R, E, Space and Q. The axe card showed +6 attack and −2 armour for removing the ladle and shield. Checked valid and invalid drops, floor pickup by dragging to the body, taking gear off, all three belt pockets, drinking, phone width, inventory reload and replacement of a real P0.2 save. Clock 1.00× with the pack open. Zero console errors. Reproduce with `npm run build` and `npm run shot`.
+
+Known limits: the pack uses stand-in icons. A narrow or short phone viewport may need vertical scrolling. Touch turning and controller input are outside this stage. Gilad's judgment on packing and drinking under pressure is pending.
+
+Verdict: accepted by Gilad on 2026-12-08 ("Stages so far are accepted"). Merged to main.

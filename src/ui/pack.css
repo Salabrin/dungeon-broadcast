@@ -1,0 +1,72 @@
+#inventory {
+  color:var(--text);background:#161c24;border:1px solid #52616f;border-radius:9px;
+  padding:0;width:min(980px,96vw);max-height:94dvh;overflow:hidden;box-shadow:0 20px 80px #000b;
+}
+#inventory::backdrop {background:#080c10c7}
+.pack-head {display:flex;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--line);background:#202833}
+.pack-head h2 {font:700 23px var(--display);margin:0}
+.pack-scroll {max-height:calc(94dvh - 60px);overflow:auto;padding:17px 24px 15px}
+.pack-columns {display:grid;grid-template-columns:minmax(220px, .68fr) minmax(320px,1fr);gap:34px}
+#inventory h3 {font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#b9c7d6;margin:0 0 9px}
+.pack-caption {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pack-caption span,.pack-foot {color:var(--mute);font-size:12px}
+#bodyFigure {aspect-ratio: .96;position:relative;background:radial-gradient(ellipse,#344354,#18212c 70%);border:1px solid #364354;border-radius:6px}
+#bodyFigure canvas {position:absolute;width:100%;height:100%;opacity:.49}
+.body-slot,.pocket {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#17202bdd;border:1px solid #5a697a;border-radius:4px;color:#c3d0d9;font:500 11px var(--body);padding:2px}
+.body-slot {position:absolute;transform:translate(-50%,-50%)}
+.body-slot[data-item],.pocket[data-item] {background:#273747e8;cursor:grab}
+#bodySlots .pack-icon {width:62%;height:65%;min-height:0}
+#pockets {display:flex;gap:8px}
+#bodyFigure+h3 {margin:12px 0 6px}
+.pocket {width:52px;height:40px}
+.pocket .pack-icon {width:32px;height:32px}
+.hatched,.locked-cols {background:repeating-linear-gradient(135deg,#151a21 0 5px,#252d37 5px 7px);color:#a7b4c0}
+#rack {position:relative;aspect-ratio:8/6;isolation:isolate;background-color:#131920;background-image:linear-gradient(to right,#384453 1px,transparent 1px),linear-gradient(to bottom,#384453 1px,transparent 1px);background-size:12.5% calc(100% / 6);box-shadow:inset 0 0 0 1px #435262}
+.locked-cols {position:absolute;inset:0 0 0 75%;display:grid;place-items:center;border:1px solid #465160;font-size:12px}
+.locked-cols {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.locked-cols svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
+.locked-cols span {text-align:center}
+.shape {width:calc(var(--unit)*var(--w));height:calc(var(--unit)*var(--h));pointer-events:none}
+#rack .shape {position:absolute;left:calc(var(--col)*var(--unit));top:calc(var(--row)*var(--unit))}
+.piece,#ghost i {position:absolute;left:calc(var(--x)*var(--unit));top:calc(var(--y)*var(--unit));width:var(--unit);height:var(--unit)}
+.piece {border:solid #73869a;background:#293847;pointer-events:auto;color:#e3eaf0;padding:1px;cursor:grab;touch-action:none;display:grid;place-items:center}
+.shape:has(.piece:hover) .piece,.body-slot[data-item]:hover,.pocket[data-item]:hover {background-color:#374859;border-color:#f0b64a}
+.pack-icon {position:relative;display:grid;place-items:center;width:80%;height:80%;pointer-events:none}
+.pack-icon small {position:absolute;bottom:-2px;right:-2px;color:#f3c77b;font:600 12px var(--body);text-shadow:0 1px 3px #000}
+.pack-icon svg,#heldIcon svg {width:100%;height:100%;max-width:42px;max-height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.floor-caption {margin-top:19px}
+#floorStrip {display:flex;align-items:center;gap:12px;min-height:77px;overflow-x:auto;padding:8px;border-radius:4px;border:1px dashed #61707e;background:#10161c;color:#aeb9c3}
+#floorStrip>span {padding:0 8px;font-size:13px}
+#floorStrip .shape {--unit:28px;position:relative;flex:none}
+.loose .piece {background:#222a31;border-style:dashed;border-color:#92a1ac}
+.pack-foot {display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:17px;padding-top:10px;border-top:1px solid var(--line)}
+#packMsg {color:#f0c278}
+.drag-source {opacity:.28}
+#ghost {position:absolute;inset:0;pointer-events:none;z-index:3}
+#ghost i {border:2px solid}
+#ghost .fits {background:#4da97366;border-color:#8be3a3}
+#ghost .blocked {background:#b84d4d66;border-color:#ff8d7c}
+.drop-good {outline:2px solid #8be3a3}.drop-bad {outline:2px solid #ff8d7c}
+#heldIcon,#itemCard {position:fixed;pointer-events:none;z-index:8}
+#heldIcon i {display:grid;place-items:center;position:absolute;color:#fff;background:#b7cfdd26;border:1px solid #e7f4fa80}
+#itemCard {width:220px;max-width:calc(100vw - 20px);max-height:94dvh;overflow:auto;padding:13px 15px;background:#19212bf7;border:1px solid #788b9c;border-radius:5px;box-shadow:0 8px 28px #0009;font-size:13px;line-height:1.45}
+#itemCard strong {font:600 18px var(--display);color:#edf1f4}
+#itemCard .kind,#itemCard small {display:block;color:#b8c3ce;font-size:12px}
+.mini {position:relative;margin:9px 0}
+.mini i {width:8px;height:8px;position:absolute;background:#aebfcb}
+.headline {margin:5px 0 8px}
+.headline b {font:700 27px var(--display);margin-right:5px}
+#itemCard section,#itemCard footer {border:0;border-top:1px solid #435162;padding:8px 0 0;margin:9px 0 0;background:none}
+#itemCard h4 {font-size:12px;margin:0 0 4px;color:#dce4eb}
+.gain {color:#9ce4ab}.loss {color:#ffa399}
+#itemCard footer {display:flex;flex-wrap:wrap;gap:5px 9px;color:#c4ced8;font-size:11px}
+kbd {font:600 10px var(--body);background:#303b49;border:1px solid #667380;border-radius:3px;padding:1px 4px;color:#f0f2f3}
+@media(max-width:660px){
+  #inventory{width:98vw;max-height:96dvh}.pack-scroll{padding:10px 12px;max-height:calc(96dvh - 50px)}
+  .pack-head{padding:7px 12px}.pack-columns{display:flex;flex-direction:column;gap:15px}
+  .pack-columns>section:first-child{display:grid;grid-template-columns:minmax(0,1fr) 64px;column-gap:10px}
+  #bodyFigure{width:100%;max-width:270px;aspect-ratio:1.3;grid-column:1;grid-row:2/4}
+  #bodyFigure+h3{grid-column:2;grid-row:1;margin:0;letter-spacing:0}#pockets{grid-column:2;grid-row:2;flex-direction:column}
+  .body-slot{font-size:9px}.pack-foot{font-size:11px}#floorStrip{min-height:56px}
+}
+

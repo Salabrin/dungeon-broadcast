@@ -3,31 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dungeon Broadcast Prototype</title>
+<title data-copy="title"></title>
 <meta name="claude:search" content="A playable prototype of a side-view dungeon crawl. You send one character through a wide floor of rooms shown in cross-section: scout rooms before entering, manage stamina, rest at camps, fight automatically, equip found gear and reach the gate at the far end. Dark game screen with a scrolling map, a character panel and an event log.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="./src/ui/hud.css">
+<link rel="stylesheet" href="./src/ui/pack.css">
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>Floor 1: The Undercroft</h1>
+    <h1 data-copy="floor"></h1>
     <span class="stat" id="clock"></span>
     <span class="stat" id="count"></span>
-    <div class="speed" role="group" aria-label="Game speed">
-      <button type="button" data-speed="0">Pause</button>
-      <button type="button" data-speed="1">1×</button>
-      <button type="button" data-speed="2">2×</button>
-      <button type="button" data-speed="4">4×</button>
+    <div class="speed" role="group">
+      <button type="button" data-speed="0" data-copy="pause"></button>
+      <button type="button" data-speed="1" data-copy="normal"></button>
+      <button type="button" data-speed="2" data-copy="double"></button>
+      <button type="button" data-speed="4" data-copy="fast"></button>
     </div>
-    <button type="button" class="ghost" id="find">Find Mara</button>
-    <button type="button" class="ghost" id="newfloor">New floor</button>
+    <button type="button" class="ghost" id="openPack" aria-keyshortcuts="I" aria-haspopup="dialog"></button>
+    <button type="button" class="ghost" id="find" data-copy="find"></button>
+    <button type="button" class="ghost" id="newfloor" data-copy="fresh"></button>
   </header>
   <div class="main">
     <div class="mapcol">
-      <div id="map" aria-label="Floor map. Drag to look along the floor, click a room to select it."></div>
+      <div id="map"></div>
       <div class="under">
         <section id="room" aria-live="polite"></section>
         <ol id="log" aria-live="polite"></ol>
@@ -37,7 +39,8 @@
   </div>
   <footer><span id="build"></span></footer>
 </div>
-<div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt">Floor 1 cleared</h2><p id="ws"></p><button type="button" class="btn" id="again">New floor</button></div></div>
+<dialog id="inventory" aria-labelledby="packTitle"></dialog>
+<div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

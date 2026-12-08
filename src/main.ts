@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { shellText, buildStamp, winText, mapHelp } from './ui/strings';
+import { createPack } from './ui/packView';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -11,15 +13,22 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 1 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 4 && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 4, state })); } catch { /* storage can be missing; the game still runs */ }
 }
+window.addEventListener('pagehide', () => save(state));
+for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+  el.textContent = shellText[el.dataset.copy as keyof typeof shellText];
+}
+$('map').setAttribute('aria-label', mapHelp);
+document.querySelector('.speed')!.setAttribute('aria-label', shellText.speed);
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
 let state = load() ?? createGame(freshSeed());
+save(state); // Replace a previous-format save as soon as the new floor exists.
 let selected: RoomId | null = null;
 let speed = 1;
 let sinceSave = 0;
@@ -31,10 +40,16 @@ const hud = createHud({
   order: (order: Order) => {
     // A refused order needs no message here: the buttons already show why they are disabled.
     const refusal = issue(state, order, pending);
-    if (!refusal && order.type !== 'equip') scene.followHero();
+    if (!refusal && !('item' in order)) scene.followHero();
     hud.refresh();
   },
 });
+
+const pack = createPack({state:()=>state,order:o=>{
+  const why=issue(state,o,pending);
+  hud.refresh();
+  return why;
+}});
 
 const scene = new FloorScene({
   state: () => state,
@@ -45,6 +60,7 @@ const scene = new FloorScene({
     pending = [];
     hud.log(events);
     hud.refresh();
+    pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
     if (state.won) showWin();
@@ -54,9 +70,7 @@ const scene = new FloorScene({
 
 function showWin(): void {
   if ($('win').classList.contains('on')) return;
-  const s = state.stats;
-  const mins = Math.round(state.time / 60);
-  $('ws').textContent = `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
+  $('ws').textContent = winText(state);
   $('win').classList.add('on');
 }
 function newFloor(): void {
@@ -73,7 +87,7 @@ function setSpeed(n: number): void {
   speed = n;
   document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === n)));
 }
-const stamp = (): void => { $('build').textContent = `Prototype build ${__BUILD__} · floor seed ${state.seed} · progress is kept in this browser only`; };
+const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed); };
 
 document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
 $('find').addEventListener('click', () => scene.followHero());
@@ -104,5 +118,6 @@ if (location.hash === '#debug') {
   (window as unknown as Record<string, unknown>).__game = {
     state: () => state, issue: (o: Order) => issue(state, o, pending), advance: (t: number) => { pending.push(...advance(state, t)); },
     select: (id: RoomId | null) => { selected = id; }, setSpeed,
+    roomPoint: (id: RoomId) => scene.roomPoint(state.rooms[id]!),
   };
 }
