@@ -1,3 +1,4 @@
+import { checkEdge, edgeCost, finishEdge, wearTool } from './obstacles';
 import { arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
@@ -44,7 +45,7 @@ export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 export const searchChance = (s: GameState, room: Room): number =>
   RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
-export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.usesLeft > 0);
+export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.def === 'pickaxe' && tool.usesLeft > 0);
 
 /** Where the hero stands for planning: the room being walked into, if any. */
 function planFrom(s: GameState): RoomId {
@@ -108,6 +109,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     if (fighting(s)) return 'busyFighting';
     return check(s,{type:'go',room:target});
   }
+  if (order.type === 'edge') return checkEdge(s,order);
   const room = s.rooms[order.room];
   if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
   const from = planFrom(s);
@@ -165,6 +167,13 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     }
     applyItem(s,order,events);
     observe(s);
+    return null;
+  }
+  if (order.type === 'edge') {
+    const cost = edgeCost(s,order)!;
+    spend(s,cost.stamina,events);
+    if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
+    s.act = {type:'work',order:{...order},duration:cost.time,t:0};
     return null;
   }
   const from = planFrom(s);
@@ -236,7 +245,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
   const arrival = moveGroups(s, events);
   if (arrival) {
-    const interrupted = ['scout','search','dig','camp'].includes(s.act.type);
+    const interrupted = ['scout','search','dig','camp','work'].includes(s.act.type);
     s.act = {type:'fight', t:0};
     events.push({type:'walkIn', room:h.at});
     if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
@@ -244,6 +253,14 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
   }
   const act = s.act;
   switch (act.type) {
+    case 'work':
+      act.t += dt;
+      if (act.t + 1e-9 >= act.duration) {
+        finishEdge(s,act.order,events);
+        observe(s);
+        s.act = {type:'idle'};
+      }
+      return;
     case 'idle': {
       const room = s.rooms[h.at]!;
       if (room.camp) {
@@ -319,8 +336,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.digTime) return;
       const room = s.rooms[act.room]!;
       const tool = usablePickaxe(s)!;
-      tool.usesLeft--;
-      if (!tool.usesLeft) events.push({ type: 'pickaxeBroke' });
+      wearTool(s,tool,events);
       room.sealed = false;
       for (const e of s.edges) if (e.kind === 'wall' && (e.a === room.id || e.b === room.id)) e.kind = s.rooms[e.a]!.row === s.rooms[e.b]!.row ? 'door' : 'ladder';
       observe(s);

@@ -1,3 +1,4 @@
+import { openRubble } from './open-rubble';
 import { carried, foesAt, groupAt } from '../src/sim';
 import { describe, expect, it } from 'vitest';
 import { RULES, advance, check, createGame, issue, maxStamina, neighbours, route } from '../src/sim';
@@ -9,6 +10,7 @@ describe('floor', () => {
   it('is wide and shallow, with every open room reachable and the exit far from the entrance', () => {
     for (const seed of SEEDS) {
       const s = createGame(seed);
+    openRubble(s);
       expect(s.rooms.length).toBeGreaterThanOrEqual(28);
       expect(Math.max(...s.rooms.map((r) => r.row))).toBeLessThan(RULES.rows);
       const exit = s.rooms.find((r) => r.exit)!;

@@ -1,9 +1,11 @@
+import { openRubble } from './open-rubble';
 import { describe, expect, it } from 'vitest';
 import { grant, advance, arrive, check, createGame, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
 
 describe('a living floor', () => {
   it('holds a frozen sighting outside perception and remembers a scouted group at its next position', () => {
     const s = createGame(1), g = s.groups[0]!;
+    openRubble(s);
     g.estimate = [1, 3];
     observe(s);
     const home = s.rooms[g.home]!;

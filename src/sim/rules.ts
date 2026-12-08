@@ -21,7 +21,10 @@ export const RULES = {
   sealedRooms: 3,
   forkMinSpan: 4, // three interior rooms on the direct path
   forkLevelPremium: 1,
-  pickaxeUses: 2,
+  pickaxeUses: 3,
+  handRubble: { time: 40, stamina: 40 }, pickRubble: { time: 10, stamina: 20 },
+  pickWall: { time: 20, stamina: 30 },
+  barricadeCost: 1, barricadeTime: 8, dismantleTime: 4, breachTime: 20,
   scoutNotice: [0.20, 0.15, 0.10, 0.05],
 
   step: 0.1, // seconds per simulation step

@@ -79,6 +79,8 @@ export interface Passage {
 }
 
 export interface Edge {
+  obstacle?: import('./content').ObstacleKind;
+  barricade?: { attack?: { hunter: RoomId; from: RoomId; remaining: number } };
   passage?: true;
   a: RoomId;
   b: RoomId;
@@ -87,7 +89,10 @@ export interface Edge {
 
 export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
 
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
+
 export type Activity =
+  | { type: 'work'; order: EdgeOrder; t: number; duration: number }
   | { type: 'idle' }
   | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
@@ -157,6 +162,7 @@ export interface GameState {
 }
 
 export type Order =
+  | EdgeOrder
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
   | { type: 'dig'; room: RoomId }
@@ -166,6 +172,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
@@ -173,6 +180,7 @@ export type Refusal =
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
+  | { type: 'attackStart' | 'barricadeBroken' | 'edgeOpened' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }

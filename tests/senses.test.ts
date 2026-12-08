@@ -1,3 +1,4 @@
+import { openRubble } from './open-rubble';
 import { expect, it } from 'vitest';
 import { advance, carried, check, createGame, grant, hearing, issue, observe, roomThought, route, RULES, type GameEvent, type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
@@ -77,6 +78,7 @@ it.each([
   const s=createGame(7), g=s.groups[0]!;
   s.groups=[g];
   Object.assign(g,{at:from,home:from,behaviour,run:[from,to],direction:1,due:0});
+    openRubble(s);
   observe(s);
   const before=structuredClone(s.rooms);
   expect(advance(s,0.1)).toEqual(expected.map(room=>({type:'rustle',room})));

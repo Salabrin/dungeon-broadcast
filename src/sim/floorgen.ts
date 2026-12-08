@@ -44,6 +44,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   exit.exit = true;
   exit.name = 'gate';
 
+  const rubble: Edge[] = [];
   const hard = new Set<Room>();
   const stores = new Set<Room>();
   const firstSpan = RULES.forkMinSpan + int(rng, 0, 1);
@@ -51,6 +52,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   let start = 1;
   for (const [index, span] of spans.entries()) {
     const end = start + span;
+    rubble.push(edges[end - 2]!); // An interior door on the shorter, central branch.
     const side = pick(rng, [mid - 1, mid + 1]);
     const other = rows - 1 - side;
     let previous = spine[start]!;
@@ -69,6 +71,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
       for (let i = 0; i < length; i++) {
         const room = add(col + i * direction, other);
         link(from, room);
+        if (index === 1 && i === 0) rubble.push(edges[edges.length - 1]!);
         if (i === length - 1) {
           room.sealed = true;
           edges[edges.length - 1]!.kind = 'wall';
@@ -186,6 +189,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     if (chance(rng,RULES.draughtSearchChance)) room.searchDraught = pick(rng,['health','tonic']);
   }
   const passages = placePassages(rooms, edges, { ...rng });
+  for (const edge of rubble) edge.obstacle = 'rubble';
   return { rooms, edges, groups, passages };
 }
 

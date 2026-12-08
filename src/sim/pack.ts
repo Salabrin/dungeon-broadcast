@@ -3,7 +3,7 @@ import { RULES, maxHp, maxStamina } from './rules';
 import type { GameState, Item, ItemOrder, Refusal, GameEvent } from './types';
 
 export const carried = (s: GameState) => s.hero.items.filter(i => i.place.type === 'pack');
-export const toolsInPack = (s: GameState) => carried(s).filter(i => i.def === 'pickaxe');
+export const toolsInPack = (s: GameState) => carried(s).filter(i => ITEMS[i.def]?.slot === 'tool');
 export const packWidth = (s: GameState) => RULES.packWidth + (s.hero.pouch ? RULES.pouchWidth : 0);
 export const wornAt = (s: GameState, slot: Slot) => s.hero.items.find(i => i.place.type === 'body' && i.place.slot === slot);
 export const outfit = (s: GameState) => Object.fromEntries(slots.map(slot => [slot,wornAt(s,slot)?.def ?? null])) as Record<Slot,string|null>;
@@ -53,7 +53,7 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
 }
 
 export function grant(s: GameState, def: string, events: GameEvent[] = []) {
-  const item: Item={id:s.hero.nextItem++,def,level:0,turn:0,count:1,usesLeft:def==='pickaxe'?RULES.pickaxeUses:0,place:{type:'floor',room:s.hero.at}};
+  const item: Item={id:s.hero.nextItem++,def,level:0,turn:0,count:1,usesLeft:ITEMS[def]?.uses ?? 0,place:{type:'floor',room:s.hero.at}};
   s.hero.items.push(item);
   events.push({type:'loot',item:def,id:item.id});
   return item;
@@ -101,7 +101,7 @@ export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
     return s.act.type==='fight' && p.type!=='pocket' ? 'packInFight' : null;
   }
   if (s.act.type==='fight') return 'busyFighting';
-  if (s.act.type==='dig' && i.def==='pickaxe' && p.type==='pack' && (order.type==='leave' || order.type==='merge')) return 'toolBusy';
+  if (((s.act.type==='dig' && i.def==='pickaxe') || (s.act.type==='work' && s.act.order.method === i.def)) && p.type==='pack' && (order.type==='leave' || order.type==='merge')) return 'toolBusy';
   switch (order.type) {
     case 'move': return fits(s,i,order.x,order.y,order.turn) ? null : 'noFit';
     case 'turn': return p.type==='pack' && fits(s,i,p.x,p.y,order.turn) ? null : 'noFit';
@@ -156,7 +156,7 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
         if (!i.count) remove();
       } else {
         const level=Math.min(RULES.mergeCap,other.level+i.level+1);
-        if (other.def==='pickaxe') other.usesLeft+=level-other.level;
+        if (ITEMS[other.def]?.uses) other.usesLeft+=level-other.level;
         other.level=level; remove();
       }
       break;

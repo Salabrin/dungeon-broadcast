@@ -1,4 +1,14 @@
 /** Content tables. Names are ids for now; display text lives in src/ui/strings.ts. */
+import { RULES } from './rules';
+
+export interface WorkCost { time: number; stamina: number }
+export const OBSTACLES = {
+  rubble: { hands: RULES.handRubble, pickaxe: RULES.pickRubble },
+  wall: { pickaxe: RULES.pickWall },
+} satisfies Record<string, Record<string, WorkCost>>;
+export type ObstacleKind = keyof typeof OBSTACLES;
+export const methodsFor = (kind: ObstacleKind): Readonly<Record<string, WorkCost>> => OBSTACLES[kind];
+
 export const slots = ['head','neck','body','belt','legs','feet','hands','weapon','shield','ring1','ring2'] as const;
 export type Slot = typeof slots[number];
 export type Cell = readonly [number,number];
@@ -10,6 +20,7 @@ export interface ItemDef {
   hands?: number;
   stamina?: number;
   sight?: number;
+  uses?: number;
   restore?: 'hp' | 'stamina';
   tier: number;
   atk?: number;
@@ -43,7 +54,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
       { id: 'pendant', shape: [[0,0],[0,1]], slot:'neck', tier:2, sight:1 },
       { id: 'health', shape: [[0,0]], slot:'draught', tier:0, restore:'hp' },
       { id: 'tonic', shape: [[0,0]], slot:'draught', tier:0, restore:'stamina' },
-      { id: 'pickaxe', shape: [[0,0],[1,0],[2,0],[1,1]], slot: 'tool', tier: 0 },
+      { id: 'pickaxe', shape: [[0,0],[1,0],[2,0],[1,1]], slot: 'tool', uses: RULES.pickaxeUses, tier: 0 },
     ] satisfies ItemDef[]
   ).map((i) => [i.id, i]),
 );
