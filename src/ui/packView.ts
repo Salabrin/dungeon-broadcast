@@ -8,11 +8,6 @@ type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
 const tag=(i:Item)=>i.count>1?'×'+i.count:ITEMS[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
 const cells=(i:Item)=>footprint(i.def,i.turn);
-const bodyPositions: Record<Slot, number[]> = {
-  head:[50,8,25,13],neck:[50,22,14,13],body:[50,39,25,17],belt:[50,56,26,9],legs:[50,72,20,17],feet:[50,91,22,14],
-  weapon:[16,37,26,26],shield:[84,37,26,26],hands:[16,69,24,15],ring1:[16,56,14,9],ring2:[84,56,14,9],
-};
-
 export function createPack(host:PackHost) {
   const dialog=document.querySelector<HTMLDialogElement>('#inventory')!;
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
@@ -79,10 +74,10 @@ export function createPack(host:PackHost) {
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
     el('floorName').textContent=ROOM[s.rooms[s.hero.at]!.name]!;
     el('bodySlots').innerHTML=slots.map(slot=>{
-      const [left,top,w,h]=bodyPositions[slot], i=wornAt(s,slot);
+      const i=wornAt(s,slot);
       const blocked=slot==='shield' && ITEMS[wornAt(s,'weapon')?.def ?? '']?.hands===2;
       const hint=[SLOT[slot],i?name(i):blocked?T.bothHands:''].filter(Boolean).join(' · ');
-      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="left:${left}%;top:${top}%;min-width:max(44px,${w}%);min-height:max(44px,${h}%)">${socket(slot,i)}</button>`;
+      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="grid-area:${slot}">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
       const i=s.hero.items.find(i=>i.place.type==='pocket' && i.place.index===index);
@@ -92,7 +87,7 @@ export function createPack(host:PackHost) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();ctx.scale(canvas.width/100,canvas.height/100);
     drawParts2d(ctx,equipmentFigure,0,0,1);ctx.restore();
-    if(held) drawHeld(); else if(focusId!==null) showCard(focusId,pointer.x,pointer.y);
+    drawHeld(); if(!held && focusId!==null) showCard(focusId,pointer.x,pointer.y);
   }
 
   function showCard(id:number,x:number,y:number) {
@@ -123,6 +118,11 @@ export function createPack(host:PackHost) {
     const ghost=el('ghost'), floating=el('heldIcon');
     ghost.innerHTML='';floating.innerHTML='';floating.classList.remove('snapped');
     dialog.querySelectorAll('.drag-source,.drop-good,.drop-bad').forEach(e=>e.classList.remove('drag-source','drop-good','drop-bad'));
+    const figureBox=el('bodyFigure');
+    const equipped=host.state().hero.items.filter(item=>item.place.type==='body');
+    const wide=equipped.some(item=>dimensions(cells(item))[0]>3) ||
+      !!held && dimensions(footprint(itemById(held.id)!.def,held.turn))[0]>3;
+    figureBox.classList.toggle('wide-weapon',wide);
     if(!held) return;
     const i=itemById(held.id)!;
     dialog.querySelectorAll('[data-item="'+i.id+'"]').forEach(e=>e.classList.add('drag-source'));

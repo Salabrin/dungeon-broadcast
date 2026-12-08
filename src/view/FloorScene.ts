@@ -161,12 +161,13 @@ export class FloorScene extends Phaser.Scene {
     const s = this.host.state();
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
+    this.occupied=[];
     this.edgeMarks.update(s,(a,b)=>{
       const cam=this.cameras.main, p=this.edgePosition(a,b);
+      this.occupied.push({x:p.x,y:p.y+20/cam.zoom,halfWidth:22/cam.zoom,height:40/cam.zoom});
       return {x:cam.width/2+(p.x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(p.y-cam.midPoint.y)*cam.zoom};
     });
     this.hoverZones=[];
-    this.occupied=[];
     this.actors.clear();
     this.drawRooms(s);
     this.drawActors(s);
@@ -204,8 +205,14 @@ export class FloorScene extends Phaser.Scene {
       g.fillStyle(room.inSight ? C.floor : C.dimFloor).fillRect(x,ground,W,FLOOR);
       this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:ROOM[room.name]});
       this.drawSearch(s,room,x,ground,light);
-      if (room.camp) this.drawCamp(this.actors,x+W*.56,ground);
-      if (room.exit) this.drawGate(this.actors,x+W*.34,ground,room.knowledge==='cleared');
+      if (room.camp) {
+        this.drawCamp(this.actors,x+W*.56,ground);
+        this.occupied.push({x:x+W*.56,y:ground,halfWidth:20,height:30});
+      }
+      if (room.exit) {
+        this.drawGate(this.actors,x+W*.34,ground,room.knowledge==='cleared');
+        this.occupied.push({x:x+W*.34,y:ground,halfWidth:19,height:58});
+      }
       g.lineStyle(1,C.edge,light).strokeRoundedRect(x,y,W,H,5);
       if (s.hero.at===room.id) g.lineStyle(2,C.accent).strokeRoundedRect(x,y,W,H,5);
       if (sel===room.id) g.lineStyle(3,C.info).strokeRoundedRect(x-3,y-3,W+6,H+6,7);

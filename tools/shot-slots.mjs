@@ -50,5 +50,22 @@ export async function inspectSlots({open,folder,summary}) {
   assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
   await page.screenshot({path:folder+'/show-slots-phone.png'});
   await page.close();
-  summary.slots={labelledUpgrade:true,emptyHover:true,outerDrop:true};
+  // Drag from the phone pack to the head socket across the scrolling panel.
+  const phone=await open(s);
+  await phone.setViewport({width:390,height:800,hasTouch:true,isMobile:true});
+  await phone.tap('#openPack');
+  const piece='#items .piece[data-item="'+ordinary.id+'"]';
+  await phone.$eval(piece,e=>e.scrollIntoView({block:'center'}));
+  const source=await (await phone.$(piece)).boundingBox();
+  const finger=await phone.touchscreen.touchStart(source.x+source.width/2,source.y+source.height/2);
+  const panel=await (await phone.$('.pack-scroll')).boundingBox();
+  await finger.move(panel.x+panel.width/2,panel.y+8);
+  await phone.waitForFunction(()=>document.querySelector('.pack-scroll').scrollTop===0);
+  const headBox=await (await phone.$('[data-slot=head]')).boundingBox();
+  await finger.move(headBox.x+headBox.width/2,headBox.y+headBox.height/2);
+  await phone.waitForSelector('#heldIcon.snapped');
+  await finger.end();
+  await phone.waitForFunction(id=>window.__game.state().hero.items.find(i=>i.id===id).place.slot==='head',{},ordinary.id);
+  await phone.close();
+  summary.slots={labelledUpgrade:true,emptyHover:true,outerDrop:true,phoneScrollEquip:true};
 }

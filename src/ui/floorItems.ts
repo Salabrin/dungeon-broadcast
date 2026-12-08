@@ -66,7 +66,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         x-=size+2;
       }
       const front=slots.length===0;
-      if(front) slots.push(202); // A stack on the front lip if the entire floor is occupied.
+      if(front) slots.push(105); // A stack on the front lip if the entire floor is occupied.
       slots.forEach((x,index)=>{
         const i=pile[index]!, node=items.get(i.id) ?? makeItem(i);
         const stack=index===slots.length-1 ? pile.slice(index) : [i];
