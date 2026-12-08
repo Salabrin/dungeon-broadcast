@@ -32,6 +32,9 @@ function explore(s: GameState, start: number, limit: number, allowed = (_r: Room
   return queue;
 }
 
+export const hearing = (s: GameState) => explore(s, s.hero.at, perception(s) + RULES.hearingBonus).map(n => n.id);
+export const hiddenAt = (s: GameState, room: RoomId) => s.passages.find(p => !p.found && (p.a === room || p.b === room));
+
 export function observe(s: GameState): void {
   for (const room of s.rooms) room.visible = false;
   for (const {id} of explore(s, s.hero.at, perception(s))) {
@@ -51,9 +54,11 @@ export function observe(s: GameState): void {
   }
 }
 
-export function moveGroups(s: GameState): Group | undefined {
+export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined {
   let arrived: Group | undefined;
   let changed = false;
+  let audible: Set<number> | undefined;
+  const rustled = new Set<number>();
   for (const g of s.groups) {
     if (g.behaviour === 'sit' || g.due > s.time + 1e-8) continue;
     g.due = s.time + (g.behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime);
@@ -72,6 +77,13 @@ export function moveGroups(s: GameState): Group | undefined {
       if (goal !== g.at) dest = explore(s, g.at, Infinity, pass).find(n => n.id === goal)?.first;
     }
     if (dest === undefined || !pass(s.rooms[dest]!)) continue;
+    audible ??= new Set(hearing(s));
+    for (const id of [g.at, dest]) {
+      if (audible.has(id) && !s.rooms[id]!.visible && !rustled.has(id)) {
+        events.push({type:'rustle', room:id});
+        rustled.add(id);
+      }
+    }
     g.from = g.at;
     g.at = dest;
     g.movedAt = s.time;
@@ -94,6 +106,7 @@ export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
   const base = RULES.searchChance[room.mark];
   const kind = room.searchRoll < base + s.hero.searchSkill * RULES.searchSkillBonus ? 'worth'
     : room.searchRoll >= base + RULES.maxSearchSkill * RULES.searchSkillBonus ? 'empty' : null;
+  if (kind === 'empty' && hiddenAt(s, room.id)) return;
   if (kind && thought(s, room, kind, events)) room.hunch = kind;
 }
 

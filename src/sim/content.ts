@@ -5,7 +5,7 @@ export type Cell = readonly [number,number];
 
 export interface ItemDef {
   id: string;
-  slot: Slot | 'tool' | 'draught';
+  slot: Slot | 'tool' | 'draught' | 'pouch';
   shape: Cell[];
   hands?: number;
   stamina?: number;
@@ -19,6 +19,7 @@ export interface ItemDef {
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
   (
     [
+      { id: 'pouch', shape: [[0,0]], slot: 'pouch', tier: 0 },
       { id: 'ladle', shape: [[0,0],[1,0],[1,1]], hands: 1, slot: 'weapon', tier: 0, atk: 1 },
       { id: 'cleaver', shape: [[0,0],[1,0],[1,1]], hands: 1, slot: 'weapon', tier: 1, atk: 3 },
       { id: 'shovel', shape: [[0,0],[1,0],[1,1],[1,2]], hands: 1, slot: 'weapon', tier: 2, atk: 5 },

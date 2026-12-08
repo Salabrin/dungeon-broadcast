@@ -120,6 +120,7 @@ describe('rewards', () => {
     issue(s, { type: 'go', room: target.id });
     advance(s, 30);
     expect(target.knowledge).toBe('cleared');
+    expect(issue(s,{type:'pickUp',item:s.hero.items.find(i=>i.def==='pot')!.id})).toBeNull();
     expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
     advance(s, 10);

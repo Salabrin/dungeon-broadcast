@@ -64,6 +64,7 @@ it('wears the found tool only on completed digs and refuses the third wall', () 
   first.loot = ['pickaxe'];
   issue(s, { type: 'go', room: first.id });
   advance(s, RULES.walkTime);
+  expect(issue(s,{type:'pickUp',item:s.hero.items.find(i=>i.def==='pickaxe')!.id})).toBeNull();
   expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual([{kind: 'pickaxe', usesLeft: 2}]);
   for (const r of s.rooms) if (!r.sealed) r.knowledge = 'cleared';
   s.groups = []; // isolate tool wear from walk-ins
@@ -131,6 +132,7 @@ describe('searching a cleared room', () => {
   it.each([[0, 'gear'], [1, 'miss'], [8, 'supplies'], [19, 'spare']] as const)(
     'resolves roll %i once (%s), including mid-search and post-search reloads', (roll, outcome) => {
       let s = createGame(1);
+      s.groups = []; // Isolate loot and reload from independent movement events.
       const id = s.hero.at;
       s.rooms[id]!.mark = 'cluttered';
       s.rooms[id]!.level = 6;
@@ -146,6 +148,7 @@ describe('searching a cleared room', () => {
       const events = advance(s, 0.1);
       expect(events[0]).toEqual({type:'searched',room:id,found:outcome !== 'miss'});
       expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
+      for (const i of s.hero.items.filter(item=>item.place.type==='floor')) expect(issue(s,{type:'pickUp',item:i.id})).toBeNull();
       expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:2}] : []);
       expect(carried(s).filter(i => i.def!=='pickaxe').map(i => ITEMS[i.def]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
       s = JSON.parse(JSON.stringify(s));

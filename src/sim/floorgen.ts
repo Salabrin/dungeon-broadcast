@@ -1,7 +1,7 @@
 import { BOSS, FOES, ITEMS, ROOM_NAMES, foeAtk, foeHp, foeXp, type FoeDef } from './content';
 import { chance, int, next, pick, type Rng } from './rng';
 import { RULES } from './rules';
-import type { Edge, Foe, Group, Room } from './types';
+import type { Edge, Foe, Group, Passage, Room } from './types';
 
 function makeFoe(def: FoeDef, level: number, share: number): Foe {
   const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));
@@ -12,7 +12,7 @@ function makeFoe(def: FoeDef, level: number, share: number): Foe {
  * A floor is a wide, shallow band of rooms: a main route from the entrance on the left
  * to the exit on the right, side branches, a few loops and a few sealed dead ends.
  */
-export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[] } {
+export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[]; passages: Passage[] } {
   const { cols, rows } = RULES;
   const rooms: Room[] = [];
   const edges: Edge[] = [];
@@ -24,7 +24,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     const room: Room = {
       id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
       memory: { present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, draught: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
     };
     inhabitants.push([]);
     rooms.push(room);
@@ -185,5 +185,41 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     if (chance(rng,RULES.draughtLootChance)) room.loot.push(pick(rng,['health','tonic']));
     if (chance(rng,RULES.draughtSearchChance)) room.searchDraught = pick(rng,['health','tonic']);
   }
-  return { rooms, edges, groups };
+  const passages = placePassages(rooms, edges, { ...rng });
+  return { rooms, edges, groups, passages };
+}
+
+// Keep undiscovered links outside the traversable graph. Check each new shortcut
+// against the graph with earlier shortcuts open, so finding both is worthwhile.
+function placePassages(rooms: Room[], edges: Edge[], rng: Rng): Passage[] {
+  const graph = rooms.map(() => [] as number[]);
+  for (const e of edges) {
+    if (e.kind === 'wall') continue;
+    graph[e.a]!.push(e.b);
+    graph[e.b]!.push(e.a);
+  }
+  const passages: Passage[] = [];
+  for (const need of RULES.passageNeeds) {
+    const candidates: Passage[] = [];
+    for (const a of rooms) {
+      if (a.exit || a.sealed || passages.some(p => p.a === a.id || p.b === a.id)) continue;
+      const near = new Set([a.id]);
+      let frontier = [a.id];
+      for (let step = 0; step < RULES.shortcutSaving; step++) {
+        frontier = frontier.flatMap(id => graph[id]!).filter(id => !near.has(id));
+        for (const id of frontier) near.add(id);
+      }
+      for (const b of rooms.slice(a.id + 1)) {
+        if (b.exit || b.sealed || near.has(b.id) || passages.some(p => p.a === b.id || p.b === b.id)) continue;
+        if (Math.abs(a.col-b.col) + Math.abs(a.row-b.row) === 1)
+          candidates.push({a:a.id, b:b.id, need, found:false});
+      }
+    }
+    if (!candidates.length) throw Error('Floor has no qualifying shortcut');
+    const passage = pick(rng,candidates);
+    graph[passage.a]!.push(passage.b);
+    graph[passage.b]!.push(passage.a);
+    passages.push(passage);
+  }
+  return passages;
 }
