@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shape pack: items take up room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #62cfc4;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1200px; height: 740px; box-sizing: border-box; padding: 28px; background: #101319; color: #e9ecf2; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.4; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 16px">
+<h1 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 24px">Mara's pack, by shape</h1>
+<span style="flex-grow: 1; color: #f0b64a; font-size: 13px">{{msg}}</span>
+<span style="color: #a9b2c2; font-variant-numeric: tabular-nums">{{free}} of 36 cells free</span>
+<button type="button" onClick="{{ pack }}" style="min-height: 44px; padding: 0 16px; background: transparent; color: #e9ecf2; border: 1px solid #56617a; border-radius: 8px; font-size: 14px">Auto-pack</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px">
+<span style="flex-shrink: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #a9b2c2">Tooltip layout</span>
+<sc-for list="{{ modes }}" as="md" hint-placeholder-count="3">
+<button type="button" onClick="{{ md.pick }}" aria-pressed="{{ md.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 14px; background: {{ md.bg }}; color: {{ md.ink }}; border: 1px solid {{ md.line }}; border-radius: 8px; font-size: 13px; font-weight: 500">{{md.label}}</button>
+</sc-for>
+<span style="flex-grow: 1; color: #a9b2c2; font-size: 12px; line-height: 1.3">{{modeNote}}</span>
+</div>
+<div data-stage="1" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerLeave="{{ cancel }}" onContextMenu="{{ menu }}" onMouseDown="{{ mouse }}" onWheel="{{ wheel }}" onKeyDown="{{ key }}" onKeyUp="{{ keyUp }}" style="position: relative; width: 1144px; height: 556px; touch-action: none; user-select: none">
+<div style="position: absolute; left: 0; top: 0; width: 380px; height: 474px; box-sizing: border-box; background: #191e27; border: 1px solid #2d3644; border-radius: 10px"></div>
+<div aria-hidden="true" style="position: absolute; left: 158px; top: 14px; width: 64px; height: 64px; border-radius: 32px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 135px; top: 84px; width: 110px; height: 128px; border-radius: 22px 22px 8px 8px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 97px; top: 88px; width: 30px; height: 150px; border-radius: 15px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 253px; top: 88px; width: 30px; height: 150px; border-radius: 15px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 140px; top: 218px; width: 46px; height: 152px; border-radius: 8px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 194px; top: 218px; width: 46px; height: 152px; border-radius: 8px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 128px; top: 374px; width: 58px; height: 22px; border-radius: 10px 4px 4px 10px; background: #2c3545"></div>
+<div aria-hidden="true" style="position: absolute; left: 194px; top: 374px; width: 58px; height: 22px; border-radius: 4px 10px 10px 4px; background: #2c3545"></div>
+<sc-for list="{{ slots }}" as="sl" hint-placeholder-count="14">
+<div style="position: absolute; left: {{ sl.l }}px; top: {{ sl.t }}px; width: {{ sl.w }}px; height: {{ sl.h }}px; box-sizing: border-box; background: {{ sl.bg }}; border: 2px {{ sl.line }}; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; color: #a9b2c2">{{sl.label}}</div>
+</sc-for>
+<div style="position: absolute; left: 22px; top: 418px; width: 116px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #a9b2c2">Belt pockets<br>{{pocketNote}}</div>
+<sc-for list="{{ wornList }}" as="wn" hint-placeholder-count="3">
+<button type="button" onPointerDown="{{ wn.down }}" onPointerEnter="{{ wn.enter }}" onPointerLeave="{{ wn.leave }}" onContextMenu="{{ wn.alt }}" aria-label="{{ wn.aria }}" style="position: absolute; left: {{ wn.l }}px; top: {{ wn.t }}px; width: {{ wn.w }}px; height: {{ wn.h }}px; padding: 0; box-sizing: border-box; background: #262e3d; border: 2px solid #5a6a86; border-radius: 8px; color: #e9ecf2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden; cursor: grab; z-index: 3; touch-action: none">
+<svg width="32" height="32" aria-hidden="true" style="flex-shrink: 0"><path d="{{ wn.icon }}" style="fill: none; stroke: {{ wn.tint }}; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+<span style="font-size: 11px; line-height: 1.15; text-align: center">{{wn.tag}}</span>
+</button>
+</sc-for>
+<div style="position: absolute; left: 0; top: 488px; width: 380px; box-sizing: border-box; padding: 0 24px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums">
+<span>Attack {{atk}}</span><span>Armour {{def}}</span><span>Perception {{per}}</span>
+</div>
+<div style="position: absolute; left: 420px; top: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 384px; height: 384px">
+<sc-for list="{{ cells }}" as="cell" hint-placeholder-count="36">
+<div style="height: 64px; box-sizing: border-box; border: 1px solid #3a4558; background: #1a202b"></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 812px; top: 0; width: 120px; height: 384px; box-sizing: border-box; border: 1px solid #2d3644; border-radius: 6px; background: repeating-linear-gradient(135deg, #0c0e12 0 10px, #151a22 10px 20px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; text-align: center; color: #a9b2c2; font-size: 13px">
+<svg width="32" height="32" aria-hidden="true"><path d="M10 15 L22 15 L22 26 L10 26 Z M12 15 L12 11 A4 4 0 0 1 20 11 L20 15" style="fill: none; stroke: #a9b2c2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+<div style="font-weight: 600; color: #e9ecf2">Locked</div>
+<div>Side pouch: 12 more cells when Mara finds one</div>
+</div>
+<div style="position: absolute; left: 420px; top: 396px; width: 512px; height: 160px; box-sizing: border-box; padding: 6px 12px; background: #191e27; border: 1px solid #2d3644; border-radius: 10px; font-size: 12px; color: #a9b2c2">On the floor of this room: {{floorNote}}</div>
+<sc-for list="{{ ghosts }}" as="gh" hint-placeholder-count="0">
+<div style="position: absolute; left: {{ gh.l }}px; top: {{ gh.t }}px; width: 64px; height: 64px; box-sizing: border-box; border: 2px dashed {{ gh.tone }}; background: {{ gh.fill }}; pointer-events: none"></div>
+</sc-for>
+<sc-for list="{{ blocks }}" as="b" hint-placeholder-count="40">
+<button type="button" tabIndex="{{ b.tab }}" onPointerDown="{{ b.down }}" onPointerEnter="{{ b.enter }}" onPointerLeave="{{ b.leave }}" onContextMenu="{{ b.alt }}" aria-label="{{ b.aria }}" style="position: absolute; left: {{ b.l }}px; top: {{ b.t }}px; width: 64px; height: 64px; padding: 0; box-sizing: border-box; background: {{ b.bg }}; border-style: {{ b.bs }}; border-color: {{ b.bc }}; border-width: {{ b.bw }}; border-radius: 0; cursor: grab; opacity: {{ b.fade }}; z-index: {{ b.z }}; pointer-events: {{ b.hit }}; touch-action: none"></button>
+</sc-for>
+<sc-for list="{{ labels }}" as="lb" hint-placeholder-count="13">
+<div aria-hidden="true" style="position: absolute; left: {{ lb.l }}px; top: {{ lb.t }}px; width: 64px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; pointer-events: none; z-index: {{ lb.z }}">
+<svg width="32" height="32"><path d="{{ lb.icon }}" style="fill: none; stroke: {{ lb.tint }}; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+<span style="font-size: 11px; line-height: 1.1; text-align: center">{{lb.tag}}</span>
+</div>
+</sc-for>
+<sc-if value="{{ tip }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ tipL }}px; top: {{ tipT }}; bottom: {{ tipB }}; display: flex; gap: 8px; align-items: {{ tipAlign }}; z-index: 30; pointer-events: none">
+<sc-for list="{{ tips }}" as="c" hint-placeholder-count="1">
+<div style="width: 244px; flex-shrink: 0; box-sizing: border-box; background: #0c0e12; border: 1px solid {{ c.edge }}; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.5)">
+<sc-if value="{{ c.worn }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 12px; background: #2d3644; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #e9ecf2">Worn now</div>
+</sc-if>
+<div style="padding: 10px 12px; background: {{ c.wash }}; border-bottom: 1px solid #2d3644; display: flex; align-items: flex-start; gap: 10px">
+<div style="flex-grow: 1; min-width: 0">
+<div style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.2; color: {{ c.tint }}">{{c.name}}</div>
+<div style="margin-top: 3px; font-size: 11px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: #a9b2c2">{{c.kind}}</div>
+</div>
+<div aria-hidden="true" style="position: relative; flex-shrink: 0; width: {{ c.mw }}px; height: {{ c.mh }}px; margin-top: 2px">
+<sc-for list="{{ c.mini }}" as="m" hint-placeholder-count="3">
+<div style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: 9px; height: 9px; box-sizing: border-box; background: {{ m.tint }}; border: 1px solid #0c0e12"></div>
+</sc-for>
+</div>
+</div>
+<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ c.hasBig }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: 'Chakra Petch', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums">{{c.big}}</span>
+<span style="color: #a9b2c2">{{c.bigLabel}}</span>
+</div>
+</sc-if>
+<sc-for list="{{ c.lines }}" as="ln" hint-placeholder-count="1">
+<div style="display: flex; align-items: baseline; gap: 8px; font-size: 13px">
+<span aria-hidden="true" style="flex-shrink: 0; width: 5px; height: 5px; background: #56617a; transform: translateY(-2px) rotate(45deg)"></span>
+<span>{{ln.text}}</span>
+</div>
+</sc-for>
+<sc-if value="{{ c.hasSum }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">
+<sc-for list="{{ c.sum }}" as="q" hint-placeholder-count="1">
+<span style="color: {{ q.tone }}">{{q.text}}</span>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ c.hasMore }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 11px; color: #a9b2c2">Hold Shift for the rest</div>
+</sc-if>
+<sc-if value="{{ c.hasCmp }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 4px; padding-top: 8px; border-top: 1px solid #2d3644; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #a9b2c2">If Mara wears it</div>
+<sc-for list="{{ c.cmp }}" as="r" hint-placeholder-count="1">
+<div style="display: flex; justify-content: space-between; font-variant-numeric: tabular-nums"><span>{{r.label}}</span><span style="font-weight: 600; color: {{ r.tone }}">{{r.val}}</span></div>
+</sc-for>
+<div style="font-size: 12px; color: #a9b2c2">{{c.cmpNote}}</div>
+</div>
+</sc-if>
+<sc-if value="{{ c.hasKeys }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 4px; padding-top: 8px; border-top: 1px solid #2d3644; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #a9b2c2">
+<sc-for list="{{ c.keys }}" as="k" hint-placeholder-count="2">
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="padding: 0 5px; border: 1px solid #56617a; border-radius: 4px; color: #e9ecf2; font-size: 11px">{{k.cap}}</span><span>{{k.text}}</span></span>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="position: absolute; left: 956px; top: 0; width: 188px; color: #a9b2c2; font-size: 13px; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase">Try this</div>
+<div>1. Drop the floor cleaver on the one in the pack.</div>
+<div>2. Drag the rope belt onto Mara's waist. Two more belt pockets open. Right-click each draught to move it there.</div>
+<div>3. Drag the shield onto her off hand.</div>
+<div>4. Drag the axe in from the floor. Turn it until the outline goes green.</div>
+<div>5. Right-click the axe. It needs both hands, so the shield and the ladle come off.</div>
+<div style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-top: 8px">Controls</div>
+<div>Drag to move or to wear. Right-click wears or takes off. Drop on a twin to merge. Drop below the pack to leave it.</div>
+<div>Turn a held item with R, E, Space, right-click, middle-click or the wheel. Q or wheel up turns it the other way.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":740}}'>
+class Component extends DCLogic {
+state = {
+hover: null, drag: null, focus: null, msg: '', mode: 'full', more: false,
+items: [
+{ id: 14, name: 'Bent ladle', tag: 'Ladle', icon: 'blade', tint: '#a9b2c2', fam: 'weapon', hands: 1, cells: [[0, 0], [0, 1]], base: 'Attack +', n: 1, lvl: 0, at: null, on: 'main' },
+{ id: 8, name: 'Padded vest', tag: 'Vest', icon: 'vest', tint: '#a9b2c2', fam: 'body', cells: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], base: 'Armour +', n: 1, lvl: 0, at: null, on: 'body' },
+{ id: 15, name: 'Patched trousers', tag: 'Trousers', icon: 'legs', tint: '#a9b2c2', fam: 'legs', cells: [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1]], base: 'Armour +', n: 1, lvl: 0, at: null, on: 'legs' },
+{ id: 16, name: 'Bin-lid shield', tag: 'Shield', icon: 'shield', tint: '#62cfc4', fam: 'shield', cells: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]], base: 'Armour +', n: 3, lvl: 0, at: [0, 0] },
+{ id: 3, name: "Miner's lamp cap", tag: 'Lamp cap', icon: 'helm', tint: '#62cfc4', fam: 'head', cells: [[0, 0], [1, 0], [0, 1], [1, 1]], base: 'Armour +', n: 2, per: 1, lvl: 0, at: [2, 0] },
+{ id: 1, name: "Stoker's shovel", tag: 'Shovel', icon: 'blade', tint: '#62cfc4', fam: 'weapon', hands: 1, cells: [[0, 0], [0, 1], [0, 2]], base: 'Attack +', n: 5, lvl: 0, at: [4, 0] },
+{ id: 4, name: 'Health draught', tag: '×3', icon: 'flask', tint: '#ff8d7c', fam: 'draught', cells: [[0, 0]], text: 'Restores 40 health', lvl: 0, at: [5, 0] },
+{ id: 9, name: 'Stamina tonic', tag: '×2', icon: 'flask', tint: '#f0b64a', fam: 'draught', cells: [[0, 0]], text: 'Restores 50 stamina', lvl: 0, at: [5, 1] },
+{ id: 17, name: 'Copper ring', tag: 'Ring', icon: 'ring', tint: '#f0b64a', fam: 'ring', cells: [[0, 0]], text: 'Stamina +10', sta: 10, lvl: 0, at: [5, 2] },
+{ id: 6, name: 'Rusty cleaver', tag: 'Cleaver', icon: 'blade', tint: '#a9b2c2', fam: 'weapon', hands: 1, cells: [[0, 0], [1, 0], [0, 1]], base: 'Attack +', n: 3, lvl: 0, at: [2, 2] },
+{ id: 18, name: 'Work boots', tag: 'Boots', icon: 'boot', tint: '#a9b2c2', fam: 'feet', cells: [[0, 0], [0, 1], [0, 2], [1, 2]], base: 'Armour +', n: 1, lvl: 0, at: [0, 3] },
+{ id: 19, name: 'Rope belt', tag: 'Belt', icon: 'belt', tint: '#a9b2c2', fam: 'belt', cells: [[0, 0], [1, 0], [2, 0]], base: 'Armour +', n: 1, note: 'Opens 2 more belt pockets.', lvl: 0, at: [3, 3] },
+{ id: 5, name: 'Mismatched gauntlets', tag: 'Gauntlets', icon: 'glove', tint: '#f0b64a', fam: 'hands', cells: [[0, 0], [1, 0]], base: 'Armour +', n: 3, lvl: 0, at: [1, 4] },
+{ id: 10, name: 'Pickaxe', tag: '2 uses', icon: 'pick', tint: '#a9b2c2', fam: 'tool', cells: [[0, 0], [1, 0], [2, 0], [1, 1]], text: 'Opens cracked walls', lvl: 0, at: [3, 4] },
+{ id: 12, name: 'Fire-door axe', tag: 'Axe', icon: 'blade', tint: '#f0b64a', fam: 'weapon', hands: 2, cells: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1]], base: 'Attack +', n: 7, lvl: 0, at: null, fx: 16 },
+{ id: 13, name: 'Rusty cleaver', tag: 'Cleaver', icon: 'blade', tint: '#a9b2c2', fam: 'weapon', hands: 1, cells: [[0, 0], [1, 0], [0, 1]], base: 'Attack +', n: 3, lvl: 0, at: null, fx: 320 }
+]
+};
+icons() {
+return {
+blade: 'M7 25 L21 11 M21 11 L25 7 M17 9 L23 15 M7 25 L10 22',
+helm: 'M7 20 A9 9 0 0 1 25 20 L25 23 L7 23 Z M12 23 L12 26 M20 23 L20 26',
+vest: 'M10 7 L14 10 L18 10 L22 7 L26 11 L23 14 L23 26 L9 26 L9 14 L6 11 Z',
+glove: 'M11 26 L11 14 A2 2 0 0 1 15 14 L15 9 A2 2 0 0 1 19 9 L19 14 A2 2 0 0 1 23 14 L23 26 Z',
+flask: 'M13 6 L19 6 M14 6 L14 12 L9 22 A3 3 0 0 0 12 26 L20 26 A3 3 0 0 0 23 22 L18 12 L18 6',
+pick: 'M8 26 L22 10 M13 7 Q22 6 26 15',
+shield: 'M8 7 L24 7 L24 17 Q24 24 16 27 Q8 24 8 17 Z',
+ring: 'M9 19 A7 7 0 1 0 23 19 A7 7 0 1 0 9 19 M13 10 L16 6 L19 10',
+belt: 'M5 13 L27 13 L27 20 L5 20 Z M13 11 L19 11 L19 22 L13 22 Z',
+legs: 'M10 6 L22 6 L23 26 L18 26 L16 13 L14 26 L9 26 Z',
+boot: 'M11 6 L17 6 L17 18 L25 21 L25 26 L11 26 Z'
+};
+}
+spots() {
+return {
+head: { r: [154, 10, 72, 72], fam: 'head', label: 'Head' }, amulet: { r: [240, 30, 48, 48], fam: 'amulet', label: 'Neck' },
+body: { r: [146, 90, 88, 100], fam: 'body', label: 'Body' }, belt: { r: [146, 196, 88, 44], fam: 'belt', label: 'Belt' },
+legs: { r: [146, 246, 88, 88], fam: 'legs', label: 'Legs' }, feet: { r: [146, 340, 88, 58], fam: 'feet', label: 'Feet' },
+main: { r: [22, 90, 68, 150], fam: 'weapon', label: 'Main hand' }, off: { r: [290, 90, 68, 150], fam: 'shield', label: 'Off hand' },
+hands: { r: [22, 250, 68, 68], fam: 'hands', label: 'Hands' }, ring1: { r: [92, 194, 48, 48], fam: 'ring', label: 'Ring' }, ring2: { r: [240, 194, 48, 48], fam: 'ring', label: 'Ring' },
+p1: { r: [146, 412, 48, 48], fam: 'draught', label: '' }, p2: { r: [200, 412, 48, 48], fam: 'draught', label: '', belt: true }, p3: { r: [254, 412, 48, 48], fam: 'draught', label: '', belt: true }
+};
+}
+open(items, k) { return !this.spots()[k].belt || items.some((o) => o.on === 'belt'); }
+slotFor(items, d) {
+const S = this.spots(), ks = Object.keys(S).filter((k) => S[k].fam === d.fam && this.open(items, k));
+return ks.find((k) => !items.some((o) => o.on === k)) || (d.fam === 'draught' ? null : ks[0]) || null;
+}
+box(cells) { return { w: Math.max.apply(null, cells.map((c) => c[0])) + 1, h: Math.max.apply(null, cells.map((c) => c[1])) + 1 }; }
+spin(cells) { const h = this.box(cells).h; return cells.map((c) => [h - 1 - c[1], c[0]]); }
+flat(cells) { let best = cells, cur = cells; for (let i = 0; i < 3; i++) { cur = this.spin(cur); if (this.box(cur).h < this.box(best).h) best = cur; } return best; }
+anchor(cells) { const mx = cells.reduce((n, c) => n + c[0], 0) / cells.length, my = cells.reduce((n, c) => n + c[1], 0) / cells.length; return cells.slice().sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my))[0]; }
+point(e) {
+const st = e.currentTarget.closest('[data-stage]'), r = st.getBoundingClientRect(), k = r.width / 1144 || 1;
+return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+}
+origin(d) { return d.at ? { l: 420 + d.at[0] * 64, t: d.at[1] * 64 } : { l: 420 + d.fx, t: 422 }; }
+grid(items, skip) { const used = {}; for (const o of items) if (o.at && o.id !== skip) for (const c of o.cells) used[(o.at[0] + c[0]) + ',' + (o.at[1] + c[1])] = o.id; return used; }
+fits(items, id, c, r, cells) {
+const used = this.grid(items, id);
+return cells.every((q) => { const x = c + q[0], y = r + q[1]; return x >= 0 && y >= 0 && x < 6 && y < 6 && !used[x + ',' + y]; });
+}
+firstFit(items, d) {
+let cells = d.cells;
+for (let turn = 0; turn < 4; turn++) {
+for (let c = 0; c < 6; c++) for (let r = 0; r < 6; r++) if (this.fits(items, d.id, c, r, cells)) return { at: [c, r], cells };
+cells = this.spin(cells);
+}
+return null;
+}
+toPack(items, d, prefer) {
+const spot = prefer && this.fits(items, d.id, prefer[0], prefer[1], d.cells) ? { at: prefer, cells: d.cells } : this.firstFit(items, d);
+return items.map((o) => o.id === d.id ? Object.assign({}, o, spot ? { on: null, at: spot.at, cells: spot.cells } : { on: null, at: null, fx: 8, cells: this.flat(o.cells) }) : o);
+}
+settle(items) {
+let next = items;
+const main = next.find((o) => o.on === 'main'), off = next.find((o) => o.on === 'off');
+if (main && main.hands === 2 && off) next = this.toPack(next, off, null);
+if (!next.some((o) => o.on === 'belt')) for (const k of ['p2', 'p3']) { const d = next.find((o) => o.on === k); if (d) next = this.toPack(next, d, null); }
+return next;
+}
+wear(items, d, k) {
+const prev = items.find((o) => o.on === k && o.id !== d.id), was = d.at, out = prev ? [prev] : [];
+const main = items.find((o) => o.on === 'main'), off = items.find((o) => o.on === 'off');
+if (k === 'main' && d.hands === 2 && off) out.push(off);
+if (k === 'off' && main && main.hands === 2) out.push(main);
+let next = items.map((o) => o.id === d.id ? Object.assign({}, o, { on: k, at: null }) : o);
+for (const x of out.sort((p, q) => q.cells.length - p.cells.length)) next = this.toPack(next, x, x === prev ? was : null);
+return this.settle(next);
+}
+dropped(before, after) { const f = after.filter((o) => !o.at && !o.on && before.some((p) => p.id === o.id && (p.at || p.on))); return f.length ? ' No room in the pack for the ' + f.map((o) => o.name).join(' or the ') + ', so it is on the floor.' : ''; }
+target(s) {
+const g = s.drag, d = s.items.find((o) => o.id === g.id), S = this.spots();
+const c = Math.round((g.x - g.gx - 420) / 64), r = Math.round((g.y - g.gy) / 64);
+const slot = Object.keys(S).find((k) => g.x >= S[k].r[0] && g.x < S[k].r[0] + S[k].r[2] && g.y >= S[k].r[1] && g.y < S[k].r[1] + S[k].r[3]) || null;
+const under = this.grid(s.items, d.id)[Math.floor((g.x - 420) / 64) + ',' + Math.floor(g.y / 64)], other = under && s.items.find((o) => o.id === under);
+return { d, c, r, twin: other && d.base && other.name === d.name ? other : null, slot, slotOk: !!slot && d.fam === S[slot].fam && this.open(s.items, slot), floor: !slot && g.y > 390 && g.x > 400, ok: this.fits(s.items, d.id, c, r, d.cells) };
+}
+stat(d) { return d.base ? d.base + (d.n + d.lvl) + (d.per ? ' · Perception +' + d.per : '') : d.text; }
+totals(items) {
+const on = items.filter((o) => o.on), sum = (f) => on.reduce((n, o) => n + f(o), 0);
+return { atk: 6 + sum((o) => o.base === 'Attack +' ? o.n + o.lvl : 0), def: sum((o) => o.base === 'Armour +' ? o.n + o.lvl : 0), per: 1 + sum((o) => o.per || 0), sta: 100 + sum((o) => o.sta || 0) };
+}
+tier(d) { return d.fam === 'draught' ? 0 : d.tint === '#f0b64a' ? 2 : d.tint === '#62cfc4' ? 1 : 0; }
+change(items, d) {
+const k = d.on || d.fam === 'draught' ? null : this.slotFor(items, d);
+if (!k) return null;
+const after = this.wear(items, d, k), a = this.totals(items), b = this.totals(after);
+const rows = [['Attack', 'atk'], ['Armour', 'def'], ['Perception', 'per'], ['Stamina', 'sta']].filter((r) => b[r[1]] !== a[r[1]]).map((r) => { const n = b[r[1]] - a[r[1]]; return { label: r[0], val: (n > 0 ? '+' : '\u2212') + Math.abs(n), tone: n > 0 ? '#6fcf8a' : '#ff8d7c' }; });
+const out = items.filter((o) => o.on && o.id !== d.id && !after.some((p) => p.id === o.id && p.on));
+return { rows, out };
+}
+card(items, d, opt) {
+const t = this.tier(d), tint = ['#e9ecf2', '#62cfc4', '#f0b64a'][t], bx = this.box(d.cells);
+const kinds = { head: 'helm', amulet: 'amulet', body: 'body armour', belt: 'belt', legs: 'leg armour', feet: 'boots', weapon: 'weapon', shield: 'shield', hands: 'gloves', ring: 'ring', draught: 'draught', tool: 'tool' };
+const lines = [];
+if (d.base && d.lvl) lines.push({ text: 'Base ' + d.n + ', and +' + d.lvl + ' from merging' });
+if (d.per) lines.push({ text: 'Perception +' + d.per });
+if (d.text) lines.push({ text: d.fam === 'draught' ? 'Drink: ' + d.text.charAt(0).toLowerCase() + d.text.slice(1) : d.text });
+if (d.fam === 'tool') lines.push({ text: d.tag + ' left' });
+if (d.note) lines.push({ text: d.note });
+const ch = opt.worn ? null : this.change(items, d), wearable = !d.on && d.fam !== 'draught' && !!this.slotFor(items, d);
+const keys = d.on ? [{ cap: 'Right-click', text: 'take off' }, { cap: 'Drag', text: 'move' }] : d.fam === 'draught' ? [{ cap: 'Right-click', text: 'to the belt' }, { cap: 'Drag', text: 'move' }] : (wearable ? [{ cap: 'Right-click', text: 'wear' }] : []).concat([{ cap: 'Drag', text: 'move' }, { cap: 'R', text: 'turn while held' }]);
+const names = ch ? ch.out.map((o) => 'the ' + o.name) : [];
+return {
+worn: !!opt.worn, name: d.name + (d.lvl ? ' +' + d.lvl : ''), tint, wash: ['rgba(169,178,194,.08)', 'rgba(98,207,196,.12)', 'rgba(240,182,74,.12)'][t], edge: ['#56617a', '#3f8f88', '#a67c2e'][t],
+kind: ['Common', 'Uncommon', 'Rare'][t] + ' ' + kinds[d.fam] + (d.hands === 2 ? ' \u00b7 two-handed' : d.hands === 1 ? ' \u00b7 one-handed' : d.fam === 'draught' ? ' \u00b7 stack of ' + d.tag.slice(1) : ''),
+mini: d.cells.map((c) => ({ l: c[0] * 9, t: c[1] * 9, tint })), mw: bx.w * 9, mh: bx.h * 9,
+hasBig: !!d.base, big: d.base ? String(d.n + d.lvl) : '', bigLabel: d.base ? d.base.replace(' +', '') : '',
+lines: opt.short ? (d.base ? [] : lines.slice(0, 1)) : lines,
+hasSum: !!opt.short && !!ch && ch.rows.length > 0, sum: ch ? ch.rows.map((r) => ({ text: r.label + ' ' + r.val, tone: r.tone })) : [], hasMore: !!opt.short,
+hasCmp: !opt.short && !!ch, cmp: ch ? ch.rows : [], cmpNote: !ch ? '' : (ch.rows.length ? '' : 'Her numbers stay the same. ') + (names.length ? 'Comes off: ' + names.join(' and ') + '.' : 'That slot is empty now.'),
+hasKeys: !opt.short && !opt.worn, keys
+};
+}
+turnHeld(dir) {
+const st = this.state, g = st.drag; if (!g) return;
+const d = st.items.find((o) => o.id === g.id), bx = this.box(d.cells), H = bx.h * 64, W = bx.w * 64;
+const cells = dir < 0 ? d.cells.map((c) => [c[1], bx.w - 1 - c[0]]) : this.spin(d.cells);
+this.setState({ drag: Object.assign({}, g, dir < 0 ? { gx: g.gy, gy: W - g.gx } : { gx: H - g.gy, gy: g.gx }), items: st.items.map((o) => o.id === g.id ? Object.assign({}, o, { cells }) : o) });
+}
+nudge(dir, gap) { const now = Date.now(); if (now - (this.spun || 0) < gap) return; this.spun = now; this.turnHeld(dir); }
+renderVals() {
+const s = this.state, I = this.icons(), g = s.drag, S = this.spots();
+const used = this.grid(s.items, null);
+const cells = []; for (let i = 0; i < 36; i++) cells.push({ i });
+const tg = g ? this.target(s) : null;
+const label = (d) => d.name + (d.lvl ? ' +' + d.lvl : '');
+const wornIn = (k) => s.items.find((o) => o.on === k);
+const twoH = wornIn('main') && wornIn('main').hands === 2 && !(g && g.id === wornIn('main').id);
+const hatch = 'repeating-linear-gradient(135deg, #0c0e12 0 6px, #1c222c 6px 12px)';
+const slots = Object.keys(S).map((k) => {
+const w = wornIn(k), shown = w && !(g && g.id === w.id), open = this.open(s.items, k), want = g && tg.d.fam === S[k].fam && open;
+return { l: S[k].r[0], t: S[k].r[1], w: S[k].r[2], h: S[k].r[3], label: shown ? '' : k === 'off' && twoH ? 'Both hands full' : open ? S[k].label : 'Needs a belt',
+bg: !open || (k === 'off' && twoH) ? hatch : 'rgba(12,14,18,.72)', line: tg && tg.slot === k ? (tg.slotOk ? 'solid #6fcf8a' : 'solid #ff8d7c') : want ? 'dashed #6fcf8a' : 'solid #56617a' };
+});
+const act = (d, o) => ({
+down: (e) => { if (e.button) return; e.preventDefault(); if (e.currentTarget.focus) e.currentTarget.focus(); const p = this.point(e), a = this.anchor(d.cells); this.setState({ drag: { id: d.id, gx: d.on ? a[0] * 64 + 32 : p.x - o.l, gy: d.on ? a[1] * 64 + 32 : p.y - o.t, x: p.x, y: p.y }, focus: d.id, hover: null, msg: '' }); },
+enter: () => { if (!this.state.drag) this.setState({ hover: d.id }); },
+leave: () => { if (this.state.hover === d.id) this.setState({ hover: null }); },
+alt: (e) => { e.preventDefault(); const st = this.state; if (st.drag) return; e.stopPropagation();
+if (d.on) { const after = this.settle(this.toPack(st.items, d, null)); this.setState({ items: after, hover: null, msg: 'Taken off.' + this.dropped(st.items, after) }); return; }
+const k = this.slotFor(st.items, d);
+if (k) { const after = this.wear(st.items, d, k); this.setState({ items: after, hover: null, msg: (d.fam === 'draught' ? 'On the belt, ready to drink.' : 'Mara is wearing the ' + label(d) + (d.hands === 2 ? '. It takes both hands.' : '.')) + this.dropped(st.items.filter((o) => o.id !== d.id), after) }); }
+else this.setState({ msg: d.fam === 'draught' ? 'No free belt pocket. A belt opens more.' : 'That is not something Mara can wear.' }); } });
+const blocks = [], labels = [], wornList = [];
+for (const d of s.items) {
+const held = g && g.id === d.id;
+if (d.on && !held) { const p = S[d.on].r; wornList.push(Object.assign({ l: p[0] + 3, t: p[1] + 3, w: p[2] - 6, h: p[3] - 6, icon: I[d.icon], tint: d.tint, tag: p[3] >= 70 ? d.tag + (d.lvl ? ' +' + d.lvl : '') : '', aria: label(d) + ', worn' }, act(d, { l: p[0], t: p[1] }))); continue; }
+const o = held ? { l: g.x - g.gx, t: g.y - g.gy } : this.origin(d), loose = !d.at && !held, lit = tg && tg.twin && tg.twin.id === d.id, a = this.anchor(d.cells), has = (x, y) => d.cells.some((c) => c[0] === x && c[1] === y), h = act(d, o);
+for (const c of d.cells) blocks.push(Object.assign({ l: o.l + c[0] * 64, t: o.t + c[1] * 64, bg: loose ? 'rgba(169,178,194,.08)' : '#262e3d', bs: loose ? 'dashed' : 'solid', bc: lit ? '#6fcf8a' : d.id === s.focus && !loose ? '#f0b64a' : loose ? '#a9b2c2' : '#5a6a86',
+bw: (has(c[0], c[1] - 1) ? 0 : 2) + 'px ' + (has(c[0] + 1, c[1]) ? 0 : 2) + 'px ' + (has(c[0], c[1] + 1) ? 0 : 2) + 'px ' + (has(c[0] - 1, c[1]) ? 0 : 2) + 'px',
+fade: held ? 0.85 : 1, z: held ? 20 : 2, hit: held ? 'none' : 'auto', tab: c === a ? 0 : -1, aria: label(d) + (d.at ? '' : ', on the floor') }, h));
+labels.push({ l: o.l + a[0] * 64, t: o.t + a[1] * 64, icon: I[d.icon], tint: d.tint, tag: d.tag + (d.lvl ? ' +' + d.lvl : ''), z: held ? 21 : 4 });
+}
+const hov = !g && s.items.find((d) => d.id === s.hover);
+const hb = hov ? (hov.on ? { l: S[hov.on].r[0], t: S[hov.on].r[1], w: S[hov.on].r[2], h: S[hov.on].r[3] } : Object.assign(this.origin(hov), { w: this.box(hov.cells).w * 64, h: this.box(hov.cells).h * 64 })) : null;
+let tips = [], tipL = 0, tipT = 0, tipB = null;
+if (hov) {
+const ch = s.mode === 'pair' ? this.change(s.items, hov) : null;
+tips = [this.card(s.items, hov, { short: s.mode === 'short' && !s.more })].concat(ch ? ch.out.map((o) => this.card(s.items, o, { worn: true })) : []);
+const need = tips.length * 252 - 8, right = hb.l + hb.w + 8, low = hb.t > 226;
+if (right + need <= 1144 || hb.l - 8 >= need) { tipL = right + need <= 1144 ? right : hb.l - 8 - need; if (low) { tipT = null; tipB = Math.max(0, 556 - hb.t - hb.h); } else tipT = hb.t; }
+else { tipL = Math.max(0, Math.min(1144 - need, hb.l)); if (low) { tipT = null; tipB = 556 - hb.t + 8; } else tipT = hb.t + hb.h + 8; }
+}
+const loose = s.items.filter((d) => !d.at && !d.on).length, belted = s.items.some((o) => o.on === 'belt');
+const sum = (f) => s.items.filter((o) => o.on).reduce((n, o) => n + f(o), 0);
+const showGhost = tg && !tg.floor && !tg.twin && !tg.slot && tg.c > -3 && tg.c < 8;
+return {
+cells, slots, blocks, labels, wornList, msg: s.msg, free: 36 - Object.keys(used).length, pocketNote: belted ? '3 open' : '1 open',
+ghosts: showGhost ? tg.d.cells.map((c) => ({ l: 420 + (tg.c + c[0]) * 64, t: (tg.r + c[1]) * 64, tone: tg.ok ? '#6fcf8a' : '#ff8d7c', fill: tg.ok ? 'rgba(111,207,138,.18)' : 'rgba(255,141,124,.18)' })) : [],
+atk: 6 + sum((o) => o.base === 'Attack +' ? o.n + o.lvl : 0), def: sum((o) => o.base === 'Armour +' ? o.n + o.lvl : 0), per: 1 + sum((o) => o.per || 0),
+floorNote: loose ? loose + (loose === 1 ? ' thing' : ' things') + ' not picked up. Left here when Mara moves on.' : 'nothing left',
+tip: !!hov, tips, tipL, tipT: tipT === null ? 'auto' : tipT + 'px', tipB: tipB === null ? 'auto' : tipB + 'px', tipAlign: tipB === null ? 'flex-start' : 'flex-end',
+modes: [['full', 'Full card'], ['short', 'Short, Shift for more'], ['pair', 'Side by side with worn']].map((m) => ({ label: m[1], on: s.mode === m[0], bg: s.mode === m[0] ? '#f0b64a' : 'transparent', ink: s.mode === m[0] ? '#101319' : '#e9ecf2', line: s.mode === m[0] ? '#f0b64a' : '#56617a', pick: () => this.setState({ mode: m[0] }) })),
+modeNote: s.mode === 'full' ? 'Everything at once in fixed sections: name and kind, the headline number, extras, what changes if worn, controls. Closest to Diablo 4.' : s.mode === 'short' ? 'Name, headline number and net change only. Hold Shift and nudge the mouse for the full card. The pattern Last Epoch and Path of Exile use for deeper detail.' : 'The full card, with what would come off shown beside it. Closest to World of Warcraft, and to Diablo with Shift held.',
+move: (e) => { if (!!e.shiftKey !== this.state.more) this.setState({ more: !!e.shiftKey }); if (!this.state.drag) return; if (e.button === 1 && (e.buttons & 4)) this.nudge(1, 90); const p = this.point(e); this.setState({ drag: Object.assign({}, this.state.drag, { x: p.x, y: p.y }) }); },
+cancel: () => { const st = this.state; if (st.drag) this.setState({ drag: null, items: st.items.map((o) => o.id === st.drag.id && !o.at && !o.on ? Object.assign({}, o, { cells: this.flat(o.cells) }) : o) }); },
+menu: (e) => { e.preventDefault(); this.nudge(1, 90); },
+mouse: (e) => { if (e.button !== 1) return; e.preventDefault(); this.nudge(1, 90); },
+wheel: (e) => { if (this.state.drag && e.deltaY) this.nudge(e.deltaY < 0 ? -1 : 1, 160); },
+key: (e) => {
+if (e.key === 'Shift') { if (!this.state.more) this.setState({ more: true }); return; }
+if (!this.state.drag) return;
+const k = e.key.toLowerCase();
+if (k === 'r' || k === 'e' || k === ' ') { e.preventDefault(); if (!e.repeat) this.turnHeld(1); }
+else if (k === 'q') { e.preventDefault(); if (!e.repeat) this.turnHeld(-1); }
+},
+keyUp: (e) => { if (e.key === 'Shift' && this.state.more) this.setState({ more: false }); },
+up: () => {
+const st = this.state; if (!st.drag) return; const t = this.target(st);
+const back = (m) => this.setState({ drag: null, msg: m, items: st.items.map((o) => o.id === t.d.id && !o.at && !o.on ? Object.assign({}, o, { cells: this.flat(o.cells) }) : o) });
+if (t.slot) { if (t.slotOk) { const after = this.wear(st.items, t.d, t.slot); this.setState({ drag: null, msg: (t.d.fam === 'draught' ? 'On the belt, ready to drink.' : 'Mara is wearing the ' + label(t.d) + (t.d.hands === 2 ? '. It takes both hands.' : '.')) + this.dropped(st.items.filter((o) => o.id !== t.d.id), after), items: after }); } else back(this.open(st.items, t.slot) ? 'That does not go there.' : 'That pocket needs a belt.'); }
+else if (t.twin) this.setState({ drag: null, focus: t.twin.id, msg: 'Merged. The twin is used up and this one went up a step.', items: st.items.filter((o) => o.id !== t.d.id).map((o) => o.id === t.twin.id ? Object.assign({}, o, { lvl: o.lvl + t.d.lvl + 1 }) : o) });
+else if (t.floor) this.setState({ drag: null, msg: '', items: this.settle(st.items.map((o) => { if (o.id !== t.d.id) return o; const f = this.flat(o.cells); return Object.assign({}, o, { cells: f, on: null, at: null, fx: Math.max(8, Math.min(504 - this.box(f).w * 64, st.drag.x - st.drag.gx - 420)) }); })) });
+else if (t.ok) this.setState({ drag: null, msg: '', items: this.settle(st.items.map((o) => o.id === t.d.id ? Object.assign({}, o, { on: null, at: [t.c, t.r] }) : o)) });
+else back('It does not fit there, so it went back.');
+},
+pack: () => {
+let placed = s.items.map((o) => o.at ? Object.assign({}, o, { at: null, was: o.at }) : o), fail = false;
+for (const d of placed.filter((o) => o.was).sort((a, b) => b.cells.length - a.cells.length)) {
+const spot = this.firstFit(placed, d);
+if (!spot) { fail = true; break; }
+placed = placed.map((o) => o.id === d.id ? Object.assign({}, o, spot) : o);
+}
+if (fail) this.setState({ msg: 'Auto-pack could not do better than this.' });
+else this.setState({ items: placed, msg: 'Packed tight. In the game this button is a convenience Mara earns later.' });
+}
+};
+}
+}
+</script>
+</body>
+</html>

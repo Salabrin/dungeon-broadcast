@@ -15,6 +15,8 @@ Each phase adds one system, asks one question about fun, and has a test that mus
 
 P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting, searching; built), P0.2 (a floor that moves: fog, moving enemies, intuition), P0.3 (the pack: inventory, draughts, discarding, merging). P1 starts when Gilad accepts these.
 
+Wanted by Gilad, no phase yet: a rarity ladder for items, and effects that depend on an item's neighbours in the pack. Neither is in P0.3. Rarity fits P1 best, as something the audience reacts to and hands out.
+
 After the gate: a desktop wrapper for Steam, a store page, and a demo. The earliest sensible public demo is the Steam Next Fest of June 2027, and only if the gate says go.
 
 ## Open questions and when they must be answered
