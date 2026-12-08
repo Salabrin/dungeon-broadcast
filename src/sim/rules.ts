@@ -30,6 +30,7 @@ export const RULES = {
   step: 0.1, // seconds per simulation step
   walkTime: 3, // seconds to cross into the next room
   scoutTime: 4,
+  containers: { bare: 0, ordinary: 2, cluttered: 5 },
   searchTime: 6,
   searchCost: 8,
   searchChance: { bare: 0.10, ordinary: 0.30, cluttered: 0.60 },

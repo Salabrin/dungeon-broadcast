@@ -3,7 +3,7 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush';
 
@@ -126,7 +126,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
   // A group may have entered a familiar room since Mara last passed through.
-  const intruder = s.rooms.find(r => r.visible && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
+  const intruder = s.rooms.find(r => r.inSight && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
   if (intruder) { issue(s,{type:'scout',room:intruder.id}); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
@@ -150,8 +150,9 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     }
     return;
   }
-  targets.sort((a, b) => a.estHi - b.estHi || dist(s, a.id) - dist(s, b.id));
-  const safe = targets.find((r) => r.memory.count === 0 || winnable(s, r, r.estHi));
+  const top = (r:Room) => Math.max(0,...r.memory.foes.map(f => readLevel(s,r,f)?.[1] ?? h.level+2));
+  targets.sort((a,b) => top(a)-top(b) || dist(s,a.id)-dist(s,b.id));
+  const safe = targets.find(r => !r.memory.present || winnable(s,r,top(r)));
   issue(s, { type: 'go', room: (safe ?? targets[0]!).id });
 }
 
@@ -182,8 +183,8 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     const events = advance(s, 0.5);
     if (work && events.some(e => e.type === 'edgeOpened')) {
       if (obstacle === 'wall') knocks++;
-      else if (work.method === 'hands') hand++;
-      else pick++;
+      else if (obstacle === 'rubble' && work.method === 'hands') hand++;
+      else if (obstacle === 'rubble') pick++;
     }
     if (events.some(e => e.type === 'barricadeBuilt')) barricades++;
   }

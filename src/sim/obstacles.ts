@@ -14,7 +14,9 @@ export function solidWall(s: GameState, a: number, b: number) {
 }
 
 export function obstacleAt(s: GameState, a: number, b: number): ObstacleKind | undefined {
-  return edgeBetween(s,a,b)?.obstacle ?? (solidWall(s,a,b) ? 'wall' : undefined);
+  const edge = edgeBetween(s,a,b);
+  if (edge?.kind === 'wall') return 'cracked';
+  return edge?.obstacle ?? (solidWall(s,a,b) ? 'wall' : undefined);
 }
 
 export function edgeCost(s: GameState, o: EdgeOrder) {
@@ -66,7 +68,11 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
     }
   } else {
     if (o.method !== 'hands') wearTool(s,toolsInPack(s).find(i => i.def === o.method && i.usesLeft > 0)!,events);
-    if (edge) delete edge.obstacle;
+    if (edge?.kind === 'wall') {
+      edge.kind = s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder';
+      s.rooms[o.to]!.sealed = false;
+      events.push({type:'dug',room:o.to});
+    } else if (edge) delete edge.obstacle;
     else {
       const opened: Edge = {a:o.from,b:o.to,kind:s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder'};
       const passage = s.passages.find(p => (p.a === o.from && p.b === o.to) || (p.b === o.from && p.a === o.to));

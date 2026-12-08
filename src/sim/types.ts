@@ -33,6 +33,8 @@ export interface Group {
 }
 
 export interface Sighting {
+  foes: Foe[];
+
   present: boolean;
   kind: string;
   count: number;
@@ -49,6 +51,10 @@ export interface Room {
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   mark: SearchMark;
+  opened: number;
+  searchFound: boolean | null;
+  scouted: boolean;
+  inSight: boolean;
   searched: boolean;
   draught: boolean;
   pouchCache: boolean;
