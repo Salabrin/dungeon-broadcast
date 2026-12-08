@@ -51,6 +51,19 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 - Games about being watched: Streamer Life Simulator 2, "the decisions you make during the stream will affect your viewership" ([store page](https://store.steampowered.com/app/2890830/Streamer_Life_Simulator_2/)); Content Warning gives views only after the footage is uploaded and "you don't get any feedback on why" ([guide](https://dotesports.com/content-warning/news/how-to-get-more-views-in-content-warning)), which is the opposite of what a first cut here needs; Showgunners ties fame to sponsors who give "a permanent buff you unlock from three options" at milestones ([review](https://godisageek.com/reviews/showgunners-review/)).
 - Oxygen Not Included has no audience; its top-bar vitals with a breakdown on hover and a reports screen with graphs are the nearest shape (memory).
 
+## Fog of war: seen, scouted, remembered
+
+- Warcraft: unexplored areas "are represented by a blackened shroud"; "grayed areas have been explored but are not currently within sight range", and "only the terrain and any buildings standing at the time are known in these locations" ([wiki](https://warcraft.wiki.gg/wiki/Fog_of_War)).
+- StarCraft II: out of sight "the map area reverts to a darker shade and any information about units is removed" ([Liquipedia](https://liquipedia.net/starcraft2/Fog_of_war)).
+- Darkest Dungeon: "unexplored, non-scouted rooms, which may contain anything or be empty" have their own icon; scouting is what tells you what a room or corridor holds ([wiki](https://darkestdungeon.wiki.gg/wiki/Dungeon_map)).
+- So grey terrain with nothing in it is the standard look for "layout known, contents unknown". The usual trigger for it is "seen earlier", where anything in sight is shown in full; using it for "seen but not scouted" follows Darkest Dungeon's rule more than the strategy games'.
+
+## Opening a gift chest
+
+- The stages designers describe are anticipation, a tell of the rarity by colour, then the reveal ([PC Gamer](https://www.pcgamer.com/behind-the-addictive-psychology-and-seductive-art-of-loot-boxes)). Overwatch: discs fly up trailing their rarity colour, "seeing purple or gold you start to think about what specific legendary or epic you've unlocked". Hearthstone: cards glow by rarity before the flip, the player chooses the order, and "we need to keep it concise", about two seconds. Counter-Strike: skins scroll past "slot machine-style"; "a moderate frequency of near-misses encourages prolonged gambling".
+- Six steps of a card reveal: start, summon, preview ("highlight rare cards before they flip over"), reveal, summary, repeat ([N3TWORK](https://medium.com/n3twork/choreographed-emotion-6-steps-to-a-great-card-reveal-ux-a6e6bb8487dd)).
+- Vampire Survivors pauses everything for its chest: "lights swirl, a jingle plays, and the game hands you an upgrade", in a few seconds ([article](https://www.thexboxhub.com/the-treasure-chest-trick-behind-vampire-survivors/)).
+
 ## Planner's recommendations (not decided)
 
 1. Level: a number plate above the group, coloured against Mara's level, "?" when only heard.
@@ -60,3 +73,4 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 5. Rooms: about six families, each with a wall treatment and a few props; names on hover only.
 6. Room actions: icons on the things themselves with the time beneath and the full cost on hover, plus hotkeys; a tool-and-order-list interface kept for when Mara works from a list.
 7. Viewers: a live chip with count, change and a trend line; gains and losses fly from where they happened; a bar to the next gift; the floor graph kept for an end-of-floor summary. Chat later. Whether viewers drain while Mara rests is a rule for Gilad.
+8. Gift chests: every chest drops into the room in its tier colour; common and uncommon open in place; rare and better open full-screen, about two seconds, skippable, with the colour leaking before the reveal. No roll.

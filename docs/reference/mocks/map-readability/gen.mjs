@@ -637,6 +637,84 @@ sizes.Triggers = page('Triggers.dc.html', '8. What moves viewers',
 ], 'Nothing equivalent.',
   'Three principles sit behind the amounts, and they matter more than any single number. Pay on the win and never on the entry, so recklessness that fails earns nothing. Make risk worth several times what safety is: here the bold line gains about twice what the careful one does, and I would not go lower. Keep the show moving: quiet time leaks slowly, as you asked, but one stretch is capped and the count never falls below where the floor began, so leaving the game open costs a little and never the floor. All amounts are first guesses to be tuned by playing.');
 
+// ---- 9. opening a gift ----
+const TIER = { common: '#a9b2c2', uncommon: '#74d39a', rare: '#5aa8f0', epic: '#b07cf0', legendary: C.gold };
+const chest = (cx, by, w, col, open = false) => {
+  const h = Math.round(w * 0.55), lh = Math.round(w * 0.26), x = cx - w / 2;
+  let s = rect(x, by - h, w, h, `fill: #6b4a2c; stroke: ${C.woodL}; stroke-width: 1.5`, 2);
+  if (open) s += rect(x + 3, by - h - 3, w - 6, 6, `fill: ${col}`) + poly(`${x - 2},${by - h - 6} ${x + w * 0.2},${by - h - lh - 12} ${x + w + 6},${by - h - lh - 4} ${x + w + 2},${by - h - 2}`, `fill: #7a5a34; stroke: ${C.woodL}; stroke-width: 1.5; opacity: .9`);
+  else s += rect(x - 2, by - h - lh, w + 4, lh, `fill: #7a5a34; stroke: ${C.woodL}; stroke-width: 1.5`, 4);
+  s += rect(cx - 4, by - h + (open ? 4 : -lh), 8, h + (open ? -4 : lh), `fill: ${col}`);
+  if (!open) s += circ(cx, by - h, 4.5, `fill: ${C.ink}; stroke: ${col}; stroke-width: 2`);
+  return s;
+};
+const rays = (cx, cy, r1, r2, col, from = -150, to = -30, n = 7, w = 2) => Array.from({ length: n }, (_, i) => { const a = (from + (to - from) * i / (n - 1)) * Math.PI / 180; return line(Math.round(cx + Math.cos(a) * r1), Math.round(cy + Math.sin(a) * r1), Math.round(cx + Math.cos(a) * r2), Math.round(cy + Math.sin(a) * r2), st(col, w) + '; opacity: .8'); }).join('');
+const frames = [[6, 6], [214, 6], [6, 168], [214, 168]];
+const frame = (i, capt, inner, dark = false) => { const [x, y] = frames[i]; return rect(x, y, 200, 156, `fill: ${dark ? '#07080b' : '#0e1016'}; stroke: ${C.line}; stroke-width: 1`, 6) + inner(x, y) + circ(x + 14, y + 14, 8, `fill: ${C.ink}; stroke: #7b88a3; stroke-width: 1`) + text(x + 14, y + 18, String(i + 1), `fill: ${C.text}; font-weight: 600`) + text(x + 100, y + 148, capt, 'font-size: 10px'); };
+const miniRoom = (x, y) => room(x + 10, y + 30, 180, 96) + hero(x + 56, y + 118);
+const itemCard = (cx, y, col) => rect(cx - 42, y, 84, 104, `fill: ${C.panel}; stroke: ${col}; stroke-width: 2`, 6) + rect(cx - 42, y, 84, 16, `fill: ${col}`, 6) + g(`translate(${cx} ${y + 44}) scale(0.9)`, icons.head(st(C.text, 2))) + rect(cx - 30, y + 66, 60, 5, `fill: ${C.text}`, 2) + rect(cx - 30, y + 78, 44, 4, 'fill: #7b88a3', 2) + rect(cx - 30, y + 88, 52, 4, 'fill: #7b88a3', 2);
+const tile = (x, y, col, sw = 2) => rect(x, y, 30, 30, `fill: ${C.panel}; stroke: ${col}; stroke-width: ${sw}`, 4);
+function reveal(kind) {
+  const c = TIER.rare; let s = '';
+  if (kind === 'A') {
+    s += frame(0, 'A crate drops in, in its tier colour', (x, y) => miniRoom(x, y) + circ(x + 136, y + 62, 24, `fill: ${c}; opacity: .18`) + [124, 136, 148].map(px => line(x + px, y + 34, x + px, y + 46, st(c, 1.5) + '; stroke-dasharray: 2 3')).join('') + chest(x + 136, y + 78, 34, c));
+    s += frame(1, 'It waits. Opening it is an action', (x, y) => miniRoom(x, y) + circ(x + 136, y + 104, 26, `fill: ${c}; opacity: .18`) + chest(x + 136, y + 118, 34, c) + pline(`${x + 108},${y + 96} ${x + 104},${y + 102} ${x + 108},${y + 108}`, st(c, 1.5)) + pline(`${x + 164},${y + 96} ${x + 168},${y + 102} ${x + 164},${y + 108}`, st(c, 1.5)) + dot(x + 136, y + 62, 'gift', C.text, { r: 11, sc: 0.75 }));
+    s += frame(2, 'The lid bursts and the item rises', (x, y) => miniRoom(x, y) + rays(x + 136, y + 98, 14, 44, c) + chest(x + 136, y + 118, 34, c, true) + g(`translate(${x + 136} ${y + 56}) scale(0.9)`, icons.head(st(C.text, 2))));
+    s += frame(3, 'It lands on the floor as loot', (x, y) => miniRoom(x, y) + chest(x + 150, y + 118, 26, '#55627c', true) + rect(x + 96, y + 98, 22, 20, `fill: ${C.panel}; stroke: ${c}; stroke-width: 2`, 3) + g(`translate(${x + 107} ${y + 109}) scale(0.55)`, icons.head(st(C.text, 2.4))));
+  }
+  if (kind === 'B') {
+    s += frame(0, 'The screen dims. Tap to open', (x, y) => text(x + 100, y + 36, 'Rare crate', `fill: ${c}; font-weight: 600; font-size: 13px`) + chest(x + 100, y + 122, 70, c), true);
+    s += frame(1, 'Light leaks out in the tier colour', (x, y) => rays(x + 100, y + 82, 30, 54, c, -160, -20, 9) + g(`rotate(-5 ${x + 100} ${y + 122})`, chest(x + 100, y + 122, 70, c)) + rect(x + 66, y + 80, 68, 3, `fill: ${c}`), true);
+    s += frame(2, 'A card rises face down. You flip it', (x, y) => rays(x + 100, y + 96, 26, 78, c, -165, -15, 11) + chest(x + 100, y + 132, 56, c, true) + rect(x + 80, y + 28, 40, 52, `fill: ${C.ink}; stroke: ${c}; stroke-width: 2.5`, 5) + text(x + 100, y + 61, '?', `fill: ${c}; font-weight: 600; font-size: 18px`), true);
+    s += frame(3, 'The item, its tier and what it does', (x, y) => itemCard(x + 100, y + 26, c), true);
+  }
+  if (kind === 'C') {
+    const strip = (x, y, cols, blur) => cols.map((col, i) => tile(x + 12 + i * 36, y + 58, blur ? '#55627c' : col) + (blur ? line(x + 12 + i * 36 - 4, y + 73, x + 12 + i * 36 + 8, y + 73, st('#7b88a3', 1.5)) : '')).join('') + poly(`${x + 99},${y + 46} ${x + 91},${y + 34} ${x + 107},${y + 34}`, `fill: ${C.text}`) + line(x + 99, y + 48, x + 99, y + 98, st(C.text, 1.5));
+    s += frame(0, 'Items race past a marker', (x, y) => strip(x, y, [0, 0, 0, 0, 0], true), true);
+    s += frame(1, 'It slows. A gold one is coming', (x, y) => strip(x, y, [TIER.common, TIER.uncommon, TIER.common, TIER.rare, TIER.legendary], false), true);
+    s += frame(2, 'It stops one short of the gold', (x, y) => strip(x, y, [TIER.uncommon, TIER.common, TIER.rare, TIER.legendary, TIER.common], false) + rect(x + 81, y + 55, 36, 36, `fill: none; stroke: ${C.text}; stroke-width: 1.5`, 5), true);
+    s += frame(3, 'The item', (x, y) => itemCard(x + 100, y + 26, c), true);
+  }
+  return svg(420, 330, 'Four moments of a gift crate being opened', s);
+}
+sizes.Chest = page('Chest.dc.html', '9. Opening a gift',
+  'A gift is a crate holding one item found nowhere else, and the crate has a tier. Each option is the same rare crate being opened, in four moments. The tier colour is the thread through all of them: you should know how good it is before you know what it is.', 1480, [
+  card('A', 'It opens in the room', reveal('A'), [
+    ['How it reads', 'The crate falls into the room Mara is in, wearing its tier colour, and waits. Opening it is an action like any other: the lid bursts, the item rises on a beam of that colour and lands on the floor as loot. The game never stops.'],
+    ['Seen in', 'Chests that open in the world in Diablo and most dungeon games, with a beam in the rarity colour over the drop. (From memory.) It is also how containers already open in this game.'],
+    ['Watch out', 'It keeps the pace, which the dead-air rule now rewards, and it is the least ceremony. A top-tier crate deserves more than two seconds in a corner of the map, and the item’s details still need a card.'],
+  ]),
+  card('B', 'A full-screen opening', reveal('B'), [
+    ['How it reads', 'Opening the crate dims the screen and puts it centre stage. Light leaks out in the tier colour before anything is shown, a card rises face down, and you flip it. The game pauses while it plays, and the dead-air clock with it.'],
+    ['Seen in', 'Overwatch: the box bursts and discs fly up trailing their rarity colour; “seeing purple or gold you start to think about what specific legendary or epic you’ve unlocked”. Hearthstone: cards glow by rarity before you flip them, in the order you choose, and the opening aims at about two seconds. Vampire Survivors pauses everything for its chest.'],
+    ['Watch out', 'The ceremony you asked for, and the standard one. It interrupts, so it must be short for ordinary crates and skippable every time.'],
+  ], true),
+  card('C', 'The roll', reveal('C'), [
+    ['How it reads', 'A strip of possible items races past a marker, slows, and stops on yours. You see what you nearly got.'],
+    ['Seen in', 'Counter-Strike case openings: skins scroll past “slot machine-style” and the needle shows what you could have won.'],
+    ['Watch out', 'The most suspense, and it works by near misses, which is the part of loot boxes studied as a gambling mechanic. With a short item list the strip repeats at once. I would not use it.'],
+  ]),
+], 'The Printing Pod is the closest thing: it shows when a delivery is ready, and opening it offers a few care packages or duplicants to pick one from, with almost no opening animation. (From memory.)',
+  'B, on top of A’s first two moments, scaled by tier. Every crate drops into the room in its colour, so the map shows the gift arriving and nothing stops. Opening a common or uncommon crate plays A in place. Opening a rare or better one plays B: about two seconds, skippable, the colour leaking before the reveal and one flip left to you. That keeps the pace for everyday gifts and saves the ceremony for the ones that earned it.');
+
+// ---- 9b. crate tiers ----
+const trow2 = (col, name, body) => `<div style="display: flex; align-items: baseline; gap: 10px; padding: 7px 2px; border-top: 1px solid ${C.line}; font-size: 13px"><span style="width: 12px; height: 12px; border-radius: 3px; background: ${col}; flex-shrink: 0; align-self: center"></span><span style="font-weight: 600; width: 86px; flex-shrink: 0; color: ${col}">${name}</span><span style="flex-grow: 1; min-width: 0">${body}</span></div>`;
+const pair = (a, b, col) => `<div style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid ${C.line}; font-size: 13px"><span>${a}</span><span style="font-weight: 600; color: ${col || C.text}; flex-shrink: 0">${b}</span></div>`;
+sizes.Tiers = page('Tiers.dc.html', '9b. Crate tiers',
+  'From your message: the tier of a crate depends on how many are watching and on how fast they arrived. One ladder of five tiers, decided the moment the crate is earned and shown at once by its colour.', 1340, [
+  plain('The ladder', `<div>${trow2(TIER.common, 'Common', 'A small audience and no hurry. The everyday gift.')}${trow2(TIER.uncommon, 'Uncommon', 'A bigger audience, or a common crate earned fast.')}${trow2(TIER.rare, 'Rare', 'From here up, the full-screen opening plays.')}${trow2(TIER.epic, 'Epic', 'On floor one, only through a surge.')}${trow2(TIER.legendary, 'Legendary', 'On floor one, only the last mark of a surge in front of a big audience.')}</div>` +
+    para('Seen in', 'Grey, green, blue, purple and gold is the ladder World of Warcraft made standard; Diablo, Borderlands, Fortnite and Overwatch use it. (From memory.) The same five steps can be the item rarity ladder you asked for earlier, so a crate’s colour is also the colour of what is inside.') +
+    para('Names', 'Tiered crates are common to many games, so the mechanic is free to use. The names are ours: no box types, tier names or announcer lines from the books.')),
+  plain('What sets the tier', box('The size of the audience sets the base', `<div>${pair('Under 150 viewers', 'Common', TIER.common)}${pair('150 to 249', 'Uncommon', TIER.uncommon)}${pair('250 to 499', 'Rare', TIER.rare)}${pair('500 to 999', 'Epic', TIER.epic)}${pair('1,000 or more', 'Legendary', TIER.legendary)}</div>`) +
+    box('Speed raises it', '<div>An ordinary gift comes each time the count passes 30% above where it stood at the last gift. If that 30% arrived inside 90 seconds, the crate is one tier higher.</div>') +
+    box('A surge raises it more', '<div>The first mark of a surge pays a crate of the base tier, the second one tier higher, the third two tiers higher.</div>')),
+  plain('What a floor gives', `<div>${pair('Careful player', '1 crate, Common or Uncommon')}${pair('Bold player', '2 crates, up to Rare')}${pair('A surge', 'up to 3 more, as high as Epic')}</div>` +
+    para('How it reads', 'Worked from the measured floor: a careful player ends near 150 viewers and a bold one near 215, so the first lands one crate and the second two.') +
+    para('Watch out', 'Only one floor exists and it ends between 150 and 250 viewers, so Epic and Legendary are out of reach except through a surge. I think that is right for a first cut: something to chase. The sizes need raising as soon as there is a second floor.') +
+    para('Still to design', 'What is inside: about two audience-only items per tier, ten in all. That is the next list for you.')),
+], 'Nothing equivalent.',
+  'One ladder for crates and for items, with the tier fixed when the crate is earned and shown at once by its colour, so the drop itself tells you how well you did. All sizes and times are first guesses from the measured floor.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -648,6 +726,8 @@ const boards = {
   'Viewers.dc.html': { x: 1600, y: 2920, w: 1520, h: 1480, title: '7. Viewers' },
   'Viewers2.dc.html': { x: 3200, y: 2920, w: 1520, h: 1440, title: '7b. Viewers: the chip, big bumps and a surge' },
   'Triggers.dc.html': { x: 0, y: 4480, w: 1520, h: 1400, title: '8. What moves viewers' },
+  'Chest.dc.html': { x: 1600, y: 4480, w: 1520, h: 1480, title: '9. Opening a gift' },
+  'Tiers.dc.html': { x: 3200, y: 4480, w: 1520, h: 1340, title: '9b. Crate tiers' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

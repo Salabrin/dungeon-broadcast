@@ -31,12 +31,12 @@ P0.7 on the play link. An older save starts a fresh floor.
 
 ## Next
 
-- Gilad plays P0.7 and gives a verdict; on acceptance it merges to main.
+- P0.7 fix round 1 ([note](stages/P0.7/FIX-1.md)): Gilad played and wants a room that is only seen to show a grey background and nothing in it until scouted. Codex fixes on the same branch; then review, republish, verdict.
 - Then Codex builds P0.8: Gilad picked icons on the things themselves (option A, board 6 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)); it removes the room buttons from the side panel and changes no rule.
 - After that: bigger rooms and a second tool, then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- Viewers: the display and the surge are approved (boards 7 and 7b of the mock canvas). Waiting on his marks on the table of what moves viewers (board 8), then what a gift is.
+- Viewers: display, surge and triggers are approved (boards 7, 7b, 8 of the mock canvas); a gift is a tiered chest with an item found nowhere else. Waiting on his pick of the opening sequence (board 9) and his marks on the tier rule (9b), then the item list.
 - The "+N" label on pack tiles was built as the planner proposed; say if you wanted only the arrow.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
