@@ -48,6 +48,52 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ## Built
 
-Not built yet.
+Base `origin/stage/p0.7-sight` at `cbc4eb0caf980da603cb13d716fccebd69b035f8`. Fetched main at `51f2f5a` contained `a655606` and the P0.8 brief. Its P0.7 Built section was still empty.
 
-Verdict: not played yet.
+Branch `stage/p0.8-actions`. Pure action points and six tests landed first in `2fd8302`. Tested game commit `a04fac9b7438b7fd6803b433db11c0ca0abf8ff6`. Footer stamp `Prototype build a04fac9 (2026-12-08 22:22 UTC)`.
+
+Room orders now live on containers, floor patches, doors, ladders, walls and selected destinations. Time is visible before hover. Focus and hover show costs, reasons, risks and known route danger. The old room section is gone. Mara's figures and the seven-line log remain. The diff against the base contains no changes to `src/sim`, STATUS or DECISIONS.
+
+### Checks
+
+- `npm test` passed all 85 tests in 9 files, including the 6 action-point tests and the existing deterministic replay and mid-job save checks. TypeScript, production build and document checks passed.
+- `npm run shot` produced 10 PNGs and `result.json` in local folder `artifacts/shots/p08-actions-2026-12-08T22-23-07-780Z`. Inspected the storeroom, both rubble costs, separate method buttons, running search, camp refusal, distant go/scout, breach warning, phone card, keyboard numbers and gatekeeper result. Chrome recorded zero console/page errors. Five seconds at normal speed measured 1.00×.
+- Desktop input checked choosing the pickaxe, starting and interrupting a search, selecting a distant room without ordering, Tab, Enter and a numbered shortcut. At 390 CSS px with emulated touch, one tap opened the card while Mara stayed idle. Confirm started the job. The search target measured 40 × 40 CSS px.
+- A fresh, ordinary seed-9 floor reached the win screen with 73 mouse-issued map orders. The capture panned and selected rooms with the mouse and advanced elapsed time between clicks. Mara reached level 7, cleared 26 of 31 rooms and defeated the gatekeeper after 11 knock-outs. The separate storeroom and breach illustrations use staged states.
+- `npm run bot 30` output matched the base byte for byte, including the unfinished seed details. Every summary line was identical.
+
+**Base bot summary**
+
+```text
+hands: 30/30 finished | minutes 10.5 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.9 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.6 | blind 0.9 | hand 0.0 | pick 0.7 | knock-throughs 1.2 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+**Built bot summary**
+
+```text
+hands: 30/30 finished | minutes 10.5 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.9 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.6 | blind 0.9 | hand 0.0 | pick 0.7 | knock-throughs 1.2 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+### Running jobs and ×
+
+Search (including a resumed search or draught retry), scouting, making camp, clearing rubble by either method, knocking through cracked or solid walls, building a barricade and taking one down can show ×. It requires an existing replacement order that passes `check`. The card identifies the replacement and its cost. A multi-step walk or walk with a follow-up can truncate at the next cleared room. A committed crossing into an uncleared room has no ×. Combat offers retreat. Knock-out offers no control.
+
+Exercised search, scout, camp, both rubble methods, both wall types, barricade build/remove and a multi-step walk with legal orders in targeted snapshots. Clicked the search × in the running browser. There is no stop-and-idle order in the base sim. At the entrance, for example, interrupting may start a scout instead of a walk back.
+
+### Known wrong and review limits
+
+- No old room-panel fact was found without a home. The cracked-wall card carries the sealed-room clue as well as the face, method, cost and refusal. Cleared/camp recovery, completed searches and clutter have room-hover text. Search odds, scout risk, supply caches and known route warnings have action cards. Occupants, items, hunches, direction marks and container progress are drawn in the room.
+- At overview zoom, fixed-size targets may sit beside their mark to avoid covering one another. A cost card can temporarily cover neighbouring room art. Touch was exercised in Chrome emulation. Physical-phone comfort and whether the costs are easy to weigh await Gilad's playthrough.
+
+### Assumed by the builder
+
+- A bare, searchable room uses the marked patch of floor for its search icon. An existing camp needs no make-camp icon. When both rubble methods are available, both times fit below the shared icon.
+- A fight initially points retreat at a reachable cleared neighbour. Selecting a different cleared destination moves retreat there.
+- An interrupt uses the checked replacement named on the card. Prefer a cleared neighbour last seen empty. Without one, prefer a legal scout, then available local work, then another reachable destination. Existing costs and spent supplies stand.
+- During travel the ring measures the current crossing. Touch can choose a rubble method directly on the card opened by the first tap. Current-room controls come first in keyboard order, followed by the selected destination.
+
+Verdict: built and checked. Director play verdict pending.
