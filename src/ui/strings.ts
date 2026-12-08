@@ -224,3 +224,11 @@ export const creatureCard = {
   hard:'Too hard to read. Raise Perception or scouting skill.', remembered:'Last scouted sighting.',
   draught:'Mara feels a draught through this wall.',
 };
+
+export const actionText = {
+  search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
+  choose:'Choose a method', interrupt:'Choose a replacement order', stopAfterStep:'Stop after this crossing',
+  confirm:'Confirm', retreat:'Retreat', travel:'On the way', time:(s:number)=>Number(s.toFixed(1))+' s',
+  cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
+  supply:(n:number)=>n+' supplies', uses:'1 tool use', noTrip:'—', chooseRoom:'Select a destination on the map.',
+};
