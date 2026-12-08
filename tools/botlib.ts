@@ -3,9 +3,9 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
-export type Policy = 'careful' | 'rush';
+export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush';
 
 export interface Result {
   seed: number;
@@ -20,11 +20,13 @@ export interface Result {
   left: number;
   drunk: number;
   passages: number;
+  hand: number; pick: number; knocks: number; barricades: number;
 }
 
-export function equipBest(s: GameState): void {
+export function equipBest(s: GameState, allowPickaxe = true): void {
   const here = s.hero.items.filter(i => i.place.type==='floor' && i.place.room===s.hero.at);
   for (const item of [...carried(s),...here]) {
+    if (!allowPickaxe && item.def === 'pickaxe') continue;
     if (item.place.type==='floor') {
       const score=(i:typeof item)=>i.def==='pouch' || i.def==='pickaxe' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
       if (!firstFit(s,item)) {
@@ -53,7 +55,39 @@ function winnable(s: GameState, room: Room, level: number): boolean {
   return rounds * perRound * 0.8 < maxHp(s.hero.level) * 0.9;
 }
 
-export function chooseCareful(s: GameState, searchRooms = true): void {
+// Cost of walking around, independent of whether each intervening fight is cleared.
+function walkingDistance(s: GameState, from: number, to: number) {
+  const seen = new Set([from]), queue = [{id:from,steps:0}];
+  for (const {id,steps} of queue) {
+    if (id === to) return steps;
+    for (const {room} of neighbours(s,id)) {
+      if (seen.has(room.id)) continue;
+      seen.add(room.id);
+      queue.push({id:room.id,steps:steps+1});
+    }
+  }
+  return Infinity;
+}
+
+function shapeFloor(s: GameState, policy: Policy) {
+  const from = s.hero.at;
+  const work = (to: number, method: string) => issue(s,{type:'edge',from,to,method}) === null;
+  if (policy === 'builder') {
+    if (usablePickaxe(s)) for (const r of s.rooms)
+      if (solidWall(s,from,r.id) && work(r.id,'pickaxe')) return true;
+    for (const {room} of neighbours(s,from)) if (work(room.id,'build')) return true;
+    for (const e of s.edges) if (e.barricade && (e.a === from || e.b === from))
+      if (work(e.a === from ? e.b : e.a,'remove')) return true;
+  }
+  if (policy === 'tool' && usablePickaxe(s)) {
+    for (const r of s.rooms) {
+      if (obstacleAt(s,from,r.id) && walkingDistance(s,from,r.id) >= 1+RULES.shortcutSaving && work(r.id,'pickaxe')) return true;
+    }
+  }
+  return false;
+}
+
+export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => r.camp);
@@ -61,6 +95,7 @@ export function chooseCareful(s: GameState, searchRooms = true): void {
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
   const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
   if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) return; // rest
+  if (policy === 'builder' && shapeFloor(s,policy)) return;
   if (low) {
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && !check(s, { type: 'camp', room: here.id })) {
       issue(s, { type: 'camp', room: here.id });
@@ -69,6 +104,7 @@ export function chooseCareful(s: GameState, searchRooms = true): void {
     if (!here.camp) issue(s, { type: 'go', room: nearestCamp.id });
     return;
   }
+  if (policy !== 'builder' && shapeFloor(s,policy)) return;
   // Push the camp forward when the frontier is far from any bed.
   if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 5 && !check(s, { type: 'camp', room: here.id })) {
     issue(s, { type: 'camp', room: here.id });
@@ -88,9 +124,9 @@ export function chooseCareful(s: GameState, searchRooms = true): void {
   // Spend limited uses at the nearest reachable wall.
   const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
-  if (sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
+  if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
   // A group may have entered a familiar room since Mara last passed through.
-  const intruder = s.rooms.find(r => r.visible && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
+  const intruder = s.rooms.find(r => r.inSight && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
   if (intruder) { issue(s,{type:'scout',room:intruder.id}); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
@@ -99,9 +135,24 @@ export function chooseCareful(s: GameState, searchRooms = true): void {
     return;
   }
   const targets = s.rooms.filter((r) => r.knowledge === 'scouted' && !check(s, { type: 'go', room: r.id }));
-  if (!targets.length) return;
-  targets.sort((a, b) => a.estHi - b.estHi || dist(s, a.id) - dist(s, b.id));
-  const safe = targets.find((r) => r.memory.count === 0 || winnable(s, r, r.estHi));
+  if (!targets.length) {
+    // Only use hands when no reachable frontier remains.
+    for (const e of s.edges.filter(e => e.obstacle || e.barricade)) {
+      for (const [from,to] of [[e.a,e.b],[e.b,e.a]] as const) {
+        if (s.rooms[from]!.knowledge !== 'cleared' || !route(s,h.at,from) || route(s,h.at,to)) continue;
+        if (from !== h.at) issue(s,{type:'go',room:from});
+        else {
+          const o: EdgeOrder = {type:'edge',from,to,method:e.barricade ? 'remove' : 'hands'};
+          if (issue(s,o) === 'tooTired' && !here.camp) issue(s,{type:'go',room:nearestCamp.id});
+        }
+        return;
+      }
+    }
+    return;
+  }
+  const top = (r:Room) => Math.max(0,...r.memory.foes.map(f => readLevel(s,r,f)?.[1] ?? h.level+2));
+  targets.sort((a,b) => top(a)-top(b) || dist(s,a.id)-dist(s,b.id));
+  const safe = targets.find(r => !r.memory.present || winnable(s,r,top(r)));
   issue(s, { type: 'go', room: (safe ?? targets[0]!).id });
 }
 
@@ -116,20 +167,29 @@ function chooseRush(s: GameState): void {
 
 export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true): Result {
   const s = createGame(seed);
+  let hand=0, pick=0, knocks=0, barricades=0;
   while (!s.won && s.time < maxMinutes * 60) {
-    if (policy==='careful' && s.hero.hp<maxHp(s.hero.level)*0.4) {
+    if (policy!=='rush' && s.hero.hp<maxHp(s.hero.level)*0.4) {
       const drink=s.hero.items.find(i=>i.def==='health' && !check(s,{type:'drink',item:i.id}));
       if (drink) issue(s,{type:'drink',item:drink.id});
     }
     if (s.act.type === 'idle') {
-      equipBest(s);
-      if (policy === 'careful') chooseCareful(s,searchRooms);
+      equipBest(s, policy !== 'hands');
+      if (policy !== 'rush') chooseCareful(s,searchRooms,policy);
       else chooseRush(s);
     }
-    advance(s, 0.5);
+    const work = s.act.type === 'work' ? s.act.order : null;
+    const obstacle = work && obstacleAt(s,work.from,work.to);
+    const events = advance(s, 0.5);
+    if (work && events.some(e => e.type === 'edgeOpened')) {
+      if (obstacle === 'wall') knocks++;
+      else if (obstacle === 'rubble' && work.method === 'hands') hand++;
+      else if (obstacle === 'rubble') pick++;
+    }
+    if (events.some(e => e.type === 'barricadeBuilt')) barricades++;
   }
   return {
-    seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
+    hand, pick, knocks, barricades, seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
     left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
     cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, camps: s.rooms.filter((r) => r.camp).length,
   };

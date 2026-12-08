@@ -1,10 +1,11 @@
-import { arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
+import { hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
-import type { After, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
+import type { After, EdgeWork, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
 
 /**
  * The one authoritative simulation. It knows nothing about the screen.
@@ -44,7 +45,16 @@ export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 export const searchChance = (s: GameState, room: Room): number =>
   RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
-export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.usesLeft > 0);
+export const containerCount = (room: Room) => RULES.containers[room.mark];
+const searchSteps = (room: Room) => Math.max(1, containerCount(room));
+export function searchHunch(room:Room) {
+  if(room.searched) return null;
+  if(room.hunch!=='worth' || !room.opened) return room.hunch;
+  const steps=searchSteps(room);
+  return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
+}
+
+export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.def === 'pickaxe' && tool.usesLeft > 0);
 
 /** Where the hero stands for planning: the room being walked into, if any. */
 function planFrom(s: GameState): RoomId {
@@ -108,6 +118,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     if (fighting(s)) return 'busyFighting';
     return check(s,{type:'go',room:target});
   }
+  if (order.type === 'edge') return checkEdge(s,order);
   const room = s.rooms[order.room];
   if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
   const from = planFrom(s);
@@ -129,17 +140,20 @@ export function check(s: GameState, order: Order): Refusal | null {
       if (!room.sealed) return 'notSealed';
       if (!toolsInPack(s).length) return 'noPickaxe';
       if (!usablePickaxe(s)) return 'pickaxeBroken';
-      if (exhausted(s)) return 'tooTired';
-      return standNextTo(s, from, room.id, true) ? null : 'noRoute';
+      const approach = standNextTo(s, from, room.id, true);
+      if (!approach) return 'noRoute';
+      return s.hero.stamina >= RULES.digCost + RULES.walkCost * (approach.length + (s.act.type==='walk' ? 1 : 0)) ? null : 'tooTired';
     case 'search': {
       if (fighting(s)) return 'fightFirst';
       if (room.knowledge !== 'cleared') return 'notCleared';
+      if (room.draught && perception(s) < (hiddenAt(s,room.id)?.need ?? 0)) return 'sharperSenses';
       if (room.searched && !room.draught) return 'alreadySearched';
       if (s.act.type === 'search' && s.hero.at === room.id) return 'searchUnderway';
       const path = route(s, from, room.id);
       if (!path) return 'noRoute';
       const steps = path.length + (s.act.type === 'walk' ? 1 : 0);
-      return s.hero.stamina >= RULES.searchCost + steps * RULES.walkCost ? null : 'searchStamina';
+      const left = room.searched ? 1 : 1 - room.opened / searchSteps(room);
+      return s.hero.stamina + 1e-8 >= RULES.searchCost * left + steps * RULES.walkCost ? null : 'searchStamina';
     }
     case 'camp':
       if (fighting(s)) return 'fightFirst';
@@ -165,6 +179,16 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     }
     applyItem(s,order,events);
     observe(s);
+    return null;
+  }
+  if (order.type === 'edge') {
+    const cost = edgeCost(s,order)!;
+    spend(s,cost.stamina,events);
+    if (obstacleAt(s,order.from,order.to)) hearExcavation(s);
+    if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
+    const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0};
+    if (s.act.type === 'fight') s.act.removal = work;
+    else s.act = work;
     return null;
   }
   const from = planFrom(s);
@@ -201,19 +225,22 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
   }
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
-    spend(s, RULES.searchCost, events);
-    s.act = { type: 'search', t: 0 };
+    const room = s.rooms[h.at]!;
+    room.searchFound ??= room.searchRoll < searchChance(s, room);
+    s.act = { type: 'search', t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
   } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); s.act = { type: 'scout', room: after.room, t: 0 }; }
   else if (after.type === 'dig') {
-    if (!usablePickaxe(s)) { s.act = {type:'idle'}; return; }
-    spend(s, RULES.digCost, events); s.act = { type: 'dig', room: after.room, t: 0 }; events.push({ type: 'digStart', room: after.room }); }
+    s.act = {type:'idle'};
+    const order = {type:'edge', from:h.at, to:after.room, method:'pickaxe'} as const;
+    if (issue(s,order,events) === null) events.push({type:'digStart',room:after.room});
+  }
   else if (h.supplies >= RULES.campSupplies && !s.rooms[h.at]!.camp) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
 }
 
 function spend(s: GameState, cost: number, events: GameEvent[]): void {
   const before = s.hero.stamina;
-  s.hero.stamina = Math.max(0, before - cost);
+  s.hero.stamina = before - cost < 1e-8 ? 0 : before - cost;
   if (before > 0 && s.hero.stamina === 0) events.push({ type: 'exhausted' });
 }
 
@@ -232,18 +259,31 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   return events;
 }
 
+function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
+  work.t += dt;
+  if (work.t + 1e-9 < work.duration) return false;
+  finishEdge(s,work.order,events);
+  refreshDirections(s);
+  observe(s);
+  return true;
+}
+
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
   const arrival = moveGroups(s, events);
   if (arrival) {
-    const interrupted = ['scout','search','dig','camp'].includes(s.act.type);
-    s.act = {type:'fight', t:0};
+    const interrupted = ['scout','search','dig','camp','work'].includes(s.act.type);
+    const removal = s.act.type === 'work' && s.act.order.method === 'remove' ? s.act : undefined;
+    s.act = removal ? {type:'fight',t:0,removal} : {type:'fight',t:0};
     events.push({type:'walkIn', room:h.at});
     if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
     return;
   }
   const act = s.act;
   switch (act.type) {
+    case 'work':
+      if (stepWork(s,act,dt,events)) s.act = {type:'idle'};
+      return;
     case 'idle': {
       const room = s.rooms[h.at]!;
       if (room.camp) {
@@ -295,6 +335,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       room.estHi = room.estLo + width;
       const group = groupAt(s, room.id);
       if (group) group.estimate = [room.estLo, room.estHi];
+      room.scouted = true;
       if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
       observe(s);
       s.stats.scouted++;
@@ -309,22 +350,24 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     }
     case 'search': {
       act.t += dt;
+      const room = s.rooms[h.at]!;
+      const steps = searchSteps(room);
+      if (!room.searched && act.t + 1e-9 >= (room.opened + 1) * RULES.searchTime / steps) {
+        const index = room.opened;
+        if (containerCount(room)) room.opened++;
+        spend(s, RULES.searchCost / steps, events);
+        if (room.searchFound) {
+          const drops:GameEvent[]=[];
+          openFinds(s, room, index, steps, drops);
+          for(const event of drops) {
+            if(event.type==='loot' && containerCount(room)) event.container=index;
+            events.push(event);
+          }
+        }
+      }
       if (act.t + 1e-9 < RULES.searchTime) return;
-      finishSearch(s, s.rooms[h.at]!, events);
-      s.act = { type: 'idle' };
-      return;
-    }
-    case 'dig': {
-      act.t += dt;
-      if (act.t < RULES.digTime) return;
-      const room = s.rooms[act.room]!;
-      const tool = usablePickaxe(s)!;
-      tool.usesLeft--;
-      if (!tool.usesLeft) events.push({ type: 'pickaxeBroke' });
-      room.sealed = false;
-      for (const e of s.edges) if (e.kind === 'wall' && (e.a === room.id || e.b === room.id)) e.kind = s.rooms[e.a]!.row === s.rooms[e.b]!.row ? 'door' : 'ladder';
-      observe(s);
-      events.push({ type: 'dug', room: room.id });
+      if (room.searched) spend(s, RULES.searchCost, events);
+      finishSearch(s, room, events);
       s.act = { type: 'idle' };
       return;
     }
@@ -337,6 +380,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'fight': {
+      if (act.removal && stepWork(s,act.removal,dt,events)) delete act.removal;
       const group = groupAt(s,h.at)!;
       if (!group.estimate) {
         const level = group.foes[0]!.level;
@@ -347,6 +391,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.roundTime) return;
       act.t = 0;
       fightRound(s, events);
+      if (s.act.type === 'fight') observe(s);
+      if (act.removal && !groupAt(s,h.at) && h.hp > 0) s.act = act.removal;
       return;
     }
     case 'ko': {
@@ -422,6 +468,26 @@ function giveItem(s: GameState, item: string, events: GameEvent[]): void {
   grant(s,item,events);
 }
 
+// The legacy find roll still buys one main reward. Its position and the two
+// optional extras cost no additional random draws.
+function openFinds(s: GameState, room: Room, index: number, steps: number, events: GameEvent[]) {
+  if (index === 0 && room.pouchCache) grant(s,'pouch',events);
+  if (index === Math.min(1, steps-1) && room.searchDraught) grant(s,room.searchDraught,events);
+  if (index !== room.id % steps) return;
+  const roll = next(s.rng);
+  if (roll < RULES.searchGearShare) {
+    const tier = Math.ceil(room.level / RULES.levelsPerGearTier);
+    const options = Object.values(ITEMS).filter(i => i.slot !== 'tool' && i.tier === tier);
+    giveItem(s, pick(s.rng, options).id, events);
+  } else if (roll < RULES.searchGearShare + RULES.sparePickaxeShare && !s.hero.foundSparePickaxe) {
+    giveItem(s, 'pickaxe', events);
+    s.hero.foundSparePickaxe = true;
+  } else {
+    s.hero.supplies += RULES.searchSupplyCrates;
+    events.push({ type: 'supplies', n: RULES.searchSupplyCrates });
+  }
+}
+
 function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   const passage = hiddenAt(s,room.id);
   if (passage) {
@@ -430,6 +496,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
       const a = s.rooms[passage.a]!, b = s.rooms[passage.b]!;
       a.draught = b.draught = false;
       s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true});
+      refreshDirections(s);
       events.push({type:'passage',room:room.id});
       observe(s);
     } else {
@@ -439,24 +506,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   }
   if (room.searched) return;
   room.searched = true;
-  const found = room.searchRoll < searchChance(s, room);
-  events.push({ type: 'searched', room: room.id, found });
-  if (found) {
-    if (room.pouchCache) grant(s,'pouch',events);
-    if (room.searchDraught) grant(s,room.searchDraught,events);
-    const roll = next(s.rng);
-    if (roll < RULES.searchGearShare) {
-      const tier = Math.ceil(room.level / RULES.levelsPerGearTier);
-      const options = Object.values(ITEMS).filter(i => i.slot !== 'tool' && i.tier === tier);
-      giveItem(s, pick(s.rng, options).id, events);
-    } else if (roll < RULES.searchGearShare + RULES.sparePickaxeShare && !s.hero.foundSparePickaxe) {
-      giveItem(s, 'pickaxe', events);
-      s.hero.foundSparePickaxe = true;
-    } else {
-      s.hero.supplies += RULES.searchSupplyCrates;
-      events.push({ type: 'supplies', n: RULES.searchSupplyCrates });
-    }
-  }
+  events.push({ type: 'searched', room: room.id, found: room.searchFound! });
   s.hero.searchUses++;
   if (s.hero.searchSkill < RULES.maxSearchSkill && s.hero.searchUses % RULES.searchesPerSkill === 0) {
     s.hero.searchSkill++;
@@ -471,6 +521,7 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true):
   events.push({ type: 'clear', room: room.id, empty });
   for (const item of room.loot) giveItem(s, item, events);
   room.loot = [];
+  refreshDirections(s);
   if (room.supplies) {
     s.hero.supplies += room.supplies;
     events.push({ type: 'supplies', n: room.supplies });

@@ -13,11 +13,11 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 5 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 7 && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 5, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 7, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -52,6 +52,7 @@ const pack = createPack({state:()=>state,order:o=>{
 }});
 
 const scene = new FloorScene({
+  edge: o => { issue(state,o,pending); hud.refresh(); },
   collect: id => {
     const why=issue(state,{type:'pickUp',item:id},pending);
     if (!why && state.act.type==='walk') scene.followHero();

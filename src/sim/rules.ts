@@ -10,7 +10,7 @@ export const RULES = {
   lampBonus: 1,
   patrolTime: 10,
   huntTime: 8,
-  huntRange: 2,
+  huntRange: 2, excavationNoiseRange: 3,
   giveUpRange: 4,
   hunchRangeBonus: 2,
   hunchChance: [0.25, 0.40, 0.55, 0.70],
@@ -21,12 +21,16 @@ export const RULES = {
   sealedRooms: 3,
   forkMinSpan: 4, // three interior rooms on the direct path
   forkLevelPremium: 1,
-  pickaxeUses: 2,
+  pickaxeUses: 3,
+  handRubble: { time: 40, stamina: 40 }, pickRubble: { time: 10, stamina: 20 },
+  pickWall: { time: 20, stamina: 30 },
+  barricadeCost: 1, barricadeTime: 8, dismantleTime: 4, breachTime: 20,
   scoutNotice: [0.20, 0.15, 0.10, 0.05],
 
   step: 0.1, // seconds per simulation step
   walkTime: 3, // seconds to cross into the next room
   scoutTime: 4,
+  containers: { bare: 0, ordinary: 2, cluttered: 5 },
   searchTime: 6,
   searchCost: 8,
   searchChance: { bare: 0.10, ordinary: 0.30, cluttered: 0.60 },

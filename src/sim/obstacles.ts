@@ -1,0 +1,88 @@
+import { methodsFor, type ObstacleKind } from './content';
+import { toolsInPack } from './pack';
+import { RULES } from './rules';
+import type { Edge, EdgeOrder, GameEvent, GameState, Item, Refusal } from './types';
+
+export function edgeBetween(s: GameState, a: number, b: number) {
+  return s.edges.find(e => e.a === a && e.b === b || e.b === a && e.a === b);
+}
+
+export function solidWall(s: GameState, a: number, b: number) {
+  const near = s.rooms[a], far = s.rooms[b];
+  return !!near && !!far && !near.exit && !far.exit && !near.sealed && !far.sealed &&
+    Math.abs(near.col - far.col) + Math.abs(near.row - far.row) === 1 && !edgeBetween(s,a,b);
+}
+
+export function obstacleAt(s: GameState, a: number, b: number): ObstacleKind | undefined {
+  const edge = edgeBetween(s,a,b);
+  if (edge?.kind === 'wall') return 'cracked';
+  return edge?.obstacle ?? (solidWall(s,a,b) ? 'wall' : undefined);
+}
+
+export function edgeCost(s: GameState, o: EdgeOrder) {
+  const kind = obstacleAt(s,o.from,o.to);
+  if (kind) return Object.entries(methodsFor(kind)).find(([id]) => id === o.method)?.[1];
+  if (o.method === 'build') return { time: RULES.barricadeTime, stamina: 0 };
+  if (o.method === 'remove') return { time: RULES.dismantleTime, stamina: 0 };
+}
+
+export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
+  if (o.from !== s.hero.at) return 'outOfReach';
+  const edge = edgeBetween(s,o.from,o.to);
+  if (o.method === 'remove' && edge?.barricade && s.act.type !== 'walk') {
+    if (s.act.type === 'fight' && s.act.removal || s.act.type === 'work' && s.act.order.method === 'remove') return 'committed';
+    return null;
+  }
+  if (s.act.type === 'fight') return 'fightFirst';
+  if (s.act.type !== 'idle') return 'committed';
+  const obstacle = obstacleAt(s,o.from,o.to);
+  if (!obstacle && (!edge || edge.kind === 'wall')) return 'invalidEdge';
+  if (obstacle) {
+    const cost = edgeCost(s,o);
+    if (!cost) return 'wrongMethod';
+    if (o.method !== 'hands' && !toolsInPack(s).some(i => i.def === o.method && i.usesLeft > 0))
+      return o.method === 'pickaxe' ? 'noPickaxe' : 'needTool';
+    return s.hero.stamina < cost.stamina ? 'tooTired' : null;
+  }
+  if (o.method === 'build' && !edge!.barricade)
+    return s.hero.supplies >= RULES.barricadeCost ? null : 'noSupplies';
+  return 'wrongMethod';
+}
+
+export function wearTool(s: GameState, tool: Item, events: GameEvent[]) {
+  if (--tool.usesLeft === 0) {
+    s.hero.items.splice(s.hero.items.indexOf(tool),1);
+    events.push({type:'toolBroke',tool:tool.def});
+  }
+}
+
+export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
+  const edge = edgeBetween(s,o.from,o.to);
+  if (o.method === 'build') {
+    edge!.barricade = {};
+    events.push({type:'barricadeBuilt',room:o.from});
+  } else if (o.method === 'remove') {
+    if (edge?.barricade) {
+      delete edge.barricade;
+      events.push({type:'barricadeRemoved',room:o.from});
+    }
+  } else {
+    if (o.method !== 'hands') wearTool(s,toolsInPack(s).find(i => i.def === o.method && i.usesLeft > 0)!,events);
+    if (edge?.kind === 'wall') {
+      edge.kind = s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder';
+      s.rooms[o.to]!.sealed = false;
+      events.push({type:'dug',room:o.to});
+    } else if (edge) delete edge.obstacle;
+    else {
+      const opened: Edge = {a:o.from,b:o.to,kind:s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder'};
+      const passage = s.passages.find(p => (p.a === o.from && p.b === o.to) || (p.b === o.from && p.a === o.to));
+      if (passage) {
+        passage.found = opened.passage = true;
+        s.rooms[o.from]!.draught = s.rooms[o.to]!.draught = false;
+        events.push({type:'passage',room:o.from});
+      }
+      s.edges.push(opened);
+    }
+    events.push({type:'edgeOpened',room:o.from});
+  }
+}

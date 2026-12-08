@@ -25,6 +25,7 @@ export interface Group {
   run: RoomId[];
   direction: number;
   hunting: boolean;
+  trail?: RoomId;
   due: number;
   from: RoomId;
   movedAt: number;
@@ -32,6 +33,8 @@ export interface Group {
 }
 
 export interface Sighting {
+  foes: Foe[];
+
   present: boolean;
   kind: string;
   count: number;
@@ -47,7 +50,12 @@ export interface Room {
   visited: boolean;
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
+  directionTarget?: { room:RoomId; wall:boolean };
   mark: SearchMark;
+  opened: number;
+  searchFound: boolean | null;
+  scouted: boolean;
+  inSight: boolean;
   searched: boolean;
   draught: boolean;
   pouchCache: boolean;
@@ -79,6 +87,8 @@ export interface Passage {
 }
 
 export interface Edge {
+  obstacle?: import('./content').ObstacleKind;
+  barricade?: { attack?: { hunter: RoomId; from: RoomId; remaining: number } };
   passage?: true;
   a: RoomId;
   b: RoomId;
@@ -87,14 +97,19 @@ export interface Edge {
 
 export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
 
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
+
+export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number }
+
 export type Activity =
+  | EdgeWork
   | { type: 'idle' }
   | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; t: number }
   | { type: 'camp'; t: number }
-  | { type: 'fight'; t: number }
+  | { type: 'fight'; t: number; removal?: EdgeWork }
   | { type: 'ko'; t: number };
 
 export type Place =
@@ -157,6 +172,7 @@ export interface GameState {
 }
 
 export type Order =
+  | EdgeOrder
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
   | { type: 'dig'; room: RoomId }
@@ -166,6 +182,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
@@ -173,13 +190,14 @@ export type Refusal =
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
+  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'edgeOpened' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }
   | { type: 'hurt'; dmg: number }
   | { type: 'clear'; room: RoomId; empty: boolean }
   | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
-  | { type: 'loot'; item: string; id: number }
+  | { type: 'loot'; item: string; id: number; container?: number }
   | { type: 'noRoom'; item: number }
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }
@@ -188,7 +206,7 @@ export type GameEvent =
   | { type: 'noticed'; room: RoomId }
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }
-  | { type: 'pickaxeBroke' }
+  | { type: 'toolBroke'; tool: string }
   | { type: 'searched'; room: RoomId; found: boolean }
   | { type: 'searchSkill'; skill: number }
   | { type: 'scoutSkill'; skill: number }

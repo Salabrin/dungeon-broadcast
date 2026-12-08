@@ -26,7 +26,7 @@ const shortItems: Record<string,string> = {
 };
 export const shortName = (id: string) => shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
 export const senses = {rustle:'Rustle', draught:'Draught', noRoom:'No room', retry:'Search the draught'};
-export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
+export const toolName = (uses: number, id = 'pickaxe'): string => (ITEM[id] ?? id) + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
 export const ui = {
   health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
@@ -62,12 +62,13 @@ export const searchText = {
   marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
   done: 'Searched', active: 'Searching', skill: 'Searching skill',
   odds: (p: number) => Math.round(p * 100) + '% chance of a find',
+  resume: (opened:number,total:number) => 'Continue search · '+opened+'/'+total+' opened',
   action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
 };
 export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
-export const supplyCache = 'Quiet · supply cache';
+export const supplyCache = 'Supply cache';
 export const mapHelp = 'Click a room to choose an order. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
@@ -80,6 +81,7 @@ export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands:
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  sharperSenses:'Needs sharper senses', invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
   noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
   outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
   atCap:'Already at its limit.', notDraught:'Choose a carried draught.', packInFight:'Only belt pockets are within reach in a fight.',
@@ -91,9 +93,9 @@ export const REFUSAL: Record<Refusal, string> = {
   noRoute: 'There is no cleared route to it yet.',
   sealed: 'It is walled off. Dig through first.',
   fightFirst: 'Finish the fight or retreat to a cleared room first.',
-  committed: 'Mara is already stepping through the door.',
+  committed: 'Finish the current action first.',
   alreadyCleared: 'This room is already cleared.',
-  tooTired: 'Mara is exhausted. Rest at a camp first.',
+  tooTired: 'Mara needs more stamina. Rest at camp first.',
   noPickaxe: 'Needs a pickaxe.',
   pickaxeBroken: 'Pickaxe broken (0 uses left).',
   notSealed: 'There is no wall to dig here.',
@@ -102,7 +104,7 @@ export const REFUSAL: Record<Refusal, string> = {
   searchUnderway: 'The search is underway.',
   searchStamina: 'Mara needs enough stamina for the walk and the search.',
   alreadyCamp: 'There is already a camp here.',
-  noSupplies: 'Not enough supplies for a camp.',
+  noSupplies: 'Not enough supply crates.',
   notInPack: 'That item is not in the pack.',
   busyFighting: 'Not in the middle of a fight.',
 };
@@ -112,6 +114,12 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
+    case 'patrolTurn': return ['A patrol turns back at the barricade in '+roomName(e.room)+'.',''];
+    case 'attackStart': return [walls.attack(roomName(e.room)), 'bad'];
+    case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
+    case 'barricadeBuilt': return ['Mara secures the barricade.', 'good'];
+    case 'barricadeRemoved': return ['Mara takes the barricade down.', ''];
+    case 'edgeOpened': return ['The way is open.', 'good'];
     case 'rustle': case 'noRoom': return null;
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
     case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
@@ -128,11 +136,11 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'loot': return [foundName(e.item) + ' landed on the floor.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
-    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
+    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
-    case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
+    case 'toolBroke': return [(ITEM[e.tool] ?? e.tool)+' broke on its last use.', 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];
     case 'dug': return ['The wall gives way. There is a room behind it.', 'gold'];
@@ -166,6 +174,7 @@ export const living = {
 };
 
 export const packText = {
+  upgrade:'Higher main stat than equipped',
   extraCells:'Additional cells',tap:'Tap / click',open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
   belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
   free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
@@ -176,4 +185,30 @@ export const packText = {
   controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
   floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
   merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,
+};
+
+export const walls = {
+  kind: {cracked:'Cracked wall', rubble:'Rubble', wall:'Solid wall', barricade:'Barricade', door:'Door', ladder:'Ladder'},
+  kindName: (id:string):string => (walls.kind as Record<string,string>)[id] ?? id,
+  method: (id:string) => ({hands:'Bare hands',build:'Barricade',remove:'Take down'}[id] ?? ITEM[id] ?? id),
+  cost: (id:string,time:number,stamina:number) => [
+    walls.method(id), time+' s', stamina ? stamina+' stamina' : '',
+    id==='build' ? RULES.barricadeCost+' crate' : !['remove','hands'].includes(id) ? '1 use' : '',
+  ].filter(Boolean).join(' · '),
+  attack: (room:string) => 'Barricade under attack — '+room,
+  remaining: (seconds:number) => Math.ceil(seconds)+' s left',
+  locate: 'Show on map', approach:'Stand beside it to work here.',
+  working: (method:string,toWall:boolean) => method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
+    toWall ? 'Knocking through' : 'Clearing rubble',
+  direction:(x:number,y:number) => x<0 ? 'West' : x>0 ? 'East' : y<0 ? 'Above' : 'Below',
+  choose:'Choose how to clear it in the room panel.',
+};
+
+export const creatureCard = {
+  unknown:'Something is here', seen:'Seen through the opening', scout:'Scout this room to identify it.',
+  behaviour:{sit:'Guards its room.',patrol:'Patrols a route between rooms.',hunt:'Follows sight and noise.'},
+  health:'Health',attack:'Attack',xp:'Experience',compare:'Against Mara',
+  low:'Below her level', even:'Around her level', high:'Above her level',
+  hard:'Too hard to read. Raise Perception or scouting skill.', remembered:'Last scouted sighting.',
+  draught:'Mara feels a draught through this wall.',
 };

@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
+import {inspectSlots} from './shot-slots.mjs';
+import {inspectShow} from './shot-show.mjs';
+import {inspectWalls} from './shot-walls.mjs';
 import {inspectSenses} from './shot-senses.mjs';
 const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
-const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p03-save.json',import.meta.url),'utf8'));
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p05-save.json',import.meta.url),'utf8'));
 
 // Find these specific pieces by playing. Arrange them through the same gear orders as a player.
 function findPack(){
@@ -24,7 +27,14 @@ function findPack(){
           const weapon=copy.hero.items.find(i=>i.id===axe.id);
           if(weapon.place.type==='floor') issue(copy,{type:'pickUp',item:weapon.id});
           const delta=changeIfWorn(copy,weapon)?.delta;
-          if(oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+          // The right-click check needs room to stow the weapon after both displaced pieces.
+          const trial=structuredClone(copy);
+          issue(trial,{type:'leave',item:axe.id});
+          issue(trial,{type:'wear',item:axe.id});
+          issue(trial,{type:'takeOff',item:axe.id});
+          const canStow=trial.hero.items.find(i=>i.id===axe.id).place.type==='pack';
+          const pocket=copy.hero.items.some(i=>i.def==='health' && i.place.type==='pocket');
+          if(canStow && pocket && oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
             return {s:copy,axe:axe.id};
           }
         }
@@ -35,7 +45,10 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p04',5,legacy,async({open,folder,summary,clock})=>{
+await capture('p06',7,legacy,async({open,folder,summary,clock})=>{
+  await inspectSlots({open,folder,summary});
+  await inspectShow({open,folder,summary});
+  await inspectWalls({open,folder,summary});
   await inspectSenses({open,folder,summary});
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');

@@ -16,4 +16,4 @@ The build matches the brief, including both items below the cut line, and the bu
 8. Carried from P0.5 and unchanged: nobody clears rubble by hand, no automated player builds a barricade, a pickaxe is not scarce.
 9. Builder's assumptions to carry into DECISIONS at merge: a search's result is fixed when it starts and each opening pays its share of stamina; a bare room keeps its old odds as a loose find on the floor; supply crates are still collected directly; a direction hunch ends when its prize is taken; Perception still reveals the rooms themselves and one open connection reveals who is in them; an unreadable enemy counts as two levels above Mara for the automated player; an empty slot counts as zero for the upgrade arrow.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-08 ("P0.5 and 0.6 approved"). The findings above stay open.

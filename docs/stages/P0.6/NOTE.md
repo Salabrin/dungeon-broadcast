@@ -61,6 +61,37 @@ Push the branch, fill in the section below, report. Do not merge. The planner re
 
 ## Built
 
-Not built yet.
+Built 2026-12-08 on `stage/p0.6-show` from P0.5. Game commit `ba95ea5`. Verified footer `Prototype build ba95ea5 (2026-12-08 20:17 UTC)`. All six map items and both pack items are built.
 
-Verdict: not played yet.
+**Checks.** Production build passed. All 69 rules tests passed across seven files, including 30-seed hunch checks, replay, search interruption and reload. The browser replaced a played P0.5 save with a fresh 32-room floor at time zero. The opening minute ran through the real controls. Chrome reported zero errors and the clock measured 1.00×.
+
+**Screenshots.** `artifacts/shots/p06-2026-12-08T20-17-55-579Z/` contains 56 reviewed PNGs and `result.json`. Start with `show-wide.png` (seed 1, 6:59, 14 rooms cleared, default zoom). The family, search and hunch shots use played floors. The mid-search shot catches a drop 2.4 seconds into the search. Three simultaneous plate readings use a controlled junction. Browser checks also hovered each sense and enemy card, clicked the cracked bolt, collected loot on a phone, and equipped a merged weapon by dropping it at the outer edge of the socket target.
+
+**Wide-shot answer.** Partly. I can pick out a furnace, bunks, a water tank and a barred room, see closed containers on the floor, and compare a remembered level 3 with Mara's level 4. The floor reads as a place. The exact room name still takes a hover. In a crowded room a floor item or figure can cover an open container. Dim enemies and the fading ripple are easy to miss. Gilad's play verdict is pending.
+
+**30-seed bots before P0.6**
+
+```text
+hands: 30/30 finished | minutes 10.8 | knockouts 0.3 | cleared 25.9/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.5 | knockouts 0.2 | cleared 28.3/31.0 | hand 0.0 | pick 0.7 | knock-throughs 0.8 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+**30-seed bots after P0.6**
+
+```text
+hands: 30/30 finished | minutes 10.3 | knockouts 0.1 | cleared 25.9/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.2 | knockouts 0.1 | cleared 28.0/31.0 | hand 0.0 | pick 0.9 | knock-throughs 1.0 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+Both careful players still finish every seed. Their frontier order changed because they use the plates Mara can read. A diagnostic run restoring the old target ranking on the new simulation gave hands 10.8 minutes and 0.2 knockouts, and tool 13.4 minutes, 0.2 knockouts and 28.4 rooms. The tool player also considers cracked walls alongside other shortcuts. Restoring its old cracked-wall priority as well gave 0.7 rubble clears and 0.9 knock-throughs, close to the baseline. Routes account for most of the difference. Neither careful player built a barricade or cleared rubble by hand.
+
+### Assumed by the builder
+
+- Search success is fixed at the start. Each completed opening pays its stamina share. An interruption restarts only the unfinished opening. The main reward's position is deterministic, with the pouch in the first container and a bonus draught in the second if present. Bare rooms keep their old find odds as loose floor caches. Supplies keep their existing direct payout.
+- A bare-room hunch uses a floor glint or web. A direction expires when its prize is taken and follows a new open route if the floor changes.
+- Perception still reveals terrain. One open connection reveals occupants. A range overlapping Mara's level is amber. At maximum scouting a range still spans at least two possible levels until she meets the exact threshold. The careful bot budgets an unreadable enemy at two levels above Mara.
+- Worn sockets use the item's current orientation. An empty slot counts as zero for the upgrade arrow. Rings compare against the slot the normal wear order would choose.
+
+Verdict: accepted by Gilad on 2026-12-08 ("P0.5 and 0.6 approved"), with changes asked for in the next stage. Merged to main.

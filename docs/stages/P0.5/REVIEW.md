@@ -16,4 +16,4 @@ The build matches the brief and Gilad's three rules: the gate never needs a tool
 8. The builder edited STATUS on its branch. Main's copy wins at merge.
 9. Builder's assumptions to carry into DECISIONS at merge: stamina and the crate are paid when work starts and the tool wears on completion; Mara can take a barricade down during a fight; a hunter that loses sight goes to its last sighting or to the noise.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-08 ("P0.5 and 0.6 approved"). The findings above stay open.

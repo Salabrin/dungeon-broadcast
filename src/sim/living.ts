@@ -1,29 +1,30 @@
+import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
-import { ITEMS } from './content';
+import { ITEMS, BOSS, FOES } from './content';
 import { next } from './rng';
 import { RULES } from './rules';
-import type { Edge, GameEvent, GameState, Group, Room, RoomId } from './types';
+import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './types';
 
 export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
 export const foesAt = (s: GameState, id: number) => groupAt(s, id)?.foes ?? [];
 
-export function neighbours(s: GameState, id: RoomId, throughWalls = false): { room: Room; edge: Edge }[] {
+export function neighbours(s: GameState, id: RoomId, throughWalls = false, throughBarricades = false): { room: Room; edge: Edge }[] {
   const out: { room: Room; edge: Edge }[] = [];
   for (const edge of s.edges) {
-    if (edge.kind === 'wall' && !throughWalls) continue;
+    if (!throughWalls && (edge.kind === 'wall' || edge.obstacle || (edge.barricade && !throughBarricades))) continue;
     if (edge.a === id) out.push({ room: s.rooms[edge.b]!, edge });
     else if (edge.b === id) out.push({ room: s.rooms[edge.a]!, edge });
   }
   return out;
 }
 
-function explore(s: GameState, start: number, limit: number, allowed = (_r: Room) => true) {
+function explore(s: GameState, start: number, limit: number, allowed = (_r: Room) => true, throughBarricades = false) {
   const queue = [{id:start, distance:0, first:start}];
   const seen = new Set([start]);
   for (const {id, distance, first} of queue) {
     if (distance >= limit) continue;
-    for (const {room} of neighbours(s, id)) {
+    for (const {room} of neighbours(s, id, false, throughBarricades)) {
       if (seen.has(room.id) || !allowed(room)) continue;
       seen.add(room.id);
       queue.push({id:room.id, distance:distance + 1, first:distance ? first : room.id});
@@ -32,25 +33,47 @@ function explore(s: GameState, start: number, limit: number, allowed = (_r: Room
   return queue;
 }
 
+export function hearExcavation(s: GameState) {
+  const heard = new Set(explore(s,s.hero.at,RULES.excavationNoiseRange).map(n=>n.id));
+  for (const g of s.groups) if (g.behaviour === 'hunt' && heard.has(g.at)) {
+    g.hunting = true;
+    g.trail = s.hero.at;
+  }
+}
+
 export const hearing = (s: GameState) => explore(s, s.hero.at, perception(s) + RULES.hearingBonus).map(n => n.id);
 export const hiddenAt = (s: GameState, room: RoomId) => s.passages.find(p => !p.found && (p.a === room || p.b === room));
 
+const difficulty = new Map([...FOES,BOSS].map(f => [f.kind,f.difficulty]));
+export function readLevel(s: GameState, room: Room, foe: Foe): [number, number] | null {
+  const skill = room.scouted ? s.hero.scoutSkill : 0;
+  const margin = perception(s) + skill - difficulty.get(foe.kind)!;
+  if (margin < 0) return null;
+  if (margin >= 2) return [foe.level, foe.level];
+  const width = Math.max(1, RULES.maxScoutSkill - skill);
+  const lo = Math.max(1, foe.level - ((room.id + foe.level) % (width + 1)));
+  return [lo, lo + width];
+}
+
 export function observe(s: GameState): void {
-  for (const room of s.rooms) room.visible = false;
-  for (const {id} of explore(s, s.hero.at, perception(s))) {
+  for (const room of s.rooms) { room.visible = false; room.inSight = false; }
+  for (const {id,distance} of explore(s, s.hero.at, perception(s))) {
     const room = s.rooms[id]!;
     room.visible = true;
+    room.inSight = distance <= 1;
+    if (room.knowledge === 'unknown') room.knowledge = 'detected';
+    // Terrain is visible to Perception. Occupants update only through the next opening.
+    for (const {room: other, edge} of neighbours(s, id, true)) if (edge.kind === 'wall') other.wallKnown = true;
+    if (!room.inSight) continue;
     const group = groupAt(s, id);
     const alive = group?.foes.filter(f => f.hp > 0) ?? [];
     const known = group?.estimate;
-    room.memory = {present: !!alive.length, kind: known ? alive[0]?.kind ?? '' : '', count: known ? alive.length : 0,
+    room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length, kind: known ? alive[0]?.kind ?? '' : '', count: alive.length,
       lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
     if (room.knowledge !== 'cleared') {
       if (known) { room.knowledge = 'scouted'; [room.estLo, room.estHi] = known; }
-      else if (group || room.knowledge === 'unknown') room.knowledge = 'detected';
+      else if (group && !room.scouted) room.knowledge = 'detected';
     }
-    // Only the near face is visible. Digging orders target the wall from this side.
-    for (const {room: other, edge} of neighbours(s, id, true)) if (edge.kind === 'wall') other.wallKnown = true;
   }
 }
 
@@ -58,7 +81,43 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
   let arrived: Group | undefined;
   let changed = false;
   let audible: Set<number> | undefined;
+  let inSight: Set<number> | undefined;
   const rustled = new Set<number>();
+  function hearMove(from: number, to: number) {
+    audible ??= new Set(hearing(s));
+    inSight ??= new Set([s.hero.at,...neighbours(s,s.hero.at).map(n=>n.room.id)]);
+    for (const id of [from,to]) {
+      if (audible.has(id) && !inSight.has(id) && !rustled.has(id)) {
+        events.push({type:'rustle', room:id});
+        rustled.add(id);
+      }
+    }
+  }
+  // An attack belongs to a particular hunter standing at a particular face.
+  for (const edge of s.edges) {
+    const attack = edge.barricade?.attack;
+    if (!attack) continue;
+    const hunter = s.groups.find(g => g.home === attack.hunter);
+    if (!hunter || hunter.behaviour !== 'hunt' || hunter.at !== attack.from || hunter.at === s.hero.at) {
+      delete edge.barricade!.attack;
+    } else {
+      attack.remaining = Math.max(0,attack.remaining - RULES.step);
+      if (attack.remaining > 1e-8) continue;
+      delete edge.barricade;
+      refreshDirections(s);
+      const dest = edge.a === hunter.at ? edge.b : edge.a;
+      events.push({type:'barricadeBroken',room:attack.from});
+      if (!groupAt(s,dest) && !s.rooms[dest]!.camp) {
+        hearMove(hunter.at,dest);
+        hunter.from = hunter.at;
+        hunter.at = dest;
+        hunter.movedAt = s.time;
+        if (dest === s.hero.at && s.act.type !== 'ko') arrived = hunter;
+      }
+      hunter.due = s.time + RULES.huntTime;
+      changed = true;
+    }
+  }
   for (const g of s.groups) {
     if (g.behaviour === 'sit' || g.due > s.time + 1e-8) continue;
     g.due = s.time + (g.behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime);
@@ -69,21 +128,34 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       const index = g.run.indexOf(g.at);
       if (index + g.direction >= g.run.length || index + g.direction < 0) g.direction *= -1;
       dest = g.run[index + g.direction];
+      if (dest !== undefined && !neighbours(s,g.at).some(n => n.room.id === dest)) {
+        g.direction *= -1;
+        if (edgeBetween(s,g.at,dest)?.barricade && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
+        continue;
+      }
     } else {
       const near = explore(s, g.at, RULES.giveUpRange).find(n => n.id === s.hero.at);
-      if (!near) g.hunting = false;
-      else if (near.distance <= RULES.huntRange) g.hunting = true;
-      const goal = g.hunting ? s.hero.at : g.home;
-      if (goal !== g.at) dest = explore(s, g.at, Infinity, pass).find(n => n.id === goal)?.first;
+      if (near && (near.distance <= RULES.huntRange || g.hunting)) {
+        g.hunting = true;
+        g.trail = s.hero.at;
+      } else if (g.at === g.trail || g.trail === undefined) {
+        g.hunting = false;
+        delete g.trail;
+      }
+      const goal = g.hunting ? g.trail! : g.home;
+      if (goal !== g.at) dest = explore(s, g.at, Infinity, pass,true).find(n => n.id === goal)?.first;
     }
     if (dest === undefined || !pass(s.rooms[dest]!)) continue;
-    audible ??= new Set(hearing(s));
-    for (const id of [g.at, dest]) {
-      if (audible.has(id) && !s.rooms[id]!.visible && !rustled.has(id)) {
-        events.push({type:'rustle', room:id});
-        rustled.add(id);
+    const barrier = edgeBetween(s,g.at,dest)?.barricade;
+    if (barrier) {
+      if (g.behaviour === 'hunt' && !barrier.attack) {
+        barrier.attack = {hunter:g.home, from:g.at, remaining:RULES.breachTime};
+        g.due = s.time + RULES.breachTime;
+        events.push({type:'attackStart',room:g.at});
       }
+      continue;
     }
+    hearMove(g.at,dest);
     g.from = g.at;
     g.at = dest;
     g.movedAt = s.time;
@@ -127,6 +199,24 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
     if (score) candidates.push({...n,score});
   }
   candidates.sort((a,b) => b.score - a.score || a.distance - b.distance);
-  if (candidates[0] && thought(s, room, 'direction', events)) room.direction = candidates[0].first;
+  const best=candidates[0];
+  if (best && thought(s, room, 'direction', events)) {
+    room.direction=best.first;
+    room.directionTarget={room:best.id,wall:best.score===1};
+  }
+}
+
+// A remembered direction stops pointing once Mara takes the prize. Re-route
+// it when Mara opens or blocks an edge, without rolling a second hunch.
+export function refreshDirections(s:GameState) {
+  for(const room of s.rooms) {
+    const goal=room.directionTarget;
+    if(!goal) continue;
+    const target=s.rooms[goal.room]!;
+    const remains=goal.wall ? neighbours(s,target.id,true).some(n=>n.edge.kind==='wall') :
+      target.loot.some(id=>ITEMS[id]!.slot!=='draught');
+    room.direction=remains ? explore(s,room.id,Infinity).find(n=>n.id===target.id)?.first ?? null : null;
+    if(!remains) delete room.directionTarget;
+  }
 }
 

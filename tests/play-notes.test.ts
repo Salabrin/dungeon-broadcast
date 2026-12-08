@@ -1,3 +1,4 @@
+import { openRubble } from './open-rubble';
 import { carried, toolsInPack, foesAt, groupAt } from '../src/sim';
 import { next as rollNext } from '../src/sim/rng';
 import { describe, expect, it } from 'vitest';
@@ -7,6 +8,7 @@ describe('two successive ways forward', () => {
   it('offers independent long and short routes with useful dead ends on 30 floors', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const s = createGame(seed);
+    openRubble(s);
       const exit = s.rooms.find(r => r.exit)!;
       const paths: number[][] = [];
       const reachable = new Set<number>();
@@ -57,7 +59,7 @@ describe('two successive ways forward', () => {
   });
 });
 
-it('wears the found tool only on completed digs and refuses the third wall', () => {
+it('wears the found tool only on completed digs and removes it only when the third wall opens', () => {
   const s = createGame(1);
   const first = neighbours(s, s.hero.at)[0]!.room;
   s.groups = s.groups.filter(g => g.at !== first.id);
@@ -65,7 +67,7 @@ it('wears the found tool only on completed digs and refuses the third wall', () 
   issue(s, { type: 'go', room: first.id });
   advance(s, RULES.walkTime);
   expect(issue(s,{type:'pickUp',item:s.hero.items.find(i=>i.def==='pickaxe')!.id})).toBeNull();
-  expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual([{kind: 'pickaxe', usesLeft: 2}]);
+  expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual([{kind: 'pickaxe', usesLeft: 3}]);
   for (const r of s.rooms) if (!r.sealed) r.knowledge = 'cleared';
   s.groups = []; // isolate tool wear from walk-ins
   const walls = s.rooms.filter(r => r.sealed);
@@ -73,17 +75,20 @@ it('wears the found tool only on completed digs and refuses the third wall', () 
     wall.knowledge = 'detected';
     s.hero.at = neighbours(s, wall.id, true)[0]!.room.id;
     const order = {type: 'dig' as const, room: wall.id};
-    if (i === 2) {
-      expect(issue(s, order)).toBe('pickaxeBroken');
-      expect(wall.sealed).toBe(true);
-      break;
-    }
+    const noTool = structuredClone(s);
+    noTool.hero.items = noTool.hero.items.filter(item => item.def !== 'pickaxe');
+    expect(issue(noTool,order)).toBe('noPickaxe');
+    expect(noTool.rooms[wall.id]!.sealed).toBe(true);
     expect(issue(s, order)).toBeNull();
     advance(s, RULES.digTime - 1);
-    expect(toolsInPack(s)[0]!.usesLeft).toBe(2-i);
-    advance(s, 1.2);
+    expect(toolsInPack(s)[0]!.usesLeft).toBe(3-i);
+    const completed = advance(s, 1.2);
     expect(wall.sealed).toBe(false);
-    expect(toolsInPack(s)[0]!.usesLeft).toBe(1-i);
+    if (i < 2) expect(toolsInPack(s)[0]!.usesLeft).toBe(2-i);
+    else {
+      expect(completed).toContainEqual({type:'toolBroke',tool:'pickaxe'});
+      expect(toolsInPack(s)).toHaveLength(0);
+    }
   }
 });
 
@@ -140,16 +145,21 @@ describe('searching a cleared room', () => {
       s.rooms[id]!.searchRoll = rollNext(s.rng);
       const order = {type: 'search' as const, room: id};
       expect(issue(s, order)).toBeNull();
-      expect(s.hero.stamina).toBe(maxStamina(1) - 8);
+      expect(s.hero.stamina).toBe(maxStamina(1));
       expect(issue(s, order)).toBe('searchUnderway');
-      expect(advance(s, 5.9)).toEqual([]);
+      const early = advance(s, 5.9);
+      expect(s.rooms[id]!.opened).toBe(4);
+      expect(s.hero.stamina).toBeCloseTo(maxStamina(1)-4*8/5);
+      expect(early.map(e=>e.type)).toEqual(outcome === 'miss' ? [] : [outcome === 'supplies' ? 'supplies' : 'loot']);
       expect(s.rooms[id]!.searched).toBe(false);
       s = JSON.parse(JSON.stringify(s));
       const events = advance(s, 0.1);
-      expect(events[0]).toEqual({type:'searched',room:id,found:outcome !== 'miss'});
+      expect(events).toEqual([{type:'searched',room:id,found:outcome !== 'miss'}]);
+      expect(s.rooms[id]!.opened).toBe(5);
+      expect(s.hero.stamina).toBeCloseTo(maxStamina(1)-8);
       expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
       for (const i of s.hero.items.filter(item=>item.place.type==='floor')) expect(issue(s,{type:'pickUp',item:i.id})).toBeNull();
-      expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:2}] : []);
+      expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:3}] : []);
       expect(carried(s).filter(i => i.def!=='pickaxe').map(i => ITEMS[i.def]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
       s = JSON.parse(JSON.stringify(s));
       expect(issue(s, order)).toBe('alreadySearched');
