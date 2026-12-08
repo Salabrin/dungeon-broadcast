@@ -37,6 +37,7 @@ export const ui = {
   quietScout: 'Scouted: quiet. Nothing is moving in there.',
   campFacts: 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.',
   clearFacts: 'Cleared. No camp, so Mara does not recover here.',
+  resumed: 'Expedition resumed.',
   opening: 'Mara steps out of the lift into the Undercroft. The gate down is somewhere far to the right.',
   digCost: 'Digging takes ' + RULES.digTime + ' seconds and ' + RULES.digCost + ' stamina.',
   scoutCost: 'Scout (' + RULES.scoutCost + ' stamina)', makeCamp: 'Make camp (' + RULES.campSupplies + ' supplies)',
@@ -111,7 +112,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds nothing.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
-    case 'noticed': return ['Spotted at the door! The enemies pull Mara into the ' + roomName(e.room) + ' and strike first.', 'bad'];
+    case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
     case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];

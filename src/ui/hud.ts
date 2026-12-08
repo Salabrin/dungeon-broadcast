@@ -96,7 +96,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         facts = [ui.behindWall, ui.digCost];
         acts = [{ order: 'dig', label: ui.digThrough, main: true }];
       } else if (here && fighting(s)) {
-        title = ROOM[room.name] ?? ui.room;
+        title = room.knowledge === 'detected' ? ui.fighting : ROOM[room.name] ?? ui.room;
         const alive = room.foes.filter(f => f.hp > 0);
         facts = [fightHere(FOE[alive[0]!.kind]![alive.length > 1 ? 1 : 0])];
       } else if (room.knowledge === 'detected') {
@@ -120,7 +120,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     const key = JSON.stringify([id, title, facts, model]);
     if (key === roomKey) return;
     roomKey = key;
-    const why = model.find((a) => a.why && a.why !== 'alreadyThere')?.why;
+    const why = model.find((a) => a.why && a.why !== 'alreadyThere' && a.why !== 'pickaxeBroken')?.why;
     $('room').innerHTML = `<h2>${esc(title)}</h2>${facts.map((f) => `<p>${esc(f)}</p>`).join('')}` +
       (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.why === 'pickaxeBroken' ? REFUSAL[a.why] : a.label)}</button>`).join('')}</div>` : '') +
       (why ? `<div class="why">${esc(REFUSAL[why])}</div>` : '');
@@ -146,7 +146,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     },
     clearLog(): void {
       lines.length = 0;
-      lines.push([ui.opening, '']);
+      lines.push([host.state().time > 0 ? ui.resumed : ui.opening, '']);
       $('log').innerHTML = `<li>${esc(lines[0]![0])}</li>`;
       roomKey = sideKey = gearKey = '';
     },

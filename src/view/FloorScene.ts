@@ -175,8 +175,9 @@ export class FloorScene extends Phaser.Scene {
       } else if (room.knowledge === 'detected') {
         g.fillStyle(C.dark).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 0.8).strokeRoundedRect(x, y, W, H, 5);
-        name = ui.detected;
-        info = ui.unknownDetail;
+        const inFight = s.hero.at === room.id && s.act.type === 'fight';
+        name = inFight ? ui.fighting : ui.detected;
+        info = inFight ? '' : ui.unknownDetail;
       } else if (room.knowledge === 'scouted') {
         g.fillStyle(C.dim).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 1).strokeRoundedRect(x, y, W, H, 5);
