@@ -93,6 +93,7 @@ export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands:
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  nothingRunning: 'Mara is already waiting.',
   sharperSenses:'Needs sharper senses', invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
   noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
   outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
@@ -227,7 +228,10 @@ export const creatureCard = {
 
 export const actionText = {
   search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
-  interrupt:'Interrupt with', stopAfterStep:'Stop after this crossing',
+  stop:'Stop',
+  stopWalk:'Finish this crossing and drop the remaining route and follow-up.',
+  stopSearch:'Keep opened containers and finds. Lose unfinished work.',
+  stopJob:'Lose unfinished work. Spent time and resources stay spent.',
   confirm:'Confirm', retreat:'Retreat', time:(s:number)=>Number(s.toFixed(1))+' s',
   cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
   supply:(n:number)=>n+' supplies',

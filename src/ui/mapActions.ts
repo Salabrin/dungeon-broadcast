@@ -1,6 +1,6 @@
 import type { GameState, Order } from '../sim';
-import { actionPoints, type ActionPoint, type ActionChoice } from './actionPoints';
-import { actionText as text, roomLabel, scoutRisk } from './strings';
+import { actionPoints, type ActionPoint } from './actionPoints';
+import { actionText as text } from './strings';
 
 type XY={x:number;y:number};
 const paths={
@@ -21,7 +21,7 @@ export function createMapActions(issue:(o:Order)=>void) {
   const layer=document.createElement('div'), card=document.createElement('div');
   layer.className='action-layer'; card.className='action-card';card.id='action-cost';card.hidden=true;
   map.append(layer,card);
-  let points:ActionPoint[]=[], current:GameState, active='', mode:'hover'|'touch'|'choose'='hover';
+  let points:ActionPoint[]=[], active='', mode:'hover'|'touch'|'choose'='hover';
   let signature='',keyboard=false, touched=false;
   const nodes=new Map<string,HTMLButtonElement>();
   const close=()=>{active='';card.hidden=true;signature='';mode='hover';};
@@ -30,9 +30,7 @@ export function createMapActions(issue:(o:Order)=>void) {
   function activate(p:ActionPoint) {
     if(p.state==='refused') {open(p,'hover');return;}
     if(p.state==='running') {
-      if(p.interrupt) {
-        send(p.interrupt.order);
-      }
+      if(p.canStop) send(p.order);
       return;
     }
     if(p.choices.filter(c=>!c.refusal).length>1) {
@@ -46,11 +44,7 @@ export function createMapActions(issue:(o:Order)=>void) {
     b.append(label); b.onclick=fn;card.append(b);
   }
   function renderCard(p:ActionPoint) {
-    const interrupt=p.interrupt;
-    const label=(c:ActionChoice)=>c.label+('room' in c.order ? ' · '+roomLabel(current.rooms[c.order.room]!) : '')+' · '+c.line;
-    const lines=[...p.lines];
-    if(interrupt) lines.push(current.act.type==='walk' ? text.stopAfterStep : text.interrupt+' · '+label(interrupt));
-    if(interrupt?.order.type==='scout') lines.push(scoutRisk(current.hero.scoutSkill));
+    const lines=p.lines;
     const key=JSON.stringify([p.key,p.state,lines,mode]);
     if(signature!==key) {
       signature=key;
@@ -58,7 +52,7 @@ export function createMapActions(issue:(o:Order)=>void) {
       for(const line of lines) {const div=document.createElement('div');div.textContent=line;card.append(div);}
       if(mode==='choose') for(const c of p.choices.filter(c=>!c.refusal)) {
         button(c.label,()=>send(c.order),'method' in c.order && c.order.method==='hands'?'hands':'wall');
-      } else if(mode==='touch' && p.state!=='refused' && (p.state!=='running' || interrupt)) {
+      } else if(mode==='touch' && p.state!=='refused' && (p.state!=='running' || p.canStop)) {
         if(p.choices.filter(c=>!c.refusal).length>1 && p.state!=='running') {
           for(const c of p.choices.filter(c=>!c.refusal)) button(c.label,()=>send(c.order),'method' in c.order && c.order.method==='hands'?'hands':'wall');
         } else button(text.confirm,()=>activate(p));
@@ -75,6 +69,7 @@ export function createMapActions(issue:(o:Order)=>void) {
   function make(p:ActionPoint) {
     const b=document.createElement('button');b.type='button';b.className='map-action';
     b.innerHTML='<i></i><small></small><kbd></kbd>';b.dataset.action=p.kind;b.dataset.room=String(p.room);
+    if(p.to!==undefined) b.dataset.to=String(p.to);
     const live=()=>points.find(x=>x.key===p.key)!;
     b.onpointerdown=e=>{touched=e.pointerType==='touch';};
     b.onpointerenter=e=>{if(e.pointerType!=='touch' && (mode==='hover' || active!==p.key)) open(live(),'hover');};
@@ -95,7 +90,6 @@ export function createMapActions(issue:(o:Order)=>void) {
   });
   let lastTime=-1,lastState:GameState,lastSelected:number|null,lastAct:GameState['act'];
   function update(s:GameState,selected:number|null,project:(p:ActionPoint)=>XY) {
-    current=s;
     if(lastTime!==s.time || lastState!==s || lastSelected!==selected || lastAct!==s.act) {
       points=actionPoints(s,selected);
       points.sort((a,b)=>{
@@ -113,11 +107,11 @@ export function createMapActions(issue:(o:Order)=>void) {
       const delta=offsets.find(([dx,dy])=>placed.every(q=>Math.abs(q.x-pos.x-dx)>=42 || Math.abs(q.y-pos.y-dy)>=55)) ?? offsets[0];
       const x=pos.x+delta[0],y=pos.y+delta[1];placed.push({x,y});
       b.style.left=x+'px';b.style.top=y+'px';
-      const label=[p.title,...p.lines,p.interrupt ? text.interrupt+' '+p.interrupt.label+' '+p.interrupt.line : ''].filter(Boolean).join('. ');
+      const label=[p.title,...p.lines].join('. ');
       if(active===p.key) b.setAttribute('aria-describedby',card.id); else b.removeAttribute('aria-describedby');
-      b.setAttribute('aria-label',label);b.setAttribute('aria-disabled',String(p.state==='refused' || (p.state==='running' && !p.interrupt)));
+      b.setAttribute('aria-label',label);b.setAttribute('aria-disabled',String(p.state==='refused' || (p.state==='running' && !p.canStop)));
       b.dataset.state=p.state;
-      const icon=p.state==='running' && p.interrupt ? 'cross' : p.kind;
+      const icon=p.state==='running' && p.canStop ? 'cross' : p.kind;
       if(b.dataset.icon!==icon){b.dataset.icon=icon;b.children[0].innerHTML=glyph(icon);}
       b.style.setProperty('--progress',String((p.progress ?? 0)*360)+'deg');
       const times=p.choices.filter(c=>!c.refusal).map(c=>text.time(c.seconds));

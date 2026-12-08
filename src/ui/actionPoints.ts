@@ -11,7 +11,7 @@ export interface ActionPoint {
   key: string; kind: Kind; room: number; to?: number; title: string; order: Order;
   seconds: number; choices: ActionChoice[]; lines: string[];
   state: 'can do'|'slow way'|'refused'|'running'; progress?: number;
-  interrupt?: ActionChoice; noRoute?: boolean;
+  canStop?: boolean; noRoute?: boolean;
 }
 function choice(s:GameState, order:Order, label:string, seconds:number, stamina:number, line=text.cost(seconds,stamina)):ActionChoice {
   const why=check(s,order);
@@ -109,24 +109,11 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
   if(running && 't' in act) {
     running.state='running'; running.progress=Math.min(1,act.t/duration); running.seconds=Math.max(0,duration-act.t);
     running.lines=[walls.remaining(running.seconds)];
-    // A walk may truncate its remaining route at the next cleared room. Other jobs
-    // need an actual replacement order: show that destination and cost before interrupting.
-    const next=act.type==='walk' ? s.rooms[act.path[0]!] : neighbours(s,room.id).map(n=>n.room)
-      .find(r=>r.knowledge==='cleared' && !r.memory.present && !check(s,{type:'go',room:r.id}));
-    if(next && (act.type!=='walk' || act.path.length>1 || act.after)) {
-      const go=destination(s,next,'go').choices[0]!;
-      if(!go.refusal) running.interrupt=go;
-    }
-    if(!running.interrupt && act.type!=='walk') {
-      // At the entrance there may be no cleared neighbour. Offer a legal scout
-      // from here before considering a blind crossing.
-      const neighbour=neighbours(s,room.id).map(n=>n.room).find(r=>!check(s,{type:'scout',room:r.id}) && !(act.type==='scout' && act.room===r.id));
-      const alternate=points.find(p=>p!==running && p.state==='can do' && (p.kind==='search' || p.kind==='camp' || p.kind==='remove'));
-      running.interrupt=neighbour ? destination(s,neighbour,'scout').choices[0] : alternate?.choices[0];
-      if(!running.interrupt) {
-        const other=s.rooms.find(r=>!check(s,{type:'go',room:r.id}));
-        if(other) running.interrupt=destination(s,other,'go').choices[0];
-      }
+    if (check(s,{type:'stop'})===null) {
+      running.canStop=true;
+      running.order={type:'stop'};
+      running.title=text.stop;
+      running.lines=[act.type==='walk' ? text.stopWalk : act.type==='search' ? text.stopSearch : text.stopJob];
     }
   }
   return points;

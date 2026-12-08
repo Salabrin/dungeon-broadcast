@@ -46,18 +46,19 @@ describe('map action points',()=>{
     const ps=actionPoints(s,2);
     expect(ps.map(p=>p.kind)).toEqual(['retreat']); expect(check(s,ps[0].order)).toBe(null);
   });
-  it('shows progress and interrupts through a legal replacement without undoing opened containers',()=>{
+  it('shows progress and stops in place without undoing opened containers',()=>{
     const s=storeroom();
     expect(issue(s,{type:'search',room:1})).toBeNull();
     advance(s,.5);
     const p=actionPoints(s).find(p=>p.kind==='search')!;
     expect(p.state).toBe('running'); expect(p.progress).toBeGreaterThan(.5);
-    expect(issue(s,p.interrupt!.order)).toBeNull(); expect(s.act.type).toBe('walk');
+    expect(p.canStop).toBe(true);expect(p.order).toEqual({type:'stop'});
+    expect(issue(s,p.order)).toBeNull(); expect(s.act.type).toBe('idle'); expect(s.hero.at).toBe(1);
     expect(s.rooms[1].opened).toBe(1);
   });
   it('a walk committed to entering an uncleared room has no interruption',()=>{
     const s=storeroom();s.rooms[2].knowledge='detected';
     issue(s,{type:'go',room:2});
-    expect(actionPoints(s).find(p=>p.state==='running')?.interrupt).toBeUndefined();
+    expect(actionPoints(s).find(p=>p.state==='running')?.canStop).toBeUndefined();
   });
 });

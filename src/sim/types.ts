@@ -172,6 +172,7 @@ export interface GameState {
 }
 
 export type Order =
+  | { type: 'stop' }
   | EdgeOrder
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
@@ -182,6 +183,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'nothingRunning'
   | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'

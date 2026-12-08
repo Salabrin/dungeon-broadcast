@@ -112,6 +112,12 @@ function pickupRoom(s: GameState, order: Order): RoomId | null {
 export function check(s: GameState, order: Order): Refusal | null {
   if (s.won) return 'won';
   if (s.act.type === 'ko') return 'knockedOut';
+  if (order.type === 'stop') {
+    if (s.act.type === 'idle') return 'nothingRunning';
+    if (fighting(s)) return 'busyFighting';
+    if (s.act.type === 'walk' && s.rooms[planFrom(s)]!.knowledge !== 'cleared') return 'committed';
+    return null;
+  }
   if ('item' in order) {
     const target = pickupRoom(s, order);
     if (target === null) return checkItem(s,order);
@@ -171,6 +177,15 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal = check(s, order);
   if (refusal) return refusal;
+  if (order.type === 'stop') {
+    if (s.act.type === 'walk') {
+      s.act.path = s.act.path.slice(0, 1);
+      s.act.after = null;
+    } else {
+      s.act = { type: 'idle' };
+    }
+    return null;
+  }
   if ('item' in order) {
     const target = pickupRoom(s, order);
     if (target !== null && order.type === 'pickUp') {
