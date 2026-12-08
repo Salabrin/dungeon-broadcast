@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: the Oxygen Not Included research is filed and comes back when the settlement is designed. Of more interest now: directions where Mara must dig or excavate to get through, and bigger rooms, perhaps made by knocking down or building walls and ceilings instead of excavating whole rooms. Still an idea, not yet a decision to build.
 - 2026-12-08: P0, P0.1, P0.2 and P0.3 are accepted ("Stages so far are accepted").
 - 2026-12-08 (after P0.3): loot drops onto the floor of the room where it is won; hovering shows its tooltip and tapping collects it, and when the pack has no room the item hops and says so. Movement out of sight can be heard as a rustle, with no hint of what or how many, at a distance set by Perception. Secret passages exist and are found only by searching, and only with enough Perception.
 - 2026-12-08: the inventory is the shape pack (option B of the mocks): items take up room and must be fitted in. This settles the "if the shape pack is chosen" lines below.
