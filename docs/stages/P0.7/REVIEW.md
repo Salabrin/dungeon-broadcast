@@ -15,4 +15,15 @@ The build matches the brief and the builder left STATUS and DECISIONS alone. Fin
 7. Carried and unchanged: the movement ripple is brief; rooms of one family are identical; nobody clears rubble by hand, no automated player builds a barricade, a pickaxe is not scarce. One auxiliary capture (`10-floor-card.png`) missed its hover card, as the builder says.
 8. Builder's assumptions to carry into DECISIONS at merge: recognition follows a group (a new group entering a scouted room is unknown until scouted or met; a seen departure clears the old position); a blind entry is recorded before its occupants are read, and a scout who is spotted and pulled inside reads them on contact; socket cells are 44 px on desktop and phone and a worn item keeps the turn it was held at; loose loot takes fixed floor spaces from right to left and overflow joins one counted pile, which a map click collects from first.
 
+## Fix round 1 (seen is not scouted)
+
+Gilad played `53ec4ff` and asked that a room which is only seen shows no item, just a grey background ([note](FIX-1.md)). The builder pushed the fix to the same branch: tip `cbc4eb0`, game code `aa771d2`. Reviewed 2026-12-08.
+
+Re-run by the planner: 79 of 79 tests; build clean; `npm run shot` clean, clock 1.00×, no console errors, 67 files, the five new sight captures read (a junction with grey rooms along the sight lines; the same junction after a scout, with the scouted room in colour showing containers, loot and an enemy plate; a remembered room beside seen-only rooms; the hover and panel of a seen-only room; a never-entered occupied room). Bot, 30 seeds: without a pickaxe 30/30, 10.5 minutes, 0.2 knock-outs, 26.0 rooms, 23.9 scouts, 0.9 blind entries; with one 30/30, 13.0 minutes, 0.2 knock-outs, 27.7 rooms, 25.6 scouts, 0.9 blind entries. Unchanged from before the fix, as the builder says.
+
+The fix matches the note. Seen-only rooms are grey with fixed furniture and openings only; scouting or entering turns a room to colour and shows containers, loot and enemies; a remembered room is dim but coloured and reads differently from a grey one; hover and panel give only the family name until the room is known.
+
+9. A cracked wall on the side of a seen-only room still shows its mark. It is a feature of the wall, like a door, so the note allows it, but it is the one thing a grey room still tells the player beyond its type. For Gilad to rule on if it bothers him in play.
+10. Builder's assumptions in the fix, to carry into DECISIONS at merge: fixed furniture (bars, bare shelving, benches) is background and boxes count as contents; a grey room keeps the same tone when sight moves away; an opening keeps its map colour and only its discovered end is drawn at the edge of the dark; a room gives only its family name until scouted or entered; following a known patrol into a seen-only room reveals nothing; saves from before the fix start a fresh floor.
+
 Verdict: not played yet.

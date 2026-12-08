@@ -13,7 +13,7 @@ Each phase adds one system, asks one question about fun, and has a test that mus
 | **P5** Adaptive classes and skills | Skills that upgrade through use, classes offered at level milestones that fit how the character has been played. | Does the game noticing how I play feel personal? | Two differently played characters end a run with different classes that suit them. |
 | **P6** Settlement | The travelling base, jobs for characters who are not exploring, the leader role. | Is there a satisfying long game between runs? | To be written when P5 is accepted. |
 
-P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting, searching), P0.2 (a floor that moves: fog, moving enemies, intuition), P0.3 (the pack: inventory, draughts, discarding, merging), P0.4 (things you notice: loot on the floor, rustles, secret passages), P0.5 (walls and rubble: rubble on routes, knocking through, barricades) and P0.6 (show, don't write: the map without labels) are accepted; P0.7 (sight lines: fog pierced only in straight lines, enemies unknown until scouted or met) and P0.8 (act on the thing: action icons on the things themselves, no room buttons in the side panel) are briefed; a stage for bigger rooms follows. P1 starts after those, and has now been put off eight times: each further P0 stage should be weighed against starting it.
+P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting, searching), P0.2 (a floor that moves: fog, moving enemies, intuition), P0.3 (the pack: inventory, draughts, discarding, merging), P0.4 (things you notice: loot on the floor, rustles, secret passages), P0.5 (walls and rubble: rubble on routes, knocking through, barricades) and P0.6 (show, don't write: the map without labels) are accepted; P0.7 (sight lines: fog pierced only in straight lines, enemies unknown until scouted or met) is built and waiting for a verdict; P0.8 (act on the thing: action icons on the things themselves, no room buttons in the side panel) is briefed. P1 follows P0.8 directly and is briefed as two stages: P1.0 (viewers: the count, what moves it, the chip) and P1.1 (gifts: crates by tier, the opening, ten audience-only items, the surge). As approved, viewers follow the enemy's level against Mara's, not power; the P1 row above keeps the original wording until play says which is right. Bigger rooms come after P1.1.
 
 Wanted by Gilad, no phase yet: a rarity ladder for items, and effects that depend on an item's neighbours in the pack. Neither is in P0.3. Rarity fits P1 best, as something the audience reacts to and hands out.
 
@@ -25,6 +25,6 @@ After the gate: a desktop wrapper for Steam, a store page, and a demo. The earli
 |---|---|
 | How harsh is failure: delay only, or losing recruits? | P2 (it only bites once there are recruits) |
 | Do floors collapse behind you or stay claimed? | P3 |
-| How much does the player intervene during a fight? | P1 (a "push on or pull out" call may be where risk is felt) |
+| How much does the player intervene during a fight? | After P1.0 is played. P1.0 assumes only today's retreat; if risk is not felt, a "push on or pull out" call is the first thing to add. |
 | Name and setting vocabulary, checked against existing games | Gate |
 | Art style, team, price | Gate |
