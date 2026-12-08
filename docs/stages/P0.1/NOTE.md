@@ -16,7 +16,7 @@ Builder: Codex. Branch: `stage/p0.1-play-notes`. Read AGENTS.md and docs/WORKFLO
 
 **5. Camps restore faster.** *"Health/stamina should restore faster at camp (at least until we have more systems we engage with)."* About three times faster: a full rest takes roughly 12 seconds, not 35 to 40. Numbers in `src/sim/rules.ts` only.
 
-**6. Searching a room.** *"I'm wondering if it should be possible to 'search room' for a chance to find extra loot."* Recommended design, waiting for Gilad's answer (see DECISIONS, Assumed): build this item last, and only if he has said yes by then.
+**6. Searching a room.** *"I'm wondering if it should be possible to 'search room' for a chance to find extra loot."* Gilad said yes to this design on 2026-12-08 ("Yes, with room marks"). The numbers below are assumed and can be tuned.
 - Each cleared room can be searched once. It takes 6 seconds and 8 stamina.
 - On clearing, a room shows one of three marks: bare (10% chance of a find), ordinary (30%), cluttered (60%). The mark is what makes it a choice and not a button to press everywhere.
 - A find is supplies, a piece of gear from that room's level, or a second pickaxe (rare). Searching grows a searching skill through use, the same way scouting does; the skill adds to the chance.
@@ -34,7 +34,7 @@ Audience and viewers, parties, a second floor, better pickaxes and repair, steal
 
 ## Depends on decisions
 
-DECISIONS 2026-12-08, the P0.1 lines. Item 6 depends on an open question.
+DECISIONS 2026-12-08, the P0.1 lines. No open questions.
 
 ## Checks
 

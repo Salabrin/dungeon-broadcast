@@ -32,5 +32,4 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Waiting on the director
 
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
-- Yes or no on the "search room" action (P0.1 item 6).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.

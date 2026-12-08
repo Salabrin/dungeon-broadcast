@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: Add a "search room" action in P0.1, with room marks: each cleared room can be searched once for time and stamina, and rooms show as bare, ordinary or cluttered so that searching is a choice. (Time, stamina and odds in the brief are still assumed.)
 - 2026-12-08 (after playing P0): the scroll wheel zooms; a pickaxe has limited uses, with better and repairable ones later; scouting has a chance to trigger the encounter, improved later by scouting and stealth skills; health and stamina restore faster at camp for now; floors need more forks and less of a single line.
 - 2026-12-08: Codex continues from the P0 build Claude made; it is not rebuilt. Codex does the tuning from Gilad's play notes and every stage after.
 - 2026-12-08: Codex builds, Claude plans and reviews, Gilad directs. (Claude built P0 itself after misreading "the suggested pipeline"; that was Claude's error, not a decision.)
@@ -19,7 +20,6 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
-- 2026-12-08 (P0.1): **open question:** a "search room" action, recommended as once per cleared room, 6 seconds and 8 stamina, with rooms marked bare, ordinary or cluttered so that it is a choice. Gilad raised it as a maybe.
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
 - 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
 - 2026-12-08 (P0.1): a full rest at camp takes about 12 seconds.
