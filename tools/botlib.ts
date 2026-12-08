@@ -16,6 +16,7 @@ export interface Result {
   cleared: number;
   rooms: number;
   scouted: number;
+  blind: number;
   camps: number;
   left: number;
   drunk: number;
@@ -125,9 +126,6 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
-  // A group may have entered a familiar room since Mara last passed through.
-  const intruder = s.rooms.find(r => r.inSight && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
-  if (intruder) { issue(s,{type:'scout',room:intruder.id}); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
     unscouted.sort((a, b) => dist(s, a.id) - dist(s, b.id));
@@ -191,6 +189,6 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
   return {
     hand, pick, knocks, barricades, seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
     left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
-    cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, camps: s.rooms.filter((r) => r.camp).length,
+    cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, blind: s.stats.blind, camps: s.rooms.filter((r) => r.camp).length,
   };
 }

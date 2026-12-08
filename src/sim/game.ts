@@ -301,10 +301,11 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       h.at = act.path.shift()!;
       act.t = 0;
       const room = s.rooms[h.at]!;
+      const group = groupAt(s, room.id);
+      const blind = !!group && !group.estimate;
       arrive(s, room, events);
       if (room.knowledge !== 'cleared' || groupAt(s, room.id)) {
         const alive = foesAt(s, room.id).filter((f) => f.hp > 0);
-        const blind = !!alive.length && !groupAt(s, room.id)?.estimate;
         if (blind) s.stats.blind++;
         if (alive.length) {
           events.push({ type: 'enter', room: room.id, foes: alive.length, kind: alive[0]!.kind, blind });
@@ -381,12 +382,6 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     }
     case 'fight': {
       if (act.removal && stepWork(s,act.removal,dt,events)) delete act.removal;
-      const group = groupAt(s,h.at)!;
-      if (!group.estimate) {
-        const level = group.foes[0]!.level;
-        group.estimate = [level,level];
-        observe(s);
-      }
       act.t += dt;
       if (act.t < RULES.roundTime) return;
       act.t = 0;

@@ -55,24 +55,44 @@ export function readLevel(s: GameState, room: Room, foe: Foe): [number, number] 
   return [lo, lo + width];
 }
 
+function sightLines(s: GameState): Room[] {
+  const origin = s.rooms[s.hero.at]!;
+  const rooms = [origin];
+  const range = perception(s);
+  for (const [dx, dy] of [[1,0], [-1,0], [0,1], [0,-1]] as const) {
+    let current = origin;
+    for (let step = 0; step < range; step++) {
+      const opening = neighbours(s, current.id).find(({room, edge}) =>
+        edge.kind === (dx ? 'door' : 'ladder') &&
+        room.col === current.col + dx && room.row === current.row + dy);
+      if (!opening) break;
+      current = opening.room;
+      rooms.push(current);
+    }
+  }
+  return rooms;
+}
+
 export function observe(s: GameState): void {
   for (const room of s.rooms) { room.visible = false; room.inSight = false; }
-  for (const {id,distance} of explore(s, s.hero.at, perception(s))) {
-    const room = s.rooms[id]!;
-    room.visible = true;
-    room.inSight = distance <= 1;
+  for (const room of sightLines(s)) {
+    room.visible = room.inSight = true;
     if (room.knowledge === 'unknown') room.knowledge = 'detected';
-    // Terrain is visible to Perception. Occupants update only through the next opening.
-    for (const {room: other, edge} of neighbours(s, id, true)) if (edge.kind === 'wall') other.wallKnown = true;
-    if (!room.inSight) continue;
-    const group = groupAt(s, id);
-    const alive = group?.foes.filter(f => f.hp > 0) ?? [];
+    for (const {room: other, edge} of neighbours(s, room.id, true)) if (edge.kind === 'wall') other.wallKnown = true;
+
+    const group = groupAt(s, room.id);
+    if (group && room.id === s.hero.at && !group.estimate) {
+      room.scouted = true;
+      group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
+    }
     const known = group?.estimate;
-    room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length, kind: known ? alive[0]?.kind ?? '' : '', count: alive.length,
-      lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
-    if (room.knowledge !== 'cleared') {
-      if (known) { room.knowledge = 'scouted'; [room.estLo, room.estHi] = known; }
-      else if (group && !room.scouted) room.knowledge = 'detected';
+    const alive = known ? group!.foes.filter(f => f.hp > 0) : [];
+    room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
+      kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
+    if (known) {
+      room.scouted = true;
+      if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
+      [room.estLo, room.estHi] = known;
     }
   }
 }
@@ -81,13 +101,14 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
   let arrived: Group | undefined;
   let changed = false;
   let audible: Set<number> | undefined;
-  let inSight: Set<number> | undefined;
+
   const rustled = new Set<number>();
-  function hearMove(from: number, to: number) {
+  function hearMove(group: Group, from: number, to: number) {
+    if (to === s.hero.at) return;
     audible ??= new Set(hearing(s));
-    inSight ??= new Set([s.hero.at,...neighbours(s,s.hero.at).map(n=>n.room.id)]);
+
     for (const id of [from,to]) {
-      if (audible.has(id) && !inSight.has(id) && !rustled.has(id)) {
+      if (audible.has(id) && !(group.estimate && s.rooms[id]!.inSight) && !rustled.has(id)) {
         events.push({type:'rustle', room:id});
         rustled.add(id);
       }
@@ -108,7 +129,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       const dest = edge.a === hunter.at ? edge.b : edge.a;
       events.push({type:'barricadeBroken',room:attack.from});
       if (!groupAt(s,dest) && !s.rooms[dest]!.camp) {
-        hearMove(hunter.at,dest);
+        hearMove(hunter,hunter.at,dest);
         hunter.from = hunter.at;
         hunter.at = dest;
         hunter.movedAt = s.time;
@@ -130,7 +151,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       dest = g.run[index + g.direction];
       if (dest !== undefined && !neighbours(s,g.at).some(n => n.room.id === dest)) {
         g.direction *= -1;
-        if (edgeBetween(s,g.at,dest)?.barricade && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
+        if (edgeBetween(s,g.at,dest)?.barricade && g.estimate && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
         continue;
       }
     } else {
@@ -155,7 +176,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       }
       continue;
     }
-    hearMove(g.at,dest);
+    hearMove(g,g.at,dest);
     g.from = g.at;
     g.at = dest;
     g.movedAt = s.time;

@@ -45,9 +45,8 @@ describe('knowledge', () => {
     const s = createGame(3);
     const known = s.rooms.filter((r) => r.knowledge !== 'unknown');
     expect(known.filter((r) => r.knowledge === 'cleared').map((r) => r.entrance)).toEqual([true]);
-    const first = neighbours(s, s.hero.at);
-    const visible = new Set([s.hero.at, ...first.map(n => n.room.id), ...first.flatMap(n => neighbours(s,n.room.id).map(o => o.room.id))]);
-    expect(new Set(known.map(r => r.id))).toEqual(visible);
+    expect(known.map(r => r.id)).toEqual([0,1,2]);
+    expect(known.every(r => !r.memory.present)).toBe(true);
     expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(0);
   });
 
