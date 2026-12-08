@@ -21,7 +21,8 @@ P0.8 on the play link; it includes P0.7 and its fix, so one play judges both. An
 
 ## Known wrong
 
-- The band under the map is mostly empty. Icons and cost cards can cover what they describe, including an enemy's plate. A junction room carries a barricade icon on every opening.
+- Being fixed in round 2: action icons are too loud and sit on doors where a click should walk through; loot drops between storeys and under icons; every timer counts down during a walk.
+- The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark.
 - Rooms of one family look identical. The movement ripple is easy to miss.
 - The pack and the figure use two cell sizes, so a held item shrinks as it crosses to the figure; the sockets hide most of the figure.
@@ -33,7 +34,7 @@ P0.8 on the play link; it includes P0.7 and its fix, so one play judges both. An
 
 ## Next
 
-- Gilad plays and gives verdicts on P0.7 and P0.8; accepted stages merge to main in order.
+- P0.8 fix round 2 ([note](stages/P0.8/FIX-2.md)) from Gilad's play notes: doors lead through, quiet markers that pop up on hover, timers only when wanted, loot drawn as itself, a room revealed when its door opens. Codex, same branch; then re-review, republish, verdicts on P0.7 and P0.8.
 - Codex builds P1.0, then P1.1, one at a time. P1.0 pays nothing; P1.1 makes the count matter. Then bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
