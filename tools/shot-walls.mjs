@@ -90,7 +90,7 @@ export async function inspectWalls({open,folder,summary}) {
   const watch=neighbours(s,from).find(n=>n.room.row!==s.rooms[from].row).room.id;
   s.rooms[watch].knowledge='cleared';
   const approach=neighbours(s,from).find(n=>n.room.id!==to && n.room.id!==watch).room.id;
-  Object.assign(patrol,{at:approach,home:approach,behaviour:'patrol',run:[approach,from,to],direction:1,due:12});
+  Object.assign(patrol,{estimate:[1,3],at:approach,home:approach,behaviour:'patrol',run:[approach,from,to],direction:1,due:12});
   s.groups=[patrol];observe(s);
   const p=await open(s);await wait(550);
   const room=await p.evaluate(id=>window.__game.roomPoint(id),from);

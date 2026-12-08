@@ -25,7 +25,7 @@ const shortItems: Record<string,string> = {
   pouch:'Pouch', lampcap:'Lamp cap', fireaxe:'Axe', pot:'Helm', boilersuit:'Suit', health:'Heal', tonic:'Tonic',
 };
 export const shortName = (id: string) => shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
-export const senses = {rustle:'Rustle', draught:'Draught', noRoom:'No room', retry:'Search the draught'};
+export const senses = {stack:(first:string,count:number)=>first+' · '+count+' items in pile', rustle:'Rustle', draught:'Draught', noRoom:'No room', retry:'Search the draught'};
 export const toolName = (uses: number, id = 'pickaxe'): string => (ITEM[id] ?? id) + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
 export const ui = {

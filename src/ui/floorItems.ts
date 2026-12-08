@@ -45,34 +45,49 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     items.set(i.id,node);
     return node;
   }
-  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number) {
+  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number, occupied:(r:Room)=>number[][]) {
     state=s;
     const piles=new Map<number,Item[]>();
     const active=new Set<number>();
+    const representative=new Map<number,number>();
     for(const i of s.hero.items) {
       if(i.place.type!=='floor' || s.rooms[i.place.room]!.knowledge==='unknown') continue;
       const pile=piles.get(i.place.room) ?? [];
-      pile.push(i); piles.set(i.place.room,pile); active.add(i.id);
+      pile.push(i); piles.set(i.place.room,pile);
+    }
+    for(const [id,pile] of piles) {
+      const room=s.rooms[id]!, center=project(room);
+      const blocked=occupied(room);
+      const size=24, slots:number[]=[];
+      // Work from the far end of the floor, leaving clear air around each prop and actor.
+      for(let x=228-size;x>=2 && slots.length<pile.length;x--) {
+        if(blocked.some(([left,right])=>x+size+2>left! && x-2<right!)) continue;
+        slots.push(x);
+        x-=size+2;
+      }
+      const front=slots.length===0;
+      if(front) slots.push(202); // A stack on the front lip if the entire floor is occupied.
+      slots.forEach((x,index)=>{
+        const i=pile[index]!, node=items.get(i.id) ?? makeItem(i);
+        const stack=index===slots.length-1 ? pile.slice(index) : [i];
+        const count=stack.reduce((total,item)=>total+item.count,0);
+        for(const item of stack) representative.set(item.id,i.id);
+        node.dataset.count=count>1 ? String(count) : '';
+        node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
+        active.add(i.id);
+        node.style.left=(center.x+(x-115)*zoom)+'px';
+        node.style.top=(center.y+(front?68:67-size)*zoom)+'px';
+        node.style.width=node.style.height=(front?20:size)*zoom+'px';
+        node.classList.toggle('remembered',!room.visible);
+      });
     }
     for(const [id,node] of items) if(!active.has(id)) {
       node.remove(); items.delete(id);
       if(hovered===id) {card.hidden=true;hovered=null;}
     }
-    for(const [id,pile] of piles) {
-      const room=s.rooms[id]!, center=project(room);
-      const cols=Math.min(5,Math.max(3,Math.ceil(Math.sqrt(pile.length))));
-      const size=Math.min(31,102/cols,77/Math.ceil(pile.length/cols))*zoom;
-      pile.forEach((i,index)=>{
-        const node=items.get(i.id) ?? makeItem(i);
-        node.style.left=(center.x-8*zoom+(index%cols)*size)+'px';
-        node.style.top=(center.y+65*zoom-(1+Math.floor(index/cols))*size)+'px';
-        node.style.width=node.style.height=size+'px';
-        node.classList.toggle('remembered',!room.visible);
-      });
-    }
     for(const e of events) {
       if(e.type==='loot' || e.type==='noRoom') {
-        const node=items.get(e.type==='loot'?e.id:e.item);
+        const node=items.get(representative.get(e.type==='loot'?e.id:e.item)!);
         if(node) {
           const item=s.hero.items.find(i=>i.id===Number(node.dataset.item));
           let dx=0;
@@ -94,7 +109,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
       }
     }
     for(const [id,mark] of rustles) {
-      if(s.rooms[id]!.inSight) {mark.remove();rustles.delete(id);continue;}
+      if(id===s.hero.at) {mark.remove();rustles.delete(id);continue;}
       const p=project(s.rooms[id]!);
       mark.style.left=p.x+'px';mark.style.top=p.y+'px';
     }

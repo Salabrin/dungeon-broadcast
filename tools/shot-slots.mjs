@@ -27,13 +27,27 @@ export async function inspectSlots({open,folder,summary}) {
   await page.screenshot({path:folder+'/show-slots-and-upgrade.png'});
   const first='#items .piece[data-item="'+axe.id+'"]';
   await page.hover(first);await page.mouse.down();
+  const packCell=await page.$eval('#rack',e=>e.getBoundingClientRect().width/8);
+  const heldCell=()=>page.$eval('#heldIcon i',e=>e.getBoundingClientRect().width);
+  assert.ok(Math.abs(await heldCell()-packCell)<0.1);
+  await page.screenshot({path:folder+'/sight-held-pack.png'});
   // Drop on the old rectangle, outside the occupied cells of the socket.
   const box=await (await page.$('[data-slot=weapon]')).boundingBox();
-  await page.mouse.move(box.x+3,box.y+3,{steps:8});await page.mouse.up();
+  await page.mouse.move(box.x+3,box.y+3,{steps:8});
+  assert.ok(await heldCell()>=44);
+  const positions=sel=>page.$$eval(sel,els=>els.map(e=>{
+    const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);
+  }));
+  const snapped=await positions('#heldIcon i');
+  await page.screenshot({path:folder+'/sight-held-socket.png'});
+  await page.mouse.up();
   await page.waitForFunction(id=>document.querySelector('[data-slot=weapon]').dataset.item===String(id),{},axe.id);
   assert.equal(await page.$$eval('[data-slot=weapon] .socket svg',els=>els.length),1);
+  const equipped=await positions('[data-slot=weapon] .socket i');
+  assert.deepEqual(equipped,snapped);
   await page.setViewport({width:420,height:800});
   await page.mouse.move(1,1);
+  assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
   await page.screenshot({path:folder+'/show-slots-phone.png'});
   await page.close();
   summary.slots={labelledUpgrade:true,emptyHover:true,outerDrop:true};

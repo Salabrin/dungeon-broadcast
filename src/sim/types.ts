@@ -130,7 +130,7 @@ export interface Item {
 
 export type ItemOrder =
   | {type:'move'; item:number; x:number; y:number; turn:number}
-  | {type:'wear'; item:number; slot?:Slot}
+  | {type:'wear'; item:number; slot?:Slot; turn?:number}
   | {type:'pocket'; item:number; index?:number}
   | {type:'turn'; item:number; turn:number}
   | {type:'takeOff' | 'leave' | 'pickUp' | 'drink'; item:number}

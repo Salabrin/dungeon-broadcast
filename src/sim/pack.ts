@@ -109,6 +109,7 @@ export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
     case 'leave': return p.type==='floor' ? 'outOfReach' : null;
     case 'takeOff': return p.type==='body' || p.type==='pocket' ? null : 'wrongSlot';
     case 'wear': {
+      if (order.turn !== undefined && !validTurn(order.turn)) return 'noFit';
       const slot=order.slot ?? slotFor(s,i);
       return slot && (slot===kind || slot==='ring2' && kind==='ring1') ? null : 'wrongSlot';
     }
@@ -133,6 +134,7 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
       const slot=order.slot ?? slotFor(s,i)!;
       const out=displaced(s,i,slot);
       i.place={type:'body',slot};
+      i.turn=order.turn ?? i.turn;
       for (const old of out) stow(s,old,events);
       break;
     }

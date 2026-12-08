@@ -9,8 +9,8 @@ type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number}
 const tag=(i:Item)=>i.count>1?'×'+i.count:ITEMS[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
 const cells=(i:Item)=>footprint(i.def,i.turn);
 const bodyPositions: Record<Slot, number[]> = {
-  head:[47,8,20,14],neck:[47,20.5,14,11],body:[47,37.5,24,23],belt:[47,54,23,10],legs:[47,70,22,19],feet:[47,89,21,12],
-  weapon:[12,40,21,32],shield:[86,40,21,32],hands:[24,67,20,14],ring1:[29,55,12,10],ring2:[66,55,12,10],
+  head:[50,8,25,13],neck:[50,22,14,13],body:[50,39,25,17],belt:[50,56,26,9],legs:[50,72,20,17],feet:[50,91,22,14],
+  weapon:[16,37,26,26],shield:[84,37,26,26],hands:[16,69,24,15],ring1:[16,56,14,9],ring2:[84,56,14,9],
 };
 
 export function createPack(host:PackHost) {
@@ -111,7 +111,7 @@ export function createPack(host:PackHost) {
     if(other && other.id!==i.id && other.def===i.def)
       return {type:'merge',item:i.id,target:other.id};
     const slot=e?.closest<HTMLElement>('[data-slot]')?.dataset.slot as Slot|undefined;
-    if(slot) return {type:'wear',item:i.id,slot};
+    if(slot) return {type:'wear',item:i.id,slot,turn:held.turn};
     const pocket=e?.closest<HTMLElement>('[data-pocket]')?.dataset.pocket;
     if(pocket!==undefined) return {type:'pocket',item:i.id,index:Number(pocket)};
     if(e?.closest('#floorStrip')) return {type:'leave',item:i.id};
@@ -121,7 +121,7 @@ export function createPack(host:PackHost) {
   }
   function drawHeld() {
     const ghost=el('ghost'), floating=el('heldIcon');
-    ghost.innerHTML='';floating.innerHTML='';
+    ghost.innerHTML='';floating.innerHTML='';floating.classList.remove('snapped');
     dialog.querySelectorAll('.drag-source,.drop-good,.drop-bad').forEach(e=>e.classList.remove('drag-source','drop-good','drop-bad'));
     if(!held) return;
     const i=itemById(held.id)!;
@@ -133,8 +133,22 @@ export function createPack(host:PackHost) {
     } else if(o) {
       document.elementFromPoint(held.px,held.py)?.closest('button,#floorStrip')?.classList.add(check(host.state(),o)?'drop-bad':'drop-good');
     }
-    const unit=cellSize();
-    floating.style.left=(held.px-(held.ax+.5)*unit)+'px';floating.style.top=(held.py-(held.ay+.5)*unit)+'px';
+    const under=document.elementFromPoint(held.px,held.py);
+    const figure=under?.closest<HTMLElement>('#bodyFigure');
+    const unit=figure ? parseFloat(getComputedStyle(figure).getPropertyValue('--cell')) :
+      under?.closest('#floorStrip') ? 28 : cellSize();
+    let left=held.px-(held.ax+.5)*unit, top=held.py-(held.ay+.5)*unit;
+    if(o?.type==='wear' && !check(host.state(),o)) {
+      const socket=under!.closest('[data-slot]')!.getBoundingClientRect();
+      const [w,h]=dimensions(shape);
+      left=socket.left+(socket.width-w*unit)/2;
+      top=socket.top+(socket.height-h*unit)/2;
+      floating.classList.add('snapped');
+    } else if(o?.type==='move') {
+      const box=rack.getBoundingClientRect();
+      left=box.left+o.x*unit; top=box.top+o.y*unit;
+    }
+    floating.style.left=left+'px';floating.style.top=top+'px';
     floating.innerHTML=shape.map(([x,y])=>`<i style="left:${x*unit}px;top:${y*unit}px;width:${unit}px;height:${unit}px">${x===held!.ax&&y===held!.ay?icon(i):''}</i>`).join('');
   }
   function rotate(dir:number) {
