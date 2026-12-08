@@ -1,6 +1,6 @@
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
-import { ITEMS, BOSS, FOES } from './content';
+import { ITEMS, BOSS, FOES, FAMILY } from './content';
 import { next } from './rng';
 import { RULES } from './rules';
 import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './types';
@@ -8,6 +8,23 @@ import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './typ
 export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
 export const foesAt = (s: GameState, id: number) => groupAt(s, id)?.foes ?? [];
+
+export const knowsContents = (room: Room) =>
+  room.visited || room.scouted || room.knowledge === 'cleared';
+
+export function roomView(room: Room) {
+  if (room.knowledge === 'unknown') return {look:'dark', family:null, contents:null} as const;
+  const family = FAMILY[room.name as keyof typeof FAMILY] ?? room.name;
+  if (!knowsContents(room)) return {look:'seen', family, contents:null} as const;
+  const {mark, opened, searched, hunch, direction, draught, memory, camp} = room;
+  return {look:room.inSight ? 'known' : 'remembered', family,
+    contents:{mark, opened, searched, hunch, direction, draught, memory, camp}} as const;
+}
+
+export function knownFloorItems(s: GameState, roomId?: RoomId) {
+  return s.hero.items.filter(i => i.place.type === 'floor' &&
+    (roomId === undefined || roomId === i.place.room) && knowsContents(s.rooms[i.place.room]!));
+}
 
 export function neighbours(s: GameState, id: RoomId, throughWalls = false, throughBarricades = false): { room: Room; edge: Edge }[] {
   const out: { room: Room; edge: Edge }[] = [];
@@ -85,7 +102,7 @@ export function observe(s: GameState): void {
       room.scouted = true;
       group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
     }
-    const known = group?.estimate;
+    const known = room.id === s.hero.at || knowsContents(room) ? group?.estimate : null;
     const alive = known ? group!.foes.filter(f => f.hp > 0) : [];
     room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
       kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
@@ -106,7 +123,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
     if (to === s.hero.at) return;
     audible ??= new Set(hearing(s));
     for (const id of [from,to]) {
-      if (audible.has(id) && !(group.estimate && s.rooms[id]!.inSight) && !rustled.has(id)) {
+      if (audible.has(id) && !(group.estimate && knowsContents(s.rooms[id]!) && s.rooms[id]!.inSight) && !rustled.has(id)) {
         events.push({type:'rustle', room:id});
         rustled.add(id);
       }
@@ -149,7 +166,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       dest = g.run[index + g.direction];
       if (dest !== undefined && !neighbours(s,g.at).some(n => n.room.id === dest)) {
         g.direction *= -1;
-        if (edgeBetween(s,g.at,dest)?.barricade && g.estimate && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
+        if (edgeBetween(s,g.at,dest)?.barricade && g.estimate && knowsContents(s.rooms[g.at]!) && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
         continue;
       }
     } else {
@@ -202,9 +219,10 @@ export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
 }
 
 export function arrive(s: GameState, room: Room, events: GameEvent[]) {
-  observe(s);
-  if (room.visited) return;
+  const firstVisit = !room.visited;
   room.visited = true;
+  observe(s);
+  if (!firstVisit) return;
   if (neighbours(s, room.id).length < 3) return;
   const gate = s.rooms.find(r => r.exit)!;
   const distances = new Map(explore(s, gate.id, Infinity).map(n => [n.id,n.distance]));

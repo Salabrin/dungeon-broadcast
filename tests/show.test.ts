@@ -70,7 +70,8 @@ it('shows terrain through openings but withholds a still neighbour until identif
   observe(s);expect(s.rooms[2]!.memory.present).toBe(false);
   expect(advance(s,2)).toEqual([]);
   g.at=1;observe(s);expect(s.rooms[1]!.memory.foes).toEqual([]);
-  g.estimate=[1,3];observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
+  g.estimate=[1,3];observe(s);expect(s.rooms[1]!.memory.foes).toEqual([]);
+  s.rooms[1]!.scouted=true;observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
   const edge=neighbours(s,0).find(n=>n.room.id===1)!.edge;
   edge.obstacle='rubble';g.at=2;observe(s);
   expect(s.rooms[1]!.inSight).toBe(false);

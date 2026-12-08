@@ -1,5 +1,5 @@
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
@@ -115,6 +115,7 @@ export function check(s: GameState, order: Order): Refusal | null {
   if ('item' in order) {
     const target = pickupRoom(s, order);
     if (target === null) return checkItem(s,order);
+    if (!knowsContents(s.rooms[target]!)) return 'outOfReach';
     if (fighting(s)) return 'busyFighting';
     return check(s,{type:'go',room:target});
   }
