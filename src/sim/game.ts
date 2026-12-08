@@ -1,4 +1,4 @@
-import { arrive, foesAt, groupAt, moveGroups, neighbours, observe, roomThought } from './living';
+import { arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
@@ -12,12 +12,12 @@ import type { After, GameEvent, GameState, Order, Refusal, Room, RoomId } from '
  */
 export function createGame(seed: number): GameState {
   const rng = { s: seed | 0 };
-  const { rooms, edges, groups } = generateFloor(rng);
+  const { rooms, edges, groups, passages } = generateFloor(rng);
   const start = rooms.find((r) => r.entrance)!;
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
-    seed, rng, time: 0, carry: 0, rooms, edges, groups,
+    seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
       level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
@@ -92,11 +92,22 @@ function standNextTo(s: GameState, from: RoomId, target: RoomId, throughWalls: b
   return best;
 }
 
+function pickupRoom(s: GameState, order: Order): RoomId | null {
+  if (order.type !== 'pickUp') return null;
+  const place = s.hero.items.find(i => i.id === order.item)?.place;
+  return place?.type === 'floor' && (place.room !== s.hero.at || s.act.type === 'walk') ? place.room : null;
+}
+
 /** Null when the order would be accepted, otherwise the reason it would be refused. */
 export function check(s: GameState, order: Order): Refusal | null {
   if (s.won) return 'won';
   if (s.act.type === 'ko') return 'knockedOut';
-  if ('item' in order) return checkItem(s,order);
+  if ('item' in order) {
+    const target = pickupRoom(s, order);
+    if (target === null) return checkItem(s,order);
+    if (fighting(s)) return 'busyFighting';
+    return check(s,{type:'go',room:target});
+  }
   const room = s.rooms[order.room];
   if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
   const from = planFrom(s);
@@ -123,7 +134,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     case 'search': {
       if (fighting(s)) return 'fightFirst';
       if (room.knowledge !== 'cleared') return 'notCleared';
-      if (room.searched) return 'alreadySearched';
+      if (room.searched && !room.draught) return 'alreadySearched';
       if (s.act.type === 'search' && s.hero.at === room.id) return 'searchUnderway';
       const path = route(s, from, room.id);
       if (!path) return 'noRoute';
@@ -146,6 +157,12 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   const refusal = check(s, order);
   if (refusal) return refusal;
   if ('item' in order) {
+    const target = pickupRoom(s, order);
+    if (target !== null && order.type === 'pickUp') {
+      issue(s,{type:'go',room:target},events);
+      if (s.act.type === 'walk') s.act.after = {type:'pickUp',item:order.item};
+      return null;
+    }
     applyItem(s,order,events);
     observe(s);
     return null;
@@ -177,6 +194,11 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
 function begin(s: GameState, after: After, events: GameEvent[]): void {
   const h = s.hero;
   if (!after) { s.act = { type: 'idle' }; return; }
+  if (after.type === 'pickUp') {
+    s.act = {type:'idle'};
+    if (issue(s,after,events) === 'noFit') events.push({type:'noRoom',item:after.item});
+    return;
+  }
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
     spend(s, RULES.searchCost, events);
@@ -212,7 +234,7 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
 
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
-  const arrival = moveGroups(s);
+  const arrival = moveGroups(s, events);
   if (arrival) {
     const interrupted = ['scout','search','dig','camp'].includes(s.act.type);
     s.act = {type:'fight', t:0};
@@ -401,12 +423,26 @@ function giveItem(s: GameState, item: string, events: GameEvent[]): void {
 }
 
 function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
+  const passage = hiddenAt(s,room.id);
+  if (passage) {
+    if (perception(s) >= passage.need) {
+      passage.found = true;
+      const a = s.rooms[passage.a]!, b = s.rooms[passage.b]!;
+      a.draught = b.draught = false;
+      s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true});
+      events.push({type:'passage',room:room.id});
+      observe(s);
+    } else {
+      room.draught = true;
+      events.push({type:'draught',room:room.id});
+    }
+  }
   if (room.searched) return;
   room.searched = true;
   const found = room.searchRoll < searchChance(s, room);
   events.push({ type: 'searched', room: room.id, found });
   if (found) {
-    if (room.pouchCache) { s.hero.pouch=true; events.push({type:'pouch'}); }
+    if (room.pouchCache) grant(s,'pouch',events);
     if (room.searchDraught) grant(s,room.searchDraught,events);
     const roll = next(s.rng);
     if (roll < RULES.searchGearShare) {

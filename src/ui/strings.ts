@@ -13,7 +13,7 @@ export const ROOM: Record<string, string> = {
 };
 
 export const ITEM: Record<string, string> = {
-  ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
+  pouch:'Side pouch', ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
   shield:'Hatch shield', trousers:'Patch trousers', boots:'Furnace boots', belt:'Utility belt', ring:'Runner’s ring', pendant:'Lookout pendant',
   health:'Health draught', tonic:'Stamina tonic',
   pot: 'Dented pot helm', lampcap: "Miner's lamp cap", colander: 'Ceremonial colander',
@@ -21,6 +21,11 @@ export const ITEM: Record<string, string> = {
   gloves: 'Rubber gloves', mitts: 'Oven mitts', gauntlets: 'Mismatched gauntlets', pickaxe: "Miner's pickaxe",
 };
 
+const shortItems: Record<string,string> = {
+  pouch:'Pouch', lampcap:'Lamp cap', fireaxe:'Axe', pot:'Helm', boilersuit:'Suit', health:'Heal', tonic:'Tonic',
+};
+export const shortName = (id: string) => shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
+export const senses = {rustle:'Rustle', draught:'Draught', noRoom:'No room', retry:'Search the draught'};
 export const toolName = (uses: number): string => ITEM.pickaxe + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
 export const ui = {
@@ -107,6 +112,9 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
+    case 'rustle': case 'noRoom': return null;
+    case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
+    case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
     case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
     case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
@@ -117,11 +125,11 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
     case 'hurt': return ['Mara takes ' + e.dmg + ' damage.', 'bad'];
     case 'clear': return [e.empty ? 'The ' + roomName(e.room) + ' is empty. Cleared.' : 'The ' + roomName(e.room) + ' is cleared.', 'good'];
-    case 'loot': return ['Found: ' + foundName(e.item) + '.', 'gold'];
+    case 'loot': return [foundName(e.item) + ' landed on the floor.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
-    case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds nothing.', ''];
+    case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
     case 'pickaxeBroke': return [REFUSAL.pickaxeBroken, 'bad'];
@@ -150,7 +158,7 @@ export function winText(state: GameState): string {
 }
 
 export const living = {
-  movement: 'Movement', quiet: 'No movement', remembered: 'Last seen', perception: ' · Sight ', intuition: 'Intuition',
+  movement: 'Occupied', quiet: 'Quiet', remembered: 'Last seen', perception: ' · Sight ', intuition: 'Intuition',
   danger: 'The route crosses a room last seen occupied.',
   thought: {worth: 'Worth a search.', empty: 'Nothing here.', direction: 'Something good that way.'},
   arrow: (from: {col:number;row:number}, to: {col:number;row:number}) =>
@@ -158,13 +166,13 @@ export const living = {
 };
 
 export const packText = {
-  open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
+  extraCells:'Additional cells',tap:'Tap / click',open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
   belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
   free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
   off:'Comes off', one:'One-handed', two:'Two-handed', stack:'Stack', uses:'Uses left', health:'Health restored',
   tonic:'Stamina restored', pockets:'+2 belt pockets', stats:{atk:'Attack',def:'Armour',sight:'Perception',stamina:'Stamina'},
   family:{head:'Helm',body:'Body armour',hands:'Gloves',weapon:'Weapon',shield:'Shield',neck:'Necklace',ring1:'Ring',ring2:'Ring',
-    legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool'},
+    legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool',pouch:'Pack expansion'},
   controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
   floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
   merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,

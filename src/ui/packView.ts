@@ -1,36 +1,13 @@
-import { ITEMS, RULES, slots, carried, changeIfWorn, check, fits, footprint, headline, outfit, packWidth, pockets,
-  reachable, statKeys, bonus, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
+import { ITEMS, RULES, slots, carried, check, fits, footprint, outfit, packWidth, pockets,
+  reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { ITEM, REFUSAL, ROOM, SLOT, packText as T } from './strings';
+import { icon, name, dimensions, showItemCard } from './itemCard';
+import { shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
-const icons: Record<string,string> = {
-  ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
-  cleaver:'M5 27l8-9 3 3-8 8z M12 17l9-12 8 6-11 12z',
-  shovel:'M4 27l12-12 M16 15l-2-5 9-7q8 5 4 12l-8 3z',
-  fireaxe:'M5 28 23 5 M15 8q6 3 9-1l5 7q-4 5-9 5l-1-5-7-1z',
-  halberd:'M6 29 23 5 27 2 25 9 M16 13q6 1 9-4l2 8q-5 4-10 3',
-  health:'M12 4h8m-6 0v8L7 23q-2 5 3 5h12q5 0 3-5l-7-11V4 M12 21h8m-4-4v8',
-  tonic:'M12 4h8m-6 0v8L7 23q-2 5 3 5h12q5 0 3-5l-7-11V4 M17 16l-4 5h5l-4 5',
-  weapon:'M6 27 24 8 27 5 M16 9 24 17 M6 27 9 21', head:'M5 21a11 11 0 0 1 22 0v3H5z M10 24v3m12-3v3',
-  body:'m6 9 6-4 4 4 4-4 6 4-3 6-3-2v14H11V13l-3 2z', hands:'M8 26V14q2-4 4 0V9q2-4 4 0v4-6q3-3 4 1v6q4-4 4 1v11z',
-  tool:'M6 28 22 8 M10 6q13-3 18 11', shield:'M6 6h20v11q-2 7-10 11Q6 21 6 17z', belt:'M3 12h26v8H3z M12 10h8v12h-8z',
-  legs:'M8 5h15l2 23h-7l-2-14-2 14H7z', feet:'M9 5h9v13l8 4v5H8z',
-  ring1:'M8 20a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M12 10l4-5 4 5-4 4z',
-  neck:'M5 5q8 24 11 17Q23 15 27 5 M13 24l3-5 4 5-4 5z', draught:'M12 5h8m-6 0v8L7 24q-1 4 3 4h12q4 0 3-4l-7-11V5',
-};
-const hues:Record<string,string> = {
-  health:'#f1a39b',tonic:'#85d9cf',weapon:'#c4d6e8',fireaxe:'#eab080',halberd:'#ccbddb',
-  shield:'#97b7c8',body:'#a1c4be',head:'#d0c3ad',hands:'#c7b298',belt:'#d6ad80',tool:'#dfbd86',
-  feet:'#ccb39d',legs:'#a1b3c9',ring1:'#d9c390',neck:'#9fcaca',
-};
-const icon=(item:Item)=>`<svg style="color:${hues[item.def]??hues[ITEMS[item.def]!.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[item.def]??icons[ITEMS[item.def]!.slot]}" /></svg>`;
-const name=(i:Item)=>ITEM[i.def]+(i.level?' +'+i.level:'');
-const cells=(i:Item)=>footprint(i.def,i.turn);
 const tag=(i:Item)=>i.count>1?'×'+i.count:i.def==='pickaxe'?String(i.usesLeft):i.level?'+'+i.level:'';
-const dimensions=(shape:readonly (readonly [number,number])[])=>[1+Math.max(...shape.map(c=>c[0])),1+Math.max(...shape.map(c=>c[1]))];
-const keycap=(key:string,label:string)=>`<span><kbd>${key}</kbd> ${label}</span>`;
+const cells=(i:Item)=>footprint(i.def,i.turn);
 const bodyPositions: Record<Slot, number[]> = {
   head:[47,9,20,14],neck:[70,17,14,11],body:[47,34,24,23],belt:[47,51,23,10],legs:[47,68,22,19],feet:[47,88,21,12],
   weapon:[12,40,21,32],shield:[86,40,21,32],hands:[13,68,20,14],ring1:[28,53,12,10],ring2:[67,53,12,10],
@@ -45,7 +22,7 @@ export function createPack(host:PackHost) {
   <h3>${T.belt}</h3><div id="pockets"></div></section>
   <section><div class="pack-caption"><h3>${T.storage}</h3><span id="spaceLeft"></span></div><div id="rack"><div id="items"></div><div id="ghost"></div></div>
   <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div></section></div>
-  <div class="pack-foot"><span>${T.controlsHelp}</span><output id="packMsg" aria-live="polite"></output></div></div><div id="heldIcon"></div><div id="itemCard" role="tooltip" hidden></div>`;
+  <div class="pack-foot"><span>${T.controlsHelp}</span><output id="packMsg" aria-live="polite"></output></div></div><div id="heldIcon"></div><div id="itemCard" class="item-card" role="tooltip" hidden></div>`;
   function el(id:string){return dialog.querySelector<HTMLElement>('#'+id)!;}
   const rack=el('rack'), card=el('itemCard');
   let grabbed={x:0,y:0}, changed=false;
@@ -63,7 +40,15 @@ export function createPack(host:PackHost) {
       const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
       return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i):''}</button>`;
     }).join('');
-    return `<div class="shape ${loose?'loose':''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}</div>`;
+    // Use the longest unbroken row so a label never covers another piece's cells.
+    let label = {x:0,y:0,width:0};
+    for (const [x,y] of shape) {
+      let width = 1;
+      while (shape.some(([a,b])=>a===x+width && b===y)) width++;
+      if (width > label.width) label = {x,y,width};
+    }
+    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${shortName(i.def)} <b>+${i.level}</b></span>`;
+    return `<div class="shape ${loose?'loose':''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
   }
   new ResizeObserver(()=>dialog.style.setProperty('--unit',cellSize()+'px')).observe(rack);
   function refresh(force=false) {
@@ -97,29 +82,7 @@ export function createPack(host:PackHost) {
   function showCard(id:number,x:number,y:number) {
     const s=host.state(),i=itemById(id);
     if(!i || !reachable(s,i) || held) {card.hidden=true;return;}
-    const d=ITEMS[i.def]!, stat=headline(i), shape=cells(i), [w,h]=dimensions(shape);
-    const big=stat?bonus(i,stat):d.restore==='hp'?RULES.healthDrink:d.restore==='stamina'?RULES.staminaDrink:i.usesLeft;
-    const label=stat?T.stats[stat]:d.restore==='hp'?T.health:d.restore==='stamina'?T.tonic:T.uses;
-    const extras=statKeys.filter(k=>k!==stat && bonus(i,k)).map(k=>T.stats[k]+' +'+bonus(i,k));
-    if(d.slot==='belt') extras.push(T.pockets);
-    if(i.level) extras.push(T.mergedBonus(i.level));
-    const change=changeIfWorn(s,i);
-    const comparison=change?statKeys.filter(k=>change.delta[k]).map(k=>`<div class="${change.delta[k]>0?'gain':'loss'}">${T.stats[k]} <b>${change.delta[k]>0?'+':''}${change.delta[k]}</b></div>`).join(''):'';
-    const keys=[keycap('Drag',T.controls.drag),keycap('R',T.controls.turn)];
-    if(i.place.type==='body'||i.place.type==='pocket') keys.push(keycap('RMB',T.controls.takeOff));
-    else if(d.slot!=='tool') keys.push(keycap('RMB',d.slot==='draught'?T.controls.pocket:T.controls.wear));
-    if(d.restore && i.place.type!=='floor') keys.push(keycap('D',T.controls.drink));
-    if(i.place.type==='floor') keys.push(keycap('2×',T.controls.pickUp));
-    const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?T.stack+' '+i.count+'/'+RULES.stackCap:''].filter(Boolean).join(' · ');
-    card.innerHTML=`<strong>${name(i)}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
-      <div class="headline"><b>${big}</b> ${label}</div>${extras.map(t=>'<div>'+t+'</div>').join('')}
-      ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(name).join(', ')}</small>`:''}</section>`:''}
-      <footer>${keys.join('')}</footer>`;
-    card.hidden=false;
-    const bounds=card.getBoundingClientRect(), margin=10;
-    const left=x+18+bounds.width<innerWidth ? x+18 : x-bounds.width-15;
-    card.style.left=Math.max(margin,Math.min(left,innerWidth-bounds.width-margin))+'px';
-    card.style.top=Math.max(margin,Math.min(y+12,innerHeight-bounds.height-margin))+'px';
+    showItemCard(card,s,i,x,y);
   }
 
   function target():ItemOrder|null {

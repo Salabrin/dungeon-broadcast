@@ -12,4 +12,4 @@ The build matches the brief, including the three carried-over fixes. Findings, n
 4. A used-up pickaxe stays in the pack and takes four cells until the player leaves it somewhere.
 5. The builder turned the side pouch into a one-cell pickup that opens its columns when collected (recorded under "Assumed").
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-08 ("P04 is approved"). The findings above stay open.

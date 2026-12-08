@@ -9,6 +9,7 @@ function fixture(s: GameState, def: string, place: Place): Item {
 
 it('rotates back to the original shape and rejects overlapping and out-of-bounds moves atomically', () => {
   const s=createGame(2), a=grant(s,'pickaxe'), b=grant(s,'shield');
+  expect(issue(s,{type:'pickUp',item:b.id})).toBeNull();
   expect(footprint(a.def,4)).toEqual(footprint(a.def,0));
   const before=structuredClone(s), p=b.place;
   if (p.type!=='pack') throw Error('shield missing');
@@ -20,6 +21,7 @@ it('tries another turn in a narrow gap and preserves overflow on its room floor 
   const s=createGame(5);
   for(let y=0;y<6;y++) for(let x=0;x<6;x++) if(x!==5 || y>=3) fixture(s,'ring',{type:'pack',x,y});
   const belt=grant(s,'belt');
+  expect(issue(s,{type:'pickUp',item:belt.id})).toBeNull();
   expect(belt.place).toEqual({type:'pack',x:5,y:0});
   expect(belt.turn).toBe(1);
   const shield=grant(s,'shield');
@@ -49,13 +51,19 @@ it('predicts both displaced slots, stows largest first and drops overflow', () =
   expect(shield.place).toEqual({type:'floor',room});
 });
 
-it('opens the side pouch once when its room is searched', () => {
+it('opens the side pouch once when its search drop is collected', () => {
   const s=createGame(1), room=s.rooms.find(r=>r.pouchCache)!;
   expect(s.rooms.filter(r=>r.pouchCache)).toHaveLength(1);
   s.groups=[]; s.hero.at=room.id; room.knowledge='cleared';
   expect(packWidth(s)).toBe(6);
   expect(issue(s,{type:'search',room:room.id})).toBeNull();
-  expect(advance(s,6)).toContainEqual({type:'pouch'});
+  advance(s,6);
+  const pouch=s.hero.items.find(i=>i.def==='pouch')!;
+  expect(pouch.place).toEqual({type:'floor',room:room.id});
+  expect(packWidth(s)).toBe(6);
+  const events: import('../src/sim').GameEvent[]=[];
+  expect(issue(s,{type:'pickUp',item:pouch.id},events)).toBeNull();
+  expect(events).toContainEqual({type:'pouch'});
   expect(packWidth(s)).toBe(8);
   expect(issue(s,{type:'search',room:room.id})).toBe('alreadySearched');
 });
@@ -89,8 +97,8 @@ it('consumes exactly one twin, caps the headline at +3 and refuses a capped targ
 
 it('drinks one dose, caps stacks at three and only allows pocket drinking during combat', () => {
   const s=createGame(4), a=grant(s,'health');
-  grant(s,'health');grant(s,'health');
   const b=grant(s,'health');
+  for (const item of [a,grant(s,'health'),grant(s,'health'),b]) expect(issue(s,{type:'pickUp',item:item.id})).toBeNull();
   expect([a.count,b.count]).toEqual([3,1]);
   expect(issue(s,{type:'pocket',item:a.id})).toBeNull();
   s.act={type:'fight',t:0};s.hero.level=5;s.hero.hp=1;

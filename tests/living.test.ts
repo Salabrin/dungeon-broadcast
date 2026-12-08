@@ -110,7 +110,7 @@ describe('a living floor', () => {
         s.hero.stamina = 100;
         expect(issue(s,{type:'search',room:room.id})).toBeNull();
         expect(advance(s,6)).toContainEqual({type:'searched',room:room.id,found:room.hunch === 'worth'});
-        expect(check(s,{type:'search',room:room.id})).toBe('alreadySearched');
+        expect(check(s,{type:'search',room:room.id})).toBe(room.draught ? null : 'alreadySearched');
       }
     }
     expect(Math.min(hits, misses, directions)).toBeGreaterThan(0);

@@ -3,7 +3,7 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { RULES, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'rush';
 
@@ -19,24 +19,27 @@ export interface Result {
   camps: number;
   left: number;
   drunk: number;
+  passages: number;
 }
 
 export function equipBest(s: GameState): void {
   const here = s.hero.items.filter(i => i.place.type==='floor' && i.place.room===s.hero.at);
   for (const item of [...carried(s),...here]) {
+    if (item.place.type==='floor') {
+      const score=(i:typeof item)=>i.def==='pouch' || i.def==='pickaxe' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
+      if (!firstFit(s,item)) {
+        const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
+        if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
+      }
+      issue(s,{type:'pickUp',item:item.id});
+      if (item.place.type==='floor') continue;
+    }
     const change=changeIfWorn(s,item);
     if (change) {
       const d=change.delta;
       if (d.atk*3+d.def*2+d.sight+d.stamina/10>0) issue(s,{type:'wear',item:item.id});
     }
     if (item.def==='health' && item.place.type!=='pocket') issue(s,{type:'pocket',item:item.id});
-    if (item.place.type!=='floor') continue;
-    const score=(i:typeof item)=>i.def==='pickaxe' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
-    if (!firstFit(s,item)) {
-      const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
-      if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
-    }
-    issue(s,{type:'pickUp',item:item.id});
   }
 }
 
@@ -50,7 +53,7 @@ function winnable(s: GameState, room: Room, level: number): boolean {
   return rounds * perRound * 0.8 < maxHp(s.hero.level) * 0.9;
 }
 
-export function chooseCareful(s: GameState): void {
+export function chooseCareful(s: GameState, searchRooms = true): void {
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => r.camp);
@@ -72,7 +75,13 @@ export function chooseCareful(s: GameState): void {
     return;
   }
   // Search promising rooms while already there, keeping a reserve for the trip home.
-  if (here.mark === 'cluttered' && h.stamina >= RULES.searchCost + 30 && !check(s, {type: 'search', room: here.id})) {
+  const draught = s.rooms.filter(r => r.draught && perception(s) >= RULES.passageNeeds[1] &&
+    !check(s,{type:'search',room:r.id})).sort((a,b) => dist(s,a.id)-dist(s,b.id))[0];
+  if (searchRooms && draught) {
+    issue(s,{type:'search',room:draught.id});
+    return;
+  }
+  if (searchRooms && !here.searched && here.mark === 'cluttered' && h.stamina >= RULES.searchCost + 30 && !check(s, {type: 'search', room: here.id})) {
     issue(s, {type: 'search', room: here.id});
     return;
   }
@@ -105,7 +114,7 @@ function chooseRush(s: GameState): void {
   issue(s, { type: 'go', room: targets[0]!.id });
 }
 
-export function play(seed: number, policy: Policy, maxMinutes = 240): Result {
+export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true): Result {
   const s = createGame(seed);
   while (!s.won && s.time < maxMinutes * 60) {
     if (policy==='careful' && s.hero.hp<maxHp(s.hero.level)*0.4) {
@@ -114,13 +123,14 @@ export function play(seed: number, policy: Policy, maxMinutes = 240): Result {
     }
     if (s.act.type === 'idle') {
       equipBest(s);
-      (policy === 'careful' ? chooseCareful : chooseRush)(s);
+      if (policy === 'careful') chooseCareful(s,searchRooms);
+      else chooseRush(s);
     }
     advance(s, 0.5);
   }
   return {
     seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
-    left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk,
+    left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
     cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, camps: s.rooms.filter((r) => r.camp).length,
   };
 }

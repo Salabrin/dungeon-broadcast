@@ -49,6 +49,7 @@ export interface Room {
   direction: RoomId | null;
   mark: SearchMark;
   searched: boolean;
+  draught: boolean;
   pouchCache: boolean;
   searchDraught: string | null;
   id: RoomId;
@@ -70,13 +71,21 @@ export interface Room {
   exit: boolean;
 }
 
+export interface Passage {
+  a: RoomId;
+  b: RoomId;
+  need: number;
+  found: boolean;
+}
+
 export interface Edge {
+  passage?: true;
   a: RoomId;
   b: RoomId;
   kind: 'door' | 'ladder' | 'wall';
 }
 
-export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
+export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
 
 export type Activity =
   | { type: 'idle' }
@@ -140,6 +149,7 @@ export interface GameState {
   groups: Group[];
   rooms: Room[];
   edges: Edge[];
+  passages: Passage[];
   hero: Hero;
   act: Activity;
   won: boolean;
@@ -169,7 +179,9 @@ export type GameEvent =
   | { type: 'hurt'; dmg: number }
   | { type: 'clear'; room: RoomId; empty: boolean }
   | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
-  | { type: 'loot'; item: string }
+  | { type: 'loot'; item: string; id: number }
+  | { type: 'noRoom'; item: number }
+  | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }

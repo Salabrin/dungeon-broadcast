@@ -53,14 +53,9 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
 }
 
 export function grant(s: GameState, def: string, events: GameEvent[] = []) {
-  events.push({type:'loot',item:def});
-  if (ITEMS[def]!.slot==='draught') {
-    const stack=s.hero.items.find(i=>i.def===def && i.place.type==='pack' && i.count<RULES.stackCap);
-    if (stack) { stack.count++; return stack; }
-  }
   const item: Item={id:s.hero.nextItem++,def,level:0,turn:0,count:1,usesLeft:def==='pickaxe'?RULES.pickaxeUses:0,place:{type:'floor',room:s.hero.at}};
   s.hero.items.push(item);
-  stow(s,item,events);
+  events.push({type:'loot',item:def,id:item.id});
   return item;
 }
 
@@ -75,7 +70,7 @@ export const staminaLimit = (s: GameState) => maxStamina(s.hero.level)+gearStat(
 
 export function slotFor(s: GameState, item: Item): Slot | null {
   const slot=ITEMS[item.def]!.slot;
-  if (slot==='draught' || slot==='tool') return null;
+  if (slot==='draught' || slot==='tool' || slot==='pouch') return null;
   if (slot==='ring1' && wornAt(s,'ring1') && !wornAt(s,'ring2')) return 'ring2';
   return slot;
 }
@@ -145,7 +140,14 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
     case 'turn': i.turn=order.turn; break;
     case 'pocket': i.place={type:'pocket',index:order.index ?? freePocket(s)!}; break;
     case 'leave': i.place={type:'floor',room:s.hero.at}; break;
-    case 'takeOff': case 'pickUp': stow(s,i,events); break;
+    case 'pickUp': {
+      const stack = ITEMS[i.def]!.slot === 'draught' && items.find(other =>
+        other.def === i.def && other.place.type === 'pack' && other.count + i.count <= RULES.stackCap);
+      if (stack) { stack.count += i.count; remove(); }
+      else stow(s,i,events);
+      break;
+    }
+    case 'takeOff': stow(s,i,events); break;
     case 'merge': {
       const other=items.find(o=>o.id===order.target)!;
       if (ITEMS[i.def]!.slot==='draught') {
@@ -166,6 +168,11 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
       s.stats.drunk++;
       events.push({type:'drank',item:i.def});
       break;
+  }
+  if (i.def === 'pouch' && i.place.type === 'pack') {
+    s.hero.pouch = true;
+    remove();
+    events.push({type:'pouch'});
   }
   for (const old of items) if (old.place.type==='pocket' && old.place.index>=pockets(s)) stow(s,old,events);
   s.hero.stamina=Math.min(s.hero.stamina,staminaLimit(s));

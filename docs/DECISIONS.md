@@ -5,6 +5,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 ## Decided by Gilad
 
 - 2026-12-08: the Oxygen Not Included research is filed and comes back when the settlement is designed. Of more interest now: directions where Mara must dig or excavate to get through, and bigger rooms, perhaps made by knocking down or building walls and ceilings instead of excavating whole rooms. Still an idea, not yet a decision to build.
+- 2026-12-08: P0.4 is accepted ("P04 is approved").
 - 2026-12-08: P0, P0.1, P0.2 and P0.3 are accepted ("Stages so far are accepted").
 - 2026-12-08 (after P0.3): loot drops onto the floor of the room where it is won; hovering shows its tooltip and tapping collects it, and when the pack has no room the item hops and says so. Movement out of sight can be heard as a rustle, with no hint of what or how many, at a distance set by Perception. Secret passages exist and are found only by searching, and only with enough Perception.
 - 2026-12-08: the inventory is the shape pack (option B of the mocks): items take up room and must be fitted in. This settles the "if the shape pack is chosen" lines below.
@@ -33,6 +34,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.4, by the builder): the side pouch is a one-cell floor pickup. Collecting it opens its two columns. This applies the floor-loot rule to the P0.3 expansion.
 - 2026-12-08 (P0.4): supply crates are still collected automatically. Tapping loot in another room walks Mara there first. Hearing reaches Perception + 2 rooms; only groups that move make a rustle; a rustle in a never-seen room shows a mark with no outline. Two passages a floor, both shortcuts, needing Perception 2 and 3; a search that falls short reports a draught and may be repeated; a found passage is an ordinary door, for enemies too. The in-sight label "Movement" becomes "Occupied".
 - 2026-12-08 (P0.3, by the builder): merging pickaxes adds the gained levels to the surviving tool's remaining uses. The side pouch opens its two columns as soon as it is found. D drinks the hovered pocket or pack draught.
 - 2026-12-08 (P0.2, by the builder): when several extras are in hunch range, prefer the pickaxe, then gear, then a cracked wall; equal choices favour the nearer room.

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
+import {inspectSenses} from './shot-senses.mjs';
 const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
-const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : {v:3,state:{rooms:[],time:20}};
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p03-save.json',import.meta.url),'utf8'));
 
 // Find these specific pieces by playing. Arrange them through the same gear orders as a player.
 function findPack(){
@@ -34,7 +35,8 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p03',4,legacy,async({open,folder,summary,clock})=>{
+await capture('p04',5,legacy,async({open,folder,summary,clock})=>{
+  await inspectSenses({open,folder,summary});
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');
   const room=await opening.evaluate(()=>window.__game.roomPoint(1));

@@ -47,6 +47,28 @@ Push the branch, fill in the section below, report. Do not merge. The planner re
 
 ---
 
-Built: not yet.
+## Built
 
-Verdict: not played yet.
+2026-12-08, from main `f4d2e40`. Tested game commit `f3d44ed` on `stage/p0.4-senses`. Footer `Prototype build f3d44ed (2026-12-08 18:07 UTC)`.
+
+**Checks.** Production build and type-check passed. All 50 rules tests passed across five files. On the same 30 seeds the careful player also finished 30/30 with searching disabled and zero passages found. Tests cover clear/search drops, atomic refusals, interrupted pickups, anonymous rustles, enemy traversal, truthful hunches, repeat searches, save/reload and deterministic replay.
+
+**Before** (`npm run bot 30` on main; passages did not exist)
+
+```text
+careful: 30/30 finished | minutes 13.1 | level 6.1 | knockouts 0.3 | cleared 30.0/31.0 | scouted 27.7 | camps 5.1 | left behind 3.8 | drunk 1.0
+rush: 3/30 finished | minutes 229.5 | level 4.5 | knockouts 339.6 | cleared 9.8/31.0 | scouted 0.0 | camps 1.0 | left behind 0.0 | drunk 0.0
+```
+
+**After** (same seeds and time limit)
+
+```text
+careful: 30/30 finished | minutes 13.1 | level 6.1 | knockouts 0.3 | cleared 30.0/31.0 | scouted 28.0 | camps 4.8 | left behind 4.3 | drunk 1.2 | passages found 1.0
+rush: 2/30 finished | minutes 225.8 | level 4.6 | knockouts 341.7 | cleared 9.7/31.0 | scouted 0.0 | camps 1.0 | left behind 0.0 | drunk 0.0 | passages found 0.0
+```
+
+**Browser.** Read all 16 PNGs in `artifacts/shots/p04-2026-12-08T18-07-44-919Z/` locally. Shots 09 through 15 show the drop at its apex, both full cards, refused pickup, an anonymous rustle in the dark, a draught, and the same passage open at Perception 3. Verified real clicks to search, collect and walk back for loot, a phone-width touch pickup, the opening minute, pack controls and save round-trip. A progressed P0.3 save started a fresh 32-room floor at time zero. Clock 1.00×. Zero console or page errors.
+
+**Known limits.** The careful player still cleared 30.0 of 31 rooms. At phone width, floor icons and pack labels are small. Touch was checked in Chrome emulation at 420 px. The planner owns republication and Gilad's play verdict is pending.
+
+Verdict: accepted by Gilad on 2026-12-08 ("P04 is approved"). Merged to main.
