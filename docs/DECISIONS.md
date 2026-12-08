@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08: room actions are icons on the things themselves (option A of board 6 on the mock canvas, picked on a card): each thing Mara can act on carries its own icon, and the side panel of room buttons goes away.
 - 2026-12-08 (after playing P0.6): P0.5 and P0.6 are accepted ("P0.5 and 0.6 approved"). Changes asked for: an enemy in the next room is not seen before it is scouted; gear slots are bigger, and the item being dragged matches the slot's scale; entering a room attempts to scout its enemies at once; the fog of war is pierced only for rooms in a direct line of sight from Mara's room, through a straight series of openings with no bends; the room-actions interface is to be improved from options and references.
 - 2026-12-08: P0 to P0.6 are accepted and on main. The decisions those stages were built from are in history: [P0 to P0.4](history/DECISIONS-2026-12-08.md), [P0.5 and P0.6](history/DECISIONS-2026-12-08-b.md).
 - 2026-12-08: show, do not write. Nothing a room, enemy or item is gets written on the map; levels sit on plates above each enemy, room states are drawn, intuition is shown in the room, rooms have no names and a look per family. Words stay in panels, hover lines, tooltips and the log.
@@ -26,6 +27,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.8): the time sits under each icon and the full cost is on a hover card; a thing with two possible ways (rubble by hand or pickaxe) asks which, so a tool use is never spent unasked; selecting another room puts go and scout icons on it and orders nothing by itself; a missing tool shows as a dashed amber icon, a refused action as a dimmed one, a running job as a ring with × only where it can be interrupted today; on touch the first tap shows the cost and the second commits; keys 1 to 9 and Tab with Enter work the icons; camp is an icon on a clear patch of floor; the stage changes no rule.
 - 2026-12-08 (P0.7): a sight line runs along Mara's row through doors and along her column through ladders, as far as her Perception, and stops at a wall, rubble, a barricade or an unfound passage. A room in sight shows what it is and what lies in it, never who is in it. Movement within hearing still shows as a brief ripple. Entering a room reads its enemies as if scouted, without the risk of being noticed and without training the scouting skill. Gear sockets are drawn at twice their P0.6 size or more, and a dragged item is always drawn at the scale of whatever is under it.
 - Every rule and number chosen by an agent for P0 to P0.6 stands as built. Gilad accepted those stages by playing them and has not ruled on the lines one by one: [P0 to P0.4](history/DECISIONS-2026-12-08.md), [P0.5 and P0.6](history/DECISIONS-2026-12-08-b.md).
 - 2026-12-08: Fights resolve by themselves; the player's only input during one is to retreat.
