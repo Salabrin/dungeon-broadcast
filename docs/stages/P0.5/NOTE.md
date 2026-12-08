@@ -59,6 +59,24 @@ Push the branch, fill in the section below, report. Do not merge. The planner re
 
 ## Built
 
-Not built yet.
+Built 2026-12-08 from main `aa5c981`. Tested commit `0c07ec1` on `stage/p0.5-walls`. Footer `Prototype build 0c07ec1 (2026-12-08 19:11 UTC)`.
+
+**Rules.** Production build and type-check passed. All 63 tests passed across six files. Seeds 1–30 each had three rubble edges, one multi-room pocket and two loop detours. Both the player who never holds a pickaxe and the player who barricades at every opportunity and spends pickaxe uses on walls reached the gate on all 30 floors. Checks include costs, interruption, closed routes and senses, both axes, secret and protected walls, tool breakage, patrol turns, hunter timing and departure, dismantling under exhaustion or attack, excavation noise and exact replay across reloads. Both below-cut items shipped.
+
+**Bot comparison.** `npm run bot 30`, same seeds, means per floor. “Hand” and “pick” count completed rubble clears. Before P0.5 both policies ran against the accepted P0.4 simulation. The tool player could spend uses on cracked-wall pockets; the four new actions did not exist.
+
+```text
+Before
+hands: 30/30 finished | minutes 10.7 | knockouts 0.4 | cleared 28.0/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool:  30/30 finished | minutes 13.1 | knockouts 0.3 | cleared 30.0/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+
+After
+hands: 30/30 finished | minutes 10.8 | knockouts 0.3 | cleared 25.9/31.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool:  30/30 finished | minutes 13.5 | knockouts 0.2 | cleared 28.3/31.0 | hand 0.0 | pick 0.7 | knock-throughs 0.8 | barricades 0.0
+```
+
+**Browser.** Read all 32 PNGs in `artifacts/shots/p05-2026-12-08T19-12-00-141Z/` locally. Shots 16–20 show real map hovers and clicks, both rubble methods in progress, a missing-tool refusal, and before/after pairs for the new door, ladder and unseen room. Shots 21–25 use staged enemy positions for repeatable patrol and hunter timing. The warning remained legible off camera, accepted a click from the open pack and a tap at 420 px, and disappeared on breach. The run also played the opening minute, reloaded an attack in progress, and replaced a progressed P0.4 save with a fresh 32-room floor at time zero. Clock 1.00×, zero page or console errors.
+
+**Known limits.** The tool player averaged 2.7 more minutes and 2.4 more rooms than the hands player. The policies already differed on P0.4. The hands player could always take the detour on these seeds. Whether spending a swing feels worthwhile, and whether the warning commands attention during ordinary play, await Gilad. The public link still shows P0.4 until the planner republishes.
 
 Verdict: not played yet.
