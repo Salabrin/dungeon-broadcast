@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (after P0.3): loot drops onto the floor of the room where it is won; hovering shows its tooltip and tapping collects it, and when the pack has no room the item hops and says so. Movement out of sight can be heard as a rustle, with no hint of what or how many, at a distance set by Perception. Secret passages exist and are found only by searching, and only with enough Perception.
 - 2026-12-08: the inventory is the shape pack (option B of the mocks): items take up room and must be fitted in. This settles the "if the shape pack is chosen" lines below.
 - 2026-12-08: a rarity ladder for items, and effects that depend on which items sit next to each other in the pack, are both wanted. No stage yet ("we'll get to that at some point").
 - 2026-12-08 (P0.3, if the shape pack is chosen): item tooltips use the full card: fixed sections for name, kind line, footprint, headline number, extras, change if worn, and controls as key caps (option 1 of the mocks).
@@ -30,6 +31,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.4): supply crates are still collected automatically. Tapping loot in another room walks Mara there first. Hearing reaches Perception + 2 rooms; only groups that move make a rustle; a rustle in a never-seen room shows a mark with no outline. Two passages a floor, both shortcuts, needing Perception 2 and 3; a search that falls short reports a draught and may be repeated; a found passage is an ordinary door, for enemies too. The in-sight label "Movement" becomes "Occupied".
 - 2026-12-08 (P0.3 draft brief): the clock keeps running while the pack is open. Things left on a floor stay in that room. A side pouch found by searching adds 12 cells. Draughts stack to 3 and are drunk mid-fight only from a belt pocket. A merge adds 1 to the headline number per level, to a cap of +3. New slots get one item each.
 - 2026-12-08 (P0.3, if the shape pack is chosen): the other turning inputs are E, Space and wheel down for clockwise, Q and wheel up for the other way; a controller or touch screen gets an on-screen turn control when those are supported. "Change if worn" on a tooltip counts everything that would come off, so a two-handed weapon shows the armour lost with the shield. Until the rarity ladder is designed, P0.3 shows no rarity; the tooltip keeps the place for it.
 - 2026-12-08 (P0.3): eleven slots: head, neck, body, belt, legs, feet, hands, main hand, off hand and two rings. A two-handed weapon empties the off hand and a shield takes a two-handed weapon off. Draughts are drunk from belt pockets: one without a belt, more with one. Different kinds of equipment may share a shape; kinds are told apart by picture and colour.

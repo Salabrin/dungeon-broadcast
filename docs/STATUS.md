@@ -31,6 +31,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Next
 
 - Gilad's verdicts on P0.1, P0.2 and P0.3. Accepted branches merge in order; fixes go back to Codex.
+- P0.4, things you notice (loot on the floor, rustles, secret passages), from Gilad's notes after playing P0.3: brief ready for Codex at [stages/P0.4/NOTE.md](stages/P0.4/NOTE.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. Drinking mid-fight is a first taste of it. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
