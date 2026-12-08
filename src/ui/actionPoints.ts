@@ -11,7 +11,7 @@ export interface ActionPoint {
   key: string; kind: Kind; room: number; to?: number; title: string; order: Order;
   seconds: number; choices: ActionChoice[]; lines: string[];
   state: 'can do'|'slow way'|'refused'|'running'; progress?: number;
-  interrupt?: ActionChoice;
+  interrupt?: ActionChoice; noRoute?: boolean;
 }
 function choice(s:GameState, order:Order, label:string, seconds:number, stamina:number, line=text.cost(seconds,stamina)):ActionChoice {
   const why=check(s,order);
@@ -46,7 +46,9 @@ function destination(s:GameState, r:Room, kind:'go'|'scout'|'retreat') {
     scout ? scoutRisk(s.hero.scoutSkill) : '',r.knowledge==='detected' ? ui.unknownFacts : '',
     r.knowledge==='scouted' && !r.memory.present && r.supplies ? supplyCache : '',
     r.knowledge==='cleared' ? r.camp ? ui.campFacts : ui.clearFacts : ''];
-  return point(r.id,kind,label,[choice(s,{type:scout?'scout':'go',room:r.id},label,seconds,cost)],detail);
+  const p=point(r.id,kind,label,[choice(s,{type:scout?'scout':'go',room:r.id},label,seconds,cost)],detail);
+  if(!t) { p.noRoute=true; p.lines=p.lines.filter(line=>line!==p.choices[0].line); }
+  return p;
 }
 
 /** Derive map controls from a snapshot. Orders are always checked again by issue on activation. */

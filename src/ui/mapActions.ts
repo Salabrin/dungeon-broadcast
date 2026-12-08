@@ -121,7 +121,7 @@ export function createMapActions(issue:(o:Order)=>void) {
       if(b.dataset.icon!==icon){b.dataset.icon=icon;b.children[0].innerHTML=glyph(icon);}
       b.style.setProperty('--progress',String((p.progress ?? 0)*360)+'deg');
       const times=p.choices.filter(c=>!c.refusal).map(c=>text.time(c.seconds));
-      b.children[1].textContent=p.state==='running' ? text.time(Math.ceil(p.seconds)) : times.length>1 ? times.join(' / ') : text.time(p.seconds);
+      b.children[1].textContent=p.state==='running' ? text.time(Math.ceil(p.seconds)) : p.noRoute ? '—' : times.length>1 ? times.join(' / ') : text.time(p.seconds);
       b.children[2].textContent=String(i+1);
       if(layer.children[i]!==b) layer.insertBefore(b,layer.children[i] ?? null);
     });

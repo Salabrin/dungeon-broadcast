@@ -119,12 +119,13 @@ await capture('p08-actions',9,legacy,async({open,folder,summary,clock})=>{
   await p.click(action('search'));await frames(p);
   assert.notEqual((await state(p)).act.type,'search');
   const poor=structuredClone(s);poor.hero.supplies=0;
+  Object.assign(poor.rooms[2],{knowledge:'cleared',visited:true});observe(poor);
   const test=await open(poor);await wait(550);
   await test.hover(action('camp'));await test.waitForSelector('#action-cost:not([hidden])');
   assert.match(await test.$eval('#action-cost',e=>e.textContent),/suppl/i);
   await test.screenshot({path:folder+'/05-refused-camp.png'});
   await selectRoom(test,3);
-  assert.equal((await state(test)).act.type,'idle');assert.ok(await test.$(action('go',3)));assert.ok(await test.$(action('scout',3)));
+  assert.equal((await state(test)).act.type,'idle');for(const k of ['go','scout']) assert.equal(await test.$eval(action(k,3),b=>b.dataset.state),'can do');
   await test.screenshot({path:folder+'/06-selected.png'});
   await test.keyboard.press('Tab');
   await test.focus(action('search'));await test.keyboard.press('Tab');

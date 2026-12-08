@@ -7,7 +7,7 @@ import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
 import { roomView, knowsContents, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems } from '../ui/floorItems';
-import { roomLabel, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
+import { roomLabel, searchText, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -220,7 +220,8 @@ export class FloorScene extends Phaser.Scene {
       g.fillStyle(grey ? 0x343434 : room.inSight ? C.lit : C.dim).fillRoundedRect(x,y,W,H,5);
       this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
       g.fillStyle(grey ? 0x505050 : room.inSight ? C.floor : C.dimFloor).fillRect(x,ground,W,FLOOR);
-      this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:roomLabel(room)});
+      this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:[roomLabel(room), view.contents && room.knowledge==='cleared' ? (room.camp ? ui.campFacts : ui.clearFacts) : '',
+        view.contents ? searchText.marks[room.mark] : '', view.contents?.searched ? searchText.done : ''].filter(Boolean).join(' · ')});
       if(view.contents) this.drawSearch(s,room,x,ground,light);
       if (view.contents?.camp) {
         this.drawCamp(this.actors,x+W*.56,ground);
