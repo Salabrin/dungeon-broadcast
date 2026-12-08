@@ -4,29 +4,31 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 has been played by Gilad (2026-12-08). He asked for changes; it is not formally accepted.** The changes are stage **P0.1**, briefed and waiting for Codex: [stages/P0.1/NOTE.md](stages/P0.1/NOTE.md).
+**P0.1 is built and reviewed, not accepted. Waiting for Gilad to play it.** Brief, Codex's results and the planner's review: [stages/P0.1/NOTE.md](stages/P0.1/NOTE.md). It lives on `stage/p0.1-play-notes`; main is still P0 until Gilad accepts.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently the P0 build, `44487d5`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.1, footer stamp `b279f63 (2026-12-08 14:48 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
-- The build stamp is in the game's footer. P0 note: [stages/P0/NOTE.md](stages/P0/NOTE.md).
 
 ## What to try (for Gilad)
 
-1. Play one floor to the gate at 1× speed. It should take 15 to 25 minutes.
-2. While playing, notice: did scouting change where you went? Did stamina make you turn back on purpose? Did you want another floor?
-3. Then say what felt wrong. Pacing numbers are first guesses and are cheap to change.
+1. Take a fork on purpose: scout both ways where the route splits, then pick one. Did you want to skip the other, or did you clear both anyway?
+2. Keep scouting until Mara is spotted once. Did it read as a risk you chose, or as a bug?
+3. Find the pickaxe and use it up. With three cracked walls and two uses, did choosing feel like a decision?
+4. Search a few rooms of each mark. Is "bare" ever worth 8 stamina?
+5. Scroll to zoom all the way out and back in.
 
 ## Known wrong
 
-- Stand-in shapes for all art. No sound.
-- Balance comes from automated players only; no person has finished a floor yet.
-- Progress is kept in the browser. A new build may not load an old save.
-- The play link has not been opened by an agent inside claude.ai; it was tested as the same files served locally.
-- On a phone the map works but the panels need scrolling.
+- Every floor has the same skeleton: a straight corridor along the middle row, two side loops and three one-room cracked stubs. 200 seeds give 8 outlines. The forks are real, but floors will look alike after two or three.
+- Nothing presses the player to skip a route. The careful automated player clears 30 of 31 rooms, so "short and hard or long and easy" may play as "do both".
+- A search can hand over gear Mara already owns.
+- Zoomed all the way out, room names are hidden; select a room to read it.
+- On a phone the pack and the log need scrolling. Stand-in shapes for all art. No sound.
+- A P0 save is replaced with a fresh floor. Progress is kept in the browser.
 
 ## Next
 
-- Codex builds P0.1 on `stage/p0.1-play-notes`. Claude reviews it against the brief, then Gilad plays.
+- Gilad plays P0.1 and gives a verdict. Fixes he asks for go to Codex as a short repair brief on the same branch; then merge.
 - After that, P1 (the audience) needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
