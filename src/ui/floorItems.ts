@@ -72,6 +72,8 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         const stack=index===slots.length-1 ? pile.slice(index) : [i];
         const count=stack.reduce((total,item)=>total+item.count,0);
         for(const item of stack) representative.set(item.id,i.id);
+        if(stack.length>1) node.dataset.members=stack.map(item=>item.id).join(' ');
+        else delete node.dataset.members;
         node.dataset.count=count>1 ? String(count) : '';
         node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
         active.add(i.id);

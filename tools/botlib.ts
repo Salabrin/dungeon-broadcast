@@ -62,7 +62,7 @@ function walkingDistance(s: GameState, from: number, to: number) {
   for (const {id,steps} of queue) {
     if (id === to) return steps;
     for (const {room} of neighbours(s,id)) {
-      if (seen.has(room.id)) continue;
+      if (room.knowledge==='unknown' || seen.has(room.id)) continue;
       seen.add(room.id);
       queue.push({id:room.id,steps:steps+1});
     }

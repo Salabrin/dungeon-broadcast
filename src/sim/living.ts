@@ -101,12 +101,10 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
   let arrived: Group | undefined;
   let changed = false;
   let audible: Set<number> | undefined;
-
   const rustled = new Set<number>();
   function hearMove(group: Group, from: number, to: number) {
     if (to === s.hero.at) return;
     audible ??= new Set(hearing(s));
-
     for (const id of [from,to]) {
       if (audible.has(id) && !(group.estimate && s.rooms[id]!.inSight) && !rustled.has(id)) {
         events.push({type:'rustle', room:id});

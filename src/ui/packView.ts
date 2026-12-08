@@ -18,7 +18,7 @@ export function createPack(host:PackHost) {
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
   opener.textContent=T.open+' [I]';
   dialog.innerHTML=`<header class="pack-head"><h2 id="packTitle">${T.title}</h2><button class="ghost" id="closePack">${T.close} ×</button></header>
-  <div class="pack-scroll"><div class="pack-columns"><section><h3>${T.worn} <output id="slotHint"></output></h3><div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div>
+  <div class="pack-scroll"><div class="pack-columns"><section><h3>${T.worn} <output id="slotHint"></output></h3><div class="figure-scroll"><div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div></div>
   <h3>${T.belt}</h3><div id="pockets"></div></section>
   <section><div class="pack-caption"><h3>${T.storage}</h3><span id="spaceLeft"></span></div><div id="rack"><div id="items"></div><div id="ghost"></div></div>
   <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div></section></div>
@@ -82,7 +82,7 @@ export function createPack(host:PackHost) {
       const [left,top,w,h]=bodyPositions[slot], i=wornAt(s,slot);
       const blocked=slot==='shield' && ITEMS[wornAt(s,'weapon')?.def ?? '']?.hands===2;
       const hint=[SLOT[slot],i?name(i):blocked?T.bothHands:''].filter(Boolean).join(' · ');
-      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="left:${left}%;top:${top}%;width:${w}%;height:${h}%">${socket(slot,i)}</button>`;
+      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="left:${left}%;top:${top}%;min-width:max(44px,${w}%);min-height:max(44px,${h}%)">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
       const i=s.hero.items.find(i=>i.place.type==='pocket' && i.place.index===index);
@@ -151,6 +151,18 @@ export function createPack(host:PackHost) {
     floating.style.left=left+'px';floating.style.top=top+'px';
     floating.innerHTML=shape.map(([x,y])=>`<i style="left:${x*unit}px;top:${y*unit}px;width:${unit}px;height:${unit}px">${x===held!.ax&&y===held!.ay?icon(i):''}</i>`).join('');
   }
+  // Keep far-apart equipment and pack targets reachable during a touch drag.
+  let scrollFrame=0;
+  function scrollDrag() {
+    if(!held) return;
+    const pane=dialog.querySelector<HTMLElement>('.pack-scroll')!;
+    const box=pane.getBoundingClientRect();
+    const edge=48, y=held.py;
+    const speed=y<box.top+edge ? -Math.min(12,(box.top+edge-y)/3) :
+      y>box.bottom-edge ? Math.min(12,(y-box.bottom+edge)/3) : 0;
+    if(speed) {pane.scrollTop+=speed;drawHeld();}
+    scrollFrame=requestAnimationFrame(scrollDrag);
+  }
   function rotate(dir:number) {
     if(!held) return;
     const [w,h]=dimensions(footprint(itemById(held.id)!.def,held.turn));
@@ -165,6 +177,7 @@ export function createPack(host:PackHost) {
   }
   function endDrag(commit:boolean) {
     const order=commit && changed?target():null;
+    cancelAnimationFrame(scrollFrame);
     held=null;drawHeld();
     if(order) send(order);
   }
@@ -201,6 +214,7 @@ export function createPack(host:PackHost) {
     grabbed={x:e.clientX,y:e.clientY};changed=false;
     held={id:i.id,turn:i.turn,ax:Number(node.dataset.cx??anchor[0]),ay:Number(node.dataset.cy??anchor[1]),px:e.clientX,py:e.clientY};
     focusId=null;card.hidden=true;drawHeld();
+    if(e.pointerType==='touch') scrollFrame=requestAnimationFrame(scrollDrag);
   });
   // Additional mouse buttons during a primary drag produce mousedown, not another pointerdown.
   dialog.addEventListener('mousedown',e=>{
@@ -213,6 +227,9 @@ export function createPack(host:PackHost) {
     const node=itemElement(e.target);
     focusId=node?Number(node.dataset.item):null;
     if(focusId!==null) showCard(focusId,e.clientX,e.clientY);else card.hidden=true;
+  });
+  window.addEventListener('pointerup',e=>{
+    if(held && e.pointerType==='touch'){held.px=e.clientX;held.py=e.clientY;endDrag(true);}
   });
   window.addEventListener('mouseup',e=>{if(held && e.button===0){held.px=e.clientX;held.py=e.clientY;endDrag(true);}});
   dialog.addEventListener('pointercancel',()=>endDrag(false));

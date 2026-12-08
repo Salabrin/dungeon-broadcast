@@ -38,6 +38,10 @@ export async function inspectSight({open,folder,summary}) {
     assert.equal(bend.visited,false);
     assert.equal(s.rooms[bend.id].knowledge,'unknown');
     const p=await open(s); await settle(p);
+    await p.mouse.move(680,390);
+    await p.mouse.wheel({deltaY:300}); await settle(p);
+    const end=await point(p,far,114,0);
+    assert.ok(end.x < (await (await p.$('#map canvas')).boundingBox()).width);
     const at=await point(p,target,14,48);
     await p.mouse.move(at.x,at.y);await settle(p);
     assert.equal(await p.$eval('.enemy-card',el=>el.hidden),true);
