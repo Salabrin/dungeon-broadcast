@@ -40,4 +40,32 @@ Two traditions. Loot games (Diablo II, Path of Exile, Resident Evil 4) use recta
 
 Diablo 4 has helm, chest, gloves, legs and boots, an amulet and two rings, and a main and an off hand ([list](https://segmentnext.com/diablo-4/mechanics/item-slot-types)); the slots stand in two columns beside the character model (memory). Path of Exile 2 has helmet, body armour, gloves, boots, belt, amulet, two rings, two hands with a weapon swap, flasks and up to three charm slots, and the belt decides how many charm slots are open ([guide](https://mobalytics.gg/poe-2/guides/equipment-guide)); its slots are arranged like a body, helmet at the top, armour in the middle, weapons at the sides, belt under the armour, gloves and boots at the lower corners (memory). Diablo II draws the same arrangement over a figure, and its belts add rows of potion slots (memory).
 
-Mocks of the three options: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q
+## Turning a held item
+
+| Input | Where it is used |
+|---|---|
+| R while holding | Escape from Tarkov ([guide](https://primagames.com/tips/how-rotate-inventory-items-escape-tarkov)), Backpack Battles ([developer answer](https://steamcommunity.com/app/2427700/discussions/3/3824173836662080122)). The nearest thing to a standard. |
+| Right-click while holding | Backpack Battles (implied by the same thread), Backpack Hero and Dredge (memory). Fails on a trackpad, where both buttons cannot be held at once; that thread is a player asking for a key for this reason. |
+| E, Q | Backpack Battles accepts R or E ([thread](https://steamcommunity.com/app/2427700/discussions/0/3883851663704209395)). Q and E as a left and right pair is common where both directions exist (memory). |
+| Mouse wheel | SCUM: hold the item, hold Ctrl, scroll, 90 degrees a step ([guide](https://www.gfinityesports.com/article/scum-10-how-to-rotate-items-optimize-inventory-space)). Backpack Hero also turns on the wheel (memory). |
+| Space | DayZ (memory). |
+| Middle button | No game found that uses it by default. Harmless to accept. |
+| Controller | Dredge has separate "rotate left" and "rotate right" buttons on consoles ([controls](https://www.gamepressure.com/dredge-pc/controls/z910aa6)). Resident Evil 4 puts turning on the quick-turn button ([controls](https://www.gamepressure.com/resident-evil-4-1/keybinds/z510974)). |
+
+## Item tooltips
+
+Reading order shared by the loot games, top to bottom (Diablo 4, Path of Exile 2, Last Epoch, World of Warcraft; order from memory, contents checked where linked): name coloured by rarity; a kind line (rarity, item type, hands); one headline number (Diablo 4's Item Power and damage or armour); properties that belong to the base type; a separator; the random extra lines; a special power in its own colour; sockets; requirements; flavour text; sell value; key hints last.
+
+| Source | Finding |
+|---|---|
+| Diablo 4 | Rarities are common, magic, rare, legendary, unique and mythic; rarity sets how many extra lines an item has (magic up to 2, rare up to 4, legendary 4 and a special power). Item Power is one number that sets the range of every stat on the item. [Overview](https://www.icy-veins.com/d4/gear-systems-and-itemization-overview) |
+| Diablo 4, comparing | By default the tooltip only says whether Item Power is higher or lower than what is worn. Holding Shift, or the "Advanced Tooltip Compare" setting, compares every stat. [Article](https://www.denofgeek.com/?p=838172) |
+| Diablo 4, complaints | Players find the tooltip too tall, covering neighbouring items, and want fields hidden once learned (key hints, sell value, durability), requirements shown only when unmet, and a key to switch between short and full. [Forum thread](https://us.forums.blizzard.com/en/d4/t/suggestion-with-picture-item-tooltips-are-big-and-annoying-what-can-be-done-about-it/190622) |
+| Path of Exile 2 | Normal (white, no extra lines), magic (blue, up to 2), rare (yellow, up to 6), unique (orange, fixed). Lines that come with the base type sit above the random ones. Holding Alt with "Advanced Mods" on shows more about each line. [Guide](https://mobalytics.gg/poe-2/guides/item-modifiers) |
+| Last Epoch | Redesigned its tooltip with a default view, a comparison view and an Alt view; line tiers and ranges appear only while holding Ctrl and Alt so the default stays clean. [Developer post](https://devtrackers.gg/last-epoch/p/dc97cd1b-here-s-a-preview-of-the-new-item-tooltip-design-coming-in-patch-0-7-1-updated-06-09) |
+| World of Warcraft | Shows the worn item's full tooltip beside the hovered one; effects are prefixed "Equip:" and "Use:" (memory). |
+| Backpack Hero, Backpack Battles | The tooltip explains effects that depend on position, such as bonuses to neighbouring items, and the affected cells light up (memory). |
+
+Mechanics these tooltips carry that this game has no rule for: rarity tiers; one power number per item; random extra lines; requirements to wear; sockets; set bonuses; a special power on top-tier items; durability; sell value; flavour text; effects that depend on neighbours in the pack.
+
+Mocks of the inventory options and of three tooltip layouts: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q

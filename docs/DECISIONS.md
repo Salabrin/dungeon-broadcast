@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (P0.3, if the shape pack is chosen): turning a held item accepts every input players usually reach for: R, right-click and a press of the middle button, and whatever else is common. Item tooltips are laid out in sections instead of a block of text; the layout is still to be picked from mocked options.
 - 2026-12-08: the character has leg and foot slots, jewellery slots, a belt slot that lets her carry more draughts, and one-handed weapons, two-handed weapons and shields. The slots are drawn over the matching part of her body, following games such as Path of Exile 2 and Diablo.
 - 2026-12-08: P0.2 is approved as briefed: Perception as sight range (base 2, +1 from the lamp cap) showing presence but not detail, with remembered rooms dimmed; sit, patrol and hunt behaviours, movers allowed into cleared rooms but never camps; Intuition as its own skill with hunches that are always true. The numbers stay tunable.
 - 2026-12-08: the asks after P0.1 run as two stages, P0.2 then P0.3 (the pack). Codex builds P0.2 while the inventory is still being chosen.
@@ -26,6 +27,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.3, if the shape pack is chosen): the other turning inputs are E, Space and wheel down for clockwise, Q and wheel up for the other way; a controller or touch screen gets an on-screen turn control when those are supported. A tooltip reads top to bottom: name, kind line, footprint, headline number, extras, change if worn (counting everything that comes off), controls. Rarity appears in the mocks only as a stand-in; no rarity rule exists.
 - 2026-12-08 (P0.3): eleven slots: head, neck, body, belt, legs, feet, hands, main hand, off hand and two rings. A two-handed weapon empties the off hand and a shield takes a two-handed weapon off. Draughts are drunk from belt pockets: one without a belt, more with one. Different kinds of equipment may share a shape; kinds are told apart by picture and colour.
 - 2026-12-08 (P0.3, if the shape pack is chosen): body slots are laid over a silhouette of Mara, each at its place (asked for by Gilad). Items have small irregular shapes of 1 to 5 cells that hint at the object and turn in four directions (he asked for more than lines and squares); one shape family per kind of equipment, growing with grade.
 - 2026-12-08 (P0.3, if the shape pack is chosen): body slots sit beside the pack and gear is dragged between them. Controls are direct, as in other shape inventories: drag to move, right-click to wear or take off, a key or right-click to turn a held item, drop on a twin to merge, drop outside to leave on the floor. No side panel of buttons. Locked cells are shown as one hatched block with a lock.
