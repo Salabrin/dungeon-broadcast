@@ -23,7 +23,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
 - 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
 - 2026-12-08 (P0.1): a full rest at camp takes about 12 seconds.
-- 2026-12-08 (P0.1): a fork means two ways on that both rejoin, at least 3 rooms each, one shorter and harder; at least two per floor.
+- 2026-12-08 (P0.1): a fork means two ways forward that later rejoin, at least 3 rooms each, one shorter and harder; at least two per floor.
 - 2026-12-08 (P0.1): the wheel zooms towards the pointer and dragging pans both ways.
 - 2026-12-08: A floor is 14 rooms wide and 3 storeys deep with about 32 rooms, generated from a seed.
 - 2026-12-08: Three states of knowledge before a room is cleared (unknown, detected, scouted). Scouting gives a level range that narrows with a scouting skill that grows through use.

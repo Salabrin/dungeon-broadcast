@@ -23,7 +23,7 @@ Builder: Codex. Branch: `stage/p0.1-play-notes`. Read AGENTS.md and docs/WORKFLO
 - It pays out once (WORKFLOW, "anything that pays out").
 
 **7. More forks.** *"I want more forks, the level is feeling a little linear now."* Today a floor is one spine with stubs: about 10 rooms have three or more exits but 8 or 9 are dead ends, and there is only ever one way forward. Change `src/sim/floorgen.ts` so that:
-- Between the lift and the gate hall there are at least two stretches where the route **splits into two ways on that both lead onward and rejoin**, each way at least 3 rooms long.
+- Between the lift and the gate hall there are at least two stretches where the route **splits into two ways forward that later rejoin**, each way at least 3 rooms long.
 - The two ways differ visibly once scouted: one is shorter and about a level harder, the other longer and easier, or one holds a cracked wall or a supply room. Level should no longer come from distance alone.
 - Dead ends drop to 5 or fewer per floor and each holds something (gear, supplies or a cracked wall).
 - The floor stays 14 by 3, about 32 rooms, with the gate hall on the far right and a single way in to it. Ladders stay the minority of links.
