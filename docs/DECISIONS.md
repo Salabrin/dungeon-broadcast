@@ -1,0 +1,29 @@
+# Decisions
+
+One line each, newest first within a section. "Decided" came from Gilad in his own words. "Assumed" was chosen by an agent to keep moving; it is reversible and waits for him to confirm or change. When Gilad rules on an assumption, move the line.
+
+## Decided by Gilad
+
+- 2026-12-08: Build in TypeScript for the browser, with planning and building both in the Claude project for the first prototype. Codex may be brought in later.
+- 2026-12-08: It must be possible to ship as a Windows program on Steam (planned through a desktop wrapper).
+- 2026-12-08: Moving and fighting cost stamina. Crossing a floor should take time and involve strategy, not rapid clicking.
+- 2026-12-08: Scouting is necessary before a room's details are known.
+- 2026-12-08: Floors are significantly bigger than the 12-room mock, and more horizontal than vertical.
+- 2026-12-08: The view is the side-cut floor: rooms in cross-section, connected to each other, sometimes over more than one storey, with rooms that can be dug out with the right tool.
+- 2026-12-08: Start with the smallest playable thing and iterate: one floor, one character, basic gear, levels, enemies and exploration. More than menus and text.
+- 2026-12-08: Keep live documents small, give every stage a play link, and carry over what was learned on IdleLauncher.
+- From the brief (2026-12-08): the dungeon is a broadcast; an audience rewards under-levelled and oddly dressed parties with items that cannot be found otherwise; the main character and named companions get adaptive classes and skills, recruits use templates; a settlement layer is wanted later. Nothing specific to *Dungeon Crawler Carl* or *The Primal Hunter* may be used.
+
+## Assumed, waiting for Gilad
+
+- 2026-12-08: A floor is 14 rooms wide and 3 storeys deep with about 32 rooms, generated from a seed.
+- 2026-12-08: Three states of knowledge before a room is cleared (unknown, detected, scouted). Scouting gives a level range that narrows with a scouting skill that grows through use.
+- 2026-12-08: Health and stamina recover only while waiting in a camp. A camp costs 2 crates of supplies and supplies are scarce.
+- 2026-12-08: Exhaustion (zero stamina) slows and weakens the character but never locks the player out.
+- 2026-12-08: A knock-out costs a 12 second delay, half health on waking at the nearest camp, and the room resets. Nothing is lost for good.
+- 2026-12-08: Fights resolve by themselves; the player's only input during one is to retreat.
+- 2026-12-08: Found gear goes to a pack and the player chooses what to wear.
+- 2026-12-08: Pause, 1×, 2× and 4× speed buttons exist as a testing aid. Whether the real game has them is open.
+- 2026-12-08: A careful automated player takes about 16 minutes per floor. That is the current pacing target, to be tuned by play.
+- 2026-12-08: "Mara", "The Undercroft", all room, enemy and item names, and the repository name are stand-ins.
+- 2026-12-08: Phaser 4 draws the map, ordinary HTML draws the panels.

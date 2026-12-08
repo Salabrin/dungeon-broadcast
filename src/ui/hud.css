@@ -1,0 +1,70 @@
+/* Layout: the map is the screen. A fixed character column sits on the right; the selected room and the log run underneath the map. One dark theme by choice: it is a game screen. */
+:root{
+  color-scheme: dark;
+  --ground:#101319; --panel:#191e27; --line:#2d3644; --text:#e9ecf2; --mute:#a9b2c2;
+  --accent:#f0b64a; --good:#6fcf8a; --info:#62cfc4; --bad:#ff8d7c; --well:#11151b;
+  --display:'Chakra Petch','Trebuchet MS',sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.4}
+button{font-family:inherit;color:inherit;font-size:13px}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.app{height:100%;min-height:560px;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font-family:var(--display);font-size:18px}
+.stat{color:var(--mute);font-variant-numeric:tabular-nums}
+.speed{display:flex;margin-left:auto;border:1px solid #56617a;border-radius:6px;overflow:hidden}
+.speed button{min-height:32px;padding:0 12px;background:transparent;border:0;border-right:1px solid #56617a;cursor:pointer}
+.speed button:last-child{border-right:0}
+.speed button[aria-pressed=true]{background:var(--accent);color:#1b1407;font-weight:600}
+.ghost{min-height:32px;padding:0 12px;background:transparent;border:1px solid #56617a;border-radius:6px;cursor:pointer}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+.mapcol{min-width:0;display:flex;flex-direction:column;min-height:0}
+#map{flex:1;min-height:260px;position:relative;overflow:hidden;cursor:grab;touch-action:none}
+#map canvas{display:block}
+.under{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--panel)}
+#room{flex:1 1 300px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:150px;border-right:1px solid var(--line)}
+#room h2{margin:0;font-family:var(--display);font-size:17px}
+#room p{margin:0;color:var(--mute)}
+#room .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{min-height:40px;padding:0 16px;background:var(--accent);color:#1b1407;border:0;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--text);border:1px solid #56617a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.why{font-size:12px;color:var(--mute)}
+#log{flex:1 1 300px;margin:0;padding:12px 16px;list-style:none;height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+#log li{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log li.bad{color:var(--bad)}#log li.good{color:var(--good)}#log li.gold{color:var(--accent)}
+#log li:last-child{font-weight:600}
+aside{min-height:0;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.who{display:flex;gap:14px;align-items:flex-end}
+.who canvas{width:92px;height:118px;background:var(--well);border:1px solid var(--line);border-radius:8px}
+h2.name{margin:0;font-family:var(--display);font-size:22px}
+.sub{color:var(--mute);font-size:13px}
+.power{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
+.meter{display:flex;flex-direction:column;gap:3px}
+.meter div:first-child{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{height:8px;background:#0c0e12;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%}
+h3{margin:6px 0 0;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.slots{display:flex;flex-direction:column;gap:5px;margin:0;padding:0;list-style:none}
+.slots li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;background:var(--well);border:1px solid var(--line);border-radius:6px;font-size:13px;min-height:34px}
+.slots .k{color:var(--mute)}
+.slots .none{color:var(--mute)}
+.slots .better{color:var(--good);font-size:12px}
+.slots .worse{color:var(--mute);font-size:12px}
+.slots button{min-height:26px;padding:0 10px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:5px;cursor:pointer}
+.slots button:disabled{opacity:.45;cursor:not-allowed}
+footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel);border-top:1px solid var(--line)}
+#win{position:fixed;inset:0;background:#0b0d11e6;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#win.on{display:flex}
+#win>div{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:26px 28px;max-width:440px;display:flex;flex-direction:column;gap:12px}
+#win h2{margin:0;font-family:var(--display);font-size:24px}
+#win p{margin:0;color:var(--mute)}
+#win .btn{align-self:flex-start}
+@media (max-width:860px){
+  .app{height:auto}
+  .main{grid-template-columns:minmax(0,1fr)}
+  #map{flex:none;height:52vh;min-height:300px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}

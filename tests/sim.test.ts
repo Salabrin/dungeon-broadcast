@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { RULES, advance, check, createGame, issue, maxStamina, neighbours, route } from '../src/sim';
+import { play } from '../tools/botlib';
+
+const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+describe('floor', () => {
+  it('is wide and shallow, with every open room reachable and the exit far from the entrance', () => {
+    for (const seed of SEEDS) {
+      const s = createGame(seed);
+      expect(s.rooms.length).toBeGreaterThanOrEqual(28);
+      expect(Math.max(...s.rooms.map((r) => r.row))).toBeLessThan(RULES.rows);
+      const exit = s.rooms.find((r) => r.exit)!;
+      expect(exit.col).toBe(RULES.cols - 1);
+      expect(exit.depth).toBeGreaterThanOrEqual(RULES.cols - 1);
+      // Walk the graph ignoring knowledge: everything but sealed rooms connects without digging.
+      const seen = new Set([s.hero.at]);
+      const queue = [s.hero.at];
+      while (queue.length) for (const { room } of neighbours(s, queue.shift()!)) if (!seen.has(room.id)) { seen.add(room.id); queue.push(room.id); }
+      for (const room of s.rooms) expect(seen.has(room.id) || room.sealed, `seed ${seed} room ${room.id}`).toBe(true);
+      expect(s.rooms.some((r) => r.loot.includes('pickaxe') && !r.sealed)).toBe(true);
+    }
+  });
+
+  it('keeps the same clock whether time arrives in small frames or large chunks', () => {
+    const a = createGame(4), b = createGame(4);
+    for (let i = 0; i < 600; i++) advance(a, 1 / 60);
+    advance(b, 10);
+    expect(a.time).toBeCloseTo(10, 1);
+    expect(b.time).toBeCloseTo(10, 5);
+  });
+
+  it('replays exactly from the same seed', () => {
+    const a = play(7, 'careful');
+    const b = play(7, 'careful');
+    expect(a).toEqual(b);
+  });
+});
+
+describe('knowledge', () => {
+  it('starts with only the entrance cleared and its neighbours detected, with no details', () => {
+    const s = createGame(3);
+    const known = s.rooms.filter((r) => r.knowledge !== 'unknown');
+    expect(known.filter((r) => r.knowledge === 'cleared').map((r) => r.entrance)).toEqual([true]);
+    expect(known.length).toBe(1 + neighbours(s, s.hero.at, true).length);
+    expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(0);
+  });
+
+  it('scouting costs time and stamina and gives a level range that contains the truth', () => {
+    const s = createGame(3);
+    const target = neighbours(s, s.hero.at)[0]!.room;
+    expect(issue(s, { type: 'scout', room: target.id })).toBeNull();
+    advance(s, RULES.scoutTime - 0.5);
+    expect(target.knowledge).toBe('detected');
+    expect(s.hero.stamina).toBe(maxStamina(1) - RULES.scoutCost); // charged when the scouting starts
+    advance(s, 1);
+    expect(target.knowledge).toBe('scouted');
+    expect(target.estLo).toBeLessThanOrEqual(target.level);
+    expect(target.estHi).toBeGreaterThanOrEqual(target.level);
+  });
+
+  it('refuses orders about rooms the player has not found', () => {
+    const s = createGame(3);
+    const hidden = s.rooms.find((r) => r.knowledge === 'unknown')!;
+    expect(check(s, { type: 'go', room: hidden.id })).toBe('unknownRoom');
+    expect(route(s, s.hero.at, hidden.id)).toBeNull();
+  });
+});
+
+describe('stamina and rest', () => {
+  it('walking spends stamina, and it only comes back while idle in a camp', () => {
+    const s = createGame(5);
+    const next = neighbours(s, s.hero.at).map((n) => n.room).find((r) => r.foes.length === 0) ?? neighbours(s, s.hero.at)[0]!.room;
+    next.foes = [];
+    issue(s, { type: 'go', room: next.id });
+    advance(s, RULES.walkTime + 0.2);
+    expect(s.hero.at).toBe(next.id);
+    const after = s.hero.stamina;
+    expect(after).toBe(maxStamina(1) - RULES.walkCost);
+    advance(s, 10);
+    expect(s.hero.stamina).toBe(after); // not a camp: no recovery
+    issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
+    advance(s, RULES.walkTime + 10);
+    expect(s.hero.stamina).toBeGreaterThan(after - RULES.walkCost);
+  });
+
+  it('an exhausted hero cannot scout, and walks at half speed', () => {
+    const s = createGame(5);
+    s.hero.stamina = 0;
+    const target = neighbours(s, s.hero.at)[0]!.room;
+    expect(check(s, { type: 'scout', room: target.id })).toBe('tooTired');
+    target.foes = [];
+    issue(s, { type: 'go', room: target.id });
+    advance(s, RULES.walkTime + 0.2);
+    expect(s.hero.at).not.toBe(target.id);
+    advance(s, RULES.walkTime);
+    expect(s.hero.at).toBe(target.id);
+  });
+});
+
+describe('rewards', () => {
+  it('a room pays out once, and a knockout returns the hero to a camp with the enemies healed', () => {
+    const s = createGame(9);
+    const target = neighbours(s, s.hero.at)[0]!.room;
+    target.foes = [{ kind: 'warden', level: 8, hp: 500, maxHp: 500, atk: 40, xp: 1 }];
+    issue(s, { type: 'go', room: target.id });
+    advance(s, 30);
+    expect(s.stats.knockouts).toBe(1);
+    expect(s.rooms[s.hero.at]!.camp).toBe(true);
+    expect(target.foes[0]!.hp).toBe(500);
+    expect(target.knowledge).not.toBe('cleared');
+    target.foes[0]!.hp = 1;
+    target.loot = ['pot'];
+    advance(s, 60);
+    issue(s, { type: 'go', room: target.id });
+    advance(s, 30);
+    expect(target.knowledge).toBe('cleared');
+    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
+    advance(s, 10);
+    issue(s, { type: 'go', room: target.id });
+    advance(s, 10);
+    expect(s.hero.pack.filter((i) => i === 'pot')).toHaveLength(1);
+    expect(s.stats.cleared).toBe(1);
+  });
+});
+
+describe('natural play', () => {
+  it('a careful automated player finishes every floor from a fresh start, in a sensible time', () => {
+    for (const seed of SEEDS) {
+      const r = play(seed, 'careful');
+      expect(r.won, `seed ${seed}`).toBe(true);
+      expect(r.minutes).toBeGreaterThan(8);
+      expect(r.minutes).toBeLessThan(45);
+      expect(r.scouted).toBeGreaterThan(10);
+    }
+  });
+
+  it('rushing for the exit without scouting or resting goes badly', () => {
+    const careful = SEEDS.map((seed) => play(seed, 'careful', 60));
+    const rush = SEEDS.map((seed) => play(seed, 'rush', 60));
+    const ko = (rs: typeof rush): number => rs.reduce((n, r) => n + r.knockouts, 0);
+    expect(rush.filter((r) => r.won).length).toBeLessThan(careful.filter((r) => r.won).length);
+    expect(ko(rush)).toBeGreaterThan(ko(careful) * 5);
+  });
+});
