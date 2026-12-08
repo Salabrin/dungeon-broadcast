@@ -8,18 +8,18 @@ Why this stage: four reviews in a row found that nothing makes a player skip a r
 
 ## Three rules from Gilad (2026-12-08) that every item below must keep
 
-1. **There is always a way forward; the player can never be stuck.** From any state the gate can be reached with no tool, no supplies and no stamina. Nothing Mara builds or breaks can close that off, and nothing can trap her in a room.
+1. **There is always a way forward that does not need a tool the player might not have.** From any state the gate can be reached without any tool. That way may be slower, and it may mean going back to rest first; both are fine. Nothing Mara builds or breaks can close it off.
 2. **Each kind of obstacle asks for its own gear; for some, bare hands work but take much longer.** Obstacles are rows in a table in `content.ts`: the tool that opens it, whether hands work, and the time and stamina for each. This stage has two rows (rubble: hands or pickaxe; wall: pickaxe only) and one tool. A new obstacle or tool later must be a new row, not new code.
 3. **A barricade under attack is shown clearly.** See item 3.
 
 ## Scope
 
 **1. Rubble on the way.**
-- About 3 doors or ladders a floor start under rubble. One closes the only way into a side pocket of at least 2 rooms. The others sit on the short side of a loop, so the way round is at least 3 rooms longer. Never on an edge of the entrance, and never so that the gate needs digging.
+- About 3 doors or ladders a floor start under rubble. One closes the only way into a side pocket of at least 2 rooms. The others sit on the short side of a loop, so the way round is at least 3 rooms longer. Never on an edge of the entrance. Rubble may sit on the only way to the gate, at most once a floor, because hands always clear it; a wall, which needs a pickaxe, is never the only way anywhere the gate depends on.
 - A rubbled edge is closed to routes, sight, hearing and enemies until cleared. It is drawn as rubble as soon as either room is seen, so the player knows there is a way.
 - Mara clears it from either side. By hand: 40 seconds, 40 stamina. With a pickaxe: one use, 10 seconds, 20 stamina. The order names the edge and the method; with a pickaxe in the pack the player still chooses.
 - Clearing is an activity like digging today: it can be interrupted by an arriving group, and an interrupted clear keeps no progress.
-- Clearing by hand is never refused for tiredness. An exhausted Mara clears at the exhausted pace, as with walking.
+- Clearing by hand needs stamina like any other work. Too tired means resting first and coming back.
 - The hover line on rubble shows both ways with their time, so the player sees what the tool saves. On a wall with no pickaxe it says a pickaxe is needed.
 
 **2. Knocking through.**
@@ -46,8 +46,8 @@ Removing a wall completely so two rooms become one bigger room, and generated ha
 
 ## Checks
 
-- Rules tests: a rubbled edge is unused by routes, sight, hearing and movers until cleared; both clearing methods cost what they say and only the pickaxe one spends a use; an interrupted clear keeps nothing; a knock-through makes the right kind of edge, spends one use, reveals the far room, and is refused for the gate, for sealed rooms, without a pickaxe and when too tired; knocking a wall that hides a passage finds the passage; a barricade spends one crate, turns a patrol, holds a hunter for the set time and then breaks; a used-up pickaxe leaves the pack; a barricade under attack reports its start and its time left, and stops reporting when it breaks or the hunter leaves; Mara can always remove a barricade and can clear rubble by hand at zero stamina; over 30 seeds every floor has its rubble where the rules say and is finishable with no digging at all; over the same seeds an automated player that barricades every doorway it can afford and spends every pickaxe use on the first wall it meets still reaches the gate; replay is exact.
-- `npm run bot 30` before and after, with two careful players: one that never digs, and one that clears rubble or knocks through when it saves at least 3 rooms or opens a pocket. Report for each: minutes, knock-outs, rooms cleared, rubble cleared by hand and by pickaxe, knock-throughs, barricades. The stage has done its job if the two lines differ in minutes or in rooms cleared; if they do not, say so plainly instead of tuning until they do.
+- Rules tests: a rubbled edge is unused by routes, sight, hearing and movers until cleared; both clearing methods cost what they say and only the pickaxe one spends a use; an interrupted clear keeps nothing; a knock-through makes the right kind of edge, spends one use, reveals the far room, and is refused for the gate, for sealed rooms, without a pickaxe and when too tired; knocking a wall that hides a passage finds the passage; a barricade spends one crate, turns a patrol, holds a hunter for the set time and then breaks; a used-up pickaxe leaves the pack; a barricade under attack reports its start and its time left, and stops reporting when it breaks or the hunter leaves; Mara can always remove a barricade; over 30 seeds every floor has its rubble where the rules say and is finishable by a player who never holds a pickaxe; over the same seeds an automated player that barricades every doorway it can afford and spends every pickaxe use on the first wall it meets still reaches the gate; replay is exact.
+- `npm run bot 30` before and after, with two careful players: one that never uses a pickaxe (it clears by hand only the rubble it must), and one that clears rubble or knocks through when it saves at least 3 rooms or opens a pocket. Report for each: minutes, knock-outs, rooms cleared, rubble cleared by hand and by pickaxe, knock-throughs, barricades. The stage has done its job if the two lines differ in minutes or in rooms cleared; if they do not, say so plainly instead of tuning until they do.
 - `npm run shot` with real hovers and clicks: rubble on a door and on a ladder; a clear in progress; knockable walls marked with the hover line; a new doorway and a new ladder hole; a knock-through into an unseen room; a barricade with a patrol turned back; a barricade under attack with its bar and the warning line, once with the camera on it and once with the camera elsewhere; the hover line on rubble with and without a pickaxe; the refusal at a wall without a pickaxe. Read the PNGs. Zero console errors, clock 1.00×.
 - A P0.4 save is refused cleanly.
 
