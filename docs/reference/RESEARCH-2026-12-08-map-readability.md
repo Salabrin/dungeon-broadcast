@@ -43,6 +43,14 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 - RimWorld and StarCraft: selecting something shows a row or grid of command buttons with hotkeys at the bottom of the screen (memory).
 - Pie menus: The Sims "extensively utilized pie menus for player-directed interaction"; about 3 to 12 items fit; selection depends on direction, not distance ([Wikipedia](https://en.wikipedia.org/wiki/Pie_menu)).
 
+## Viewers (first cut of the audience)
+
+- Twitch: a red LIVE tag and a viewer count with a red dot on every live channel; chat is a right-hand column beside the player (from a [third-party description of its design](https://www.webdesignhot.com/design.md/twitch/)).
+- Streamlabs overlay widgets ([list](https://streamlabs.com/stream-widgets)): viewer count ("to inspire sharing"), chat box, event list ("recent events like follows and subs"), goals ("visual goals for follows, tips, bits, and more"), tip jar, stream boss, emote wall.
+- Hype meters: gauges that fill on viewer actions, "Reach the next tier before the countdown runs out!" ([Elgato widget](https://marketplace.elgato.com/product/hype-meter-0029bac8-b64f-4213-aa92-875b132b6737)). Twitch's Hype Train and Guitar Hero's rock meter (memory).
+- Games about being watched: Streamer Life Simulator 2, "the decisions you make during the stream will affect your viewership" ([store page](https://store.steampowered.com/app/2890830/Streamer_Life_Simulator_2/)); Content Warning gives views only after the footage is uploaded and "you don't get any feedback on why" ([guide](https://dotesports.com/content-warning/news/how-to-get-more-views-in-content-warning)), which is the opposite of what a first cut here needs; Showgunners ties fame to sponsors who give "a permanent buff you unlock from three options" at milestones ([review](https://godisageek.com/reviews/showgunners-review/)).
+- Oxygen Not Included has no audience; its top-bar vitals with a breakdown on hover and a reports screen with graphs are the nearest shape (memory).
+
 ## Planner's recommendations (not decided)
 
 1. Level: a number plate above the group, coloured against Mara's level, "?" when only heard.
@@ -51,3 +59,4 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 4. Intuition: a thought bubble with one of three signs above Mara, plus a mark left on the room.
 5. Rooms: about six families, each with a wall treatment and a few props; names on hover only.
 6. Room actions: icons on the things themselves with the time beneath and the full cost on hover, plus hotkeys; a tool-and-order-list interface kept for when Mara works from a list.
+7. Viewers: a live chip with count, change and a trend line; gains and losses fly from where they happened; a bar to the next gift; the floor graph kept for an end-of-floor summary. Chat later. Whether viewers drain while Mara rests is a rule for Gilad.

@@ -477,6 +477,78 @@ sizes.Actions = page('Actions.dc.html', '6. Room actions',
 ], 'Orders live in a toolbar in the bottom right corner: dig (G), mop (M), sweep (K), cancel (C), deconstruct (X), prioritize (P). You pick a tool and drag it over tiles, and each marked tile shows the tool’s icon until a duplicant has done it. Nobody is ordered by clicking a duplicant. Selecting a building opens a side panel with that building’s own buttons. (Corner and hotkeys are from a guide and the wiki. The marks on tiles, the 1 to 9 priority next to an active tool and the building panel are from memory.)',
   'A. It finishes what you chose on boards 3 and 4: the room already shows what is in it and where the exits are, so it should also be where you act, and the marks between rooms from P0.5 simply become the buttons. I would add hotkeys so nothing needs a precise click. Keep C for the audience phase, when Mara should carry out a list by herself; A’s icons become C’s targets, so nothing is thrown away. I would not build the list now: it is a new system and it would push the audience out again.');
 
+// ---- 7. viewers ----
+AI.gift = c => rect(-7, -3, 14, 10, c) + rect(-8, -7, 16, 4, c) + line(0, -7, 0, 7, c) + path('M 0 -7 q -5 -6 -6 -1 M 0 -7 q 5 -6 6 -1', c);
+const LIVE = '#eb0400';
+const ic = (name, cx, cy, col, sc = 0.7, w = 2) => g(`translate(${cx} ${cy}) scale(${sc})`, AI[name](st(col, w)));
+const up = (cx, cy, col, sc = 0.8) => g(`translate(${cx} ${cy}) scale(${sc})`, pline('-6,4 0,-4 6,4', st(col, 2.5)));
+function viewers(kind) {
+  let s = '';
+  if (kind === 'A') {
+    [70, 148].forEach((y, r) => [14, 146, 278].forEach((x, c) => { s += room(x, y, 128, 70, (r === 0 && c === 0) || (r === 1 && c === 2) ? { fill: C.dim } : {}); }));
+    s += hero(186, 210) + foe(236, 210) + plate(236, 160, '6', C.red);
+    s += ic('tent', 342, 118, C.mute, 1, 1.8) + plate(342, 84, '−6', C.red);
+    s += path('M 200 150 Q 230 96 296 62', st(C.green, 1.5) + '; stroke-dasharray: 2 5') + plate(236, 104, '+18', C.green);
+    s += rect(232, 8, 180, 52, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 10);
+    s += circ(246, 24, 4, `fill: ${LIVE}`) + lt(254, 28, 'LIVE', `fill: ${LIVE}; font-weight: 600; font-size: 10px`) + ic('eye', 296, 24, C.mute) + lt(308, 29, '1,284', `fill: ${C.text}; font-weight: 600; font-size: 14px`) + up(366, 24, C.green) + lt(376, 28, '+62', `fill: ${C.green}; font-weight: 600`);
+    s += pline('244,52 258,51 272,52 286,49 300,50 314,50 328,47 342,48 356,44 370,45 384,40 400,38', st(C.green, 1.6)) + circ(400, 38, 2.5, `fill: ${C.green}`);
+    s += lt(14, 242, 'What moved the number (examples, not rules)', `fill: ${C.text}; font-weight: 600`);
+    s += plate(80, 254, '+18', C.green) + text(80, 290, 'Walked in blind') + plate(210, 254, '+40', C.green) + text(210, 290, 'Beat a higher level') + plate(340, 254, '−6', C.red) + text(340, 290, 'Rested at a camp');
+    s += text(210, 316, 'The change flies from where it happened to the chip', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += rect(6, 6, 408, 24, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4);
+    s += rect(12, 11, 34, 14, `fill: ${LIVE}`, 2) + text(29, 22, 'LIVE', 'fill: #ffffff; font-weight: 600; font-size: 9px') + lt(54, 22, 'Floor 1', `fill: ${C.text}; font-weight: 600`) + lt(104, 22, '12:40 on air', 'font-size: 10px');
+    s += ic('eye', 350, 18, C.mute) + lt(362, 22, '1,284', `fill: ${C.text}; font-weight: 600`) + up(404, 18, C.green, 0.7);
+    s += rect(6, 36, 290, 178, `fill: #14110e; stroke: ${C.line}; stroke-width: 1`, 4);
+    [44, 128].forEach((y, r) => [14, 154].forEach((x, c) => { s += room(x, y, 132, 78, r === 0 && c === 1 ? { fill: C.dim } : {}); }));
+    s += hero(60, 198) + foe(112, 198) + plate(112, 148, '6', C.red);
+    s += rect(302, 36, 112, 286, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4) + lt(310, 54, 'Chat', `fill: ${C.text}; font-weight: 600`);
+    [['mossy_k', 'no scout? bold', C.teal], ['Vell', 'she is only level 4', C.amber], ['torch_fan', 'RUN', C.red], ['old_brick', 'told you, rats', C.green], ['nine_lamps', 'gift when??', C.teal], ['Vell', 'hit it hit it', C.amber], ['quietpip', 'first time here', C.mute], ['mossy_k', '+1 for the hat', C.teal]].forEach(([n, m, col], i) => {
+      const y = 76 + i * 30;
+      s += lt(310, y, n, `fill: ${col}; font-weight: 600; font-size: 9px`) + lt(310, y + 12, m, `fill: ${C.text}; font-size: 9.5px`);
+    });
+    s += ic('gift', 16, 230, C.gold, 0.6) + lt(28, 234, 'Next gift at 1,500', 'font-size: 10px') + rect(12, 240, 278, 8, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4) + rect(12, 240, 236, 8, `fill: ${C.gold}`, 4);
+    s += rect(6, 258, 290, 64, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4) + lt(12, 271, 'This floor', 'font-size: 9px');
+    const pts = '14,308 40,306 66,300 92,302 118,292 144,296 170,286 196,290 222,280 248,282 270,272 288,266';
+    s += poly(pts + ' 288,316 14,316', 'fill: rgba(95,209,197,.14)') + pline(pts, st(C.teal, 1.6));
+    s += circ(118, 292, 3, `fill: ${C.text}`) + text(118, 285, 'blind', 'font-size: 9px') + circ(222, 280, 3, `fill: ${C.text}`) + text(222, 273, 'won', 'font-size: 9px') + circ(288, 266, 3, `fill: ${C.gold}`);
+  }
+  if (kind === 'C') {
+    s += ic('eye', 24, 31, C.mute, 0.8) + lt(38, 35, '1,284', 'font-size: 11px');
+    s += rect(96, 24, 260, 14, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 7) + rect(96, 24, 161, 14, `fill: ${C.gold}`, 7) + rect(227, 24, 30, 14, 'fill: #8a6f35');
+    [[182, true], [268, false], [352, false]].forEach(([x, got]) => { s += line(x, 20, x, 42, st(got ? C.gold : '#7b88a3', 1.5)) + ic('gift', x, 11, got ? C.gold : '#7b88a3', 0.6); });
+    s += up(378, 27, C.green) + up(378, 35, C.green);
+    [56, 134].forEach((y, r) => [14, 146, 278].forEach((x, c) => { s += room(x, y, 128, 70, (r === 0 && c === 0) || (r === 1 && c === 2) ? { fill: C.dim } : {}); }));
+    s += hero(186, 196) + foe(236, 196) + plate(236, 146, '6', C.red);
+    s += line(212, 140, 254, 44, st(C.gold, 1.5) + '; stroke-dasharray: 2 5') + spark(260, 31, 8);
+    [[20, 0.15, '#5b6f96', 'Cold: viewers drift off'], [155, 0.55, C.amber, 'Warm'], [290, 0.95, C.gold, 'Hot: a gift at the mark']].forEach(([x, f, col, t]) => {
+      s += rect(x, 236, 110, 10, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 5) + rect(x, 236, Math.round(110 * f), 10, `fill: ${col}`, 5) + text(x + 55, 268, t);
+    });
+    s += spark(396, 241, 7) + text(210, 302, 'Bold moments fill it. Quiet time drains it', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'The floor with Mara in a fight she walked into blind, and a display of how many are watching', s);
+}
+sizes.Viewers = page('Viewers.dc.html', '7. Viewers',
+  'The first cut of the audience needs one thing on screen: how many are watching, and whether that is going up or down. Each option shows the same moment: Mara has just walked into a fight without scouting, against something above her level, and viewers are rising.', 1480, [
+  card('A', 'A live chip with a trend line', viewers('A'), [
+    ['How it reads', 'One chip in the corner: a red live dot, the count, an arrow with the change over the last minute, and a thin line of the last few minutes. When something moves the number, the gain or loss rises from the place it happened and flies to the chip.'],
+    ['Seen in', 'Twitch marks every live channel with a red dot and a count. Streamlabs sells a viewer count widget for overlays, “to inspire sharing”. The flying numbers are what damage numbers and coin pickups do in most action games. (The last from memory.)'],
+    ['Watch out', 'The smallest, and the clearest about cause and effect. Alone it is a counter and does not feel like a show. It needs one more element that says what viewers are for, such as a mark for the next gift.'],
+  ], true),
+  card('B', 'The whole screen as a stream', viewers('B'), [
+    ['How it reads', 'The game sits inside a stream layout: a top bar with the live badge, time on air and count; a chat column where viewers react; a bar towards the next gift; and a graph of the floor so far with pins on the moments that moved it.'],
+    ['Seen in', 'A Twitch channel page: player on the left, chat on the right. Streamlabs overlay widgets: chat box, event list, and goals, “visual goals for follows, tips, bits, and more”. Streamer Life Simulator is played inside such a layout. (Its layout from memory.)'],
+    ['Watch out', 'The strongest fantasy and the most work. Chat is writing, a lot of it, and it repeats quickly. It takes a quarter of the screen from the map and pulls against “show, don’t write”. Its voice must also stay clear of the announcer style of the books.'],
+  ]),
+  card('C', 'A crowd meter, not a count', viewers('C'), [
+    ['How it reads', 'A bar of excitement in place of a number. Bold moments fill it, quiet time drains it, and the marks along it are gifts. The paler end is what will drain next. The count sits beside it, small.'],
+    ['Seen in', 'Guitar Hero’s rock meter, a needle for how the crowd feels. Twitch’s Hype Train. (Both from memory.) Overlay hype meters, gauges that fill on viewer actions: “Reach the next tier before the countdown runs out!”'],
+    ['Watch out', 'The trend is the display itself, which is its strength. But a draining bar is a rule, not only a look: it punishes waiting, camping and being away, and an idle game should think hard before adopting that.'],
+  ]),
+], 'Nothing equivalent: there is no audience. The closest are the colony’s vital figures along the top of the screen: one number each, a warning colour when one is in trouble, a breakdown on hover, and graphs over time on a separate reports screen. That is the shape of option A: a small number always in view and its history one click away. (All from memory.)',
+  'A, with B’s gift bar under the chip, and B’s graph kept for an end-of-floor summary. The first cut has one job: to show, the instant it happens, that walking in blind or beating something above her moved the number. A does that with the least on screen and the least to write. I would hold the chat until viewers have something worth saying, and treat C’s drain as a question for you that is separate from the look: should viewers leave while Mara rests?');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -485,6 +557,7 @@ const boards = {
   'RoomKinds.dc.html': { x: 1600, y: 1460, w: 1520, h: 1250, title: '5. Rooms without names' },
   'Levels2.dc.html': { x: 3200, y: 1460, w: 1520, h: 1340, title: '1b. A level plate per enemy, read by Perception' },
   'Actions.dc.html': { x: 0, y: 2920, w: 1520, h: 1480, title: '6. Room actions' },
+  'Viewers.dc.html': { x: 1600, y: 2920, w: 1520, h: 1480, title: '7. Viewers' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
