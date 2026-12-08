@@ -3,6 +3,7 @@ import { knowsContents, type GameEvent, type GameState, type Item, type Refusal,
 import { icon, name, showItemCard } from './itemCard';
 import { REFUSAL, senses } from './strings';
 
+export type MapBox = {left:number;right:number;top:number;bottom:number};
 type Projection = (room:Room) => {x:number;y:number};
 
 export function createFloorItems(collect:(id:number)=>Refusal|null) {
@@ -42,11 +43,14 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
       if (why) {node.style.removeProperty('--from-x');feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);}
     };
     layer.append(node);
+    const picture=node.querySelector('svg')!, shape=picture.querySelector('path')!.getBBox();
+    picture.setAttribute('viewBox',`0 ${shape.y+shape.height+1-32} 32 32`);
     items.set(i.id,node);
     return node;
   }
-  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number, occupied:(r:Room)=>number[][]) {
+  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number, occupied:(r:Room,actorsOnly:boolean)=>number[][]) {
     state=s;
+    const bounds:MapBox[]=[];
     const piles=new Map<number,Item[]>();
     const active=new Set<number>();
     const representative=new Map<number,number>();
@@ -57,16 +61,23 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     }
     for(const [id,pile] of piles) {
       const room=s.rooms[id]!, center=project(room);
-      const blocked=occupied(room);
-      const size=24, slots:number[]=[];
-      // Work from the far end of the floor, leaving clear air around each prop and actor.
-      for(let x=228-size;x>=2 && slots.length<pile.length;x--) {
-        if(blocked.some(([left,right])=>x+size+2>left! && x-2<right!)) continue;
-        slots.push(x);
-        x-=size+2;
+      let size=24;
+      function floorSlots(blocked:number[][]) {
+        const slots:number[]=[];
+        for(let x=228-size;x>=2 && slots.length<pile.length;x--) {
+          if(blocked.some(([left,right])=>x+size+2>left! && x-2<right!)) continue;
+          slots.push(x);
+          x-=size+2;
+        }
+        return slots;
       }
-      const front=slots.length===0;
-      if(front) slots.push(105); // A stack on the front lip if the entire floor is occupied.
+      let slots=floorSlots(occupied(room,false));
+      // Keep one counted pile on the floor even when every prop is occupied.
+      const actors=occupied(room,true);
+      while(!slots.length && size>=8) {
+        slots=floorSlots(actors);
+        if(!slots.length) size-=2;
+      }
       slots.forEach((x,index)=>{
         const i=pile[index]!, node=items.get(i.id) ?? makeItem(i);
         const stack=index===slots.length-1 ? pile.slice(index) : [i];
@@ -77,9 +88,11 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         node.dataset.count=count>1 ? String(count) : '';
         node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
         active.add(i.id);
-        node.style.left=(center.x+(x-115)*zoom)+'px';
-        node.style.top=(center.y+(front?68:67-size)*zoom)+'px';
-        node.style.width=node.style.height=(front?20:size)*zoom+'px';
+        const left=center.x+(x-115)*zoom, bottom=center.y+67*zoom, width=size*zoom;
+        bounds.push({left,right:left+width,top:bottom-width,bottom});
+        node.style.left=left+'px';
+        node.style.top=(bottom-width)+'px';
+        node.style.width=node.style.height=width+'px';
         node.classList.toggle('remembered',!room.visible);
       });
     }
@@ -115,6 +128,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
       const p=project(s.rooms[id]!);
       mark.style.left=p.x+'px';mark.style.top=p.y+'px';
     }
+    return bounds;
   }
   function reset() {
     layer.replaceChildren();items.clear();rustles.clear();hovered=null;card.hidden=true;

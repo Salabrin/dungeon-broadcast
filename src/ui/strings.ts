@@ -227,7 +227,7 @@ export const creatureCard = {
 };
 
 export const actionText = {
-  search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
+  through:'Go through', throughBlind:'Mara walks in without scouting.', search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
   stop:'Stop',
   stopWalk:'Finish this crossing. Drop the rest.',
   stopSearch:'Only opened containers and finds stay.',

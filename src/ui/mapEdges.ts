@@ -62,7 +62,7 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
       const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
       node.setAttribute('aria-label',title);
       if (!node.hidden && (hover===key || work && !hover)) {
-        const costs=options.map(o=>o.label+(o.why==='noPickaxe' ? ' ('+o.refusal+')' : '')).join('  /  ');
+        const costs=options.map(o=>o.why ? walls.method(o.order.method)+' ('+o.refusal+')' : o.label).join('  /  ');
         detail=work ? walls.working(work.order.method,kind==='wall' || kind==='cracked')+' · '+walls.remaining(work.duration-work.t) :
           title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : '');
       }

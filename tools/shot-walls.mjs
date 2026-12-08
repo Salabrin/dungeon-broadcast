@@ -50,7 +50,8 @@ export async function inspectWalls({open,folder,summary}) {
     await p.waitForSelector('#action-cost:not([hidden])');
     const hint=await p.$eval('#action-cost',el=>el.textContent);
     if(name.includes('-') && name!=='no-tool'){
-      assert.match(hint,/40 s/);assert.match(hint,/10 s/);
+      assert.match(hint,/40 s/);
+      if(name==='door-hands') assert.doesNotMatch(hint,/10 s/); else assert.match(hint,/10 s/);
       assert.equal(hint.includes('Needs a pickaxe'),name==='door-hands');
       await snap(p,'16-rubble-'+name);
       await p.click(sel);
@@ -100,6 +101,7 @@ export async function inspectWalls({open,folder,summary}) {
   Object.assign(patrol,{estimate:[1,3],at:approach,home:approach,behaviour:'patrol',run:[approach,from,to],direction:1,due:12});
   s.groups=[patrol];observe(s);
   const p=await open(s);await wait(550);
+  await p.hover(face(to)+'[data-action=through]');
   await p.click(face(to)+'[data-action=build]');await step(p,8.3);
   await selectRoom(p,watch);
   await p.click('.map-action[data-action="go"][data-room="'+watch+'"]');await step(p,14);

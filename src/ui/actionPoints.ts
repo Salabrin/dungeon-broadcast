@@ -3,19 +3,19 @@ import { check, containerCount, edgeBetween, edgeCost, hiddenAt, neighbours, obs
 import { edgeOptions } from './edgeControls';
 import { actionText as text, living, REFUSAL, scoutRisk, searchText, senses, supplyCache, ui, walls } from './strings';
 
-type Kind = 'search'|'camp'|'go'|'scout'|'retreat'|'rubble'|'wall'|'cracked'|'build'|'remove';
+type Kind = 'through'|'search'|'camp'|'go'|'scout'|'retreat'|'rubble'|'wall'|'cracked'|'build'|'remove';
 export interface ActionChoice {
-  order: Order; label: string; seconds: number; stamina: number; line: string; refusal: string;
+  order: Order; label: string; seconds: number|null; stamina: number; line: string; refusal: string;
 }
 export interface ActionPoint {
   key: string; kind: Kind; room: number; to?: number; title: string; order: Order;
-  seconds: number; choices: ActionChoice[]; lines: string[];
+  seconds: number|null; secondary?: ActionPoint; choices: ActionChoice[]; lines: string[];
   state: 'can do'|'slow way'|'refused'|'running'; progress?: number;
   canStop?: boolean; noRoute?: boolean;
 }
 function choice(s:GameState, order:Order, label:string, seconds:number, stamina:number, line=text.cost(seconds,stamina)):ActionChoice {
   const why=check(s,order);
-  return {order,label,seconds,stamina,line,refusal:why ? REFUSAL[why] : ''};
+  return {order,label,seconds:why ? null : seconds,stamina,line:why ? label : line,refusal:why ? REFUSAL[why] : ''};
 }
 function point(room:number,kind:Kind,title:string,choices:ActionChoice[],extra:string[]=[],to?:number):ActionPoint {
   const best=choices.find(c=>!c.refusal) ?? choices[0]!;
@@ -35,7 +35,7 @@ function trip(s:GameState, room:Room, scout=false) {
     seconds+=RULES.walkTime*(stamina<=0 ? 2 : 1);
     stamina=Math.max(0,stamina-RULES.walkCost);
   }
-  return {seconds:Math.max(0,seconds-(walk?.t ?? 0)),steps:steps.length,danger:steps.some(id=>s.rooms[id]!.memory.present)};
+  return {seconds,steps:steps.length,danger:steps.some(id=>s.rooms[id]!.memory.present)};
 }
 function destination(s:GameState, r:Room, kind:'go'|'scout'|'retreat') {
   const scout=kind==='scout', t=trip(s,r,scout);
@@ -86,6 +86,12 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
       const c=edgeCost(s,o.order)!;
       return choice(s,o.order,walls.method(o.order.method),c.time,c.stamina,o.label);
     }),[options[0]!.direction,kind==='cracked' ? ui.behindWall : ''],dest.id);
+    if(kind==='build' && !(act.type==='work' && act.order.to===dest.id)) {
+      const go=destination(s,dest,'go');
+      points.push({...go, key:room.id+'-through-'+dest.id, kind:'through', room:room.id, to:dest.id,
+        title:text.through, lines:go.lines.map(line=>line===ui.unknownFacts ? text.throughBlind : line), secondary:p});
+      continue;
+    }
     if(kind==='rubble' && p.state==='can do' && options.some(o=>o.why==='noPickaxe')) p.state='slow way';
     points.push(p);
   }
@@ -95,7 +101,7 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
   }
   let running:ActionPoint|undefined, duration=0;
   if(act.type==='work') {
-    running=points.find(p=>p.to===act.order.to); duration=act.duration;
+    running=points.find(p=>p.to===act.order.to && p.kind!=='through'); duration=act.duration;
   } else if(act.type==='search' || act.type==='camp') {
     running=points.find(p=>p.kind===act.type); duration=act.type==='search'?RULES.searchTime:RULES.campTime;
   } else if(act.type==='scout' || act.type==='walk') {

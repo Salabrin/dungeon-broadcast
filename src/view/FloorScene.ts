@@ -5,8 +5,8 @@ import { RoomArt, containerTypes, containerX } from './roomArt';
 import { FOES, BOSS } from '../sim/content';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
-import { createFloorItems } from '../ui/floorItems';
+import { roomView, knowsContents, neighbours, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomLabel, searchText, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
@@ -74,7 +74,7 @@ export class FloorScene extends Phaser.Scene {
   private art!: RoomArt;
   private plates:Phaser.GameObjects.Text[]=[];
   private plateCount=0;
-  private occupied: {x:number; y:number; halfWidth:number; height:number}[] = [];
+  private occupied: {x:number; y:number; halfWidth:number; height:number; actor?:boolean}[] = [];
   private hoverZones:{x:number;y:number;w:number;h:number;line?:string;foe?:Foe;room:Room}[]=[];
   private hint=document.createElement('div');
   private card=document.createElement('div');
@@ -183,19 +183,40 @@ export class FloorScene extends Phaser.Scene {
       this.occupied.push({x:p.x,y:p.y+20/cam.zoom,halfWidth:22/cam.zoom,height:40/cam.zoom});
       return {x:cam.width/2+(p.x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(p.y-cam.midPoint.y)*cam.zoom};
     });
-    this.actions.update(s,this.host.selected(),p=>this.actionPosition(s,p));
     this.hoverZones=[];
     this.actors.clear();
     this.drawRooms(s);
     this.drawActors(s);
     this.art.end();
     this.hoverDetails(s);
-    this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom, room => {
+    const here=s.rooms[s.hero.at]!;
+    const zoom=this.cameras.main.zoom;
+    for(const {room} of neighbours(s,here.id)) {
+      const p=this.edgePosition(here,room);
+      this.occupied.push({x:p.x,y:p.y+20/zoom,halfWidth:21/zoom,height:40/zoom});
+    }
+    const blocks=this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom, (room,actorsOnly) => {
       const x=roomX(room), ground=groundY(room);
-      return this.occupied.filter(b => b.y >= ground-24 && b.y-b.height <= ground &&
+      return this.occupied.filter(b => (!actorsOnly || b.actor) && b.y >= ground-24 && b.y-b.height <= ground &&
         b.x+b.halfWidth >= x && b.x-b.halfWidth <= x+W)
         .map(b => [b.x-x-b.halfWidth,b.x-x+b.halfWidth]);
     });
+    const camera=this.cameras.main;
+    const actors:MapBox[]=this.occupied.filter(b=>b.actor).map(b=>{
+      const x=camera.width/2+(b.x-camera.midPoint.x)*camera.zoom;
+      const y=camera.height/2+(b.y-camera.midPoint.y)*camera.zoom;
+      return {left:x-b.halfWidth*camera.zoom,right:x+b.halfWidth*camera.zoom,top:y-b.height*camera.zoom,bottom:y};
+    });
+    this.actions.update(s,this.host.selected(),p=>this.actionPosition(s,p),[...blocks,...actors]);
+    const pointer=this.input.activePointer;
+    if(this.game.canvas.matches(':hover') && !pointer.isDown) {
+      const at=camera.getWorldPoint(pointer.x,pointer.y);
+      const floor=groundY(here), count=containerCount(here);
+      const onContainer=Array.from({length:Math.max(count,1)},(_,i)=>roomX(here)+containerX(i))
+        .some(x=>Math.abs(x-at.x)<17 && at.y>floor-32 && at.y<=floor);
+      const onCamp=Math.abs(roomX(here)+W*.57-at.x)<18 && Math.abs(at.y-floor+15)<17;
+      this.actions.hoverThing(here.id,onContainer?'search':onCamp?'camp':null);
+    }
     if (this.follow && !this.dragFrom) {
       const cam = this.cameras.main;
       const pos = this.heroPos(s);
@@ -386,6 +407,7 @@ export class FloorScene extends Phaser.Scene {
   private drawActors(s: GameState): void {
     const g = this.actors;
     this.plateCount=0;
+    const hero=this.heroPos(s);
     for (const room of s.rooms) {
       if(!room.memory.present) continue;
       const group=room.inSight ? groupAt(s,room.id) : undefined;
@@ -401,7 +423,6 @@ export class FloorScene extends Phaser.Scene {
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(foe.kind)*1.15;
         this.parts(g,foeParts(foe.kind),x,ground,1.15,alpha,fight && this.flash.has('foe:'+i));
-        this.occupied.push({x,y:ground,halfWidth:30,height});
         if(fight) this.bar(g,x,ground-height-7,36,foe.hp/foe.maxHp,C.bad);
         const level=readLevel(s,room,foe);
         const label=level ? level[0]===level[1] ? String(level[0]) : level.join('–') : '?';
@@ -409,9 +430,13 @@ export class FloorScene extends Phaser.Scene {
         const plate=this.plates[this.plateCount] ?? this.add.text(0,0,'',{fontFamily:FONT,fontSize:'14px',
           fontStyle:'bold',backgroundColor:'#10151c',padding:{x:5,y:1}}).setOrigin(.5,1).setResolution(2).setDepth(6);
         this.plates[this.plateCount++]=plate;
-        const top=ground-height-(fight ? 10 : 3);
-        plate.setPosition(x,top).setText(label).setColor(colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
+        plate.setText(label);
+        let top=ground-height-(fight ? 10 : 3);
+        if(Math.abs(x-hero.x)<32+plate.width/2 && top>hero.y-92 && top-plate.height<hero.y)
+          top=hero.y-94;
+        plate.setPosition(x,top).setColor(colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
         const h=ground-top+plate.height;
+        this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         this.hoverZones.push({x,y:ground-h/2,w:Math.max(38,plate.width),h,room,foe});
       });
     }
@@ -419,7 +444,7 @@ export class FloorScene extends Phaser.Scene {
     // The hero.
     const p = this.heroPos(s);
     const h = s.hero;
-    this.occupied.push({x:p.x,y:p.y,halfWidth:s.act.type==='ko' ? 94 : 41,height:90});
+    this.occupied.push({x:p.x,y:p.y,halfWidth:s.act.type==='ko' ? 94 : 32,height:90,actor:true});
     const hit = this.flash.has('hero');
     if (s.act.type === 'ko') {
       g.save();

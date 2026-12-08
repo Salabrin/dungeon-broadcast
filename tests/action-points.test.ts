@@ -17,11 +17,30 @@ describe('map action points',()=>{
   it('puts the remaining search and each physical edge on exactly one thing',()=>{
     const s=storeroom(); issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
     const before=structuredClone(s), points=actionPoints(s);
-    expect(points.map(p=>[p.kind,p.to])).toEqual([['search',undefined],['rubble',0],['build',2],['wall',3]]);
+    expect(points.map(p=>[p.kind,p.to])).toEqual([['search',undefined],['rubble',0],['through',2],['wall',3]]);
+    expect(points[2].order).toEqual({type:'go',room:2});
+    expect(points[2].secondary?.order).toEqual({type:'edge',from:1,to:2,method:'build'});
     expect(points[0].seconds).toBe(RULES.searchTime/2);
     expect(points[0].choices[0].stamina).toBe(RULES.searchCost/2);
     expect(points[1].choices.map(c=>c.refusal)).toEqual(['','']);
     expect(s).toEqual(before);
+  });
+  it('omits a finished search and omits times from refused points and choices',()=>{
+    const s=storeroom(); s.rooms[1].searched=true;
+    const points=actionPoints(s);
+    expect(points.some(p=>p.kind==='search')).toBe(false);
+    const wall=points.find(p=>p.kind==='wall')!;
+    expect(wall.seconds).toBeNull();
+    expect(wall.choices[0].seconds).toBeNull();
+    expect(wall.lines.join(' ')).not.toMatch(/\d+ s\b/);
+  });
+  it('changes only the running duration between ticks of the same crossing',()=>{
+    const s=storeroom();
+    issue(s,{type:'go',room:2});
+    const times=()=>actionPoints(s,4).filter(p=>p.state!=='running').map(p=>[p.key,p.seconds,...p.lines]);
+    const before=times(); advance(s,.5);
+    expect(times()).toEqual(before);
+    expect(actionPoints(s).find(p=>p.state==='running')?.seconds).toBe(RULES.walkTime-.5);
   });
   it('explains the slow way and refuses walls without a tool',()=>{
     const s=storeroom(), points=actionPoints(s);

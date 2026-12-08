@@ -1,5 +1,5 @@
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { knowsContents, readOccupants, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
@@ -222,13 +222,26 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   }
   if (s.act.type === 'walk' && s.act.path.length) {
     // Finish the step already under way, then follow the new route.
-    s.act = { type: 'walk', path: [s.act.path[0]!, ...path], via: s.act.via, t: s.act.t, after };
+    s.act.path = [s.act.path[0]!, ...path];
+    s.act.after = after;
   } else if (path.length) {
     s.act = { type: 'walk', path, via: null, t: 0, after };
+    readCrossing(s);
   } else {
     begin(s, after, events);
   }
   return null;
+}
+
+function readCrossing(s: GameState): void {
+  if (s.act.type !== 'walk') return;
+  const room = s.rooms[s.act.path[0]!]!;
+  const group = groupAt(s, room.id);
+  s.act.blind = !!group && !group.estimate;
+  if (!room.visited) {
+    room.readOnApproach = true;
+    readOccupants(s, room, true);
+  }
 }
 
 function begin(s: GameState, after: After, events: GameEvent[]): void {
@@ -309,6 +322,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'walk': {
+      if (act.blind === undefined) readCrossing(s); // Resume a crossing from an older save.
       act.t += dt;
       if (act.t < RULES.walkTime * (exhausted(s) ? 2 : 1)) return;
       if (exhausted(s)) h.hp = Math.max(1, h.hp - RULES.exhaustedWalkHp);
@@ -317,8 +331,10 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       h.at = act.path.shift()!;
       act.t = 0;
       const room = s.rooms[h.at]!;
-      const group = groupAt(s, room.id);
-      const blind = !!group && !group.estimate;
+      // A different, unread group can move in after the door opened.
+      const occupant = groupAt(s, room.id);
+      const blind = !!act.blind || (!!occupant && !occupant.estimate);
+      delete room.readOnApproach;
       arrive(s, room, events);
       if (room.knowledge !== 'cleared' || groupAt(s, room.id)) {
         const alive = foesAt(s, room.id).filter((f) => f.hp > 0);
@@ -332,6 +348,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         }
       } else if (!act.path.length) {
         begin(s, act.after, events);
+      } else {
+        readCrossing(s);
       }
       return;
     }

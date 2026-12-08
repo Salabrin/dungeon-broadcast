@@ -173,24 +173,12 @@ export async function inspectSenses({open,folder,summary}) {
   await shot(secret,'15-phone-passage');
   const loose=await secret.evaluate(()=>{const s=window.__game.state();return s.hero.items.find(i=>i.place.type==='floor' && i.place.room===s.hero.at)?.id;});
   assert.ok(loose);
-  // On a narrow screen an action ring can cover the middle of the floor item.
-  // Hit-test the actual item and tap the centre of its widest exposed span.
-  const exposed=await secret.$eval('.ground-item[data-item="'+loose+'"]',el=>{
-    const r=el.getBoundingClientRect(), cx=r.x+r.width/2, cy=r.y+r.height/2;
-    let best=null;
-    for(let y=Math.ceil(r.top);y<r.bottom;y++){
-      let width=0;
-      for(let x=Math.ceil(r.left);x<r.right;x++){
-        width=el.contains(document.elementFromPoint(x,y)) ? width+1 : 0;
-        const middle=x-(width-1)/2, distance=Math.hypot(middle-cx,y-cy);
-        if(width && (!best || width>best.width || width===best.width && distance<best.distance))
-          best={x:middle,y,width,distance};
-      }
-    }
-    return best;
-  });
-  assert.ok(exposed,'floor item has a touchable point');
-  await secret.touchscreen.tap(exposed.x,exposed.y);
+  const looseSelector='.ground-item[data-item="'+loose+'"]';
+  assert.ok(await secret.$eval(looseSelector,el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),'the middle of the item is a touch target');
+  await secret.tap(looseSelector);
   await secret.waitForFunction(id=>window.__game.state().hero.items.find(i=>i.id===id)?.place.type==='pack',{},loose);
   await secret.close();
   summary.senses={drop:found.search.seed,noRoom:found.full.save.seed,rustle:found.rustle.save.seed,passage:found.secret.save.seed};

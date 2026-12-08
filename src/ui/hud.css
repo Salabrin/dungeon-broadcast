@@ -98,7 +98,7 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 .action-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .map-action{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;padding:3px;display:grid;place-items:center;border:0;background:none;pointer-events:auto;cursor:pointer;border-radius:50%;touch-action:manipulation}
-.map-action i{width:32px;height:32px;display:grid;place-items:center;border:2px solid #f1ddaf;background:#201f22;border-radius:50%;box-shadow:0 2px 5px #08090b}
+.map-action i{width:16px;height:16px;display:grid;place-items:center;border:1px solid #928779;color:#c4bba9;background:#282629;border-radius:50%}
 .map-action svg,.action-card svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .map-action small,.map-action kbd{position:absolute;background:#17191e;color:#faeccc;padding:0 4px;border-radius:3px;font:600 11px/15px var(--body);white-space:nowrap}
 .map-action small{top:calc(100% - 3px)}
@@ -108,7 +108,18 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .map-action[data-state=refused]{cursor:help}
 .map-action[data-state=refused] i{border:1px dotted #c0b7aa;color:#b4ad9f;background:#27272c}
 .map-action[data-state=running] i{border:0;background:radial-gradient(circle,#252328 56%,transparent 59%),conic-gradient(#ffbe59 var(--progress),#646473 0)}
-.map-action:hover i,.map-action:focus-visible i{box-shadow:0 0 0 2px #18171b,0 0 0 4px #f5ca77}
+.map-action[hidden],.map-action small:empty,.map-action kbd:empty{display:none}
+.map-action svg{width:11px;height:11px;transform:rotate(var(--direction,0rad))}
+.map-action:is(.popped,[data-state=running]):not([data-state=refused]) i{width:32px;height:32px;color:#fff0cb;border-color:#e3c586}
+.map-action:is(.popped,[data-state=running]) svg{width:18px;height:18px}
+.map-action[data-state=refused] i{width:12px;height:12px;background:transparent;position:relative}
+.map-action[data-state=refused] i::after{content:'';position:absolute;width:130%;height:1px;background:#aaa39a;transform:rotate(-45deg)}
+.map-action[data-state=refused] svg{width:8px;height:8px}
+.map-action.secondary{width:28px;height:28px;padding:0}
+.map-action.secondary:not([data-state=refused]) i{width:21px;height:21px}
+.map-action.secondary svg{width:13px;height:13px}
+.map-action:focus-visible{outline:1px solid #ffe49e}
+.action-card button:disabled{opacity:.55}
 .action-card{position:absolute;z-index:6;max-width:min(268px,calc(100% - 8px));padding:9px 12px;border:1px solid #bb9861;border-radius:6px;background:#15181eef;color:#dcd4c6;box-shadow:0 4px 16px #08090b99;font-size:13px;cursor:auto}
 .action-card strong{display:block;color:#fff3d8;margin-bottom:3px}
 .action-card button{min-width:40px;min-height:40px;display:inline-flex;align-items:center;gap:5px;margin:6px 4px 0 0;padding:4px 9px;border:1px solid #d2b179;border-radius:20px;background:#2b2825;cursor:pointer}

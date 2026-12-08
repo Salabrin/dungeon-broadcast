@@ -4,6 +4,8 @@ import {tsImport} from 'tsx/esm/api';
 import {capture, selectRoom, frames} from './capture.mjs';
 const {createGame,issue,grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 
+const {foeHeight}=await tsImport('../src/view/looks.ts',import.meta.url);
+
 function storeroom() {
   const s=createGame(7);
   // Keep the camera's normal world and the staged west/east/below faces from the brief.
@@ -67,13 +69,113 @@ async function playFloor(open,folder,summary) {
   summary.clickFloor={seed:plan.seed,orders:plan.steps.length,gameSeconds:plan.end,won:true};
   await p.close();
 }
+async function roundTwo(open,s,folder,summary) {
+  const waitFrame=async p=>{await frames(p);await wait(220);};
+  const snap=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
+  const mixed=structuredClone(s),dest=mixed.rooms[2];
+  const group=createGame(7).groups[0];
+  Object.assign(group,{at:2,from:2,estimate:null,behaviour:'sit',movedAt:-100});
+  group.foes=[group.foes[0]];
+  mixed.groups=[group];
+  Object.assign(dest,{mark:'bare',opened:0,scouted:false,visited:false,knowledge:'detected'});
+  const loot=['pot','pickaxe','ring'].map(def=>{const item=grant(mixed,def);item.place={type:'floor',room:2};return item.id;});
+  observe(mixed);
+  const p=await open(mixed);await wait(700);
+  const door=action('through')+'[data-to="2"]';
+  await p.click(door);await waitFrame(p);await p.mouse.move(2,2);await waitFrame(p);
+  const crossing=await state(p);
+  assert.equal(crossing.act.t,0);assert.equal(crossing.act.type,'walk');assert.equal(crossing.hero.at,1);
+  assert.equal(crossing.act.blind,true);assert.ok(crossing.rooms[2].memory.present);
+  await snap(p,'11-door-opens');
+  const visibleTimes=()=>p.$$eval('.map-action small',els=>els.filter(e=>e.getClientRects().length).map(e=>[e.parentElement.dataset.state,e.textContent]));
+  assert.deepEqual(await visibleTimes(),[['running','3 s']]);
+  await p.evaluate(()=>window.__game.advance(1));await waitFrame(p);
+  assert.deepEqual(await visibleTimes(),[['running','2 s']]);
+  await snap(p,'12-one-countdown');
+  const rects=await p.evaluate(ids=>{
+    const map=document.querySelector('#map canvas').getBoundingClientRect();
+    const at=window.__game.roomPoint(2), near=window.__game.roomPoint(1), zoom=(at.x-near.x)/246;
+    const bottom=map.y+at.y+67*zoom;
+    return ids.map(id=>{
+      const el=document.querySelector('.ground-item[data-item="'+id+'"]'), r=el.getBoundingClientRect();
+      return [Math.abs(r.bottom-bottom),r.width,getComputedStyle(el).borderTopWidth,getComputedStyle(el).backgroundColor,
+        document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.ground-item')===el];
+    });
+  },loot);
+  for(const [error,width,border,bg,exposed] of rects) {
+    assert.ok(error<1 && width>0 && border==='0px' && bg==='rgba(0, 0, 0, 0)' && exposed);
+  }
+  // Inspect the same floor at reading zoom. Compare painted marker/label bounds
+  // against the three item targets, the enemy and its plate, and the walking hero.
+  await p.mouse.move(650,390);await p.mouse.wheel({deltaY:-280});await wait(350);
+  const geometry=await p.evaluate(({ids,height})=>{
+    const rect=e=>e.getBoundingClientRect();
+    const map=rect(document.querySelector('#map canvas')), c=window.__game.roomPoint(2), a=window.__game.roomPoint(1);
+    const z=(c.x-a.x)/246, floor=map.y+c.y+67*z;
+    const actor=(x,w,h)=>({left:x-w*z,right:x+w*z,top:floor-h*z,bottom:floor});
+    const foe=actor(map.x+c.x+(230*.56-115)*z,24,height+32);
+    const hero=actor(map.x+a.x+(230*.3-115+246/3)*z,32,90);
+    const items=ids.map(id=>rect(document.querySelector('.ground-item[data-item="'+id+'"]')));
+    const controls=[...document.querySelectorAll('.map-action:not([hidden]) :is(i,small,kbd)')].filter(e=>e.getClientRects().length).map(rect);
+    const hits=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
+    return {onFloor:items.every(r=>Math.abs(r.bottom-floor)<1),
+      separate:items.every((r,i)=>![foe,hero,...items.slice(i+1),...controls].some(o=>hits(r,o))),
+      clearPlates:controls.every(r=>!hits(r,foe) && !hits(r,hero))};
+  },{ids:loot,height:foeHeight(group.foes[0].kind)*1.15});
+  assert.deepEqual(geometry,{onFloor:true,separate:true,clearPlates:true});
+  await snap(p,'13-three-floor-items');await p.close();
+
+  const stairs=structuredClone(s);stairs.rooms[4].sealed=false;
+  stairs.edges.find(e=>e.b===4).kind='ladder';observe(stairs);
+  let worst=0;
+  for(const from of [1,4]) {
+    stairs.hero.at=from;stairs.rooms[from].knowledge='cleared';observe(stairs);
+    const v=await open(stairs);await wait(750);
+    for(const wheel of [0,420,-850]) {
+      if(wheel){await v.mouse.move(600,350);await v.mouse.wheel({deltaY:wheel});await wait(280);}
+      assert.ok(await v.$(action('through')+'[data-to="'+(from===1?4:1)+'"]:not([hidden])'),'ladder control visible');
+      const errors=await v.$$eval('.map-action[data-to]:not(.secondary):not([hidden])',els=>els.map(el=>{
+        const a=Number(el.dataset.room),b=Number(el.dataset.to),s=window.__game.state();
+        const A=window.__game.roomPoint(a),B=window.__game.roomPoint(b);
+        const z=(window.__game.roomPoint(1).x-window.__game.roomPoint(0).x)/246;
+        const ladder=s.rooms[a].row!==s.rooms[b].row;
+        const x=(A.x+B.x)/2+(ladder?88*z:0),y=(A.y+B.y)/2+(ladder?0:43*z);
+        const map=document.querySelector('#map canvas').getBoundingClientRect(), rect=el.getBoundingClientRect();
+        return Math.hypot(rect.left+rect.width/2-map.left-x,rect.top+rect.height/2-map.top-y);
+      }));
+      assert.ok(errors.length);worst=Math.max(worst,...errors);assert.ok(worst<1,'opening centre '+worst);
+      if(from===1 && wheel===0) await snap(v,'14-centred-ladder');
+    }
+    await v.close();
+  }
+  summary.maxOpeningErrorPx=worst;
+  const finished=structuredClone(s);
+  Object.assign(finished.rooms[1],{camp:true,searched:true,opened:2,draught:false});
+  const done=await open(finished);await wait(600);
+  assert.equal(await done.$(action('search')),null);assert.equal(await done.$(action('camp')),null);
+  await snap(done,'15-finished-room');await done.close();
+
+  const phone=await open(s);
+  await phone.setViewport({width:390,height:844,hasTouch:true,isMobile:true});await wait(850);
+  await phone.tap(door);await phone.waitForSelector('#action-cost button:nth-of-type(2)');
+  assert.deepEqual(await phone.$$eval('#action-cost button',els=>els.map(e=>e.textContent)),['Go through','Barricade']);
+  assert.equal((await state(phone)).act.type,'idle');
+  await snap(phone,'16-phone-door');
+  await phone.tap('#action-cost button:nth-of-type(2)');await frames(phone);
+  assert.equal((await state(phone)).act.order.method,'build');await phone.close();
+}
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
-await capture('p08-fix1-actions',9,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-fix2-actions',9,legacy,async({open,folder,summary,clock})=>{
   const s=storeroom(),p=await open(s);
   await wait(700);
   const shot=name=>p.screenshot({path:folder+'/'+name+'.png'});
   assert.equal(await p.$('#room'),null);
+  assert.equal(await p.$$eval('.map-action small',els=>els.filter(e=>e.getClientRects().length).length),0);
   await shot('01-storeroom');
+  const door=action('through')+'[data-to="2"]';
+  await p.hover(door);await p.waitForSelector('.map-action.secondary:not([hidden])');
+  assert.match(await p.$eval('#action-cost',e=>e.textContent),/Go through.*without scouting/);
+  await shot('01a-door-hover');
   await p.hover(action('cracked'));await p.waitForFunction(()=>document.querySelector('#action-cost')?.textContent.includes('Something is behind it.'));
   const rubble=action('rubble');
   await p.hover(rubble);await p.waitForSelector('#action-cost:not([hidden])');
@@ -132,6 +234,7 @@ await capture('p08-fix1-actions',9,legacy,async({open,folder,summary,clock})=>{
   const box=await (await phone.$(action('search'))).boundingBox();assert.ok(box.width>=40 && box.height>=40);
   await phone.screenshot({path:folder+'/08-phone.png'});
   await phone.tap('#action-cost button');assert.equal((await state(phone)).act.type,'search');await phone.close();
+  await roundTwo(open,s,folder,summary);
   await clock(p);await p.close();
   await playFloor(open,folder,summary);
 });
