@@ -85,7 +85,7 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
     const p=point(room.id,kind,title,options.map(o=>{
       const c=edgeCost(s,o.order)!;
       return choice(s,o.order,walls.method(o.order.method),c.time,c.stamina,o.label);
-    }),[options[0]!.direction],dest.id);
+    }),[options[0]!.direction,kind==='cracked' ? ui.behindWall : ''],dest.id);
     if(kind==='rubble' && p.state==='can do' && options.some(o=>o.why==='noPickaxe')) p.state='slow way';
     points.push(p);
   }

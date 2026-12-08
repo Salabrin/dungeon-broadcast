@@ -102,6 +102,7 @@ await capture('p08-actions',9,legacy,async({open,folder,summary,clock})=>{
   const shot=name=>p.screenshot({path:folder+'/'+name+'.png'});
   assert.equal(await p.$('#room'),null);
   await shot('01-storeroom');
+  await p.hover(action('cracked'));await p.waitForFunction(()=>document.querySelector('#action-cost')?.textContent.includes('Something is behind it.'));
   const rubble=action('rubble');
   await p.hover(rubble);await p.waitForSelector('#action-cost:not([hidden])');
   assert.match(await p.$eval('#action-cost',e=>e.textContent),/Bare hands.*40 s.*Pickaxe.*10 s/i);
