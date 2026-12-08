@@ -27,4 +27,17 @@ Findings 1 and 2 are closed. The rule change is small and as specified: stop is 
 10. An icon can cover an enemy's level plate in a selected room (the scout icon over a "?" plate), and at phone width a door icon can cover loose loot; the loot stays tappable at its edge.
 11. Builder's assumptions in the fix, to carry at merge: a stopped walk pays the ordinary cost of the crossing it finishes; stop uses the existing save format.
 
+## Fix round 2 (quiet icons, doors that lead somewhere)
+
+Gilad played `9abf537` and gave eight notes ([note](FIX-2.md)). The builder pushed the fix to the same branch: tip `242f147`, game code `20594b4`. Reviewed 2026-12-09.
+
+Re-run by the planner: 104 of 104 tests; build clean; `npm run shot` ran both suites, 66 earlier and 19 action captures, no console errors, clock 1.00×. Read: the room at rest, a door hovered, a door card on a phone, the moment a door opens on an occupied room, one countdown during a walk, three loose items with an enemy plate, a finished room, a ladder's control.
+
+Each note is met. A door or ladder walks Mara through on one click and warns when the room is not scouted; barricade is a small second icon on hover and a second button on the touch card. At rest an action is a 16 px dim dot inside a 40 px target and pops up with its time on hover. Unavailable actions are dotted and struck through with no time. Only the running job counts down. A finished thing has no marker. Loose loot stands unframed on the floor line. Items 9 and 10 above are closed.
+
+12. **One bot figure moved.** The rushing player's blind entries fell from 13.0 to 12.7 a floor; every other figure on all three lines is identical. Cause, from the code: a room is now read when the crossing starts, so if something interrupts that crossing (an enemy walks into her room first), she already knows the group on her next approach and that entry no longer counts as blind. It follows from the rule Gilad asked for and cannot be used as free scouting, because a crossing into an uncleared room cannot be stopped or redirected.
+13. The resting dots are very quiet. They are easy to miss on a first play, and a wall's dot still sits in the dark outside the room. For Gilad to judge.
+14. Loose loot is drawn as line pictures in one colour, which reads as "item" but not at a glance as which item.
+15. Builder's assumptions in the fix, to carry at merge: a ladder's opening is the gap between storeys, centred between its rails; movable markers give way to loot and figures, and a marker on a fixed opening hides while a figure stands in it; a room read on an interrupted approach stays known; a finished room keeps its usable exits, and a failed passage search with a draught left keeps its action.
+
 Verdict: not played yet.
