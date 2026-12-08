@@ -35,11 +35,11 @@ P0.8 on the play link; it includes P0.7 and its fix, so one play judges both. An
 ## Next
 
 - Gilad plays and gives verdicts on P0.7 and P0.8; accepted stages merge to main in order.
-- A small fix round on P0.8 once he rules on the ×: the ×, and one capture command that runs every earlier capture again.
+- P0.8 fix round 1 ([note](stages/P0.8/FIX-1.md)): Gilad ruled the × is a real stop order; plus one capture command that runs every earlier capture again. Codex, same branch; then re-review and republish.
 - Codex builds P1.0, then P1.1, one at a time. P1.0 pays nothing; P1.1 makes the count matter. Then bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- Verdicts on P0.7 and P0.8, and what the × should do: a real stop order (the planner's pick), no × at all, or as built.
+- Verdicts on P0.7 and P0.8.
 - The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn, and P1.0 adds no new control during a fight.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
