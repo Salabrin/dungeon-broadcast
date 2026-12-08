@@ -20,6 +20,8 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.1 search): marks are equally common. A search costs 8 stamina and 6 seconds. Bare/ordinary/cluttered start at 10/30/60%; every four completed searches add 5 percentage points, up to three skill levels. A find gives one crate (65%), gear from the room’s level tier (30%), or one extra two-use pickaxe per floor (5%, then a crate). Leaving early spends the stamina and leaves the room searchable.
+
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
 - 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
 - 2026-12-08 (P0.1): a full rest at camp takes about 12 seconds.

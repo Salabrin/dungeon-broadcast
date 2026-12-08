@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { ITEMS, RULES, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, toolName, mapHelp, scoutRisk, searchText, supplyCache, foes, logLine } from './strings';
+import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, foes, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -95,6 +95,10 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         title = 'Cracked wall';
         facts = ['Something is behind it.', 'Digging takes ' + RULES.digTime + ' seconds and ' + RULES.digCost + ' stamina.'];
         acts = [{ order: 'dig', label: 'Dig through', main: true }];
+      } else if (here && fighting(s)) {
+        title = ROOM[room.name] ?? 'Room';
+        const alive = room.foes.filter(f => f.hp > 0);
+        facts = [fightHere(FOE[alive[0]!.kind]![alive.length > 1 ? 1 : 0])];
       } else if (room.knowledge === 'detected') {
         title = 'Unexplored room';
         facts = ['There is a way in, and nothing else is known. Scout it from next door, or walk in blind.', scoutRisk(s.hero.scoutSkill), trip];
@@ -104,7 +108,6 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         const lv = room.estLo === room.estHi ? 'level ' + room.estLo : 'level ' + room.estLo + ' to ' + room.estHi;
         facts = [room.foes.length ? 'Scouted: ' + foes(room.foes[0]!.kind, room.foes.length) + ', about ' + lv + '. Mara is level ' + s.hero.level + '.' : room.supplies ? supplyCache : 'Scouted: quiet. Nothing is moving in there.', trip];
         acts = [{ order: 'go', label: here ? 'Fighting' : 'Enter', main: true }, { order: 'scout', label: 'Scout again' }];
-        if (here) { facts = [FOE[room.foes[0]!.kind]![room.foes.length > 1 ? 1 : 0] + ' here. Click a cleared room and choose Retreat to back out.']; acts = []; }
       } else {
         title = ROOM[room.name] ?? 'Room';
         facts = [room.camp ? 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.' : 'Cleared. No camp, so Mara does not recover here.', trip];

@@ -76,10 +76,11 @@ export class FloorScene extends Phaser.Scene {
       this.follow = false;
       const cam = this.cameras.main;
       const before = 1 / cam.zoom;
+      const originalX = cam.scrollX, originalY = cam.scrollY;
       this.setMapZoom(cam.zoom * Math.exp(-dy * 0.0015));
       // Preserve the point beneath the cursor, up to the floor bounds.
       const shift = before - 1 / cam.zoom;
-      cam.setScroll(cam.scrollX + (p.x - cam.width / 2) * shift, cam.scrollY + (p.y - cam.height / 2) * shift);
+      cam.setScroll(originalX + (p.x - cam.width / 2) * shift, originalY + (p.y - cam.height / 2) * shift);
     });
   }
 

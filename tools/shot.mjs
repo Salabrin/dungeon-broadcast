@@ -146,12 +146,20 @@ try {
   await page.mouse.move(...Object.values(await point(here)));
   await page.mouse.wheel({deltaY:150});
   await sleep(400);
-  const before = await point(here);
+  // At this zoom, height can be fully fitted. The middle storey is free of vertical edge clamping.
+  const anchor = await page.evaluate(() => {
+    const s = window.__game.state();
+    return s.rooms.find(r => r.row === 1 && r.col === s.rooms[s.hero.at].col - 1).id;
+  });
+  const before = await point(anchor);
+  const witness = await point(here);
   await page.mouse.move(before.x,before.y);
   await page.mouse.wheel({deltaY:-80});
   await sleep(400);
-  const after = await point(here);
-  assert.ok(Math.hypot(after.x-before.x,after.y-before.y) < 4, 'wheel anchor drift');
+  const after = await point(anchor);
+  const magnified = await point(here);
+  assert.ok(Math.abs(magnified.x-after.x) > Math.abs(witness.x-before.x)*1.08, 'wheel must magnify');
+  assert.ok(Math.hypot(after.x-before.x,after.y-before.y) < 4, 'wheel anchor drift ' + JSON.stringify({before,after}));
   await page.mouse.wheel({deltaY:-3000});
   await sleep(400);
   const drag = await point(here);
@@ -164,6 +172,14 @@ try {
   assert.ok(Math.abs(moved.x-drag.x)>30 && Math.abs(moved.y-drag.y)>10,'two-axis drag');
   await page.mouse.wheel({deltaY:4000});
   await sleep(400);
+  const bounds = await (await page.$('#map canvas')).boundingBox();
+  const ends = await page.evaluate(() => {
+    const s = window.__game.state();
+    return [s.rooms.find(r => r.entrance).id, s.rooms.find(r => r.exit).id];
+  });
+  const left = await point(ends[0]), right = await point(ends[1]);
+  const halfCell = (right.x - left.x) / 26;
+  assert.ok(left.x-halfCell >= bounds.x && right.x+halfCell <= bounds.x+bounds.width, 'floor fits horizontally');
   await shot('5a-whole-floor');
   await clickRoom(here);
   await page.click('#pack button[data-item]:enabled');

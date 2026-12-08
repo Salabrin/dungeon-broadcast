@@ -27,6 +27,7 @@ export const searchText = {
   odds: (p: number) => Math.round(p * 100) + '% chance of a find',
   action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
 };
+export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
 export const supplyCache = 'Quiet · supply cache';
