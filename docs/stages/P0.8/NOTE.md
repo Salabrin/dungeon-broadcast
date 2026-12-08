@@ -97,3 +97,39 @@ Exercised search, scout, camp, both rubble methods, both wall types, barricade b
 - During travel the ring measures the current crossing. Touch can choose a rubble method directly on the card opened by the first tap. Current-room controls come first in keyboard order, followed by the selected destination.
 
 Verdict: built and checked. Director play verdict pending.
+
+### Fix round 1
+
+Based on `stage/p0.8-actions` at `2f2c777`. Fix brief and planner review read from `origin/main` at `d007005`. The stop rule and tests are in `872c033`. The combined capture suite is in `b46d160`. The tested build, including the single-line Stop card, is `d01940e`. Footer stamp `Prototype build d01940e (2026-12-08 22:47 UTC)`.
+
+**Stop.** This is the first and only rule change in P0.8. The × sends `{type:'stop'}` and the card explains the consequence. Search keeps opened containers and finds. Scout, camp and edge work drop unfinished progress. All spending stands. Walking finishes the current crossing into a cleared room and drops the remaining route and follow-up. The simulation refuses stop while idle, fighting, knocked out or committed to crossing into an uncleared room. The existing floor-won refusal still applies. This supersedes the original replacement-order assumption above.
+
+**Verification.** Production build and document checks passed. `npm test` passed 100/100 tests in ten files. The new tests start, stop and restart nine jobs, compare the entire snapshot immediately across stop, exercise refusals and replay a three-crossing scout approach stopped during its first crossing. The stop-card capture checks that the consequence fits on one rendered line, clicks the real search × and checks full state equality with the pre-click snapshot except for Mara becoming idle. Both capture suites completed with zero console or page errors and measured 1.00×. The fresh seed-9 floor still won with 73 map orders.
+
+**Bot comparison.** `npm run bot 30` before and after matched byte for byte, including the unfinished-seed diagnostics. The automated players never issue stop.
+
+Before the fix
+
+```text
+hands: 30/30 finished | minutes 10.5 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.9 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.6 | blind 0.9 | hand 0.0 | pick 0.7 | knock-throughs 1.2 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+After the fix
+
+```text
+hands: 30/30 finished | minutes 10.5 | knockouts 0.2 | cleared 26.0/31.0 | scouted 23.9 | blind 0.9 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+tool: 30/30 finished | minutes 13.0 | knockouts 0.2 | cleared 27.7/31.0 | scouted 25.6 | blind 0.9 | hand 0.0 | pick 0.7 | knock-throughs 1.2 | barricades 0.0
+rush: 5/30 finished | minutes 209.1 | knockouts 209.5 | cleared 19.3/31.0 | scouted 0.0 | blind 13.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+```
+
+**Capture review.** `npm run shot` ran both suites. The earlier folder contains 66 PNGs, the same 66 filenames as the last successful P0.7 fix run. Its 67th file is `result.json`. The actions folder contains the ten P0.8 subjects plus the open Stop card and Mara waiting after the click. All 78 PNGs were inspected. Local folders are `artifacts/shots/p08-fix1-earlier-2026-12-08T22-47-25-442Z` and `artifacts/shots/p08-fix1-actions-2026-12-08T22-48-52-742Z`.
+
+- Fog, scouting and combat. The long sight line, rubble cutoff, grey unscouted interiors and dim remembered enemies still read in the junction sequence. Selecting the grey room now draws go/scout rings over its furniture. After scouting, a ring can overlap the enemy plate. Blind entry shows the retreat icon in the next room. The log spans the band that previously held room details.
+- Walls and room states. Round timed icons and nearby cards show both rubble methods and the pickaxe refusal. Running clearance shows a ring and ×. Distant marks, opened doors and ladders, the breach meter, off-camera warning and phone recenter remain visible. A lower ladder icon can sit in the dark below its room. The six families, hunches, drops, draught, passage, fight tooltips and crowded-floor loot stack are represented in the retained sequence.
+- Pack and touch. Compared the pack grid, body sockets, held footprints, gear card, upgrade label, pockets and phone layout. The visible change is the map and log behind the dialog. In the 420 px passage capture the doorway control overlaps the centre of a loose item. A tap on its exposed edge collected it in Chrome phone emulation. This remains a touch-target limitation for play review.
+
+**Assumptions.** The walk uses the ordinary arrival and crossing cost, including on its final step. Stop keeps the existing job's interruption semantics and uses the existing save format. The old seen-room panel shot keeps its filename for comparison and checks the room hover and both action cards for leaked information. All original capture subjects remain.
+
+Director play verdict pending.
