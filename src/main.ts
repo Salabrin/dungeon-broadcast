@@ -52,6 +52,11 @@ const pack = createPack({state:()=>state,order:o=>{
 }});
 
 const scene = new FloorScene({
+  collect: id => {
+    const why=issue(state,{type:'pickUp',item:id},pending);
+    if (!why && state.act.type==='walk') scene.followHero();
+    return why;
+  },
   state: () => state,
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
@@ -77,6 +82,7 @@ function newFloor(): void {
   state = createGame(freshSeed());
   selected = null;
   $('win').classList.remove('on');
+  pending=[];
   scene.reset();
   hud.clearLog();
   hud.refresh();

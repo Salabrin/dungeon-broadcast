@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
+import { senses, living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -93,8 +93,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         title = ROOM[room.name] ?? ui.room;
         facts = [room.camp ? ui.campFacts : ui.clearFacts, trip];
         acts = [{ order: 'go', label: fighting(s) ? ui.retreat : ui.go, main: true }];
-        facts.push(searchText.marks[room.mark] + ' · ' + (room.searched ? searchText.done : searchText.odds(searchChance(s, room))));
-        acts.push({ order: 'search', label: room.searched ? searchText.done : searchText.action });
+        facts.push([searchText.marks[room.mark],room.draught ? senses.draught : room.searched ? searchText.done : room.hunch || room.direction !== null ? '' : searchText.odds(searchChance(s,room))].filter(Boolean).join(' · '));
+        acts.push({ order: 'search', label: room.draught ? senses.retry : room.searched ? searchText.done : searchText.action });
         if (!room.camp) acts.push({ order: 'camp', label: ui.makeCamp });
       }
       if (!room.sealed) {

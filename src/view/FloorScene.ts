@@ -1,11 +1,13 @@
 import * as Phaser from 'phaser';
-import { RULES, groupAt, exhausted, maxHp, staminaLimit, outfit, toolsInPack, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
-import { living, foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
+import { RULES, groupAt, exhausted, maxHp, staminaLimit, outfit, toolsInPack, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { createFloorItems } from '../ui/floorItems';
+import { senses, living, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
   state(): GameState;
+  collect(id:number): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
   /** Advance the game by real seconds and return what happened. */
@@ -32,9 +34,10 @@ const ladderLeft = (r: Room): number => roomX(r) + W - 38;
 const doorLeft = (a: Room, b: Room): number => roomX(a.col < b.col ? a : b) + W;
 
 export class FloorScene extends Phaser.Scene {
+  private floorItems = createFloorItems(id=>this.host.collect(id));
   private g!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
-  private labels = new Map<RoomId, { name: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text }>();
+  private labels = new Map<RoomId, { name: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; thought: Phaser.GameObjects.Text }>();
   private follow = true;
   private dragFrom: { x: number; y: number; scrollX: number; scrollY: number; moved: boolean } | null = null;
   private flash = new Map<string, number>(); // 'hero' or 'foe:<index>' -> seconds left
@@ -91,9 +94,10 @@ export class FloorScene extends Phaser.Scene {
 
   /** Forget everything drawn for the old floor. */
   reset(): void {
-    for (const l of this.labels.values()) { l.name.destroy(); l.info.destroy(); }
+    for (const l of this.labels.values()) { l.name.destroy(); l.info.destroy(); l.thought.destroy(); }
     this.labels.clear();
     this.flash.clear();
+    this.floorItems.reset();
     this.follow = true;
   }
 
@@ -130,6 +134,7 @@ export class FloorScene extends Phaser.Scene {
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
     this.drawRooms(s);
     this.drawActors(s);
+    this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom);
     if (this.follow && !this.dragFrom) {
       const cam = this.cameras.main;
       const pos = this.heroPos(s);
@@ -141,12 +146,13 @@ export class FloorScene extends Phaser.Scene {
 
   // ---------- rooms ----------
 
-  private label(room: Room): { name: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text } {
+  private label(room: Room): { name: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; thought: Phaser.GameObjects.Text } {
     let l = this.labels.get(room.id);
     if (!l) {
       const res = Math.max(2, window.devicePixelRatio || 1);
       l = {
         name: this.add.text(roomX(room) + 9, roomY(room) + 6, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '600', color: C.text }).setResolution(res).setDepth(3),
+        thought: this.add.text(roomX(room)+103,roomY(room)+48,'',{fontFamily:FONT,fontSize:'12px',fontStyle:'italic',color:'#edcf97',wordWrap:{width:W-144}}).setResolution(res).setDepth(3),
         info: this.add.text(roomX(room) + 9, roomY(room) + 25, '', { fontFamily: FONT, fontSize: '12px', color: C.mute, wordWrap: { width: W - 60 } }).setResolution(res).setDepth(3),
       };
       this.labels.set(room.id, l);
@@ -205,8 +211,9 @@ export class FloorScene extends Phaser.Scene {
       if (room.exit && room.knowledge !== 'detected') this.drawGate(g, x + W * 0.34, y + H - FLOOR, room.knowledge === 'cleared');
       if (s.hero.at === room.id && s.act.type !== 'walk') g.lineStyle(2, C.accent, 1).strokeRoundedRect(x, y, W, H, 5);
       if (sel === room.id) g.lineStyle(3, C.info, 1).strokeRoundedRect(x - 3, y - 3, W + 6, H + 6, 7);
-      if (room.hunch) info += '\n“' + living.thought[room.hunch] + '”';
-      if (room.direction !== null) info += '\n' + living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction;
+      const thought = [room.draught ? senses.draught : '', room.hunch ? '“'+living.thought[room.hunch]+'”' : '',
+        room.direction !== null ? living.arrow(room,s.rooms[room.direction]!)+' '+living.thought.direction : ''].filter(Boolean).join('\n');
+      if (l.thought.text !== thought) l.thought.setText(thought);
       if (!room.visible) {
         g.fillStyle(C.rock,0.66).fillRoundedRect(x,y,W,H,5);
         nameColor = '#909492'; infoColor = '#969d9e';
@@ -218,6 +225,7 @@ export class FloorScene extends Phaser.Scene {
       const showLabels = this.cameras.main.zoom >= 0.60;
       l.name.setColor(nameColor).setVisible(showLabels);
       l.info.setColor(infoColor).setVisible(showLabels);
+      l.thought.setAlpha(room.visible ? 1 : 0.6).setVisible(showLabels);
     }
     // Doors, ladders and cracked walls show once one side is cleared.
     for (const e of s.edges) {
@@ -229,7 +237,7 @@ export class FloorScene extends Phaser.Scene {
         if (e.kind === 'wall') {
           g.fillStyle(0x3a312a).fillRect(x, y, GAP, 48);
           g.lineStyle(2, C.crack, 1).lineBetween(x + 2, y + 4, x + GAP - 2, y + 44).lineBetween(x + GAP - 2, y + 4, x + 2, y + 44);
-        } else g.fillStyle(C.door).fillRect(x - 1, y, GAP + 2, 48);
+        } else g.fillStyle(e.passage ? C.info : C.door).fillRect(x - 1, y, GAP + 2, 48);
       } else {
         const up = a.row < b.row ? a : b, down = up === a ? b : a;
         const x = ladderLeft(up), top = groundY(up) - 4, bottom = groundY(down);
@@ -239,7 +247,7 @@ export class FloorScene extends Phaser.Scene {
           continue;
         }
         g.fillStyle(C.rock).fillRect(x - 3, top + 4, 28, GAP + FLOOR); // hatch through the floor
-        g.fillStyle(C.ladder).fillRect(x, top, 3, bottom - top).fillRect(x + ladderWidth - 3, top, 3, bottom - top);
+        g.fillStyle(e.passage ? C.info : C.ladder).fillRect(x, top, 3, bottom - top).fillRect(x + ladderWidth - 3, top, 3, bottom - top);
         for (let ry = top + 8; ry < bottom - 4; ry += 14) g.fillRect(x, ry, ladderWidth, 3);
       }
     }
@@ -369,7 +377,6 @@ export class FloorScene extends Phaser.Scene {
         break;
       case 'noticed': this.float(hero.x + 36, hero.y - 75, noticedBeat, '#ff8d7c'); break;
       case 'levelup': this.float(hero.x, hero.y - 118, ui.level + e.level, '#f0b64a'); break;
-      case 'loot': this.float(hero.x + 30, hero.y - 60, foundName(e.item), '#f0b64a'); break;
       case 'supplies': this.float(hero.x + 30, hero.y - 40, ui.supplyGain(e.n), '#f0b64a'); break;
       default: break;
     }
