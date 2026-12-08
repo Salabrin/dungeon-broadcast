@@ -45,7 +45,7 @@ DECISIONS 2026-12-08, the P0.1 lines. No open questions.
 
 ## Deliver
 
-Republish the play link in docs/STATUS.md, update STATUS, fill in the section below, and tell Gilad the build stamp and what to try: take a fork on purpose, get caught scouting once, run out of pickaxe.
+Push the branch, fill in the section below, and report. Do not merge. The planner reviews the branch, republishes the play link (only the planner can), updates STATUS and tells Gilad the build stamp and what to try: take a fork on purpose, get caught scouting once, run out of pickaxe.
 
 ---
 

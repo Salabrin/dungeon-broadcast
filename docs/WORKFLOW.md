@@ -7,7 +7,7 @@
 1. **Brief.** The planner writes `docs/stages/<id>/NOTE.md` from the template below. Any design question the stage depends on goes to the director first, with a recommendation; the stage does not start on a guess that would be expensive to undo.
 2. **Build.** One builder, one branch (`stage/<id>-<short-name>`). Rules first, with tests; then the view; then look at it running.
 3. **Check.** Run the checks the table below calls for. Read the screenshots. Write results into the note, including what failed and what was not checked.
-4. **Deliver.** `npm run build`, republish the play link named in STATUS, update STATUS, and tell the director: the link, the build stamp, what to try, what is known to be wrong, and the fun question.
+4. **Deliver.** The builder pushes the branch and reports. The planner reviews it against the brief, runs `npm run build`, republishes the play link named in STATUS (the link belongs to the planner's account), updates STATUS, and tells the director: the link, the build stamp, what to try, what is known to be wrong, and the fun question.
 5. **Verdict.** The director plays and accepts, rejects, or accepts with changes. Record his words in the note. Findings become: fix now, carry as a known limitation with a reason to revisit, or a blocker for a named later stage. Repairs to a rejected build stay with the builder that made it.
 6. **Close.** Merge on acceptance. Add a LEARNINGS row if something will recur. Trim STATUS.
 
