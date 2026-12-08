@@ -49,7 +49,26 @@ Push the branch, fill in the section below, and report. Do not merge. The planne
 
 ---
 
-Built: not yet.
+Built: 2026-12-08, all seven items on `stage/p0.1-play-notes`. Verified footer `4cf9601 (2026-12-08 14:18 UTC)`. Search was the last gameplay addition.
+
 Results:
-Known wrong:
+
+- 22/22 rule tests passed, including the two independent forks on 30 seeds, enemy first strike, tool wear, camp rest and one search payout across retreat, knock-out and reload. Production build and documentation checks passed.
+- Chrome at 1× measured 1.00× with zero console errors. Inspected all 12 PNGs in `artifacts/shots/2026-12-08T14-20-06-596Z/`, including Mara on the ladder, the zoomed-out floor, 420 px phone view, scouting ambush and third-wall refusal. A real P0 save started a fresh 32-room floor. A P0.1 search survived reload. A separate 60-second run through real controls cleared two rooms, searched once and returned to camp.
+- The careful bot spends its picks on nearby walls and searches cluttered rooms with stamina in reserve. Its runs took 10.3–18.8 minutes. The rushing bot still goes straight for the gate. Its average includes runs stopped at 240 minutes.
+
+Before, 30 seeds:
+```text
+careful: 30/30 finished | minutes 15.7 | level 6.6 | knockouts 0.1 | cleared 30.4/31.0 | scouted 30.8 | camps 5.1
+rush: 1/30 finished | minutes 234.5 | level 5.5 | knockouts 239.7 | cleared 13.6/31.0 | scouted 0.0 | camps 1.0
+```
+
+After, same seeds:
+```text
+careful: 30/30 finished | minutes 13.1 | level 6.1 | knockouts 0.3 | cleared 30.2/31.0 | scouted 28.5 | camps 4.9
+rush: 1/30 finished | minutes 237.1 | level 3.7 | knockouts 385.8 | cleared 7.7/31.0 | scouted 0.0 | camps 1.0
+```
+
+Known wrong: phone inventory and logs require scrolling. The full-floor view hides small map labels; select a room or zoom in for details. Playtesting still needs to establish whether both routes feel tempting.
+
 Verdict: not played yet.
