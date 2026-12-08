@@ -549,6 +549,53 @@ sizes.Viewers = page('Viewers.dc.html', '7. Viewers',
 ], 'Nothing equivalent: there is no audience. The closest are the colony’s vital figures along the top of the screen: one number each, a warning colour when one is in trouble, a breakdown on hover, and graphs over time on a separate reports screen. That is the shape of option A: a small number always in view and its history one click away. (All from memory.)',
   'A, with B’s gift bar under the chip, and B’s graph kept for an end-of-floor summary. The first cut has one job: to show, the instant it happens, that walking in blind or beating something above her moved the number. A does that with the least on screen and the least to write. I would hold the chat until viewers have something worth saying, and treat C’s drain as a question for you that is separate from the look: should viewers leave while Mara rests?');
 
+// ---- 7b. the chip, big bumps and a surge ----
+const eyePill = (cx, y, t, col) => { const w = Math.round(t.length * 7.4 + 34); return rect(cx - w / 2, y, w, 20, `fill: ${C.ink}; stroke: ${col}; stroke-width: 1.5`, 10) + ic('eye', cx - w / 2 + 14, y + 10, col, 0.6) + text(cx + 9, y + 14.5, t, `fill: ${col}; font-weight: 600; font-size: 12px`); };
+const cap = (x, y, t) => lt(x, y, t, 'font-size: 10px; letter-spacing: .08em');
+function viewMap() {
+  let s = '';
+  [82, 160].forEach((y, r) => [14, 146, 278].forEach((x, c) => { s += room(x, y, 128, 70, (r === 0 && c === 0) || (r === 1 && c === 2) ? { fill: C.dim } : {}); }));
+  s += hero(186, 222) + foe(236, 222) + plate(236, 172, '6', C.red) + ic('tent', 342, 130, C.mute, 1, 1.8);
+  s += path('M 200 160 Q 232 108 296 76', st(C.green, 1.5) + '; stroke-dasharray: 2 5') + eyePill(240, 112, '+120', C.green);
+  s += rect(232, 6, 180, 66, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 10);
+  s += circ(246, 22, 4, `fill: ${LIVE}`) + lt(254, 26, 'LIVE', `fill: ${LIVE}; font-weight: 600; font-size: 10px`) + ic('eye', 296, 22, C.mute) + lt(308, 27, '1,404', `fill: ${C.text}; font-weight: 600; font-size: 14px`) + up(366, 22, C.green) + lt(376, 26, '+62', `fill: ${C.green}; font-weight: 600`);
+  s += pline('244,50 258,49 272,50 286,48 300,49 314,48 328,46 342,47 356,45 370,45 384,36 400,35', st(C.green, 1.6)) + circ(400, 35, 2.5, `fill: ${C.green}`);
+  s += ic('gift', 247, 62, C.gold, 0.5) + rect(258, 59, 142, 6, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 3) + rect(258, 59, 126, 6, `fill: ${C.gold}`, 3);
+  s += eyePill(52, 250, '+120', C.green) + lt(96, 264, 'A big bump: on the map, with the eye', `fill: ${C.text}`);
+  s += rect(20, 284, 64, 20, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 10) + up(38, 294, C.green, 0.7) + lt(48, 298, '+3', `fill: ${C.green}; font-weight: 600`) + lt(96, 298, 'Anything smaller: only the chip ticks', `fill: ${C.text}`);
+  return svg(420, 330, 'The floor with the viewer chip, and one big gain shown on the map with an eye beside the number', s);
+}
+function surge() {
+  let s = '';
+  [8, 116, 224].forEach((y) => { s += rect(6, y, 408, 96, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 6); });
+  s += cap(16, 26, 'IT STARTS') + eyePill(52, 42, '+120', C.green) + eyePill(130, 42, '+90', C.green) + eyePill(206, 42, '+150', C.green) + text(130, 86, 'Three big gains inside a minute');
+  s += line(254, 52, 272, 52, st(C.gold, 2)) + pline('267,47 272,52 267,57', st(C.gold, 2)) + rect(284, 32, 120, 40, `fill: #3a3220; stroke: ${C.gold}; stroke-width: 1.5`, 8) + spark(304, 52, 8) + lt(320, 57, 'Surge', `fill: ${C.gold}; font-weight: 600; font-size: 15px`);
+  s += cap(16, 134, 'WHILE IT RUNS');
+  s += rect(20, 158, 300, 14, `fill: #101319; stroke: ${C.line}; stroke-width: 1.2`, 7) + rect(20, 158, 150, 14, `fill: ${C.gold}`, 7);
+  [[119, true], [218, false], [318, false]].forEach(([x, got]) => { s += line(x, 154, x, 176, st(got ? C.text : '#7b88a3', 1.5)) + ic('gift', x, 144, got ? C.gold : '#7b88a3', 0.6); });
+  s += circ(366, 165, 17, `fill: none; stroke: #55627c; stroke-width: 3`) + path('M 366 148 a 17 17 0 1 1 -16.2 11.7', st(C.gold, 3)) + text(366, 169, '0:42', `fill: ${C.text}; font-weight: 600; font-size: 10px`);
+  s += lt(20, 192, '+310 viewers since it began', `fill: ${C.text}`) + lt(20, 205, 'Each mark reached adds time to the clock', 'font-size: 10px');
+  s += cap(16, 242, 'WHEN THE CLOCK RUNS OUT') + ic('gift', 44, 282, C.gold, 1.5, 1.6) + ic('gift', 86, 282, C.gold, 1.5, 1.6) + lt(120, 278, '2 marks reached: 2 gifts', `fill: ${C.text}; font-weight: 600`) + lt(120, 295, 'The bar leaves. The viewers stay', '');
+  return svg(420, 330, 'Three moments of a surge: it starts, it runs against a clock, and it pays out', s);
+}
+sizes.Viewers2 = page('Viewers2.dc.html', '7b. Viewers: the chip, big bumps and a surge',
+  'From your comment on board 7: option A, with the eye beside the number on the map, map numbers only for big bumps, and a temporary bar that pays out when viewers arrive fast. I have called it a surge; the name is a stand-in.', 1440, [
+  plain('On the map', viewMap() + [
+    ['How it reads', 'The chip is always there and ticks with every change. A number appears on the map only for a big bump, with the eye beside it so it cannot be taken for damage or loot, and it flies to the chip. The bar under the trend line is the way to the next gift.'],
+    ['Watch out', 'A fight already puts numbers in the same room. Viewer pills should rise from the top edge of the room, not from Mara, so the two never mix.'],
+  ].map(([l, b]) => para(l, b)).join('\n')),
+  plain('The surge', surge() + [
+    ['How it reads', 'When viewers arrive fast, a bar opens under the chip for a short time. It shows the viewers gained since it began against three marks, and a clock. Each mark reached before the clock ends is a gift. Then the bar leaves.'],
+    ['Seen in', 'Twitch’s Hype Train. (From memory.) Overlay hype meters: “Reach the next tier before the countdown runs out!”'],
+  ].map(([l, b]) => para(l, b)).join('\n')),
+  plain('Rules it needs, all first guesses', box('What counts as a big bump', '<div>One event that moves the count by 5% or more, up or down. Anything smaller only ticks the chip.</div>') +
+    box('When a surge starts', '<div>Three big gains inside one minute. After it ends it cannot start again for five minutes.</div>') +
+    box('What it pays', '<div>Three marks, set from the count when it began: 10%, 25% and 50% more viewers. Each mark reached drops one gift and adds 20 seconds. The clock starts at 60 seconds.</div>') +
+    box('What it never does', '<div>It takes nothing away. When it ends the bar leaves and the viewers stay, so a quiet stretch or time away costs nothing.</div>') +
+    para('Watch out', 'Every number here is mine and is meant to be tuned by play. What a gift is, and which events move viewers at all, are the next two things to decide.')),
+], 'Nothing equivalent. The nearest thing is its notifications: a short banner at the side of the screen when something happens, which leaves when it is over. (From memory.)',
+  'The rules in the right-hand card as a starting point, with one principle I would hold on to: the surge only ever gives. That keeps the excitement of a hype bar without a standing bar that drains while Mara rests or you are away. Twitch’s Hype Train has the same shape: a burst of support in a short window starts it, each level reached resets a countdown, and the rewards come at the end. (From memory.)');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -558,6 +605,7 @@ const boards = {
   'Levels2.dc.html': { x: 3200, y: 1460, w: 1520, h: 1340, title: '1b. A level plate per enemy, read by Perception' },
   'Actions.dc.html': { x: 0, y: 2920, w: 1520, h: 1480, title: '6. Room actions' },
   'Viewers.dc.html': { x: 1600, y: 2920, w: 1520, h: 1480, title: '7. Viewers' },
+  'Viewers2.dc.html': { x: 3200, y: 2920, w: 1520, h: 1440, title: '7b. Viewers: the chip, big bumps and a surge' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

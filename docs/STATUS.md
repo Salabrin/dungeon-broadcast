@@ -31,6 +31,6 @@ Nothing new until P0.7 comes back. The play link shows the accepted P0.6.
 
 ## Waiting on the director
 
-- A pick for how viewers are shown: board 7 of the mock canvas (planner's pick: a live chip with a trend line and a gift bar). Then which events move the number.
+- Viewers: the display is picked (live chip, big bumps on the map, a temporary surge; boards 7 and 7b of the mock canvas). Still needed: the surge rules on 7b, which events move viewers, and what a gift is.
 - The "+N" label on pack tiles was built as the planner proposed; say if you wanted only the arrow.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
