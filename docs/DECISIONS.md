@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (after playing P0): the scroll wheel zooms; a pickaxe has limited uses, with better and repairable ones later; scouting has a chance to trigger the encounter, improved later by scouting and stealth skills; health and stamina restore faster at camp for now; floors need more forks and less of a single line.
 - 2026-12-08: Codex continues from the P0 build Claude made; it is not rebuilt. Codex does the tuning from Gilad's play notes and every stage after.
 - 2026-12-08: Codex builds, Claude plans and reviews, Gilad directs. (Claude built P0 itself after misreading "the suggested pipeline"; that was Claude's error, not a decision.)
 - 2026-12-08: Build in TypeScript for the browser.
@@ -18,6 +19,12 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.1): **open question:** a "search room" action, recommended as once per cleared room, 6 seconds and 8 stamina, with rooms marked bare, ordinary or cluttered so that it is a choice. Gilad raised it as a maybe.
+- 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.
+- 2026-12-08 (P0.1): scouting is noticed 20% of the time at skill 0, falling to 5% at skill 3; the enemies then strike first and the scout teaches nothing.
+- 2026-12-08 (P0.1): a full rest at camp takes about 12 seconds.
+- 2026-12-08 (P0.1): a fork means two ways on that both rejoin, at least 3 rooms each, one shorter and harder; at least two per floor.
+- 2026-12-08 (P0.1): the wheel zooms towards the pointer and dragging pans both ways.
 - 2026-12-08: A floor is 14 rooms wide and 3 storeys deep with about 32 rooms, generated from a seed.
 - 2026-12-08: Three states of knowledge before a room is cleared (unknown, detected, scouted). Scouting gives a level range that narrows with a scouting skill that grows through use.
 - 2026-12-08: Health and stamina recover only while waiting in a camp. A camp costs 2 crates of supplies and supplies are scarce.

@@ -1,0 +1,55 @@
+# P0.1: First round of play notes
+
+Fun question: with real forks, risky scouting and a pickaxe that runs out, does the player now face choices where both options are tempting?
+
+Builder: Codex. Branch: `stage/p0.1-play-notes`. Read AGENTS.md and docs/WORKFLOW.md first. Source of this stage: Gilad's notes after playing P0 on 2026-12-08, quoted under each item.
+
+## Scope
+
+**1. Wheel zooms.** *"Scroll wheel should zoom in/out."* The wheel zooms towards the pointer, from "whole floor fits" to about 1.6×. Dragging pans in both directions when the view is zoomed in. "Find Mara" still centres on her. Pinch on touch is out of scope.
+
+**2. Mara must use doors and ladders.** *"Character sometimes moves between zones in illegal places (i.e. doesn't use the ladder)."* The rules are right: every step follows an edge. The drawing is wrong. `heroPos()` in `src/view/FloorScene.ts` slides her in a straight line between the two rooms' standing spots, so on a ladder edge she passes through the floor at 30% of the room's width while the ladder is drawn near the right wall. Make the walk three legs: to the door or ladder, through it, to the standing spot. Take the door and ladder positions from the same numbers that draw them (LEARNINGS IL-4). This is view only; `src/sim` does not change for it.
+
+**3. The pickaxe wears out.** *"Pickaxe should have a limited amount of uses."* A basic pickaxe opens 2 walls, then breaks. A floor has 3 cracked walls, so the player chooses. Show uses left wherever the pickaxe is shown. Tools need a small record (kind, uses left) in place of a bare name. Better pickaxes and repair are later stages; leave room in the data, build nothing for them.
+
+**4. Scouting can go wrong.** *"Scouting should have a chance to trigger the encounter instead."* When a scout finishes on a room with enemies, there is a chance they notice: 20% at scouting skill 0, then 15%, 10%, 5%. If they notice, Mara is pulled into that room, the enemies strike first, and the fight runs as normal (retreat allowed). She learns nothing from that scout. Quiet rooms never trigger. Add a log line and a visible beat so it does not read as a bug.
+
+**5. Camps restore faster.** *"Health/stamina should restore faster at camp (at least until we have more systems we engage with)."* About three times faster: a full rest takes roughly 12 seconds, not 35 to 40. Numbers in `src/sim/rules.ts` only.
+
+**6. Searching a room.** *"I'm wondering if it should be possible to 'search room' for a chance to find extra loot."* Recommended design, waiting for Gilad's answer (see DECISIONS, Assumed): build this item last, and only if he has said yes by then.
+- Each cleared room can be searched once. It takes 6 seconds and 8 stamina.
+- On clearing, a room shows one of three marks: bare (10% chance of a find), ordinary (30%), cluttered (60%). The mark is what makes it a choice and not a button to press everywhere.
+- A find is supplies, a piece of gear from that room's level, or a second pickaxe (rare). Searching grows a searching skill through use, the same way scouting does; the skill adds to the chance.
+- It pays out once (WORKFLOW, "anything that pays out").
+
+**7. More forks.** *"I want more forks, the level is feeling a little linear now."* Today a floor is one spine with stubs: about 10 rooms have three or more exits but 8 or 9 are dead ends, and there is only ever one way forward. Change `src/sim/floorgen.ts` so that:
+- Between the lift and the gate hall there are at least two stretches where the route **splits into two ways on that both lead onward and rejoin**, each way at least 3 rooms long.
+- The two ways differ visibly once scouted: one is shorter and about a level harder, the other longer and easier, or one holds a cracked wall or a supply room. Level should no longer come from distance alone.
+- Dead ends drop to 5 or fewer per floor and each holds something (gear, supplies or a cracked wall).
+- The floor stays 14 by 3, about 32 rooms, with the gate hall on the far right and a single way in to it. Ladders stay the minority of links.
+
+## Out of scope
+
+Audience and viewers, parties, a second floor, better pickaxes and repair, stealth as its own skill, art and sound, any change to how fights resolve.
+
+## Depends on decisions
+
+DECISIONS 2026-12-08, the P0.1 lines. Item 6 depends on an open question.
+
+## Checks
+
+- Rules: new tests for pickaxe uses (third wall refused, with its own reason shown on the button), the scouting trigger (forced by seed or by an injected roll: enemies strike first, no estimate learned, quiet rooms never trigger), faster rest, searching pays once, and floor shape (for 30 seeds: two split-and-rejoin stretches, dead ends ≤ 5, every open room still reachable, pickaxe reachable without digging).
+- `npm run bot 30` before and after, both players, pasted into this note. The careful player must still finish every floor. Teach it the new rules (limited digs, searching) or say why not. Watch minutes per floor: if faster rest drops it below about 10, say so; do not re-slow other numbers without asking.
+- `npm run shot`: add a step that walks a ladder edge and captures mid-climb, and a zoomed-out capture of a mid-game floor. Read the PNGs. Zero console errors, clock 1.00x.
+- A save made by the P0 build must either load or be refused cleanly and replaced with a new floor (the tool record changes shape).
+
+## Deliver
+
+Republish the play link in docs/STATUS.md, update STATUS, fill in the section below, and tell Gilad the build stamp and what to try: take a fork on purpose, get caught scouting once, run out of pickaxe.
+
+---
+
+Built: not yet.
+Results:
+Known wrong:
+Verdict: not played yet.

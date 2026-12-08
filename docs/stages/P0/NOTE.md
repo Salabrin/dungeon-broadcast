@@ -22,4 +22,4 @@ Known wrong:
 - Scouting skill reaches its cap of 3 after 12 scouts, about a third of the floor.
 - Enemy and gear variety is thin: 9 enemy kinds, 15 items.
 
-Verdict: not played yet.
+Verdict: played by Gilad on 2026-12-08. Not formally accepted; he asked for seven changes (wheel zoom, movement drawn through ladders, pickaxe uses, risky scouting, faster rest, a possible search action, more forks). They are stage P0.1.

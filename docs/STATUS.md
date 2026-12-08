@@ -4,11 +4,11 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0, the first playable floor, is built and waiting for Gilad to play it.** Not yet accepted.
+**P0 has been played by Gilad (2026-12-08). He asked for changes; it is not formally accepted.** The changes are stage **P0.1**, briefed and waiting for Codex: [stages/P0.1/NOTE.md](stages/P0.1/NOTE.md).
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently the P0 build, `44487d5`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
-- The build stamp is in the game's footer. Stage note: [stages/P0/NOTE.md](stages/P0/NOTE.md).
+- The build stamp is in the game's footer. P0 note: [stages/P0/NOTE.md](stages/P0/NOTE.md).
 
 ## What to try (for Gilad)
 
@@ -26,10 +26,11 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- Gilad's verdict on P0. Claude then writes the tuning brief from his notes and Codex builds it (Codex continues from this build; decided 2026-12-08).
-- P1 (the audience) needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
+- Codex builds P0.1 on `stage/p0.1-play-notes`. Claude reviews it against the brief, then Gilad plays.
+- After that, P1 (the audience) needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
+- Yes or no on the "search room" action (P0.1 item 6).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
