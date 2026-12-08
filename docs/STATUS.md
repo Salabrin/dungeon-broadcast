@@ -31,6 +31,6 @@ Nothing new until P0.7 comes back. The play link shows the accepted P0.6.
 
 ## Waiting on the director
 
-- Viewers: the display is picked (live chip, big bumps on the map, a temporary surge; boards 7 and 7b of the mock canvas). Still needed: the surge rules on 7b, which events move viewers, and what a gift is.
+- Viewers: the display and the surge are approved (boards 7 and 7b of the mock canvas). Waiting on his marks on the table of what moves viewers (board 8), then what a gift is.
 - The "+N" label on pack tiles was built as the planner proposed; say if you wanted only the arrow.
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.

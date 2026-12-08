@@ -596,6 +596,45 @@ sizes.Viewers2 = page('Viewers2.dc.html', '7b. Viewers: the chip, big bumps and 
 ], 'Nothing equivalent. The nearest thing is its notifications: a short banner at the side of the screen when something happens, which leaves when it is over. (From memory.)',
   'The rules in the right-hand card as a starting point, with one principle I would hold on to: the surge only ever gives. That keeps the excitement of a hype bar without a standing bar that drains while Mara rests or you are away. Twitch’s Hype Train has the same shape: a burst of support in a short window starts it, each level reached resets a countdown, and the rewards come at the end. (From memory.)');
 
+// ---- 8. what moves viewers ----
+const trow = (a, b, c, col) => `<div style="display: grid; grid-template-columns: minmax(0, 1fr) 132px 52px; column-gap: 10px; padding: 6px 2px; border-top: 1px solid ${C.line}; font-size: 13px"><div>${a}</div><div style="color: ${col || C.green}; font-weight: 600">${b}</div><div style="color: ${C.mute}; text-align: right">${c}</div></div>`;
+const thead = () => `<div style="display: grid; grid-template-columns: minmax(0, 1fr) 132px 52px; column-gap: 10px; padding: 0 2px 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${C.mute}"><div>When</div><div>Viewers</div><div style="text-align: right">A floor</div></div>`;
+const tgroup = (rows) => `<div>${thead()}${rows.map((r) => trow(...r)).join('')}</div>`;
+const sub8 = (t) => `<div style="${H}; font-weight: 600; font-size: 15px; color: ${C.gold}">${t}</div>`;
+sizes.Triggers = page('Triggers.dc.html', '8. What moves viewers',
+  'A first table of triggers and amounts for you to mark up. Every amount is a share of the viewers watching at that moment. “A floor” is how often it happened to the careful automated player on one floor of the accepted build, averaged over 30 floors.', 1400, [
+  plain('A fight, paid when she wins', tgroup([
+    ['Wins a fight', '+0.5%', '14.6'],
+    ['She walked in without scouting', '+3% more', '0.8'],
+    ['The toughest enemy is 1 level above her', '+3% more', '3.6'],
+    ['The toughest enemy is 2 or more above her', '+6% more', '0.7'],
+    ['Wins with under a quarter of her health', '+4% more', '0.1'],
+    ['Wins with under a tenth of her health', '+8% more', '0'],
+    ['Third win in a row without camping, and each one after', '+0.5% more', '6.0'],
+    ['Beats the gatekeeper', '+10%, in place of +0.5%', '1'],
+    ['The toughest enemy is 2 or more below her', '−1%, and nothing else', '0', C.red],
+  ]) + para('How it reads', 'The parts add up and arrive as one number when the room is cleared. Walking in blind against something a level above her and winning is 0.5 + 3 + 3 = 6.5%, which is a big bump. Nothing is paid for walking in, so charging in and being knocked out earns nothing.')),
+  plain('Everything else', sub8('Gains') + tgroup([
+    ['First fight against a kind of creature', '+1%', '6.5'],
+    ['Gains a level', '+1%', '4.9'],
+    ['Finds a hidden passage', '+3%', '0.9'],
+    ['Knocks through a wall (needs the pickaxe)', '+2%, then +1%', '2.7'],
+    ['Clears rubble by hand', '+2%', '0'],
+    ['A hunter starts on a barricade she built', '+2%', '0'],
+    ['Is spotted while scouting', '+1%', '2.1'],
+    ['A search turns something up', '+0.5%', '4.7'],
+  ]) + sub8('Losses') + tgroup([
+    ['Is knocked out', '−10%', '0.1', C.red],
+    ['Retreats from a fight', '−3%', '0', C.red],
+    ['Retreats with under a quarter of her health', '−1% instead', '0', C.red],
+  ]) + sub8('Never moves viewers') + `<div style="font-size: 13px">Scouting, searching and finding nothing, walking, making camp, resting, time passing, and being away from the game.</div>`),
+  plain('Rules, and what the amounts do', box('How an amount is applied', '<div>A share of the viewers watching at that moment, and never less than 1 viewer. The first floor starts at 100. The count never falls below what she entered the floor with.</div>') +
+    box('What one floor is worth, from 100', `<div style="display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; column-gap: 8px; font-size: 13px"><div style="color: ${C.mute}">Player</div><div style="color: ${C.mute}; text-align: right">Ends</div><div style="color: ${C.mute}; text-align: right">Big</div>${[['Careful: scouts every room', '167', '1.5'], ['Careful, with a pickaxe', '174', '1.4'], ['The same fights, all walked into blind', '236', '3.9'], ['Charges in, knocked out over and over', '103', '5.2']].map(([a, b, c]) => cell(a) + `<div style="padding: 4px 0; border-top: 1px solid ${C.line}; text-align: right; font-weight: 600">${b}</div><div style="padding: 4px 0; border-top: 1px solid ${C.line}; text-align: right; color: ${C.mute}">${c}</div>`).join('')}</div><div style="color: ${C.mute}">“Big” is bumps of 5% or more on the floor. Measured by applying this table to the automated players. The third line is an estimate: it assumes walking in blind changes nothing about who wins.</div>`) +
+    para('Watch out', 'With these amounts a surge is rare, about one floor in ten for a bold player, because three big gains inside a minute means three risky wins back to back. If that is too rare, the window could be two minutes.') +
+    para('Not in yet', 'Odd outfits, because there is too little gear to judge one. Speed, because a floor has no par time. Anything done inside a fight, because fights run by themselves.')),
+], 'Nothing equivalent.',
+  'Three principles sit behind the amounts, and they matter more than any single number. Pay on the win and never on the entry, so recklessness that fails earns nothing. Make risk worth several times what safety is: here the bold line gains about twice what the careful one does, and I would not go lower. Take nothing for resting or being away, so the only losses come from something Mara did. All amounts are first guesses to be tuned by playing.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -606,6 +645,7 @@ const boards = {
   'Actions.dc.html': { x: 0, y: 2920, w: 1520, h: 1480, title: '6. Room actions' },
   'Viewers.dc.html': { x: 1600, y: 2920, w: 1520, h: 1480, title: '7. Viewers' },
   'Viewers2.dc.html': { x: 3200, y: 2920, w: 1520, h: 1440, title: '7b. Viewers: the chip, big bumps and a surge' },
+  'Triggers.dc.html': { x: 0, y: 4480, w: 1520, h: 1400, title: '8. What moves viewers' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
