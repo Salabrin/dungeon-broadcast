@@ -4,7 +4,7 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0.1 is built and reviewed, not accepted. Waiting for Gilad to play it.** Brief, Codex's results and the planner's review: [stages/P0.1/NOTE.md](stages/P0.1/NOTE.md). It lives on `stage/p0.1-play-notes`; main is still P0 until Gilad accepts.
+**P0.2 is built on `stage/p0.2-living-floor`.** [Build and checks](stages/P0.2/NOTE.md). Planner review, republishing and director play are pending.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.1, footer stamp `b279f63 (2026-12-08 14:48 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -29,7 +29,6 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Next
 
 - Gilad's verdict on P0.1. Until he accepts it, it stays on its branch.
-- P0.2, a floor that moves, is approved by Gilad: [stages/P0.2/NOTE.md](stages/P0.2/NOTE.md). Not yet sent to Codex; Gilad sends P0.2 and P0.3 in one prompt, built in order, each on its own branch with its own push and report.
 - P0.3, the pack: Gilad locked the shape pack. Brief ready for Codex after P0.2: [stages/P0.3/NOTE.md](stages/P0.3/NOTE.md). Mocks: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
