@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (after playing P0.5): show, do not write. The level estimate sits above the enemy, not in the room text. Equipment slots take the shape of their equipment family, still over the matching body part. Room states such as cluttered and searched are shown and not written. Intuition is shown on Mara, perhaps as a bubble above her. Room names come off the map and simple generated graphics imply what a room is for. How each is drawn is open: options and references in [the note](reference/RESEARCH-2026-12-08-map-readability.md).
 - 2026-12-08 (before P0.5 was sent): three rules for obstacles. There is always a viable path forward that does not require a tool the player might not have; going back for stamina, or it taking longer, is fine. Specific gear is needed for specific types of obstacle, or in some cases the action can still be done without it but takes a lot more time. A barricade under attack is clearly indicated.
 - 2026-12-08: walls and rubble come first: knocking through walls, barricades and rubble on routes are built before bigger rooms (halls and shafts), which follow as their own stage. Chosen from four options on the planner's card.
 - 2026-12-08: wanted: directions where Mara must dig or excavate to get through, as the pickaxe does now, and bigger rooms, perhaps made by knocking down or building walls and ceilings instead of excavating whole rooms.

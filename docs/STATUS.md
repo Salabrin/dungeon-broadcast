@@ -35,5 +35,6 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Waiting on the director
 
+- A pick on each of five display questions (level above the enemy, slot shapes, clutter and searched, intuition, rooms without names): mocks at https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE.
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
