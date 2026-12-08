@@ -1,0 +1,395 @@
+import { writeFileSync } from 'node:fs';
+const OUT = '/home/user/canvas-map/project/';
+const C = { bg:'#101319', panel:'#171c26', line:'#2d3644', room:'#263143', dim:'#181e2a', edge:'#3a4760', strip:'#4b5d82', gold:'#f0b64a', text:'#e9ecf2', mute:'#a9b2c2', teal:'#5fd1c5', green:'#74d39a', red:'#ee8573', amber:'#f2a651', wood:'#7a5a34', woodL:'#b08a52', ink:'#0c0e12' };
+const F = "'IBM Plex Sans', system-ui, sans-serif";
+const el = (t, a, s = '', inner = '') => `<${t}${a ? ' ' + a : ''}${s ? ` style="${s}"` : ''}>${inner}</${t}>`;
+const rect = (x, y, w, h, s, rx = 0) => el('rect', `x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''}`, s);
+const circ = (cx, cy, r, s) => el('circle', `cx="${cx}" cy="${cy}" r="${r}"`, s);
+const elli = (cx, cy, rx, ry, s) => el('ellipse', `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`, s);
+const line = (x1, y1, x2, y2, s) => el('line', `x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`, s);
+const path = (d, s) => el('path', `d="${d}"`, s);
+const poly = (pts, s) => el('polygon', `points="${pts}"`, s);
+const pline = (pts, s) => el('polyline', `points="${pts}"`, s);
+const text = (x, y, t, s = '') => el('text', `x="${x}" y="${y}"`, `font-family: ${F}; font-size: 11px; fill: ${C.mute}; text-anchor: middle; ${s}`, t);
+const g = (tr, inner, s = '') => el('g', `transform="${tr}"`, s, inner);
+const st = (col, w = 2) => `fill: none; stroke: ${col}; stroke-width: ${w}; stroke-linecap: round; stroke-linejoin: round`;
+
+// ---- shared drawings ----
+const room = (x, y, w, h, o = {}) => rect(x, y, w, h, `fill: ${o.fill || C.room}; stroke: ${o.stroke || C.edge}; stroke-width: ${o.sw || 1.5}`, 4) + rect(x, y + h - 8, w, o.stripH || 8, `fill: ${o.strip || C.strip}`);
+const hero = (cx, fy) => rect(cx - 8, fy - 14, 16, 14, 'fill: #4a5a78') + rect(cx - 11, fy - 38, 22, 26, 'fill: #b89668', 3) + circ(cx, fy - 47, 9, 'fill: #e9c9a0') + path(`M ${cx - 10} ${fy - 49} a 10 10 0 0 1 20 0 z`, 'fill: #d9b44a');
+const foe = (cx, fy, sil = false) => sil
+  ? elli(cx, fy - 12, 18, 12, `fill: ${C.ink}; stroke: #5a667f; stroke-width: 1.5; stroke-dasharray: 3 3`) + circ(cx - 12, fy - 23, 5, `fill: ${C.ink}; stroke: #5a667f; stroke-width: 1.5; stroke-dasharray: 3 3`)
+  : elli(cx, fy - 12, 18, 12, 'fill: #8c4a4a') + circ(cx - 12, fy - 23, 5, 'fill: #8c4a4a') + circ(cx - 9, fy - 15, 2, 'fill: #f6e7c8') + circ(cx - 2, fy - 15, 2, 'fill: #f6e7c8');
+const plate = (cx, y, t, col) => { const w = Math.round(t.length * 7.2 + 16); return rect(cx - w / 2, y, w, 18, `fill: ${C.ink}; stroke: ${col}; stroke-width: 1.5`, 9) + text(cx, y + 13, t, `fill: ${col}; font-weight: 600`); };
+const mag = (cx, cy, col, w = 2) => circ(cx - 2, cy - 2, 5, st(col, w)) + line(cx + 2, cy + 2, cx + 7, cy + 7, st(col, w));
+const tick = (cx, cy, col) => pline(`${cx - 5},${cy} ${cx - 1},${cy + 4} ${cx + 6},${cy - 5}`, st(col, 2));
+const spark = (cx, cy, r, col = C.gold) => poly([[0, -r], [r * .25, -r * .25], [r, 0], [r * .25, r * .25], [0, r], [-r * .25, r * .25], [-r, 0], [-r * .25, -r * .25]].map(([a, b]) => `${cx + a},${cy + b}`).join(' '), `fill: ${col}`);
+const crate = (x, fy, s = 20, open = false) => open
+  ? rect(x, fy - s, s, s, `fill: none; stroke: ${C.woodL}; stroke-width: 1.5; stroke-dasharray: 3 2`) + line(x - 3, fy - s - 2, x + s * .7, fy - s - 9, st(C.woodL, 2))
+  : rect(x, fy - s, s, s, `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1.5`) + line(x, fy - s, x + s, fy, st(C.woodL, 1)) + line(x + s, fy - s, x, fy, st(C.woodL, 1));
+const sack = (cx, fy, flat = false) => flat ? elli(cx, fy - 4, 12, 4, 'fill: #6f6347') : elli(cx, fy - 9, 9, 9, 'fill: #8b7a55') + rect(cx - 3, fy - 21, 6, 4, 'fill: #6f6347');
+const barrel = (x, fy) => rect(x, fy - 24, 16, 24, `fill: #6b4a2c; stroke: ${C.woodL}; stroke-width: 1.5`, 4) + line(x, fy - 17, x + 16, fy - 17, st(C.woodL, 1)) + line(x, fy - 7, x + 16, fy - 7, st(C.woodL, 1));
+const chevUp = (cx, cy, col, on = true) => pline(`${cx - 6},${cy + 4} ${cx},${cy - 4} ${cx + 6},${cy + 4}`, st(col, 2.5) + (on ? '' : '; opacity: .3'));
+const chevDown = (cx, cy, col) => pline(`${cx - 6},${cy - 4} ${cx},${cy + 4} ${cx + 6},${cy - 4}`, st(col, 2.5));
+const svg = (w, h, label, inner) => `<svg role="img" aria-label="${label}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display: block; width: ${w}px; height: ${h}px; background: #14110e; border-radius: 6px">${inner}</svg>`;
+const cells3 = [6, 144, 282];
+
+// ---- 1. level above the enemy ----
+function levels(kind) {
+  let s = '';
+  const y = 24, h = 170, fy = y + h - 8;
+  cells3.forEach((x, i) => {
+    const cx = x + 66;
+    s += room(x, y, 132, h, i === 0 ? { fill: C.dim } : {});
+    s += i === 1 ? foe(cx - 15, fy) + foe(cx + 25, fy) : foe(cx + 5, fy, i === 0);
+    const top = fy - 62;
+    if (kind === 'A') s += i === 0 ? plate(cx, top, '?', C.mute) : i === 1 ? plate(cx, top, 'Lv 3–6', C.amber) : plate(cx, top, 'Lv 2', C.green);
+    if (kind === 'B') s += i === 0 ? plate(cx, top, '?', C.mute) : i === 1 ? chevUp(cx - 14, top + 12, C.amber) + chevUp(cx, top + 12, C.amber) + chevUp(cx + 14, top + 12, C.amber, false) : chevDown(cx, top + 12, C.green);
+    if (kind === 'C') {
+      const bx = cx - 40, by = top + 10;
+      s += rect(bx, by, 80, 6, `fill: ${C.ink}; stroke: #55627c; stroke-width: 1`, 3);
+      if (i === 1) s += rect(bx + 20, by, 40, 6, `fill: ${C.amber}`, 3) + text(cx, by - 5, '3–6', `fill: ${C.amber}; font-weight: 600`);
+      if (i === 2) s += rect(bx + 10, by, 10, 6, `fill: ${C.green}`, 3) + text(cx, by - 5, '2', `fill: ${C.green}; font-weight: 600`);
+      if (i === 0) s += text(cx, by - 5, '?', 'font-weight: 600');
+      s += poly(`${bx + 35},${by + 14} ${bx + 31},${by + 21} ${bx + 39},${by + 21}`, `fill: ${C.text}`);
+    }
+    s += text(cx, y + h + 20, ['Heard, not scouted', 'Scouted, low skill', 'Scouted, high skill'][i]);
+  });
+  if (kind === 'C') s += text(210, 232, 'White marker = Mara, level 4', `fill: ${C.text}`);
+  if (kind === 'A') s += text(210, 232, 'Colour = how it compares with Mara, level 4', `fill: ${C.text}`);
+  if (kind === 'B') s += text(210, 232, 'Arrows = levels above or below Mara. Faint = unsure', `fill: ${C.text}`);
+  return svg(420, 244, 'Three rooms showing an enemy group at three states of knowledge', s);
+}
+
+// ---- 2. gear slots ----
+const icons = {
+  head: c => path('M -10 4 a 10 10 0 0 1 20 0 z', c) + line(-13, 5, 13, 5, c),
+  body: c => poly('-14,-14 -6,-18 6,-18 14,-14 10,-6 7,-8 7,16 -7,16 -7,-8 -10,-6', c),
+  weapon: c => line(-8, 26, 8, -26, c) + line(-11, 12, 1, 18, c),
+  shield: c => path('M -13 -18 h 26 v 18 q 0 16 -13 22 q -13 -6 -13 -22 z', c),
+  belt: c => rect(-24, -4, 48, 8, c, 2) + rect(-5, -6, 10, 12, c),
+  legs: c => poly('-12,-16 12,-16 12,16 3,16 0,-4 -3,16 -12,16', c),
+  feet: c => poly('-8,-7 -8,6 10,6 10,1 -1,1 -1,-7', c),
+  hands: c => rect(-10, -6, 20, 12, c, 4),
+  ring: c => circ(0, 0, 6, c),
+  neck: c => pline('-6,-7 0,2 6,-7', c) + circ(0, 5, 3, c),
+};
+const figure = () => { const f = 'fill: #2b3447'; return circ(210, 52, 26, f) + rect(176, 84, 68, 96, f, 10) + rect(146, 88, 24, 84, f, 10) + rect(250, 88, 24, 84, f, 10) + rect(180, 184, 26, 96, f, 8) + rect(214, 184, 26, 96, f, 8); };
+function slots(kind) {
+  let s = figure();
+  const worn = new Set(['head', 'weapon', 'belt']);
+  if (kind === 'A') {
+    const B = { head: [188, 30, 44, 44], neck: [240, 62, 22, 22], body: [188, 90, 44, 66], belt: [177, 160, 66, 22], legs: [188, 190, 44, 44], feet: [188, 246, 44, 22], weapon: [96, 84, 44, 88], shield: [280, 84, 44, 66], hands: [96, 180, 44, 22], ring: [150, 160, 22, 22], ring2: [248, 160, 22, 22] };
+    for (const [k, [x, y, w, h]] of Object.entries(B)) {
+      const on = worn.has(k), ik = k === 'ring2' ? 'ring' : k;
+      s += rect(x, y, w, h, `fill: ${on ? '#3a3220' : '#1f2838'}; stroke: ${on ? C.gold : '#55627c'}; stroke-width: 1.5`, 3);
+      const sc = { weapon: 1.4, neck: 0.85, ring: 0.9 }[ik] || 1;
+      s += g(`translate(${x + w / 2} ${y + h / 2}) scale(${sc})`, icons[ik](st(on ? C.gold : '#7b88a3', 1.6)));
+    }
+  }
+  if (kind === 'B') {
+    const u = 20, S = {
+      head: [180, 28, [[0, 0], [1, 0], [2, 0], [1, 1]]], neck: [250, 62, [[0, 0], [0, 1]]], body: [180, 98, [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]]],
+      belt: [180, 160, [[0, 0], [1, 0], [2, 0]]], legs: [190, 190, [[0, 0], [1, 0], [0, 1], [1, 1]]], feet: [190, 240, [[0, 0], [0, 1], [1, 1]]],
+      weapon: [100, 84, [[0, 0], [1, 0], [0, 1], [0, 2]]], shield: [282, 84, [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]]], hands: [100, 160, [[0, 0], [1, 0]]],
+      ring: [152, 160, [[0, 0]]], ring2: [250, 160, [[0, 0]]] };
+    for (const [k, [x, y, cs]] of Object.entries(S)) {
+      const on = worn.has(k);
+      for (const [a, b] of cs) s += rect(x + a * u, y + b * u, u, u, on ? `fill: #5a4a22; stroke: ${C.gold}; stroke-width: 1.5` : `fill: rgba(31,40,56,.85); stroke: #7b88a3; stroke-width: 1.2; stroke-dasharray: 3 3`);
+    }
+  }
+  if (kind === 'C') {
+    const P = { head: [210, 46, 1.9], neck: [258, 76, 1.3], body: [210, 122, 1.7], belt: [210, 172, 1.25], legs: [210, 216, 1.5], feet: [210, 264, 1.5], weapon: [118, 128, 1.5], shield: [302, 120, 1.5], hands: [118, 196, 1.3], ring: [160, 172, 1], ring2: [260, 172, 1] };
+    for (const [k, [x, y, sc]] of Object.entries(P)) {
+      const on = worn.has(k), ik = k === 'ring2' ? 'ring' : k;
+      s += g(`translate(${x} ${y}) scale(${sc})`, icons[ik](on ? `fill: #5a4a22; stroke: ${C.gold}; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round` : `fill: rgba(31,40,56,.7); stroke: #8a97b0; stroke-width: 1.2; stroke-dasharray: 3 2; stroke-linejoin: round; stroke-linecap: round`));
+    }
+  }
+  s += text(210, 312, 'Gold = worn (helm, weapon, belt). Dashed or grey = empty', `fill: ${C.text}`);
+  return svg(420, 326, 'Mara as a figure with gear slots over each body part', s);
+}
+
+// ---- 3. clutter and searched ----
+function clutter(kind) {
+  let s = text(210, 15, 'Not searched yet', `fill: ${C.text}`) + text(210, 159, 'Searched', `fill: ${C.text}`);
+  [22, 166].forEach((y, r) => cells3.forEach((x, i) => {
+    const h = 112, fy = y + h - 8, done = r === 1;
+    if (kind === 'C') s += room(x, y, 132, h, done ? { strip: '#3b4a66' } : { stroke: C.gold, strip: C.gold, sw: [1, 1.8, 2.6][i] });
+    else s += room(x, y, 132, h);
+    if (kind === 'A') {
+      const o = done ? 'opacity: .6' : '';
+      let p = '';
+      if (i === 1) p = crate(x + 22, fy, 20, done) + sack(x + 64, fy, done);
+      if (i === 2) p = crate(x + 10, fy, 20, done) + crate(x + 34, fy, 20, done) + (done ? '' : crate(x + 22, fy - 20, 20)) + barrel(x + 62, fy) + sack(x + 96, fy, done) + crate(x + 106, fy, 18, done);
+      if (i === 0) p = line(x + 4, y + 22, x + 22, y + 4, st('#55627c', 1)) + line(x + 4, y + 12, x + 12, y + 4, st('#55627c', 1));
+      s += g('translate(0 0)', p, o);
+    }
+    if (kind === 'B') {
+      const bx = x + 112, by = y + 18;
+      s += circ(bx, by, 11, `fill: ${C.ink}; stroke: ${done ? '#55627c' : C.gold}; stroke-width: 1.5`);
+      s += done ? tick(bx, by, C.mute) : mag(bx - 1, by - 1, C.gold, 1.8);
+      for (let k = 0; k < 3; k++) s += circ(x + 78 + k * 9, by, 3, k <= i && !done ? `fill: ${C.gold}` : `fill: none; stroke: #55627c; stroke-width: 1.2`);
+    }
+    if (r === 1) s += text(x + 66, 294, ['Bare', 'Ordinary', 'Cluttered'][i]);
+  }));
+  return svg(420, 300, 'Six rooms: bare, ordinary and cluttered, before and after searching', s);
+}
+
+// ---- 4. intuition ----
+function hunch(kind) {
+  const fy = 182;
+  let s = room(10, 40, 195, 150) + room(215, 40, 195, 150, { fill: C.dim }) + rect(198, 122, 24, 60, 'fill: #8a6a2a');
+  s += crate(150, fy) + crate(172, fy) + crate(161, fy - 20) + hero(84, fy);
+  if (kind === 'A') {
+    s += elli(84, 96, 22, 16, `fill: ${C.text}`) + circ(92, 116, 3.5, `fill: ${C.text}`) + circ(89, 122, 2, `fill: ${C.text}`) + mag(83, 95, '#1b2230', 2.4);
+    s += circ(232, 57, 10, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.2`) + path('M 228 57 h 8 m -3 -3 l 3 3 l -3 3', st(C.gold, 1.6));
+    const L = [[22, 'Worth a search'], [150, 'Nothing here'], [270, 'Something that way']];
+    L.forEach(([x, t], i) => {
+      s += circ(x, 222, 10, `fill: ${C.text}`);
+      s += i === 0 ? mag(x - 1, 221, '#1b2230', 2) : i === 1 ? mag(x - 1, 221, '#1b2230', 2) + line(x - 7, 229, x + 7, 215, st(C.red, 2.2)) : path(`M ${x - 5} 222 h 10 m -4 -4 l 4 4 l -4 4`, st('#1b2230', 2));
+      s += text(x + 16, 226, t, `text-anchor: start; fill: ${C.text}`);
+    });
+  }
+  if (kind === 'B') {
+    s += rect(26, 80, 118, 26, `fill: ${C.text}`, 8) + poly('78,105 90,105 84,116', `fill: ${C.text}`) + text(85, 97, 'Worth a search.', 'fill: #1b2230; font-style: italic; font-size: 12px; font-weight: 600');
+    s += text(210, 218, 'She says the line, it fades after a few seconds,', `fill: ${C.text}`) + text(210, 234, 'and the log keeps it.', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    s += spark(158, 148, 7) + spark(186, 136, 5) + spark(176, 160, 4);
+    s += pline('228,140 236,150 228,160', st(C.gold, 2.5)) + pline('240,140 248,150 240,160', st(C.gold, 2.5) + '; opacity: .6') + pline('252,140 260,150 252,160', st(C.gold, 2.5) + '; opacity: .3');
+    s += spark(24, 222, 6) + text(36, 226, 'Glint = worth a search', `text-anchor: start; fill: ${C.text}`);
+    s += pline('206,216 212,222 206,228', st(C.gold, 2.2)) + text(220, 226, 'Arrows at a door = that way', `text-anchor: start; fill: ${C.text}`);
+    s += text(210, 242, 'No glint after a hunch = nothing here');
+  }
+  return svg(420, 250, 'Mara in a room with a hunch about it and about the next room', s);
+}
+
+// ---- 5. room function ----
+const furnace = (cx, fy, k = 1) => g(`translate(${cx} ${fy}) scale(${k})`, rect(-6, -150, 12, 72, 'fill: #4a3a35') + rect(-28, -80, 56, 80, 'fill: #4a3a35; stroke: #8a6a5a; stroke-width: 1.5', 10) + rect(-14, -42, 28, 24, `fill: ${C.red}`, 4) + line(-8, -30, 8, -30, st(C.gold, 2)));
+const bunk = (cx, fy, one = false) => rect(cx - 34, fy - (one ? 30 : 70), 4, one ? 30 : 70, `fill: ${C.woodL}`) + rect(cx + 30, fy - (one ? 30 : 70), 4, one ? 30 : 70, `fill: ${C.woodL}`) + (one ? '' : rect(cx - 34, fy - 62, 68, 10, 'fill: #5a6b8c') + rect(cx - 30, fy - 68, 16, 6, 'fill: #c9d2e3', 2)) + rect(cx - 34, fy - 26, 68, 10, 'fill: #5a6b8c') + rect(cx - 30, fy - 32, 16, 6, 'fill: #c9d2e3', 2);
+const shelves = (cx, fy) => [70, 46, 22].map((d, i) => line(cx - 38, fy - d, cx + 38, fy - d, st(C.woodL, 3)) + [-28, -10, 8, 24].map((o, j) => (i + j) % 3 === 2 ? '' : rect(cx + o, fy - d - 13, 10, 12, `fill: ${[C.teal, C.amber, '#b9c2d3'][(i + j) % 3]}; opacity: .8`, 2)).join('')).join('');
+const plaque = (x, y, kind) => circ(x, y, 13, `fill: ${C.ink}; stroke: ${C.mute}; stroke-width: 1.2`) + g(`translate(${x} ${y})`, kind === 0 ? path('M 0 -7 C 5 -2 6 2 0 7 C -6 2 -5 -2 0 -7 z', `fill: ${C.amber}`) : kind === 1 ? rect(-7, 0, 14, 4, `fill: ${C.text}`) + rect(-7, -4, 5, 4, `fill: ${C.text}`) : rect(-5, -3, 10, 9, `fill: ${C.teal}`, 2) + rect(-4, -6, 8, 3, `fill: ${C.text}`));
+function kinds(kind) {
+  let s = '';
+  const y = 20, h = 180, fy = y + h - 8;
+  cells3.forEach((x, i) => {
+    const cx = x + 66;
+    if (kind === 'B') { s += room(x, y, 132, h, { fill: ['#3b2b2a', '#27334d', '#2a3a30'][i] }) + plaque(x + 22, y + 22, i); }
+    else s += room(x, y, 132, h);
+    if (kind === 'A') s += i === 0 ? furnace(cx, fy) : i === 1 ? bunk(cx, fy) : shelves(cx, fy);
+    if (kind === 'C') {
+      let p = '';
+      if (i === 0) { for (let r = 0; r < 8; r++) { p += line(x + 2, y + 20 + r * 20, x + 130, y + 20 + r * 20, st('#a8705a', 1)); for (let c = 0; c < 4; c++) p += line(x + 18 + c * 32 + (r % 2) * 16, y + r * 20, x + 18 + c * 32 + (r % 2) * 16, y + 20 + r * 20, st('#a8705a', 1)); } }
+      if (i === 1) for (let c = 1; c < 6; c++) p += line(x + c * 22, y + 2, x + c * 22, fy, st('#7f93c2', 1));
+      if (i === 2) for (let r = 1; r < 5; r++) p += line(x + 2, y + r * 34, x + 130, y + r * 34, st('#7fae8f', 1)) + [20, 64, 108].map(o => line(x + o, y + r * 34, x + o, y + r * 34 + 8, st('#7fae8f', 1))).join('');
+      s += g('translate(0 0)', p, 'opacity: .35');
+      s += i === 0 ? furnace(cx, fy, 0.55) : i === 1 ? bunk(cx, fy, true) : crate(cx - 30, fy) + crate(cx - 6, fy) + sack(cx + 30, fy);
+    }
+    s += text(cx, y + h + 20, kind === 'A' ? ['Furnace', 'Dormitory', 'Larder'][i] : ['Fire and heat', 'Living', 'Stores'][i]);
+  });
+  s += text(210, 240, kind === 'A' ? 'One look per room: 34 looks to draw' : 'One look per family: about six to draw', `fill: ${C.text}`);
+  return svg(420, 250, 'Three rooms recognisable by their function without a name', s);
+}
+
+// ---- pages ----
+const H = "font-family: 'Chakra Petch', sans-serif";
+const para = (label, body) => `<div><span style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${C.mute}">${label}</span><br>${body}</div>`;
+const card = (letter, name, pic, rows, pick) => `<div style="width: 460px; box-sizing: border-box; padding: 20px; background: ${C.panel}; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 10px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="${H}; font-weight: 700; font-size: 22px; color: ${C.gold}">${letter}</span><span style="${H}; font-weight: 600; font-size: 19px">${name}</span>${pick ? `<span style="margin-left: auto; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${C.gold}">My pick</span>` : ''}</div>
+${pic}
+${rows.map(([l, b]) => para(l, b)).join('\n')}
+</div>`;
+const page = (file, title, sub, h, cards, oni, rec) => {
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1520px; min-height: ${h}px; box-sizing: border-box; padding: 44px 46px; background: ${C.bg}; color: ${C.text}; font-family: ${F}; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 26px">
+<div>
+<h1 style="margin: 0; ${H}; font-size: 34px">${title}</h1>
+<div style="margin-top: 8px; font-size: 16px; color: ${C.mute}; max-width: 1100px">${sub}</div>
+</div>
+<div style="display: flex; gap: 24px; align-items: stretch">
+${cards.join('\n')}
+</div>
+<div style="display: flex; gap: 24px; align-items: stretch">
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 16px 20px; border: 1px dashed #56617a; border-radius: 10px">${para('What Oxygen Not Included does', oni)}</div>
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 16px 20px; border: 1px solid ${C.gold}; border-radius: 10px">${para('Recommendation', rec)}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1520,"height":${h}}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
+`;
+  writeFileSync(OUT + file, html);
+  return html.length;
+};
+
+const sizes = {};
+sizes.Main = page('Main.dc.html', '1. Enemy level, shown above the enemy',
+  'Today the room prints “About level 3 to 6” under its name. Each option moves that to a mark above the group and shows the same three rooms: one only heard, one scouted roughly, one scouted well.', 1250, [
+  card('A', 'Number plate', levels('A'), [
+    ['How it reads', 'A small plate over the group holds the level or the range. Its colour compares the top of the range with Mara: green below her, amber around her, red above.'],
+    ['Seen in', 'World of Warcraft nameplates. Lord of the Rings Online colours the name by level gap, from grey through white to red and purple.'],
+    ['Watch out', 'Colour alone fails for colour-blind players, so the number has to stay. A wide range such as 3 to 6 is one colour for two very different fights.'],
+  ], true),
+  card('B', 'Danger arrows, no number', levels('B'), [
+    ['How it reads', 'Arrows up or down say how far the group is above or below Mara. Faint arrows are the part scouting has not settled. The number appears on hover.'],
+    ['Seen in', 'The skull beside an enemy that is far above you: World of Warcraft, Borderlands, Dragon Age: The Veilguard.'],
+    ['Watch out', 'Fastest to read, and it hides the number the scouting skill exists to sharpen. It also needs a rule for how many levels one arrow means.'],
+  ]),
+  card('C', 'Range bar with Mara on it', levels('C'), [
+    ['How it reads', 'A short bar is the level scale. The filled part is what scouting knows, and it narrows as the skill grows. A white marker shows where Mara stands.'],
+    ['Seen in', 'No close match that I know of. It is built for this game’s scouting, where the estimate is a range.'],
+    ['Watch out', 'The most informative and the busiest. With several groups on screen it is a lot of small bars. Unproven, so it would need a play test.'],
+  ]),
+], 'Nothing equivalent. Creatures have no level, and nothing is drawn above them until you hover or select one, which opens a card with its details. Duplicants do get small icons above their heads for needs and moods. (The hover card is from memory.)',
+  'A, with one rule added: the plate is drawn only while the room is in sight or scouted, and a heard-only room shows “?”. It is the convention players already know, and it keeps the number that scouting improves. C is worth a second look if scouting skill ends up feeling invisible.');
+
+sizes.Slots = page('Slots.dc.html', '2. Gear slots shaped like the gear',
+  'Today every slot is a labelled box with an icon. Each option keeps the slots over the matching part of Mara and drops the labels. The helm, the weapon and the belt are worn; the rest are empty.', 1340, [
+  card('A', 'Boxes sized to the gear', slots('A'), [
+    ['How it reads', 'Each slot is a box the size of what goes in it, tall for a weapon, wide for a belt, with a faint drawing of the item inside until something is worn.'],
+    ['Seen in', 'Diablo II and Path of Exile: the weapon slot is tall, the belt slot is wide, and an empty slot shows a ghost of the item. (From memory.)'],
+    ['Watch out', 'The safest and the least distinctive. The boxes do not teach the pack shapes, because a box is not the shape the item takes in the pack.'],
+  ]),
+  card('B', 'The pack shape as the socket', slots('B'), [
+    ['How it reads', 'Each slot is drawn in pack cells, in the shape that family takes in the pack. Empty slots show the family’s first shape dashed; a worn item shows its own shape filled.'],
+    ['Seen in', 'No game I know does this. Backpack Hero and Resident Evil 4 use shapes in the pack only.'],
+    ['Watch out', 'Shapes within a family do not nest today: the lamp cap does not fit inside the colander’s shape. So the socket must change with the item worn, or the families need redrawing to nest.'],
+  ], true),
+  card('C', 'Outlines of the objects, no boxes', slots('C'), [
+    ['How it reads', 'No boxes at all. A dashed outline of a helmet sits on the head, a shield on the off hand, boots on the feet. Worn gear fills its outline.'],
+    ['Seen in', 'Dark Souls and Elden Ring draw a ghost of the item type in an empty slot. Drawing it straight on the figure goes one step further. (From memory.)'],
+    ['Watch out', 'Reads best with real art and worst with stand-ins. Small targets such as rings need a larger invisible hit area, and drop feedback is harder without a box.'],
+  ]),
+], 'Nothing equivalent. A duplicant has no figure to dress: its suit and clothing are rows in its details panel. (From memory.)',
+  'B, because it is what you asked for and it teaches the shape language: you learn that the three-wide piece is headgear by seeing it on her head. It needs one decision from you first, on whether a family’s shapes should nest. A is the fallback if that turns out to cost too much.');
+
+sizes.RoomState = page('RoomState.dc.html', '3. Clutter and searched, shown and not written',
+  'Today the room prints “Cluttered · Searched”. Each option shows the same six rooms: bare, ordinary and cluttered, before a search on top and after it below.', 1310, [
+  card('A', 'Things in the room', clutter('A'), [
+    ['How it reads', 'Clutter is drawn: nothing, a couple of things, a pile. Searching changes the things themselves: lids off, sacks emptied, the pile lower and dimmer.'],
+    ['Seen in', 'This War of Mine: piles shrink and debris crumbles as it is worked. Chests that stay open in Diablo and most dungeon games.'],
+    ['Watch out', 'The most natural, and the state lives in the art, so it must be redrawn when the graphics change. A bare room that was searched looks the same as one that was not.'],
+  ]),
+  card('B', 'A badge in the corner', clutter('B'), [
+    ['How it reads', 'A small magnifier with one to three dots says how much there is to find. After the search it becomes a grey tick.'],
+    ['Seen in', 'Map legends in Metroid and Hollow Knight, and status icons in colony games. (From memory.)'],
+    ['Watch out', 'Survives any change of graphics and works at any zoom, and it is still an icon to learn, one step from the words it replaces.'],
+  ]),
+  card('C', 'The floor line changes colour', clutter('C'), [
+    ['How it reads', 'A room with something left to find has a gold floor line and outline, heavier for more clutter. Once searched it turns the plain blue of a finished room.'],
+    ['Seen in', 'Resident Evil 2 and 3 remakes: a room is red on the map until all its loot is taken, then blue.'],
+    ['Watch out', 'The easiest to read across a whole floor and independent of the art. Outline colour is already used for the selected room and for camps, so the colours need care.'],
+  ], true),
+], 'Loose material lies on the floor as objects, so a cluttered spot looks cluttered. Work that is ordered shows as an icon on the tile until it is done. Nothing about a room’s state is written on the map. (From memory.)',
+  'C for searched, with A’s props for clutter. The floor line answers “is there anything left here” for the whole floor at a glance and does not depend on the art you plan to change. Props show clutter for free once rooms have furniture, and they can be redrawn later without touching the rule.');
+
+sizes.Intuition = page('Intuition.dc.html', '4. Intuition, shown on Mara',
+  'Today a hunch is a line of italic text printed inside the room. Each option shows Mara getting “worth a search” about her room, and “something good that way” about the next.', 1250, [
+  card('A', 'Thought bubble with a sign', hunch('A'), [
+    ['How it reads', 'A bubble pops above Mara with one of three signs, then fades. A small mark stays on the room it was about, so the hunch is not lost.'],
+    ['Seen in', 'The Sims, RimWorld and Oxygen Not Included all put a picture bubble above a character’s head.'],
+    ['Watch out', 'Three signs to learn. The bubble shows only while she is on screen, so the mark left on the room has to carry it afterwards.'],
+  ], true),
+  card('B', 'She says it', hunch('B'), [
+    ['How it reads', 'The words stay, and move from the room to a speech bubble above her head for a few seconds. The log keeps the line.'],
+    ['Seen in', 'Don’t Starve: the character says a short line above their head when they look at something. Darkest Dungeon barks.'],
+    ['Watch out', 'Nothing to learn, and it gives her a voice. It is still text, it needs translating, and it is gone if you were looking elsewhere.'],
+  ]),
+  card('C', 'The room shows it', hunch('C'), [
+    ['How it reads', 'No bubble. Things worth searching glint. A hunch about another room is a row of arrows pulsing at the door that leads there.'],
+    ['Seen in', 'The glint on items in Resident Evil and Zelda. Detective-sense highlights in the Batman: Arkham games. (From memory.)'],
+    ['Watch out', 'The most elegant when it works. “Nothing here” has no picture, only the lack of one, and the player cannot tell a hunch from decoration without being taught.'],
+  ]),
+], 'Duplicants show small picture icons above their heads for needs and moods such as hungry, stressed or too hot, and the player is expected to act on them. They do not speak in words. (Their position above the head is from memory.)',
+  'A, as you suggested, plus the mark that stays on the room. It matches the bubbles the audience layer will want later for crowd reactions, so one bubble system can serve both. I would use B’s spoken line only for rare moments, such as her first hunch.');
+
+sizes.RoomKinds = page('RoomKinds.dc.html', '5. Rooms without names',
+  'Today each room prints its name: Furnace, Dormitory, Larder. Each option removes the name from the map and keeps it for hover and for the room panel. The same three rooms are shown.', 1250, [
+  card('A', 'One big object per room', kinds('A'), [
+    ['How it reads', 'Each kind of room has one large object on its back wall that says what it is: a furnace, bunks, shelves.'],
+    ['Seen in', 'Fallout Shelter: no room is labelled, each is known by what stands in it. (From memory.)'],
+    ['Watch out', 'There are 34 room names today, so 34 objects to draw, and several are hard to tell apart as silhouettes: store, larder and loading bay.'],
+  ]),
+  card('B', 'Colour and a small sign', kinds('B'), [
+    ['How it reads', 'Rooms are grouped into about six families. A family tints the wall and puts a small round sign where the name used to be.'],
+    ['Seen in', 'The base view in XCOM and the room signs in Two Point Hospital. Oxygen Not Included tints rooms by type in its room overlay. (From memory.)'],
+    ['Watch out', 'Cheapest, and readable when zoomed far out. It is an icon in place of a word, so it gains the least of the three.'],
+  ]),
+  card('C', 'Six families, each with a wall and a few props', kinds('C'), [
+    ['How it reads', 'The same six families, drawn as a place: brick and a stove for fire rooms, panelling and a cot for living rooms, rails and crates for stores.'],
+    ['Seen in', 'This War of Mine and Fallout Shelter both read as places with no signs. Dead Cells builds areas from a small kit per biome. (From memory.)'],
+    ['Watch out', 'Six kits is an afternoon of stand-in drawing, not a month. Two rooms of one family look alike until real art arrives, which is acceptable for a prototype.'],
+  ], true),
+], 'The map never names a room. You know a room by the machines in it, and the game decides its type from those. The room overlay, opened with F11, outlines enclosed rooms and shows what each one counts as. (Tints and labels in the overlay are from memory.)',
+  'C. Thirty-four names carry no meaning in play today, and six families can start to: stores are cluttered more often, fire rooms are hot, living rooms make good camps. That gives the look a job. The props in C are also the clutter props from board 3, so one set of drawings serves both.');
+
+
+// ---- 1b. a plate per enemy, read by Perception ----
+function perEnemy() {
+  let s = '';
+  const y = 24, h = 170, fy = y + h - 8;
+  const big = (cx, inner) => g(`translate(${cx} ${fy}) scale(1.25) translate(${-cx} ${-fy})`, inner);
+  cells3.forEach((x, i) => {
+    const cx = x + 66;
+    s += room(x, y, 132, h);
+    if (i === 0) s += foe(cx - 22, fy) + foe(cx + 24, fy) + plate(cx - 22, fy - 58, '?', C.mute) + plate(cx + 24, fy - 58, '?', C.mute);
+    if (i === 1) s += foe(cx - 42, fy) + foe(cx - 2, fy) + big(cx + 40, foe(cx + 40, fy)) + plate(cx - 42, fy - 58, '3–5', C.amber) + plate(cx - 2, fy - 58, '4', C.amber) + plate(cx + 40, fy - 68, '?', C.mute);
+    if (i === 2) s += foe(cx - 22, fy) + foe(cx + 24, fy) + plate(cx - 22, fy - 58, '2', C.green) + plate(cx + 24, fy - 58, '6', C.red);
+    s += text(cx, y + h + 20, ['In sight, none read', 'Partly read', 'Scouted, all read'][i]);
+  });
+  s += text(210, 232, 'Colour compares each one with Mara, level 4', `fill: ${C.text}`);
+  return svg(420, 244, 'Three rooms where each enemy carries its own level plate', s);
+}
+const box = (title, body, pick) => `<div style="box-sizing: border-box; padding: 12px 14px; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 8px; background: ${C.ink}; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: baseline; gap: 10px"><span style="${"font-family: 'Chakra Petch', sans-serif"}; font-weight: 600; font-size: 16px">${title}</span>${pick ? `<span style="margin-left: auto; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${C.gold}">My pick</span>` : ''}</div>${body}</div>`;
+const cell = (t, col) => `<div style="padding: 4px 8px; border-top: 1px solid ${C.line}; color: ${col || C.text}">${t}</div>`;
+const readTable = `<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 13px"><div style="padding: 4px 8px; color: ${C.mute}">Creature (hard to read)</div><div style="padding: 4px 8px; color: ${C.mute}">Reading 2</div><div style="padding: 4px 8px; color: ${C.mute}">Reading 5</div>${[['Tunnel rat (1)', 'range', 'exact'], ['Drain slime (2)', 'range', 'exact'], ['Steam imp (4)', '?', 'range'], ['Vault warden (5)', '?', 'range']].map(([a, b, c]) => cell(a) + cell(b, b === '?' ? C.mute : C.amber) + cell(c, c === 'exact' ? C.green : C.amber)).join('')}</div>`;
+const tipRow = (l, v, col) => `<div style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px; border-top: 1px solid ${C.line}"><span style="color: ${C.mute}">${l}</span><span style="color: ${col || C.text}; font-weight: 500">${v}</span></div>`;
+const tip = (name, kindLine, lv, lvCol, rows, foot) => `<div style="box-sizing: border-box; background: ${C.ink}; border: 1px solid ${lvCol}; border-radius: 8px; overflow: hidden; font-size: 13px"><div style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px"><div style="flex-grow: 1; min-width: 0"><div style="${"font-family: 'Chakra Petch', sans-serif"}; font-weight: 600; font-size: 16px">${name}</div><div style="color: ${C.mute}">${kindLine}</div></div><div style="flex-shrink: 0; padding: 2px 10px; border: 1.5px solid ${lvCol}; border-radius: 999px; color: ${lvCol}; font-weight: 600">${lv}</div></div>${rows.join('')}<div style="padding: 8px 12px; border-top: 1px solid ${C.line}; color: ${C.mute}">${foot}</div></div>`;
+const plain = (title, body, pick) => `<div style="width: 460px; box-sizing: border-box; padding: 20px; background: ${C.panel}; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 10px; display: flex; flex-direction: column; gap: 14px"><div style="${"font-family: 'Chakra Petch', sans-serif"}; font-weight: 600; font-size: 19px">${title}</div>${body}</div>`;
+sizes.Levels2 = page('Levels2.dc.html', '1b. A level plate per enemy, read by Perception',
+  'From your comment on board 1: option A, with a plate on each enemy, a rule for when Mara cannot tell a level, and a tooltip that shows more once a room is scouted.', 1340, [
+  plain('On the map', perEnemy() + [
+    ['How it reads', 'Each enemy carries its own plate: an exact level, a range, or “?” when she cannot tell. A group can be partly read, as in the middle room.'],
+    ['Seen in', 'World of Warcraft puts a nameplate with a level on every enemy, and shows a skull in place of the level when it is too far above you. (Skull from memory.)'],
+    ['Watch out', 'Groups hold one or two enemies today, so plates fit. From four up they would collide; then the plates would shrink to the number alone.'],
+  ].map(([l, b]) => para(l, b)).join('\n')),
+  plain('How she reads a level', `<div>Mara’s <b>reading</b> is her Perception, plus her scouting skill once she has scouted the room. Two ways to use it:</div>` +
+    box('A. Each creature is hard to read by some amount', `<div>Every kind of creature gets a number. Reading at least that number gives a range. Two more gives the exact level. Less gives “?”.</div>${readTable}<div style="color: ${C.mute}">Reading 2 is bare Perception. Reading 5 is the lamp cap plus scouting skill 2.</div>`, true) +
+    box('B. Too far above her to read', `<div>No new numbers. An enemy more than her reading in levels above Mara shows “?”. Everything else shows its level.</div>`) +
+    para('Watch out', 'A adds one number per creature to tune and gives the lamp cap and scouting a second use. B is simpler, but on one floor levels rarely differ by more than two, so “?” would almost never appear.')),
+  plain('Enemy tooltip, on hover', tip('Steam imp', 'Hunts: follows sight and noise', 'Lv 5', C.amber, [tipRow('Health', '42'), tipRow('Attack', '8'), tipRow('Experience', '20'), tipRow('Against Mara', '1 level above her', C.amber)], 'Scouted. Reading 5 against 4: exact.') +
+    tip('Vault warden', 'Sits: never leaves its room', 'Lv ?', C.mute, [tipRow('Health', '?', C.mute), tipRow('Attack', '?', C.mute)], 'Too hard to read. Scout the room or raise Perception.') +
+    tip('Something is here', 'Seen, not scouted', '?', C.mute, [], 'Scout the room to learn what it is.') +
+    para('How it reads', 'The same full card as items: name, one line on how it behaves, the level plate, then numbers. Anything she has not read shows “?”, and the last line says why.')),
+], 'Nothing equivalent. Creatures have no level and nothing is drawn above them; their details are in a card when you hover or select one. That card is the closest thing to the tooltip here. (From memory.)',
+  'Rule A. It makes Perception do something you can feel: with bare senses the dangerous creatures are the ones you cannot read, and the lamp cap or a scouted room turns “?” into a number. It also keeps the existing scouting skill, which today only narrows a range. The four numbers in the table are examples, not tuned.');
+
+const boards = {
+  'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
+  'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
+  'RoomState.dc.html': { x: 3200, y: 0, w: 1520, h: 1310, title: '3. Clutter and searched' },
+  'Intuition.dc.html': { x: 0, y: 1460, w: 1520, h: 1250, title: '4. Intuition' },
+  'RoomKinds.dc.html': { x: 1600, y: 1460, w: 1520, h: 1250, title: '5. Rooms without names' },
+  'Levels2.dc.html': { x: 3200, y: 1460, w: 1520, h: 1340, title: '1b. A level plate per enemy, read by Perception' },
+};
+writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
+console.log(sizes);

@@ -30,11 +30,11 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Next
 
 - Gilad's verdict on P0.5, then merge.
-- After it: bigger rooms (taking a wall out so two rooms become one, generated halls and shafts), as Gilad asked on 2026-12-08, with a second tool for a second kind of obstacle. No brief yet.
-- Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
+- P0.6 (show, don't write) is briefed from his play notes and his picks on the mocks: [brief](stages/P0.6/NOTE.md), branch `stage/p0.6-show` from `stage/p0.5-walls`.
+- After it: bigger rooms and a second tool, then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- A pick on each of five display questions (level above the enemy, slot shapes, clutter and searched, intuition, rooms without names): mocks at https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE.
+- Three answers the P0.6 brief assumes: how Mara knows of enemies that are not moving (card), the rule for reading a level (A or B on mock board 1b), and the "+N" label on pack tiles. Mocks: https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE.
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
