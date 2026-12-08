@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (comment on the mocks): intuition is shown as option C, in the room itself (a glint on things worth searching, arrows at a door), and hidden exits and the like are exposed in the same language.
 - 2026-12-08 (comment on the mocks): clutter and searched are shown as option A, things in the room. A search opens the containers one by one, and an item that is found drops out of its container onto the floor.
 - 2026-12-08 (comment on the mocks): equipment slots are tried as option B, the pack shape as the socket, over the matching body part.
 - 2026-12-08 (comment on the mocks): the enemy level is tried as a number plate, one per enemy and not one per group; whether Mara can identify a level depends on Perception, so sometimes she cannot; enemies get a tooltip with more stats once successfully scouted. The rule for reading a level is open (two options on board 1b of the mocks).
@@ -35,6 +36,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (intuition shown): a room sensed as empty shows its containers dull and cobwebbed. A draught is a shimmer on the wall that hides the passage, which reveals the wall, so a pickaxe can open it without the Perception.
 - 2026-12-08 (searching shown): a search keeps its total time and cost, split across the room's containers. A bare room has nothing to open but can still be searched for a passage; once searched it gets a small mark on its floor line.
 - 2026-12-08 (slot shapes): an empty slot shows its family's first shape as a dashed outline; a worn item shows its own shape filled, so the socket changes with the item and families are not redrawn to nest.
 - 2026-12-08 (P0.5): every place where two rooms touch without a door is a wall Mara can knock through with a pickaxe, except walls of the gate and of sealed rooms; a knock-through costs one use, 20 seconds and 30 stamina and makes a doorway or a ladder hole, and it may open onto a room she has never seen. About 3 doors or ladders a floor start under rubble: one closes a side pocket of at least 2 rooms, the rest sit on the short side of a loop; rubble is cleared by hand (40 seconds, 40 stamina) or with a pickaxe (one use, 10 seconds, 20 stamina). A barricade across a doorway costs 1 supply crate and 8 seconds, turns patrols back, holds a hunter for 20 seconds and then breaks; Mara takes her own down in 4 seconds and gets nothing back. Digging is loud: hunters within 3 rooms come to look. A basic pickaxe has 3 uses, up from 2, and leaves the pack when used up. Rubble, which hands can clear, may block the only way to the gate once a floor; a wall never does. Only one tool exists in P0.5; obstacles are a table so that more tools are added as rows. Mara knows a barricade is under attack at any distance, shown by a shaking barricade with a bar and a warning line that stays on screen.
