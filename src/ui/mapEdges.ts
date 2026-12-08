@@ -61,9 +61,10 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
       }
       const from = b===s.hero.at ? b : a, to = from===a ? b : a;
       const options=edgeOptions(s,from,to);
-      const work=s.act.type==='work' && s.act.order.from===from && s.act.order.to===to ? s.act : null;
-      node.classList.toggle('working',!!work);
-      if (work) node.style.setProperty('--life',String(work.t/work.duration));
+      const task=s.act.type==='work' ? s.act : s.act.type==='fight' ? s.act.removal : undefined;
+      const work=task?.order.from===from && task.order.to===to ? task : null;
+      node.classList.toggle('working',!!work && !attack);
+      if (work && !attack) node.style.setProperty('--life',String(work.t/work.duration));
       node.classList.toggle('unavailable',kind==='wall' && !!options[0]?.why);
       const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
       node.setAttribute('aria-label',title);

@@ -92,15 +92,17 @@ export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: Ro
 
 export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
 
+export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number }
+
 export type Activity =
-  | { type: 'work'; order: EdgeOrder; t: number; duration: number }
+  | EdgeWork
   | { type: 'idle' }
   | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; t: number }
   | { type: 'camp'; t: number }
-  | { type: 'fight'; t: number }
+  | { type: 'fight'; t: number; removal?: EdgeWork }
   | { type: 'ko'; t: number };
 
 export type Place =
@@ -173,7 +175,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
-  | 'invalidEdge' | 'wrongMethod' | 'needTool'
+  | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'

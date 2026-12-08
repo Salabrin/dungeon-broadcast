@@ -80,7 +80,7 @@ export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands:
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
-  invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
+  sharperSenses:'Needs sharper senses', invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
   noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
   outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
   atCap:'Already at its limit.', notDraught:'Choose a carried draught.', packInFight:'Only belt pockets are within reach in a fight.',

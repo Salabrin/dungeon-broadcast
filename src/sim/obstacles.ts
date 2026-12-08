@@ -25,10 +25,14 @@ export function edgeCost(s: GameState, o: EdgeOrder) {
 }
 
 export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
-  if (s.act.type === 'fight') return 'fightFirst';
-  if (s.act.type !== 'idle') return 'committed';
   if (o.from !== s.hero.at) return 'outOfReach';
   const edge = edgeBetween(s,o.from,o.to);
+  if (o.method === 'remove' && edge?.barricade && s.act.type !== 'walk') {
+    if (s.act.type === 'fight' && s.act.removal || s.act.type === 'work' && s.act.order.method === 'remove') return 'committed';
+    return null;
+  }
+  if (s.act.type === 'fight') return 'fightFirst';
+  if (s.act.type !== 'idle') return 'committed';
   const obstacle = obstacleAt(s,o.from,o.to);
   if (!obstacle && (!edge || edge.kind === 'wall')) return 'invalidEdge';
   if (obstacle) {
@@ -38,7 +42,6 @@ export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
       return o.method === 'pickaxe' ? 'noPickaxe' : 'needTool';
     return s.hero.stamina < cost.stamina ? 'tooTired' : null;
   }
-  if (o.method === 'remove' && edge!.barricade) return null;
   if (o.method === 'build' && !edge!.barricade)
     return s.hero.supplies >= RULES.barricadeCost ? null : 'noSupplies';
   return 'wrongMethod';

@@ -117,7 +117,9 @@ it('retains a draught through reload, opens from either side and never repays lo
     expect(room.draught).toBe(true);
     const paid=[s.hero.nextItem,s.hero.supplies,s.hero.searchUses];
     s=JSON.parse(JSON.stringify(s));
-    search(s);
+    const beforeRetry=structuredClone(s);
+    expect(issue(s,{type:'search',room:room.id})).toBe('sharperSenses');
+    expect(s).toEqual(beforeRetry);
     expect(s.passages[1]!.found).toBe(false);
     expect(issue(s,{type:'wear',item:grant(s,'lampcap').id})).toBeNull();
     expect(search(s)).toEqual([{type:'passage',room:room.id}]);

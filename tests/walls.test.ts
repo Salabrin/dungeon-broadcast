@@ -187,3 +187,53 @@ it('finishes all 30 seeds with no pickaxe and after spending crates and tools at
     expect(builder.barricades).toBeGreaterThan(0);
   }
 },30000);
+
+it('sends nearby hunters to the excavation room only along open routes', () => {
+  const s=createGame(2);
+  const pocket=s.edges.find(e=>e.obstacle && e.kind==='ladder')!;
+  s.hero.at=pocket.a;
+  const distances=new Map([[s.hero.at,0]]);
+  for(const [id,d] of distances) for(const {room} of neighbours(s,id))
+    if(!distances.has(room.id)) distances.set(room.id,d+1);
+  const atDistance=(n:number)=>[...distances].find(([,d])=>d===n)![0];
+  const template=s.groups[0]!;
+  s.groups=[atDistance(3),atDistance(4),pocket.b].map(at=>({...structuredClone(template),at,home:at,behaviour:'hunt',hunting:false}));
+  expect(work(s,pocket.b,'hands')).toBeNull();
+  expect(s.groups.map(g=>g.trail)).toEqual([s.hero.at,undefined,undefined]);
+  const hunter=s.groups[0]!;
+  hunter.due=s.time;
+  advance(s,.1);
+  expect(distances.get(hunter.at)).toBe(2);
+});
+
+it('allows dismantling in a fight without pausing the enemy or paying a crate', () => {
+  const s=boarded();
+  const intruder=createGame(5).groups[0]!;
+  intruder.at=s.hero.at; intruder.behaviour='sit';
+  intruder.foes=[{kind:'rat',hp:90,maxHp:90,level:1,atk:1,xp:1}];
+  s.groups=[intruder]; s.act={type:'fight',t:0}; s.hero.supplies=s.hero.stamina=0;
+  expect(work(s,3,'build')).toBe('fightFirst');
+  expect(work(s,1,'remove')).toBeNull();
+  const events=advance(s,4);
+  expect(events).toContainEqual({type:'barricadeRemoved',room:2});
+  expect(events.some(e=>e.type==='hurt')).toBe(true);
+  expect(s.act.type).toBe('fight');
+  expect(edgeBetween(s,1,2)!.barricade).toBeUndefined();
+});
+
+it('replays work orders, events and the full floor through a mid-activity save', () => {
+  function run(reload:boolean) {
+    let s=createGame(5);
+    const e=s.edges.find(e=>e.obstacle && e.kind==='ladder')!;
+    s.hero.at=e.a; s.groups=[];
+    const events=[];
+    for(const [method,seconds] of [['hands',40],['build',8],['remove',4]] as const) {
+      expect(work(s,e.b,method)).toBeNull();
+      events.push(...advance(s,1));
+      if(reload) s=JSON.parse(JSON.stringify(s));
+      events.push(...advance(s,seconds-1));
+    }
+    return {s,events};
+  }
+  expect(run(true)).toEqual(run(false));
+});

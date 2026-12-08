@@ -33,6 +33,14 @@ function explore(s: GameState, start: number, limit: number, allowed = (_r: Room
   return queue;
 }
 
+export function hearExcavation(s: GameState) {
+  const heard = new Set(explore(s,s.hero.at,RULES.excavationNoiseRange).map(n=>n.id));
+  for (const g of s.groups) if (g.behaviour === 'hunt' && heard.has(g.at)) {
+    g.hunting = true;
+    g.trail = s.hero.at;
+  }
+}
+
 export const hearing = (s: GameState) => explore(s, s.hero.at, perception(s) + RULES.hearingBonus).map(n => n.id);
 export const hiddenAt = (s: GameState, room: RoomId) => s.passages.find(p => !p.found && (p.a === room || p.b === room));
 

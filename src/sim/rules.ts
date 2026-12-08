@@ -10,7 +10,7 @@ export const RULES = {
   lampBonus: 1,
   patrolTime: 10,
   huntTime: 8,
-  huntRange: 2,
+  huntRange: 2, excavationNoiseRange: 3,
   giveUpRange: 4,
   hunchRangeBonus: 2,
   hunchChance: [0.25, 0.40, 0.55, 0.70],

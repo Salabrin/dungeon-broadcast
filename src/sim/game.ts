@@ -1,11 +1,11 @@
-import { checkEdge, edgeCost, finishEdge, wearTool } from './obstacles';
-import { arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { obstacleAt, checkEdge, edgeCost, finishEdge, wearTool } from './obstacles';
+import { hearExcavation, arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
-import type { After, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
+import type { After, EdgeWork, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
 
 /**
  * The one authoritative simulation. It knows nothing about the screen.
@@ -136,6 +136,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     case 'search': {
       if (fighting(s)) return 'fightFirst';
       if (room.knowledge !== 'cleared') return 'notCleared';
+      if (room.draught && perception(s) < (hiddenAt(s,room.id)?.need ?? 0)) return 'sharperSenses';
       if (room.searched && !room.draught) return 'alreadySearched';
       if (s.act.type === 'search' && s.hero.at === room.id) return 'searchUnderway';
       const path = route(s, from, room.id);
@@ -172,8 +173,11 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   if (order.type === 'edge') {
     const cost = edgeCost(s,order)!;
     spend(s,cost.stamina,events);
+    if (obstacleAt(s,order.from,order.to)) hearExcavation(s);
     if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
-    s.act = {type:'work',order:{...order},duration:cost.time,t:0};
+    const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0};
+    if (s.act.type === 'fight') s.act.removal = work;
+    else s.act = work;
     return null;
   }
   const from = planFrom(s);
@@ -241,12 +245,21 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   return events;
 }
 
+function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
+  work.t += dt;
+  if (work.t + 1e-9 < work.duration) return false;
+  finishEdge(s,work.order,events);
+  observe(s);
+  return true;
+}
+
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
   const arrival = moveGroups(s, events);
   if (arrival) {
     const interrupted = ['scout','search','dig','camp','work'].includes(s.act.type);
-    s.act = {type:'fight', t:0};
+    const removal = s.act.type === 'work' && s.act.order.method === 'remove' ? s.act : undefined;
+    s.act = removal ? {type:'fight',t:0,removal} : {type:'fight',t:0};
     events.push({type:'walkIn', room:h.at});
     if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
     return;
@@ -254,12 +267,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const act = s.act;
   switch (act.type) {
     case 'work':
-      act.t += dt;
-      if (act.t + 1e-9 >= act.duration) {
-        finishEdge(s,act.order,events);
-        observe(s);
-        s.act = {type:'idle'};
-      }
+      if (stepWork(s,act,dt,events)) s.act = {type:'idle'};
       return;
     case 'idle': {
       const room = s.rooms[h.at]!;
@@ -353,6 +361,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'fight': {
+      if (act.removal && stepWork(s,act.removal,dt,events)) delete act.removal;
       const group = groupAt(s,h.at)!;
       if (!group.estimate) {
         const level = group.foes[0]!.level;
@@ -363,6 +372,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.roundTime) return;
       act.t = 0;
       fightRound(s, events);
+      if (act.removal && !groupAt(s,h.at) && h.hp > 0) s.act = act.removal;
       return;
     }
     case 'ko': {

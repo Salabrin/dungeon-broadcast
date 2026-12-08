@@ -12,6 +12,6 @@ export function edgeOptions(s: GameState, from: number, to: number) {
     const cost = edgeCost(s,order)!;
     const why = check(s,order);
     return {order, why, label:walls.cost(method,cost.time,cost.stamina),
-      direction:walls.direction(b.col-a.col,b.row-a.row), refusal:why ? REFUSAL[why] : ''};
+      direction:walls.direction(b.col-a.col,b.row-a.row)+(obstacle ? ' · '+walls.kindName(obstacle) : ''), refusal:why ? REFUSAL[why] : ''};
   });
 }

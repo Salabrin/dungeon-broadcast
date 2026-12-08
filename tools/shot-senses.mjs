@@ -142,6 +142,7 @@ export async function inspectSenses({open,folder,summary}) {
   await secret.click(search);
   await step(secret,6);await turn(secret);
   assert.equal(await secret.evaluate(id=>window.__game.state().rooms[id].draught,room),true);
+  assert.ok(await secret.$eval(search,b=>b.disabled && b.textContent==='Needs sharper senses'));
   await shot(secret,'13-draught');
   await secret.click('#openPack');
   await secret.click('#items .piece[data-item="'+found.secret.id+'"]',{button:'right'});

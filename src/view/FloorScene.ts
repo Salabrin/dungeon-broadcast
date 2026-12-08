@@ -246,7 +246,22 @@ export class FloorScene extends Phaser.Scene {
     // Doors, ladders and cracked walls show once one side is cleared.
     for (const e of s.edges) {
       const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      if (e.obstacle || e.barricade || a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
+      if (e.obstacle || e.barricade) {
+        if (a.knowledge === 'unknown' && b.knowledge === 'unknown') continue;
+        const p = this.edgePosition(a,b);
+        if (a.row === b.row) {
+          g.lineStyle(3,C.door).strokeRect(p.x-GAP/2-3,p.y-26,GAP+6,51);
+        } else {
+          const up = a.row < b.row ? a : b, down = up === a ? b : a;
+          const top = up.knowledge === 'unknown' ? p.y : p.y-23;
+          const bottom = down.knowledge === 'unknown' ? p.y : groundY(down);
+          g.lineStyle(3,C.ladder);
+          g.lineBetween(p.x-9,top,p.x-9,bottom).lineBetween(p.x+9,top,p.x+9,bottom);
+          for (let y=top+8; y<bottom; y+=14) g.lineBetween(p.x-9,y,p.x+9,y);
+        }
+        continue;
+      }
+      if (a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
       if (a.row === b.row) {
         const left = a.col < b.col ? a : b;
         const x = doorLeft(a, b), y = groundY(left) - 48;

@@ -117,7 +117,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     roomKey = key;
     const why = model.find((a) => a.why && a.why !== 'alreadyThere' && a.why !== 'pickaxeBroken')?.why;
     $('room').innerHTML = `<h2>${esc(title)}</h2>${facts.map((f) => `<p>${esc(f)}</p>`).join('')}` +
-      (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.why === 'pickaxeBroken' ? REFUSAL[a.why] : a.label)}</button>`).join('')}</div>` : '') +
+      (model.length ? `<div class="acts">${model.map((a) => `<button type="button" class="btn${a.main ? '' : ' alt'}" data-order="${a.order}" data-room="${room!.id}" ${a.why ? 'disabled' : ''}>${esc(a.why === 'pickaxeBroken' || a.why === 'sharperSenses' ? REFUSAL[a.why] : a.label)}</button>`).join('')}</div>` : '') +
       (options.length ? `<div class="edge-orders">${options.map(({order:o,label,direction,why,refusal}) =>
         `<button class="edge-order" data-from="${o.from}" data-to="${o.to}" data-method="${o.method}" title="${esc(refusal || label)}" ${why ? 'disabled' : ''}>
           <strong>${esc(direction)}</strong> ${esc(label)}${why === 'noPickaxe' ? ' · '+esc(refusal) : ''}</button>`).join('')}</div>` : '') +
