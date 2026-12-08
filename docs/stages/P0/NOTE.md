@@ -8,7 +8,7 @@ Checks: rules, pays-once, view, clicks, before-the-director-plays.
 
 ---
 
-Built: 2026-12-08 on `main` (first commit of the repository; later stages use branches).
+Built: 2026-12-08 on `main` by Claude (first commit of the repository; later stages use branches and are built by Codex).
 
 Results:
 - `npm test`: 11 of 11 pass. They cover floor shape and reachability, exact replay from a seed, the clock under small and large time slices, knowledge states, scouting cost and estimate, stamina only recovering in camp, exhaustion, a room paying out once across knock-out and re-entry, and both automated players.

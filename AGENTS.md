@@ -16,7 +16,7 @@ Each of those documents owns one thing. Do not restate one inside another; link 
 
 - **Gilad is the director.** He decides what the game is. Every design question that changes how the game plays or feels goes to him, once, with a recommendation and the practical alternatives. His answer is recorded in DECISIONS the same day.
 - **The planner** (currently Claude, in the project) keeps DESIGN, ROADMAP, DECISIONS and STATUS true, writes each stage brief, and reviews what comes back.
-- **The builder** (Claude or Codex) implements one stage at a time from its brief.
+- **The builder** (Codex) implements one stage at a time from its brief. The planner does not build stages unless the director says so.
 
 Rules that keep this honest:
 

@@ -32,4 +32,5 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 ## Waiting on the director
 
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
-- Whether to try the Claude and Codex hand-off through GitHub on a later stage.
+- P0 was built by Claude, against the agreed split (Codex builds). Gilad to say whether Codex continues from it or rebuilds it.
+- How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
