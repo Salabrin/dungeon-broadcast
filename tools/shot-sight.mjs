@@ -15,7 +15,10 @@ export async function inspectSight({open,folder,summary}) {
   Object.assign(g,{at:target,from:target,behaviour:'sit',foes:[{...g.foes[0],kind:'warden',level:4}]});
   assert.equal(issue(base,{type:'wear',item:grant(base,'lampcap').id}),null);
   base.rooms[target].mark='ordinary';
-  grant(base,'pot').place={type:'floor',room:target};
+  const helm=grant(base,'pot');
+  helm.place={type:'floor',room:target};
+  base.rng.s=1; // A successful scout, for the before/after pair.
+  const floorHelm='.ground-item[data-item="'+helm.id+'"]';
   const branch=neighbours(base,1).find(n=>n.edge.kind==='ladder').room;
   const bend=neighbours(base,branch.id).find(n=>n.edge.kind==='door').room;
   const shot=(p,name)=>p.screenshot({path:folder+'/sight-'+name+'.png'});
@@ -49,7 +52,15 @@ export async function inspectSight({open,folder,summary}) {
     if(!rubble){
       const where=await point(p,target,0,-24);
       await p.mouse.click(where.x,where.y);
-      assert.doesNotMatch(await p.$eval('#room',e=>e.textContent),/warden|known danger/i);
+      await p.waitForFunction(()=>document.querySelector('.map-hint:not([hidden])')?.textContent==='Holding room');
+      const panel=await p.$eval('#room',e=>e.textContent);
+      assert.match(panel,/Holding room/);
+      assert.doesNotMatch(panel,/warden|known danger|helm|container|clutter|ossuary/i);
+      assert.equal(await p.$(floorHelm),null);
+      await shot(p,'seen-only-hover-panel');
+      await p.click('#openPack');
+      assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
+      await p.click('#closePack');
       await shot(p,'unentered-occupied');
       await p.click('#room [data-order=go]');
       await p.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(p);
@@ -59,6 +70,30 @@ export async function inspectSight({open,folder,summary}) {
       await p.waitForSelector('.enemy-card:not([hidden])');
       assert.match(await p.$eval('.enemy-card',e=>e.textContent),/Vault warden.*Too hard to read/);
       await shot(p,'blind-entry');
+      assert.ok(await p.$(floorHelm));
+      // Scout the same occupied room from the original junction without entering.
+      const scout=await open(s); await settle(scout);
+      await scout.mouse.move(680,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
+      const aim=await point(scout,target,0,-24);
+      await scout.mouse.click(aim.x,aim.y);
+      await scout.click('#room [data-order=scout]');
+      await scout.evaluate(t=>window.__game.advance(t),RULES.scoutTime); await settle(scout);
+      const read=await scout.evaluate(id=>{const r=window.__game.state().rooms[id];return [r.scouted,r.visited,r.inSight,r.memory.present];},target);
+      assert.deepEqual(read,[true,false,true,true]);
+      await scout.waitForSelector(floorHelm);
+      await scout.mouse.move(2,2); await shot(scout,'junction-scouted');
+      const perch=await point(scout,branch.id,0,-24);
+      await scout.mouse.click(perch.x,perch.y);
+      await scout.click('#room [data-order=go]');
+      await scout.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(scout);
+      const memory=await scout.evaluate(id=>{
+        const s=window.__game.state(),r=s.rooms[id],next=s.rooms[id+1];
+        return [r.inSight,r.scouted,r.memory.present,next.knowledge,next.inSight];
+      },target);
+      assert.deepEqual(memory,[false,true,true,'detected',false]);
+      assert.ok(await scout.$(floorHelm+'.remembered'));
+      await shot(scout,'remembered-beside-seen-only');
+      await scout.close();
     }
     await p.close();
   }

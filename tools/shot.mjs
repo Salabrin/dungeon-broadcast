@@ -9,7 +9,7 @@ import {inspectWalls} from './shot-walls.mjs';
 import {inspectSenses} from './shot-senses.mjs';
 const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
-const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p06-save.json',import.meta.url),'utf8'));
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
 
 // Find these specific pieces by playing. Arrange them through the same gear orders as a player.
 function findPack(){
@@ -46,7 +46,7 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p07',8,legacy,async({open,folder,summary,clock})=>{
+await capture('p07-fix1',9,legacy,async({open,folder,summary,clock})=>{
   await inspectSight({open,folder,summary});
   await inspectSlots({open,folder,summary});
   await inspectShow({open,folder,summary});

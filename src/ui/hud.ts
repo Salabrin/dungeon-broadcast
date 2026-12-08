@@ -1,8 +1,8 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { edgeOptions } from './edgeControls';
-import { obstacleAt, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchHunch, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
+import { roomView, obstacleAt, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchHunch, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { walls, senses, living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
+import { roomLabel, walls, senses, living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -38,7 +38,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     $(id + 't').textContent = Math.floor(value) + ' / ' + max;
     ($(id + 'b') as HTMLElement).style.width = Math.min(100, (100 * value) / max) + '%';
   }
-  const roomName = (id: number): string => ROOM[host.state().rooms[id]!.name] ?? ui.room;
+  const roomName = (id: number): string => roomLabel(host.state().rooms[id]!);
 
   function refreshSide(s: GameState): void {
     const h = s.hero;
@@ -73,6 +73,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     let title = ui.noSelection, facts: string[] = [mapHelp];
     let acts: Act[] = [];
     if (room && (room.knowledge !== 'unknown' || room.wallKnown)) {
+      const view = roomView(room);
       const here = s.hero.at === room.id && s.act.type !== 'walk';
       const steps = route(s, s.hero.at, room.id)?.length;
       const trip = here ? ui.here : steps === undefined ? ui.noRoute : ui.trip(steps);
@@ -84,8 +85,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         title = room.knowledge === 'detected' ? ui.fighting : ROOM[room.name] ?? ui.room;
         const alive = foesAt(s,room.id).filter(f => f.hp > 0);
         facts = [fightHere(FOE[alive[0]!.kind]![alive.length > 1 ? 1 : 0])];
-      } else if (room.knowledge === 'detected') {
-        title = ui.unknownRoom;
+      } else if (view.look === 'seen') {
+        title = roomLabel(room);
         facts = [ui.unknownFacts, scoutRisk(s.hero.scoutSkill), trip];
         acts = [{ order: 'scout', label: ui.scoutCost, main: true }, { order: 'go', label: ui.goBlind }];
       } else if (room.knowledge === 'scouted') {
@@ -100,14 +101,14 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         acts.push({ order: 'search', label: room.draught ? senses.retry : room.searched ? searchText.done : room.opened ? searchText.resume(room.opened,RULES.containers[room.mark]) : searchText.action });
         if (!room.camp) acts.push({ order: 'camp', label: ui.makeCamp });
       }
-      if (!room.sealed) {
-        const m = room.memory;
+      if (view.contents && !room.sealed) {
+        const m = view.contents.memory;
         const hunch=searchHunch(room);
         if (hunch) facts.push('“' + living.thought[hunch] + '”');
         if (room.direction !== null) facts.push(living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction);
         if (room.knowledge === 'cleared' && m.present) acts.push({order:'scout',label:ui.scoutCost});
-        if (route(s,s.hero.at,room.id)?.some(id => s.rooms[id]!.memory.present)) facts.push(living.danger);
       }
+      if (!room.sealed && route(s,s.hero.at,room.id)?.some(id => s.rooms[id]!.memory.present)) facts.push(living.danger);
     }
     const model = acts.map((a) => ({ ...a, why: check(s, { type: a.order, room: room!.id }) }));
     const options = id === s.hero.at ? s.rooms.flatMap(r => edgeOptions(s,id,r.id)) : [];

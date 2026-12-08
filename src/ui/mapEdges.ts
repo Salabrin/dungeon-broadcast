@@ -1,5 +1,5 @@
 import { edgeBetween, obstacleAt, solidWall, RULES, type EdgeOrder, type ObstacleKind, type GameState, type Room } from '../sim';
-import { ROOM, ui, walls } from './strings';
+import { roomLabel, walls } from './strings';
 import { edgeOptions } from './edgeControls';
 
 type Point = {x:number; y:number};
@@ -56,7 +56,7 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
       node.classList.toggle('attacked',!!attack);
       if (attack) {
         node.style.setProperty('--life',String(attack.remaining/RULES.breachTime));
-        const name=ROOM[s.rooms[attack.from]!.name] ?? ui.room;
+        const name=roomLabel(s.rooms[attack.from]!);
         attacks.push(`<button data-a="${a}" data-b="${b}"><strong>${walls.attack(name)}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
       }
       const from = b===s.hero.at ? b : a, to = from===a ? b : a;

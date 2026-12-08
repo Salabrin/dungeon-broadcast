@@ -1,4 +1,4 @@
-import { ITEMS, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
+import { knownFloorItems, ITEMS, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, equipmentFigure } from '../view/looks';
 import { icon, name, dimensions, showItemCard } from './itemCard';
@@ -70,7 +70,7 @@ export function createPack(host:PackHost) {
     el('spaceLeft').textContent=T.free(width*RULES.packHeight-pack.reduce((v,i)=>v+cells(i).length,0));
     el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span>${T.locked}</span></div>`:'')+
       pack.map(i=>shapeHtml(i,false)).join('');
-    const onFloor=s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at);
+    const onFloor=knownFloorItems(s,s.hero.at);
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
     el('floorName').textContent=ROOM[s.rooms[s.hero.at]!.name]!;
     el('bodySlots').innerHTML=slots.map(slot=>{

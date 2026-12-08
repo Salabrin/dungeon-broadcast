@@ -1,5 +1,5 @@
 import { containerX } from '../view/roomArt';
-import type { GameEvent, GameState, Item, Refusal, Room } from '../sim';
+import { knowsContents, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
 import { icon, name, showItemCard } from './itemCard';
 import { REFUSAL, senses } from './strings';
 
@@ -51,7 +51,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     const active=new Set<number>();
     const representative=new Map<number,number>();
     for(const i of s.hero.items) {
-      if(i.place.type!=='floor' || s.rooms[i.place.room]!.knowledge==='unknown') continue;
+      if(i.place.type!=='floor' || !knowsContents(s.rooms[i.place.room]!)) continue;
       const pile=piles.get(i.place.room) ?? [];
       pile.push(i); piles.set(i.place.room,pile);
     }

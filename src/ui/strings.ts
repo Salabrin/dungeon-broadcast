@@ -1,5 +1,5 @@
 /** Every word the player reads. Kept in one table so the game can be translated later. */
-import { RULES, type GameState, type GameEvent, type Refusal } from '../sim';
+import { roomView, type Room, RULES, type GameState, type GameEvent, type Refusal } from '../sim';
 
 export const ROOM: Record<string, string> = {
   entrance: 'Entrance', gate: 'Gate hall', room: 'Side room',
@@ -11,6 +11,18 @@ export const ROOM: Record<string, string> = {
   dormitory: 'Dormitory', lockup: 'Lock-up', furnace: 'Furnace', icehouse: 'Ice house', loading: 'Loading bay',
   sorting: 'Sorting room', stables: 'Stables', kiln: 'Kiln', ossuary: 'Ossuary',
 };
+
+const familyName: Record<string,string> = {
+  fire:'Furnace room', water:'Waterworks', stores:'Storeroom', living:'Living quarters',
+  work:'Workroom', holding:'Holding room',
+};
+
+export function roomLabel(room: Room) {
+  const view=roomView(room);
+  if (view.look==='dark') return ui.unknownRoom;
+  if (view.look==='seen') return familyName[view.family] ?? ROOM[view.family] ?? ui.unknownRoom;
+  return ROOM[room.name] ?? ui.room;
+}
 
 export const ITEM: Record<string, string> = {
   pouch:'Side pouch', ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
