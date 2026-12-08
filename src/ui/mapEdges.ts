@@ -26,7 +26,7 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
       select(from);
       const to=from===a?b:a;
       const options=edgeOptions(s,from,to);
-      if (solidWall(s,from,to) && options.length===1 && !options[0]!.why) issue(options[0]!.order);
+      if ((solidWall(s,from,to) || obstacleAt(s,from,to)==='cracked') && options.length===1 && !options[0]!.why) issue(options[0]!.order);
     };
     layer.append(node); nodes.set(key,node);
     return node;
@@ -65,18 +65,19 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
       const work=task?.order.from===from && task.order.to===to ? task : null;
       node.classList.toggle('working',!!work && !attack);
       if (work && !attack) node.style.setProperty('--life',String(work.t/work.duration));
-      node.classList.toggle('unavailable',kind==='wall' && !!options[0]?.why);
+      node.classList.toggle('unavailable',(kind==='wall' || kind==='cracked') && !!options[0]?.why);
       const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
       node.setAttribute('aria-label',title);
       if (hover===key || work && !hover) {
         const costs=options.map(o=>o.label+(o.why==='noPickaxe' ? ' ('+o.refusal+')' : '')).join('  /  ');
-        detail=work ? walls.working(work.order.method,kind==='wall')+' · '+walls.remaining(work.duration-work.t) :
+        detail=work ? walls.working(work.order.method,kind==='wall' || kind==='cracked')+' · '+walls.remaining(work.duration-work.t) :
           title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : kind==='rubble' ? ' · '+walls.choose : '');
       }
     }
     for (const e of s.edges) {
       if (s.rooms[e.a]!.knowledge==='unknown' && s.rooms[e.b]!.knowledge==='unknown') continue;
-      if (e.obstacle || e.barricade) mark(e.a,e.b,e.obstacle ?? 'barricade');
+      if (e.kind==='wall' && (s.rooms[e.a]!.wallKnown || s.rooms[e.b]!.wallKnown)) mark(e.a,e.b,'cracked');
+      else if (e.obstacle || e.barricade) mark(e.a,e.b,e.obstacle ?? 'barricade');
     }
     for (const r of s.rooms) if (obstacleAt(s,s.hero.at,r.id)==='wall') mark(s.hero.at,r.id,'wall');
     for (const [key,node] of nodes) if (!active.has(key)) {

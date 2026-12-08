@@ -46,6 +46,10 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
     <div class="headline"><b>${big}</b> ${label}</div>${extras.map(t=>'<div>'+t+'</div>').join('')}
     ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(name).join(', ')}</small>`:''}</section>`:''}
     <footer>${keys.join('')}</footer>`;
+  placeCard(card,x,y);
+}
+
+export function placeCard(card:HTMLElement,x:number,y:number) {
   card.hidden=false;
   const bounds=card.getBoundingClientRect(), margin=10;
   const left=x+18+bounds.width<innerWidth ? x+18 : x-bounds.width-15;

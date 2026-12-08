@@ -104,6 +104,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       attack.remaining = Math.max(0,attack.remaining - RULES.step);
       if (attack.remaining > 1e-8) continue;
       delete edge.barricade;
+      refreshDirections(s);
       const dest = edge.a === hunter.at ? edge.b : edge.a;
       events.push({type:'barricadeBroken',room:attack.from});
       if (!groupAt(s,dest) && !s.rooms[dest]!.camp) {
@@ -198,6 +199,24 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
     if (score) candidates.push({...n,score});
   }
   candidates.sort((a,b) => b.score - a.score || a.distance - b.distance);
-  if (candidates[0] && thought(s, room, 'direction', events)) room.direction = candidates[0].first;
+  const best=candidates[0];
+  if (best && thought(s, room, 'direction', events)) {
+    room.direction=best.first;
+    room.directionTarget={room:best.id,wall:best.score===1};
+  }
+}
+
+// A remembered direction stops pointing once Mara takes the prize. Re-route
+// it when Mara opens or blocks an edge, without rolling a second hunch.
+export function refreshDirections(s:GameState) {
+  for(const room of s.rooms) {
+    const goal=room.directionTarget;
+    if(!goal) continue;
+    const target=s.rooms[goal.room]!;
+    const remains=goal.wall ? neighbours(s,target.id,true).some(n=>n.edge.kind==='wall') :
+      target.loot.some(id=>ITEMS[id]!.slot!=='draught');
+    room.direction=remains ? explore(s,room.id,Infinity).find(n=>n.id===target.id)?.first ?? null : null;
+    if(!remains) delete room.directionTarget;
+  }
 }
 

@@ -55,7 +55,7 @@ export async function capture(stage, version, legacy, inspect) {
     }
     await inspect({open:s=>open({v:version,state:s}),folder,summary,clock});
     assert.deepEqual(errors,[]);
-  } catch(e) {errors.push(String(e)); process.exitCode=1;}
+  } catch(e) {errors.push(e.stack ?? String(e)); process.exitCode=1;}
   finally {
     writeFileSync(folder+'/result.json',JSON.stringify({summary,errors},null,2));
     console.log(JSON.stringify({folder,summary,errors}));

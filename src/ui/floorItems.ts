@@ -1,3 +1,4 @@
+import { containerX } from '../view/roomArt';
 import type { GameEvent, GameState, Item, Refusal, Room } from '../sim';
 import { icon, name, showItemCard } from './itemCard';
 import { REFUSAL, senses } from './strings';
@@ -38,7 +39,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     node.onclick=()=>{
       card.hidden=true;
       const why=collect(i.id);
-      if (why) feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);
+      if (why) {node.style.removeProperty('--from-x');feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);}
     };
     layer.append(node);
     items.set(i.id,node);
@@ -72,19 +73,28 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     for(const e of events) {
       if(e.type==='loot' || e.type==='noRoom') {
         const node=items.get(e.type==='loot'?e.id:e.item);
-        if(node) feedback(node,e.type==='noRoom'?senses.noRoom:'');
+        if(node) {
+          const item=s.hero.items.find(i=>i.id===Number(node.dataset.item));
+          let dx=0;
+          if(e.type==='loot' && e.container!==undefined && item?.place.type==='floor') {
+            const p=project(s.rooms[item.place.room]!);
+            dx=p.x+(containerX(e.container)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
+          }
+          node.style.setProperty('--from-x',dx+'px');
+          feedback(node,e.type==='noRoom'?senses.noRoom:'');
+        }
       }
       if(e.type==='rustle') {
         rustles.get(e.room)?.remove();
         const mark=document.createElement('span');
         mark.className='rustle'; mark.dataset.room=String(e.room);
-        mark.textContent=senses.rustle;
+        mark.setAttribute('aria-label',senses.rustle);
         layer.append(mark); rustles.set(e.room,mark);
         mark.onanimationend=()=>{mark.remove();rustles.delete(e.room);};
       }
     }
     for(const [id,mark] of rustles) {
-      if(s.rooms[id]!.visible) {mark.remove();rustles.delete(id);continue;}
+      if(s.rooms[id]!.inSight) {mark.remove();rustles.delete(id);continue;}
       const p=project(s.rooms[id]!);
       mark.style.left=p.x+'px';mark.style.top=p.y+'px';
     }

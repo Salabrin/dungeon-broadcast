@@ -50,6 +50,7 @@ export interface Room {
   visited: boolean;
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
+  directionTarget?: { room:RoomId; wall:boolean };
   mark: SearchMark;
   opened: number;
   searchFound: boolean | null;
@@ -196,7 +197,7 @@ export type GameEvent =
   | { type: 'hurt'; dmg: number }
   | { type: 'clear'; room: RoomId; empty: boolean }
   | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
-  | { type: 'loot'; item: string; id: number }
+  | { type: 'loot'; item: string; id: number; container?: number }
   | { type: 'noRoom'; item: number }
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }

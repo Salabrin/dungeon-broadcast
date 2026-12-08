@@ -62,12 +62,13 @@ export const searchText = {
   marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
   done: 'Searched', active: 'Searching', skill: 'Searching skill',
   odds: (p: number) => Math.round(p * 100) + '% chance of a find',
+  resume: (opened:number,total:number) => 'Continue search · '+opened+'/'+total+' opened',
   action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
 };
 export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
-export const supplyCache = 'Quiet · supply cache';
+export const supplyCache = 'Supply cache';
 export const mapHelp = 'Click a room to choose an order. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
@@ -135,7 +136,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'loot': return [foundName(e.item) + ' landed on the floor.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
-    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) + ', about ' + level(e.lo, e.hi) : 'quiet, nothing moving') + '.', ''];
+    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
@@ -186,7 +187,7 @@ export const packText = {
 };
 
 export const walls = {
-  kind: {rubble:'Rubble', wall:'Solid wall', barricade:'Barricade', door:'Door', ladder:'Ladder'},
+  kind: {cracked:'Cracked wall', rubble:'Rubble', wall:'Solid wall', barricade:'Barricade', door:'Door', ladder:'Ladder'},
   kindName: (id:string):string => (walls.kind as Record<string,string>)[id] ?? id,
   method: (id:string) => ({hands:'Bare hands',build:'Barricade',remove:'Take down'}[id] ?? ITEM[id] ?? id),
   cost: (id:string,time:number,stamina:number) => [
@@ -200,4 +201,13 @@ export const walls = {
     toWall ? 'Knocking through' : 'Clearing rubble',
   direction:(x:number,y:number) => x<0 ? 'West' : x>0 ? 'East' : y<0 ? 'Above' : 'Below',
   choose:'Choose how to clear it in the room panel.',
+};
+
+export const creatureCard = {
+  unknown:'Something is here', seen:'Seen through the opening', scout:'Scout this room to identify it.',
+  behaviour:{sit:'Guards its room.',patrol:'Patrols a route between rooms.',hunt:'Follows sight and noise.'},
+  health:'Health',attack:'Attack',xp:'Experience',compare:'Against Mara',
+  low:'Below her level', even:'Around her level', high:'Above her level',
+  hard:'Too hard to read. Raise Perception or scouting skill.', remembered:'Last scouted sighting.',
+  draught:'Mara feels a draught through this wall.',
 };

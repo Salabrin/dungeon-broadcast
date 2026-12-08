@@ -1,5 +1,5 @@
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { hearExcavation, arrive, foesAt, groupAt, moveGroups, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
@@ -47,6 +47,12 @@ export const searchChance = (s: GameState, room: Room): number =>
 
 export const containerCount = (room: Room) => RULES.containers[room.mark];
 const searchSteps = (room: Room) => Math.max(1, containerCount(room));
+export function searchHunch(room:Room) {
+  if(room.searched) return null;
+  if(room.hunch!=='worth' || !room.opened) return room.hunch;
+  const steps=searchSteps(room);
+  return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
+}
 
 export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.def === 'pickaxe' && tool.usesLeft > 0);
 
@@ -134,8 +140,9 @@ export function check(s: GameState, order: Order): Refusal | null {
       if (!room.sealed) return 'notSealed';
       if (!toolsInPack(s).length) return 'noPickaxe';
       if (!usablePickaxe(s)) return 'pickaxeBroken';
-      if (exhausted(s)) return 'tooTired';
-      return standNextTo(s, from, room.id, true) ? null : 'noRoute';
+      const approach = standNextTo(s, from, room.id, true);
+      if (!approach) return 'noRoute';
+      return s.hero.stamina >= RULES.digCost + RULES.walkCost * (approach.length + (s.act.type==='walk' ? 1 : 0)) ? null : 'tooTired';
     case 'search': {
       if (fighting(s)) return 'fightFirst';
       if (room.knowledge !== 'cleared') return 'notCleared';
@@ -256,6 +263,7 @@ function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[])
   work.t += dt;
   if (work.t + 1e-9 < work.duration) return false;
   finishEdge(s,work.order,events);
+  refreshDirections(s);
   observe(s);
   return true;
 }
@@ -348,7 +356,14 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         const index = room.opened;
         if (containerCount(room)) room.opened++;
         spend(s, RULES.searchCost / steps, events);
-        if (room.searchFound) openFinds(s, room, index, steps, events);
+        if (room.searchFound) {
+          const drops:GameEvent[]=[];
+          openFinds(s, room, index, steps, drops);
+          for(const event of drops) {
+            if(event.type==='loot' && containerCount(room)) event.container=index;
+            events.push(event);
+          }
+        }
       }
       if (act.t + 1e-9 < RULES.searchTime) return;
       if (room.searched) spend(s, RULES.searchCost, events);
@@ -481,6 +496,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
       const a = s.rooms[passage.a]!, b = s.rooms[passage.b]!;
       a.draught = b.draught = false;
       s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true});
+      refreshDirections(s);
       events.push({type:'passage',room:room.id});
       observe(s);
     } else {
@@ -505,6 +521,7 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true):
   events.push({ type: 'clear', room: room.id, empty });
   for (const item of room.loot) giveItem(s, item, events);
   room.loot = [];
+  refreshDirections(s);
   if (room.supplies) {
     s.hero.supplies += room.supplies;
     events.push({ type: 'supplies', n: room.supplies });

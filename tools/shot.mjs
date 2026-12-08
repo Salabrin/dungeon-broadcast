@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
+import {inspectShow} from './shot-show.mjs';
 import {inspectWalls} from './shot-walls.mjs';
 import {inspectSenses} from './shot-senses.mjs';
 const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
-const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p04-save.json',import.meta.url),'utf8'));
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p05-save.json',import.meta.url),'utf8'));
 
 // Find these specific pieces by playing. Arrange them through the same gear orders as a player.
 function findPack(){
@@ -43,7 +44,8 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p05',6,legacy,async({open,folder,summary,clock})=>{
+await capture('p06',7,legacy,async({open,folder,summary,clock})=>{
+  await inspectShow({open,folder,summary});
   await inspectWalls({open,folder,summary});
   await inspectSenses({open,folder,summary});
   const opening=await open(createGame(4));

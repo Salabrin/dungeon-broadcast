@@ -18,7 +18,11 @@ function checkpoints() {
           !check(s,{type:'search',room:here.id})) {
           const copy=structuredClone(s);
           issue(copy,{type:'search',room:here.id});
-          if(advance(copy,6).some(e=>e.type==='loot')) result.search=structuredClone(s);
+          const drops=advance(copy,6);
+          const neighbour=copy.edges.filter(e=>!e.obstacle && !e.barricade && e.kind!=='wall' && [e.a,e.b].includes(here.id))
+            .map(e=>copy.rooms[e.a===here.id?e.b:e.a]).find(r=>r.knowledge==='cleared' && !r.memory.present);
+          if(neighbour && drops.some(e=>e.type==='loot') && copy.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id).length>=2)
+            result.search=structuredClone(s);
         }
         const hard=s.passages[1];
         if(!result.secret && !hard.found && [hard.a,hard.b].includes(here.id) &&
@@ -33,7 +37,8 @@ function checkpoints() {
             if(advance(copy,6).some(e=>e.type==='draught')){
               issue(copy,{type:'wear',item:lamp.id});
               issue(copy,{type:'search',room:here.id});
-              if(advance(copy,6).some(e=>e.type==='passage')) result.secret={save:start,id:lamp.id};
+              if(advance(copy,6).some(e=>e.type==='passage') && copy.hero.items.some(i=>i.place.type==='floor' &&
+                i.place.room===here.id && !check(copy,{type:'pickUp',item:i.id}))) result.secret={save:start,id:lamp.id};
             }
           }
         }
@@ -130,8 +135,10 @@ export async function inspectSenses({open,folder,summary}) {
   const rustle='.rustle[data-room="'+found.rustle.room+'"]';
   await heard.waitForSelector(rustle);
   assert.equal(await heard.evaluate(id=>window.__game.state().rooms[id].knowledge,found.rustle.room),'unknown');
-  await wait(340);
+  await heard.$eval(rustle,el=>{const animation=el.getAnimations()[0];animation.pause();animation.currentTime=510;});
+  assert.ok(await heard.$eval(rustle,el=>Number(getComputedStyle(el).opacity)>0 && Number(getComputedStyle(el).opacity)<1));
   await shot(heard,'12-unseen-rustle');
+  await heard.$eval(rustle,el=>el.getAnimations()[0].play());
   await heard.waitForSelector(rustle,{hidden:true,timeout:5000});
   await heard.close();
 
@@ -143,6 +150,14 @@ export async function inspectSenses({open,folder,summary}) {
   await step(secret,6);await turn(secret);
   assert.equal(await secret.evaluate(id=>window.__game.state().rooms[id].draught,room),true);
   assert.ok(await secret.$eval(search,b=>b.disabled && b.textContent==='Needs sharper senses'));
+  const face=await secret.evaluate(id=>{
+    const game=window.__game, s=game.state(), r=s.rooms[id], p=s.passages.find(p=>!p.found && [p.a,p.b].includes(id));
+    const other=s.rooms[p.a===id?p.b:p.a], center=game.roomPoint(id), end=game.roomPoint(other.id);
+    const map=document.querySelector('#map canvas').getBoundingClientRect();
+    return {x:map.x+center.x+(end.x-center.x)*95/246,y:map.y+center.y+(end.y-center.y)*54/166};
+  },room);
+  await secret.mouse.move(face.x,face.y);
+  await secret.waitForFunction(()=>document.querySelector('.map-hint:not([hidden])')?.textContent.includes('draught'));
   await shot(secret,'13-draught');
   await secret.click('#openPack');
   await secret.click('#items .piece[data-item="'+found.secret.id+'"]',{button:'right'});

@@ -73,9 +73,9 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .edge-layer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .edge-mark{position:absolute;width:40px;height:34px;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:#241f19;border:1px solid #bda374;border-radius:4px;padding:0;display:grid;place-items:center;box-shadow:0 2px 4px #08090bc9}
 .edge-mark[data-axis=ladder]{border-bottom:3px double #dbb96e}
-.edge-mark:not([data-kind=wall]):not([data-kind=barricade]) i{width:30px;height:21px;background:linear-gradient(64deg,#776955 0 29%,#b5a588 30% 44%,#e2c498 45% 61%,#9c886c 62% 78%,#d0b698 79%);clip-path:polygon(0 93%,4% 68%,24% 52%,27% 23%,52% 4%,67% 35%,74% 58%,87% 55%,100% 91%,90% 100%,9% 100%)}
-.edge-mark[data-kind=wall]{border:1px dashed #b1a895;background:#332f27}
-.edge-mark[data-kind=wall] i{width:19px;height:23px;background:#f4c873;clip-path:polygon(16% 0,58% 14%,37% 41%,74% 46%,40% 100%,48% 61%,15% 55%,31% 22%)}
+.edge-mark:not([data-kind=wall]):not([data-kind=cracked]):not([data-kind=barricade]) i{width:30px;height:21px;background:linear-gradient(64deg,#776955 0 29%,#b5a588 30% 44%,#e2c498 45% 61%,#9c886c 62% 78%,#d0b698 79%);clip-path:polygon(0 93%,4% 68%,24% 52%,27% 23%,52% 4%,67% 35%,74% 58%,87% 55%,100% 91%,90% 100%,9% 100%)}
+.edge-mark:is([data-kind=wall],[data-kind=cracked]){border:1px dashed #b1a895;background:#332f27}
+.edge-mark:is([data-kind=wall],[data-kind=cracked]) i{width:19px;height:23px;background:#f4c873;clip-path:polygon(16% 0,58% 14%,37% 41%,74% 46%,40% 100%,48% 61%,15% 55%,31% 22%)}
 .edge-mark.unavailable{background:#24221f;border-color:#756d5f}
 .edge-mark.unavailable i{opacity:.55}
 .edge-mark[data-kind=barricade] i{width:29px;height:22px;border-inline:3px solid #b79b79;background:linear-gradient(32deg,transparent 38%,#e6b778 39% 56%,transparent 57%),linear-gradient(-32deg,transparent 38%,#a88059 39% 56%,transparent 57%)}
@@ -99,3 +99,9 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 #breaches span{font-size:13px;white-space:nowrap}
 #inventory>#breaches{grid-column:1/-1}
 @media(max-width:600px){#breaches button{gap:4px 12px;flex-wrap:wrap}#breaches strong{font-size:14px}}
+
+.edge-mark[data-kind=cracked] i{background:#f19a77;opacity:1}
+.edge-mark[data-kind=cracked]{border-color:#be8973}
+.map-hint{z-index:3}
+#map:has(.edge-hint:not(.map-hint):not([hidden])) .map-hint{display:none}
+.enemy-card .stat{display:flex;justify-content:space-between}

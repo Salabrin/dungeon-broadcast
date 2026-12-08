@@ -1,6 +1,6 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { edgeOptions } from './edgeControls';
-import { obstacleAt, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
+import { obstacleAt, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchHunch, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
 import { walls, senses, living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
 
@@ -46,7 +46,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     setMeter('st', h.stamina, staminaLimit(s));
     setMeter('xp', h.xp, xpNeed(h.level));
     const work = s.act.type === 'work' ? s.act : null;
-    const doing = { work:work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)==='wall')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, idle: s.rooms[h.at]!.camp ? ui.rest : ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
+    const doing = { work:work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)!=='rubble')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, idle: s.rooms[h.at]!.camp ? ui.rest : ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
     const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, toolsInPack(s).map(t => t.usesLeft).join(), Object.values(outfit(s)).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;
@@ -90,21 +90,20 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         acts = [{ order: 'scout', label: ui.scoutCost, main: true }, { order: 'go', label: ui.goBlind }];
       } else if (room.knowledge === 'scouted') {
         title = ROOM[room.name] ?? ui.room;
-        facts = [room.memory.kind ? ui.scoutFacts(room.memory.kind, room.memory.count, room.memory.lo, room.memory.hi, s.hero.level) : room.supplies ? supplyCache : ui.quietScout, trip];
+        facts = [room.memory.kind ? FOE[room.memory.kind]![room.memory.count>1 ? 1 : 0] : room.supplies ? supplyCache : '', trip];
         acts = [{ order: 'go', label: here ? ui.fighting : ui.enter, main: true }, { order: 'scout', label: ui.scoutAgain }];
       } else {
         title = ROOM[room.name] ?? ui.room;
         facts = [room.camp ? ui.campFacts : ui.clearFacts, trip];
         acts = [{ order: 'go', label: fighting(s) ? ui.retreat : ui.go, main: true }];
         facts.push([searchText.marks[room.mark],room.draught ? senses.draught : room.searched ? searchText.done : room.hunch || room.direction !== null ? '' : searchText.odds(searchChance(s,room))].filter(Boolean).join(' · '));
-        acts.push({ order: 'search', label: room.draught ? senses.retry : room.searched ? searchText.done : searchText.action });
+        acts.push({ order: 'search', label: room.draught ? senses.retry : room.searched ? searchText.done : room.opened ? searchText.resume(room.opened,RULES.containers[room.mark]) : searchText.action });
         if (!room.camp) acts.push({ order: 'camp', label: ui.makeCamp });
       }
       if (!room.sealed) {
         const m = room.memory;
-        const sight = m.kind ? ui.scoutFacts(m.kind,m.count,m.lo,m.hi,s.hero.level) : m.present ? living.movement : living.quiet;
-        if (room.knowledge !== 'scouted' || !room.visible) facts.unshift((room.visible ? '' : living.remembered + ' · ') + sight);
-        if (room.hunch) facts.push('“' + living.thought[room.hunch] + '”');
+        const hunch=searchHunch(room);
+        if (hunch) facts.push('“' + living.thought[hunch] + '”');
         if (room.direction !== null) facts.push(living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction);
         if (room.knowledge === 'cleared' && m.present) acts.push({order:'scout',label:ui.scoutCost});
         if (route(s,s.hero.at,room.id)?.some(id => s.rooms[id]!.memory.present)) facts.push(living.danger);

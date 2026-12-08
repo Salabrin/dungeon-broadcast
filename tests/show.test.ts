@@ -21,9 +21,9 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
   const order={type:'search',room:2} as const;
   expect(issue(s,order)).toBeNull();
   expect(advance(s,1.1)).toEqual([]);
-  expect(advance(s,.1)).toContainEqual({type:'loot',item:'pouch',id:2});
+  expect(advance(s,.1)).toContainEqual({type:'loot',item:'pouch',id:2,container:0});
   expect(r.opened).toBe(1);
-  expect(advance(s,1.2)).toContainEqual({type:'loot',item:'health',id:3});
+  expect(advance(s,1.2)).toContainEqual({type:'loot',item:'health',id:3,container:1});
   expect(r.opened).toBe(2);
   expect(advance(s,.1)).toContainEqual({type:'walkIn',room:2});
   expect(issue(s,{type:'go',room:1})).toBeNull();
