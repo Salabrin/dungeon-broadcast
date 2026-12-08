@@ -13,7 +13,7 @@ Each phase adds one system, asks one question about fun, and has a test that mus
 | **P5** Adaptive classes and skills | Skills that upgrade through use, classes offered at level milestones that fit how the character has been played. | Does the game noticing how I play feel personal? | Two differently played characters end a run with different classes that suit them. |
 | **P6** Settlement | The travelling base, jobs for characters who are not exploring, the leader role. | Is there a satisfying long game between runs? | To be written when P5 is accepted. |
 
-P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting, searching; built), P0.2 (a floor that moves: fog, moving enemies, intuition), P0.3 (the pack: inventory, draughts, discarding, merging). P1 starts when Gilad accepts these.
+P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting, searching; built), P0.2 (a floor that moves: fog, moving enemies, intuition; built), P0.3 (the pack: inventory, draughts, discarding, merging; built). P1 starts when Gilad accepts these.
 
 Wanted by Gilad, no phase yet: a rarity ladder for items, and effects that depend on an item's neighbours in the pack. Neither is in P0.3. Rarity fits P1 best, as something the audience reacts to and hands out.
 
