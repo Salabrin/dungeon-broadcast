@@ -19,7 +19,8 @@ export async function capture(stage, version, legacy, inspect) {
       page.on('pageerror', e => errors.push(String(e)));
       page.on('console', m => {if(m.type()==='error') errors.push(m.text());});
       await page.evaluateOnNewDocument(raw => {
-        localStorage.setItem('dungeon-broadcast-save-v1',raw);
+        if (!sessionStorage.injected) localStorage.setItem('dungeon-broadcast-save-v1',raw);
+        sessionStorage.injected='1';
         Object.defineProperty(window,'__game',{configurable:true,set(game) {
           Object.defineProperty(window,'__game',{value:game,configurable:true});
           game.setSpeed(0);
