@@ -127,7 +127,10 @@ export async function inspectWalls({open,folder,summary}) {
   await snap(alert,'23-attack-off-camera');
   await alert.click('#openPack');await alert.waitForSelector('#inventory[open] #breaches button');
   await alert.click('#inventory #breaches button');await alert.waitForSelector('#inventory:not([open])');
-  assert.ok(await alert.$eval(sel,el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.right<innerWidth;}));
+  await alert.waitForFunction(sel=>{
+    const mark=document.querySelector(sel).getBoundingClientRect(), map=document.querySelector('#map').getBoundingClientRect();
+    return Math.abs(mark.x+mark.width/2-map.x-map.width/2)<3;
+  },{},sel);
   await alert.setViewport({width:420,height:800,isMobile:true,hasTouch:true});
   await alert.tap(warning);await wait(350);
   await snap(alert,'24-phone-attack');
