@@ -25,6 +25,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-08 (P0.3, if the shape pack is chosen): body slots are laid over a silhouette of Mara, each at its place (asked for by Gilad). Items have small irregular shapes of 1 to 5 cells that hint at the object and turn in four directions (he asked for more than lines and squares); one shape family per kind of equipment, growing with grade.
 - 2026-12-08 (P0.3, if the shape pack is chosen): body slots sit beside the pack and gear is dragged between them. Controls are direct, as in other shape inventories: drag to move, right-click to wear or take off, a key or right-click to turn a held item, drop on a twin to merge, drop outside to leave on the floor. No side panel of buttons. Locked cells are shown as one hatched block with a lock.
 - 2026-12-08 (P0.3, if the shape pack is chosen): a pickup goes straight into the pack when a gap of its shape exists; otherwise it waits on the room's floor as an outline until the player makes room or leaves it. Auto-pack is a convenience earned later, like "merge all".
 - 2026-12-08 (P0.1): a basic pickaxe opens 2 walls; a floor has 3 cracked walls.

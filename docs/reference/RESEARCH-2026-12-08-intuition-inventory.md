@@ -32,4 +32,8 @@ Source material for P0.2 and P0.3. It explains intent; it is not a specification
 | Backpack Hero | Loot appears loose beside the pack. The player drags it in and turns it with right-click; what is left outside is left behind (the last part from memory). [About](https://ashedletsky-pov.github.io/backpack-hero) |
 | Dredge | A catch goes to the cargo grid held on the cursor; place it or throw it back (memory). |
 
+## Item shapes
+
+Two traditions. Loot games (Diablo II, Path of Exile, Resident Evil 4) use rectangles only, sized by kind: in Diablo II from 1 by 1 for a potion to 2 by 4 for a great bow ([wiki](https://purediablo.com/d2wiki/Inventory_size)), with helms 2 by 2, body armour 2 by 3 and belts 2 by 1 (memory). Packing games (Dredge, Backpack Hero, Backpack Battles, Save Room) use irregular shapes that echo the object, with no shared standard ([overview](https://www.gaming.net/best-games-with-inventory-tetris/)).
+
 Mocks of the three options: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q
