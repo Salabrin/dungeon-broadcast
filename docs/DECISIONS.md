@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-08 (comment on the mocks): board 1b is approved: a level plate per enemy, levels read by Perception, and the enemy tooltip. The planner reads this as including rule A, the board's recommendation (reading = Perception, plus scouting skill once the room is scouted, against a number per kind of creature). The numbers are not tuned.
 - 2026-12-08 (comment on the mocks): rooms without names are done as option C: about six families, each with a wall treatment and a few props.
 - 2026-12-08 (comment on the mocks): intuition is shown as option C, in the room itself (a glint on things worth searching, arrows at a door), and hidden exits and the like are exposed in the same language.
 - 2026-12-08 (comment on the mocks): clutter and searched are shown as option A, things in the room. A search opens the containers one by one, and an item that is found drops out of its container onto the floor.
@@ -37,7 +38,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
-- 2026-12-08 (P0.6): the six families are fire, water, stores, living, work and holding, as looks only. Levels are read by rule A of the mocks: reading = Perception, plus scouting skill once the room is scouted, against a number per kind of creature (rat 1 to warden 5); meet it for a range, beat it by 2 for the exact level. A still group is seen as dark figures only from the next room; farther off only movement shows, as a ripple that fades (the planner's recommended answer to an open card). Pack tiles hide "+0", show "+N" from 1, and show an up-arrow when an item beats what is worn. A cracked wall is one more row of the obstacle table.
+- 2026-12-08 (P0.6): the six families are fire, water, stores, living, work and holding, as looks only. The numbers for reading a level: rat 1 to warden 5; meet the number for a range, beat it by 2 for the exact level. A still group is seen as dark figures only from the next room; farther off only movement shows, as a ripple that fades (the planner's recommended answer to an open card). Pack tiles hide "+0", show "+N" from 1, and show an up-arrow when an item beats what is worn. A cracked wall is one more row of the obstacle table.
 - 2026-12-08 (intuition shown): a room sensed as empty shows its containers dull and cobwebbed. A draught is a shimmer on the wall that hides the passage, which reveals the wall, so a pickaxe can open it without the Perception.
 - 2026-12-08 (searching shown): a search keeps its total time and cost, split across the room's containers. A bare room has nothing to open but can still be searched for a passage; once searched it gets a small mark on its floor line.
 - 2026-12-08 (slot shapes): an empty slot shows its family's first shape as a dashed outline; a worn item shows its own shape filled, so the socket changes with the item and families are not redrawn to nest.

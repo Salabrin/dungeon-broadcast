@@ -35,6 +35,6 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Waiting on the director
 
-- Three answers the P0.6 brief assumes: how Mara knows of enemies that are not moving (card), the rule for reading a level (A or B on mock board 1b), and the "+N" label on pack tiles. Mocks: https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE.
+- Two answers the P0.6 brief assumes: how Mara knows of enemies that are not moving (card), and the "+N" label on pack tiles. Mocks: https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE.
 - Confirm or change the "Assumed" lines in [DECISIONS](DECISIONS.md).
 - How Codex receives stage briefs: GitHub issue, or a file he points Codex at.
