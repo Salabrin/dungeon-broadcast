@@ -28,8 +28,10 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Next
 
-- Gilad plays P0.1 and gives a verdict. Fixes he asks for go to Codex as a short repair brief on the same branch; then merge.
-- After that, P1 (the audience) needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
+- Gilad's verdict on P0.1. Until he accepts it, it stays on its branch.
+- P0.2, a floor that moves, is approved by Gilad: [stages/P0.2/NOTE.md](stages/P0.2/NOTE.md). Not yet sent to Codex; Gilad sends P0.2 and P0.3 in one prompt, built in order, each on its own branch with its own push and report.
+- P0.3, the pack: Gilad locked the shape pack. Brief ready for Codex after P0.2: [stages/P0.3/NOTE.md](stages/P0.3/NOTE.md). Mocks: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
+- Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 

@@ -52,6 +52,7 @@ The repository is the shared room. Nobody carries prompts between chats by hand.
 - Exactly one writer per branch at a time. A reviewer comments; it does not push to the builder's branch.
 - Each agent reads AGENTS.md and STATUS.md at the start. Neither relies on what the other "said" outside the repository.
 - If the two disagree about what the director wants, they ask him; they do not settle it between themselves.
+- While the director still carries prompts by hand, every prompt given to him says, in the same message, whether it belongs in a new conversation with the builder or in the existing one.
 
 ## Tools
 
