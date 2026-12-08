@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { RULES, groupAt, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
+import { RULES, groupAt, exhausted, maxHp, staminaLimit, outfit, toolsInPack, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
 import { living, foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
@@ -178,7 +178,7 @@ export class FloorScene extends Phaser.Scene {
         g.lineBetween(x + 60, y + 60, x + 95, y + 92).lineBetween(x + 95, y + 92, x + 84, y + 128).lineBetween(x + 95, y + 92, x + 140, y + 104);
         name = ui.cracked;
         nameColor = '#e2bf87';
-        info = s.act.type === 'dig' && s.act.room === room.id ? ui.digging : s.hero.tools.length ? toolName(s.hero.tools.find(t => t.usesLeft > 0)?.usesLeft ?? 0) : REFUSAL.noPickaxe;
+        info = s.act.type === 'dig' && s.act.room === room.id ? ui.digging : toolsInPack(s).length ? toolName(toolsInPack(s).find(t => t.usesLeft > 0)?.usesLeft ?? 0) : REFUSAL.noPickaxe;
       } else if (room.knowledge === 'detected') {
         g.fillStyle(C.dark).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 0.8).strokeRoundedRect(x, y, W, H, 5);
@@ -332,14 +332,14 @@ export class FloorScene extends Phaser.Scene {
       g.save();
       g.translateCanvas(p.x - 20, p.y - 10);
       g.rotateCanvas(-Math.PI / 2);
-      this.parts(g, heroParts(h.gear), 0, 0, HERO_SCALE, 0.75);
+      this.parts(g, heroParts(outfit(s)), 0, 0, HERO_SCALE, 0.75);
       g.restore();
     } else {
-      this.parts(g, heroParts(h.gear), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
+      this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - 74 * HERO_SCALE;
     this.bar(g, p.x, top, 46, h.hp / maxHp(h.level), C.good);
-    this.bar(g, p.x, top + 7, 46, h.stamina / maxStamina(h.level), C.accent);
+    this.bar(g, p.x, top + 7, 46, h.stamina / staminaLimit(s), C.accent);
     const act = s.act;
     const progress = act.type === 'search' ? act.t / RULES.searchTime : act.type === 'scout' ? act.t / RULES.scoutTime : act.type === 'dig' ? act.t / RULES.digTime : act.type === 'camp' ? act.t / RULES.campTime : act.type === 'ko' ? act.t / RULES.koTime : -1;
     if (progress >= 0) this.bar(g, p.x, top + 14, 46, progress, C.info);

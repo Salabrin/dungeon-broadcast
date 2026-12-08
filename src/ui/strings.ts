@@ -14,6 +14,8 @@ export const ROOM: Record<string, string> = {
 
 export const ITEM: Record<string, string> = {
   ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
+  shield:'Hatch shield', trousers:'Patch trousers', boots:'Furnace boots', belt:'Utility belt', ring:'Runner’s ring', pendant:'Lookout pendant',
+  health:'Health draught', tonic:'Stamina tonic',
   pot: 'Dented pot helm', lampcap: "Miner's lamp cap", colander: 'Ceremonial colander',
   vest: 'Padded vest', apron: 'Butcher’s apron', plate: 'Chipped breastplate', boilersuit: 'Riveted boiler suit',
   gloves: 'Rubber gloves', mitts: 'Oven mitts', gauntlets: 'Mismatched gauntlets', pickaxe: "Miner's pickaxe",
@@ -69,10 +71,14 @@ export const FOE: Record<string, [string, string]> = {
 };
 export const foes = (kind: string, n: number): string => (n === 1 ? 'a ' + FOE[kind]![0].toLowerCase() : n + ' ' + FOE[kind]![1].toLowerCase());
 
-export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Weapon' };
+export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Main hand', shield:'Off hand', neck:'Neck', legs:'Legs', feet:'Feet', belt:'Belt', ring1:'Ring', ring2:'Ring', draught:'Draught', tool:'Tool' };
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
+  outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
+  atCap:'Already at its limit.', notDraught:'Choose a carried draught.', packInFight:'Only belt pockets are within reach in a fight.',
+  toolBusy:'Mara is using the pickaxe.',
   won: 'The floor is finished.',
   knockedOut: 'Mara is out cold.',
   unknownRoom: 'Nothing is known about that spot.',
@@ -103,6 +109,9 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
   switch (e.type) {
     case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
+    case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
+    case 'drank': return ['Mara drinks the '+ITEM[e.item]+'.','good'];
+    case 'pouch': return ['Found a side pouch. Two more columns are open.','gold'];
     case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind, e.foes) + '.', e.blind ? 'bad' : ''];
     case 'hit': return ['Mara hits the ' + FOE[e.kind]![0].toLowerCase() + ' for ' + e.dmg + '.', ''];
     case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
@@ -146,4 +155,17 @@ export const living = {
   thought: {worth: 'Worth a search.', empty: 'Nothing here.', direction: 'Something good that way.'},
   arrow: (from: {col:number;row:number}, to: {col:number;row:number}) =>
     to.col > from.col ? '→' : to.col < from.col ? '←' : to.row > from.row ? '↓' : '↑',
+};
+
+export const packText = {
+  open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
+  belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
+  free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
+  off:'Comes off', one:'One-handed', two:'Two-handed', stack:'Stack', uses:'Uses left', health:'Health restored',
+  tonic:'Stamina restored', pockets:'+2 belt pockets', stats:{atk:'Attack',def:'Armour',sight:'Perception',stamina:'Stamina'},
+  family:{head:'Helm',body:'Body armour',hands:'Gloves',weapon:'Weapon',shield:'Shield',neck:'Necklace',ring1:'Ring',ring2:'Ring',
+    legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool'},
+  controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
+  floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
+  merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,
 };

@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
-import { ITEMS, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
+import { RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { living, FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
+import { living, FOE, REFUSAL, ROOM, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -19,17 +19,11 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     <div class="who"><canvas id="portrait" width="184" height="236" role="img" aria-label="${ui.portrait}"></canvas>
       <div><h2 class="name">${ui.hero}</h2><div class="sub" id="cls"></div><div class="power" id="power"></div><div class="sub" id="stats"></div></div></div>
     ${meter('hp', ui.health, 'var(--good)')}${meter('st', ui.stamina, 'var(--accent)')}${meter('xp', ui.experience, 'var(--info)')}
-    <h3>${ui.wearing}</h3><ul class="slots" id="gear"></ul>
-    <h3>${ui.pack}</h3><ul class="slots" id="pack"></ul>
     <h3>${ui.carried}</h3><ul class="slots" id="carried"></ul>`;
   const portrait = ($('portrait') as HTMLCanvasElement).getContext('2d')!;
   const lines: [string, string][] = [];
   let roomKey = '', sideKey = '', gearKey = '';
 
-  $('pack').addEventListener('click', (e) => {
-    const item = (e.target as HTMLElement).closest('button')?.dataset.item;
-    if (item) host.order({ type: 'equip', item });
-  });
   $('room').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (b?.dataset.order) host.order({ type: b.dataset.order as 'go', room: Number(b.dataset.room) });
@@ -47,41 +41,28 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
   function refreshSide(s: GameState): void {
     const h = s.hero;
     setMeter('hp', h.hp, maxHp(h.level));
-    setMeter('st', h.stamina, maxStamina(h.level));
+    setMeter('st', h.stamina, staminaLimit(s));
     setMeter('xp', h.xp, xpNeed(h.level));
     const doing = { search: searchText.active, idle: s.rooms[h.at]!.camp ? ui.rest : ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
-    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
+    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, toolsInPack(s).map(t => t.usesLeft).join(), Object.values(outfit(s)).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;
     $('cls').textContent = ui.level + h.level + ' ' + (TITLE[h.level] ?? ui.floorBreaker) + ' · ' + doing;
     $('power').textContent = ui.power + heroPower(s);
     $('stats').textContent = ui.attack + heroAtk(s) + ui.armour + heroDef(s) + living.perception + perception(s);
-    $('gear').innerHTML = (['head', 'body', 'hands', 'weapon'] as Slot[]).map((slot) => {
-      const def = ITEMS[h.gear[slot] ?? ''];
-      return `<li><span class="k">${SLOT[slot]}</span><span class="${def ? '' : 'none'}">${def ? esc(ITEM[def.id]!) + ' (' + bonus(def) + ')' : ui.nothing}</span></li>`;
-    }).join('');
-    $('pack').innerHTML = h.pack.length ? h.pack.map((id) => {
-      const def = ITEMS[id]!;
-      const cur = ITEMS[h.gear[def.slot as Slot] ?? ''];
-      const diff = (def.atk ?? def.def ?? 0) - (cur ? (cur.atk ?? cur.def ?? 0) : 0);
-      const why = check(s, { type: 'equip', item: id });
-      return `<li><span>${esc(ITEM[id]!)} <span class="${diff > 0 ? 'better' : 'worse'}">${SLOT[def.slot]!.toLowerCase()}, ${bonus(def)}${diff > 0 ? ui.better : ''}</span></span><button type="button" data-item="${id}" ${why ? 'disabled title="' + esc(REFUSAL[why]) + '"' : ''}>${ui.wear}</button></li>`;
-    }).join('') : `<li><span class="none">${ui.empty}</span></li>`;
     $('carried').innerHTML =
       `<li><span class="k">${ui.supplies}</span><span>${ui.carriedSupplies(h.supplies)}</span></li>` +
       `<li><span class="k">${ui.scout}</span><span>${ui.scoutingSkill(h.scoutSkill)}</span></li>` +
       `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${RULES.maxSearchSkill}</span></li>` +
       `<li><span class="k">${living.intuition}</span><span>${h.intuition} / 3</span></li>` +
-      (h.tools.length ? h.tools.map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
-    const g = Object.values(h.gear).join();
+      (toolsInPack(s).length ? toolsInPack(s).map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
+    const g = Object.values(outfit(s)).join();
     if (g !== gearKey) {
       gearKey = g;
       portrait.clearRect(0, 0, 184, 236);
-      drawParts2d(portrait, heroParts(h.gear), 84, 222, 2.5);
+      drawParts2d(portrait, heroParts(outfit(s)), 84, 222, 2.5);
     }
   }
-  const bonus = (def: { atk?: number; def?: number }): string => ui.bonus(def.atk, def.def);
-
   interface Act { order: 'go' | 'scout' | 'dig' | 'camp' | 'search'; label: string; main?: boolean }
   function refreshRoom(s: GameState): void {
     const id = host.selected();

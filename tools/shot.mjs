@@ -2,76 +2,101 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture} from './capture.mjs';
-const {createGame,advance}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,advance,issue,reachable,changeIfWorn,firstFit,carried}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
-const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : {v:2,state:{rooms:[],time:20}};
-await capture('p02',3,legacy,async({open,folder,summary,clock})=>{
-  const opening = await open(createGame(3));
-  await opening.click('button[data-speed="4"]');
-  const first = await opening.evaluate(()=>window.__game.roomPoint(1));
-  const map = await (await opening.$('#map canvas')).boundingBox();
-  await opening.mouse.click(map.x+first.x,map.y+first.y);
-  await opening.click('#room button[data-order="scout"]');
-  await opening.waitForFunction(()=>['idle','fight'].includes(window.__game.state().act.type));
-  if(await opening.evaluate(()=>window.__game.state().act.type==='idle')) await opening.click('#room button[data-order="go"]');
-  await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
-  await opening.click('#room button[data-order="search"]');
-  await opening.waitForFunction(()=>window.__game.state().time>=60);
-  await opening.click('button[data-speed="0"]');
-  const before = await opening.evaluate(()=>JSON.stringify(window.__game.state()));
-  await opening.reload({waitUntil:'domcontentloaded'});
-  await opening.waitForFunction(()=>window.__game);
-  assert.equal(await opening.evaluate(()=>JSON.stringify(window.__game.state())),before);
-  summary.openingMinuteAndReload = true;
-  await opening.close();
-  const frames=new Map();
-  for(let seed=1;seed<=30 && frames.size<5;seed++) {
+const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : {v:3,state:{rooms:[],time:20}};
+
+// Find these specific pieces by playing. Arrange them through the same gear orders as a player.
+function findPack(){
+  for(let seed=1;seed<=30;seed++){
     const s=createGame(seed);
-    const keep=(name,id)=>{if(!frames.has(name)) frames.set(name,{s:structuredClone(s),id});};
-    while(!s.won && s.time<1800 && frames.size<5) {
-      if(s.act.type==='idle'){equipBest(s); chooseCareful(s);}
-      advance(s,.1);
-      const r=s.rooms[s.hero.at], a=s.act;
-      if(r.hunch && !r.entrance) keep('room-hunch',r.id);
-      if(r.direction!==null) keep('direction-hunch',r.id);
-      if(r.col>=2 && s.rooms.some(o=>!o.visible && o.knowledge!=='unknown' && Math.abs(o.col-r.col)<=2)) keep('fog',r.id);
-      if(a.type==='walk' && a.via!==null && a.path.length && a.t>=0.2 && a.t<0.4 && s.rooms[a.via].row===r.row && s.rooms[a.path[0]].row===r.row && s.rooms[a.path[0]].col!==s.rooms[a.via].col) keep('crossing',r.id);
-      for(const g of s.groups) {
-        const from=s.rooms[g.from],to=s.rooms[g.at];
-        const elapsed=s.time-g.movedAt;
-        if(from.row===to.row && from.visible && to.visible && Math.abs(to.col-r.col)<=1 &&
-          elapsed >= (from.col < to.col ? .85 : 1.05) && elapsed < (from.col < to.col ? .95 : 1.15) && g.from!==g.at && a.type!=='fight') keep('patrol-door',to.id);
+    while(!s.won && s.time<1800){
+      if(s.act.type==='idle'){
+        const get=id=>s.hero.items.find(i=>i.def===id && reachable(s,i));
+        const axe=get('fireaxe')??get('halberd'), shield=get('shield'), belt=get('belt');
+        if(axe && shield && belt && s.rooms[s.hero.at].camp){
+          const copy=structuredClone(s);
+          issue(copy,{type:'wear',item:shield.id});
+          issue(copy,{type:'wear',item:belt.id});
+          const weapon=copy.hero.items.find(i=>i.id===axe.id);
+          if(weapon.place.type==='floor') issue(copy,{type:'pickUp',item:weapon.id});
+          const delta=changeIfWorn(copy,weapon)?.delta;
+          if(weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+            return {s:copy,axe:axe.id};
+          }
+        }
+        equipBest(s);chooseCareful(s);
       }
+      advance(s,.5);
     }
   }
-  assert.equal(frames.size,5,'all natural-play capture states');
-  for(const [name,{s,id}] of frames) {
-    const page=await open(s);
-    await page.evaluate(id=>window.__game.select(id),id);
-    await new Promise(r=>setTimeout(r,750));
-    if(name==='fog'){
-      const box=await (await page.$('#map canvas')).boundingBox();
-      await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-      await page.mouse.wheel({deltaY:210});
-      await new Promise(r=>setTimeout(r,200));
-    }
-    await page.screenshot({path:folder+'/'+name+'.png'});
-    if(name==='fog') {
-      await page.setViewport({width:420,height:800});
-      await page.click('#find');
-      await new Promise(r=>setTimeout(r,600));
-      await page.screenshot({path:folder+'/phone.png'});
-    }
-    if(name==='crossing'){
-      for(const [label,dt] of [['next',1],['last',1]]) {
-        await page.evaluate(dt=>window.__game.advance(dt),dt);
-        await new Promise(r=>setTimeout(r,100));
-        await page.screenshot({path:folder+'/crossing-'+label+'.png'});
-      }
-      await clock(page);
-    }
-    summary[name]={seed:s.seed,time:+s.time.toFixed(1),room:id};
-    await page.close();
+  throw Error('no natural two-hand, shield and belt capture state');
+}
+await capture('p03',4,legacy,async({open,folder,summary,clock})=>{
+  const {s,axe}=findPack();
+  const page=await open(s);
+  const shot=name=>page.screenshot({path:folder+'/'+name+'.png'});
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const state=()=>page.evaluate(()=>window.__game.state());
+  const point=async selector=>{
+    const box=await (await page.waitForSelector(selector,{visible:true})).boundingBox();
+    return {x:box.x+box.width/2,y:box.y+box.height/2};
+  };
+  const pos=async(sel)=>{const p=await point(sel);await page.mouse.move(p.x,p.y);return p;};
+  await page.keyboard.press('i');
+  await page.waitForSelector('#inventory[open]');
+  await shot('01-open-pack');
+  const piece='#items .piece[data-item="'+axe+'"]';
+  await pos(piece);
+  await page.waitForSelector('#itemCard:not([hidden]) .gain');
+  assert.ok(await page.$('#itemCard .loss'));
+  await shot('02-two-handed-card');
+  const initial=s.hero.items.find(i=>i.id===axe);
+  const rack=await (await page.$('#rack')).boundingBox(), unit=rack.width/8;
+  const heldCell=await page.$eval(piece,e=>[Number(e.dataset.cx),Number(e.dataset.cy)]);
+  await page.mouse.down();
+  const atCell=async(x,y)=>page.mouse.move(rack.x+(x+.5)*unit,rack.y+(y+.5)*unit,{steps:5});
+  await atCell(initial.place.x+heldCell[0],initial.place.y+heldCell[1]);
+  await page.waitForSelector('#ghost .fits');await shot('03-green-footprint');
+  const preview=()=>page.$$eval('#ghost i',els=>els.map(e=>e.getAttribute('style')));
+  const original=await preview();
+  await page.keyboard.press('r');assert.notDeepEqual(await preview(),original);
+  await shot('04-turned-R');
+  await page.keyboard.press('q');assert.deepEqual(await preview(),original);
+  for(const key of ['e','Space']){await page.keyboard.press(key);assert.notDeepEqual(await preview(),original);await page.keyboard.press('q');}
+  for(const button of ['right','middle']){
+    await page.mouse.down({button});await page.mouse.up({button});
+    assert.notDeepEqual(await preview(),original,button+' turns held item');
+    await page.keyboard.press('q');assert.deepEqual(await preview(),original);
   }
+  await page.mouse.wheel({deltaY:100});await wait(100);assert.notDeepEqual(await preview(),original);
+  await page.mouse.wheel({deltaY:-100});await wait(100);assert.deepEqual(await preview(),original);
+  await atCell(7,5);
+  await page.waitForSelector('#ghost .blocked');await shot('05-red-footprint');
+  await page.mouse.up();
+  assert.deepEqual((await state()).hero.items.find(i=>i.id===axe),initial);
+  await pos(piece);await page.mouse.down();await pos('#floorStrip');await page.mouse.up();
+  assert.deepEqual((await state()).hero.items.find(i=>i.id===axe).place,{type:'floor',room:s.hero.at});
+  await page.mouse.move(10,10);await shot('06-floor-outline');
+  const floorItem='#floorStrip .piece[data-item="'+axe+'"]';
+  await pos(floorItem);await page.mouse.down();await pos('[data-slot="weapon"]');await page.mouse.up();
+  assert.equal((await state()).hero.items.find(i=>i.id===axe).place.slot,'weapon');
+  assert.equal((await state()).hero.items.some(i=>i.place.slot==='shield'),false);
+  await page.click('[data-slot="weapon"]',{button:'right'});
+  assert.equal((await state()).hero.items.find(i=>i.id===axe).place.type,'pack');
+  assert.equal(await page.$$eval('#pockets button:not(.hatched)',els=>els.length),3);
+  await page.mouse.move(10,10);await shot('07-three-pockets');
+  await clock(page);
+  await page.keyboard.press('i');await page.click('#openPack');
+  await page.setViewport({width:420,height:800});await wait(200);
+  assert.ok(await page.$eval('.pack-scroll',e=>e.scrollWidth<=e.clientWidth+1));
+  await shot('08-phone');
+  const stored=await state();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__game);
+  assert.deepEqual((await state()).hero.items,stored.hero.items);
+  summary.seed=s.seed;summary.room=s.hero.at;summary.captureTime=s.time;
+  summary.inputs='I, button, drag, R, E, Space, Q, right, middle, wheel both ways, floor to body, right-click take off';
+  await page.close();
 });
 

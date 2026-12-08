@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="./src/ui/hud.css">
+<link rel="stylesheet" href="./src/ui/pack.css">
 </head>
 <body>
 <div class="app">
@@ -22,6 +23,7 @@
       <button type="button" data-speed="2" data-copy="double"></button>
       <button type="button" data-speed="4" data-copy="fast"></button>
     </div>
+    <button type="button" class="ghost" id="openPack" aria-keyshortcuts="I" aria-haspopup="dialog"></button>
     <button type="button" class="ghost" id="find" data-copy="find"></button>
     <button type="button" class="ghost" id="newfloor" data-copy="fresh"></button>
   </header>
@@ -37,6 +39,7 @@
   </div>
   <footer><span id="build"></span></footer>
 </div>
+<dialog id="inventory" aria-labelledby="packTitle"></dialog>
 <div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
 <script type="module" src="./src/main.ts"></script>
 </body>

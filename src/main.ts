@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { shellText, buildStamp, winText, mapHelp } from './ui/strings';
+import { createPack } from './ui/packView';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -12,11 +13,11 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 3 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 4 && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 4, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -39,10 +40,16 @@ const hud = createHud({
   order: (order: Order) => {
     // A refused order needs no message here: the buttons already show why they are disabled.
     const refusal = issue(state, order, pending);
-    if (!refusal && order.type !== 'equip') scene.followHero();
+    if (!refusal && !('item' in order)) scene.followHero();
     hud.refresh();
   },
 });
+
+const pack = createPack({state:()=>state,order:o=>{
+  const why=issue(state,o,pending);
+  hud.refresh();
+  return why;
+}});
 
 const scene = new FloorScene({
   state: () => state,
@@ -53,6 +60,7 @@ const scene = new FloorScene({
     pending = [];
     hud.log(events);
     hud.refresh();
+    pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
     if (state.won) showWin();
