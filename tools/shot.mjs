@@ -30,8 +30,9 @@ try {
       sessionStorage.setItem('injected', '1');
       localStorage.setItem('dungeon-broadcast-save-v1', save);
     }, raw);
-    await page.goto(url, { waitUntil: 'networkidle0' });
-    await page.waitForSelector('#map canvas');
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelector('#map canvas') && window.__game?.state().time > 0);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     return page;
   }
 
@@ -96,7 +97,7 @@ try {
     const s = window.__game.state();
     return {hero:s.hero, room:s.rooms[s.hero.at], rng:s.rng};
   });
-  await page.reload({waitUntil:'networkidle0'});
+  await page.reload({waitUntil:'domcontentloaded'});
   const restored = await page.evaluate(() => {
     window.__game.setSpeed(0);
     const s = window.__game.state();
@@ -263,4 +264,3 @@ try {
   await server.close();
 }
 if (errors.length) process.exitCode = 1;
-
