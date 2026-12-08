@@ -92,7 +92,10 @@ await capture('p08-fix1-actions',9,legacy,async({open,folder,summary,clock})=>{
   const searching=await state(p);
   await p.hover(action('search'));await p.waitForSelector('#action-cost:not([hidden])');
   assert.equal(await p.$eval('#action-cost strong',el=>el.textContent),'Stop');
-  assert.match(await p.$eval('#action-cost',el=>el.textContent),/Keep opened containers.*Lose unfinished work/);
+  assert.equal(await p.$eval('#action-cost div',el=>el.textContent),'Only opened containers and finds stay.');
+  assert.equal(await p.$eval('#action-cost div',el=>{
+    const range=document.createRange();range.selectNodeContents(el);return range.getClientRects().length;
+  }),1,'stop consequence fits on one line');
   await shot('04a-stop-card');
   await p.click(action('search'));await frames(p);
   const stopped=await state(p);

@@ -229,9 +229,9 @@ export const creatureCard = {
 export const actionText = {
   search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
   stop:'Stop',
-  stopWalk:'Finish this crossing and drop the remaining route and follow-up.',
-  stopSearch:'Keep opened containers and finds. Lose unfinished work.',
-  stopJob:'Lose unfinished work. Spent time and resources stay spent.',
+  stopWalk:'Finish this crossing. Drop the rest.',
+  stopSearch:'Only opened containers and finds stay.',
+  stopJob:'Unfinished work is lost. No refund.',
   confirm:'Confirm', retreat:'Retreat', time:(s:number)=>Number(s.toFixed(1))+' s',
   cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
   supply:(n:number)=>n+' supplies',
