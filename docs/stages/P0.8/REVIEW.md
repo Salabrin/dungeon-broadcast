@@ -15,4 +15,16 @@ The build matches the brief: icons sit on the things, time is under each, the ca
 7. The click-only floor ended with 11 knock-outs and 17 blind entries. That is how the script plays, not a balance figure.
 8. Builder's assumptions to carry into DECISIONS at merge: a bare searchable room puts its search icon on a marked patch of floor; an existing camp shows no make-camp icon; both rubble times sit under one shared icon; in a fight, retreat points at a reachable cleared neighbour and selecting another cleared room moves it there; during travel the ring measures the current crossing; on touch the rubble method is chosen on the card; keys number the current room's icons first, then the selected room's.
 
+## Fix round 1 (a real stop, every capture runs)
+
+Gilad ruled on 2026-12-09 that the × is a real stop order ([note](FIX-1.md)). The builder pushed the fix to the same branch: tip `9abf537`, game code `d01940e`. Reviewed 2026-12-09.
+
+Re-run by the planner: 100 of 100 tests; build clean; all three bot lines identical to before the fix. `npm run shot` now runs both suites: 66 earlier captures and 12 action captures, no console errors, clock 1.00×. Read: the Stop card, Mara idle after a real click on the ×, and from the earlier set the scouted junction, the crowded fight and the phone passage.
+
+Findings 1 and 2 are closed. The rule change is small and as specified: stop is refused when nothing runs, in a fight, while knocked out and during a crossing into a room that is not cleared; a walk keeps only its current crossing and drops the rest and any follow-up; every other job simply ends, with nothing refunded. A stopped search keeps the containers already opened; a stopped scout, camp or wall job loses its progress, as an interruption always did. The card says so in one line.
+
+9. With icons on every opening, a room at a junction carries four barricade icons plus search and camp, each with "8 s" under it. The rarest action is now the most visible thing in the room. Worth a look in play; showing barricade icons only on hover, or when a threat is known, is the obvious remedy.
+10. An icon can cover an enemy's level plate in a selected room (the scout icon over a "?" plate), and at phone width a door icon can cover loose loot; the loot stays tappable at its edge.
+11. Builder's assumptions in the fix, to carry at merge: a stopped walk pays the ordinary cost of the crossing it finishes; stop uses the existing save format.
+
 Verdict: not played yet.
