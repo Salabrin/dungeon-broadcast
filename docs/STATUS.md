@@ -4,18 +4,17 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0.2 is built on `stage/p0.2-living-floor`.** [Build and checks](stages/P0.2/NOTE.md). Planner review, republishing and director play are pending.
+**P0.2 and P0.3 are built on separate branches.** [Living-floor build and checks](stages/P0.2/NOTE.md) · [Pack build and checks](stages/P0.3/NOTE.md). Planner review, republishing and Gilad’s play verdict are pending.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.1, footer stamp `b279f63 (2026-12-08 14:48 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-1. Take a fork on purpose: scout both ways where the route splits, then pick one. Did you want to skip the other, or did you clear both anyway?
-2. Keep scouting until Mara is spotted once. Did it read as a risk you chose, or as a bug?
-3. Find the pickaxe and use it up. With three cracked walls and two uses, did choosing feel like a decision?
-4. Search a few rooms of each mark. Is "bare" ever worth 8 stamina?
-5. Scroll to zoom all the way out and back in.
+After the planner republishes each build:
+
+1. P0.2: time a crossing past a patrol, take shelter at a camp, then follow one of Mara’s hunches.
+2. P0.3: open the pack with I, fit or leave a find, swap a shield for a two-handed weapon, merge twins and drink from a belt pocket during a fight.
 
 ## Known wrong
 
@@ -24,12 +23,12 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 - A search can hand over gear Mara already owns.
 - Zoomed all the way out, room names are hidden; select a room to read it.
 - On a phone the pack and the log need scrolling. Stand-in shapes for all art. No sound.
-- A P0 save is replaced with a fresh floor. Progress is kept in the browser.
+- Each stage replaces saves from the previous format with a fresh floor. Progress is kept in the browser.
 
 ## Next
 
 - Gilad's verdict on P0.1. Until he accepts it, it stays on its branch.
-- P0.3, the pack: Gilad locked the shape pack. Brief ready for Codex after P0.2: [stages/P0.3/NOTE.md](stages/P0.3/NOTE.md). Mocks: https://claude.ai/artifact/6V1DC5gdfyqmo9YhVphy2Q. Research: [reference](reference/RESEARCH-2026-12-08-intuition-inventory.md).
+- Planner reviews and republishes the staged builds in order. The public link above currently serves P0.1.
 - Then P1 (the audience), which needs one answer first: how much the player may intervene during a fight. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director

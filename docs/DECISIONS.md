@@ -30,6 +30,8 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- P0.3: merging pickaxes adds the gained levels to the surviving tool’s remaining uses. The side pouch opens its two columns immediately when found. D drinks the hovered pocket or pack draught.
+
 - P0.2: when several extras are in hunch range, prefer the pickaxe, then gear, then a cracked wall. Equal choices favour the nearer room.
 
 - 2026-12-08 (P0.3 draft brief): the clock keeps running while the pack is open. Things left on a floor stay in that room. A side pouch found by searching adds 12 cells. Draughts stack to 3 and are drunk mid-fight only from a belt pocket. A merge adds 1 to the headline number per level, to a cap of +3. New slots get one item each.
