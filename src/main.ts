@@ -12,11 +12,11 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 2 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 3 && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {

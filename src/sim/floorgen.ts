@@ -1,7 +1,7 @@
 import { BOSS, FOES, ITEMS, ROOM_NAMES, foeAtk, foeHp, foeXp, type FoeDef } from './content';
 import { chance, int, next, pick, type Rng } from './rng';
 import { RULES } from './rules';
-import type { Edge, Foe, Room } from './types';
+import type { Edge, Foe, Group, Room } from './types';
 
 function makeFoe(def: FoeDef, level: number, share: number): Foe {
   const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));
@@ -12,18 +12,21 @@ function makeFoe(def: FoeDef, level: number, share: number): Foe {
  * A floor is a wide, shallow band of rooms: a main route from the entrance on the left
  * to the exit on the right, side branches, a few loops and a few sealed dead ends.
  */
-export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
+export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[] } {
   const { cols, rows } = RULES;
   const rooms: Room[] = [];
   const edges: Edge[] = [];
+  const inhabitants: Foe[][] = [];
   const names = [...ROOM_NAMES];
 
   const add = (col: number, row: number): Room => {
     const name = names.length ? names.splice(Math.floor(next(rng) * names.length), 1)[0]! : 'room';
     const room: Room = {
-      id: rooms.length, col, row, name, depth: 0, level: 1, foes: [], loot: [], supplies: 0,
+      id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
+      memory: { present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
       knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', searched: false, entrance: false, exit: false,
     };
+    inhabitants.push([]);
     rooms.push(room);
     return room;
   };
@@ -113,7 +116,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
     if (room.entrance) continue;
     if (room.exit) {
       room.level = Math.min(RULES.maxLevel, room.level + 1);
-      room.foes = [makeFoe(BOSS, room.level, 1)];
+      inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1)];
       continue;
     }
     if (room.sealed) {
@@ -133,7 +136,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
       const pool = FOES.filter((f) => room.level >= f.minLevel && room.level <= f.maxLevel);
       const def = pick(rng, pool);
       const count = room.level === 1 ? 1 : int(rng, 1, 2);
-      for (let i = 0; i < count; i++) room.foes.push(makeFoe(def, room.level, count === 1 ? 1 : 0.65));
+      for (let i = 0; i < count; i++) inhabitants[room.id]!.push(makeFoe(def, room.level, count === 1 ? 1 : 0.65));
       if (chance(rng, 0.5)) {
         const item = lootFor(room.level, 0);
         if (item) room.loot.push(item);
@@ -153,5 +156,27 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[] } {
   (pickRooms.length ? pick(rng, pickRooms) : pick(rng, open)).loot.push('pickaxe');
 
   for (const room of rooms) room.mark = pick(rng, ['bare', 'ordinary', 'cluttered'] as const);
-  return { rooms, edges };
+  // Keep layout and starting content independent of movement and search rolls.
+  const groups: Group[] = [];
+  for (const room of rooms) {
+    room.searchRoll = next(rng);
+    const foes = inhabitants[room.id]!;
+    if (!foes.length) continue;
+    const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
+    const run = [room.id];
+    if (behaviour === 'patrol') {
+      const length = int(rng, 2, 4);
+      while (run.length < length) {
+        const last = run[run.length - 1]!;
+        const options = edges.filter(e => e.kind !== 'wall' && (e.a === last || e.b === last))
+          .map(e => rooms[e.a === last ? e.b : e.a]!)
+          .filter(r => !r.entrance && !r.exit && !r.sealed && !run.includes(r.id));
+        if (!options.length) break;
+        run.push(pick(rng, options).id);
+      }
+    }
+    groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
+      hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
+  }
+  return { rooms, edges, groups };
 }

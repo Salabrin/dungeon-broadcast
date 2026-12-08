@@ -2,3 +2,5 @@ export * from './types';
 export * from './game';
 export { RULES, maxHp, maxStamina, xpNeed } from './rules';
 export { ITEMS, type ItemDef, type Slot } from './content';
+
+export * from './living';

@@ -1,5 +1,14 @@
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
+  perception: 2,
+  lampBonus: 1,
+  patrolTime: 10,
+  huntTime: 8,
+  huntRange: 2,
+  giveUpRange: 4,
+  hunchRangeBonus: 2,
+  hunchChance: [0.25, 0.40, 0.55, 0.70],
+  hunchesPerSkill: 4,
   cols: 14,
   rows: 3,
   roomTarget: 32,

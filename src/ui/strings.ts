@@ -33,7 +33,7 @@ export const ui = {
   camp: 'Camp', wayDown: 'The way down', unknownRoom: 'Unexplored room', behindWall: 'Something is behind it.',
   digThrough: 'Dig through', goBlind: 'Enter blind', enter: 'Enter', scoutAgain: 'Scout again', go: 'Go here',
   retreat: 'Retreat here', here: 'Mara is here.', noRoute: 'No cleared route to it yet.',
-  unknownFacts: 'There is a way in, and nothing else is known. Scout it from next door, or walk in blind.',
+  unknownFacts: 'Scout from next door to identify what is here, or enter without scouting.',
   quietScout: 'Scouted: quiet. Nothing is moving in there.',
   campFacts: 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.',
   clearFacts: 'Cleared. No camp, so Mara does not recover here.',
@@ -101,6 +101,8 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
+    case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
+    case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
     case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind, e.foes) + '.', e.blind ? 'bad' : ''];
     case 'hit': return ['Mara hits the ' + FOE[e.kind]![0].toLowerCase() + ' for ' + e.dmg + '.', ''];
     case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
@@ -137,3 +139,11 @@ export function winText(state: GameState): string {
   const mins = Math.round(state.time / 60);
   return `Mara reached level ${state.hero.level} and cleared ${s.cleared} of ${state.rooms.length - 1} rooms in ${mins} minutes. She scouted ${s.scouted} ${s.scouted === 1 ? 'room' : 'rooms'}, walked into ${s.blind} blind, and was knocked out ${s.knockouts} ${s.knockouts === 1 ? 'time' : 'times'}. Floor 2 is not built yet.`;
 }
+
+export const living = {
+  movement: 'Movement', quiet: 'No movement', remembered: 'Last seen', perception: ' · Sight ', intuition: 'Intuition',
+  danger: 'The route crosses a room last seen occupied.',
+  thought: {worth: 'Worth a search.', empty: 'Nothing here.', direction: 'Something good that way.'},
+  arrow: (from: {col:number;row:number}, to: {col:number;row:number}) =>
+    to.col > from.col ? '→' : to.col < from.col ? '←' : to.row > from.row ? '↓' : '↑',
+};

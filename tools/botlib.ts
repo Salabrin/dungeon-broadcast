@@ -32,9 +32,9 @@ const dist = (s: GameState, to: number): number => route(s, s.hero.at, to)?.leng
 
 /** Rough guess at whether the hero wins a fight in this room at full health. */
 function winnable(s: GameState, room: Room, level: number): boolean {
-  const foeHp = (12 + 7 * level) * (room.foes.length > 1 ? 1.3 : 1) * 1.2;
+  const foeHp = (12 + 7 * level) * (room.memory.count > 1 ? 1.3 : 1) * 1.2;
   const rounds = Math.ceil(foeHp / heroAtk(s));
-  const perRound = Math.max(1, 2 + 1.5 * level - heroDef(s)) * room.foes.length;
+  const perRound = Math.max(1, 2 + 1.5 * level - heroDef(s)) * room.memory.count;
   return rounds * perRound * 0.8 < maxHp(s.hero.level) * 0.9;
 }
 
@@ -65,9 +65,12 @@ export function chooseCareful(s: GameState): void {
     return;
   }
   // Spend limited uses at the nearest reachable wall.
-  const sealed = s.rooms.filter((r) => r.sealed && r.knowledge !== 'unknown' && !check(s, { type: 'dig', room: r.id }))
+  const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
+  // A group may have entered a familiar room since Mara last passed through.
+  const intruder = s.rooms.find(r => r.visible && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
+  if (intruder) { issue(s,{type:'scout',room:intruder.id}); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
     unscouted.sort((a, b) => dist(s, a.id) - dist(s, b.id));
@@ -77,7 +80,7 @@ export function chooseCareful(s: GameState): void {
   const targets = s.rooms.filter((r) => r.knowledge === 'scouted' && !check(s, { type: 'go', room: r.id }));
   if (!targets.length) return;
   targets.sort((a, b) => a.estHi - b.estHi || dist(s, a.id) - dist(s, b.id));
-  const safe = targets.find((r) => r.foes.length === 0 || winnable(s, r, r.estHi));
+  const safe = targets.find((r) => r.memory.count === 0 || winnable(s, r, r.estHi));
   issue(s, { type: 'go', room: (safe ?? targets[0]!).id });
 }
 

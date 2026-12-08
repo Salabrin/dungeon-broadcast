@@ -17,7 +17,36 @@ export interface Foe {
 
 export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
+export interface Group {
+  home: RoomId;
+  at: RoomId;
+  foes: Foe[];
+  behaviour: 'sit' | 'patrol' | 'hunt';
+  run: RoomId[];
+  direction: number;
+  hunting: boolean;
+  due: number;
+  from: RoomId;
+  movedAt: number;
+  estimate: [number, number] | null;
+}
+
+export interface Sighting {
+  present: boolean;
+  kind: string;
+  count: number;
+  lo: number;
+  hi: number;
+}
+
 export interface Room {
+  visible: boolean;
+  wallKnown: boolean;
+  memory: Sighting;
+  searchRoll: number;
+  visited: boolean;
+  hunch: 'worth' | 'empty' | null;
+  direction: RoomId | null;
   mark: SearchMark;
   searched: boolean;
   id: RoomId;
@@ -26,7 +55,6 @@ export interface Room {
   name: string;
   depth: number;
   level: number;
-  foes: Foe[];
   loot: string[];
   supplies: number;
   knowledge: Knowledge;
@@ -50,7 +78,7 @@ export type After = { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomI
 
 export type Activity =
   | { type: 'idle' }
-  | { type: 'walk'; path: RoomId[]; t: number; after: After }
+  | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; t: number }
@@ -73,6 +101,8 @@ export interface Hero {
   pack: string[];
   tools: Tool[];
   supplies: number;
+  intuition: number;
+  hunches: number;
   scoutSkill: number;
   scoutUses: number;
   searchSkill: number;
@@ -86,6 +116,7 @@ export interface GameState {
   time: number;
   /** Seconds received but not yet simulated (less than one step). */
   carry: number;
+  groups: Group[];
   rooms: Room[];
   edges: Edge[];
   hero: Hero;
@@ -120,6 +151,8 @@ export type GameEvent =
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
   | { type: 'noticed'; room: RoomId }
+  | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
+  | { type: 'walkIn'; room: number }
   | { type: 'pickaxeBroke' }
   | { type: 'searched'; room: RoomId; found: boolean }
   | { type: 'searchSkill'; skill: number }

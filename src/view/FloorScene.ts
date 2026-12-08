@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
-import { RULES, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
-import { foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
+import { RULES, groupAt, exhausted, maxHp, maxStamina, type GameEvent, type GameState, type Room, type RoomId } from '../sim';
+import { living, foundName, noticedBeat, REFUSAL, searchText, ROOM, supplyCache, toolName, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -68,7 +68,7 @@ export class FloorScene extends Phaser.Scene {
       if (drag?.moved) return;
       const at = this.cameras.main.getWorldPoint(p.x, p.y);
       const room = this.host.state().rooms.find(
-        (r) => r.knowledge !== 'unknown' && at.x >= roomX(r) && at.x <= roomX(r) + W && at.y >= roomY(r) && at.y <= roomY(r) + H,
+        (r) => (r.knowledge !== 'unknown' || r.wallKnown && Math.abs(at.x-roomX(r)-W/2)<36 && Math.abs(at.y-roomY(r)-H/2)<24) && at.x >= roomX(r) && at.x <= roomX(r) + W && at.y >= roomY(r) && at.y <= roomY(r) + H,
       );
       this.host.select(room ? room.id : null);
     });
@@ -160,7 +160,14 @@ export class FloorScene extends Phaser.Scene {
     const sel = this.host.selected();
     const heroLevel = s.hero.level;
     for (const room of s.rooms) {
-      if (room.knowledge === 'unknown') continue;
+      if (room.knowledge === 'unknown') {
+        if (room.wallKnown) {
+          const cx = roomX(room)+W/2, cy = roomY(room)+H/2;
+          g.fillStyle(0x332a20).fillRoundedRect(cx-36,cy-24,72,48,5);
+          g.lineStyle(3,C.crack).lineBetween(cx+6,cy-18,cx-5,cy-2).lineBetween(cx-5,cy-2,cx+4,cy+3).lineBetween(cx+4,cy+3,cx-6,cy+18);
+        }
+        continue;
+      }
       const x = roomX(room), y = roomY(room);
       const l = this.label(room);
       let name = ROOM[room.name] ?? room.name, info = '', infoColor = C.mute, nameColor = C.mute;
@@ -177,12 +184,12 @@ export class FloorScene extends Phaser.Scene {
         g.lineStyle(1, C.edge, 0.8).strokeRoundedRect(x, y, W, H, 5);
         const inFight = s.hero.at === room.id && s.act.type === 'fight';
         name = inFight ? ui.fighting : ui.detected;
-        info = inFight ? '' : ui.unknownDetail;
+        info = inFight ? '' : room.memory.present ? living.movement : living.quiet;
       } else if (room.knowledge === 'scouted') {
         g.fillStyle(C.dim).fillRoundedRect(x, y, W, H, 5);
         g.lineStyle(1, C.edge, 1).strokeRoundedRect(x, y, W, H, 5);
         g.fillStyle(C.dimFloor).fillRect(x, y + H - FLOOR, W, FLOOR);
-        if (room.foes.length) {
+        if (room.memory.kind) {
           info = ui.estimate(room.estLo, room.estHi);
           infoColor = room.estLo > heroLevel ? '#ff8d7c' : room.estHi >= heroLevel ? '#f0b64a' : C.mute;
         } else info = room.supplies ? supplyCache : ui.quiet;
@@ -198,6 +205,13 @@ export class FloorScene extends Phaser.Scene {
       if (room.exit && room.knowledge !== 'detected') this.drawGate(g, x + W * 0.34, y + H - FLOOR, room.knowledge === 'cleared');
       if (s.hero.at === room.id && s.act.type !== 'walk') g.lineStyle(2, C.accent, 1).strokeRoundedRect(x, y, W, H, 5);
       if (sel === room.id) g.lineStyle(3, C.info, 1).strokeRoundedRect(x - 3, y - 3, W + 6, H + 6, 7);
+      if (room.hunch) info += '\n“' + living.thought[room.hunch] + '”';
+      if (room.direction !== null) info += '\n' + living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction;
+      if (!room.visible) {
+        g.fillStyle(C.rock,0.66).fillRoundedRect(x,y,W,H,5);
+        nameColor = '#909492'; infoColor = '#969d9e';
+        name = living.remembered + ' · ' + name;
+      }
       if (l.name.text !== name) l.name.setText(name);
       if (l.info.text !== info) l.info.setText(info);
       // The full-floor scale is for navigation. Details remain in the selected-room panel.
@@ -208,7 +222,7 @@ export class FloorScene extends Phaser.Scene {
     // Doors, ladders and cracked walls show once one side is cleared.
     for (const e of s.edges) {
       const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      if (a.knowledge !== 'cleared' && b.knowledge !== 'cleared') continue;
+      if (a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
       if (a.row === b.row) {
         const left = a.col < b.col ? a : b;
         const x = doorLeft(a, b), y = groundY(left) - 48;
@@ -253,16 +267,20 @@ export class FloorScene extends Phaser.Scene {
       const toRight = here.col < to.col;
       const near = boundary + (!ladder && !toRight ? GAP : 0);
       const far = boundary + (!ladder && toRight ? GAP : 0);
-      const approach = Math.abs(near - standX(here));
+      const prev = s.act.via === null ? null : s.rooms[s.act.via]!;
+      const startX = !prev ? standX(here) : prev.row !== here.row ? ladderLeft(here) + ladderWidth / 2 :
+        prev.col < here.col ? roomX(here) : roomX(here) + W;
+      const endX = s.act.path.length > 1 && !to.memory.present ? far : standX(to);
+      const approach = Math.abs(near - startX);
       const cross = ladder ? Math.abs(groundY(to) - groundY(here)) : GAP;
-      const depart = Math.abs(standX(to) - far);
+      const depart = Math.abs(endX - far);
       const distance = k * (approach + cross + depart);
-      if (distance < approach) return { x: Phaser.Math.Linear(standX(here), near, distance / approach), y: groundY(here) };
+      if (distance < approach) return { x: Phaser.Math.Linear(startX, near, distance / approach), y: groundY(here) };
       if (distance < approach + cross) {
         const t = (distance - approach) / cross;
         return { x: Phaser.Math.Linear(near, far, t), y: Phaser.Math.Linear(groundY(here), groundY(to), t) };
       }
-      return { x: Phaser.Math.Linear(far, standX(to), (distance - approach - cross) / depart), y: groundY(to) };
+      return { x: depart ? Phaser.Math.Linear(far, endX, (distance - approach - cross) / depart) : far, y: groundY(to) };
     }
     return { x: standX(here), y: groundY(here) };
   }
@@ -286,14 +304,24 @@ export class FloorScene extends Phaser.Scene {
     g.clear();
     // Enemies: full colour where the hero is, dim outlines where they have only been scouted.
     for (const room of s.rooms) {
-      if (room.knowledge !== 'scouted' && !(room.knowledge !== 'cleared' && s.hero.at === room.id)) continue;
-      const here = s.hero.at === room.id && s.act.type !== 'walk';
-      room.foes.forEach((foe, i) => {
+      const m = room.memory;
+      if (!m.present) continue;
+      const group = room.visible ? groupAt(s,room.id) : undefined;
+      const fight = !!group && s.hero.at === room.id && s.act.type === 'fight';
+      const from = group && s.rooms[group.from]!.visible ? s.rooms[group.from]! : room;
+      const k = group ? Math.min(1,(s.time - group.movedAt)/2) : 1;
+      const x = Phaser.Math.Linear(roomX(from),roomX(room),k) + W*.56;
+      const y = Phaser.Math.Linear(groundY(from),groundY(room),k);
+      if (!m.kind && !fight) {
+        g.lineStyle(2, C.accent, room.visible ? 0.95 : 0.35);
+        g.strokeCircle(x,y-18,10).strokeCircle(x,y-18,5);
+        continue;
+      }
+      const foes = fight ? group!.foes : Array.from({length:m.count}, () => ({kind:m.kind,hp:1,maxHp:1}));
+      foes.forEach((foe,i) => {
         if (foe.hp <= 0) return;
-        const x = roomX(room) + W * 0.56 + i * 46, y = groundY(room);
-        const hit = here && this.flash.has('foe:' + i);
-        this.parts(g, foeParts(foe.kind), x + (hit ? 4 : 0), y, 1.15, here ? 1 : 0.4, hit);
-        if (here) this.bar(g, x, y - foeHeight(foe.kind) * 1.15 - 12, 40, foe.hp / foe.maxHp, C.bad);
+        this.parts(g,foeParts(foe.kind),x+i*46,y,1.15, fight ? 1 : room.visible ? 0.8 : 0.27, fight && this.flash.has('foe:'+i));
+        if (fight) this.bar(g,x+i*46,y-foeHeight(foe.kind)*1.15-12,40,foe.hp/foe.maxHp,C.bad);
       });
     }
     // The hero.

@@ -1,7 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
-import { ITEMS, RULES, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
+import { ITEMS, RULES, foesAt, perception, check, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, maxStamina, route, searchChance, xpNeed, type GameEvent, type GameState, type Order, type Room, type RoomId, type Slot } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
-import { FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
+import { living, FOE, ITEM, REFUSAL, ROOM, SLOT, TITLE, ui, toolName, mapHelp, fightHere, scoutRisk, searchText, supplyCache, logLine } from './strings';
 
 export interface HudHost {
   state(): GameState;
@@ -50,12 +50,12 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     setMeter('st', h.stamina, maxStamina(h.level));
     setMeter('xp', h.xp, xpNeed(h.level));
     const doing = { search: searchText.active, idle: s.rooms[h.at]!.camp ? ui.rest : ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
-    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
+    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, h.tools.map(t => t.usesLeft).join(), h.pack.join(), Object.values(h.gear).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;
     $('cls').textContent = ui.level + h.level + ' ' + (TITLE[h.level] ?? ui.floorBreaker) + ' · ' + doing;
     $('power').textContent = ui.power + heroPower(s);
-    $('stats').textContent = ui.attack + heroAtk(s) + ui.armour + heroDef(s);
+    $('stats').textContent = ui.attack + heroAtk(s) + ui.armour + heroDef(s) + living.perception + perception(s);
     $('gear').innerHTML = (['head', 'body', 'hands', 'weapon'] as Slot[]).map((slot) => {
       const def = ITEMS[h.gear[slot] ?? ''];
       return `<li><span class="k">${SLOT[slot]}</span><span class="${def ? '' : 'none'}">${def ? esc(ITEM[def.id]!) + ' (' + bonus(def) + ')' : ui.nothing}</span></li>`;
@@ -71,6 +71,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       `<li><span class="k">${ui.supplies}</span><span>${ui.carriedSupplies(h.supplies)}</span></li>` +
       `<li><span class="k">${ui.scout}</span><span>${ui.scoutingSkill(h.scoutSkill)}</span></li>` +
       `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${RULES.maxSearchSkill}</span></li>` +
+      `<li><span class="k">${living.intuition}</span><span>${h.intuition} / 3</span></li>` +
       (h.tools.length ? h.tools.map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
     const g = Object.values(h.gear).join();
     if (g !== gearKey) {
@@ -87,7 +88,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     const room: Room | undefined = id === null ? undefined : s.rooms[id];
     let title = ui.noSelection, facts: string[] = [mapHelp];
     let acts: Act[] = [];
-    if (room && room.knowledge !== 'unknown') {
+    if (room && (room.knowledge !== 'unknown' || room.wallKnown)) {
       const here = s.hero.at === room.id && s.act.type !== 'walk';
       const steps = route(s, s.hero.at, room.id)?.length;
       const trip = here ? ui.here : steps === undefined ? ui.noRoute : ui.trip(steps);
@@ -97,7 +98,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         acts = [{ order: 'dig', label: ui.digThrough, main: true }];
       } else if (here && fighting(s)) {
         title = room.knowledge === 'detected' ? ui.fighting : ROOM[room.name] ?? ui.room;
-        const alive = room.foes.filter(f => f.hp > 0);
+        const alive = foesAt(s,room.id).filter(f => f.hp > 0);
         facts = [fightHere(FOE[alive[0]!.kind]![alive.length > 1 ? 1 : 0])];
       } else if (room.knowledge === 'detected') {
         title = ui.unknownRoom;
@@ -105,7 +106,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         acts = [{ order: 'scout', label: ui.scoutCost, main: true }, { order: 'go', label: ui.goBlind }];
       } else if (room.knowledge === 'scouted') {
         title = ROOM[room.name] ?? ui.room;
-        facts = [room.foes.length ? ui.scoutFacts(room.foes[0]!.kind, room.foes.length, room.estLo, room.estHi, s.hero.level) : room.supplies ? supplyCache : ui.quietScout, trip];
+        facts = [room.memory.kind ? ui.scoutFacts(room.memory.kind, room.memory.count, room.memory.lo, room.memory.hi, s.hero.level) : room.supplies ? supplyCache : ui.quietScout, trip];
         acts = [{ order: 'go', label: here ? ui.fighting : ui.enter, main: true }, { order: 'scout', label: ui.scoutAgain }];
       } else {
         title = ROOM[room.name] ?? ui.room;
@@ -114,6 +115,15 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
         facts.push(searchText.marks[room.mark] + ' · ' + (room.searched ? searchText.done : searchText.odds(searchChance(s, room))));
         acts.push({ order: 'search', label: room.searched ? searchText.done : searchText.action });
         if (!room.camp) acts.push({ order: 'camp', label: ui.makeCamp });
+      }
+      if (!room.sealed) {
+        const m = room.memory;
+        const sight = m.kind ? ui.scoutFacts(m.kind,m.count,m.lo,m.hi,s.hero.level) : m.present ? living.movement : living.quiet;
+        if (room.knowledge !== 'scouted' || !room.visible) facts.unshift((room.visible ? '' : living.remembered + ' · ') + sight);
+        if (room.hunch) facts.push('“' + living.thought[room.hunch] + '”');
+        if (room.direction !== null) facts.push(living.arrow(room,s.rooms[room.direction]!) + ' ' + living.thought.direction);
+        if (room.knowledge === 'cleared' && m.present) acts.push({order:'scout',label:ui.scoutCost});
+        if (route(s,s.hero.at,room.id)?.some(id => s.rooms[id]!.memory.present)) facts.push(living.danger);
       }
     }
     const model = acts.map((a) => ({ ...a, why: check(s, { type: a.order, room: room!.id }) }));

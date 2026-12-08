@@ -1,8 +1,9 @@
+import { arrive, foesAt, groupAt, moveGroups, neighbours, observe, roomThought } from './living';
 import { ITEMS, type Slot } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
-import type { After, Edge, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
+import type { After, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
 
 /**
  * The one authoritative simulation. It knows nothing about the screen.
@@ -10,23 +11,24 @@ import type { After, Edge, GameEvent, GameState, Order, Refusal, Room, RoomId } 
  */
 export function createGame(seed: number): GameState {
   const rng = { s: seed | 0 };
-  const { rooms, edges } = generateFloor(rng);
+  const { rooms, edges, groups } = generateFloor(rng);
   const start = rooms.find((r) => r.entrance)!;
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
-    seed, rng, time: 0, carry: 0, rooms, edges,
+    seed, rng, time: 0, carry: 0, rooms, edges, groups,
     hero: {
       level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       gear: { head: null, body: null, hands: null, weapon: 'ladle' },
       pack: [], tools: [], supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
-      searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
+      intuition: 0, hunches: 0, searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
     },
     act: { type: 'idle' },
     won: false,
     stats: { kills: 0, knockouts: 0, cleared: 0, scouted: 0, blind: 0 },
   };
-  reveal(state, start);
+  arrive(state, start, []);
+  roomThought(state, start, []);
   return state;
 }
 
@@ -44,16 +46,6 @@ export const searchChance = (s: GameState, room: Room): number =>
 
 export const usablePickaxe = (s: GameState) => s.hero.tools.find((tool) => tool.kind === 'pickaxe' && tool.usesLeft > 0);
 
-export function neighbours(s: GameState, id: RoomId, throughWalls = false): { room: Room; edge: Edge }[] {
-  const out: { room: Room; edge: Edge }[] = [];
-  for (const edge of s.edges) {
-    if (edge.kind === 'wall' && !throughWalls) continue;
-    if (edge.a === id) out.push({ room: s.rooms[edge.b]!, edge });
-    else if (edge.b === id) out.push({ room: s.rooms[edge.a]!, edge });
-  }
-  return out;
-}
-
 /** Where the hero stands for planning: the room being walked into, if any. */
 function planFrom(s: GameState): RoomId {
   return s.act.type === 'walk' && s.act.path.length ? s.act.path[0]! : s.hero.at;
@@ -64,6 +56,10 @@ function planFrom(s: GameState): RoomId {
  * the last step may enter a room that is not cleared.
  */
 export function route(s: GameState, from: RoomId, to: RoomId): RoomId[] | null {
+  return findRoute(s, from, to, true) ?? findRoute(s, from, to, false);
+}
+
+function findRoute(s: GameState, from: number, to: number, avoid: boolean): number[] | null {
   if (from === to) return [];
   const prev = new Map<RoomId, RoomId | null>([[from, null]]);
   const queue = [from];
@@ -72,6 +68,7 @@ export function route(s: GameState, from: RoomId, to: RoomId): RoomId[] | null {
     if (a === to) break;
     if (a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
     for (const { room } of neighbours(s, a)) {
+      if (avoid && room.id !== to && room.memory.present) continue;
       if (!prev.has(room.id) && room.knowledge !== 'unknown') {
         prev.set(room.id, a);
         queue.push(room.id);
@@ -104,7 +101,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     return fighting(s) ? 'busyFighting' : null;
   }
   const room = s.rooms[order.room];
-  if (!room || room.knowledge === 'unknown') return 'unknownRoom';
+  if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
   const from = planFrom(s);
   if (s.act.type === 'walk' && s.rooms[from]!.knowledge !== 'cleared') return 'committed';
   switch (order.type) {
@@ -116,7 +113,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     case 'scout':
       if (fighting(s)) return 'fightFirst';
       if (room.sealed) return 'sealed';
-      if (room.knowledge === 'cleared') return 'alreadyCleared';
+      if (room.knowledge === 'cleared' && !room.memory.present) return 'alreadyCleared';
       if (exhausted(s)) return 'tooTired';
       return standNextTo(s, from, room.id, false) ? null : 'noRoute';
     case 'dig':
@@ -158,6 +155,7 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     s.hero.pack.splice(s.hero.pack.indexOf(order.item), 1);
     if (old) s.hero.pack.push(old);
     s.hero.gear[slot] = order.item;
+    observe(s);
     return null;
   }
   const from = planFrom(s);
@@ -170,14 +168,14 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   else { path = route(s, from, target.id)!; after = { type: order.type }; }
 
   if (fighting(s)) {
-    for (const foe of s.rooms[s.hero.at]!.foes) if (foe.hp > 0) foe.hp = foe.maxHp;
+    for (const foe of foesAt(s, s.hero.at)) if (foe.hp > 0) foe.hp = foe.maxHp;
     events.push({ type: 'retreat', room: s.hero.at });
   }
   if (s.act.type === 'walk' && s.act.path.length) {
     // Finish the step already under way, then follow the new route.
-    s.act = { type: 'walk', path: [s.act.path[0]!, ...path], t: s.act.t, after };
+    s.act = { type: 'walk', path: [s.act.path[0]!, ...path], via: s.act.via, t: s.act.t, after };
   } else if (path.length) {
-    s.act = { type: 'walk', path, t: 0, after };
+    s.act = { type: 'walk', path, via: null, t: 0, after };
   } else {
     begin(s, after, events);
   }
@@ -220,6 +218,14 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
 
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
+  const arrival = moveGroups(s);
+  if (arrival) {
+    const interrupted = ['scout','search','dig','camp'].includes(s.act.type);
+    s.act = {type:'fight', t:0};
+    events.push({type:'walkIn', room:h.at});
+    if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
+    return;
+  }
   const act = s.act;
   switch (act.type) {
     case 'idle': {
@@ -235,12 +241,14 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.walkTime * (exhausted(s) ? 2 : 1)) return;
       if (exhausted(s)) h.hp = Math.max(1, h.hp - RULES.exhaustedWalkHp);
       else spend(s, RULES.walkCost, events);
+      act.via = h.at;
       h.at = act.path.shift()!;
       act.t = 0;
       const room = s.rooms[h.at]!;
-      if (room.knowledge !== 'cleared') {
-        const alive = room.foes.filter((f) => f.hp > 0);
-        const blind = room.knowledge === 'detected';
+      arrive(s, room, events);
+      if (room.knowledge !== 'cleared' || groupAt(s, room.id)) {
+        const alive = foesAt(s, room.id).filter((f) => f.hp > 0);
+        const blind = !!alive.length && !groupAt(s, room.id)?.estimate;
         if (blind) s.stats.blind++;
         if (alive.length) {
           events.push({ type: 'enter', room: room.id, foes: alive.length, kind: alive[0]!.kind, blind });
@@ -258,19 +266,23 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t += dt;
       if (act.t < RULES.scoutTime) return;
       const room = s.rooms[act.room]!;
-      if (room.foes.some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
+      if (foesAt(s, room.id).some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
         h.at = room.id;
+        arrive(s, room, events);
         s.act = { type: 'fight', t: 0 };
         events.push({ type: 'noticed', room: room.id });
         enemyStrike(s, room, events);
         return;
       }
       const width = Math.max(0, RULES.maxScoutSkill - h.scoutSkill);
-      room.estLo = Math.max(1, room.level - int(s.rng, 0, width));
+      room.estLo = Math.max(1, (foesAt(s, room.id)[0]?.level ?? room.level) - int(s.rng, 0, width));
       room.estHi = room.estLo + width;
-      room.knowledge = 'scouted';
+      const group = groupAt(s, room.id);
+      if (group) group.estimate = [room.estLo, room.estHi];
+      if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
+      observe(s);
       s.stats.scouted++;
-      events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: room.foes.length, kind: room.foes[0]?.kind ?? '' });
+      events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: foesAt(s, room.id).length, kind: foesAt(s, room.id)[0]?.kind ?? '' });
       h.scoutUses++;
       if (h.scoutSkill < RULES.maxScoutSkill && h.scoutUses % RULES.scoutsPerSkill === 0) {
         h.scoutSkill++;
@@ -295,6 +307,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (!tool.usesLeft) events.push({ type: 'pickaxeBroke' });
       room.sealed = false;
       for (const e of s.edges) if (e.kind === 'wall' && (e.a === room.id || e.b === room.id)) e.kind = s.rooms[e.a]!.row === s.rooms[e.b]!.row ? 'door' : 'ladder';
+      observe(s);
       events.push({ type: 'dug', room: room.id });
       s.act = { type: 'idle' };
       return;
@@ -308,6 +321,12 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'fight': {
+      const group = groupAt(s,h.at)!;
+      if (!group.estimate) {
+        const level = group.foes[0]!.level;
+        group.estimate = [level,level];
+        observe(s);
+      }
       act.t += dt;
       if (act.t < RULES.roundTime) return;
       act.t = 0;
@@ -318,6 +337,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t += dt;
       if (act.t < RULES.koTime) return;
       h.at = nearestCamp(s, h.at);
+      observe(s);
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(maxStamina(h.level) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
@@ -332,8 +352,8 @@ const swing = (s: GameState): number => 0.8 + next(s.rng) * 0.4;
 function fightRound(s: GameState, events: GameEvent[]): void {
   const h = s.hero;
   const room = s.rooms[h.at]!;
-  const index = room.foes.findIndex((f) => f.hp > 0);
-  const target = room.foes[index]!;
+  const index = foesAt(s, room.id).findIndex((f) => f.hp > 0);
+  const target = foesAt(s, room.id)[index]!;
   const tired = exhausted(s);
   const dmg = Math.max(1, Math.round(heroAtk(s) * swing(s) * (tired ? 0.5 : 1)));
   if (!tired) spend(s, RULES.roundCost, events);
@@ -346,8 +366,11 @@ function fightRound(s: GameState, events: GameEvent[]): void {
     events.push({ type: 'hit', kind: target.kind, dmg, index });
   }
   enemyStrike(s, room, events);
-  if (h.hp > 0 && !room.foes.some((f) => f.hp > 0)) {
-    clearRoom(s, room, events);
+  if (h.hp > 0 && !foesAt(s, room.id).some((f) => f.hp > 0)) {
+    const defeated = groupAt(s, room.id)!;
+    s.groups.splice(s.groups.indexOf(defeated), 1);
+    observe(s);
+    clearRoom(s, room, events, false);
     s.act = { type: 'idle' };
   }
 }
@@ -355,13 +378,13 @@ function fightRound(s: GameState, events: GameEvent[]): void {
 function enemyStrike(s: GameState, room: Room, events: GameEvent[]): void {
   const h = s.hero;
   let taken = 0;
-  for (const foe of room.foes) if (foe.hp > 0) taken += Math.max(1, Math.round((foe.atk - heroDef(s)) * swing(s)));
+  for (const foe of foesAt(s, room.id)) if (foe.hp > 0) taken += Math.max(1, Math.round((foe.atk - heroDef(s)) * swing(s)));
   if (taken) {
     h.hp = Math.max(0, h.hp - taken);
     events.push({ type: 'hurt', dmg: taken });
   }
   if (h.hp === 0) {
-    for (const foe of room.foes) foe.hp = foe.maxHp;
+    for (const foe of foesAt(s, room.id)) foe.hp = foe.maxHp;
     s.stats.knockouts++;
     s.act = { type: 'ko', t: 0 };
     events.push({ type: 'ko' });
@@ -388,7 +411,7 @@ function giveItem(s: GameState, item: string, events: GameEvent[]): void {
 function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   if (room.searched) return;
   room.searched = true;
-  const found = next(s.rng) < searchChance(s, room);
+  const found = room.searchRoll < searchChance(s, room);
   events.push({ type: 'searched', room: room.id, found });
   if (found) {
     const roll = next(s.rng);
@@ -411,10 +434,11 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   }
 }
 
-function clearRoom(s: GameState, room: Room, events: GameEvent[]): void {
+function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true): void {
+  if (room.knowledge === 'cleared') return;
   room.knowledge = 'cleared';
   s.stats.cleared++;
-  events.push({ type: 'clear', room: room.id, empty: room.foes.length === 0 });
+  events.push({ type: 'clear', room: room.id, empty });
   for (const item of room.loot) giveItem(s, item, events);
   room.loot = [];
   if (room.supplies) {
@@ -422,17 +446,10 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[]): void {
     events.push({ type: 'supplies', n: room.supplies });
     room.supplies = 0;
   }
-  reveal(s, room);
+  roomThought(s, room, events);
   if (room.exit) {
     s.won = true;
     events.push({ type: 'win' });
-  }
-}
-
-/** Clearing a room shows its doors, and therefore that something lies beyond each one. */
-function reveal(s: GameState, room: Room): void {
-  for (const { room: other } of neighbours(s, room.id, true)) {
-    if (other.knowledge === 'unknown') other.knowledge = 'detected';
   }
 }
 
