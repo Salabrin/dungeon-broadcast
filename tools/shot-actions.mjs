@@ -178,7 +178,9 @@ await capture('p08-fix2-actions',10,legacy,async({open,folder,summary,clock})=>{
   await shot('01a-door-hover');
   await p.hover(action('cracked'));await p.waitForFunction(()=>document.querySelector('#action-cost')?.textContent.includes('Something is behind it.'));
   const rubble=action('rubble');
-  await p.hover(rubble);await p.waitForSelector('#action-cost:not([hidden])');
+  // Leave the previous card before moving onto a marker it may temporarily cover.
+  await p.mouse.move(1,1); await p.waitForSelector('#action-cost[hidden]');
+  await p.hover(rubble); await p.waitForSelector(rubble+'[aria-describedby="action-cost"]');
   assert.match(await p.$eval('#action-cost',e=>e.textContent),/Bare hands.*40 s.*Pickaxe.*10 s/i);
   await shot('02-rubble-costs');
   await p.click(rubble);await p.waitForSelector('#action-cost button');

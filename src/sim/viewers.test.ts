@@ -74,6 +74,19 @@ describe('other changes and the quiet clock', () => {
       expect(changes(next).map(c=>c.amount)).toEqual([2]);
     }
   });
+  it('knocking through a cracked wall uses the same floor allowance as a solid wall', () => {
+    const s = createGame(7); s.groups = [];
+    const wall = s.edges.find(e=>e.kind === 'wall')!;
+    const from = s.rooms[wall.a]!.sealed ? wall.b : wall.a;
+    const to = from === wall.a ? wall.b : wall.a;
+    s.hero.at = from;
+    issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
+    expect(issue(s,{type:'edge',from,to,method:'pickaxe'})).toBeNull();
+    expect(changes(advance(s,10)).map(c=>[c.reasons,c.amount])).toEqual([[['firstWall'],2]]);
+    const events:GameEvent[] = [{type:'edgeOpened',room:from,wall:true}];
+    updateViewers(s,events,0,false);
+    expect(changes(events).map(c=>[c.reasons,c.amount])).toEqual([[['laterWall'],1]]);
+  });
   it('starts at 15 seconds, repeats on 5 seconds, stops at 10% including rounding', () => {
     const s = createGame(1); s.groups = [];
     s.viewers.count = s.viewers.peak = 179;
