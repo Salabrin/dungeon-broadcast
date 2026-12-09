@@ -140,6 +140,10 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(ready && door){
       const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);
       menu.style.left=Math.max(58,Math.min(map.clientWidth-58,p.x))+'px';menu.style.top=Math.max(42,p.y-d.h*zoom/2-4)+'px';
+      if(!line.hidden && selected===d.key) {
+        const top=menu.getBoundingClientRect().top-map.getBoundingClientRect().top;
+        line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
+      }
       const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
       const key=[from,to,!!edge.barricade,dest.knowledge].join('/');
       if(menuKey!==key){menuKey=key;menu.replaceChildren();

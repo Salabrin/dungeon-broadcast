@@ -288,7 +288,7 @@ export function viewerReason(c: ViewerChange) {
 
 export const roomThings={
   crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',site:'Camp spot',gate:'Gate',
-  bare:'Search the floor',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
+  bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
   ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
   needsPick:'needs a pickaxe'
 };

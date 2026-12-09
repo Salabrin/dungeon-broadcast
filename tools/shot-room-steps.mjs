@@ -67,6 +67,10 @@ await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summ
   await door.click('[data-thing="edge-0-1"]');await advance(door,2);
   assert.equal((await state(door)).act.type,'idle');assert.equal((await state(door)).hero.step,8);
   assert.equal(await door.$$eval('.door-choices button',b=>b.length),3);
+  assert.ok(await door.evaluate(()=>{
+    const line=document.querySelector('.thing-name'), menu=document.querySelector('.door-choices');
+    return line.hidden || line.getBoundingClientRect().bottom<=menu.getBoundingClientRect().top;
+  }));
   await snap(door,folder,'06-door');await door.click('[aria-label="Go in"]');await advance(door,.1);
   assert.equal((await state(door)).hero.at,1);await door.close();
   const w=fixture();const e=w.edges.find(e=>e.kind==='wall'),sealed=w.rooms[e.a].sealed?e.a:e.b,near=e.a===sealed?e.b:e.a;

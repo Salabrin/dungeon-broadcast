@@ -327,7 +327,10 @@ export class FloorScene extends Phaser.Scene {
     }
     if(!count) {
       const cx=x+stepX(room.containerSteps[0]!);
-      if(!room.searched && !hunch) this.art.draw('searched',cx,ground-6,light*.65);
+      if(!room.searched) {
+        this.g.fillStyle(0x857867,light*.8).fillEllipse(cx,ground-2,22,4);
+        this.g.fillStyle(0xb3a18b,light).fillEllipse(cx-4,ground-4,5,3).fillEllipse(cx+5,ground-3,3,2);
+      }
       this.things.push({key:'bare-'+room.id,room:room.id,x:cx,y:ground-7,w:28,h:18,name:names.bare,order:{type:'search',room:room.id}});
       if(room.searched) this.art.draw('searched',cx,ground-9,light);
       else if(hunch) addMark(hunch==='worth'?'glint':'web',cx,ground-17,living.thought[hunch]);
