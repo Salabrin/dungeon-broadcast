@@ -31,7 +31,7 @@ Nothing new since P1.1 was accepted. The next thing to play is P1.3.
 
 - Codex builds P1.3 (prompt given; it now branches from main).
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) are picked ([references](reference/RESEARCH-2026-12-08-map-readability.md)); a display stage is briefed from them.
+- [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is briefed; its prompt waits for P1.3.
 - The look and movement: Gilad approved the cut-open building and the picks on boards 15b to 17b (see DECISIONS). [P1.3](stages/P1.3/NOTE.md) (drawing only) is briefed. A place inside the room, with tap to move, follows as its own stage ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
