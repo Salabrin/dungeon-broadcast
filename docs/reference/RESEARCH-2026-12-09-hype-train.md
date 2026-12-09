@@ -18,7 +18,7 @@ Two things pay crates. The bar: every 30% the audience grows past the last crate
 
 ## Proposal
 
-One mechanic in place of both.
+One mechanic in place of both. Gilad chose this on 2026-12-09 ("Replace the bar and the surge"); the numbers below are still the planner's and go to him with the stage.
 
 - **Start.** Any single gain of 5% or more (today's "big gain") while no train runs and the rest is over. The train starts at level 1 with 60 seconds on the clock.
 - **Climb.** Each further 10% of the audience the train started with raises it one level, up to 5, and adds 20 seconds. A level reached is kept if viewers then leave.
