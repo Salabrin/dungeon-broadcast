@@ -21,9 +21,12 @@ async function tapFloor(p,id,step){
   const q=await spot(p,id,step);await p.mouse.click(q.x,q.y);await frames(p);
 }
 await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
-  const s=fixture(),p=await open(s);p.setDefaultTimeout(4000);
+  const s=fixture();
+  s.gifts.crates.push({id:0,room:1,step:6,tier:'common',def:'pot',pending:false,opened:false});
+  const p=await open(s);p.setDefaultTimeout(4000);
   await p.mouse.move(2,2);await p.keyboard.press('2');
   assert.equal(await p.$('.map-action,.edge-mark,.action-layer,.action-card,#action-cost,.thing-hit kbd'),null);
+  await p.waitForSelector('.map-crate');assert.equal(await p.$('.map-crate i,.map-crate kbd'),null);
   await snap(p,folder,'01-rest');
   const container='[data-thing="container-2-0"]';
   await p.hover(container);await frames(p);

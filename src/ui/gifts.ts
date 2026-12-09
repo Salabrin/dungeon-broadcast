@@ -37,7 +37,7 @@ export function createCrateLayer() {
       if(!el) {
         el=document.createElement('button');
         el.className='map-crate'; el.dataset.crate=String(c.id);el.dataset.tier=c.tier;
-        el.innerHTML=tierLight(el,c.tier)+crateArt+'<i>↗</i>';
+        el.innerHTML=tierLight(el,c.tier)+crateArt;
         el.setAttribute('aria-label',T.tiers[c.tier]+' '+T.crate);
         el.style.setProperty('--ink',tierInk[c.tier]); el.tabIndex=-1;
         layer.append(el);nodes.set(c.id,el);

@@ -30,8 +30,6 @@
 .map-crate:disabled{cursor:default}
 .map-crate svg,.big-crate svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round}
 .map-crate .box,.big-crate .box{fill:color-mix(in srgb,var(--ink) 30%,#151921)}
-.map-crate i{position:absolute;right:-2px;top:-4px;border:1px solid currentColor;background:#161a20;border-radius:50%;font:700 11px/15px system-ui;width:16px;height:16px}
-.map-crate:disabled i{display:none}
 .gift-opening{padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:transparent;color:#f3f0e9}
 .gift-opening::backdrop{background:#080a10d9}
 .gift-opening[open]{display:grid;place-items:center}
