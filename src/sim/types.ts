@@ -119,7 +119,9 @@ export type Place =
   | {type:'pocket'; index:number}
   | {type:'floor'; room:RoomId};
 
+export type DropSource = {kind:'container'|'foe'|'crate'; index:number} | {kind:'feet'};
 export interface Item {
+  source?: DropSource;
   id: number;
   def: string;
   level: number;
@@ -157,6 +159,7 @@ export interface Hero {
 }
 
 export interface GameState {
+  gifts: import('./gifts').Gifts;
   viewers: import('./viewers').Viewers;
   seed: number;
   rng: Rng;
@@ -174,6 +177,7 @@ export interface GameState {
 }
 
 export type Order =
+  | { type:'openCrate'; crate:number }
   | { type: 'stop' }
   | EdgeOrder
   | { type: 'go'; room: RoomId }
@@ -196,7 +200,7 @@ export type Refusal =
 export type GameEvent =
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
   | { type: 'fightWon' | 'pickedUp'; room: RoomId }
-  | { type: 'edgeOpened'; room: RoomId; wall?: boolean }
+  | { type: 'edgeOpened'; room: RoomId; wall?: boolean; gilded?:boolean }
   | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }

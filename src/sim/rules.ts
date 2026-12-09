@@ -1,5 +1,11 @@
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
+  gifts: {
+    threshold:30, tierBounds:[150,250,500,1000], quick:90, revealSeconds:[1,1,2,3,3],
+    surgeGains:3, surgeWindow:60, surgeDuration:60, surgeExtension:20, surgeRest:300, marks:[10,25,50],
+    ribbonDelay:20, potBonus:1, gloveBonus:0.5, vestBonus:2, cleaverBonus:2, buckleMultiplier:2,
+    halberdMultiplier:1.5, gildedWall:5, gildedUses:6, spike:[1,2,4,6],
+  },
   viewers: {
     entry: 100, win: 0.5, gatekeeper: 10, blind: 3, above: 3, farAbove: 6,
     lowHp: 0.25, criticalHp: 0.10, lowWin: 4, criticalWin: 8,

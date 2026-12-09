@@ -1,0 +1,145 @@
+import { expect, it } from 'vitest';
+import { advance, createGame, issue } from './game';
+import { rewardGain, threshold, tickSurge, tierAt } from './gifts';
+import { grant } from './pack';
+import { updateViewers } from './viewers';
+import { maxHp } from './rules';
+import type { GameEvent, GameState } from './types';
+
+const reload=(s:GameState):GameState=>JSON.parse(JSON.stringify(s));
+function wear(s:GameState,def:string) {
+  const item=grant(s,def);
+  expect(issue(s,{type:'wear',item:item.id})).toBeNull();
+  return item;
+}
+function pulse(s:GameState,e:GameEvent) {
+  const events=[e];
+  updateViewers(s,events,0,false);
+  return events.filter(e=>e.type==='viewers');
+}
+it.each([[149,'common'],[150,'uncommon'],[249,'uncommon'],[250,'rare'],[499,'rare'],[500,'epic'],
+  [999,'epic'],[1000,'legendary']] as const)('base tier at %i', (n,tier)=>expect(tierAt(n)).toBe(tier));
+it.each([[89.9,'uncommon'],[90,'common'],[90.1,'common']] as const)('exact threshold and quick boundary at %f',(time,tier)=>{
+  const s=createGame(3); s.time=time; s.viewers.count=128;
+  pulse(s,{type:'levelup',level:2});
+  expect(s.gifts.crates).toEqual([]);
+  pulse(s,{type:'levelup',level:3});
+  expect(s.gifts.crates).toMatchObject([{tier}]); expect(s.gifts.base).toBe(130);
+  expect(tierAt(1000,2)).toBe('legendary');
+});
+it.each(['retreat','ko'] as const)('keeps the same pending reward through %s, return, replay and reload',outcome=>{
+  function run() {
+    const s=createGame(7);
+    const group=s.groups[0]!; group.at=1; group.behaviour='sit'; group.estimate=null;
+    group.foes=[{...group.foes[0]!,hp:999,maxHp:999,atk:999}]; s.groups=[group]; s.viewers.count=129;
+    expect(issue(s,{type:'go',room:1})).toBeNull(); advance(s,3);
+    expect(s.gifts.crates).toHaveLength(1);
+    const order={type:'openCrate',crate:0} as const;
+    expect(s.gifts.crates[0]).toMatchObject({pending:true,room:1}); expect(issue(s,order)).toBeTruthy();
+    if (outcome==='retreat') { expect(issue(s,{type:'go',room:0})).toBeNull(); advance(s,3); }
+    else {advance(s,2); expect(s.act.type).toBe('ko'); advance(s,13);}
+    expect(issue(s,order)).toBeTruthy();
+    const saved=reload(s); saved.groups=[];
+    expect(issue(saved,{type:'go',room:1})).toBeNull(); advance(saved,3);
+    expect(issue(saved,order)).toBeNull();
+    const again=reload(saved);
+    expect(issue(again,order)).toBeTruthy(); expect(again.gifts.crates).toHaveLength(1);
+    const result=again.hero.items.filter(i=>i.def===again.gifts.crates[0]!.def);
+    expect(result).toHaveLength(1); expect(result[0]!.place.type).toBe('pack');
+    return result;
+  }
+  expect(run()).toEqual(run());
+});
+it('pays each surge mark separately, keeps the ordinary bar, extends and cools down from expiry',()=>{
+  const s=createGame(1);
+  function gain(time:number,count:number,big=true) {s.time=time; s.viewers.count=count;rewardGain(s,big);}
+  gain(1,105);gain(61,111);gain(65,117);expect(s.gifts.surge).toBeNull();
+  gain(70,124);expect(s.gifts.surge).toEqual({base:124,ends:130,paid:0});
+  gain(71,137); expect(s.gifts.crates).toHaveLength(2);
+  expect(s.gifts.surge).toEqual({base:124,ends:150,paid:1});
+  gain(72,155);expect(s.gifts.base).toBe(137);
+  gain(73,151,false);gain(74,155,false);
+  expect(s.gifts.crates).toHaveLength(3);
+  gain(75,186);expect(s.gifts.crates.slice(-1)[0]?.tier).toBe('epic');
+  expect(s.gifts.surge).toEqual({base:124,ends:190,paid:3});
+  expect(reload(s).gifts).toEqual(s.gifts);
+  s.time=190;tickSurge(s);expect(s.viewers.count).toBe(186);expect(s.gifts.surge).toBeNull();
+  gain(488,196);gain(489,207);gain(490,218);expect(s.gifts.surge).toBeNull();
+  gain(491,229);gain(492,241);expect(s.gifts.surges).toBe(2);
+});
+function fight(s:GameState, gap:number, blind:boolean, hp:number, streak=0) {
+  s.rooms[s.hero.at]!.camp=false; s.viewers.count=200; s.viewers.fight={gap,blind,boss:false};s.viewers.streak=streak;
+  s.hero.hp=maxHp(s.hero.level)*hp;
+  return pulse(s,{type:'fightWon',room:0})[0]!;
+}
+it.each([
+  ['showGloves',0,false,1,2,3],['sequinVest',0,true,1,0,11],['crowdCleaver',1,false,1,0,11],
+  ['dareBuckle',0,false,.24,0,17],['dareBuckle',0,false,.09,0,33],
+] as const)('%s modifies only its win row',(def,gap,blind,hp,streak,amount)=>{
+  const s=createGame(1); wear(s,def);
+  expect(fight(s,gap,blind,hp,streak)).toMatchObject({amount,marks:[def]});
+  expect(fight(s,0,false,1)).toMatchObject({amount:1,reasons:['win']});
+});
+it('adds two different effects once each even after merging',()=>{
+  const s=createGame(1); const vest=wear(s,'sequinVest'); wear(s,'crowdCleaver');
+  expect(issue(s,{type:'merge',item:grant(s,'sequinVest').id,target:vest.id})).toBeNull();
+  expect(vest.level).toBe(1); expect(fight(s,1,true,1)).toMatchObject({amount:21,marks:['sequinVest','crowdCleaver']});
+  issue(s,{type:'takeOff',item:vest.id});
+  expect(fight(s,1,true,1)).toMatchObject({amount:17,marks:['crowdCleaver']});
+});
+it('doubles first-kind only and amplifies qualifying gains and losses with the halberd',()=>{
+  const s=createGame(3);s.viewers.count=200; wear(s,'paintedPot');wear(s,'headlineHalberd');
+  const room=s.groups[0]!.at;
+  const first=pulse(s,{type:'enter',room,foes:1,kind:'rat',blind:false});
+  expect(first[0]).toMatchObject({amount:4,marks:['paintedPot']});
+  expect(pulse(s,{type:'enter',room,foes:1,kind:'rat',blind:false})).toHaveLength(0);
+  expect(fight(s,2,false,1)).toMatchObject({amount:20,marks:['headlineHalberd']});
+  s.viewers.count=200;expect(pulse(s,{type:'ko'})[0]).toMatchObject({amount:-30,marks:['headlineHalberd']});
+});
+it('protects only the first floor KO and only while wearing the ring',()=>{
+  const s=createGame(2);s.stats.knockouts=1;s.viewers.count=200;wear(s,'encoreRing');
+  expect(pulse(s,{type:'ko'})).toHaveLength(0);s.stats.knockouts++;
+  expect(pulse(s,{type:'ko'})[0]?.amount).toBe(-20);
+});
+it('defers quiet to 20 seconds with the ribbon and excludes walking with boots',()=>{
+  const s=createGame(1);s.groups=[];s.viewers.count=200;
+  wear(s,'ribbon');wear(s,'bellBoots');issue(s,{type:'go',room:1});advance(s,3);
+  expect(s.viewers.quietSteps).toBe(0);
+  advance(s,19.9);expect(s.viewers.count).toBe(200);advance(s,.1);expect(s.viewers.count).toBe(199);
+});
+function wall(gap:number) {
+  const s=createGame(7), edge=s.edges.find(e=>e.kind==='wall')!;
+  const from=s.rooms[edge.a]!.sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
+  s.hero.at=from;s.hero.level=4; s.viewers.count=200;
+  const group=s.groups[0]!;group.at=to;group.behaviour='sit';
+  group.foes=[{...group.foes[0]!,level:1},{...group.foes[0]!,level:4+gap}];
+  s.groups=[group];s.rooms[to]!.memory.present=false;
+  issue(s,{type:'pickUp',item:grant(s,'gildedPick').id});
+  return {s,order:{type:'edge',from,to,method:'pickaxe'} as const};
+}
+it.each([[-2,2],[-1,4],[0,4],[1,8],[2,12]])('hidden strongest gap %i pays once', (gap,amount)=>{
+  function run() {
+    const {s,order}=wall(gap!); const events:GameEvent[]=[];
+    expect(issue(s,order,events)).toBeNull();
+    expect(events.filter(e=>e.type==='viewers')).toMatchObject([{amount,reasons:['wallSpike']}]);
+    issue(s,{type:'stop'}); const copy=reload(s); const later:GameEvent[]=[];
+    expect(issue(copy,order,later)).toBeNull(); expect(later.filter(e=>e.type==='viewers')).toHaveLength(0);
+    const win=advance(copy,10).filter(e=>e.type==='viewers' && e.reasons.includes('firstWall'));
+    expect(win).toMatchObject([{amount:Math.round((200+amount!)*.05),marks:['gildedPick']}]);
+    return copy;
+  }
+  expect(run()).toEqual(run());
+});
+it.each(['remembered','empty'])('no wall spike for %s',why=>{
+  const {s,order}=wall(2);
+  if (why==='empty') s.groups=[]; else s.rooms[order.to]!.memory.present=true;
+  issue(s,order);expect(s.gifts.wallSpikes).toEqual([]);
+});
+it('rounds fractional thresholds up and leaves overflow by its own crate',()=>{
+  expect(threshold(131,30)).toBe(171);
+  const s=createGame(3);
+  for(let i=0;i<36;i++) {const ring=grant(s,'ring'); issue(s,{type:'pickUp',item:ring.id});}
+  s.viewers.count=130; rewardGain(s,false);
+  expect(issue(s,{type:'openCrate',crate:0})).toBeNull();
+  expect(s.hero.items.at(-1)).toMatchObject({place:{type:'floor',room:0},source:{kind:'crate',index:0}});
+});

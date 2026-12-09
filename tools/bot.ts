@@ -9,8 +9,12 @@ for (const policy of ['hands', 'tool', 'rush', 'careful', 'bold'] as Policy[]) {
   if (policy !== 'careful' && policy !== 'bold') {
     console.log(`${policy}: ${wins}/${seeds} finished | minutes ${avg((r) => r.minutes)} | knockouts ${avg((r) => r.knockouts)} | cleared ${avg((r) => r.cleared)}/${avg((r) => r.rooms)} | scouted ${avg(r=>r.scouted)} | blind ${avg(r=>r.blind)} | hand ${avg(r=>r.hand)} | pick ${avg(r=>r.pick)} | knock-throughs ${avg(r=>r.knocks)} | barricades ${avg(r=>r.barricades)}`);
     const worst = runs.filter((r) => !r.won).slice(0, 3);
-    for (const {viewers: _viewers, ...legacy} of worst) console.log('  not finished:', JSON.stringify(legacy));
+    for (const {viewers: _viewers, gifts: _gifts, ...legacy} of worst) console.log('  not finished:', JSON.stringify(legacy));
   }
   if (policy === 'careful' || policy === 'bold' || policy === 'rush')
     console.log(`viewers ${policy}: end ${avg(r=>r.viewers.end)} | peak ${avg(r=>r.viewers.peak)} | big gains ${avg(r=>r.viewers.gains)} | big losses ${avg(r=>r.viewers.losses)} | knockouts ${avg(r=>r.knockouts)} | finished ${wins}/${seeds}`);
+  if (['careful','bold','rush'].includes(policy))
+    console.log(`gifts ${policy}: crates/floor ${avg(r=>r.gifts.tiers.reduce((a,b)=>a+b,0))} | `+
+      ['common','uncommon','rare','epic','legendary'].map((t,i)=>t+' '+runs.reduce((n,r)=>n+r.gifts.tiers[i]!,0)+'/'+seeds).join(' | ')+
+      ` | surges ${runs.reduce((n,r)=>n+r.gifts.surges,0)}/${seeds} | wall spikes ${runs.reduce((n,r)=>n+r.gifts.spikes,0)}/${seeds}`);
 }

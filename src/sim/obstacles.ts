@@ -1,5 +1,5 @@
 import { methodsFor, type ObstacleKind } from './content';
-import { toolsInPack } from './pack';
+import { usablePickaxe } from './pack';
 import { RULES } from './rules';
 import type { Edge, EdgeOrder, GameEvent, GameState, Item, Refusal } from './types';
 
@@ -40,7 +40,7 @@ export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
   if (obstacle) {
     const cost = edgeCost(s,o);
     if (!cost) return 'wrongMethod';
-    if (o.method !== 'hands' && !toolsInPack(s).some(i => i.def === o.method && i.usesLeft > 0))
+    if (o.method !== 'hands' && !usablePickaxe(s))
       return o.method === 'pickaxe' ? 'noPickaxe' : 'needTool';
     return s.hero.stamina < cost.stamina ? 'tooTired' : null;
   }
@@ -67,7 +67,8 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
       events.push({type:'barricadeRemoved',room:o.from});
     }
   } else {
-    if (o.method !== 'hands') wearTool(s,toolsInPack(s).find(i => i.def === o.method && i.usesLeft > 0)!,events);
+    const tool = o.method === 'pickaxe' ? usablePickaxe(s) : undefined;
+    if (tool) wearTool(s,tool,events);
     const wall = !edge || edge.kind === 'wall';
     if (edge?.kind === 'wall') {
       edge.kind = s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder';
@@ -84,6 +85,6 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
       }
       s.edges.push(opened);
     }
-    events.push({type:'edgeOpened',room:o.from, ...(wall ? {wall:true} : {})});
+    events.push({type:'edgeOpened',room:o.from, ...(wall ? {wall:true} : {}), ...(wall && tool?.def === 'gildedPick' ? {gilded:true} : {})});
   }
 }

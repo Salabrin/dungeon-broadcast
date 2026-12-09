@@ -1,7 +1,8 @@
-import { createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
+import { createGifts, openCrate, releaseCrates } from './gifts';
+import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
 import { knowsContents, readOccupants, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
-import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
+import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
@@ -19,7 +20,7 @@ export function createGame(seed: number): GameState {
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
-    viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
+    gifts:createGifts(seed), viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
       level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
@@ -55,7 +56,7 @@ export function searchHunch(room:Room) {
   return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
 }
 
-export const usablePickaxe = (s: GameState) => toolsInPack(s).find(tool => tool.def === 'pickaxe' && tool.usesLeft > 0);
+export { usablePickaxe } from './pack';
 
 /** Where the hero stands for planning: the room being walked into, if any. */
 function planFrom(s: GameState): RoomId {
@@ -111,6 +112,11 @@ function pickupRoom(s: GameState, order: Order): RoomId | null {
 
 /** Null when the order would be accepted, otherwise the reason it would be refused. */
 export function check(s: GameState, order: Order): Refusal | null {
+  if (order.type === 'openCrate') {
+    const crate = s.gifts.crates[order.crate];
+    if (!crate || crate.opened || crate.pending || crate.room !== s.hero.at) return 'outOfReach';
+    return s.act.type === 'idle' ? null : 'committed';
+  }
   if (s.won) return 'won';
   if (s.act.type === 'ko') return 'knockedOut';
   if (order.type === 'stop') {
@@ -178,6 +184,7 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal = check(s, order);
   if (refusal) return refusal;
+  if (order.type === 'openCrate') { openCrate(s,order.crate,events); return null; }
   if (order.type === 'stop') {
     if (s.act.type === 'walk') {
       s.act.path = s.act.path.slice(0, 1);
@@ -211,7 +218,9 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   if (order.type === 'edge') {
     const cost = edgeCost(s,order)!;
     spend(s,cost.stamina,events);
-    if (obstacleAt(s,order.from,order.to)) hearExcavation(s);
+    const obstacle = obstacleAt(s,order.from,order.to);
+    if (obstacle === 'wall' || obstacle === 'cracked') wallSpike(s,events,order.from,order.to);
+    if (obstacle) hearExcavation(s);
     if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
     const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0};
     if (s.act.type === 'fight') s.act.removal = work;
@@ -231,6 +240,7 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     for (const foe of foesAt(s, s.hero.at)) if (foe.hp > 0) foe.hp = foe.maxHp;
     events.push({ type: 'retreat', room: s.hero.at });
     onRetreat(s, events);
+    releaseCrates(s);
   }
   if (s.act.type === 'walk' && s.act.path.length) {
     // Finish the step already under way, then follow the new route.
@@ -296,9 +306,10 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
     s.carry -= RULES.step;
     s.time += RULES.step;
     const first = events.length;
-    const inFight = fighting(s);
+    const inFight = fighting(s), walking=s.act.type==='walk';
     tick(s, RULES.step, events);
-    updateViewers(s, events, first, inFight);
+    updateViewers(s, events, first, inFight, walking);
+    if (!fighting(s) && (inFight || s.act.type==='ko')) releaseCrates(s);
   }
   return events;
 }
@@ -410,7 +421,10 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           const drops:GameEvent[]=[];
           openFinds(s, room, index, steps, drops);
           for(const event of drops) {
-            if(event.type==='loot' && containerCount(room)) event.container=index;
+            if(event.type==='loot' && containerCount(room)) {
+              event.container=index;
+              s.hero.items.find(i=>i.id===event.id)!.source={kind:'container',index};
+            }
             events.push(event);
           }
         }
@@ -477,7 +491,7 @@ function fightRound(s: GameState, events: GameEvent[]): void {
     s.groups.splice(s.groups.indexOf(defeated), 1);
     observe(s);
     events.push({type:'fightWon', room:room.id});
-    clearRoom(s, room, events, false);
+    clearRoom(s, room, events, false, index);
     s.act = { type: 'idle' };
   }
 }
@@ -522,7 +536,7 @@ function openFinds(s: GameState, room: Room, index: number, steps: number, event
   const roll = next(s.rng);
   if (roll < RULES.searchGearShare) {
     const tier = Math.ceil(room.level / RULES.levelsPerGearTier);
-    const options = Object.values(ITEMS).filter(i => i.slot !== 'tool' && i.tier === tier);
+    const options = Object.values(ITEMS).filter(i => !i.giftTier && i.slot !== 'tool' && i.tier === tier);
     giveItem(s, pick(s.rng, options).id, events);
   } else if (roll < RULES.searchGearShare + RULES.sparePickaxeShare && !s.hero.foundSparePickaxe) {
     giveItem(s, 'pickaxe', events);
@@ -559,12 +573,15 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   }
 }
 
-function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true): void {
+function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, foeIndex = 0): void {
   if (room.knowledge === 'cleared') return;
   room.knowledge = 'cleared';
   s.stats.cleared++;
   events.push({ type: 'clear', room: room.id, empty });
-  for (const item of room.loot) giveItem(s, item, events);
+  for (const def of room.loot) {
+    const item = grant(s,def,events);
+    if (!empty) item.source = {kind:'foe',index:foeIndex};
+  }
   room.loot = [];
   refreshDirections(s);
   if (room.supplies) {
