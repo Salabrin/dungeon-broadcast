@@ -1,17 +1,20 @@
 import { BOSS } from './content';
+import { rewardGain, tickSurge } from './gifts';
 import { foesAt } from './living';
 import { maxHp, RULES } from './rules';
 import type { GameEvent, GameState } from './types';
 
-const V = RULES.viewers;
+const V = RULES.viewers, G = RULES.gifts;
+const worn = (s:GameState, def:string) => s.hero.items.some(i=>i.def===def && i.place.type==='body');
 export type ViewerReason = 'win' | 'gatekeeper' | 'easyWin' | 'blind' | 'above' | 'farAbove' |
   'lowWin' | 'criticalWin' | 'streak' | 'firstKind' | 'levelUp' | 'passage' | 'firstWall' |
-  'laterWall' | 'attack' | 'spotted' | 'search' | 'ko' | 'retreat' | 'lowRetreat' | 'quiet';
+  'laterWall' | 'attack' | 'spotted' | 'search' | 'ko' | 'retreat' | 'lowRetreat' | 'quiet' | 'wallSpike';
 export interface ViewerChange {
   time: number;
   room: number;
   amount: number;
   total: number;
+  marks?: string[];
   reasons: ViewerReason[];
   big: boolean;
   kind?: string;
@@ -33,21 +36,44 @@ export function createViewers(): Viewers {
 }
 
 function change(s: GameState, events: GameEvent[], room: number, percent: number,
-                reasons: ViewerReason[], kind?: string, maxLoss = Infinity) {
+                reasons: ViewerReason[], kind?: string, maxLoss = Infinity, marks:string[] = []) {
   const v = s.viewers;
-  const rounded = Math.max(1, Math.round(v.count * Math.abs(percent) / 100));
-  const amount = percent > 0 ? rounded : -Math.min(rounded, v.count - V.entry, maxLoss);
-  if (!amount) return 0;
+  const roundedAmount = (rate:number) => {
+    if (!rate) return 0;
+    const magnitude=Math.max(1,Math.round(v.count*Math.abs(rate)/100));
+    return rate>0 ? magnitude : -Math.min(magnitude,v.count-V.entry,maxLoss);
+  };
+  let amount=roundedAmount(percent);
+  if (Math.abs(amount)*100>=V.bigPercent*v.count && worn(s,'headlineHalberd')) {
+    const larger=roundedAmount(percent*G.halberdMultiplier);
+    if (larger!==amount) marks.push('headlineHalberd');
+    amount=larger;
+  }
+  if (!amount && !marks.includes('encoreRing')) return 0;
   const total = v.count + amount;
   const entry: ViewerChange = {time:s.time, room, amount, total, reasons,
+    ...(marks.length ? {marks} : {}),
     big: Math.abs(amount) * 100 >= V.bigPercent * v.count, ...(kind ? {kind} : {})};
   v.count = total;
   v.peak = Math.max(v.peak, total);
   v.changes.push(entry);
   events.push({type:'viewers', ...entry});
+  if (amount>0) rewardGain(s,entry.big);
   return amount;
 }
 
+export function wallSpike(s:GameState, events:GameEvent[], from:number, to:number) {
+  const key=[Math.min(from,to),Math.max(from,to)].join('/');
+  const room=s.rooms[to]!;
+  if (room.memory.present || s.gifts.wallSpikes.includes(key)) return;
+  const living=foesAt(s,to).filter(f=>f.hp>0);
+  if (!living.length) return;
+  const gap=Math.max(...living.map(f=>f.level))-s.hero.level;
+  const percent=G.spike[gap<=-V.levelGap ? 0 : gap<=0 ? 1 : gap<V.levelGap ? 2 : 3];
+  s.gifts.wallSpikes.push(key);
+  change(s,events,from,percent,['wallSpike']);
+  resetQuiet(s);
+}
 export function resetQuiet(s: GameState) {
   s.viewers.quietSteps = 0;
   s.viewers.quietLost = 0;
@@ -71,7 +97,8 @@ function startFight(s: GameState, events: GameEvent[], room: number, blind: bool
   for (const {kind} of foes) {
     if (s.viewers.kinds.includes(kind)) continue;
     s.viewers.kinds.push(kind);
-    change(s, events, room, V.firstKind, ['firstKind'], kind);
+    const painted=worn(s,'paintedPot');
+    change(s,events,room,V.firstKind+(painted?G.potBonus:0),['firstKind'],kind,Infinity,painted?['paintedPot']:[]);
   }
 }
 function wonFight(s: GameState, events: GameEvent[], room: number) {
@@ -92,21 +119,33 @@ function wonFight(s: GameState, events: GameEvent[], room: number) {
   if (health < V.criticalHp) parts.push('criticalWin');
   else if (health < V.lowHp) parts.push('lowWin');
   if (v.streak >= V.streakStarts) parts.push('streak');
-  change(s, events, room, parts.reduce((sum, part) => sum + V[part], 0), parts);
+  let percent=parts.reduce((sum,part)=>sum+V[part],0);
+  const marks:string[]=[];
+  function add(def:string,extra:number) {
+    if (worn(s,def)) { percent+=extra; marks.push(def); }
+  }
+  if (parts.includes('blind')) add('sequinVest',G.vestBonus);
+  if (parts.includes('streak')) add('showGloves',G.gloveBonus);
+  if (fight.gap>0) add('crowdCleaver',G.cleaverBonus);
+  for (const close of ['criticalWin','lowWin'] as const)
+    if (parts.includes(close)) add('dareBuckle',V[close]*(G.buckleMultiplier-1));
+  change(s,events,room,percent,parts,undefined,Infinity,marks);
 }
 
-const quietStart = Math.round(V.quietDelay / RULES.step);
+const quietStart = (s:GameState) => Math.round((worn(s,'ribbon') ? G.ribbonDelay : V.quietDelay) / RULES.step);
 const interval = Math.round(V.quietInterval / RULES.step);
 function quietBudget(v: Viewers) {
   return Math.floor((v.count + v.quietLost) * V.quietCap / 100) - v.quietLost;
 }
-export function leaking(v: Viewers) {
-  return v.quietSteps >= quietStart && v.count > V.entry && quietBudget(v) > 0;
+export function leaking(s: GameState) {
+  const v=s.viewers;
+  return !(s.act.type==='walk' && worn(s,'bellBoots')) && v.quietSteps >= quietStart(s) && v.count > V.entry && quietBudget(v) > 0;
 }
 
 /** Consume only this fixed step's game events, including fights on already-cleared ground. */
-export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean) {
+export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean, walking = s.act.type === 'walk') {
   const v = s.viewers;
+  tickSurge(s);
   let active = inFight || s.act.type === 'fight';
   if (s.act.type === 'idle' && s.rooms[s.hero.at]!.camp) v.streak = 0;
   for (let i = first, end = events.length; i < end; i++) {
@@ -118,7 +157,9 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
         break;
       case 'fightWon': wonFight(s, events, e.room); break;
       case 'ko':
-        change(s, events, s.hero.at, V.ko, ['ko']);
+        if (s.stats.knockouts===1 && worn(s,'encoreRing') && v.count>V.entry)
+          change(s,events,s.hero.at,0,['ko'],undefined,Infinity,['encoreRing']);
+        else change(s,events,s.hero.at,V.ko,['ko']);
         breakStreak(s);
         break;
       case 'campBuilt': v.streak = 0; break;
@@ -127,7 +168,7 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
       case 'edgeOpened':
         if (e.wall) {
           const reason = v.wallOpened ? 'laterWall' : 'firstWall';
-          change(s, events, e.room, V[reason], [reason]);
+          change(s,events,e.room,e.gilded?G.gildedWall:V[reason],[reason],undefined,Infinity,e.gilded?['gildedPick']:[]);
           v.wallOpened = true;
         }
         break;
@@ -139,8 +180,9 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
     active = true;
   }
   if (active) { resetQuiet(s); return; }
+  if (walking && worn(s,'bellBoots')) return;
   v.quietSteps++;
-  if (leaking(v) && (v.quietSteps - quietStart) % interval === 0)
+  if (leaking(s) && (v.quietSteps - quietStart(s)) % interval === 0)
     v.quietLost -= change(s, events, s.hero.at, V.quietLoss, ['quiet'], undefined, quietBudget(v));
 }
 

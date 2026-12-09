@@ -73,6 +73,76 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ## Built
 
-Not built yet.
+2026-12-09. Game commit `b1f1aaa`, based on accepted main `6d0cb77`. Footer `Prototype build b1f1aaa (2026-12-09 11:35 UTC)`. Scope 1–9 implemented. The director's play verdict is pending.
 
-Verdict: not played yet.
+### Fix round 1
+
+2026-12-09. [Fix brief](https://github.com/Salabrin/dungeon-broadcast/blob/3d3f02a/docs/stages/P1.1/FIX-1.md). Game commit `798630f`. Footer `Prototype build 798630f (2026-12-09 12:56 UTC)`.
+
+An ordinary gift now fills and holds the old target in its tier colour. The small crate waits there during combat, then arcs to the map crate's resting place. A surge payout flies from the mark it just reached. Each new crate stays hidden and unavailable to open until its own delivery finishes. The map stays where the player put it. The crate hover and a tier-coloured glyph in viewer history identify the cause.
+
+**Results.** 182/182 tests across 12 files, including old-save compatibility and the causes of two payouts on one gain. Production build and docs check passed. Four screenshot suites passed at 1.00x with zero browser errors. Inspected 149 PNGs (66 earlier, 24 actions, 8 viewers, 51 gifts). The 17 new gift PNGs show the old target at 195/195, the tier-coloured crate, flight and landing, the reset to 195/254, waiting during combat, a second crate leaving the 25% surge mark on phone, off-screen delivery, reduced motion and both history rows. The three measured flight-to-button centre errors were 0.015625, 0.015625 and 0 CSS pixels against a 2 px limit. Gift screenshots are in `artifacts/shots/p11-gifts-2026-12-09T12-59-19-655Z`. In a fresh non-debug browser the local review build reached 1:01 on seed 272099748 through the door, search and pack controls. Raw logs are under `artifacts/p11-fix1/`. The complete before/after logs for `npm run bot 30` were byte-identical to each other, including the older policies and unfinished seeds.
+
+| Policy | End / peak | Big gains / losses | KOs | Finished | Crates/floor | Common / Uncommon / Rare / Epic / Legendary | Surges / wall spikes in 30 |
+|---|---|---|---|---|---|---|---|
+| Careful | 153.8 / 154.8 | 2.3 / 0.1 | 0.2 | 30/30 | 1.1 | 27 / 6 / 0 / 0 / 0 | 0 / 0 |
+| Bold | 282.8 / 282.8 | 7.1 / 0.3 | 0.3 | 30/30 | 3.8 | 15 / 59 / 31 / 8 / 1 | 18 / 0 |
+| Rush | 104.8 / 142.9 | 6.5 / 6.9 | 204.0 | 4/30 | 0.9 | 4 / 20 / 4 / 0 / 0 | 7 / 0 |
+
+**Assumed.** A single optional `crate.cause` object records the originating bar's base, actual audience reached, position in viewer history and surge mark when applicable. The ordinary bar displays the old threshold exactly during the award. Hover and history give the actual audience on an overshoot. The two entries for a single gain share the history's existing eight-row limit. Delivery follows earn order in real time, with half-length phases for queued crates. Reduced motion holds each crate for a full second, longer if its fight is still running. An off-screen flight fades at the inset map edge in the room's direction. On screen the existing landing settles from the end of the arc. A final-room summary waits for deliveries so it cannot cover or open a crate early.
+
+**Known wrong.** Pre-fix version 11 saves still open their crates, but lack the data for a historical cause. Their old crates retain the tier-only hover and gain no invented history rows. The original balance and overview-readability findings still apply. Director play review of the fix is pending.
+
+## Results
+
+180/180 tests across 12 files. Production type-check and build passed. Tests cover reward boundaries, all ten items, additive and merged effects, both kinds of wall, exact replay, interrupted fights, last-use tools, overflow, surge marks and expiry. A browser reload preserved an unopened crate, a running surge, the ordinary bar and the positions of loose items.
+
+`npm run bot 30`, seeds 1–30 on both builds. Paired cells show base → candidate. Single values were identical in both runs.
+
+| Legacy policy | Finished | Minutes | KOs | Cleared / rooms | Scouted | Blind | Hand / pick / knock-through / barricade |
+|---|---|---|---|---|---|---|---|
+| Hands | 30/30 | 10.5 | 0.2 | 26.0/31.0 | 23.9 | 0.9 | 0 / 0 / 0 / 0 |
+| Tool | 30/30 | 13.1 | 0.2 | 27.7/31.0 | 25.7 | 0.9 | 0 / 0.7 / 1.3 / 0 |
+| Rush | 3→4/30 | 219.7→212.0 | 211.9→204.0 | 18.5→18.9/31.0 | 0 | 12.3→12.7 | 0 / 0 / 0 / 0 |
+
+The three unfinished rush lines were byte-identical. Each timed out at 240 minutes on a 31-room floor with one camp and zero hand, pick, knock-through, barricade, left, drunk, passage or scout counts. Seed 1 reached level 5, 175 KOs, 21 cleared, 15 blind. Seed 2 reached level 4, 274 KOs, 13 cleared, 13 blind. Seed 3 reached level 4, 278 KOs, 13 cleared, 11 blind.
+
+| Viewers | End | Peak | Big gains | Big losses | KOs | Finished |
+|---|---|---|---|---|---|---|
+| Careful | 152.0→153.8 | 153.1→154.8 | 2.3 | 0.1 | 0.2 | 30/30 |
+| Bold | 272.8→282.8 | 272.8→282.8 | 7.0→7.1 | 0.3 | 0.4→0.3 | 30/30 |
+| Rush | 102.0→104.8 | 139.9→142.9 | 6.5 | 6.5→6.9 | 211.9→204.0 | 3→4/30 |
+
+| New lines, per 30 floors | Crates/floor | Common | Uncommon | Rare | Epic | Legendary | Surges | Wall spikes |
+|---|---|---|---|---|---|---|---|---|
+| Careful | 1.1 | 27 | 6 | 0 | 0 | 0 | 0 | 0 |
+| Bold | 3.8 | 15 | 59 | 31 | 8 | 1 | 18 | 0 |
+| Rush | 0.9 | 4 | 20 | 4 | 0 | 0 | 7 | 0 |
+
+A diagnostic replay left crates closed, then opened them with gifts kept unworn. Closed crates reproduced the three base viewer lines. Careful's ribbon delayed quiet losses. Bold had marked glove, vest and cleaver gains, and lost two fewer fights. Rush's new finisher was seed 17, which wore Bell boots and went from 157 KOs to 5. Rush had more large audience losses despite fewer KOs overall. Only losses big enough after the viewer floor is applied are counted. Tool produced 16 wall spikes in 30 floors. Hands produced zero. Raw command output and diagnostic runs are local under `artifacts/p11/`.
+
+Bold seed 6 earned the Legendary crate. The local review URL ran from a fresh browser profile with the debug handle absent. Real door, search, pack and speed controls reached 1:01 on seed 575408215 with one room cleared and zero errors.
+
+All four screenshot suites passed with zero browser errors and 1.00x clocks. Inspected 132 PNGs (66 earlier, 24 actions, 8 viewers, 34 gifts). On desktop and phone the gift meter, tier marks and card remained legible. The blue vest mark sat beside the +9 change. Both opening sequences froze the room, including the Epic skip with a full pack. Three finds in the cluttered room rested by their source across reload. Its search countdown and stop target stayed clear of Mara. The earlier suites also covered the opening minute, wall and door actions, pickup motion and viewer history.
+
+- `artifacts/shots/p08-fix2-earlier-2026-12-09T11-35-22-144Z`
+- `artifacts/shots/p08-fix2-actions-2026-12-09T11-36-49-387Z`
+- `artifacts/shots/p10-viewers-2026-12-09T11-37-51-129Z`
+- `artifacts/shots/p11-gifts-2026-12-09T11-38-05-519Z`
+
+## Known wrong
+
+- The reward difference is clear, 114 bold crates against 33 careful. The danger difference is small, 9 bold KOs against 5 careful across 30 floors. Bold completed every floor and surged on 18/30, well above the planner's roughly 3/30. No tuning was applied.
+- Pack space also changes old bot lines. With gifts held unworn, careful ended at 152.1 viewers, bold at 272.4, and rush took 6,402 KOs against 6,358 with crates closed. This is a measured exception to attributing all drift to worn effects and wall spikes.
+- Ordinary loose items can be hard to distinguish from their containers at overview zoom. Opening viewer history still pushes the map down, particularly on phone. Version 10 saves start a fresh floor.
+
+## Assumed by the builder
+
+- Floor entry starts the first quick-gift clock. The next threshold rounds up to a whole viewer. A single gain earns one ordinary crate and records the actual new count as its base. Exactly 90 seconds misses the quick bonus. A separate RNG seeded from the floor fixes the contents at earn time.
+- Three actual rounded P1.0 big gains strictly inside 60 seconds qualify. The count after the third gain is the surge baseline. Each mark uses the current audience tier, gains can pass multiple marks, and the five-minute rest begins at expiry. Only gains after the rest count toward the next surge.
+- Bonuses add in percentage points before the halberd multiplier. The halberd checks the size of the rounded, floor-clamped change. A prevented first KO above the viewer floor shows a marked zero. Bell boots preserve accumulated quiet time while walking. A merged ribbon gains one stamina per level. Bots keep their existing equipment score and wear equal-stat gifts only in empty slots.
+- A usable gilded pick in the pack takes priority when work starts. The job consumes that specific tool and a completed wall pays 5% in total, including on its last use. A predictive spike uses the undirected wall and the same occupant memory that draws the enemy plate.
+- An interrupted fight releases a pending crate in the original room. Opening requires idle Mara in the room. A final-room crate can also be opened from the floor summary. The reveal waits for an explicit flip or skip, then Continue resumes the previous speed.
+- The last defeated enemy supplies the origin for a room-clear drop. Bare finds, empty-room loot and discarded gear use Mara's feet. Later drops take the nearest available horizontal space first, with leftward ties. Resting places are saved as view data. The search marker sits above the leftmost container in ordinary and cluttered rooms. Gift marks use the item's coloured equipment silhouette.
+
+Verdict: accepted by Gilad on 2026-12-09 after fix round 1 at `07c3f14`: "1.1 is approved, what's next?"

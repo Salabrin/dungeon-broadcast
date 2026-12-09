@@ -3,11 +3,13 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
+import { giftTiers, ITEMS } from '../src/sim/content';
 import { knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
 export interface Result {
+  gifts:{tiers:number[]; surges:number; spikes:number};
   viewers: {end:number; peak:number; gains:number; losses:number};
   seed: number;
   won: boolean;
@@ -25,12 +27,27 @@ export interface Result {
   hand: number; pick: number; knocks: number; barricades: number;
 }
 
+function openLocalCrates(s:GameState) {
+  for (const c of s.gifts.crates) if (!c.opened && c.room===s.hero.at && !c.pending)
+    issue(s,{type:'openCrate',crate:c.id});
+}
+
+function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
+  const change=changeIfWorn(s,item);
+  if (!change) return false;
+  const d=change.delta;
+  return (!!ITEMS[item.def]!.giftTier && !change.removed.length) || d.atk*3+d.def*2+d.sight+d.stamina/10>0;
+}
 export function equipBest(s: GameState, allowPickaxe = true): void {
+  openLocalCrates(s);
   const here = knownFloorItems(s,s.hero.at);
   for (const item of [...carried(s),...here]) {
-    if (!allowPickaxe && item.def === 'pickaxe') continue;
+    if (!allowPickaxe && ITEMS[item.def]!.slot === 'tool') continue;
     if (item.place.type==='floor') {
-      const score=(i:typeof item)=>i.def==='pouch' || i.def==='pickaxe' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
+      if (ITEMS[item.def]!.giftTier && improvesOutfit(s,item)) {
+        issue(s,{type:'wear',item:item.id});continue;
+      }
+      const score=(i:typeof item)=>i.def==='pouch' || ITEMS[i.def]!.slot==='tool' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
       if (!firstFit(s,item)) {
         const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
         if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
@@ -38,11 +55,7 @@ export function equipBest(s: GameState, allowPickaxe = true): void {
       issue(s,{type:'pickUp',item:item.id});
       if (item.place.type==='floor') continue;
     }
-    const change=changeIfWorn(s,item);
-    if (change) {
-      const d=change.delta;
-      if (d.atk*3+d.def*2+d.sight+d.stamina/10>0) issue(s,{type:'wear',item:item.id});
-    }
+    if (improvesOutfit(s,item)) issue(s,{type:'wear',item:item.id});
     if (item.def==='health' && item.place.type!=='pocket') issue(s,{type:'pocket',item:item.id});
   }
 }
@@ -187,7 +200,9 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     }
     if (events.some(e => e.type === 'barricadeBuilt')) barricades++;
   }
+  if (s.won) openLocalCrates(s);
   return {
+    gifts:{tiers:giftTiers.map(t=>s.gifts.crates.filter(c=>c.tier===t).length),surges:s.gifts.surges,spikes:s.gifts.wallSpikes.length},
     viewers: {end:s.viewers.count, peak:s.viewers.peak,
       gains:s.viewers.changes.filter(c => c.big && c.amount > 0).length,
       losses:s.viewers.changes.filter(c => c.big && c.amount < 0).length},

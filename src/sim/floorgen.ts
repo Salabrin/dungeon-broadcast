@@ -108,8 +108,8 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   const placed = new Set<string>();
   const lootFor = (level: number, bonus: number): string | null => {
     const tier = Math.max(1, Math.min(4, Math.round(level / 2 + next(rng) - 0.5) + bonus));
-    const options = Object.values(ITEMS).filter((i) => i.slot !== 'tool' && i.tier === tier && !placed.has(i.id));
-    const fallback = Object.values(ITEMS).filter((i) => i.slot !== 'tool' && i.tier > 0 && i.tier <= tier && !placed.has(i.id));
+    const options = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier === tier && !placed.has(i.id));
+    const fallback = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier > 0 && i.tier <= tier && !placed.has(i.id));
     const choice = options.length ? pick(rng, options) : fallback.length ? pick(rng, fallback) : null;
     if (choice) placed.add(choice.id);
     return choice ? choice.id : null;

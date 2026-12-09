@@ -1,10 +1,23 @@
+import { crateX } from './gifts';
 import { containerX } from '../view/roomArt';
-import { knowsContents, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
+import { knowsContents, type DropSource, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
 import { icon, name, showItemCard } from './itemCard';
 import { REFUSAL, senses } from './strings';
 
+type Rest = {id:number; room:number; x:number; row:number; size:number; pile?:number};
+export type FloorLayout = Rest[];
 export type MapBox = {left:number;right:number;top:number;bottom:number};
 type Projection = (room:Room) => {x:number;y:number};
+
+function sourceX(s:GameState,source:DropSource | undefined) {
+  switch(source?.kind) {
+    case 'container': return containerX(source.index);
+    case 'crate': return crateX(s,source.index).x;
+    case 'foe': return 230*.56+46*source.index;
+    case 'feet': return 230*.3;
+    default: return 216;
+  }
+}
 
 // Only the picture travels. Inventory and the floor already reflect the order.
 function flyToPack(item:Item,source:HTMLButtonElement) {
@@ -43,6 +56,8 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
   const items=new Map<number,HTMLButtonElement>();
   const rustles=new Map<number,HTMLElement>();
   const previous=new Map<number,{item:Item;room:number;count:number;node:HTMLButtonElement}>();
+  const rests=new Map<number,Rest>();
+  let onScreen=new Set<number>();
   let state:GameState;
   let hovered:number|null=null;
 
@@ -78,6 +93,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
   }
   function update(s:GameState,events:GameEvent[],project:Projection,zoom:number, occupied:(r:Room,actorsOnly:boolean)=>number[][]) {
     state=s;
+    for(const e of events) if(e.type==='floorDrop') rests.delete(e.id);
     const collectedRooms=new Set(events.flatMap(e=>e.type==='pickedUp' ? [e.room] : []));
     if(collectedRooms.size) for(const [id,from] of previous) {
       if(!collectedRooms.has(from.room)) continue;
@@ -96,26 +112,46 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     }
     for(const [id,pile] of piles) {
       const room=s.rooms[id]!, center=project(room);
-      let size=24;
-      function floorSlots(blocked:number[][]) {
-        const slots:number[]=[];
-        for(let x=228-size;x>=2 && slots.length<pile.length;x--) {
-          if(blocked.some(([left,right])=>x+size+2>left! && x-2<right!)) continue;
-          slots.push(x);
-          x-=size+2;
+      const reserved=[...rests.values()].filter(r=>r.room===id && pile.some(i=>i.id===r.id));
+      for (const i of pile) {
+        if(reserved.some(r=>r.id===i.id)) continue;
+        const source=i.source, size=24;
+        const preferred=sourceX(s,source);
+        const candidates=Array.from({length:205},(_,n)=>n+13).sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
+        const blocked=source ? [] : occupied(room,false);
+        // The camp and bare search controls share the ground line with loot.
+        if (!room.camp) blocked.push([99,131]);
+        if (room.mark==='bare') blocked.push([6,38]);
+        for(const c of s.gifts.crates) {
+          if(c.room!==id || c.opened || c.pending) continue;
+          const spot=crateX(s,c.id);
+          if(spot.rise===0) blocked.push([spot.x-18,spot.x+18]);
         }
-        return slots;
+        // Door controls on either side sit at ankle height.
+        blocked.push([-16,7],[223,246]);
+        let row=0;
+        const free=(x:number)=>!reserved.some(r=>r.row===row && Math.abs(x-r.x)<(size+r.size)/2+2);
+        let x=candidates.find(x=>free(x) && !blocked.some(([a,b])=>x+size/2>a! && x-size/2<b!));
+        if (x===undefined && !source && reserved.length) {
+          const last=reserved[reserved.length-1]!;
+          const rest={...last,id:i.id,pile:last.pile??last.id};rests.set(i.id,rest);reserved.push(rest);continue;
+        }
+        while(x===undefined) {
+          row++;
+          x=candidates.find(x=>free(x) && !(room.mark!=='bare' && row===1 && x<44) &&
+            !(x>93 && x<137 && row===1));
+        }
+        const rest={id:i.id,room:id,x,row,size};rests.set(i.id,rest);reserved.push(rest);
       }
-      let slots=floorSlots(occupied(room,false));
-      // Keep one counted pile on the floor even when every prop is occupied.
-      const actors=occupied(room,true);
-      while(!slots.length && size>=8) {
-        slots=floorSlots(actors);
-        if(!slots.length) size-=2;
+      const grouped=new Map<string,Item[]>();
+      for(const i of pile) {
+        const r=rests.get(i.id)!;
+        const key=r.x+'/'+r.row;
+        const stack=grouped.get(key)??[]; stack.push(i);grouped.set(key,stack);
       }
-      slots.forEach((x,index)=>{
-        const i=pile[index]!, node=items.get(i.id) ?? makeItem(i);
-        const stack=index===slots.length-1 ? pile.slice(index) : [i];
+      for(const stack of grouped.values()) {
+        const i=stack[0]!, rest=rests.get(i.id)!, size=rest.size;
+        const node=items.get(i.id) ?? makeItem(i);
         const count=stack.reduce((total,item)=>total+item.count,0);
         for(const item of stack) {
           representative.set(item.id,i.id);
@@ -126,27 +162,38 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         node.dataset.count=count>1 ? String(count) : '';
         node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
         active.add(i.id);
-        const left=center.x+(x-115)*zoom, bottom=center.y+67*zoom, width=size*zoom;
+        const left=center.x+(rest.x-size/2-115)*zoom, bottom=center.y+(67-rest.row*(size+2))*zoom, width=size*zoom;
         bounds.push({left,right:left+width,top:bottom-width,bottom});
         node.style.left=left+'px';
         node.style.top=(bottom-width)+'px';
         node.style.width=node.style.height=width+'px';
         node.classList.toggle('remembered',!room.visible);
-      });
+      }
     }
+    for(const [id] of rests) if(!s.hero.items.some(i=>i.id===id && i.place.type==='floor')) rests.delete(id);
     for(const [id,node] of items) if(!active.has(id)) {
       node.remove(); items.delete(id);
       if(hovered===id) {card.hidden=true;hovered=null;}
     }
+    const screen=new Set(s.rooms.filter(r=>{
+      if (!knowsContents(r)) return false;
+      const p=project(r);
+      return p.x+115*zoom>0 && p.y+75*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y-75*zoom<layer.clientHeight;
+    }).map(r=>r.id));
+    for(const [itemId,node] of items) {
+      const room=rests.get(itemId)?.room;
+      if(room!==undefined && !screen.has(room)) node.classList.remove('hop');
+    }
     for(const e of events) {
-      if(e.type==='loot' || e.type==='noRoom') {
-        const node=items.get(representative.get(e.type==='loot'?e.id:e.item)!);
+      if(e.type==='loot' || e.type==='floorDrop' || e.type==='noRoom') {
+        const node=items.get(representative.get(e.type==='noRoom'?e.item:e.id)!);
         if(node) {
           const item=s.hero.items.find(i=>i.id===Number(node.dataset.item));
+          if (e.type!=='noRoom' && (!item || item.place.type!=='floor' || !onScreen.has(item.place.room) || !screen.has(item.place.room))) continue;
           let dx=0;
-          if(e.type==='loot' && e.container!==undefined && item?.place.type==='floor') {
+          if(e.type!=='noRoom' && item?.source && item.place.type==='floor') {
             const p=project(s.rooms[item.place.room]!);
-            dx=p.x+(containerX(e.container)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
+            dx=p.x+(sourceX(s,item.source)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
           }
           node.style.setProperty('--from-x',dx+'px');
           feedback(node,e.type==='noRoom'?senses.noRoom:'');
@@ -166,11 +213,12 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
       const p=project(s.rooms[id]!);
       mark.style.left=p.x+'px';mark.style.top=p.y+'px';
     }
+    onScreen=screen;
     return bounds;
   }
   function reset() {
-    previous.clear();
+    previous.clear();rests.clear();onScreen.clear();
     layer.replaceChildren();items.clear();rustles.clear();hovered=null;card.hidden=true;
   }
-  return {update,reset};
+  return {update,reset,layout:()=>[...rests.values()],restore:(saved:FloorLayout)=>saved.forEach(r=>rests.set(r.id,r))};
 }

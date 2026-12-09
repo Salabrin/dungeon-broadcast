@@ -28,4 +28,4 @@ All three items are built as written. Read in the PNGs: the bar full at "195 / 1
 
 Findings, none blocking: the crate that sits on the bar is about 20 px, so the hold is easy to miss if the eye is on Mara; "Gift earned" is in the bar's small label; the whole sequence runs in real time, about a second and a half, whatever the game speed. Whether that is enough of a link is for Gilad's eye.
 
-Verdict: the first build was played ("The cause of receiving a gift crate is unclear…"); fix round 1 not played yet.
+Verdict: accepted by Gilad on 2026-12-09 after fix round 1 at `07c3f14`: "1.1 is approved, what's next?" Carried, not ruled on: findings 1 and 2 (bold play is simply better; surges are common), to revisit when the audience is next tuned. Findings 4 and 5 stand as built. Finding 6 goes to the display stage from boards 11 to 13.

@@ -1,12 +1,30 @@
 import { RULES, type GameState } from '../sim';
 import { biggestChanges, leaking, type ViewerChange } from '../sim/viewers';
-import { viewerText as copy, viewerReason } from './strings';
+import { crateArt } from './giftAwards';
+import { markIcon, tierInk } from './itemCard';
+import { giftText, viewerText as copy, viewerReason } from './strings';
 
 export const viewerEye = '<svg width="18" height="14" viewBox="0 0 24 16" aria-hidden="true"><path d="M1.5 8Q12 -5 22.5 8Q12 21 1.5 8Z"/><circle cx="12" cy="8" r="3"/></svg>';
 export const signedCount = (n:number) => (n < 0 ? '−' : '+') + Math.abs(n).toLocaleString('en-US');
 const V = RULES.viewers;
+function recentHistory(s:GameState) {
+  const end=s.viewers.changes.length, entries:string[]=[];
+  let i=s.gifts.crates.length-1;
+  for (let n=end; n>=0 && entries.length<V.recent; n--) {
+    while (i>=0) {
+      const crate=s.gifts.crates[i]!, cause=crate.cause;
+      if (!cause) {i--;continue;}
+      if (cause.change!==n) break;
+      const text=cause.mark===undefined?giftText.reached(cause.viewers):giftText.surgeEarned(cause.mark);
+      entries.push(`<li><b class="history-crate" style="--ink:${tierInk[crate.tier]}">${crateArt}</b><span>${text}</span></li>`);
+      i--;
+    }
+    if(n>0) entries.push(rows([s.viewers.changes[n-1]!]));
+  }
+  return entries.slice(0,V.recent).join('');
+}
 function rows(changes: ViewerChange[]) {
-  return changes.map(c => `<li><b class="${c.amount < 0 ? 'loss' : 'gain'}">${signedCount(c.amount)}</b><span>${viewerReason(c)}</span></li>`).join('');
+  return changes.map(c => `<li><b class="${c.amount < 0 ? 'loss' : 'gain'}">${signedCount(c.amount)}${c.marks?.map(markIcon).join('')??''}</b><span>${viewerReason(c)}</span></li>`).join('');
 }
 export function floorViewers(s: GameState) {
   const v = s.viewers;
@@ -35,19 +53,20 @@ export function createViewerChip() {
   chip.onclick = e => open(e.detail ? !wasOpen || (e as PointerEvent).pointerType === 'mouse' : !!history.hidden);
   chip.onkeydown = e => { if (e.key === 'Escape') open(false); };
   document.addEventListener('pointerdown',e=>{ if (!rail.contains(e.target as Node)) open(false); });
+  let lastCrates=-1;
   let previous: GameState | undefined, lastLength = -1, lastSecond = -1, lastQuiet = false;
   return (s: GameState) => {
-    const v = s.viewers, length = v.changes.length, second = Math.floor(s.time), quiet = leaking(v);
-    const changed = s !== previous || lastLength !== length;
+    const v = s.viewers, length = v.changes.length, second = Math.floor(s.time), quiet = leaking(s);
+    const changed = s !== previous || lastLength !== length || lastCrates!==s.gifts.crates.length;
     if (!changed && second === lastSecond && quiet === lastQuiet) return;
     if (changed) {
       if (s === previous) chip.animate([{borderColor:'#f5f6ff',background:'#354151'},{}],{duration:320});
       else open(false);
       count.textContent = v.count.toLocaleString('en-US');
-      history.innerHTML = `<h3>${copy.history}</h3>` + (length
-        ? `<ol>${rows(v.changes.slice(-V.recent).reverse())}</ol>` : `<p>${copy.empty}</p>`);
+      history.innerHTML = `<h3>${copy.history}</h3>` + (length || s.gifts.crates.some(c=>c.cause)
+        ? `<ol>${recentHistory(s)}</ol>` : `<p>${copy.empty}</p>`);
     }
-    previous = s; lastLength = length; lastSecond = second; lastQuiet = quiet;
+    lastCrates=s.gifts.crates.length; previous = s; lastLength = length; lastSecond = second; lastQuiet = quiet;
     status.textContent = quiet ? copy.quiet : copy.live;
     chip.classList.toggle('quiet',quiet);
     const start = s.time - V.trendWindow;

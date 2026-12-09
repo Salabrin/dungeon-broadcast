@@ -14,10 +14,14 @@ export const slots = ['head','neck','body','belt','legs','feet','hands','weapon'
 export type Slot = typeof slots[number];
 export type Cell = readonly [number,number];
 
+export const giftTiers = ['common','uncommon','rare','epic','legendary'] as const;
+export type GiftTier = typeof giftTiers[number];
+
 export interface ItemDef {
   id: string;
   slot: Slot | 'tool' | 'draught' | 'pouch';
   shape: Cell[];
+  giftTier?: GiftTier;
   hands?: number;
   stamina?: number;
   sight?: number;
@@ -56,6 +60,16 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
       { id: 'health', shape: [[0,0]], slot:'draught', tier:0, restore:'hp' },
       { id: 'tonic', shape: [[0,0]], slot:'draught', tier:0, restore:'stamina' },
       { id: 'pickaxe', shape: [[0,0],[1,0],[2,0],[1,1]], slot: 'tool', uses: RULES.pickaxeUses, tier: 0 },
+      { id:'ribbon', shape:[[0,0],[0,1]], slot:'neck', tier:0, giftTier:'common' },
+      { id:'paintedPot', shape:[[0,0],[1,0],[0,1]], slot:'head', tier:0, giftTier:'common', def:1 },
+      { id:'showGloves', shape:[[0,0],[1,0]], slot:'hands', tier:0, giftTier:'uncommon', def:1 },
+      { id:'bellBoots', shape:[[0,0],[0,1],[1,1]], slot:'feet', tier:0, giftTier:'uncommon', def:1 },
+      { id:'sequinVest', shape:[[0,0],[2,0],[0,1],[1,1],[2,1]], slot:'body', tier:0, giftTier:'rare', def:2 },
+      { id:'crowdCleaver', shape:[[0,0],[1,0],[1,1]], slot:'weapon', tier:0, giftTier:'rare', hands:1, atk:4 },
+      { id:'dareBuckle', shape:[[0,0],[1,0],[2,0]], slot:'belt', tier:0, giftTier:'epic', def:1 },
+      { id:'encoreRing', shape:[[0,0]], slot:'ring1', tier:0, giftTier:'epic', stamina:10 },
+      { id:'headlineHalberd', shape:[[0,0],[1,0],[0,1],[0,2],[0,3]], slot:'weapon', tier:0, giftTier:'legendary', hands:2, atk:12 },
+      { id:'gildedPick', shape:[[0,0],[1,0],[2,0],[1,1]], slot:'tool', tier:0, giftTier:'legendary', uses:RULES.gifts.gildedUses },
     ] satisfies ItemDef[]
   ).map((i) => [i.id, i]),
 );

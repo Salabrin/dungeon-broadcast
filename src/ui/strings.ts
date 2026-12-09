@@ -26,6 +26,9 @@ export function roomLabel(room: Room) {
 }
 
 export const ITEM: Record<string, string> = {
+  ribbon:'Ribbon', paintedPot:'Painted pot', showGloves:"Showman's gloves", bellBoots:'Bell boots',
+  sequinVest:'Sequin vest', crowdCleaver:"Crowd's cleaver", dareBuckle:"Daredevil's buckle",
+  encoreRing:'Encore ring', headlineHalberd:"Headliner's halberd", gildedPick:'Gilded pickaxe',
   pouch:'Side pouch', ladle: 'Bent ladle', cleaver: 'Rusty cleaver', shovel: "Stoker's shovel", fireaxe: 'Fire-door axe', halberd: 'Parade halberd',
   shield:'Hatch shield', trousers:'Patch trousers', boots:'Furnace boots', belt:'Utility belt', ring:'Runner’s ring', pendant:'Lookout pendant',
   health:'Health draught', tonic:'Stamina tonic',
@@ -35,6 +38,8 @@ export const ITEM: Record<string, string> = {
 };
 
 const shortItems: Record<string,string> = {
+  ribbon:'Ribbon', paintedPot:'Pot', showGloves:'Gloves', bellBoots:'Boots', sequinVest:'Vest',
+  crowdCleaver:'Cleaver', dareBuckle:'Buckle', encoreRing:'Encore', headlineHalberd:'Halberd', gildedPick:'Gilded pick',
   pouch:'Pouch', lampcap:'Lamp cap', fireaxe:'Axe', pot:'Helm', boilersuit:'Suit', health:'Heal', tonic:'Tonic',
 };
 export const shortName = (id: string) => shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
@@ -135,7 +140,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'barricadeBuilt': return ['Mara secures the barricade.', 'good'];
     case 'barricadeRemoved': return ['Mara takes the barricade down.', ''];
     case 'edgeOpened': return ['The way is open.', 'good'];
-    case 'rustle': case 'noRoom': return null;
+    case 'floorDrop': case 'rustle': case 'noRoom': return null;
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
     case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
     case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
@@ -239,6 +244,27 @@ export const actionText = {
   supply:(n:number)=>n+' supplies',
 };
 
+export const giftText = {
+  tiers:{common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'},
+  earned:'Gift earned', waiting:'Arrives after the fight',
+  atViewers:(count:number)=>'earned at '+count+' viewers',
+  reached:(count:number)=>'Gift earned · reached '+count+' viewers',
+  surgeMark:(mark:number)=>'surge +'+mark+'%',
+  surgeEarned:(mark:number)=>'Gift earned · surge +'+mark+'%',
+  next:'Next gift', surge:'Surge', gained:'viewers gained', crate:'crate', open:'Open',
+  flip:'Flip the card', skip:'Click or press any key to reveal', close:'Continue',
+  pack:'Placed in your pack', floor:'Pack full · Left by the crate', contents:'Audience gift',
+};
+export const surgeSeconds=(n:number)=>n+' s';
+export const giftEffect:Record<string,string> = {
+  ribbon:'Dead air starts after 20 seconds.', paintedPot:'The first fight against each kind gains 2% viewers.',
+  showGloves:'The win-streak bonus rises to 1% viewers.', bellBoots:'Walking never counts as quiet.',
+  sequinVest:'Winning a blind entry adds 5% viewers.', crowdCleaver:'A win above your level gains an extra 2%.',
+  dareBuckle:'Close wins add 8% below a quarter health, or 16% below a tenth.',
+  encoreRing:'Your first knock-out on this floor costs no viewers.',
+  headlineHalberd:'Viewer changes of 5% or more are half again as large.',
+  gildedPick:'Each wall opened with this tool gains 5% viewers.',
+};
 export const viewerText = {
   live:'Live', quiet:'Quiet', label:'Viewers', minute:'Last minute', trend:'Viewer count over five minutes',
   history:'Recent changes', empty:'No changes yet.', end:'Final viewers', peak:'Peak', biggest:'Biggest changes',
@@ -250,7 +276,7 @@ const viewerReasons: Record<ViewerReason,string> = {
   levelUp:'Level up', passage:'Hidden passage found', firstWall:'First wall knocked through',
   laterWall:'Wall knocked through', attack:'Hunter attacked a barricade', spotted:'Spotted while scouting',
   search:'Search turned up a find', ko:'Knocked out', retreat:'Retreated', lowRetreat:'Retreated under 25% health',
-  quiet:'Quiet stretch',
+  quiet:'Quiet stretch', wallSpike:'Something stirs beyond the wall',
 };
 export function viewerReason(c: ViewerChange) {
   const reason = c.reasons.map(r=>viewerReasons[r]).join(' · ');

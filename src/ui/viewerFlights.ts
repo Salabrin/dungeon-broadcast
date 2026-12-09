@@ -1,5 +1,6 @@
 import type { GameEvent } from '../sim';
 import type { MapBox } from './floorItems';
+import { markIcon } from './itemCard';
 import { signedCount, viewerEye } from './viewers';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -19,15 +20,21 @@ export function createViewerFlights() {
   function reset() { flights.length = 0; ink.replaceChildren(); }
   function update(events:GameEvent[], dt:number, roof:(id:number)=>Point, occupied:MapBox[]) {
     for (const e of events) {
-      if (e.type !== 'viewers' || !e.big) continue;
+      if (e.type !== 'viewers' || (!e.big && !e.marks?.length && !e.reasons.includes('wallSpike'))) continue;
       const node = document.createElementNS(ns,'g');
       node.classList.add('viewer-pill',e.amount > 0 ? 'gain' : 'loss');
       const label = signedCount(e.amount);
-      const w = 29 + label.length * 9;
+      const markWidth=(e.marks?.length??0)*15;
+      const w = 29 + label.length * 9 + markWidth;
       node.innerHTML = `<rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11"/>
-        ${viewerEye}<text x="7" y="4.5" text-anchor="middle">${label}</text>`;
+        ${viewerEye}<text x="${7-markWidth/2}" y="4.5" text-anchor="middle">${label}</text>`;
       const eye = node.querySelector('svg')!;
       eye.setAttribute('x',String(-w/2+5)); eye.setAttribute('y','-7');
+      for(const [i,def] of (e.marks??[]).entries()) {
+        node.insertAdjacentHTML('beforeend',markIcon(def));
+        const svg=node.lastElementChild!;
+        svg.setAttribute('x',String(w/2-markWidth+i*15-3)); svg.setAttribute('y','-7');
+      }
       ink.append(node);
       flights.push({room:e.room, age:0, node});
     }
