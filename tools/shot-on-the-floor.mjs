@@ -55,6 +55,30 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     summary[reduced?'fade':'arc']=flight;await p.close();
   }
 
+  // Also hit the moving target on the compositor clock, without pausing its animation for a PNG.
+  const moving=await open(workshop());await wait(750);
+  await moving.click('.map-action[data-action=search]');
+  const aim=await moving.evaluate(async()=>{
+    const sample=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const game=window.__game;
+    game.advance(6);
+    for(let frame=0;frame<60;frame++){
+      await sample();
+      const el=document.querySelector('.ground-item.hop');
+      const a=el?.getAnimations()[0];
+      if(!el || !a || a.currentTime<90)continue;
+      el.addEventListener('pointerdown',()=>{window.livePickup={time:a.currentTime,state:a.playState,lift:-new DOMMatrix(getComputedStyle(el).transform).m42};},{once:true});
+      const r=el.getBoundingClientRect();
+      return {x:r.x+r.width/2,y:r.y+r.height/2,id:+el.dataset.item};
+    }
+    throw Error('The search did not produce a running floor flight');
+  });
+  await moving.mouse.click(aim.x,aim.y);
+  await moving.waitForFunction(id=>!window.__game.state().hero.items.some(i=>i.id===id && i.place.type==='floor'),{},aim.id);
+  summary.liveClick=await moving.evaluate(()=>window.livePickup);
+  assert.equal(summary.liveClick.state,'running');assert.ok(summary.liveClick.time<440 && summary.liveClick.lift>5);
+  await moving.close();
+
   const s=workshop(),layout=[];
   function loose(def,x,row=0) {
     const i=grant(s,def);i.place={type:'floor',room:2};layout.push({id:i.id,room:2,x,row,size:24});return i;
