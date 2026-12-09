@@ -20,4 +20,14 @@ Read in the pictures: the floor is one mass of coursed stone with rooms cut out 
 
 Builder's assumptions to carry at merge are in the stage note: the 16 px gap kept; crack steps in equal thirds of job time; a 300 ms finish with up to 3.5 px of shake, a still fade under reduced motion; a brace on a reloaded barricade guesses its side.
 
-Verdict: built; play review by the director pending.
+## Fix round 1, reviewed 2026-12-09
+
+Branch tip `e9816a0` (game `dc16818`), against [FIX-1](FIX-1.md). Checked in a fresh build: 183 of 183 tests; `npm run bot 30` identical to `07c3f14`, every line; build clean; all five screenshot suites pass here, 176 PNGs, no console errors, clock 1.00×. Nothing in `src/sim` changed. On the play link, footer `e9816a0 (2026-12-09 17:24 UTC)`.
+
+All four items are built. Read in the PNGs: an open, a boarded and a rubble-covered hatch each with a strip of floor before the arch, the lid thrown back into the room; the pile at a broken wall on the side away from the ladder; containers, finds and crates whole on both sides of a narrower arch; stone courses running behind the viewer chip on desktop and at 390 px. The stone is now a page background under a transparent canvas, moved and scaled with the camera.
+
+Frame cost, measured by the planner the same way as before (software rendering, 1440 × 900, paused, three runs each, interleaved): 20 to 22 ms a frame here against 27 to 29 ms on `07c3f14`. The redraw is now cheaper than the build it replaced. The gifts suite, which failed on `589ee19` for timing, passes.
+
+Left as they were, by FIX-1: the size of the burst, a broken floor that looks close to a hatch, Mara working away from the crack. New and small: a hatch lid thrown inward can lie behind a container resting at that end of the room.
+
+Verdict: built, fix round 1 built; play review by the director pending.
