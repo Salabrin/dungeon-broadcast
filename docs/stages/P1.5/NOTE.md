@@ -39,7 +39,36 @@ Planner assumptions, listed to him: 8 steps a room at today's cost per room; fig
 Branch `stage/p1.5-a-place-in-the-room` from `origin/main`, once STATUS there says P1.3 and P1.4 are accepted. Push, fill in the part below, and report. Do not merge, do not open a pull request, and do not edit STATUS or DECISIONS; list what you had to choose under "Assumed".
 
 ---
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+
+**Built**
+
+`stage/p1.5-a-place-in-the-room`, from accepted main `58d0c6d`. Tested game `e804e9a`. The footer read **Prototype build e804e9a (2026-12-09 22:59 UTC)**. Capture checks through `8f33298`. Saves now use version 12.
+
+Tap a drawn floor to place Mara, or tap an object to walk there and use it. A doorway waits for a second choice. At an occupied threshold she can look or walk back. The next stride begins the fight and pays eligible blind-entry credit.
+
+**Results**
+
+- 180 tests passed across 13 files. The rule checks cover the eight-stride price, partial exhaustion and ladders, mid-walk replacement and reload, the safe threshold, a group's arrival, blind payment and item origins.
+- Production type-check and build passed before the screenshot run. All 12 suites passed. I read all 186 PNGs, including the 14 new stage captures. Every suite reported zero browser errors, a 1.00× clock and clean old-save replacement.
+- On seed 7, the floor stop had 0 px error. A single click completed the search two rooms away. Another tap redirected the walk or ended the work. The threshold was safe, the next stride started the fight, and the enemy closed on screen while retaining its rules position. A drag panned without issuing an order. At 390 px, a long press named the crate and a tap started the search.
+- The opening minute ran through player controls. A separate complete floor on seed 9 reached victory with 67 map and pack orders. The prior suites covered sight, slots, room art, walls, senses, pack and opening, actions, viewers, gifts, cut-open walls and floor items. The document check passed.
+- 30 seeds × six policies on each revision. Hands, tool, builder, careful and bold each finished 30/30 both times. Rush went from 4/30 to 3/30. Builder averaged 8.7 minutes longer. Bold surges went from 18 to 0 and rare crates from 31 to 11. [Every bot line before and after, with signed differences](BOT.md).
+
+- In early captures, the work name covered its countdown, doorway text sat behind the choices, and gift crates retained an arrow badge. The retained build separates the text and removes the badge. A wall capture initially caught a patrol interrupting the approach. Its successful-opening comparison now uses a naturally played checkpoint that completes the work.
+
+**Assumed**
+
+- Eight strides give nine stopping positions, 0–8. Horizontal doorway faces share a crossing with zero extra cost. A ladder has eight paid strides between its landings. A replacement order starts at the last reached room step, including the last landing while climbing. A room-only caller such as a bot aims at step 4.
+- Routes use the existing shortest doorway count and preference for cleared, unoccupied rooms. A floor tap can also cross drawn rooms when a cleared route is unavailable. An encounter interrupts the order. A floor tap rounds to the nearest step.
+- Containers occupy steps 1, 2, 4, 6 and 7 as needed. A camp spot is at 5, the gate at 3, and the ladder at 8. Clearing an empty room leaves its loose finds at the entry step. A reward crate lands at Mara's step when awarded. Matching finds at the same step stack. Different finds sharing or crowding a step stack vertically.
+- The nearest enemy stands at 4 to satisfy both horizontal thresholds and the ladder. In rooms entered from only one side, additional enemies can stand farther back, chosen from the seed. Co-located enemies are offset slightly in the drawing. Existing fights, belt drinks, retreat, camp recovery and gatekeeper victory keep their previous rules.
+- Clicking a container starts the existing whole-room search there. It continues through the remaining containers in their original order, walking between them. A partial search keeps just the opened containers. Loose earth marks the search site in a bare room. The count shows remaining search work and disappears between containers. A draught retry uses the seam. Clicking an existing camp walks to it. Victory still freezes the floor clock. Gifts in the victory room can be opened from the win screen under the previous stage's rule.
+- A prior visit to the exact step or scouting reveals a missing requirement. Mouse hover or a 450 ms touch hold identifies the object. Moving more than 6 CSS pixels pans. Doorway choices stay at the opening. Unavailable choices give their reason when pressed. Space pauses or resumes, plus and minus change speed, and the pack retains its keys. A successful click clears the hover line so the work count can be read.
+- The bot waits for an issued pickup or crate walk before choosing again. The accepted runner omitted its existing builder policy, so its baseline came from a second run of the accepted simulator. The branch runner includes all six. All original tuning values and policy priorities are preserved.
+
+**Known wrong**
+
+- A crowded step can obscure part of an actor behind a stack of loose items. The crowded-floor capture shows this when several different pieces are discarded at the same place. The stack uses the saved source step, and collecting the front piece exposes what is behind it.
+- The phone checks used touch input in Chrome at phone width. Comfort on a physical handset and the stage's fun question still need the director's playthrough.
+
+**Verdict** — awaiting director play. The judgment is whether naming a destination and watching Mara get there feels better than picking a room.
