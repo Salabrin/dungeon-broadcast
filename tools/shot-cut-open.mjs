@@ -90,7 +90,8 @@ await capture('p13-cut-open',11,legacy,async({open,folder,summary,clock})=>{
         const z=(g.roomPoint(1).x-g.roomPoint(0).x)/246;
         const upper=g.state().rooms[a].row<g.state().rooms[b].row?a:b;
         const c=g.roomPoint(upper);
-        return {x:Math.round(rect.x+c.x+(220-115)*z),y:Math.round(rect.y+c.y+69*z),width:3,height:2};
+        // Sample the middle of the eight-unit floor, clear of its pixel-rounded top edge.
+        return {x:Math.round(rect.x+c.x+(220-115)*z),y:Math.round(rect.y+c.y+71*z),width:3,height:2};
       },e);
       const data=await p.screenshot({clip:strip,encoding:'base64'});
       const floor=await p.evaluate(async data=>{

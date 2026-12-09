@@ -55,7 +55,9 @@ export async function inspectSight({open,folder,summary}) {
       await p.waitForFunction(()=>document.querySelector('.map-hint:not([hidden])')?.textContent==='Holding room');
       assert.match(await p.$eval('.map-hint',e=>e.textContent),/Holding room/);
       for(const kind of ['go','scout']){
-        await p.hover('.map-action[data-action="'+kind+'"][data-room="'+target+'"]');
+        const targetAction='.map-action[data-action="'+kind+'"][data-room="'+target+'"]';
+        await p.waitForSelector(targetAction,{visible:true});
+        await p.hover(targetAction);
         await p.waitForSelector('#action-cost:not([hidden])');
         assert.doesNotMatch(await p.$eval('#action-cost',e=>e.textContent),/warden|known danger|last seen occupied|helm|container|clutter|ossuary/i);
       }

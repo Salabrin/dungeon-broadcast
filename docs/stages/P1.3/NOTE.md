@@ -68,3 +68,32 @@ The left side of each comparison is the repository mock. The right side is a cro
 At full-floor zoom the small pile at a broken opening can blend into a ladder or action marker. The ragged outline reads more clearly close up. Mara also works from her existing standing position and can appear well away from the crack.
 
 Verdict: built and awaiting the director's play review.
+
+### Fix round 1
+
+The tested game footer is `Prototype build dc16818 (2026-12-09 17:06 UTC)`. For review, look at the strip of floor between the hatch and the arch in all three states below. The wall debris now lands on the far side of the opening from the ladder. The two restored P1.1 loot positions are 211 and 19 map units from the left ends of their respective rooms. Containers draw in front of the frame. One masonry background continues behind the map and the viewer chip on desktop and at 390 px.
+
+![Three hatch states beside the same arch, a broken wall beside a ladder, and finds on both sides of a doorway](fix-1-openings.png)
+
+#### What the floor costs
+
+On the pre-fix build `589ee19` at full zoom-out, a frame took 23.88 ms. Hiding only the stone tile brought that to 17.31 ms. Hiding only the opening sprites brought it to 21.75 ms, and hiding both brought it to 15.10 ms. The stone tile cost the most. The viewer rail and transparent map now share one tiled CSS background. Each opening uses a texture cropped to its shape.
+
+| Paused view | Baseline `07c3f14` | Fixed `dc16818` | Change |
+| --- | ---: | ---: | ---: |
+| Start | 19.20 ms | 17.42 ms | 9.3% faster |
+| Full zoom-out | 16.10 ms | 13.07 ms | 18.8% faster |
+
+Both builds ran on the same machine in headless Chrome at 1440 × 900 with SwiftShader, vsync and the frame cap disabled. [The benchmark](../../../tools/bench-floor.mjs) pauses seed 7 with all unsealed rooms revealed and fixes the map canvas at 1140 × 618 so both cameras have the same origin and zoom. Each view warms up for 30 frames, then measures 120 frame intervals with a one-pixel WebGL readback per frame to wait for rendering. The table gives the means across three interleaved runs per build. The earlier 5.715 ms result measured display pacing and is superseded by this comparison.
+
+#### Checks
+
+- All 183 tests passed in 12 files. Typecheck and production build passed. The complete `npm run bot 30` output matched a fresh run on `07c3f14` byte for byte, including the npm header (1,891 bytes). The fix changes no files in `src/sim`.
+- All five capture suites passed under SwiftShader. Reviewed 176 PNGs across earlier regressions (66), actions (24), viewers (8), gifts (51) and cutaway (27). Zero browser console errors. Every clock read 1.00×. Marker checks passed with their original tolerances.
+- Each of the three adjacent hatch states has a visible strip of floor before the arch. A six-pixel sample at the centre of that strip retains the exact floor colour within two RGB levels. On desktop and at 390 px the mortar courses continue behind the viewer chip.
+
+**Assumed.** Keep the original ladder column, turn the lid toward the middle of the room, and narrow the stone and wood at the threshold. The shared background moves and scales with the camera. Room, marker and resting coordinates keep the P1.1 geometry.
+
+**Known wrong.** The ring in the right-hand room is drawn whole over a sack and is difficult to distinguish against its colour. At full-floor scale the debris is small. The ladder still covers much of a broken slab's edge, and Mara can work several steps from the crack.
+
+Built for the director's play review.
