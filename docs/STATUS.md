@@ -4,7 +4,7 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers) and P1.1 (gifts) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.3](stages/P1.3/NOTE.md) (one building, cut open: drawing only) is briefed and with the builder. After it the game changes how Mara moves; that stage is not briefed yet.
+**P0 to P0.8, P1.0 (viewers) and P1.1 (gifts) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.3](stages/P1.3/NOTE.md) (one building, cut open: drawing only) is briefed and with the builder. P1.4 (display) and P1.5 (movement) are briefed behind it.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.1, footer stamp `07c3f14 (2026-12-09 14:32 UTC)`, the same game code as main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -32,12 +32,12 @@ Nothing new since P1.1 was accepted. The next thing to play is P1.3.
 - Codex builds P1.3 (prompt given; it now branches from main).
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
 - [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is briefed; its prompt waits for P1.3.
-- The look and movement: Gilad approved the cut-open building and the picks on boards 15b to 17b (see DECISIONS). [P1.3](stages/P1.3/NOTE.md) (drawing only) is briefed. A place inside the room, with tap to move, follows as its own stage ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
+- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps and tap to move, fights as today) is briefed; its prompt waits for P1.3 and P1.4. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- Answers on how moving, seeing and fighting work with a place inside the room (cards in the thread). A pick on board 18 (the far view).
+- A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
 - The "+N" label on pack tiles; how Codex receives stage briefs.
