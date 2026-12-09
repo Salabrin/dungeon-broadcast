@@ -82,7 +82,11 @@ export function createMapActions(issue:(o:Order)=>void) {
     const width=card.offsetWidth,height=card.offsetHeight;
     const left=x-width/2;
     card.style.left=Math.max(4,Math.min(map.clientWidth-width-4,left))+'px';
-    card.style.top=Math.max(4,Math.min(map.clientHeight-height-4,y-height-25>4 ? y-height-25 : y+36))+'px';
+    // Keep the shared door card clear of both the passage and its barricade control.
+    const pair=p.secondary ? nodes.get(p.secondary.key) : nodes.get(points.find(v=>v.secondary?.key===p.key)?.key ?? '');
+    const otherY=pair && !pair.hidden ? parseFloat(pair.style.top) : y;
+    const above=Math.min(y,otherY)-height-25, below=Math.max(y,otherY)+36;
+    card.style.top=Math.max(4,Math.min(map.clientHeight-height-4,above>4 ? above : below))+'px';
   }
   function make(p:ActionPoint) {
     const b=document.createElement('button');b.type='button';b.className='map-action';
