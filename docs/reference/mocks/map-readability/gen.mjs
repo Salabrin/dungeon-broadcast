@@ -872,6 +872,251 @@ sizes.Popout = page('Popout.dc.html', '13. The viewer popout',
 ], 'The vital figures sit along the top of the screen and each opens a small breakdown on hover; the graphs over time live on a separate reports screen. That is A’s shape, with B kept for a full report. (From memory.)',
   'A, with C’s tab added and its rows hidden until each has happened once. The card answers “why did the number move”, the second tab answers “what else could I do”, and finding a new row becomes a small reward of its own. B I would keep for the end-of-floor screen. Under P1.1 the same card carries the bar to the next gift and the surge.');
 
+// ---- 14 to 18. the look of the dungeon ----
+const STONE = '#3a4150', STONE2 = '#4a5263', LIT = '#33405a', ROCK = '#2c2823', ROCK2 = '#3a342c';
+const ladder = (x, y1, y2, col = C.gold) => line(x - 7, y1, x - 7, y2, st(col, 2)) + line(x + 7, y1, x + 7, y2, st(col, 2)) + Array.from({ length: Math.max(2, Math.floor((y2 - y1) / 10)) }, (_, i) => line(x - 7, y1 + 6 + i * 10, x + 7, y1 + 6 + i * 10, st(col, 2))).join('');
+const floorLine = (x, y, w) => line(x, y, x + w, y, st(C.strip, 3));
+const bricks = (x, y, w, h) => Array.from({ length: Math.floor(h / 10) }, (_, i) => line(x, y + 10 + i * 10, x + w, y + 10 + i * 10, st('#2c323e', 1))).join('');
+const crackMark = (x, y, k = 1, col = '#c9d0dc') => g(`translate(${x} ${y}) scale(${k})`, pline('0,-16 3,-8 -2,-2 4,6 -1,14', st(col, 1.6)) + pline('3,-8 9,-11', st(col, 1.3)) + pline('-2,-2 -8,1', st(col, 1.3)));
+const planks = (x, y, w, h) => [0.2, 0.5, 0.8].map((t, i) => g(`translate(${x + w / 2} ${y + h * t}) rotate(${i % 2 ? 7 : -6})`, rect(-w / 2 - 7, -4, w + 14, 8, `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1.2`, 1))).join('');
+const spill = (x, fy, dir) => poly(`${x},${fy - 44} ${x + dir * 46},${fy} ${x},${fy}`, 'fill: #f0b64a; opacity: .14');
+const dust = (cx, cy, n = 5) => Array.from({ length: n }, (_, i) => circ(cx + (i - n / 2) * 9, cy - (i % 2) * 7, 5 + (i % 3) * 2, 'fill: #8a92a3; opacity: .35')).join('');
+const chips = (cx, cy) => [[-10, 4, 4], [-3, 12, 3], [6, 7, 5], [12, 15, 3], [1, 22, 4]].map(([dx, dy, r]) => poly(`${cx + dx},${cy + dy - r} ${cx + dx + r},${cy + dy} ${cx + dx - r},${cy + dy + 1}`, 'fill: #7d8596')).join('');
+const fr = (i, capt, inner) => { const [x, y] = [[6, 6], [214, 6], [6, 150], [214, 150]][i]; return g(`translate(${x} ${y})`, rect(0, 0, 200, 136, `fill: #0e1016; stroke: ${C.line}; stroke-width: 1`, 6) + inner + lt(10, 128, capt, `fill: ${C.text}; font-size: 10.5px`)); };
+
+function structure(kind) {
+  let s = '';
+  if (kind === 'A') {
+    s += room(14, 60, 120, 90) + room(150, 60, 120, 90) + room(286, 60, 120, 90, { fill: C.dim }) + room(150, 174, 120, 90, { fill: C.dim });
+    s += rect(134, 116, 16, 34, `fill: ${C.wood}`) + rect(270, 116, 16, 34, `fill: ${C.wood}`) + ladder(244, 140, 196);
+    s += floorLine(14, 146, 120) + floorLine(150, 146, 120) + hero(60, 144) + crate(180, 144) + barrel(206, 144);
+    s += lt(14, 296, 'Each room is its own box; the gaps between them are nothing', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += rect(8, 50, 404, 222, `fill: ${STONE}; stroke: ${STONE2}; stroke-width: 2`, 4) + bricks(8, 50, 404, 222);
+    s += rect(18, 60, 120, 84, `fill: ${LIT}`) + rect(150, 60, 120, 84, `fill: ${LIT}`) + rect(282, 60, 120, 84, `fill: ${C.dim}`) + rect(150, 160, 120, 84, `fill: ${C.dim}`);
+    s += rect(138, 100, 12, 44, `fill: ${LIT}`) + spill(150, 144, 1) + rect(270, 100, 12, 44, 'fill: #141922');
+    s += rect(232, 144, 26, 16, `fill: ${C.dim}`) + ladder(245, 132, 206);
+    s += floorLine(18, 144, 120) + floorLine(150, 144, 82) + line(150, 244, 270, 244, st('#39455c', 3));
+    s += hero(62, 142) + crate(176, 142) + barrel(200, 142) + crackMark(144, 200, 1.1) + lt(24, 206, 'solid', 'font-size: 10px') + lt(300, 206, 'solid', 'font-size: 10px');
+    s += lt(14, 296, 'One building cut open: walls and floors have thickness', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    s += rect(8, 50, 404, 222, `fill: ${ROCK}; stroke: ${ROCK2}; stroke-width: 2`, 14);
+    s += [[40, 70], [120, 250], [300, 64], [372, 200], [60, 210], [330, 250]].map(([x, y]) => elli(x, y, 16, 8, `fill: ${ROCK2}`)).join('');
+    s += line(120, 126, 180, 126, st('#262f40', 24)) + line(250, 120, 310, 130, st('#1b212c', 22)) + line(212, 150, 222, 190, st('#1b212c', 22));
+    s += rect(22, 72, 110, 76, `fill: ${LIT}`, 26) + rect(158, 66, 108, 84, `fill: ${LIT}`, 30) + rect(294, 82, 104, 72, `fill: ${C.dim}`, 28) + rect(164, 180, 116, 72, `fill: ${C.dim}`, 30);
+    s += hero(66, 146) + crate(196, 148) + ladder(218, 150, 186, C.woodL);
+    s += lt(14, 296, 'Caves and tunnels dug out of rock; no straight walls', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'Four rooms of a floor, drawn as a ' + (kind === 'A' ? 'set of boxes' : kind === 'B' ? 'building cut open' : 'cave system'), s);
+}
+
+function doorState(x, label, inner) { return g(`translate(${x} 0)`, rect(0, 60, 124, 150, `fill: ${STONE}`) + rect(0, 70, 54, 110, `fill: ${LIT}`) + rect(70, 70, 54, 110, `fill: ${C.dim}`) + line(0, 180, 54, 180, st(C.strip, 3)) + line(70, 180, 124, 180, st('#39455c', 3)) + inner + text(62, 232, label, `fill: ${C.text}`)); }
+function doors(kind) {
+  let s = '';
+  const gap = (fill) => rect(54, 126, 16, 54, `fill: ${fill}`);
+  if (kind === 'A') {
+    s += doorState(8, 'Closed', rect(58, 126, 8, 54, `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1.2`) + circ(56, 156, 2.5, `fill: ${C.gold}`));
+    s += doorState(148, 'Open', gap(LIT) + poly('70,126 92,134 92,180 70,180', `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1.2`));
+    s += doorState(288, 'Barricaded', rect(58, 126, 8, 54, `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1.2`) + [136, 152, 168].map((y) => rect(40, y, 26, 7, `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1`)).join('') + line(40, 178, 30, 190, st(C.woodL, 3)));
+    s += lt(14, 296, 'A door leaf seen edge-on, in the wall between two rooms', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    const arch = path('M 54 180 L 54 136 Q 62 120 70 136 L 70 180 Z', `fill: ${LIT}`);
+    s += doorState(8, 'Open', arch + spill(70, 180, 1));
+    s += doorState(148, 'Barricaded', arch + planks(54, 130, 16, 50));
+    s += doorState(288, 'Rubble', arch + g('translate(62 180)', poly('-20,0 -12,-16 -3,-11 2,-24 11,-13 20,0', 'fill: #6c7280') + poly('-8,0 -2,-9 6,0', 'fill: #8a92a3')));
+    s += lt(14, 296, 'Always an opening; what blocks it is a thing you can see', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    const face = (cx, st2, extra = '') => rect(cx - 12, 136, 24, 44, `fill: ${st2}; stroke: ${C.woodL}; stroke-width: 1.5`, 2) + extra;
+    s += doorState(8, 'Closed', face(34, C.wood, circ(41, 160, 2, `fill: ${C.gold}`)) + face(94, C.wood));
+    s += doorState(148, 'Open', face(34, '#0c0e12') + face(94, '#0c0e12'));
+    s += doorState(288, 'Barricaded', face(34, C.wood, line(22, 138, 46, 178, st(C.woodL, 4)) + line(46, 138, 22, 178, st(C.woodL, 4))) + face(94, C.wood));
+    s += lt(14, 296, 'A door drawn face-on on the back wall of each room', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'A doorway between two rooms in three states', s);
+}
+
+function ladders(kind) {
+  let s = rect(8, 40, 404, 232, `fill: ${STONE}; stroke: ${STONE2}; stroke-width: 2`, 4);
+  if (kind === 'A') {
+    s += rect(18, 50, 384, 96, `fill: ${LIT}`) + rect(18, 162, 384, 100, `fill: ${C.dim}`) + rect(196, 146, 30, 16, `fill: ${LIT}`) + ladder(211, 96, 260);
+    s += rect(190, 143, 8, 6, `fill: ${C.woodL}`) + poly('226,146 252,132 254,136 228,150', `fill: ${C.wood}; stroke: ${C.woodL}; stroke-width: 1`);
+    s += floorLine(18, 146, 178) + floorLine(226, 146, 176) + line(18, 262, 402, 262, st('#39455c', 3)) + hero(120, 144);
+    s += rect(292, 146, 30, 16, `fill: ${STONE}`) + planks(292, 143, 30, 14) + lt(280, 136, 'barricaded hatch', 'font-size: 10px');
+    s += lt(14, 296, 'A hatch in the floor with a ladder through it', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += rect(18, 50, 384, 96, `fill: ${LIT}`) + rect(18, 162, 384, 100, `fill: ${C.dim}`) + poly('250,146 330,146 330,162 250,162', `fill: ${LIT}`);
+    s += Array.from({ length: 8 }, (_, i) => rect(250 + i * 12, 150 + i * 14, 14, 5, `fill: ${C.woodL}`)).join('') + line(250, 150, 346, 262, st(C.wood, 3));
+    s += floorLine(18, 146, 232) + floorLine(330, 146, 72) + line(18, 262, 402, 262, st('#39455c', 3)) + hero(120, 144);
+    s += lt(14, 296, 'Stairs: she walks down, and they take a third of the room', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    s += rect(18, 50, 160, 96, `fill: ${LIT}`) + rect(18, 162, 160, 100, `fill: ${C.dim}`) + rect(242, 50, 160, 96, `fill: ${C.dim}`) + rect(242, 162, 160, 100, `fill: ${C.dim}`);
+    s += rect(190, 50, 40, 212, 'fill: #1d2330') + ladder(210, 56, 258) + rect(178, 102, 12, 44, `fill: ${LIT}`) + rect(230, 102, 12, 44, 'fill: #1d2330') + rect(178, 218, 12, 44, 'fill: #1d2330') + rect(230, 218, 12, 44, 'fill: #1d2330');
+    s += floorLine(18, 146, 160) + line(18, 262, 178, 262, st('#39455c', 3)) + line(242, 146, 402, 146, st('#39455c', 3)) + line(242, 262, 402, 262, st('#39455c', 3)) + hero(100, 144);
+    s += lt(14, 296, 'A shaft of its own between rooms, like a lift column', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'Two storeys joined by ' + (kind === 'A' ? 'a hatch and ladder' : kind === 'B' ? 'stairs' : 'a shaft'), s);
+}
+
+function breaking(kind) {
+  const wall = (extra = '', hole = '') => rect(0, 14, 200, 100, `fill: ${STONE}`) + rect(8, 22, 84, 78, `fill: ${LIT}`) + rect(108, 22, 84, 78, 'fill: #10141b') + line(8, 100, 92, 100, st(C.strip, 3)) + hole + extra;
+  const mara = (x = 62) => g(`translate(${x} 100) scale(.8)`, hero(0, 0)) + line(x + 10, 70, x + 24, 58, st(C.woodL, 2.5)) + path(`M ${x + 18} 54 q 8 -2 12 6`, st('#c9d0dc', 2.5));
+  let s = '';
+  if (kind === 'A') {
+    s += fr(0, 'A cracked wall shows its crack', wall(crackMark(100, 62, 1) + g('translate(40 100) scale(.8)', hero(0, 0))));
+    s += fr(1, 'Each blow spreads it; chips fall', wall(crackMark(100, 54, 1.5) + crackMark(98, 78, 1.1) + chips(92, 76) + mara()));
+    s += fr(2, 'It gives way: dust, and a pile', wall(dust(104, 70, 6) + mara(), rect(92, 46, 16, 54, `fill: ${LIT}`) + poly('92,46 96,40 104,44 108,38 108,46', `fill: ${LIT}`) + g('translate(112 100)', poly('-14,0 -8,-10 0,-6 6,-14 14,0', 'fill: #6c7280'))));
+    s += fr(3, 'The ragged hole stays for good', wall(g('translate(140 100) scale(.8)', hero(0, 0)), poly('92,100 92,50 96,40 100,46 104,36 108,48 108,100', `fill: ${LIT}`) + rect(108, 22, 84, 78, `fill: ${LIT}`) + line(108, 100, 192, 100, st(C.strip, 3)) + g('translate(84 100) scale(.6)', poly('-14,0 -8,-10 0,-6 6,-14 14,0', 'fill: #6c7280'))));
+  }
+  if (kind === 'B') {
+    s += fr(0, 'She winds up; a ring fills on the wall', wall(circ(100, 60, 13, `fill: ${C.ink}; stroke: #55627c; stroke-width: 3`) + path('M 100 47 a 13 13 0 0 1 12.4 17', st(C.gold, 3)) + mara()));
+    s += fr(1, 'One burst: the wall is thrown in', wall(dust(120, 64, 7) + [[118, 40], [134, 58], [126, 82], [150, 70]].map(([x, y]) => rect(x, y, 9, 7, 'fill: #7d8596')).join('') + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => line(100 + a * 20, 60 + b * 16, 100 + a * 34, 60 + b * 28, st(C.gold, 2))).join('') + mara(), rect(92, 40, 16, 60, `fill: ${LIT}`)));
+    s += fr(2, 'The room behind lights up at once', wall(foe(150, 100) + plate(150, 44, '3', C.red) + mara(40), rect(92, 40, 16, 60, `fill: ${LIT}`) + rect(108, 22, 84, 78, `fill: ${LIT}`) + line(108, 100, 192, 100, st(C.strip, 3))));
+    s += fr(3, 'The crowd reacts to what was there', wall(eyePill(100, 30, '+4%', C.green) + foe(150, 100) + mara(40), rect(92, 40, 16, 60, `fill: ${LIT}`) + rect(108, 22, 84, 78, `fill: ${LIT}`) + line(108, 100, 192, 100, st(C.strip, 3))));
+  }
+  if (kind === 'C') {
+    s += fr(0, 'Today: a marker and a countdown', wall(circ(100, 60, 12, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.6`) + text(100, 64, '20', `fill: ${C.text}; font-size: 10px`) + g('translate(40 100) scale(.8)', hero(0, 0))));
+    s += fr(1, 'The count runs down', wall(circ(100, 60, 12, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.6`) + text(100, 64, '8', `fill: ${C.text}; font-size: 10px`) + g('translate(62 100) scale(.8)', hero(0, 0))));
+    s += fr(2, 'The wall becomes a doorway', wall(g('translate(62 100) scale(.8)', hero(0, 0)), rect(92, 56, 16, 44, `fill: ${C.wood}`)));
+    s += fr(3, 'It looks like any other door after', wall(g('translate(140 100) scale(.8)', hero(0, 0)), rect(92, 56, 16, 44, `fill: ${C.wood}`) + rect(108, 22, 84, 78, `fill: ${LIT}`) + line(108, 100, 192, 100, st(C.strip, 3))));
+  }
+  return svg(420, 296, 'Knocking through a wall in four steps', s);
+}
+
+function zoomed(kind) {
+  const grid = [[0, 0, 'c'], [1, 0, 'c'], [2, 0, 'h'], [3, 0, 'e'], [4, 0, 'g'], [1, 1, 'c'], [2, 1, 'l'], [3, 1, 'g'], [4, 1, 'u'], [0, 2, 'u'], [1, 2, 'g'], [2, 2, 'g'], [3, 2, 'u'], [4, 2, 'x']];
+  let s = '';
+  const cell = (cx, cy, w, h, t, rich) => {
+    const lit = 'chl'.includes(t), fill = t === 'u' ? '#12161e' : lit ? LIT : C.dim;
+    let o = rect(cx, cy, w, h, `fill: ${fill}; stroke: ${t === 'h' ? C.gold : lit ? C.strip : '#2a3342'}; stroke-width: ${t === 'h' ? 2 : 1}`, 2);
+    if (rich === 'tiny') o += (t === 'h' ? g(`translate(${cx + w / 2} ${cy + h - 2}) scale(.36)`, hero(0, 0)) : '') + (t === 'e' ? g(`translate(${cx + w / 2} ${cy + h - 2}) scale(.36)`, foe(0, 0)) : '') + (t === 'c' ? rect(cx + 8, cy + h - 8, 6, 6, 'fill: #7a5a34') + rect(cx + 18, cy + h - 7, 5, 5, 'fill: #7a5a34') : '') + (t === 'l' ? circ(cx + w / 2, cy + h - 5, 2.5, st(C.gold, 1)) : '');
+    if (rich === 'icon') o += (t === 'h' ? circ(cx + w / 2, cy + h / 2, 7, `fill: ${C.gold}`) : '') + (t === 'e' ? rect(cx + w / 2 - 9, cy + h / 2 - 8, 18, 16, `fill: ${C.ink}; stroke: ${C.red}; stroke-width: 1.5`, 3) + text(cx + w / 2, cy + h / 2 + 4, '3', `fill: ${C.red}; font-weight: 600`) : '') + (t === 'l' ? spark(cx + w / 2, cy + h / 2, 8) : '') + (t === 'c' ? tick(cx + w / 2, cy + h / 2, '#6f7c96') : '') + (t === 'x' ? chevDown(cx + w / 2, cy + h / 2, C.teal) : '') + (t === 'g' ? text(cx + w / 2, cy + h / 2 + 4, '?', 'fill: #55627c') : '');
+    return o;
+  };
+  if (kind === 'A') {
+    s += rect(8, 44, 404, 226, `fill: #0e1016; stroke: ${C.line}; stroke-width: 1`, 6);
+    s += grid.map(([c, r, t]) => cell(24 + c * 76, 76 + r * 58, 66, 44, t, 'tiny')).join('');
+    s += lt(14, 296, 'The same drawing, smaller: figures and loot shrink to specks', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += rect(8, 44, 404, 226, `fill: #0e1016; stroke: ${C.line}; stroke-width: 1`, 6) + rect(20, 90, 190, 130, `fill: ${LIT}`, 3) + rect(218, 90, 60, 130, `fill: ${C.dim}`, 3) + line(20, 216, 210, 216, st(C.strip, 3)) + g('translate(96 214) scale(1.6)', hero(0, 0)) + crate(150, 214, 26);
+    s += rect(286, 52, 118, 84, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.2`, 6) + grid.map(([c, r, t]) => { const x = 294 + c * 21, y = 62 + r * 22, lit = 'chl'.includes(t); return rect(x, y, 16, 14, `fill: ${t === 'u' ? '#12161e' : lit ? '#55627c' : '#2a3342'}; stroke: ${t === 'h' ? C.gold : 'none'}; stroke-width: 1.5`, 2) + (t === 'e' ? circ(x + 8, y + 7, 2.5, `fill: ${C.red}`) : '') + (t === 'x' ? circ(x + 8, y + 7, 2.5, `fill: ${C.teal}`) : ''); }).join('');
+    s += lt(14, 296, 'The view stays close; a small map in the corner shows the floor', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    s += rect(8, 44, 404, 226, `fill: #0e1016; stroke: ${C.line}; stroke-width: 1`, 6);
+    s += grid.map(([c, r, t]) => cell(24 + c * 76, 76 + r * 58, 66, 44, t, 'icon')).join('');
+    s += [[0, 0], [1, 0], [2, 0], [3, 0]].map(([c, r]) => rect(24 + c * 76 + 66, 76 + r * 58 + 16, 10, 12, `fill: ${C.gold}`)).join('') + rect(24 + 76 + 28, 76 + 44, 10, 14, `fill: ${C.gold}`);
+    s += lt(14, 296, 'Zoomed out, each room becomes one tile with one sign', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'A whole floor seen from far out', s);
+}
+
+sizes.Structure = page('Structure.dc.html', '14. How the rooms sit together',
+  'The first of five boards on the look of the dungeon. Today each room is a box floating in the dark with a block for a door. This choice comes first because doors, ladders and breaking through walls all follow from it.', 1440, [
+  card('A', 'Boxes in the dark (today)', structure('A'), [
+    ['How it reads', 'Every room is a separate rounded box. Doors and ladders are connectors drawn in the gap between boxes. What lies between rooms is empty.'],
+    ['Seen in', 'Node maps: FTL’s ship is rooms and doors on a plain hull, and Darkest Dungeon’s map is “large grey squares at the end of a corridor” joined by “small, dark grey square tiles”.'],
+    ['Watch out', 'Clear as a diagram, and cheap. A wall is nothing you can see, so knocking through one has nothing to break, and a cracked wall is a mark floating beside a box.'],
+  ]),
+  card('B', 'One building, cut open', structure('B'), [
+    ['How it reads', 'The floor is one mass of masonry with the rooms cut out of it. Neighbours share a wall and a floor slab, both with thickness. A doorway is a gap in the wall; a hatch is a gap in the slab; where there is no room there is solid stone.'],
+    ['Seen in', 'Fallout Shelter’s vault is “built on a 20x25 grid” of rooms that touch. XCOM: Enemy Unknown’s base is the “ant farm”, where you “watch their scientists and field officers wander XCOM’s halls”. This War of Mine and Oxygen Not Included are the same cut. (The last two from memory.)'],
+    ['Watch out', 'The wall becomes a real thing: it can crack, be broken, and hide a secret room in what looked solid. It needs wall and slab thickness in the layout, and bigger rooms later must still tile.'],
+  ], true),
+  card('C', 'Dug out of rock', structure('C'), [
+    ['How it reads', 'Caves and tunnels in rock. Rooms are irregular hollows, passages bend, and nothing is square.'],
+    ['Seen in', 'SteamWorld Dig, where the grid uses “tiles about as large as the player” (Olle Håkansson), and Dome Keeper, built on “the most simple mining mechanic possible”. Terraria and Spelunky. (The last two from memory.)'],
+    ['Watch out', 'The most atmospheric, and digging is native to it. Room families (stores, living, work) are hard to read in a cave, sight lines along a row stop being obvious, and it suits a mining game more than a built dungeon.'],
+  ]),
+], 'One continuous cross-section. Rooms are simply the spaces enclosed by tiles; a darker back wall sits behind everything, and natural rock fills whatever has not been dug. (From memory.)',
+  'B. Dead Cells’ artist puts the rule plainly: “the background of the levels and the collisions have to contrast as much as possible”, with interactive things “somewhere between”. So: solid masonry darkest, the lit room interior a step lighter, the floor line and the openings brightest, and Mara and enemies brighter still. Adam Saltsman’s tile rule is the same from the other side: “just add a bright outline to the surfaces”. A room she has cleared is lit, one she has only seen is dim, an unknown one is solid dark, which is today’s fog drawn as light. It is all flat shapes and survives a change of art.');
+
+sizes.Doors = page('Doors.dc.html', '15. Doors',
+  'A door has to say three things at a glance: can I walk through, can I see through, and what is in the way. Today it is a mustard block between two boxes. Each option shows the same doorway open, barricaded and blocked.', 1420, [
+  card('A', 'A door leaf in the wall', doors('A'), [
+    ['How it reads', 'A wooden leaf seen edge-on in the gap of the wall. It swings open when she passes and stays open. A barricade is boards braced against it.'],
+    ['Seen in', 'FTL: doors are short bars in the walls between rooms that the player opens and closes, and “Blast doors … impede intruders movement”. Barotrauma: “A sliding door”, and a hatch is “A door, but on the horizontal axis”.'],
+    ['Watch out', 'Familiar, and a closed door is a clear “not yet”. Edge-on it is a thin sliver that is hard to click and hard to decorate, and a closed door contradicts our rule that sight runs through doors.'],
+  ]),
+  card('B', 'An open archway, and things that block it', doors('B'), [
+    ['How it reads', 'Every doorway is an arch you can see through, with light spilling from a lit room into a dim one. Nothing swings. What stops her is an object standing in the arch: boards for a barricade, a rock pile for rubble.'],
+    ['Seen in', 'This War of Mine: characters “automatically open any doors and climb a ladder”, and what costs time is the obstacle: “You can remove rubble since the beginning of the game, but it is far quicker and easier once you find or create a shovel.” Fallout Shelter rooms open straight onto each other. (Fallout Shelter from memory.)'],
+    ['Watch out', 'Matches the rules we already have: sight passes, a walk passes, and only a barricade or rubble blocks. The light spill shows which side is lit. It gives up the small drama of a door opening.'],
+  ], true),
+  card('C', 'A door on the back wall', doors('C'), [
+    ['How it reads', 'Each room has a door drawn face-on on its back wall near the side it leads to. Open is a dark rectangle, barricaded is crossed boards.'],
+    ['Seen in', 'Side-scrolling adventure and platform games, where a door on the back wall is a way to somewhere else (Castlevania, Spelunky’s exit). (From memory.)'],
+    ['Watch out', 'Big, easy to click and easy to dress. It breaks the cutaway: the door is no longer in the wall between the rooms, so neighbours stop reading as neighbours and sight through a door makes no sense.'],
+  ]),
+], 'A door is a thin building set in the line of a wall, one tile wide and two tall, and it can be turned to lie flat as a hatch. “You can set a door to be always open”, and “Dupes obey access restrictions even when doors are open!” Light passes through it.',
+  'B, on top of board 14’s shared walls. The barricade and the rubble become the only “doors” in the game, each a physical thing with its own action marker, and a barricade under attack can shake and lose boards, which is your rule that an attack is clearly indicated. Clicking the arch walks her through, as today. If a later stage wants locked doors or keys, a portcullis in the arch is the same idea.');
+
+sizes.Ladders = page('Ladders.dc.html', '16. Ladders and going between storeys',
+  'Today a ladder is a yellow ladder drawn in the gap between two boxes. With shared floor slabs (board 14) the way up or down has to pass through the slab somewhere.', 1400, [
+  card('A', 'A hatch and a ladder', ladders('A'), [
+    ['How it reads', 'A hatch in the floor with a ladder standing through it, inside the room’s own width. An open hatch has its lid thrown back; a barricaded one is boarded over. She climbs in place.'],
+    ['Seen in', 'Barotrauma’s hatch, “A door, but on the horizontal axis”. This War of Mine’s ladders, climbed without an action. Oxygen Not Included’s ladders through gaps in the floor. (The last from memory.)'],
+    ['Watch out', 'Costs no extra space, and a hatch can be open, barricaded or broken exactly like a doorway, so sight up and down a column has an opening to pass through. The ladder stands in front of the room’s contents.'],
+  ], true),
+  card('B', 'Stairs', ladders('B'), [
+    ['How it reads', 'A staircase runs down through a long opening in the floor. She walks it rather than climbs.'],
+    ['Seen in', 'This War of Mine’s houses and most cutaway buildings with real architecture. (From memory.)'],
+    ['Watch out', 'The most natural to watch. Stairs take a third of a small room, fix which end you arrive at, and make “straight up and down” sight lines false.'],
+  ]),
+  card('C', 'A shaft of its own', ladders('C'), [
+    ['How it reads', 'A narrow column between rooms holds the ladder or a lift. Rooms open onto it through ordinary doorways.'],
+    ['Seen in', 'Fallout Shelter: the elevator is a room of its own, one space wide, stacked on itself, and nothing below can be reached until it is built.'],
+    ['Watch out', 'Very clear circulation, and a good home for a lift later. It spends a whole column of the floor on travel, and the generator must build floors around shafts.'],
+  ]),
+], 'Ladders are built tile by tile through gaps in the floor, one tile wide, and a fire pole beside one is the fast way down. Nothing is hidden behind them because rooms are tall. (From memory.)',
+  'A. It is the doorway idea turned on its side, so one set of states (open, barricaded, rubble, broken through) serves walls and floors alike. Draw the ladder at one end of the room, never the middle, so it does not sit over the contents. C is worth keeping for the settlement or a floor exit, where a lift is a statement.');
+
+sizes.Breaking = page('Breaking.dc.html', '17. Breaking through walls and ceilings',
+  'Today a marker counts down on the wall and then a door block appears. With walls that have thickness (board 14) the wall itself can show the work. Each card is four moments of one knock-through.', 1400, [
+  card('A', 'The wall shows every blow', breaking('A'), [
+    ['How it reads', 'A cracked wall shows its crack before she starts. Each swing lands on a beat, widens the cracks and drops chips. At the end it gives way in dust, leaves a pile, and the hole stays ragged for the rest of the floor, so a broken wall never looks like a doorway.'],
+    ['Seen in', 'Damage drawn on the thing in stages is the mining-game standard: Minecraft’s block cracks, Terraria, Dome Keeper’s “pfott pfott pfott” per bite. (Minecraft and Terraria from memory.)'],
+    ['Watch out', 'Progress is read off the wall, so no countdown is needed, which fits your note on timers. It needs three or four crack stages drawn once and reused on any wall or slab.'],
+  ], true),
+  card('B', 'One wind-up, one burst', breaking('B'), [
+    ['How it reads', 'A ring fills on the wall while she winds up, then the wall bursts inward in one frame with a flash and flying blocks. The room behind lights up at once, whatever is in it is revealed, and the crowd’s number jumps.'],
+    ['Seen in', 'Breaching in action games, and bomb walls in Zelda and Spelunky: nothing, then everything. (From memory.)'],
+    ['Watch out', 'The best single moment, and the natural place for your predictive spike to pay off. Twenty seconds of ring with nothing happening on the wall is the dead air you have been removing.'],
+  ]),
+  card('C', 'A marker and a countdown (today)', breaking('C'), [
+    ['How it reads', 'The action marker counts down. At zero the wall segment is replaced by an ordinary door block.'],
+    ['Seen in', 'Build timers in management games. (From memory.)'],
+    ['Watch out', 'Nothing to draw. The wall never looks worked on, and afterwards nobody can tell a broken wall from a door.'],
+  ]),
+], 'A duplicant digs at a tile with its own animation, the tile crumbles away when done, and what it was made of drops as debris on the floor below. There is no countdown; the work is seen on the tile. (From memory.)',
+  'A for the work and B’s last frame for the finish: cracks that grow with each blow, then one burst with dust, a short shake, the room behind lighting up, and the pile left on the floor. The crowd’s predictive jump from your note lands on the first blow, and the win or the fight lands on the burst. Ceilings and floors are the same four stages on the slab, with the debris falling into the room below and a rope or ladder dropped through the hole. A pickaxe makes fewer, heavier blows than bare hands, so the tool is seen as well as counted.');
+
+sizes.Zoomed = page('Zoomed.dc.html', '18. The map from far out',
+  'Floors are due to get bigger. Fourteen rooms across already shrinks figures and loot to specks when the whole floor is on screen. Three ways to keep the floor readable from a distance.', 1400, [
+  card('A', 'One drawing, smaller (today)', zoomed('A'), [
+    ['How it reads', 'The wheel zooms the same picture. Far out, everything is still there, only tiny.'],
+    ['Seen in', 'Oxygen Not Included and Fallout Shelter both zoom one picture. (From memory.)'],
+    ['Watch out', 'Nothing new to learn. Past a point Mara, enemies and loot cannot be told apart, and level plates and markers either vanish or crowd.'],
+  ]),
+  card('B', 'A small map in the corner', zoomed('B'), [
+    ['How it reads', 'The view stays close on Mara. A corner map shows every known room as a square: lit for cleared, dim for seen, a dot for an enemy or the exit, a gold outline where she is. Clicking a square moves the view.'],
+    ['Seen in', 'Darkest Dungeon: visited rooms get “a golden outline and a tick sign”, unknown ones a “Room unknown” icon, and a torch marks where the party is. Every exploration platformer since Super Metroid. (The second from memory.)'],
+    ['Watch out', 'The close view can then be drawn large and rich. It is a second picture of the same floor to keep in step, and one more panel on a screen you want quiet.'],
+  ]),
+  card('C', 'The view simplifies as you pull back', zoomed('C'), [
+    ['How it reads', 'Past a set zoom, each room turns into a flat tile with one sign: Mara, an enemy’s level plate, loot, a tick for cleared and searched, a question mark for seen and unknown, the exit. Doorways become bright notches. Zoom in and the furniture returns.'],
+    ['Seen in', 'Map applications and strategy games that swap units for icons when zoomed out (Supreme Commander’s strategic zoom). Oxygen Not Included’s overlays do the same job by recolouring the map for one question. (From memory.)'],
+    ['Watch out', 'One map, no extra panel, and the far view answers the planning question: where have I not been and what is in the way. It needs a rule for which single sign wins in a busy room.'],
+  ], true),
+], 'One picture at every zoom, plus overlays: press a key and the whole map is recoloured to answer one question (oxygen, power, temperature), with everything else greyed. (From memory.)',
+  'C now, and B only if floors grow past what one screen can hold even as tiles. The sign that wins in a room, in order: Mara, a known enemy, loot, the exit, then the room’s state. Peter Angstadt’s test applies to both views: desaturate the screenshot, and the things that matter should still be the brightest, because “if everything is drawing attention, nothing will”.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -889,6 +1134,11 @@ const boards = {
   'Loot.dc.html': { x: 1600, y: 6040, w: 1520, h: 1440, title: '11. Loot on the floor' },
   'Tired.dc.html': { x: 3200, y: 6040, w: 1520, h: 1400, title: '12. Exhausted' },
   'Popout.dc.html': { x: 0, y: 7560, w: 1520, h: 1420, title: '13. The viewer popout' },
+  'Structure.dc.html': { x: 1600, y: 7560, w: 1520, h: 1440, title: '14. How the rooms sit together' },
+  'Doors.dc.html': { x: 3200, y: 7560, w: 1520, h: 1420, title: '15. Doors' },
+  'Ladders.dc.html': { x: 0, y: 9080, w: 1520, h: 1400, title: '16. Ladders and going between storeys' },
+  'Breaking.dc.html': { x: 1600, y: 9080, w: 1520, h: 1400, title: '17. Breaking through walls and ceilings' },
+  'Zoomed.dc.html': { x: 3200, y: 9080, w: 1520, h: 1400, title: '18. The map from far out' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
