@@ -9,6 +9,7 @@ const G = RULES.gifts;
 // Display provenance. Version 11 saves written before fix round 1 omit this field.
 export interface GiftCause { base:number; viewers:number; change:number; mark?:number }
 export interface Crate {
+  step?:number;
   cause?:GiftCause;
   id:number; room:number; tier:GiftTier; def:string; pending:boolean; opened:boolean;
 }
@@ -29,7 +30,7 @@ function earn(s:GameState,steps:number,base:number,mark?:number) {
   const g=s.gifts, tier=tierAt(s.viewers.count,steps);
   const def=pick(g.rng,Object.values(ITEMS).filter(i=>i.giftTier===tier)).id;
   const cause:GiftCause={base,viewers:s.viewers.count,change:s.viewers.changes.length,...(mark===undefined?{}:{mark})};
-  g.crates.push({cause,id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
+  g.crates.push({step:s.hero.step,cause,id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
 }
 export function releaseCrates(s:GameState) {
   for (const crate of s.gifts.crates) crate.pending=false;
@@ -43,9 +44,11 @@ export function openCrate(s:GameState,id:number,events:GameEvent[]) {
     item.place={type:'pack',x:fit.x,y:fit.y};
     item.turn=fit.turn;
   } else {
+    item.step=crate.step ?? s.hero.step;
     item.source={kind:'crate',index:id};
     events.push({type:'loot',item:item.def,id:item.id});
   }
+  events.push({type:'crateOpened',crate:id,item:item.id});
 }
 export function tickSurge(s:GameState) {
   const g=s.gifts;

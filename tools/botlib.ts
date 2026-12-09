@@ -29,7 +29,7 @@ export interface Result {
 
 function openLocalCrates(s:GameState) {
   for (const c of s.gifts.crates) if (!c.opened && c.room===s.hero.at && !c.pending)
-    issue(s,{type:'openCrate',crate:c.id});
+    { issue(s,{type:'openCrate',crate:c.id}); if (s.act.type==='walk') return; }
 }
 
 function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
@@ -40,6 +40,7 @@ function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
 }
 export function equipBest(s: GameState, allowPickaxe = true): void {
   openLocalCrates(s);
+  if(s.act.type!=='idle') return;
   const here = knownFloorItems(s,s.hero.at);
   for (const item of [...carried(s),...here]) {
     if (!allowPickaxe && ITEMS[item.def]!.slot === 'tool') continue;
@@ -53,6 +54,7 @@ export function equipBest(s: GameState, allowPickaxe = true): void {
         if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
       }
       issue(s,{type:'pickUp',item:item.id});
+      if((s.act as GameState['act']).type==='walk') return;
       if (item.place.type==='floor') continue;
     }
     if (improvesOutfit(s,item)) issue(s,{type:'wear',item:item.id});
@@ -103,6 +105,7 @@ function shapeFloor(s: GameState, policy: Policy) {
 }
 
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
+  if(s.act.type!=='idle') return;
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => knowsContents(r) && r.camp);
@@ -169,6 +172,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
 }
 
 function chooseRush(s: GameState): void {
+  if(s.act.type!=='idle') return;
   const here = s.rooms[s.hero.at]!;
   if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) return;
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));

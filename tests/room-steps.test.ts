@@ -1,0 +1,65 @@
+import {expect,it} from 'vitest';
+import {advance,check,createGame,edgeStep,grant,issue,observe,RULES,type GameState} from '../src/sim';
+
+function floor() {
+  const s=createGame(21);
+  s.groups=[];
+  for(const r of s.rooms) Object.assign(r,{knowledge:'cleared',camp:false,visited:true,sealed:false});
+  s.hero.step=0;
+  return s;
+}
+function runWalk(s:GameState) {
+  for(let t=0;t<300 && s.act.type==='walk';t++) advance(s,RULES.step);
+  expect(s.act.type).not.toBe('walk');
+}
+it('crosses eight strides in one walkTime for one walkCost, with exact saved redirection',()=>{
+  const s=floor(), energy=s.hero.stamina;
+  issue(s,{type:'go',room:0,step:8});
+  advance(s,2.9); expect(s.hero.step).toBe(7);
+  advance(s,.1); expect([s.act.type,s.hero.step,s.hero.stamina]).toEqual(['idle',8,energy-RULES.walkCost]);
+  issue(s,{type:'go',room:0,step:0}); advance(s,.8);
+  expect(s.hero.step).toBe(6);
+  const restored=JSON.parse(JSON.stringify(s));
+  for(const a of [s,restored]) {issue(a,{type:'go',room:0,step:7});advance(a,.4);expect(a.hero.step).toBe(7);}
+  expect(s).toEqual(restored);
+});
+it('charges the approach and one whole crossing for a ladder',()=>{
+  const s=floor(), edge=s.edges.find(e=>e.kind==='ladder' && !e.obstacle)!;
+  s.hero.at=edge.a; s.hero.step=6;
+  const end=edgeStep(s.rooms[edge.b],s.rooms[edge.a]);
+  issue(s,{type:'go',room:edge.b,step:end}); runWalk(s);
+  expect(s.hero.stamina).toBe(100-10*RULES.walkCost/RULES.steps);
+});
+it('keeps the threshold safe, pays a blind fight once across retreat and reload',()=>{
+  const s=createGame(7),g=s.groups[0]; s.groups=[g];
+  Object.assign(g,{at:1,behaviour:'sit',estimate:null});g.foes.forEach(f=>{f.step=4;f.level=s.hero.level;});
+  s.hero.step=8;
+  const walk=(room:number,step:number)=>{expect(issue(s,{type:'go',room,step})).toBeNull();runWalk(s);};
+  walk(1,0); expect(s.act.type).toBe('idle');
+  expect(check(s,{type:'camp',room:1})).toBe('fightFirst');
+  expect(check(s,{type:'search',room:1})).toBe('fightFirst');
+  walk(0,8); walk(1,0); expect(s.stats.blind).toBe(0);
+  expect(s.viewers.changes.some(c=>c.reasons.includes('blind'))).toBe(false);
+  walk(1,1); expect(s.act.type).toBe('fight');
+  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(1);
+  walk(0,8);Object.assign(s,JSON.parse(JSON.stringify(s)));walk(1,1);
+  expect(s.act.type).toBe('fight');expect(s.stats.blind).toBe(1);
+  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(1);
+});
+it('puts a moving group into the fight on arrival regardless of step',()=>{
+  const s=createGame(4),g=s.groups[0]; s.groups=[g];
+  s.hero.at=1;s.hero.step=0; s.rooms[1].camp=false;
+  Object.assign(g,{at:0,from:0,behaviour:'patrol',run:[0,1],direction:1,due:0});observe(s);
+  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:1});
+  expect(s.act.type).toBe('fight');expect(g.foes.every(f=>Number.isInteger(f.step))).toBe(true);
+});
+it('stores drops at their source after moving and reloading',()=>{
+  const s=floor(),h=s.hero,r=s.rooms[0];h.step=6;
+  const gear=grant(s,'pot');issue(s,{type:'pickUp',item:gear.id});issue(s,{type:'leave',item:gear.id});
+  r.mark='ordinary';r.searchFound=true;r.pouchCache=true;
+  issue(s,{type:'search',room:0,container:0});advance(s,15);
+  const found=h.items.find(i=>i.source?.kind==='container')!;
+  const restored=JSON.parse(JSON.stringify(s)) as GameState;
+  expect(restored.hero.items.find(i=>i.id===gear.id)?.step).toBe(6);
+  expect(restored.hero.items.find(i=>i.id===found.id)?.step).toBe(r.containerSteps[0]);
+});

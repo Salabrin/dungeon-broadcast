@@ -51,7 +51,7 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
     item.turn=fit.turn;
     item.place={type:'pack',x:fit.x,y:fit.y};
   } else {
-    item.place={type:'floor',room:s.hero.at};
+    item.step=s.hero.step; item.place={type:'floor',room:s.hero.at};
     item.source={kind:'feet'};
     events.push({type:'floorDrop',id:item.id});
     events.push({type:'left',item:item.def});
@@ -59,7 +59,7 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
 }
 
 export function grant(s: GameState, def: string, events: GameEvent[] = []) {
-  const item: Item={id:s.hero.nextItem++,def,level:0,turn:0,count:1,usesLeft:ITEMS[def]?.uses ?? 0,place:{type:'floor',room:s.hero.at}};
+  const item: Item={id:s.hero.nextItem++,step:s.hero.step,def,level:0,turn:0,count:1,usesLeft:ITEMS[def]?.uses ?? 0,place:{type:'floor',room:s.hero.at}};
   s.hero.items.push(item);
   events.push({type:'loot',item:def,id:item.id});
   return item;
@@ -151,7 +151,7 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
     case 'turn': i.turn=order.turn; break;
     case 'pocket': i.place={type:'pocket',index:order.index ?? freePocket(s)!}; break;
     case 'leave':
-      i.source={kind:'feet'}; i.place={type:'floor',room:s.hero.at};
+      i.step=s.hero.step; i.source={kind:'feet'}; i.place={type:'floor',room:s.hero.at};
       events.push({type:'floorDrop',id:i.id});break;
     case 'pickUp': {
       const stack = ITEMS[i.def]!.slot === 'draught' && items.find(other =>
