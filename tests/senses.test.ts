@@ -73,8 +73,8 @@ it.each([false,true])('revalidates collection on arrival; encounter interrupts i
 
 it.each([
   [2,3,'patrol',[2,3]], [3,4,'patrol',[3,4]], [4,5,'patrol',[4]],
-  [5,6,'patrol',[]], [1,2,'patrol',[2]], [3,4,'sit',[]],
-] as const)('only hears actual unseen movement at %i to %i (%s)', (from,to,behaviour,expected) => {
+  [5,6,'patrol',[]], [1,2,'patrol',[1,2]], [3,4,'sit',[]],
+] as const)('only hears actual unidentified movement at %i to %i (%s)', (from,to,behaviour,expected) => {
   const s=createGame(7), g=s.groups[0]!;
   s.groups=[g];
   Object.assign(g,{at:from,home:from,behaviour,run:[from,to],direction:1,due:0});

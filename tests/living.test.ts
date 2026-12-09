@@ -6,6 +6,7 @@ describe('a living floor', () => {
   it('holds a frozen sighting outside perception and remembers a scouted group at its next position', () => {
     const s = createGame(1), g = s.groups[0]!;
     openRubble(s);
+    s.rooms[g.home]!.scouted = s.rooms[9]!.scouted = true;
     g.estimate = [1, 3];
     observe(s);
     const home = s.rooms[g.home]!;

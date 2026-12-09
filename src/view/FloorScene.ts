@@ -1,11 +1,11 @@
 import { placeCard } from '../ui/itemCard';
 import { RoomArt, containerTypes, containerX } from './roomArt';
-import { FAMILY, FOES, BOSS } from '../sim/content';
+import { FOES, BOSS } from '../sim/content';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { type EdgeOrder, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { roomView, knowsContents, type EdgeOrder, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, type Foe, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems } from '../ui/floorItems';
-import { ROOM, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
+import { roomLabel, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -59,6 +59,7 @@ export class FloorScene extends Phaser.Scene {
   private art!: RoomArt;
   private plates:Phaser.GameObjects.Text[]=[];
   private plateCount=0;
+  private occupied: {x:number; y:number; halfWidth:number; height:number}[] = [];
   private hoverZones:{x:number;y:number;w:number;h:number;line?:string;foe?:Foe;room:Room}[]=[];
   private hint=document.createElement('div');
   private card=document.createElement('div');
@@ -160,8 +161,10 @@ export class FloorScene extends Phaser.Scene {
     const s = this.host.state();
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
+    this.occupied=[];
     this.edgeMarks.update(s,(a,b)=>{
       const cam=this.cameras.main, p=this.edgePosition(a,b);
+      this.occupied.push({x:p.x,y:p.y+20/cam.zoom,halfWidth:22/cam.zoom,height:40/cam.zoom});
       return {x:cam.width/2+(p.x-cam.midPoint.x)*cam.zoom,y:cam.height/2+(p.y-cam.midPoint.y)*cam.zoom};
     });
     this.hoverZones=[];
@@ -170,7 +173,12 @@ export class FloorScene extends Phaser.Scene {
     this.drawActors(s);
     this.art.end();
     this.hoverDetails(s);
-    this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom);
+    this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom, room => {
+      const x=roomX(room), ground=groundY(room);
+      return this.occupied.filter(b => b.y >= ground-24 && b.y-b.height <= ground &&
+        b.x+b.halfWidth >= x && b.x-b.halfWidth <= x+W)
+        .map(b => [b.x-x-b.halfWidth,b.x-x+b.halfWidth]);
+    });
     if (this.follow && !this.dragFrom) {
       const cam = this.cameras.main;
       const pos = this.heroPos(s);
@@ -188,29 +196,34 @@ export class FloorScene extends Phaser.Scene {
     const sel = this.host.selected();
     this.art.begin();
     for (const room of s.rooms) {
-      if (room.knowledge === 'unknown' || room.sealed) continue;
+      const view=roomView(room);
+      if (view.look==='dark' || room.sealed) continue;
       const x=roomX(room), y=roomY(room), ground=groundY(room);
-      const known=room.knowledge !== 'detected';
-      const light=room.visible ? 1 : .6;
-      g.fillStyle(known ? C.lit : C.dim).fillRoundedRect(x,y,W,H,5);
-      const family=FAMILY[room.name as keyof typeof FAMILY];
-      if(known && family) this.art.draw(family,x+W/2,y+71,light);
-      g.fillStyle(known ? C.floor : C.dimFloor).fillRect(x,ground,W,FLOOR);
-      this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:known ? ROOM[room.name] : ui.unknownRoom});
-      if(known) this.drawSearch(s,room,x,ground,light);
-      if (room.camp) this.drawCamp(this.actors,x+W*.56,ground);
-      if (room.exit && known) this.drawGate(this.actors,x+W*.34,ground,room.knowledge==='cleared');
-      g.lineStyle(1,C.edge,light).strokeRoundedRect(x,y,W,H,5);
+      const grey=view.look==='seen', light=view.look==='remembered' ? .6 : 1;
+      g.fillStyle(grey ? 0x343434 : room.inSight ? C.lit : C.dim).fillRoundedRect(x,y,W,H,5);
+      this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
+      g.fillStyle(grey ? 0x505050 : room.inSight ? C.floor : C.dimFloor).fillRect(x,ground,W,FLOOR);
+      this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:roomLabel(room)});
+      if(view.contents) this.drawSearch(s,room,x,ground,light);
+      if (view.contents?.camp) {
+        this.drawCamp(this.actors,x+W*.56,ground);
+        this.occupied.push({x:x+W*.56,y:ground,halfWidth:20,height:30});
+      }
+      if (room.exit) {
+        this.drawGate(this.actors,x+W*.34,ground,room.knowledge==='cleared',grey);
+        this.occupied.push({x:x+W*.34,y:ground,halfWidth:19,height:58});
+      }
+      g.lineStyle(1,grey ? 0x606060 : C.edge,light).strokeRoundedRect(x,y,W,H,5);
       if (s.hero.at===room.id) g.lineStyle(2,C.accent).strokeRoundedRect(x,y,W,H,5);
       if (sel===room.id) g.lineStyle(3,C.info).strokeRoundedRect(x-3,y-3,W+6,H+6,7);
     }
     g=this.links;g.clear();
-    // Doors, ladders and cracked walls show once one side is cleared.
+    // Show the opening on the discovered face. The room beyond it can still be dark.
     for (const e of s.edges) {
       const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      if (e.kind === 'wall') continue;
+      const seenA=a.knowledge!=='unknown', seenB=b.knowledge!=='unknown';
+      if (e.kind === 'wall' || (!seenA && !seenB)) continue;
       if (e.obstacle || e.barricade) {
-        if (a.knowledge === 'unknown' && b.knowledge === 'unknown') continue;
         const p = this.edgePosition(a,b);
         if (a.row === b.row) {
           g.lineStyle(3,C.door).strokeRect(p.x-GAP/2-3,p.y-26,GAP+6,51);
@@ -224,15 +237,19 @@ export class FloorScene extends Phaser.Scene {
         }
         continue;
       }
-      if (a.knowledge === 'unknown' || b.knowledge === 'unknown') continue;
       if (a.row === b.row) {
         const left = a.col < b.col ? a : b;
         const x = doorLeft(a, b), y = groundY(left) - 48;
-        g.fillStyle(e.passage ? C.info : C.door).fillRect(x - 1, y, GAP + 2, 48);
+        const start=left.knowledge==='unknown' ? x+GAP/2 : x-1;
+        const right=left===a ? b : a;
+        const end=right.knowledge==='unknown' ? x+GAP/2 : x+GAP+1;
+        g.fillStyle(e.passage ? C.info : C.door).fillRect(start,y,end-start,48);
       } else {
         const up = a.row < b.row ? a : b, down = up === a ? b : a;
-        const x = ladderLeft(up), top = groundY(up) - 4, bottom = groundY(down);
-        g.fillStyle(C.rock).fillRect(x - 3, top + 4, 28, GAP + FLOOR); // hatch through the floor
+        const x=ladderLeft(up), middle=roomY(up)+H+GAP/2;
+        const top=up.knowledge==='unknown' ? middle : groundY(up)-4;
+        const bottom=down.knowledge==='unknown' ? middle : groundY(down);
+        if(up.knowledge!=='unknown') g.fillStyle(C.rock).fillRect(x-3,groundY(up),28,Math.min(bottom,roomY(down))-groundY(up));
         g.fillStyle(e.passage ? C.info : C.ladder).fillRect(x, top, 3, bottom - top).fillRect(x + ladderWidth - 3, top, 3, bottom - top);
         for (let ry = top + 8; ry < bottom - 4; ry += 14) g.fillRect(x, ry, ladderWidth, 3);
       }
@@ -250,6 +267,7 @@ export class FloorScene extends Phaser.Scene {
     for(let i=0;i<count;i++) {
       const key=containerTypes[(room.id+i)%containerTypes.length]!;
       const opened=i<room.opened, cx=x+containerX(i);
+      this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
       this.art.draw(key+(opened?'-open':''),cx,ground-15,light*(opened || hunch==='empty' ? .7 : 1));
       if(!opened && hunch) {
         addMark(hunch==='worth'?'glint':'web',cx,ground-31,living.thought[hunch],0,hunch==='worth'?pulse:1);
@@ -280,14 +298,14 @@ export class FloorScene extends Phaser.Scene {
     if(zone?.line) this.hint.textContent=zone.line;
     this.card.hidden=!zone?.foe;
     if(!zone?.foe) return;
-    const {room,foe}=zone, known=room.scouted, lv=readLevel(s,room,foe);
+    const {room,foe}=zone, lv=readLevel(s,room,foe);
     const plate=lv ? lv[0]===lv[1]?String(lv[0]):lv.join('–') : '?';
     const def=FOES.find(f=>f.kind===foe.kind) ?? BOSS;
-    const stats=known ? [[cardText.health,foe.hp+'/'+foe.maxHp],[cardText.attack,foe.atk],[cardText.xp,foe.xp],
-      [cardText.compare,!lv ? '?' : lv[0]>s.hero.level ? cardText.high : lv[1]<s.hero.level ? cardText.low : cardText.even]] : [];
-    const html=`<strong>${known?FOE[foe.kind]![0]:cardText.unknown}</strong><div class="kind">${known?cardText.behaviour[def.behaviour]:cardText.seen}</div><div class="headline"><b>${plate}</b></div>`+
+    const stats=[[cardText.health,foe.hp+'/'+foe.maxHp],[cardText.attack,foe.atk],[cardText.xp,foe.xp],
+      [cardText.compare,!lv ? '?' : lv[0]>s.hero.level ? cardText.high : lv[1]<s.hero.level ? cardText.low : cardText.even]];
+    const html=`<strong>${FOE[foe.kind]![0]}</strong><div class="kind">${cardText.behaviour[def.behaviour]}</div><div class="headline"><b>${plate}</b></div>`+
       stats.map(([key,value])=>`<div class="stat"><span>${key}</span><b>${lv?value:'?'}</b></div>`).join('')+
-      (!known || !lv || !room.inSight ? '<footer>'+(!known?cardText.scout:!lv?cardText.hard:cardText.remembered)+'</footer>' : '');
+      (!lv || !room.inSight ? '<footer>'+(!lv?cardText.hard:cardText.remembered)+'</footer>' : '');
     if(this.card.innerHTML!==html) this.card.innerHTML=html;
     const b=this.game.canvas.getBoundingClientRect();
     placeCard(this.card,b.left+pointer.x,b.top+pointer.y);
@@ -298,9 +316,9 @@ export class FloorScene extends Phaser.Scene {
     g.fillStyle(C.lit).fillTriangle(x - 6, ground, x + 6, ground, x, ground - 16);
   }
 
-  private drawGate(g: Phaser.GameObjects.Graphics, x: number, ground: number, open: boolean): void {
-    g.fillStyle(open ? 0xf0d58a : 0x39415a).fillRoundedRect(x - 18, ground - 58, 36, 58, { tl: 18, tr: 18, bl: 0, br: 0 });
-    g.lineStyle(2, open ? C.accent : 0x8b94a8, 1).strokeRoundedRect(x - 18, ground - 58, 36, 58, { tl: 18, tr: 18, bl: 0, br: 0 });
+  private drawGate(g: Phaser.GameObjects.Graphics, x: number, ground: number, open: boolean, grey:boolean): void {
+    g.fillStyle(grey ? 0x424242 : open ? 0xf0d58a : 0x39415a).fillRoundedRect(x - 18, ground - 58, 36, 58, { tl: 18, tr: 18, bl: 0, br: 0 });
+    g.lineStyle(2, grey ? 0x909090 : open ? C.accent : 0x8b94a8, 1).strokeRoundedRect(x - 18, ground - 58, 36, 58, { tl: 18, tr: 18, bl: 0, br: 0 });
   }
 
   // ---------- actors ----------
@@ -351,23 +369,21 @@ export class FloorScene extends Phaser.Scene {
     const g = this.actors;
     this.plateCount=0;
     for (const room of s.rooms) {
-      if(!room.memory.present || (!room.inSight && !room.scouted)) continue;
+      if(!room.memory.present) continue;
       const group=room.inSight ? groupAt(s,room.id) : undefined;
       const fight=room.id===s.hero.at && s.act.type==='fight';
-      const from=group && s.rooms[group.from]!.inSight ? s.rooms[group.from]! : room;
+      const from=group && s.rooms[group.from]!.inSight && knowsContents(s.rooms[group.from]!) ? s.rooms[group.from]! : room;
       const k=group ? Math.min(1,(s.time-group.movedAt)/2) : 1;
       const ox=Phaser.Math.Linear(roomX(from),roomX(room),k)+W*.56;
       const ground=Phaser.Math.Linear(groundY(from),groundY(room),k);
       const foes=group?.foes ?? room.memory.foes;
       foes.forEach((foe,i)=>{
         if(foe.hp<=0) return;
-        const x=ox+i*46, identified=room.scouted || fight;
+        const x=ox+i*46;
         const alpha=room.inSight ? 1 : .53;
-        let height=32;
-        if(identified){
-          height=foeHeight(foe.kind)*1.15;
-          this.parts(g,foeParts(foe.kind),x,ground,1.15,alpha,fight && this.flash.has('foe:'+i));
-        } else this.art.draw('silhouette',x,ground-16);
+        const height=foeHeight(foe.kind)*1.15;
+        this.parts(g,foeParts(foe.kind),x,ground,1.15,alpha,fight && this.flash.has('foe:'+i));
+        this.occupied.push({x,y:ground,halfWidth:30,height});
         if(fight) this.bar(g,x,ground-height-7,36,foe.hp/foe.maxHp,C.bad);
         const level=readLevel(s,room,foe);
         const label=level ? level[0]===level[1] ? String(level[0]) : level.join('–') : '?';
@@ -385,6 +401,7 @@ export class FloorScene extends Phaser.Scene {
     // The hero.
     const p = this.heroPos(s);
     const h = s.hero;
+    this.occupied.push({x:p.x,y:p.y,halfWidth:s.act.type==='ko' ? 94 : 41,height:90});
     const hit = this.flash.has('hero');
     if (s.act.type === 'ko') {
       g.save();

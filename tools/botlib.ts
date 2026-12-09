@@ -3,7 +3,7 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush';
 
@@ -16,6 +16,7 @@ export interface Result {
   cleared: number;
   rooms: number;
   scouted: number;
+  blind: number;
   camps: number;
   left: number;
   drunk: number;
@@ -24,7 +25,7 @@ export interface Result {
 }
 
 export function equipBest(s: GameState, allowPickaxe = true): void {
-  const here = s.hero.items.filter(i => i.place.type==='floor' && i.place.room===s.hero.at);
+  const here = knownFloorItems(s,s.hero.at);
   for (const item of [...carried(s),...here]) {
     if (!allowPickaxe && item.def === 'pickaxe') continue;
     if (item.place.type==='floor') {
@@ -61,7 +62,7 @@ function walkingDistance(s: GameState, from: number, to: number) {
   for (const {id,steps} of queue) {
     if (id === to) return steps;
     for (const {room} of neighbours(s,id)) {
-      if (seen.has(room.id)) continue;
+      if (room.knowledge==='unknown' || seen.has(room.id)) continue;
       seen.add(room.id);
       queue.push({id:room.id,steps:steps+1});
     }
@@ -90,7 +91,7 @@ function shapeFloor(s: GameState, policy: Policy) {
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   const h = s.hero;
   const here = s.rooms[h.at]!;
-  const camps = s.rooms.filter((r) => r.camp);
+  const camps = s.rooms.filter((r) => knowsContents(r) && r.camp);
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
   const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
@@ -111,7 +112,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     return;
   }
   // Search promising rooms while already there, keeping a reserve for the trip home.
-  const draught = s.rooms.filter(r => r.draught && perception(s) >= RULES.passageNeeds[1] &&
+  const draught = s.rooms.filter(r => knowsContents(r) && r.draught && perception(s) >= RULES.passageNeeds[1] &&
     !check(s,{type:'search',room:r.id})).sort((a,b) => dist(s,a.id)-dist(s,b.id))[0];
   if (searchRooms && draught) {
     issue(s,{type:'search',room:draught.id});
@@ -125,9 +126,6 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
-  // A group may have entered a familiar room since Mara last passed through.
-  const intruder = s.rooms.find(r => r.inSight && r.knowledge === 'cleared' && r.memory.present && !r.memory.kind && !check(s,{type:'scout',room:r.id}));
-  if (intruder) { issue(s,{type:'scout',room:intruder.id}); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
   if (unscouted.length) {
     unscouted.sort((a, b) => dist(s, a.id) - dist(s, b.id));
@@ -191,6 +189,6 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
   return {
     hand, pick, knocks, barricades, seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
     left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
-    cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, camps: s.rooms.filter((r) => r.camp).length,
+    cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, blind: s.stats.blind, camps: s.rooms.filter((r) => knowsContents(r) && r.camp).length,
   };
 }

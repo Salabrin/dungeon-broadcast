@@ -70,7 +70,7 @@ export async function inspectShow({open,folder,summary}){
     await wait(900);await shot(p,mark+'-after');await p.close();
   }
   const drop=await ready(states.drop.s);await search(drop,states.drop.s);await step(drop,states.drop.seconds);
-  const dropping='.ground-item.hop[data-item="'+states.drop.id+'"]';
+  const dropping='.ground-item.hop:is([data-item="'+states.drop.id+'"],[data-members~="'+states.drop.id+'"])';
   await drop.$eval(dropping,el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=300;});
   assert.equal(await drop.evaluate(()=>window.__game.state().act.type),'search');
   await shot(drop,'mid-search-find');await drop.close();
@@ -105,18 +105,18 @@ export async function inspectShow({open,folder,summary}){
   s.groups=s.groups.slice(0,3);
   spots.forEach(({room},i)=>{
     const group=s.groups[i], kind=['rat','bat','warden'][i];
-    Object.assign(room,{scouted:i!==1,knowledge:i===1?'detected':'scouted'});
-    Object.assign(group,{at:room.id,from:room.id,foes:[{...group.foes[0],kind,level:i+2}],estimate:i===1?null:[2,4]});
+    Object.assign(room,{scouted:true,knowledge:'scouted'});
+    Object.assign(group,{at:room.id,from:room.id,foes:[{...group.foes[0],kind,level:i+2}],estimate:[2,4]});
   });
   observe(s);
   const levels=spots.map(({room},i)=>readLevel(s,room,s.groups[i].foes[0]));
   assert.ok(levels[0][0]===levels[0][1] && levels[1][0]<levels[1][1] && levels[2]===null);
   const plates=await ready(s);await shot(plates,'three-plates-and-neighbour');
-  for(const [i,key] of ['read','unscouted','unreadable'].entries()){
+  for(const [i,key] of ['read','range','unreadable'].entries()){
     const at=await point(plates,spots[i].room.id,14,52);
     await plates.mouse.move(at.x,at.y);await plates.waitForSelector('.enemy-card:not([hidden])');
     const content=await plates.$eval('.enemy-card',el=>el.textContent);
-    assert.match(content,[/Tunnel rat.*Health/,/Something is here.*Scout/,/Vault warden.*Health\?.*Too hard/][i]);
+    assert.match(content,[/Tunnel rat.*Health/,/.*bat.*Health/i,/Vault warden.*Health\?.*Too hard/][i]);
     await shot(plates,'tooltip-'+key);
   }
   await plates.close();

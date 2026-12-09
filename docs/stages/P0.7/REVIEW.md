@@ -26,4 +26,4 @@ The fix matches the note. Seen-only rooms are grey with fixed furniture and open
 9. A cracked wall on the side of a seen-only room still shows its mark. It is a feature of the wall, like a door, so the note allows it, but it is the one thing a grey room still tells the player beyond its type. For Gilad to rule on if it bothers him in play.
 10. Builder's assumptions in the fix, to carry into DECISIONS at merge: fixed furniture (bars, bare shelving, benches) is background and boxes count as contents; a grey room keeps the same tone when sight moves away; an opening keeps its map colour and only its discovered end is drawn at the edge of the dark; a room gives only its family name until scouted or entered; following a known patrol into a seen-only room reveals nothing; saves from before the fix start a fresh floor.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-09, after playing it with its fix round and with P0.8 on top ("You can merge both to main").

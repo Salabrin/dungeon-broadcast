@@ -3,7 +3,7 @@ import type { Family } from '../sim/content';
 
 // All coordinates are in map units. Change a part, its ink, or its placement here.
 type Part = [path:string, fill:string, stroke?:string, width?:number, dx?:number];
-type Kit = {wall:string; masonry:Part[]; props:Part[]; propOffset?:number};
+type Kit = {wall:string; masonry:Part[]; props:Part[]; dressing?:Part[]; propOffset?:number};
 const brick = Array.from({length:4},(_,i):Part => {
   const y=16+i*28, offset=i%2*26;
   return [`M4 ${y}h222 m-222 0 `+Array.from({length:4},(_,j)=>`M${20+offset+j*52} ${y}v26`).join(' '),'','#603f38',2];
@@ -19,6 +19,7 @@ const kits: Record<Family,Kit> = {
   ]},
   stores:{wall:'#3e362d',masonry:ribs('#514638',44),props:[
     ['M22 36h180v5H22z M22 76h180v5H22z M26 36v71h5V36z M195 36v71h5V36z','#b09068'],
+  ],dressing:[
     ['M36 17h27v18H36z M70 23h33v12H70z M130 47h26v27h-26z M159 56h25v18h-25z','#826849','#bd9973'],
     ['M41 19l17 13m75 18 19 21 M79 29h12','','#d2b38c'],
   ]},
@@ -45,9 +46,20 @@ const kits: Record<Family,Kit> = {
   ]},
 };
 const shapes:Record<string,{w:number;h:number;parts:Part[]}>={};
-for(const [name,kit] of Object.entries(kits)) shapes[name]={w:230,h:142,parts:[
-  ['M2 2H228V140H2z',kit.wall],...kit.masonry,...kit.props.map(([d,fill,stroke,width]):Part=>[d,fill,stroke,width,kit.propOffset]),
-]};
+// Bake neutral inks once. Shelves identify a storeroom even with all boxes hidden.
+function fogInk(ink:string) {
+  if(!ink) return ink;
+  const rgb=parseInt(ink.slice(1),16);
+  const grey=Math.round(16+.85*(.2126*(rgb>>16)+.7152*((rgb>>8)&255)+.0722*(rgb&255)));
+  return 'rgb('+[grey,grey,grey].join(',')+')';
+}
+for(const [family,kit] of Object.entries(kits)) {
+  const terrain:Part[]=[['M2 2H228V140H2z',kit.wall],...kit.masonry,
+    ...kit.props.map(([path,fill,stroke,width]):Part=>[path,fill,stroke,width,kit.propOffset])];
+  shapes[family]={w:230,h:142,parts:[...terrain,...(kit.dressing ?? [])]};
+  shapes['fog-'+family]={w:230,h:142,parts:terrain.map(([path,fill,stroke,width,dx])=>
+    [path,fogInk(fill),stroke && fogInk(stroke),width,dx])};
+}
 
 const box='#a17e50', rim='#dcc098', metal='#8296a1';
 const containers:Record<string,[Part[],Part[]]> = {

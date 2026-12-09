@@ -92,7 +92,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
   }
 });
 
-it('a noticed scout takes the first blow, learns nothing and may retreat', () => {
+it('a noticed scout takes the first blow, reads on contact without training and may retreat', () => {
   const s = createGame(2);
   const start = s.hero.at;
   const room = neighbours(s,start)[0]!.room;
@@ -106,7 +106,8 @@ it('a noticed scout takes the first blow, learns nothing and may retreat', () =>
   expect(s.act.type).toBe('fight');
   expect(s.hero.at).toBe(room.id);
   expect(foesAt(s,room.id)).toEqual(before);
-  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['detected',0,0,0,0]);
+  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,0,0]);
+  expect(room.memory.foes).toEqual(before);
   expect(issue(s,{type:'go',room:start})).toBeNull();
 });
 
