@@ -63,7 +63,7 @@ const loot = (cx, fy, col = P.gold) => elli(cx, fy - 1, 10, 3, 'fill: #000; opac
 const note = (n, x, y) => circ(x, y, 11, `fill: ${P.gold}`) + text(x, y + 4, String(n), `fill: ${P.ink}; font-weight: 700; font-size: 12px`);
 
 export function floorScene(opts = {}) {
-  const move = opts.mode === 'move';
+  const move = opts.mode === 'move', act = opts.mode === 'act';
   const rooms = {
     barracks: box(0, 0, 4, 2), loft: box(4, 0, 5, 1), entry: box(0, 2, 2, 2), store: box(2, 2, 2, 2), hall: box(4, 1, 5, 3),
     kitchen: box(9, 2, 2, 2), pantry: box(11, 3, 2, 1), well: box(13, 1, 1, 8), cellar: box(0, 4, 4, 2), cistern: box(4, 4, 3, 4),
@@ -137,6 +137,30 @@ export function floorScene(opts = {}) {
     const gx = OX + 13 * W - 24, gy = gatehall.fy - 4, ex = gatehall.x + gatehall.w * 0.5 - 110;
     s += route([[ex + 20, gy - 12], [gx - 44, gy - 12]], red) + tip(gx - 44, gy - 12, 1, red) + ghost(gx - 26, gy, 24, 30, '#b06a5a') + ghost(gx + 2, gy, 22, 52, '#e9ecf2') + line(gx - 20, gy - 62, gx - 6, gy - 76, st('#e9ecf2', 2)) + line(gx - 6, gy - 62, gx - 20, gy - 76, st('#e9ecf2', 2));
     s += note(1, loft.x + 300, loft.fy - 34) + note(2, hall.x + 120, wy - 26) + note(3, hall.x + 400, hall.fy - 78) + note(4, forge.x + 30, forge.fy - 96) + note(5, gx - 12, gy - 98);
+  } else if (act) {
+    const gold = P.gold, pale = '#e9ecf2';
+    const tag = (cx, y, t, col = gold, tc = pale) => { const w = Math.round(t.length * 6.5 + 18); return rect(cx - w / 2, y, w, 21, `fill: ${P.ink}; fill-opacity: .95; stroke: ${col}; stroke-width: 1.2`, 4) + text(cx, y + 15, t, `fill: ${tc}; font-size: 12px; font-weight: 500`); };
+    const outline = (x, y, w, h, col = gold, dash = '') => rect(x - 2, y - 2, w + 4, h + 4, `fill: ${col}; fill-opacity: .10; stroke: ${col}; stroke-width: 6; stroke-opacity: .18`, 6) + rect(x, y, w, h, `fill: none; stroke: ${col}; stroke-width: 2${dash ? `; stroke-dasharray: ${dash}` : ''}`, 5);
+    const pointer = (x, y) => path(`M ${x} ${y} l 0 17 l 4.5 -4 l 3 7.5 l 3.5 -1.5 l -3 -7.5 l 6 0 z`, `fill: ${pale}; stroke: ${P.ink}; stroke-width: 1.2; stroke-linejoin: round`);
+    const btn = (x, y, on, glyph) => circ(x, y, 17, `fill: ${P.ink}; fill-opacity: .95; stroke: ${on ? gold : '#8793ab'}; stroke-width: ${on ? 2.5 : 1.5}`) + glyph;
+    // 2: the pointer over a barrel in the store room
+    const bx = store.x + 136, by = store.fy - 4;
+    s += outline(bx - 3, by - 29, 24, 31) + pointer(bx + 12, by - 14) + tag(bx + 9, by - 62, 'Search · 9 s with the walk · 4 stamina');
+    s += pline(`${hall.cx + 42},${hall.fy - 11} ${bx + 30},${hall.fy - 11}`, `fill: none; stroke: ${P.teal}; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 9; opacity: .8`);
+    // 3: a job that is running keeps its ring and its stop
+    const cx3 = hall.cx + 96, cy3 = hall.fy - 56;
+    s += sack(hall.cx + 94, hall.fy - 4) + circ(cx3, cy3, 15, `fill: ${P.ink}; fill-opacity: .95; stroke: #56617a; stroke-width: 3`) + path(`M ${cx3} ${cy3 - 15} A 15 15 0 1 1 ${cx3 - 14.3} ${cy3 - 4.6}`, st(gold, 3)) + line(cx3 - 5, cy3 - 5, cx3 + 5, cy3 + 5, st(pale, 2)) + line(cx3 + 5, cy3 - 5, cx3 - 5, cy3 + 5, st(pale, 2)) + tag(cx3, cy3 - 42, '3 s', '#56617a');
+    // 4: a doorway asked for its choices
+    const ax = OX + 9 * W, ay = hall.fy;
+    s += outline(ax - 15, ay - 66, 30, 66);
+    s += btn(ax, ay - 112, true, line(ax - 8, ay - 112, ax + 7, ay - 112, st(gold, 2.5)) + pline(`${ax + 1},${ay - 118} ${ax + 7},${ay - 112} ${ax + 1},${ay - 106}`, st(gold, 2.5)));
+    s += btn(ax - 40, ay - 90, false, path(`M ${ax - 50} ${ay - 90} Q ${ax - 40} ${ay - 99} ${ax - 30} ${ay - 90} Q ${ax - 40} ${ay - 81} ${ax - 50} ${ay - 90} Z`, st(pale, 1.8)) + circ(ax - 40, ay - 90, 3, `fill: ${pale}`));
+    s += btn(ax + 40, ay - 90, false, g(`translate(${ax + 40} ${ay - 94}) rotate(-8)`, rect(-9, -3, 18, 6, `fill: ${P.woodL}`, 1)) + g(`translate(${ax + 40} ${ay - 85}) rotate(7)`, rect(-9, -3, 18, 6, `fill: ${P.woodL}`, 1)));
+    s += tag(ax, ay - 156, 'Go through · 2 s', gold);
+    // 5: a thing she cannot use yet says why
+    const kx = OX + 13 * W, ky = forge.fy - 40;
+    s += outline(kx - 14, ky - 26, 28, 52, '#a9b2c2', '4 4') + pointer(kx + 4, ky + 2) + tag(kx - 78, ky - 58, 'Break through · needs a pickaxe', '#a9b2c2', '#a9b2c2');
+    s += note(1, loft.x + 250, loft.y + 30) + note(2, bx - 128, by - 52) + note(3, cx3 + 34, cy3 - 4) + note(4, ax + 76, ay - 146) + note(5, kx - 196, ky - 48);
   } else {
     s += note(1, OX + 2 * W, entry.y + 44) + note(2, hall.cx, hall.y + 14) + note(3, loft.x + 240, loft.y + 14) + note(4, well.cx, well.y + 150) + note(5, OX + 9 * W, hall.fy - 86) + note(6, hall.x + 100, OY + 4 * R + 22);
     s += note(7, OX + 4 * W, cellar.fy - 84) + note(8, OX + 7 * W, forge.fy - 86) + note(9, OX + 13 * W - 24, forge.fy - 66) + note(10, cells.cx, cells.y + 22) + note(11, cistern.cx, cistern.y + 80);

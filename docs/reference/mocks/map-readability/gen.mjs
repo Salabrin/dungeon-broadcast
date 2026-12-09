@@ -1185,6 +1185,32 @@ sizes.Moves = page('Moves.dc.html', '14c. Moving, seeing and fighting on this fl
   'You never move a duplicant by hand: you place errands on the tile grid and they find their own way (memory). It has no stealth and almost no combat: you “select the attack tool (press T) and drag a rectangle over the critter(s) you want to be attacked”, and “other critters will ignore the dupes unless attacked” (its wiki). The closer standard for this board is This War of Mine: “players click around to move characters and on icons to assign tasks”, noise is “denoted by emanating circles of sound”, and “NPCs that hear the sounds or spot you in their line of sight will investigate” (PC Gamer review). Fallout Shelter is what we have today: fights by room, automatic, and where a dweller stands in the room “doesn’t affect anything”.',
   'Whole steps along a floor, about one figure wide, so play stays exact and can be replayed; a tap snaps to the nearest step and nobody can tell. Fights stay automatic and happen where the two meet. <b>Order:</b> the redraw first (drawing only), then a place inside the room as a stage of its own, because walking time, stamina, scouting, sight and the automated players are all counted in rooms today. Then watchers on range, then rooms of different sizes, then weapon reach. <b>Keep in view:</b> tapping the floor is direct steering, which the game has avoided so far, so it should be something Mara can later do by herself.');
 
+// ---- 19: acting on things in a room ----
+const actBoard = () => {
+  const f = floorScene({ mode: 'act' });
+  const key = [
+    ['1', 'Nothing at rest', 'No markers on containers, loot, doorways or walls. A room shows only what is in it. What can be used reads through its drawing: P1.4 gives loot a glint and a lift.'],
+    ['2', 'Hover says what a click does', 'The thing under the pointer gets an outline and one line: the action, how long it takes with the walk, what it costs. The dotted line is the way she would take. A click sends her.'],
+    ['3', 'Only a running job has a marker', 'The ring fills as she works and the × stops it, as today. This is the one marker that This War of Mine keeps too.'],
+    ['4', 'More than one action: a small ring', 'A doorway can be walked through, looked through first, or boarded up. A plain click does the first (gold). A right click or a long press opens the ring; the choice under the pointer shows its line. Rubble offers hands or pickaxe the same way.'],
+    ['5', 'Not yet, and why', 'A thing she cannot use still answers the pointer, in grey, and says what is missing. Nothing is hidden and nothing is a dead click.'],
+    ['6', 'Touch and keys', 'A tap is the click. A long press shows the line and the ring, since a finger cannot hover. The shortcut numbers that appear after any key press today go away.'],
+  ];
+  const item = ([n, name, body]) => `<div style="display: flex; gap: 10px; align-items: flex-start"><div style="flex: 0 0 22px; height: 22px; border-radius: 11px; background: ${C.gold}; color: ${C.ink}; font-weight: 700; font-size: 12px; line-height: 22px; text-align: center">${n}</div><div style="min-width: 0"><b>${name}.</b> <span style="color: ${C.mute}">${body}</span></div></div>`;
+  return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 18px">
+<svg role="img" aria-label="The floor of board 14b with five moments of acting on things drawn over it" width="${f.w}" height="${f.h}" viewBox="0 0 ${f.w} ${f.h}" style="display: block; width: ${f.w}px; height: ${f.h}px; border-radius: 8px; border: 1px solid ${C.line}">${f.svg}</svg>
+<div style="font-size: 13px; color: ${C.mute}">Five moments shown at once on one floor. In play the pointer is in one place, so at most one outline and one line are ever on screen.</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px">
+${key.map(item).join('\n')}
+</div>
+</div>`;
+};
+sizes.Acting = page('Acting.dc.html', '19. Acting on things in a room',
+  'From the P1.3 play notes: “The room UI is still very messy. I also sometimes see a number next to each action for some reason? … I’m assuming you just hover over the thing you want to interact with and click it to engage with it instead of fixed buttons”. Today every action has a round marker drawn all the time. This is the proposal with the markers gone. A proposal to react to, not a brief.', 1500,
+  [actBoard()],
+  'It has no direct control: a click selects a thing and opens its panel, with its few commands as buttons there, and the map itself carries no buttons (memory). The closest relative is This War of Mine, which does what we do today: point and click, “supplemented with icons on all objects of interest”, where “the round icons are buttons, but also progress and amount indicators” and “any started task is illustrated with a round progress bar and can be canceled by pushing the x icon”. A published UX analysis of it finds the icons too many: “Removing some icons from the screen would make others more clear and easy to use.” The Sims puts the choices at the thing, as a ring: it “extensively utilized pie menus for player-directed interaction” (Wikipedia). In Darkest Dungeon a curio “can be interacted with directly by hand, or a provision item can be used” (its wiki).',
+  'The thing is the button: nothing at rest, an outline and one line on hover, a click to walk there and do it, a small ring only where a thing has several actions, and a marker only on a running job. <b>Where it lands:</b> P1.5 already turns a tap on a thing into walk-then-act and its prompt has not been given, so this replaces its “markers stay” line. <b>Keep in view:</b> with no markers, a thing must look usable by its drawing alone, which is what P1.4 is building for loot; containers and cracked walls need the same care. On a phone there is no hover, so the long press carries the line.');
+
 // ---- 15b, 16b, 17b: doors, ladders and breaking through at the fidelity of 14b ----
 const lookRow = (letter, name, body, shots, pick) => `<div style="display: flex; gap: 16px; align-items: flex-start; box-sizing: border-box; padding: 16px; background: ${C.panel}; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 10px">
 <div style="flex: 0 0 252px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
@@ -1316,6 +1342,7 @@ const boards = {
   'Doors2.dc.html': { x: 3200, y: 10560, w: 1520, h: 1500, title: '15b. Doors, drawn properly' },
   'Ladders2.dc.html': { x: 0, y: 12200, w: 1520, h: 1150, title: '16b. Ladders and stairs, drawn properly' },
   'Breaking2.dc.html': { x: 1600, y: 12200, w: 1520, h: 1430, title: '17b. Breaking through, drawn properly' },
+  'Acting.dc.html': { x: 3200, y: 12200, w: 1520, h: 1500, title: '19. Acting on things in a room' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
