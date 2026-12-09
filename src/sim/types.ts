@@ -88,6 +88,8 @@ export interface Passage {
 }
 
 export interface Edge {
+  /** Display history. Absent on built passages and on saves from before P1.3. */
+  brokenThrough?: true;
   obstacle?: import('./content').ObstacleKind;
   barricade?: { attack?: { hunter: RoomId; from: RoomId; remaining: number } };
   passage?: true;

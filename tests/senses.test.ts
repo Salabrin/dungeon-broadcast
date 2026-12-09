@@ -99,6 +99,7 @@ it('keeps a hidden link out of all senses and routes until a search opens it for
   advance(s,.1);
   expect(hunter.at).toBe(b.id);
   expect(search(s)).toContainEqual({type:'passage',room:a.id});
+  expect(s.edges.filter(e=>e.brokenThrough)).toEqual([]);
   expect(b.visible).toBe(true);
   expect(hearing(s)).toContain(b.id);
   expect(route(s,a.id,b.id)).toEqual([b.id]);

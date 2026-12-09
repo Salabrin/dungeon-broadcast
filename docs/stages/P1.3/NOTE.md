@@ -35,7 +35,65 @@ Rooms of different sizes, stairs, shafts, doors that shut, tap to move, ranges, 
 Branch `stage/p1.3-cut-open`, from `origin/main` if STATUS there says P1.1 is accepted, otherwise from `origin/stage/p1.1-gifts`. Push, fill in the part below, and report. Do not merge, do not open a pull request, and do not edit STATUS or DECISIONS; list what you had to choose under "Assumed".
 
 ---
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+## Built
+
+Game commit `452c322` on `stage/p1.3-cut-open`, based on `10381f6` from main. The tested footer reads `Prototype build 452c322 (2026-12-09 15:40 UTC)`.
+
+For play review, follow a doorway from a cleared room into a dim one, then use a pickaxe and compare the opening with a built arch. Zoom out once both are on screen. [Local play build](http://127.0.0.1:4181/)
+
+### Results
+
+- 183 tests passed across 12 files. Coverage includes cracked and plain knock-throughs, interrupted work, rubble clearance, building, removal, a hunter breaching boards and a passage found by searching. A browser capture reloaded a version 11 floor with the new field absent and showed its ordinary arch. Typecheck, production build and document checks passed.
+- The complete output of `npm run bot 30` was byte-identical to a fresh run on `07c3f14`, including the npm header. Both files were 1,891 bytes with SHA-256 `33bb0d1b55695f80f876cac4af77bba3b4c1ec70052d24faf2823721c19c1e09`.
+- All five capture suites passed. Reviewed 173 PNGs, comprising 66 earlier regression captures, 24 actions, 8 viewers, 51 gifts and 24 cutaway captures. Zero console errors. All five clocks measured 1.00×. Largest measured marker-centre error was 0.021 CSS px.
+- Mean frame interval at full zoom-out was 5.715 ms before and 5.715 ms after. The 95th percentile was 5.8 ms in both. Each build ran in headless Chrome at 1440 × 900 with seed 7, the same revealed floor, paused simulation, zoom 0.3235 and 180 frame intervals after warm-up. The masonry uses one repeated two-course texture, drawn once at scene creation.
+- The new suite covers four knowledge states, light spill, barricades at rest and under attack, rubble, the secret frame, open and boarded hatches, both orientations of the three-step break, the burst and remaining hole, reduced motion and a 390 px phone. The downward cracked slab uses a prepared vertical pair. Both breaks run through the normal work order and completion path.
+
+The left side of each comparison is the repository mock. The right side is a crop from the stamped game.
+
+![An arch between a cleared room and a dim room, with light crossing its threshold](arch.png)
+
+![An open hatch with the lid raised and the ladder continuing through the room below](hatch.png)
+
+![A completed wall knock-through with irregular stone and a pile at its foot](hole.png)
+
+### Assumed
+
+- The original 16 px gap leaves enough stone for the cut faces. Room centres, ladder columns, walking positions and marker geometry stay at their existing coordinates.
+- The work steps use equal thirds of elapsed job time. The finish lasts 300 ms with at most 3.5 CSS px of horizontal shake. Reduced motion shows a stationary fade. A broken slab gets its ladder immediately.
+- The brace stays on Mara's construction side during play. Saves carry no construction side, so a restored brace faces away from a known attacker or toward Mara's side of the map. Only the broken-through mark is persisted.
+
+### Known wrong
+
+At full-floor zoom the small pile at a broken opening can blend into a ladder or action marker. The ragged outline reads more clearly close up. Mara also works from her existing standing position and can appear well away from the crack.
+
+Verdict: accepted by Gilad on 2026-12-09 after fix round 1 at `e9816a0` ("1.3 is approved").
+
+### Fix round 1
+
+The tested game footer is `Prototype build dc16818 (2026-12-09 17:06 UTC)`. For review, look at the strip of floor between the hatch and the arch in all three states below. The wall debris now lands on the far side of the opening from the ladder. The two restored P1.1 loot positions are 211 and 19 map units from the left ends of their respective rooms. Containers draw in front of the frame. One masonry background continues behind the map and the viewer chip on desktop and at 390 px.
+
+![Three hatch states beside the same arch, a broken wall beside a ladder, and finds on both sides of a doorway](fix-1-openings.png)
+
+#### What the floor costs
+
+On the pre-fix build `589ee19` at full zoom-out, a frame took 23.88 ms. Hiding only the stone tile brought that to 17.31 ms. Hiding only the opening sprites brought it to 21.75 ms, and hiding both brought it to 15.10 ms. The stone tile cost the most. The viewer rail and transparent map now share one tiled CSS background. Each opening uses a texture cropped to its shape.
+
+| Paused view | Baseline `07c3f14` | Fixed `dc16818` | Change |
+| --- | ---: | ---: | ---: |
+| Start | 19.20 ms | 17.42 ms | 9.3% faster |
+| Full zoom-out | 16.10 ms | 13.07 ms | 18.8% faster |
+
+Both builds ran on the same machine in headless Chrome at 1440 × 900 with SwiftShader, vsync and the frame cap disabled. [The benchmark](../../../tools/bench-floor.mjs) pauses seed 7 with all unsealed rooms revealed and fixes the map canvas at 1140 × 618 so both cameras have the same origin and zoom. Each view warms up for 30 frames, then measures 120 frame intervals with a one-pixel WebGL readback per frame to wait for rendering. The table gives the means across three interleaved runs per build. The earlier 5.715 ms result measured display pacing and is superseded by this comparison.
+
+#### Checks
+
+- All 183 tests passed in 12 files. Typecheck and production build passed. The complete `npm run bot 30` output matched a fresh run on `07c3f14` byte for byte, including the npm header (1,891 bytes). The fix changes no files in `src/sim`.
+- All five capture suites passed under SwiftShader. Reviewed 176 PNGs across earlier regressions (66), actions (24), viewers (8), gifts (51) and cutaway (27). Zero browser console errors. Every clock read 1.00×. Marker checks passed with their original tolerances.
+- Each of the three adjacent hatch states has a visible strip of floor before the arch. A six-pixel sample at the centre of that strip retains the exact floor colour within two RGB levels. On desktop and at 390 px the mortar courses continue behind the viewer chip.
+
+**Assumed.** Keep the original ladder column, turn the lid toward the middle of the room, and narrow the stone and wood at the threshold. The shared background moves and scales with the camera. Room, marker and resting coordinates keep the P1.1 geometry.
+
+**Known wrong.** The ring in the right-hand room is drawn whole over a sack and is difficult to distinguish against its colour. At full-floor scale the debris is small. The ladder still covers much of a broken slab's edge, and Mara can work several steps from the crack.
+
+Accepted by Gilad on 2026-12-09 ("1.3 is approved").

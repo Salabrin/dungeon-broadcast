@@ -4,14 +4,14 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers) and P1.1 (gifts) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.3](stages/P1.3/NOTE.md) (one building, cut open: drawing only) is built and [reviewed](stages/P1.3/REVIEW.md), waiting for Gilad to play it. P1.4 (display) and P1.5 (movement) are briefed behind it.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts) and [P1.3](stages/P1.3/NOTE.md) (one building, cut open) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. P1.4 (display) is with the builder. P1.5 (movement, and the thing as the control) is briefed behind it.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.3 after fix round 1, footer stamp `e9816a0 (2026-12-09 17:24 UTC)`, branch `stage/p1.3-cut-open`; main is still P1.1).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.3 after fix round 1, footer stamp `e9816a0 (2026-12-09 17:24 UTC)`, the same game code as main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P1.3: the floor is now one stone building cut open. Walk from a cleared room into a dim one through an arch. Find a cracked wall, break it with a pickaxe, and compare the hole with a built arch, close up and zoomed out. Board up a doorway and a hatch. Nothing about the rules changed.
+Nothing new since P1.3 was accepted. The next thing to play is P1.4.
 
 ## Known wrong
 
@@ -30,10 +30,10 @@ P1.3: the floor is now one stone building cut open. Walk from a cleared room int
 
 ## Next
 
-- P1.3 [fix round 1](stages/P1.3/FIX-1.md) is built and reviewed; Gilad plays it. His [play notes](stages/P1.3/PLAY-1.md) also ask for an audience stage, a pack stage and keys; see ROADMAP.
+- His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is briefed and its prompt is given (it branches from P1.3's branch).
-- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps and tap to move, fights as today) is briefed; its prompt waits for P1.3 and P1.4. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
+- [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is with the builder (prompt given; it branched from P1.3's branch, which is now on main).
+- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is briefed; its prompt waits for P1.4. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director

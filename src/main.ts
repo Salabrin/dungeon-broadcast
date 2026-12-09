@@ -133,7 +133,7 @@ async function start(): Promise<void> {
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'map',
-    backgroundColor: '#16120f',
+    transparent: true,
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
     banner: false,
     audio: { noAudio: true },

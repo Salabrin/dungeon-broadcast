@@ -30,4 +30,4 @@ Frame cost, measured by the planner the same way as before (software rendering, 
 
 Left as they were, by FIX-1: the size of the burst, a broken floor that looks close to a hatch, Mara working away from the crack. New and small: a hatch lid thrown inward can lie behind a container resting at that end of the room.
 
-Verdict: built, fix round 1 built; play review by the director pending.
+Verdict: accepted by Gilad on 2026-12-09 after fix round 1 at `e9816a0` ("1.3 is approved"). Carried, none blocking: the burst is small, a broken floor looks close to a hatch, and Mara works away from the crack until P1.5.
