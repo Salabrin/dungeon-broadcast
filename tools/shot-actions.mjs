@@ -165,7 +165,7 @@ async function roundTwo(open,s,folder,summary) {
   assert.equal((await state(phone)).act.order.method,'build');await phone.close();
 }
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
-await capture('p08-fix2-actions',9,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-fix2-actions',10,legacy,async({open,folder,summary,clock})=>{
   const s=storeroom(),p=await open(s);
   await wait(700);
   const shot=name=>p.screenshot({path:folder+'/'+name+'.png'});

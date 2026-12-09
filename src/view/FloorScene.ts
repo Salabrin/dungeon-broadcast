@@ -1,3 +1,4 @@
+import { createViewerFlights } from '../ui/viewerFlights';
 import { createMapActions } from '../ui/mapActions';
 import type { ActionPoint } from '../ui/actionPoints';
 import { placeCard } from '../ui/itemCard';
@@ -67,6 +68,7 @@ export class FloorScene extends Phaser.Scene {
     return a.row===b.row ? {x:doorLeft(a,b)+GAP/2,y:groundY(a)-24}
       : {x:ladderLeft(up)+ladderWidth/2,y:roomY(up)+H+GAP/2};
   }
+  private viewerFlights = createViewerFlights();
   private floorItems = createFloorItems(id=>this.host.collect(id));
   private g!: Phaser.GameObjects.Graphics;
   private links!: Phaser.GameObjects.Graphics;
@@ -142,6 +144,7 @@ export class FloorScene extends Phaser.Scene {
   reset(): void {
     this.flash.clear();
     this.floorItems.reset();
+    this.viewerFlights.reset();
     this.actions.close();
     this.follow = true;
   }
@@ -208,6 +211,10 @@ export class FloorScene extends Phaser.Scene {
       return {left:x-b.halfWidth*camera.zoom,right:x+b.halfWidth*camera.zoom,top:y-b.height*camera.zoom,bottom:y};
     });
     this.actions.update(s,this.host.selected(),p=>this.actionPosition(s,p),[...blocks,...actors]);
+    this.viewerFlights.update(events,dt,id => {
+      const p = this.roomPoint(s.rooms[id]!);
+      return {x:p.x,y:p.y-H*zoom/2};
+    },[...actors,...blocks]);
     const pointer=this.input.activePointer;
     if(this.game.canvas.matches(':hover') && !pointer.isDown) {
       const at=camera.getWorldPoint(pointer.x,pointer.y);

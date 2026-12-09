@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createPack } from './ui/packView';
+import { createViewerChip, floorViewers } from './ui/viewers';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -13,11 +14,11 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 9 && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    return saved && saved.v === 10 && saved.state?.viewers && Array.isArray(saved.state?.rooms) ? saved.state : null;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 9, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 10, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -34,6 +35,7 @@ let speed = 1;
 let sinceSave = 0;
 let pending: GameEvent[] = [];
 
+const refreshViewers = createViewerChip();
 const hud = createHud({state:()=>state});
 function mapOrder(order:Order):void {
   if(!issue(state,order,pending)) scene.followHero();
@@ -62,6 +64,7 @@ const scene = new FloorScene({
   frame: (seconds) => {
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
+    refreshViewers(state);
     hud.log(events);
     hud.refresh();
     pack.refresh();
@@ -74,6 +77,7 @@ const scene = new FloorScene({
 
 function showWin(): void {
   if ($('win').classList.contains('on')) return;
+  $('win-viewers').innerHTML = floorViewers(state);
   $('ws').textContent = winText(state);
   $('win').classList.add('on');
 }
@@ -99,6 +103,7 @@ $('find').addEventListener('click', () => scene.followHero());
 $('newfloor').addEventListener('click', newFloor);
 $('again').addEventListener('click', newFloor);
 setSpeed(1);
+refreshViewers(state);
 hud.clearLog();
 hud.refresh();
 stamp();
