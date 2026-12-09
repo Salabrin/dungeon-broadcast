@@ -15,7 +15,7 @@ P1.3: the floor is now one stone building cut open. Walk from a cleared room int
 
 ## Known wrong
 
-- P1.3: a dark brown band above the stone; frames cost more to draw; arches hide part of the loot beside them; a hatch lid lies across the wall; the burst is small; the pile at a broken wall blends in when zoomed out; Mara works away from the crack ([review](stages/P1.3/REVIEW.md)).
+- P1.3: a band above the stone, costlier frames, arches over loot, hatch lids over doorways (all in fix round 1); a small burst; Mara works away from the crack ([review](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
 - The resting dots may be too quiet.
 - Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
@@ -30,7 +30,7 @@ P1.3: the floor is now one stone building cut open. Walk from a cleared room int
 
 ## Next
 
-- Gilad plays P1.3; his notes and the review's findings go into one fix note.
+- P1.3 [fix round 1](stages/P1.3/FIX-1.md) is with the builder (prompt given). His [play notes](stages/P1.3/PLAY-1.md) also ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
 - [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is briefed and its prompt is given (it branches from P1.3's branch).
 - Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps and tap to move, fights as today) is briefed; its prompt waits for P1.3 and P1.4. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
@@ -38,7 +38,7 @@ P1.3: the floor is now one stone building cut open. Walk from a cleared room int
 
 ## Waiting on the director
 
-- A pick on board 18 (the far view).
+- A pick on board 18 (the far view). Two cards from the P1.3 play notes: what the hype train replaces, and how the bonus for going without shirt or trousers is framed. Board 19 (acting on things).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
 - The "+N" label on pack tiles; how Codex receives stage briefs.
