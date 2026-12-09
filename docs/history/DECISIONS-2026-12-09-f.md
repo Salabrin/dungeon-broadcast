@@ -1,0 +1,14 @@
+# Decisions moved out of the live file on 2026-12-09 (f)
+
+Moved to keep [DECISIONS](../DECISIONS.md) under its cap. Nothing here was reversed. The audience lines were built in P1.0 and P1.1; the notice line and the P1.2 assumptions belong to a stage that is held and will be rewritten on distance; the board 14 comment was answered by board 14b.
+
+## Decided by Gilad
+
+- 2026-12-09 (comment on board 14 of the mock canvas): "I don't like any of these. I need more fidelity. I want different room sizes, layout, taller rooms, shorter rooms, rooms with a ladder in them, rooms that are dining halls, etc. B could work but this is so low resolution and detail it's hard to parse what it actually means, let's see if we can't do a proper mock". Answered with board 14b ([Floor](../reference/mocks/map-readability/Floor.dc.html)): option B as one detailed floor section. No pick yet.
+- 2026-12-09: an enemy with a clear line of sight does not see Mara at once: notice builds over seconds (his pick on the card "Decide how an enemy with a clear line of sight notices Mara"; the other options were "Seen at once" and "Only while she moves or works"). Brief: [P1.2](../stages/P1.2/NOTE.md).
+- 2026-12-08 ("Approved for the above"): the ten audience-only items on board 10 are approved, two per tier, each changing one line of the viewers table; every chest opens full-screen after it drops into Mara's room, shorter for low tiers and always skippable; the audience is built as two stages, viewers first ([P1.0](../stages/P1.0/NOTE.md)) and gifts second ([P1.1](../stages/P1.1/NOTE.md)).
+- 2026-12-08: the audience design is approved as first numbers to tune, on boards 7 to 10 of the mock canvas: viewers shown as a live chip with a trend, on-map numbers with the eye icon for big bumps only, a temporary "hype train" style display that rewards many viewers gained in a short time; viewers move by a table of gains and losses, are lost in dead air and on slow pace; a gift is a chest holding an item found nowhere else, its rarity set by the size of the audience and how fast it grew, opened with a proper loot box sequence. Names and wording stay our own (limits on content in AGENTS). His words on each, unchanged, are in [history](DECISIONS-2026-12-08-c.md); the rules and numbers are in the two briefs.
+
+## Assumed by the planner for P1.2 (held)
+
+- 2026-12-09, P1.2 brief (planner): reach in rooms by kind (slime 0, rat 1, armour 1, squatter 2, warden 2, imp 3, bat 3, hound 4), so some kinds see further than Mara; notice fills in 10 s at one room and 4 s more per room beyond, and drains out of sight; it starts from 0 after a retreat (the group she fled does not chase at once); enemies see her during a fight; every chaser moves a room in 8 s, so she can outrun it; camps hide her; only imps and hounds attack barricades; the gatekeeper does not watch; the scouting roll stays; no viewer row for a chase.

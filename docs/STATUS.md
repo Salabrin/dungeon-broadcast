@@ -39,12 +39,12 @@ P1.1 on the play link. An older save starts a fresh floor.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
 - Codex does P1.1 fix round 1.
 - Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) are picked ([references](reference/RESEARCH-2026-12-08-map-readability.md)); a display stage is briefed from them.
-- The look of the dungeon: Gilad likes board 14b (one building cut open) and leans towards tap to move with ranges in place of rooms ([references and the planner's proposal](reference/RESEARCH-2026-12-09-movement-combat.md), board 14c). Doors, ladders and breaking through are redrawn at that detail on boards 15b to 17b.
+- The look and movement: Gilad approved the cut-open building and the picks on boards 15b to 17b (see DECISIONS). [P1.3](stages/P1.3/NOTE.md) (drawing only) is briefed. A place inside the room, with tap to move, follows as its own stage ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- His word on the movement proposal (board 14c); picks on boards 15b, 16b, 17b and 18.
-- A verdict on P1.1, and what to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2).
+- A verdict on P1.1 after fix round 1. A pick on board 18 (the far view).
+- What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2).
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md): the P1.1 additions, the six at the foot of the P1.2 brief, and that a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
