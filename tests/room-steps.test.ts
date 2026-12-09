@@ -79,3 +79,20 @@ it('keeps a kill drop on the defeated enemy and an overflow on its crate through
   expect(copy.hero.items.find(i=>i.source?.kind==='crate')?.step).toBe(7);
   expect(issue(copy,{type:'openCrate',crate:id})).toBe('outOfReach');
 });
+
+it('applies exhaustion to the next stride, including a partial ladder crossing',()=>{
+  const s=floor(),h=s.hero,unit=RULES.walkCost/RULES.steps;
+  h.stamina=unit;
+  const hp=h.hp;
+  expect(issue(s,{type:'go',room:h.at,step:2})).toBeNull();
+  advance(s,.4);expect([h.step,h.stamina,h.hp]).toEqual([1,0,hp]);
+  advance(s,.7);expect(h.step).toBe(1);
+  advance(s,.1);expect([h.step,h.hp]).toEqual([2,hp-RULES.exhaustedWalkHp/RULES.steps]);
+  const edge=s.edges.find(e=>e.kind==='ladder' && !e.obstacle)!;
+  h.at=edge.a;h.step=edgeStep(s.rooms[edge.a],s.rooms[edge.b]);h.stamina=unit;
+  expect(issue(s,{type:'go',room:edge.b,step:edgeStep(s.rooms[edge.b],s.rooms[edge.a])})).toBeNull();
+  advance(s,1.2);expect(h.at).toBe(edge.a);
+  expect(h.hp).toBe(hp-2*RULES.exhaustedWalkHp/RULES.steps);
+  const loaded=JSON.parse(JSON.stringify(s));advance(s,5);advance(loaded,5);
+  expect(h.at).toBe(edge.b);expect(s).toEqual(loaded);
+});

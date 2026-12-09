@@ -11,7 +11,9 @@ function quiet() {
 function search(s: GameState) {
   s.rooms[s.hero.at].containerSteps.fill(s.hero.step);
   expect(issue(s,{type:'search',room:s.hero.at})).toBeNull();
-  return advance(s,RULES.searchTime);
+  const events:GameEvent[]=[];
+  while(s.act.type==='walk') events.push(...advance(s,.1));
+  return [...events,...advance(s,RULES.searchTime)];
 }
 
 it('drops clear and search items individually, even beside a carried stack, and collects once', () => {

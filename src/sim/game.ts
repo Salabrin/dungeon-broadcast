@@ -32,6 +32,7 @@ export function createGame(seed: number): GameState {
     won: false,
     stats: { drunk:0, kills: 0, knockouts: 0, cleared: 0, scouted: 0, blind: 0 },
   };
+  start.stoodAt |= 1<<state.hero.step;
   groups.forEach(g=>placeGroup(state,g));
   arrive(state, start, []);
   roomThought(state, start, []);
@@ -68,14 +69,14 @@ export function route(s: GameState, from: RoomId, to: RoomId): RoomId[] | null {
   return findRoute(s, from, to, true) ?? findRoute(s, from, to, false);
 }
 
-function findRoute(s: GameState, from: number, to: number, avoid: boolean): number[] | null {
+function findRoute(s: GameState, from: number, to: number, avoid: boolean, drawn=false): number[] | null {
   if (from === to) return [];
   const prev = new Map<RoomId, RoomId | null>([[from, null]]);
   const queue = [from];
   while (queue.length) {
     const a = queue.shift()!;
     if (a === to) break;
-    if (a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
+    if (!drawn && a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
     for (const { room } of neighbours(s, a)) {
       if (avoid && room.id !== to && room.memory.present) continue;
       if (!prev.has(room.id) && room.knowledge !== 'unknown') {
@@ -128,9 +129,13 @@ function destination(s:GameState,o:Order):Destination|null {
   } else if(o.type==='camp' || o.type==='search') {
     room=o.room; const r=s.rooms[room]!;
     step=o.type==='camp'?r.campStep:r.containerSteps[o.container ?? nextContainer(r)] ?? r.containerSteps[0]!;
+    if(o.type==='search' && r.draught) {
+      const passage=hiddenAt(s,r.id);
+      if(passage) step=edgeStep(r,s.rooms[passage.a===r.id?passage.b:passage.a]!);
+    }
     after=o.type==='camp'?{type:'camp'}:{type:'search',container:o.container};
   } else return null;
-  const path=route(s,s.hero.at,room);
+  const path=route(s,s.hero.at,room) ?? (o.type==='go' && o.step!==undefined?findRoute(s,s.hero.at,room,false,true):null);
   return path ? {path,step,after} : null;
 }
 export function nextContainer(r:Room) {
@@ -358,6 +363,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         }
         h.step=stride.step;
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
+        room.stoodAt |= 1<<h.step;
         if(stride.room!==h.at) {
           act.via=h.at; act.path.shift(); h.at=room.id; act.leavingFight=false;
           if(group && !group.estimate) group.blindEntry=true;
@@ -379,7 +385,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.scoutTime) return;
       const room = s.rooms[act.room]!;
       if (foesAt(s, room.id).some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
-        h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id;
+        h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
         arrive(s, room, events);
         s.act = { type: 'fight', t: 0 };
         events.push({ type: 'noticed', room: room.id });
@@ -464,7 +470,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'ko': {
       act.t += dt;
       if (act.t < RULES.koTime) return;
-      h.at = nearestCamp(s, h.at); h.step=s.rooms[h.at]!.campStep;
+      h.at = nearestCamp(s, h.at); h.step=s.rooms[h.at]!.campStep;s.rooms[h.at].stoodAt |= 1<<h.step;
       observe(s);
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));

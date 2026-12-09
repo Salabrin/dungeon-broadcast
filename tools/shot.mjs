@@ -46,21 +46,18 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p08-fix2-earlier',11,legacy,async({open,folder,summary,clock})=>{
-  await inspectSight({open,folder,summary});
-  await inspectSlots({open,folder,summary});
-  await inspectShow({open,folder,summary});
-  await inspectWalls({open,folder,summary});
-  await inspectSenses({open,folder,summary});
+for(const [name,inspect] of Object.entries({sight:inspectSight,slots:inspectSlots,show:inspectShow,walls:inspectWalls,senses:inspectSenses})) {
+  await capture('p08-'+name,12,legacy,inspect);
+}
+await capture('p08-pack-and-opening',12,legacy,async({open,folder,summary,clock})=>{
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');
   await selectRoom(opening,1);
-  await opening.click('.map-action[data-action="go"][data-room="1"]');
   await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
-  await opening.click('.map-action[data-action="search"]');
+  await opening.click('[data-thing="container-1-0"], [data-thing="bare-1"]');
   await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
   await opening.click('#openPack');
-  await opening.waitForFunction(()=>window.__game.state().time>=60);
+  await opening.waitForFunction(()=>window.__game.state().time>=60,{timeout:30000});
   await opening.close();
   summary.playedOpeningMinute=true;
   const {s,axe}=findPack();
@@ -145,3 +142,5 @@ await import('./shot-viewers.mjs');
 await import('./shot-gifts.mjs');
 await import('./shot-cut-open.mjs');
 await import('./shot-on-the-floor.mjs');
+
+await import('./shot-room-steps.mjs');

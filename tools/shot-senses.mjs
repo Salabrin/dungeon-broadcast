@@ -1,4 +1,4 @@
-import {selectRoom} from './capture.mjs';
+import {selectRoom,approach,searchSelector} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 const {createGame,advance,issue,check,firstFit,perception,reachable,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -19,7 +19,7 @@ function checkpoints() {
           !check(s,{type:'search',room:here.id})) {
           const copy=structuredClone(s);
           issue(copy,{type:'search',room:here.id});
-          const drops=advance(copy,6);
+          const drops=advance(copy,14);
           const neighbour=copy.edges.filter(e=>!e.obstacle && !e.barricade && e.kind!=='wall' && [e.a,e.b].includes(here.id))
             .map(e=>copy.rooms[e.a===here.id?e.b:e.a]).find(r=>r.knowledge==='cleared' && !r.memory.present);
           if(neighbour && drops.some(e=>e.type==='loot') && copy.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id).length>=2)
@@ -35,10 +35,10 @@ function checkpoints() {
           if(lamp && perception(copy)===2){
             const start=structuredClone(copy);
             issue(copy,{type:'search',room:here.id});
-            if(advance(copy,6).some(e=>e.type==='draught')){
+            if(advance(copy,14).some(e=>e.type==='draught')){
               issue(copy,{type:'wear',item:lamp.id});
               issue(copy,{type:'search',room:here.id});
-              if(advance(copy,6).some(e=>e.type==='passage')) {
+              if(advance(copy,14).some(e=>e.type==='passage')) {
                 const loose=copy.hero.items.find(i=>i.place.type==='floor' && i.place.room===here.id &&
                   !check(copy,{type:'pickUp',item:i.id}) && i.def!=='pouch' && !['health','tonic'].includes(i.def));
                 if(loose) result.secret={save:start,id:lamp.id,loose:loose.id};
@@ -83,8 +83,8 @@ export async function inspectSenses({open,folder,summary}) {
   }
   const drops=await open(found.search);
   await wait(650);
-  await drops.click('.map-action[data-action="search"]');
-  await step(drops,6);
+  await drops.click(searchSelector(found.search));
+  await step(drops,14);
   const item=await drops.waitForSelector('.ground-item.hop');
   const id=await item.evaluate(el=>el.dataset.item);
   const selector='.ground-item[data-item="'+id+'"]';
@@ -92,9 +92,9 @@ export async function inspectSenses({open,folder,summary}) {
   await shot(drops,'09-drop-mid-hop');
   await item.evaluate(el=>{el.classList.remove('hop');el.style.removeProperty('transform');});
   await drops.hover(selector);
-  await drops.waitForSelector('body>.item-card:not([hidden]) footer');
+  await drops.waitForSelector('.thing-name:not([hidden])');
   await shot(drops,'10-floor-card');
-  await drops.click(selector);
+  await drops.click(selector);await approach(drops);
   await drops.waitForFunction(id=>!document.querySelector('.ground-item[data-item="'+id+'"]'),{},id);
   const startRoom=found.search.hero.at;
   const remaining=await drops.$('.ground-item');
@@ -103,12 +103,11 @@ export async function inspectSenses({open,folder,summary}) {
   assert.ok(remaining && next!==undefined);
   const otherId=await drops.evaluate(room=>window.__game.state().hero.items.find(i=>i.place.type==='floor' && i.place.room===room).id,startRoom);
   await selectRoom(drops,next);
-  await drops.click('.map-action[data-action="go"]');
-  await step(drops,3);await turn(drops);
+  await approach(drops);await turn(drops);
   assert.equal(await drops.evaluate(()=>window.__game.state().hero.at),next);
   await drops.click('.ground-item[data-item="'+otherId+'"]');
   assert.equal(await drops.evaluate(()=>window.__game.state().act.after.type),'pickUp');
-  await step(drops,3);await turn(drops);
+  await approach(drops);await turn(drops);
   assert.equal(await drops.evaluate(()=>window.__game.state().hero.at),startRoom);
   assert.equal(await drops.$('.ground-item[data-item="'+otherId+'"]'),null);
   await drops.close();
@@ -118,11 +117,10 @@ export async function inspectSenses({open,folder,summary}) {
   const blocked='.ground-item[data-item="'+found.full.id+'"]';
   const before=await full.evaluate(()=>window.__game.state());
   await full.hover(blocked);
-  await full.waitForSelector('body>.item-card:not([hidden]) section');
+  await full.waitForSelector('.thing-name:not([hidden])');
   await shot(full,'11a-equipment-card');
   await full.click(blocked);
-  await freezeHop(full,blocked);
-  assert.equal(await full.$eval(blocked,el=>el.dataset.feedback),'No room');
+  assert.match(await full.$eval('.thing-name',el=>el.textContent),/no room/i);
   assert.deepEqual(await full.evaluate(()=>window.__game.state()),before);
   await shot(full,'11-no-room');
   await full.close();
@@ -143,32 +141,17 @@ export async function inspectSenses({open,folder,summary}) {
   const secret=await open(found.secret.save);
   const room=found.secret.save.hero.at;
   await wait(650);
-  const search='.map-action[data-action="search"]';
-  await secret.click(search);
-  await step(secret,6);await turn(secret);
+  await secret.click(searchSelector(found.secret.save));await step(secret,14);await turn(secret);
   assert.equal(await secret.evaluate(id=>window.__game.state().rooms[id].draught,room),true);
-  assert.equal(await secret.$eval(search,b=>b.getAttribute('aria-disabled')),'true');
-  await secret.mouse.move(2,2);await secret.hover(search);await secret.waitForSelector('#action-cost:not([hidden])');
-  assert.match(await secret.$eval('#action-cost',e=>e.textContent),/Needs sharper senses/);
-  const face=await secret.evaluate(id=>{
-    const game=window.__game, s=game.state(), r=s.rooms[id], p=s.passages.find(p=>!p.found && [p.a,p.b].includes(id));
-    const other=s.rooms[p.a===id?p.b:p.a], center=game.roomPoint(id), end=game.roomPoint(other.id);
-    const map=document.querySelector('#map canvas').getBoundingClientRect();
-    return {x:map.x+center.x+(end.x-center.x)*95/246,y:map.y+center.y+(end.y-center.y)*54/166};
-  },room);
-  // Dismiss the focused refusal card before inspecting the draught on the wall itself.
-  await selectRoom(secret,room);
-  await secret.mouse.move(face.x,face.y);
-  await secret.waitForFunction(()=>{
-    const hint=document.querySelector('.map-hint');
-    return hint.getClientRects().length && hint.textContent.includes('draught');
-  });
+  const search='[data-thing="draught-'+room+'"]';
+  await secret.hover(search);await turn(secret);
+  assert.match(await secret.$eval('.thing-name',e=>e.textContent),/Needs sharper senses/);
   await shot(secret,'13-draught');
   await secret.click('#openPack');
   await secret.click('#items .piece[data-item="'+found.secret.id+'"]',{button:'right'});
   await secret.click('#closePack');
   await secret.click(search);
-  await step(secret,6);await turn(secret);
+  await step(secret,14);await turn(secret);
   assert.equal(await secret.evaluate(()=>window.__game.state().passages[1].found),true);
   await shot(secret,'14-found-passage');
   await secret.setViewport({width:420,height:800,isMobile:true,hasTouch:true});
@@ -181,7 +164,7 @@ export async function inspectSenses({open,folder,summary}) {
     const r=el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   }),'the middle of the item is a touch target');
-  await secret.tap(looseSelector);
+  await secret.tap(looseSelector);await approach(secret);
   await secret.waitForFunction(id=>window.__game.state().hero.items.find(i=>i.id===id)?.place.type==='pack',{},loose);
   await secret.close();
   summary.senses={drop:found.search.seed,noRoom:found.full.save.seed,rustle:found.rustle.save.seed,passage:found.secret.save.seed};

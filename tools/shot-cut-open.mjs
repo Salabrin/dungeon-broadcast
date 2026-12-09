@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames} from './capture.mjs';
 
-const {createGame,grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url)));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -48,7 +48,7 @@ async function frameEdge(page,a,b,zoom=1.5) {
 const state=()=>{const s=createGame(7);s.groups=[];return s;};
 function known(s){for(const r of s.rooms)if(!r.sealed)r.knowledge='cleared';}
 
-await capture('p13-cut-open',11,legacy,async({open,folder,summary,clock})=>{
+await capture('p13-cut-open',12,legacy,async({open,folder,summary,clock})=>{
   const snap=(p,name,clip)=>p.screenshot({path:folder+'/'+name+'.png',clip});
   const s=state();known(s);
   const door=s.edges.find(e=>e.kind==='door' && !e.obstacle && e.a>=3 && e.b===e.a+1);
@@ -113,8 +113,8 @@ await capture('p13-cut-open',11,legacy,async({open,folder,summary,clock})=>{
     const p=await open(s);
     await snap(p,'arch-containers-both-sides',await frameEdge(p,left.id,right.id));await p.close();
     const layout=[];
-    for(const [r,x,def] of [[left,211,'pickaxe'],[right,19,'ring']]){
-      const item=grant(s,def);item.place={type:'floor',room:r.id};
+    for(const [r,x,def] of [[left,203,'pickaxe'],[right,27,'ring']]){
+      const item=grant(s,def);item.place={type:'floor',room:r.id};item.step=(x-27)/22;
       layout.push({id:item.id,room:r.id,x,row:0,size:24});
       s.gifts.crates.push({id:s.gifts.crates.length,room:r.id,tier:'common',def:'pot',pending:false,opened:false});
     }
@@ -141,7 +141,7 @@ await capture('p13-cut-open',11,legacy,async({open,folder,summary,clock})=>{
       link.kind='wall';from=s.rooms[link.a].row<s.rooms[link.b].row?link.a:link.b;
       to=from===link.a?link.b:link.a;s.rooms[to].sealed=true;
     }
-    s.hero.at=from;s.rooms[from].knowledge='cleared';s.rooms[to].knowledge='unknown';s.rooms[to].wallKnown=true;
+    s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.rooms[from].knowledge='cleared';s.rooms[to].knowledge='unknown';s.rooms[to].wallKnown=true;
     assert.equal(issue(s,{type:'pickUp',item:grant(s,'pickaxe').id}),null);
     const p=await open(s),clip=await frameEdge(p,from,to);
     await snap(p,axis+'-0-crack',clip);
@@ -152,7 +152,7 @@ await capture('p13-cut-open',11,legacy,async({open,folder,summary,clock})=>{
     },{from,to});assert.ok(cost);
     for(let i=0;i<3;i++){
       await p.evaluate(dt=>window.__game.advance(dt),i===0?.2:cost/3);await frames(p);
-      assert.ok(await p.$('.map-action[data-state=running]'));
+      assert.ok(await p.$('.work-count:not([hidden])'));
       await snap(p,axis+'-'+(i+1)+'-work',clip);
     }
     await p.evaluate(dt=>window.__game.advance(dt),cost/3+.2);await frames(p);

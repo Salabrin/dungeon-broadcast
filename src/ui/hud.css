@@ -77,11 +77,6 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 #inventory>#breaches{grid-column:1/-1}
 @media(max-width:600px){#breaches button{gap:4px 12px;flex-wrap:wrap}#breaches strong{font-size:14px}}
 
-.edge-mark[data-kind=cracked] i{background:#f19a77;opacity:1}
-.edge-mark[data-kind=cracked]{border-color:#be8973}
-.map-hint{z-index:3}
-#map:has(.edge-hint:not(.map-hint):not([hidden])) .map-hint{display:none}
-.enemy-card .stat{display:flex;justify-content:space-between}
 
 .mapcol{position:relative;background:#252a34 url('../view/masonry.svg') repeat}
 #viewer-rail{position:relative;z-index:9;pointer-events:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;padding:4px 8px}
@@ -121,7 +116,7 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 .thing-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .thing-hit{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border-radius:4px}
-.thing-hit.outlined,.ground-item:hover,.map-crate:hover{outline:1.5px solid #f3d390}
+.thing-hit.outlined,.ground-item.outlined,.map-crate.outlined{outline:1.5px solid #f3d390}
 .thing-name,.work-count,.door-choices{position:absolute;z-index:8}
 .thing-name,.work-count{pointer-events:none;color:#fff0d2;background:#171a20ed;border:1px solid #8e7650;border-radius:4px;padding:3px 7px;font-size:13px;max-width:calc(100% - 8px)}
 .work-count,.door-choices{transform:translate(-50%,-100%)}

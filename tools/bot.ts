@@ -2,7 +2,7 @@
 import { play, type Policy } from './botlib';
 
 const seeds = Number(process.argv[2] ?? 20);
-for (const policy of ['hands', 'tool', 'rush', 'careful', 'bold'] as Policy[]) {
+for (const policy of ['hands', 'tool', 'builder', 'rush', 'careful', 'bold'] as Policy[]) {
   const runs = Array.from({ length: seeds }, (_, i) => play(i + 1, policy));
   const avg = (f: (r: (typeof runs)[number]) => number): string => (runs.reduce((n, r) => n + f(r), 0) / runs.length).toFixed(1);
   const wins = runs.filter((r) => r.won).length;

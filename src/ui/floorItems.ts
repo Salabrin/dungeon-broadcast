@@ -89,7 +89,13 @@ export function createFloorItems() {
       for(const i of pile) {
         const x=stepX(i.step ?? 4);
         const types=rows.get(x) ?? new Map<string,number>(), key=i.def+'/'+i.level;
-        const row=types.get(key) ?? types.size;
+        let row=types.get(key);
+        if(row===undefined) {
+          const taken=new Set<number>();
+          for(const [near,occupied] of rows) if(Math.abs(near-x)<24)
+            for(const used of occupied.values()) taken.add(used);
+          row=0;while(taken.has(row)) row++;
+        }
         types.set(key,row);rows.set(x,types);
         rests.set(i.id,{id:i.id,room:id,x,row,size:24});
       }

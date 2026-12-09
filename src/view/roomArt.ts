@@ -86,8 +86,6 @@ const marks:Record<string,Part[]> = {
   silhouette:[['M2 26q-2-10 5-15l-1-7 7 4q11-4 13 8l3 10z','#151c25','#94a0b0',1.8]],
 };
 for(const [key,parts] of Object.entries(marks)) shapes[key]={w:32,h:32,parts};
-const positions=[17,43,105,146,180];
-export const containerX=(index:number)=>positions[index]!;
 export class RoomArt {
   private images:Phaser.GameObjects.Image[]=[];
   private used=0;

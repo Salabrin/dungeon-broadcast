@@ -32,6 +32,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
   let things=new Map<string,Thing>(), door:Thing|undefined, selected='', refusal:Refusal|null=null;
   let drag:{id:number;start:Point;last:Point;moved:boolean;held:boolean;key:string}|undefined;
   let timer=0,menuKey='',mouse=true;
+  let refusedFloor:Point|undefined;
   const coords=(e:PointerEvent)=>{const b=map.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
   function hit(el:EventTarget|null) {
     if(!(el instanceof Element)) return '';
@@ -49,7 +50,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     return {key,name:node.getAttribute('aria-label') ?? '',room,x:0,y:0,w:0,h:0,order:gift?{type:'openCrate',crate:id}:{type:'pickUp',item:id}};
   }
   function choose(t:Thing) {
-    door=undefined;menu.hidden=true;selected=t.key;refusal=null;
+    refusedFloor=undefined;door=undefined;menu.hidden=true;selected=t.key;refusal=null;
     if(t.order) {refusal=host.order(t.order);if(!refusal) selected='';return;}
     if(t.to===undefined) return;
     const s=host.state(),step=edgeStep(s.rooms[t.room]!,s.rooms[t.to]!);
@@ -57,7 +58,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       refusal=host.order({type:'go',room:t.room,step});
     if(!refusal) door=t;
   }
-  function hide(){selected='';refusal=null;clearTimeout(timer);}
+  function hide(){refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
   map.addEventListener('pointerdown',e=>{
     if(e.button!==0 || (e.target as Element).closest('.door-choices')) return;
     const p=coords(e),key=hit(e.target);
@@ -67,7 +68,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
   });
   map.addEventListener('pointermove',e=>{
     const p=coords(e);
-    if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);if(k!==selected){selected=k;refusal=null;}}return;}
+    if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);if(k!==selected || refusedFloor){hide();selected=k;}}return;}
     if(drag.id!==e.pointerId) return;
     if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>6) {drag.moved=true;hide();door=undefined;}
     if(drag.moved) host.pan(p.x-drag.last.x,p.y-drag.last.y);
@@ -81,7 +82,11 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(d.moved || d.held) return;
     const t=get(d.key);
     if(t) choose(t);
-    else {hide();door=undefined;const o=host.floor(coords(e));if(o) host.order(o);}
+    else {
+      hide();door=undefined;
+      const p=coords(e),o=host.floor(p);
+      if(o){refusal=host.order(o);if(refusal) refusedFloor=p;}
+    }
     if(!mouse && !refusal) selected='';
   });
   map.addEventListener('contextmenu',e=>e.preventDefault());
@@ -98,8 +103,18 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     }
     for(const [key,el] of nodes) if(!things.has(key)){el.remove();nodes.delete(key);}
     const t=selected?get(selected):undefined;line.hidden=!t;
+    for(const el of map.querySelectorAll<HTMLElement>('.ground-item,.map-crate')) el.classList.toggle('outlined',!!selected && hit(el)===selected);
     if(t){
-      const known=s.rooms[t.room]!.scouted || s.rooms[t.room]!.visited;
+      const room=s.rooms[t.room]!,o=t.order;
+      let step:number|undefined;
+      if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
+      else if(o?.type==='search') step=room.containerSteps[o.container ?? 0];
+      else if(o?.type==='go') step=o.step;
+      else if(o?.type==='camp') step=room.campStep;
+      else if(o?.type==='pickUp') step=s.hero.items.find(i=>i.id===o.item)?.step;
+      else if(o?.type==='openCrate') step=s.gifts.crates[o.crate]?.step;
+      const known=room.scouted || (step!==undefined && (room.stoodAt & (1<<step))!==0) ||
+        (t.to!==undefined && s.rooms[t.to].scouted);
       const why=refusal ?? (known && t.order?check(s,t.order):null);
       const reason=why==='noPickaxe'?names.needsPick:why?REFUSAL[why]:'';
       line.textContent=t.name+(reason?' · '+reason:'');
@@ -107,6 +122,11 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       if(el){const b=el.getBoundingClientRect(),m=map.getBoundingClientRect();
         line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left-m.left+b.width/2-line.offsetWidth/2))+'px';
         line.style.top=Math.max(2,b.top-m.top-line.offsetHeight-4)+'px';}
+    }
+    if(refusedFloor && refusal){
+      line.hidden=false;line.textContent=REFUSAL[refusal];
+      line.style.left=Math.max(3,Math.min(map.clientWidth-line.offsetWidth-3,refusedFloor.x-line.offsetWidth/2))+'px';
+      line.style.top=Math.max(2,refusedFloor.y-line.offsetHeight-4)+'px';
     }
     if(door) {
       const current=things.get(door.key);

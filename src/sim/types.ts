@@ -49,6 +49,7 @@ export interface Room {
   containerSteps: number[];
   campStep: number;
   gateStep: number;
+  stoodAt:number;
   wallSteps: {left:number;right:number;vertical:number};
   wallKnown: boolean;
   memory: Sighting;
