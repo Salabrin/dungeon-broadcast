@@ -53,6 +53,7 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
   } else {
     item.place={type:'floor',room:s.hero.at};
     item.source={kind:'feet'};
+    events.push({type:'floorDrop',id:item.id});
     events.push({type:'left',item:item.def});
   }
 }
@@ -66,7 +67,8 @@ export function grant(s: GameState, def: string, events: GameEvent[] = []) {
 
 export const statKeys=['atk','def','sight','stamina'] as const;
 export type GearStat=typeof statKeys[number];
-export const headline = (item: Item) => statKeys.find(key=>!!ITEMS[item.def]![key]);
+export const headline = (item: Item) => statKeys.find(key=>!!ITEMS[item.def]![key]) ??
+  (item.def==='ribbon' && item.level>0 ? 'stamina' : undefined);
 export function bonus(item: Item, stat: GearStat) {
   return (ITEMS[item.def]![stat] ?? 0) + (headline(item) === stat ? item.level : 0);
 }
@@ -106,7 +108,9 @@ export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
     return s.act.type==='fight' && p.type!=='pocket' ? 'packInFight' : null;
   }
   if (s.act.type==='fight') return 'busyFighting';
-  if (((s.act.type==='dig' || (s.act.type==='work' && s.act.order.method === 'pickaxe')) && i.id===usablePickaxe(s)?.id) && p.type==='pack' && (order.type==='leave' || order.type==='merge')) return 'toolBusy';
+  const workingTool = s.act.type==='work' && s.act.order.method==='pickaxe' ? s.act.toolId??usablePickaxe(s)?.id
+    : s.act.type==='dig' ? usablePickaxe(s)?.id : undefined;
+  if (i.id===workingTool && (order.type==='leave' || order.type==='merge')) return 'toolBusy';
   switch (order.type) {
     case 'move': return fits(s,i,order.x,order.y,order.turn) ? null : 'noFit';
     case 'turn': return p.type==='pack' && fits(s,i,p.x,p.y,order.turn) ? null : 'noFit';
@@ -146,7 +150,9 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
     case 'move': i.place={type:'pack',x:order.x,y:order.y}; i.turn=order.turn; break;
     case 'turn': i.turn=order.turn; break;
     case 'pocket': i.place={type:'pocket',index:order.index ?? freePocket(s)!}; break;
-    case 'leave': i.source={kind:'feet'}; i.place={type:'floor',room:s.hero.at}; break;
+    case 'leave':
+      i.source={kind:'feet'}; i.place={type:'floor',room:s.hero.at};
+      events.push({type:'floorDrop',id:i.id});break;
     case 'pickUp': {
       const stack = ITEMS[i.def]!.slot === 'draught' && items.find(other =>
         other.def === i.def && other.place.type === 'pack' && other.count + i.count <= RULES.stackCap);

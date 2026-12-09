@@ -38,8 +38,11 @@ function checkpoints() {
             if(advance(copy,6).some(e=>e.type==='draught')){
               issue(copy,{type:'wear',item:lamp.id});
               issue(copy,{type:'search',room:here.id});
-              if(advance(copy,6).some(e=>e.type==='passage') && copy.hero.items.some(i=>i.place.type==='floor' &&
-                i.place.room===here.id && !check(copy,{type:'pickUp',item:i.id}))) result.secret={save:start,id:lamp.id};
+              if(advance(copy,6).some(e=>e.type==='passage')) {
+                const loose=copy.hero.items.find(i=>i.place.type==='floor' && i.place.room===here.id &&
+                  !check(copy,{type:'pickUp',item:i.id}) && i.def!=='pouch' && !['health','tonic'].includes(i.def));
+                if(loose) result.secret={save:start,id:lamp.id,loose:loose.id};
+              }
             }
           }
         }
@@ -171,7 +174,7 @@ export async function inspectSenses({open,folder,summary}) {
   await secret.setViewport({width:420,height:800,isMobile:true,hasTouch:true});
   await wait(850);
   await shot(secret,'15-phone-passage');
-  const loose=await secret.evaluate(()=>{const s=window.__game.state();return s.hero.items.find(i=>i.place.type==='floor' && i.place.room===s.hero.at)?.id;});
+  const loose=found.secret.loose;
   assert.ok(loose);
   const looseSelector='.ground-item[data-item="'+loose+'"]';
   assert.ok(await secret.$eval(looseSelector,el=>{

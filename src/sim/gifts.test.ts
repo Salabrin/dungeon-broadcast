@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { solidWall } from './obstacles';
+import { bonus, usablePickaxe } from './pack';
 import { advance, createGame, issue } from './game';
 import { rewardGain, threshold, tickSurge, tierAt } from './gifts';
 import { grant } from './pack';
@@ -98,7 +100,7 @@ it('doubles first-kind only and amplifies qualifying gains and losses with the h
 });
 it('protects only the first floor KO and only while wearing the ring',()=>{
   const s=createGame(2);s.stats.knockouts=1;s.viewers.count=200;wear(s,'encoreRing');
-  expect(pulse(s,{type:'ko'})).toHaveLength(0);s.stats.knockouts++;
+  expect(pulse(s,{type:'ko'})[0]).toMatchObject({amount:0,total:200,marks:['encoreRing']});s.stats.knockouts++;
   expect(pulse(s,{type:'ko'})[0]?.amount).toBe(-20);
 });
 it('defers quiet to 20 seconds with the ribbon and excludes walking with boots',()=>{
@@ -134,6 +136,33 @@ it.each(['remembered','empty'])('no wall spike for %s',why=>{
   const {s,order}=wall(2);
   if (why==='empty') s.groups=[]; else s.rooms[order.to]!.memory.present=true;
   issue(s,order);expect(s.gifts.wallSpikes).toEqual([]);
+});
+it('fires when work on a solid wall starts, never for a remembered question plate',()=>{
+  const s=createGame(3),from=s.rooms.find(a=>s.rooms.some(b=>solidWall(s,a.id,b.id)))!.id;
+  const to=s.rooms.find(r=>solidWall(s,from,r.id))!.id,order={type:'edge',from,to,method:'pickaxe'} as const;
+  s.hero.at=from;const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
+  issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
+  const known=reload(s);Object.assign(known.rooms[to]!.memory,{present:true,foes:g.foes,lo:0,hi:0});
+  expect(issue(known,order)).toBeNull();expect(known.viewers.changes).toHaveLength(0);
+  s.rooms[to]!.memory.present=false;
+  expect(issue(s,order)).toBeNull();expect(s.viewers.changes[0]!.reasons).toEqual(['wallSpike']);
+  expect(s.time).toBe(0);
+});
+it('keeps the working pick on a mid-job pickup and pays five percent even on its last use',()=>{
+  const {s,order}=wall(0),gold=usablePickaxe(s)!;issue(s,{type:'leave',item:gold.id});
+  const normal=grant(s,'pickaxe');issue(s,{type:'pickUp',item:normal.id});issue(s,order);
+  issue(s,{type:'pickUp',item:gold.id});expect(issue(s,{type:'leave',item:normal.id})).toBe('toolBusy');
+  expect(advance(s,10).filter(e=>e.type==='viewers' && e.marks?.includes('gildedPick'))).toHaveLength(0);
+  expect(gold.usesLeft).toBe(6);expect(normal.usesLeft).toBe(2);
+  const other=wall(0);usablePickaxe(other.s)!.usesLeft=1;issue(other.s,other.order);
+  expect(advance(other.s,10)).toContainEqual(expect.objectContaining({type:'viewers',marks:['gildedPick'],amount:10}));
+  expect(usablePickaxe(other.s)).toBeUndefined();
+});
+it('merging a ribbon improves its stat once and leaves the quiet delay at twenty seconds',()=>{
+  const s=createGame(6);s.groups=[];s.viewers.count=200;
+  const ribbon=wear(s,'ribbon');expect(bonus(ribbon,'stamina')).toBe(0);
+  issue(s,{type:'merge',item:grant(s,'ribbon').id,target:ribbon.id});expect(bonus(ribbon,'stamina')).toBe(1);
+  advance(s,19.9);expect(s.viewers.count).toBe(200);advance(s,.1);expect(s.viewers.count).toBe(199);
 });
 it('rounds fractional thresholds up and leaves overflow by its own crate',()=>{
   expect(threshold(131,30)).toBe(171);

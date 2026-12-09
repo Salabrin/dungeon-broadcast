@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
-import { shellText, buildStamp, winText, mapHelp } from './ui/strings';
+import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
+import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
 import { createViewerChip, floorViewers } from './ui/viewers';
 import { createHud } from './ui/hud';
@@ -10,15 +11,19 @@ declare const __BUILD__: string;
 const SAVE_KEY = 'dungeon-broadcast-save-v1';
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
+type FloorLayout=import('./ui/floorItems').FloorLayout;
+let loadedLayout:FloorLayout=[];
 function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
-    return saved && saved.v === 10 && saved.state?.viewers && Array.isArray(saved.state?.rooms) ? saved.state : null;
+    const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState; layout?:FloorLayout }) : null;
+    if (saved?.v!==11 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    loadedLayout=saved.layout??[];
+    return saved.state;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 10, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 11, state, layout: scene.floorLayout() })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -29,7 +34,7 @@ document.querySelector('.speed')!.setAttribute('aria-label', shellText.speed);
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
 let state = load() ?? createGame(freshSeed());
-save(state); // Replace a previous-format save as soon as the new floor exists.
+const opening=createOpening();
 let selected: RoomId | null = null;
 let speed = 1;
 let sinceSave = 0;
@@ -52,6 +57,13 @@ const pack = createPack({state:()=>state,order:o=>{
 
 const scene = new FloorScene({
   order: mapOrder,
+  layout:loadedLayout,
+  openCrate:id=>{
+    const next=state.hero.nextItem;
+    if(issue(state,{type:'openCrate',crate:id},pending)) return;
+    opening.open(state,state.gifts.crates[id]!,state.hero.items.find(i=>i.id===next)!);
+    save(state);
+  },
   collect: id => {
     const why=issue(state,{type:'pickUp',item:id},pending);
     scene.invalidateActions();
@@ -62,6 +74,7 @@ const scene = new FloorScene({
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
+    if (opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
     refreshViewers(state);
@@ -75,10 +88,17 @@ const scene = new FloorScene({
   },
 });
 
+save(state);
 function showWin(): void {
   if ($('win').classList.contains('on')) return;
   $('win-viewers').innerHTML = floorViewers(state);
   $('ws').textContent = winText(state);
+  for(const c of state.gifts.crates.filter(c=>!c.opened && c.room===state.hero.at)) {
+    const button=document.createElement('button');
+    button.textContent=giftText.open+' · '+giftText.tiers[c.tier]+' '+giftText.crate;
+    button.onclick=()=>{scene.openGift(c.id);button.remove();};
+    $('win-viewers').append(button);
+  }
   $('win').classList.add('on');
 }
 function newFloor(): void {

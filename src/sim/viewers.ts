@@ -38,13 +38,18 @@ export function createViewers(): Viewers {
 function change(s: GameState, events: GameEvent[], room: number, percent: number,
                 reasons: ViewerReason[], kind?: string, maxLoss = Infinity, marks:string[] = []) {
   const v = s.viewers;
-  if (Math.abs(percent)>=V.bigPercent && worn(s,'headlineHalberd')) {
-    percent*=G.halberdMultiplier;
-    marks.push('headlineHalberd');
+  const roundedAmount = (rate:number) => {
+    if (!rate) return 0;
+    const magnitude=Math.max(1,Math.round(v.count*Math.abs(rate)/100));
+    return rate>0 ? magnitude : -Math.min(magnitude,v.count-V.entry,maxLoss);
+  };
+  let amount=roundedAmount(percent);
+  if (Math.abs(amount)*100>=V.bigPercent*v.count && worn(s,'headlineHalberd')) {
+    const larger=roundedAmount(percent*G.halberdMultiplier);
+    if (larger!==amount) marks.push('headlineHalberd');
+    amount=larger;
   }
-  const rounded = Math.max(1, Math.round(v.count * Math.abs(percent) / 100));
-  const amount = percent > 0 ? rounded : -Math.min(rounded, v.count - V.entry, maxLoss);
-  if (!amount) return 0;
+  if (!amount && !marks.includes('encoreRing')) return 0;
   const total = v.count + amount;
   const entry: ViewerChange = {time:s.time, room, amount, total, reasons,
     ...(marks.length ? {marks} : {}),
@@ -152,8 +157,9 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
         break;
       case 'fightWon': wonFight(s, events, e.room); break;
       case 'ko':
-        if (s.stats.knockouts!==1 || !worn(s,'encoreRing'))
-          change(s, events, s.hero.at, V.ko, ['ko']);
+        if (s.stats.knockouts===1 && worn(s,'encoreRing') && v.count>V.entry)
+          change(s,events,s.hero.at,0,['ko'],undefined,Infinity,['encoreRing']);
+        else change(s,events,s.hero.at,V.ko,['ko']);
         breakStreak(s);
         break;
       case 'campBuilt': v.streak = 0; break;

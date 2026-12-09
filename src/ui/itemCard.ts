@@ -1,5 +1,5 @@
 import { ITEMS, RULES, footprint, headline, bonus, statKeys, changeIfWorn, type GameState, type Item } from '../sim';
-import { ITEM, packText as T } from './strings';
+import { giftText, giftEffect, ITEM, packText as T } from './strings';
 
 const icons: Record<string,string> = {
   pouch:'M9 8h14l-2 5q8 9 3 14H8q-5-6 3-14z M10 13h12', ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
@@ -21,7 +21,11 @@ const hues:Record<string,string> = {
   shield:'#97b7c8',body:'#a1c4be',head:'#d0c3ad',hands:'#c7b298',belt:'#d6ad80',tool:'#dfbd86',
   feet:'#ccb39d',legs:'#a1b3c9',ring1:'#d9c390',neck:'#9fcaca',
 };
-export const icon=(item:Item)=>`<svg style="color:${hues[item.def]??hues[ITEMS[item.def]!.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[item.def]??icons[ITEMS[item.def]!.slot]}" /></svg>`;
+export const tierInk={common:'#c2c9d1',uncommon:'#82dc9e',rare:'#79b9ff',epic:'#cd94ff',legendary:'#ffd06d'};
+export const giftInk=(def:string)=>{const tier=ITEMS[def]?.giftTier; return tier && tierInk[tier];};
+export const itemGlyph=(def:string)=>icons[def]??icons[ITEMS[def]!.slot];
+export const markIcon=(def:string)=>`<svg width="14" height="14" viewBox="0 0 32 32" class="gift-mark" style="color:${giftInk(def)}"><title>${ITEM[def]}</title><path d="${itemGlyph(def)}"/></svg>`;
+export const icon=(item:Item)=>`<svg style="color:${giftInk(item.def)??hues[item.def]??hues[ITEMS[item.def]!.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[item.def]??icons[ITEMS[item.def]!.slot]}" /></svg>`;
 export const name=(i:Item)=>ITEM[i.def]+(i.level?' +'+i.level:'');
 const cells=(i:Item)=>footprint(i.def,i.turn);
 export const dimensions=(shape:readonly (readonly [number,number])[])=>[1+Math.max(...shape.map(c=>c[0])),1+Math.max(...shape.map(c=>c[1]))];
@@ -42,8 +46,10 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
   if(d.restore && i.place.type!=='floor') keys.push(keycap('D',T.controls.drink));
   if(!map && i.place.type==='floor') keys.push(keycap('2×',T.controls.pickUp));
   const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?T.stack+' '+i.count+'/'+RULES.stackCap:''].filter(Boolean).join(' · ');
+  card.style.borderColor=giftInk(i.def)??'';
+  if (d.giftTier) extras.unshift(giftText.tiers[d.giftTier],giftEffect[i.def]!);
   card.innerHTML=`<strong>${name(i)}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
-    <div class="headline"><b>${big}</b> ${label}</div>${extras.map(t=>'<div>'+t+'</div>').join('')}
+    ${stat || d.uses || !d.giftTier ? `<div class="headline"><b>${big}</b> ${label}</div>` : ''}${extras.map(t=>'<div>'+t+'</div>').join('')}
     ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(name).join(', ')}</small>`:''}</section>`:''}
     <footer>${keys.join('')}</footer>`;
   placeCard(card,x,y);

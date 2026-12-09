@@ -56,7 +56,7 @@ export function wearTool(s: GameState, tool: Item, events: GameEvent[]) {
   }
 }
 
-export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
+export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], toolId?:number) {
   const edge = edgeBetween(s,o.from,o.to);
   if (o.method === 'build') {
     edge!.barricade = {};
@@ -67,7 +67,7 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
       events.push({type:'barricadeRemoved',room:o.from});
     }
   } else {
-    const tool = o.method === 'pickaxe' ? usablePickaxe(s) : undefined;
+    const tool = toolId===undefined ? (o.method==='pickaxe' ? usablePickaxe(s) : undefined) : s.hero.items.find(i=>i.id===toolId);
     if (tool) wearTool(s,tool,events);
     const wall = !edge || edge.kind === 'wall';
     if (edge?.kind === 'wall') {

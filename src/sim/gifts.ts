@@ -33,12 +33,15 @@ export function releaseCrates(s:GameState) {
 export function openCrate(s:GameState,id:number,events:GameEvent[]) {
   const crate=s.gifts.crates[id]!;
   crate.opened=true;
-  const item=grant(s,crate.def,events);
+  const item=grant(s,crate.def);
   const fit=firstFit(s,item);
   if (fit) {
     item.place={type:'pack',x:fit.x,y:fit.y};
     item.turn=fit.turn;
-  } else item.source={kind:'crate',index:id};
+  } else {
+    item.source={kind:'crate',index:id};
+    events.push({type:'loot',item:item.def,id:item.id});
+  }
 }
 export function tickSurge(s:GameState) {
   const g=s.gifts;

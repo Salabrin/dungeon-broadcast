@@ -1,3 +1,4 @@
+import { createCrateLayer } from '../ui/gifts';
 import { ActorMask } from './actorMask';
 import { createViewerFlights } from '../ui/viewerFlights';
 import { createMapActions } from '../ui/mapActions';
@@ -16,6 +17,8 @@ import { foeHeight, foeParts, heroParts, type Part } from './looks';
 export interface SceneHost {
   state(): GameState;
   order(order: Order): void;
+  layout:import('../ui/floorItems').FloorLayout;
+  openCrate(id:number):void;
   collect(id:number): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -56,8 +59,8 @@ export class FloorScene extends Phaser.Scene {
     const ground=groundY(r);
     if(p.kind==='search') {
       const count=containerCount(r);
-      const cluster=count ? (containerX(0)+containerX(Math.min(2,count-1)))/2 : 22;
-      return this.project({x:roomX(r)+cluster,y:ground-(count?15:9)});
+      const cluster=count ? containerX(0)+5 : 22;
+      return this.project({x:roomX(r)+cluster,y:ground-(count?47:9)});
     }
     if(p.kind==='camp') return this.project({x:roomX(r)+W/2,y:ground-15});
     return this.project({x:roomX(r)+W/2+(p.kind==='scout'?30:-30),y:roomY(r)+H*.46});
@@ -90,7 +93,11 @@ export class FloorScene extends Phaser.Scene {
   }
   private actorMask = new ActorMask();
   private viewerFlights = createViewerFlights();
+  private crates=createCrateLayer(id=>this.openGift(id));
+  openGift(id:number){this.host.openCrate(id);}
   private floorItems = createFloorItems(id=>this.host.collect(id));
+  floorLayout(){return this.floorItems.layout();}
+
   private g!: Phaser.GameObjects.Graphics;
   private links!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
@@ -107,6 +114,7 @@ export class FloorScene extends Phaser.Scene {
 
   constructor(private host: SceneHost) {
     super('floor');
+    this.floorItems.restore(host.layout);
   }
 
   create(): void {
@@ -164,7 +172,7 @@ export class FloorScene extends Phaser.Scene {
   /** Forget everything drawn for the old floor. */
   reset(): void {
     this.flash.clear();
-    this.floorItems.reset();
+    this.floorItems.reset(); this.crates.reset();
     this.viewerFlights.reset();
     this.actions.close();
     this.follow = true;
@@ -224,6 +232,7 @@ export class FloorScene extends Phaser.Scene {
       const p=this.edgePosition(here,room);
       this.occupied.push({x:p.x,y:p.y+20/zoom,halfWidth:21/zoom,height:40/zoom});
     }
+    this.crates.update(s,id=>this.roomPoint(s.rooms[id]!),zoom);
     const blocks=this.floorItems.update(s,events,r=>this.roomPoint(r),this.cameras.main.zoom, (room,actorsOnly) => {
       const x=roomX(room), ground=groundY(room);
       return this.occupied.filter(b => (!actorsOnly || b.actor) && b.y >= ground-24 && b.y-b.height <= ground &&

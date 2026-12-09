@@ -1,8 +1,8 @@
 import { knownFloorItems, ITEMS, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, equipmentFigure } from '../view/looks';
-import { icon, name, dimensions, showItemCard } from './itemCard';
-import { shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
+import { giftInk, icon, name, dimensions, showItemCard } from './itemCard';
+import { giftEffect, shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
@@ -25,7 +25,7 @@ export function createPack(host:PackHost) {
   const itemById=(id:number)=>host.state().hero.items.find(i=>i.id===id);
   const itemElement=(target:EventTarget|null)=>(target instanceof Element?target.closest<HTMLElement>('[data-item]'):null);
   const cellSize=()=>rack.getBoundingClientRect().width/(RULES.packWidth+RULES.pouchWidth);
-  const place=(i:Item)=>`data-item="${i.id}" aria-label="${name(i)}"`;
+  const place=(i:Item)=>`data-item="${i.id}" ${giftEffect[i.def]?'title="'+giftEffect[i.def]+'"':''} aria-label="${name(i)}${giftEffect[i.def]?' · '+giftEffect[i.def]:''}"`;
   const badge=(i:Item,label=tag(i))=>`<i class="pack-icon">${icon(i)}<small>${label}</small></i>`;
   function socket(slot:Slot,item:Item|undefined) {
     const family=slot==='ring2' ? 'ring1' : slot;
@@ -46,7 +46,7 @@ export function createPack(host:PackHost) {
     const anchor=shape[Math.floor((shape.length-1)/2)]!;
     const blocks=shape.map(([x,y])=>{
       const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
-      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
+      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge};border-color:${giftInk(i.def)??''}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
     }).join('');
     // Use the longest unbroken row so a label never covers another piece's cells.
     let label = {x:0,y:0,width:0};

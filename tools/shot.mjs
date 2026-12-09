@@ -46,7 +46,7 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p08-fix2-earlier',10,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-fix2-earlier',11,legacy,async({open,folder,summary,clock})=>{
   await inspectSight({open,folder,summary});
   await inspectSlots({open,folder,summary});
   await inspectShow({open,folder,summary});
@@ -142,3 +142,4 @@ await capture('p08-fix2-earlier',10,legacy,async({open,folder,summary,clock})=>{
 // Run every suite even if a previous capture reported a failed check.
 await import('./shot-actions.mjs');
 await import('./shot-viewers.mjs');
+await import('./shot-gifts.mjs');

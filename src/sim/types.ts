@@ -100,7 +100,7 @@ export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: Ro
 
 export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
 
-export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number }
+export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number; toolId?:number }
 
 export type Activity =
   | EdgeWork
@@ -209,6 +209,7 @@ export type GameEvent =
   | { type: 'clear'; room: RoomId; empty: boolean }
   | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
   | { type: 'loot'; item: string; id: number; container?: number }
+  | { type:'floorDrop'; id:number }
   | { type: 'noRoom'; item: number }
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }

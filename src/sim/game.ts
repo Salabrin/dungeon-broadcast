@@ -222,7 +222,8 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     if (obstacle === 'wall' || obstacle === 'cracked') wallSpike(s,events,order.from,order.to);
     if (obstacle) hearExcavation(s);
     if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
-    const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0};
+    const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0,
+      ...(order.method==='pickaxe' ? {toolId:usablePickaxe(s)!.id} : {})};
     if (s.act.type === 'fight') s.act.removal = work;
     else s.act = work;
     return null;
@@ -317,7 +318,7 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
 function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
   work.t += dt;
   if (work.t + 1e-9 < work.duration) return false;
-  finishEdge(s,work.order,events);
+  finishEdge(s,work.order,events,work.toolId);
   refreshDirections(s);
   observe(s);
   return true;

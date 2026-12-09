@@ -21,8 +21,8 @@ async function measure(page,summary) {
         x=(x+d.x)/2+((dy ? wall ? 46 : 88 : 0)-dx*inset-(dy && kind==='build'?38:0))*z;
         y=(y+d.y)/2+((dx ? wall ? -33 : kind==='rubble' ? 0 : 43 : 0)-dy*inset-(dx && kind==='build'?38:0))*z;
       } else if(kind==='search') {
-        x+=({bare:22,ordinary:30,cluttered:61}[r.mark]-115)*z;
-        y+=(r.mark==='bare'?58:52)*z;
+        x+=({bare:22,ordinary:22,cluttered:22}[r.mark]-115)*z;
+        y+=(r.mark==='bare'?58:20)*z;
       } else if(kind==='camp') y+=52*z;
       else {x+=(kind==='scout'?30:-30)*z;y-=6*z;}
       const box=el.getBoundingClientRect();
@@ -104,6 +104,13 @@ export async function inspectFixedActions(open,base,folder,summary) {
   summary.markerErrorPx={};
   await measure(p,summary);await snap(p,'17-fixed-room');
   const layer='.action-layer', maskPatch=()=>patch(p,54,-22,16,16);
+  // Exercise the existing figure occlusion at a deliberate crossing. The resting marker
+  // now clears Mara, so it cannot supply the overlap sample for this compositor check.
+  const testMarker='.map-action[data-action=search] i';
+  await p.$eval(testMarker,el=>{
+    const z=(window.__game.roomPoint(1).x-window.__game.roomPoint(0).x)/246;
+    el.style.translate=(39*z)+'px '+(32*z)+'px';
+  });
   const behind=await maskPatch();
   await p.$eval(layer,e=>e.style.mask='none');
   const inFront=await maskPatch();
@@ -113,6 +120,7 @@ export async function inspectFixedActions(open,base,folder,summary) {
   const covered=behind.filter((v,i)=>v===figure[i] && v!==inFront[i]).length;
   assert.ok(covered>0 && changed(behind,figure)>0,'the figure covers only the overlapping part of the marker');
   summary.coveredMarkerPixels=covered;
+  await p.$eval(testMarker,el=>el.style.removeProperty('translate'));
   await p.hover('.map-action[data-action=through]');await p.waitForSelector('.secondary:not([hidden])');
   await measure(p,summary);await p.mouse.move(3,3);await p.keyboard.press('Escape');
   const search='.map-action[data-action=search]';
