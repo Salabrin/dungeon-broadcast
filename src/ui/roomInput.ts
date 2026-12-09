@@ -90,7 +90,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!mouse && !refusal) selected='';
   });
   map.addEventListener('contextmenu',e=>e.preventDefault());
-  function update(all:Thing[],job:{p:Point;seconds:number}|null) {
+  function update(all:Thing[],job:{key:string;p:Point;seconds:number}|null) {
     const s=host.state(),zoom=host.zoom();
     things=new Map(all.map(t=>[t.key,t]));
     for(const t of all) {
@@ -102,6 +102,8 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       el.classList.toggle('outlined',selected===t.key);
     }
     for(const [key,el] of nodes) if(!things.has(key)){el.remove();nodes.delete(key);}
+    count.hidden=!job;
+    if(job){const p=host.project(job.p);count.textContent=Math.ceil(Math.max(0,job.seconds)).toString();count.style.left=p.x+'px';count.style.top=p.y+'px';}
     const t=selected?get(selected):undefined;line.hidden=!t;
     for(const el of map.querySelectorAll<HTMLElement>('.ground-item,.map-crate')) el.classList.toggle('outlined',!!selected && hit(el)===selected);
     if(t){
@@ -115,13 +117,14 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       else if(o?.type==='openCrate') step=s.gifts.crates[o.crate]?.step;
       const known=room.scouted || (step!==undefined && (room.stoodAt & (1<<step))!==0) ||
         (t.to!==undefined && s.rooms[t.to].scouted);
-      const why=refusal ?? (known && t.order?check(s,t.order):null);
+      const why=refusal ?? (known && t.order && job?.key!==t.key?check(s,t.order):null);
       const reason=why==='noPickaxe'?names.needsPick:why?REFUSAL[why]:'';
       line.textContent=t.name+(reason?' · '+reason:'');
       const el=nodes.get(selected) ?? map.querySelector<HTMLElement>(selected.startsWith('item-')?'.ground-item[data-item="'+Number(selected.slice(5))+'"]':'.map-crate[data-crate="'+Number(selected.slice(5))+'"]');
       if(el){const b=el.getBoundingClientRect(),m=map.getBoundingClientRect();
         line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left-m.left+b.width/2-line.offsetWidth/2))+'px';
-        line.style.top=Math.max(2,b.top-m.top-line.offsetHeight-4)+'px';}
+        const top=job?.key===t.key?Math.min(b.top,count.getBoundingClientRect().top):b.top;
+        line.style.top=Math.max(2,top-m.top-line.offsetHeight-4)+'px';}
     }
     if(refusedFloor && refusal){
       line.hidden=false;line.textContent=REFUSAL[refusal];
@@ -147,8 +150,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
       }
     } else menuKey='';
-    count.hidden=!job;
-    if(job){const p=host.project(job.p);count.textContent=Math.ceil(Math.max(0,job.seconds)).toString();count.style.left=p.x+'px';count.style.top=p.y+'px';}
+
   }
   return {update,reset(){hide();door=undefined;menu.hidden=true;}};
 }

@@ -391,7 +391,7 @@ export class FloorScene extends Phaser.Scene {
       seconds=RULES.searchTime-a.t;
     } else if(a.type==='camp') {target=this.things.find(t=>t.key==='camp-'+r.id);seconds=RULES.campTime-a.t;}
     else return null;
-    return target?{p:{x:target.x,y:target.y-target.h/2-4},seconds}:null;
+    return target?{key:target.key,p:{x:target.x,y:target.y-target.h/2-4},seconds}:null;
   }
 
   private drawCamp(g: Phaser.GameObjects.Graphics, x: number, ground: number): void {

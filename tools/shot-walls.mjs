@@ -1,7 +1,7 @@
 import {selectRoom,edgeSelector,approach as reach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,check,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,advance,check,issue,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 
 function checkpoints() {
@@ -22,6 +22,11 @@ function checkpoints() {
           const why=check(s,{type:'edge',from,to:r.id,method:'pickaxe'});
           if(why==='noPickaxe') record('no-tool',r.id);
           if(!why){
+            // A patrol can now reach Mara while she walks over to the wall.
+            // Capture a naturally uninterrupted opening for the before/after pair.
+            const trial=structuredClone(s);
+            issue(trial,{type:'edge',from,to:r.id,method:'pickaxe'});
+            if(!advance(trial,24).some(e=>e.type==='edgeOpened' && e.wall)) continue;
             record(s.rooms[from].row===r.row?'door':'ladder',r.id);
             if(r.knowledge==='unknown') record('unseen',r.id);
           }
@@ -56,7 +61,11 @@ export async function inspectWalls({open,folder,summary}) {
       assert.equal(await p.evaluate(()=>window.__game.state().act.order.method),method);
       await step(p,3);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'work');
-      await p.hover(sel);await snap(p,'17-clearing-'+method);
+      await p.hover(sel);await p.waitForFunction(()=>{
+        const name=document.querySelector('.thing-name'),clock=document.querySelector('.work-count');
+        return !name.hidden && name.textContent==='Rubble' && !clock.hidden &&
+          name.getBoundingClientRect().bottom<=clock.getBoundingClientRect().top;
+      });await snap(p,'17-clearing-'+method);
     } else if(name==='no-tool'){
       assert.match(hint,/Stone wall/i);
       await p.click(sel);await p.waitForFunction(()=>/needs a pickaxe/i.test(document.querySelector('.thing-name').textContent));
@@ -72,6 +81,7 @@ export async function inspectWalls({open,folder,summary}) {
         const s=window.__game.state();
         return {edge:s.edges.find(e=>[e.a,e.b].includes(from)&&[e.a,e.b].includes(to)),visible:s.rooms[to].visible};
       },{from,to});
+      assert.ok(opened.edge,'opened '+name+' on seed '+s.seed+' between '+from+' and '+to);
       assert.equal(opened.edge.kind,s.rooms[from].row===s.rooms[to].row?'door':'ladder');
       assert.ok(opened.visible);
       if(name==='unseen') assert.equal(s.rooms[to].knowledge,'unknown');
