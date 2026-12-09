@@ -1153,6 +1153,37 @@ sizes.Floor = page('Floor.dc.html', '14b. A floor cut open: option B drawn prope
   'Its world is one continuous grid of tiles, and a room is whatever space the walls and doors enclose, at any size. The game recognises what a room is from its size and what stands in it: a mess hall is an enclosed space of the right size with a mess table in it (memory, not checked today). That is the same idea as notes 2 and 3: the grid stays fixed, the footprint and the furniture make the room.',
   'This direction, in two steps, because it is two different sizes of work. <b>Step one</b> is drawing only: today’s equal rooms shown as one building with shared walls, archways, hatches and the light states. No rule changes. <b>Step two</b> is rooms of different footprints (the hall, the well, the cistern). That changes how a floor is generated, how far she walks, and what sees what, so it is a stage of its own and is the “bigger rooms” entry already on the roadmap. Doors, ladders and breaking through (boards 15 to 17) can be redrawn at this fidelity next if this is the direction.');
 
+// ---- 14c: moving, seeing, hearing and fighting on the same floor ----
+const moveBoard = () => {
+  const f = floorScene({ mode: 'move' });
+  const key = [
+    ['1', 'Tap a thing', 'She finds the way and does it: along the hall, up the ladder into the loft, to the loot. The walk is counted in steps (the ticks on the floors), not rooms. Her way crosses what the kitchen creature can see (3), so the price of that loot shows before she sets off.'],
+    ['2', 'Tap the floor', 'She walks to that step: here down the hatch and along the cistern walkway. Nothing else happens when she arrives.'],
+    ['3', 'Sight has a reach', 'The creature in the kitchen sees ten steps along its storey, through the archway and into the hall. Mara stands just outside it. Inside it the eye over the creature fills, as in the watchers brief.'],
+    ['4', 'Walls stop sight, noise passes through', 'The hound’s sight ends at the boards; the faint outline is where it would have reached. The circles are the noise of her running. The hound under the hall is inside them and turns to listen.'],
+    ['5', 'A fight is where they meet', 'An enemy that has noticed her walks to her, and the fight is at that spot, not in the whole room. A blow reaches the next step. Standing in an archway, one can reach her at a time.'],
+  ];
+  const item = ([n, name, body]) => `<div style="display: flex; gap: 10px; align-items: flex-start"><div style="flex: 0 0 22px; height: 22px; border-radius: 11px; background: ${C.gold}; color: ${C.ink}; font-weight: 700; font-size: 12px; line-height: 22px; text-align: center">${n}</div><div style="min-width: 0"><b>${name}.</b> <span style="color: ${C.mute}">${body}</span></div></div>`;
+  const sw = (col, dash) => `<span style="display: inline-block; width: 26px; height: 0; border-top: 3px ${dash} ${col}; vertical-align: 4px"></span>`;
+  return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 18px">
+<svg role="img" aria-label="The floor of board 14b with paths, sight, noise and a fight drawn over it" width="${f.w}" height="${f.h}" viewBox="0 0 ${f.w} ${f.h}" style="display: block; width: ${f.w}px; height: ${f.h}px; border-radius: 8px; border: 1px solid ${C.line}">${f.svg}</svg>
+<div style="display: flex; gap: 26px; font-size: 13px; color: ${C.mute}">
+<div>${sw(C.teal, 'dotted')} Her path, and where the player tapped</div>
+<div>${sw(C.red, 'solid')} What an enemy sees, and where it walks</div>
+<div>${sw(C.gold, 'dashed')} Noise</div>
+<div>Ticks on the floors are steps: a small room is 7, the dining hall 19.</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px">
+${key.map(item).join('\n')}
+</div>
+</div>`;
+};
+sizes.Moves = page('Moves.dc.html', '14c. Moving, seeing and fighting on this floor',
+  'Asked on board 14b: “How does movement work in this type of map? You tap to move anywhere? … That also allows range based perception triggers rather than room based … This will also require some change to the combat system”. The same floor, with a place inside the room for Mara and for every enemy. This is a proposal to react to, not a brief.', 1500,
+  [moveBoard()],
+  'You never move a duplicant by hand: you place errands on the tile grid and they find their own way (memory). It has no stealth and almost no combat: you “select the attack tool (press T) and drag a rectangle over the critter(s) you want to be attacked”, and “other critters will ignore the dupes unless attacked” (its wiki). The closer standard for this board is This War of Mine: “players click around to move characters and on icons to assign tasks”, noise is “denoted by emanating circles of sound”, and “NPCs that hear the sounds or spot you in their line of sight will investigate” (PC Gamer review). Fallout Shelter is what we have today: fights by room, automatic, and where a dweller stands in the room “doesn’t affect anything”.',
+  'Whole steps along a floor, about one figure wide, so play stays exact and can be replayed; a tap snaps to the nearest step and nobody can tell. Fights stay automatic and happen where the two meet. <b>Order:</b> the redraw first (drawing only), then a place inside the room as a stage of its own, because walking time, stamina, scouting, sight and the automated players are all counted in rooms today. Then watchers on range, then rooms of different sizes, then weapon reach. <b>Keep in view:</b> tapping the floor is direct steering, which the game has avoided so far, so it should be something Mara can later do by herself.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -1176,6 +1207,7 @@ const boards = {
   'Breaking.dc.html': { x: 1600, y: 9080, w: 1520, h: 1400, title: '17. Breaking through walls and ceilings' },
   'Zoomed.dc.html': { x: 3200, y: 9080, w: 1520, h: 1400, title: '18. The map from far out' },
   'Floor.dc.html': { x: 0, y: 10560, w: 1520, h: 1560, title: '14b. A floor cut open' },
+  'Moves.dc.html': { x: 1600, y: 10560, w: 1520, h: 1500, title: '14c. Moving, seeing and fighting' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

@@ -14,3 +14,7 @@ Moved out of [DECISIONS](../DECISIONS.md) on 2026-12-09 when Gilad accepted P1.0
 - Floor highlights rank absolute viewers gained or lost. Earlier changes win ties. The chip occupies a reserved margin at the top right of the map. The final blow is the instant for a fight's gain pill.
 - Arriving in an empty room that was not yet cleared resets the quiet clock.
 - Fix round 1: a cluttered room anchors search on the front cluster, a bare room on its floor patch. The barricade control has a fixed place above the door or beside the hatch. A committed crossing still shows its destination ×, disabled, with the reason. A fight offers retreat until Mara starts a removal job.
+
+## Decided by Gilad, built in P1.0 fix round 1 (moved here 2026-12-09)
+
+- 2026-12-09 (after playing P1.0): collected gear flies into the pack; no timers for movement, and no job timer on Mara now that each action has its own; action markers are fixed in the right spots and sit behind the character; starting an action hides every other marker until it ends; a search keeps its timer in one spot and shakes the item being searched; a killed enemy does not come back when Mara is knocked out; enemies with a line of sight to her chase her, and each type of enemy sees a different distance; tapping the viewer widget expands it. Wanted with references and options first: gear on the floor that pops and feels physical and fun, and a clear sign on the character that she is exhausted. ([fix note](stages/P1.0/FIX-1.md))

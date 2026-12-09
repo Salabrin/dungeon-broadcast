@@ -62,7 +62,8 @@ const gate = (cx, fy) => path(`M ${cx - 52} ${fy} v -110 q 52 -50 104 0 v 110 z`
 const loot = (cx, fy, col = P.gold) => elli(cx, fy - 1, 10, 3, 'fill: #000; opacity: .45') + rect(cx - 8, fy - 15, 16, 12, `fill: ${col}; stroke: ${P.ink}; stroke-width: 1`, 3) + line(cx - 8, fy - 10, cx + 8, fy - 10, st(P.ink, 1.2));
 const note = (n, x, y) => circ(x, y, 11, `fill: ${P.gold}`) + text(x, y + 4, String(n), `fill: ${P.ink}; font-weight: 700; font-size: 12px`);
 
-export function floorScene() {
+export function floorScene(opts = {}) {
+  const move = opts.mode === 'move';
   const rooms = {
     barracks: box(0, 0, 4, 2), loft: box(4, 0, 5, 1), entry: box(0, 2, 2, 2), store: box(2, 2, 2, 2), hall: box(4, 1, 5, 3),
     kitchen: box(9, 2, 2, 2), pantry: box(11, 3, 2, 1), well: box(13, 1, 1, 8), cellar: box(0, 4, 4, 2), cistern: box(4, 4, 3, 4),
@@ -89,7 +90,7 @@ export function floorScene() {
   s += dim(cistern, 'water') + courses(cistern, 30, '#26393f') + rect(cistern.x, cistern.fy - 92, cistern.w, 88, 'fill: #2f7f8f; opacity: .55') + path(`M ${cistern.x} ${cistern.fy - 92} q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0`, st('#7fd0dc', 2)) + floorOf(cistern, false);
   s += rect(cistern.x, OY + 6 * R - T - 4, cistern.w, 8, `fill: ${P.wood}; stroke: ${P.woodL}; stroke-width: 1`) + [0.25, 0.75].map((k) => rect(cistern.x + cistern.w * k - 4, OY + 6 * R - T + 4, 8, 2 * R - 8, `fill: ${P.woodD}`)).join('') + line(cistern.x, OY + 6 * R - T - 30, cistern.x + cistern.w, OY + 6 * R - T - 30, st(P.woodL, 2));
   s += [0.3, 0.72].map((k) => rect(cistern.x + cistern.w * k - 14, cistern.y, 28, 26, 'fill: #3a5a62') + rect(cistern.x + cistern.w * k - 6, cistern.y + 26, 12, 34, 'fill: #3a5a62')).join('');
-  s += dim(forge, 'work') + courses(forge, 26, '#34322c') + floorOf(forge, false) + furnace(forge.x + 60, forge.fy - 4) + anvil(forge.x + 150, forge.fy - 4) + rect(forge.x + 200, forge.fy - 36, 70, 6, `fill: ${P.woodL}`) + rect(forge.x + 206, forge.fy - 30, 6, 26, `fill: ${P.wood}`) + rect(forge.x + 258, forge.fy - 30, 6, 26, `fill: ${P.wood}`);
+  s += dim(forge, 'work') + courses(forge, 26, '#34322c') + floorOf(forge, false) + furnace(forge.x + 60, forge.fy - 4) + anvil(forge.x + 172, forge.fy - 4) + rect(forge.x + 200, forge.fy - 36, 70, 6, `fill: ${P.woodL}`) + rect(forge.x + 206, forge.fy - 30, 6, 26, `fill: ${P.wood}`) + rect(forge.x + 258, forge.fy - 30, 6, 26, `fill: ${P.wood}`);
   s += dim(gatehall, 'hold') + courses(gatehall, 40, '#30343c') + floorOf(gatehall, false) + [0.14, 0.38, 0.62, 0.86].map((k) => rect(gatehall.x + gatehall.w * k - 8, gatehall.y, 16, gatehall.h - 4, 'fill: #343944') + rect(gatehall.x + gatehall.w * k - 13, gatehall.y, 26, 9, 'fill: #40465a')).join('') + gate(gatehall.x + gatehall.w * 0.5, gatehall.fy - 4);
   // the cells: not found yet, so still solid wall with only a hint
   s += rect(cells.x, cells.y, cells.w, cells.h, 'fill: none; stroke: #39404f; stroke-width: 1.5; stroke-dasharray: 5 6') + text(cells.cx, cells.y + cells.h / 2 + 6, '?', 'font-size: 26px; fill: #39404f');
@@ -108,10 +109,37 @@ export function floorScene() {
   s += crack(OX + 13 * W, forge.fy - 40, 1.25) + crack(cellar.x + 210, cellar.fy + 6, 1.1, 90);
   // ---- who is here ----
   s += hero(hall.cx + 60, hall.fy - 4) + foe(kitchen.x + 140, kitchen.fy - 4) + plate(kitchen.x + 140, kitchen.fy - 62, '2', P.green) + foe(barracks.x + 216, barracks.fy - 4, '#8a7fb0') + foe(barracks.x + 250, barracks.fy - 4, '#8a7fb0') + plate(barracks.x + 233, barracks.fy - 62, '1–3', '#e9ecf2');
-  s += hound(forge.x + 60 - 10, forge.fy - 4) + plate(forge.x + 50, forge.fy - 56, '5', P.red) + foe(gatehall.x + gatehall.w * 0.5 - 110, gatehall.fy - 4, '#b06a5a') + plate(gatehall.x + gatehall.w * 0.5 - 110, gatehall.fy - 62, '?', '#a9b2c2');
+  s += g(`translate(${2 * (forge.x + 118)} 0) scale(-1 1)`, hound(forge.x + 118, forge.fy - 4)) + plate(forge.x + 118, forge.fy - 56, '5', P.red) + foe(gatehall.x + gatehall.w * 0.5 - 110, gatehall.fy - 4, '#b06a5a') + plate(gatehall.x + gatehall.w * 0.5 - 110, gatehall.fy - 62, '?', '#a9b2c2');
   s += loot(loft.x + 190, loft.fy - 4, P.teal);
-  // ---- numbered notes ----
-  s += note(1, OX + 2 * W, entry.y + 44) + note(2, hall.cx, hall.y + 14) + note(3, loft.x + 240, loft.y + 14) + note(4, well.cx, well.y + 150) + note(5, OX + 9 * W, hall.fy - 86) + note(6, hall.x + 100, OY + 4 * R + 22);
-  s += note(7, OX + 4 * W, cellar.fy - 84) + note(8, OX + 7 * W, forge.fy - 86) + note(9, OX + 13 * W - 24, forge.fy - 66) + note(10, cells.cx, cells.y + 22) + note(11, cistern.cx, cistern.y + 80);
+  if (move) {
+    const teal = '#5fd1c5', red = '#ee8573';
+    const ticks = (b, y = b.fy - 4) => Array.from({ length: Math.floor(b.w / 25) }, (_, k) => line(b.x + 25 * (k + 1), y - 1, b.x + 25 * (k + 1), y + 7, 'stroke: #cfd8ea; stroke-width: 1.5; opacity: .55')).join('');
+    const route = (pts, col) => pline(pts.map((q) => q.join(',')).join(' '), `fill: none; stroke: ${col}; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 9`);
+    const tip = (x, y, dir, col) => poly(`${x},${y - 6} ${x + dir * 10},${y} ${x},${y + 6}`, `fill: ${col}`);
+    const tap = (x, y, col) => circ(x, y, 17, `fill: none; stroke: ${col}; stroke-width: 1.5; opacity: .45`) + circ(x, y, 11, `fill: none; stroke: ${col}; stroke-width: 2`) + circ(x, y, 4.5, `fill: ${col}`);
+    const eye = (x, y, col) => path(`M ${x - 11} ${y} Q ${x} ${y - 10} ${x + 11} ${y} Q ${x} ${y + 10} ${x - 11} ${y} Z`, `fill: ${P.ink}; stroke: ${col}; stroke-width: 2`) + circ(x, y, 3.5, `fill: ${col}`);
+    const ghost = (cx, fy, w, h, col) => rect(cx - w / 2, fy - h, w, h, `fill: ${col}; fill-opacity: .16; stroke: ${col}; stroke-width: 1.5; stroke-dasharray: 4 3`, 6);
+    s += [barracks, loft, entry, store, hall, kitchen, pantry, cellar, forge, gatehall].map((b) => ticks(b)).join('') + ticks(cistern, OY + 6 * R - T - 4);
+    const hx = hall.cx + 60, hy = hall.fy - 11;
+    // 1: tap a thing two rooms away by ladder
+    s += route([[hx + 18, hy], [hall.x + 420, hy], [hall.x + 420, loft.fy - 11], [loft.x + 210, loft.fy - 11]], teal) + tip(loft.x + 208, loft.fy - 11, -1, teal) + tap(loft.x + 190, loft.fy - 12, teal);
+    // 2: tap the floor
+    const wy = OY + 6 * R - T - 4 - 7;
+    s += route([[hx - 18, hy], [hall.x + 60, hy], [hall.x + 60, wy], [hall.x + 178, wy]], teal) + tip(hall.x + 180, wy, 1, teal) + tap(hall.x + 205, wy, teal);
+    // 3: sight has a reach
+    const kx = kitchen.x + 127, ky = kitchen.fy - 24, reach = 250;
+    s += poly(`${kx},${ky} ${kx - reach},${ky - 22} ${kx - reach},${ky + 22}`, `fill: ${red}; opacity: .3`) + line(kx - reach, ky - 26, kx - reach, ky + 26, `stroke: ${red}; stroke-width: 2; stroke-dasharray: 3 3`) + eye(kitchen.x + 140, kitchen.fy - 78, red);
+    // 4: a barricade stops sight; noise passes through
+    const fx = forge.x + 94, fyy = forge.fy - 24, bx = OX + 7 * W + 16;
+    s += poly(`${fx},${fyy} ${bx},${fyy - 6} ${bx},${fyy + 6}`, `fill: ${red}; opacity: .28`) + line(bx, fyy - 12, bx, fyy + 12, `stroke: ${red}; stroke-width: 3`) + poly(`${bx - 32},${fyy - 8} ${bx - 200},${fyy - 15} ${bx - 200},${fyy + 15} ${bx - 32},${fyy + 8}`, `fill: none; stroke: ${red}; stroke-width: 1; stroke-dasharray: 3 5; opacity: .5`);
+    s += [215, 150, 85].map((r, k) => circ(hx, hall.fy - 30, r, `fill: none; stroke: ${P.gold}; stroke-width: ${k ? 1 : 1.8}; stroke-dasharray: 5 7; opacity: ${k ? 0.3 : 0.75}`)).join('') + text(forge.x + 86, forge.fy - 44, '?', `fill: ${P.gold}; font-size: 18px; font-weight: 700`);
+    // 5: the fight is where they meet
+    const gx = OX + 13 * W - 24, gy = gatehall.fy - 4, ex = gatehall.x + gatehall.w * 0.5 - 110;
+    s += route([[ex + 20, gy - 12], [gx - 44, gy - 12]], red) + tip(gx - 44, gy - 12, 1, red) + ghost(gx - 26, gy, 24, 30, '#b06a5a') + ghost(gx + 2, gy, 22, 52, '#e9ecf2') + line(gx - 20, gy - 62, gx - 6, gy - 76, st('#e9ecf2', 2)) + line(gx - 6, gy - 62, gx - 20, gy - 76, st('#e9ecf2', 2));
+    s += note(1, loft.x + 300, loft.fy - 34) + note(2, hall.x + 120, wy - 26) + note(3, hall.x + 400, hall.fy - 78) + note(4, forge.x + 30, forge.fy - 96) + note(5, gx - 12, gy - 98);
+  } else {
+    s += note(1, OX + 2 * W, entry.y + 44) + note(2, hall.cx, hall.y + 14) + note(3, loft.x + 240, loft.y + 14) + note(4, well.cx, well.y + 150) + note(5, OX + 9 * W, hall.fy - 86) + note(6, hall.x + 100, OY + 4 * R + 22);
+    s += note(7, OX + 4 * W, cellar.fy - 84) + note(8, OX + 7 * W, forge.fy - 86) + note(9, OX + 13 * W - 24, forge.fy - 66) + note(10, cells.cx, cells.y + 22) + note(11, cistern.cx, cistern.y + 80);
+  }
   return { svg: s, w: 1428, h: 740 };
 }
