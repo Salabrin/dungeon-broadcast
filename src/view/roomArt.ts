@@ -107,11 +107,12 @@ export class RoomArt {
     }
   }
   begin(){this.used=0;}
-  draw(key:string,x:number,y:number,alpha=1,angle=0){
+  draw(key:string,x:number,y:number,alpha=1,angle=0,depth=1){
     const shape=shapes[key];
     if(!shape) return;
     const img=this.images[this.used]??this.scene.add.image(0,0,'kit:'+key).setDepth(1);
     this.images[this.used++]=img;
+    if(img.depth!==depth) img.setDepth(depth);
     img.setTexture('kit:'+key).setDisplaySize(shape.w,shape.h).setPosition(x,y).setAlpha(alpha).setAngle(angle).setVisible(true);
   }
   end(){for(let i=this.used;i<this.images.length;i++) this.images[i]!.setVisible(false);}

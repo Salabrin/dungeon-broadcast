@@ -12,8 +12,9 @@ export async function capture(stage, version, legacy, inspect) {
   let browser;
   try {
     const windows = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+    const software=process.env.SHOT_SOFTWARE==='1';
     browser = await puppeteer.launch({executablePath:process.env.CHROME ?? (existsSync(windows) ? windows : '/usr/bin/google-chrome'),
-      args:['--no-sandbox','--enable-unsafe-swiftshader'],defaultViewport:{width:1440,height:900}});
+      args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader']:[])],defaultViewport:{width:1440,height:900}});
     async function open(save) {
       const page = await browser.newPage();
       page.on('pageerror', e => errors.push(String(e)));
@@ -32,6 +33,13 @@ export async function capture(stage, version, legacy, inspect) {
       return page;
     }
     const old = await open(legacy);
+    if(software){
+      summary.renderer=await old.$eval('#map canvas',canvas=>{
+        const gl=canvas.getContext('webgl2')??canvas.getContext('webgl');
+        return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+      });
+      assert.match(summary.renderer,/SwiftShader/i);
+    }
     summary.replacement = await old.evaluate(()=> {
       const {v,state}=JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1'));
       return {version:v,rooms:state.rooms.length,time:state.time,cleared:state.stats.cleared};
@@ -53,7 +61,7 @@ export async function capture(stage, version, legacy, inspect) {
       await page.evaluate(()=>window.__game.setSpeed(0));
       assert.equal(summary.rate.toFixed(2),'1.00','real-time clock');
     }
-    await inspect({open:s=>open({v:version,state:s}),folder,summary,clock});
+    await inspect({open:(s,layout)=>open({v:version,state:s,layout}),folder,summary,clock});
     assert.deepEqual(errors,[]);
   } catch(e) {errors.push(e.stack ?? String(e)); process.exitCode=1;}
   finally {

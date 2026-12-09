@@ -1,5 +1,5 @@
 import { createCrateLayer } from '../ui/gifts';
-import { masonry, Openings, breakthrough, fissure, fragments } from './cutStone';
+import { Openings, breakthrough, fissure, fragments } from './cutStone';
 import { ActorMask } from './actorMask';
 import { createViewerFlights } from '../ui/viewerFlights';
 import { createMapActions } from '../ui/mapActions';
@@ -101,7 +101,7 @@ export class FloorScene extends Phaser.Scene {
   floorLayout(){return this.floorItems.layout();}
 
   private g!: Phaser.GameObjects.Graphics;
-  private stone!: Phaser.GameObjects.TileSprite;
+  private stoneOrigin = '';
   private openings!: Openings;
   private reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private broken = new WeakSet<object>();
@@ -128,13 +128,11 @@ export class FloorScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(C.rock);
     this.hint.className='edge-hint map-hint'; this.hint.hidden=true;
     this.card.className='item-card enemy-card'; this.card.hidden=true;
     this.card.setAttribute('role','tooltip');
     document.querySelector('#map')!.append(this.hint);document.body.append(this.card);
     this.art = new RoomArt(this);
-    this.stone = masonry(this);
     this.openings = new Openings(this);
     this.g = this.add.graphics();
     this.links = this.add.graphics().setDepth(3);
@@ -205,7 +203,8 @@ export class FloorScene extends Phaser.Scene {
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     const width = Math.max(worldW + 2 * MARGIN, cam.displayWidth);
     const height = Math.max(worldH + 2 * MARGIN, cam.displayHeight);
-    this.stone.setPosition(worldW/2,worldH/2).setSize(width+8,height+8);
+    this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
+    this.stoneOrigin='';
     cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height);
   }
 
@@ -227,6 +226,13 @@ export class FloorScene extends Phaser.Scene {
       const target = cam.getScroll(pos.x, pos.y - H / 2);
       const amount = Math.min(1, dt * 3);
       cam.setScroll(cam.scrollX + (target.x - cam.scrollX) * amount, cam.scrollY + (target.y - cam.scrollY) * amount);
+    }
+    // One background below both the transparent canvas and the viewer strip.
+    const origin=this.project({x:0,y:0});
+    const offset=Math.round(origin.x)+'px '+Math.round(origin.y)+'px';
+    if(offset!==this.stoneOrigin) {
+      this.map.parentElement!.style.backgroundPosition=Math.round(origin.x)+'px '+(this.map.offsetTop+Math.round(origin.y))+'px';
+      this.stoneOrigin=offset;
     }
     this.occupied=[];
     this.edgeMarks.update(s,(a,b,kind)=>{
@@ -374,7 +380,7 @@ export class FloorScene extends Phaser.Scene {
     const count=containerCount(room);
     const pulse=.76+.24*Math.sin(this.time.now/230);
     const addMark=(key:string,cx:number,cy:number,line:string,angle=0,alpha=pulse)=>{
-      this.art.draw(key,cx,cy,light*alpha,angle);
+      this.art.draw(key,cx,cy,light*alpha,angle,4);
       this.hoverZones.push({x:cx,y:cy,w:36,h:36,line,room});
     };
     for(let i=0;i<count;i++) {
@@ -382,7 +388,7 @@ export class FloorScene extends Phaser.Scene {
       const opened=i<room.opened, cx=x+containerX(i);
       this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
       const shake=s.act.type==='search' && s.hero.at===room.id && i===room.opened ? Math.sin(s.act.t*21) : 0;
-      this.art.draw(key+(opened?'-open':''),cx+2*shake,ground-15,light*(opened || hunch==='empty' ? .7 : 1),5*shake);
+      this.art.draw(key+(opened?'-open':''),cx+2*shake,ground-15,light*(opened || hunch==='empty' ? .7 : 1),5*shake,4);
       if(!opened && hunch) {
         addMark(hunch==='worth'?'glint':'web',cx,ground-31,living.thought[hunch],0,hunch==='worth'?pulse:1);
         this.hoverZones.push({x:cx,y:ground-15,w:30,h:30,line:living.thought[hunch],room});
