@@ -491,7 +491,7 @@ function enemyStrike(s: GameState, room: Room, events: GameEvent[]): void {
     events.push({ type: 'hurt', dmg: taken });
   }
   if (h.hp === 0) {
-    for (const foe of foesAt(s, room.id)) foe.hp = foe.maxHp;
+    for (const foe of foesAt(s, room.id)) if (foe.hp > 0) foe.hp = foe.maxHp;
     s.stats.knockouts++;
     s.act = { type: 'ko', t: 0 };
     events.push({ type: 'ko' });

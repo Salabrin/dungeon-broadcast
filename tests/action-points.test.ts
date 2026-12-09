@@ -34,13 +34,21 @@ describe('map action points',()=>{
     expect(wall.choices[0].seconds).toBeNull();
     expect(wall.lines.join(' ')).not.toMatch(/\d+ s\b/);
   });
-  it('changes only the running duration between ticks of the same crossing',()=>{
+  it('keeps only the destination stop across the walk and never displays walking time',()=>{
     const s=storeroom();
+    const walking=actionPoints(s,4).filter(p=>p.kind==='through' || p.kind==='go');
+    expect(walking.length).toBeGreaterThan(1);
+    for(const p of walking) {
+      expect(p.seconds).toBeNull(); expect(p.choices[0].seconds).toBeNull();
+      expect(p.lines.join(' ')).toMatch(/stamina/); expect(p.lines.join(' ')).not.toMatch(/\d+ s\b/);
+    }
     issue(s,{type:'go',room:2});
-    const times=()=>actionPoints(s,4).filter(p=>p.state!=='running').map(p=>[p.key,p.seconds,...p.lines]);
-    const before=times(); advance(s,.5);
-    expect(times()).toEqual(before);
-    expect(actionPoints(s).find(p=>p.state==='running')?.seconds).toBe(RULES.walkTime-.5);
+    for(const dt of [0,.5]) {
+      advance(s,dt);const points=actionPoints(s,4);
+      expect(points).toHaveLength(1);
+      expect(points[0]).toMatchObject({kind:'go',room:2,state:'running',order:{type:'stop'},seconds:null});
+      expect(points[0].lines.join(' ')).toMatch(/stamina/);
+    }
   });
   it('explains the slow way and refuses walls without a tool',()=>{
     const s=storeroom(), points=actionPoints(s);
@@ -55,7 +63,7 @@ describe('map action points',()=>{
   it('adds only go and scout on a selected distant room and includes the approach',()=>{
     const s=storeroom(), remote=actionPoints(s,4).filter(p=>p.room===4);
     expect(remote.map(p=>p.kind)).toEqual(['go','scout']);
-    expect(remote.map(p=>p.seconds)).toEqual([2*RULES.walkTime,RULES.walkTime+RULES.scoutTime]);
+    expect(remote.map(p=>p.seconds)).toEqual([null,RULES.scoutTime]);
     expect(remote[1].lines.join(' ')).toMatch(/chance to spot/);
     s.rooms[2].memory.present=true;
     expect(actionPoints(s,4).find(p=>p.kind==='go')?.lines).toContain('The route crosses a room last seen occupied.');
@@ -70,14 +78,32 @@ describe('map action points',()=>{
     expect(issue(s,{type:'search',room:1})).toBeNull();
     advance(s,.5);
     const p=actionPoints(s).find(p=>p.kind==='search')!;
-    expect(p.state).toBe('running'); expect(p.progress).toBeGreaterThan(.5);
+    expect(actionPoints(s,4)).toHaveLength(1); expect(p.state).toBe('running'); expect(p.progress).toBeGreaterThan(.5);
     expect(p.canStop).toBe(true);expect(p.order).toEqual({type:'stop'});
     expect(issue(s,p.order)).toBeNull(); expect(s.act.type).toBe('idle'); expect(s.hero.at).toBe(1);
     expect(s.rooms[1].opened).toBe(1);
   });
+  it('shows only the running job even with another room selected',()=>{
+    const s=storeroom(), from=s.hero.at;
+    s.rooms[from].camp=false;
+    s.rooms[4].knowledge='detected';
+    const build={type:'edge',from,to:2,method:'build'} as const;
+    const removal={type:'work',order:{...build,method:'remove'},duration:4,t:1} as const;
+    for(const [act,kind] of [
+      [{type:'camp',t:1},'camp'],[{type:'scout',room:4,t:1},'scout'],
+      [{type:'work',order:build,duration:8,t:0},'build'],[{type:'fight',t:0,removal},'remove'],
+      [{type:'work',order:{...build,to:0,method:'hands'},duration:40,t:3},'rubble'],
+    ] as const) {
+      s.act=act;
+      const points=actionPoints(s,4);
+      expect(points).toHaveLength(1);
+      expect(points[0]).toMatchObject({kind,state:'running',order:{type:'stop'}});
+      expect(points[0].seconds).toBeGreaterThan(0);
+    }
+  });
   it('a walk committed to entering an uncleared room has no interruption',()=>{
     const s=storeroom();s.rooms[2].knowledge='detected';
     issue(s,{type:'go',room:2});
-    expect(actionPoints(s).find(p=>p.state==='running')?.canStop).toBeUndefined();
+    expect(actionPoints(s).find(p=>p.state==='running')?.canStop).toBe(false);
   });
 });

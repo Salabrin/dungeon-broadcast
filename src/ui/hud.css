@@ -79,9 +79,8 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .edge-mark.attacked i{animation:batter .22s alternate infinite}
 @keyframes batter{from{transform:translateX(-2px) rotate(-6deg)}to{transform:translateX(2px) rotate(6deg)}}
 .edge-life{display:none;position:absolute;bottom:-10px;left:-3px;right:-3px;height:8px;background:#231515;border:1px solid #d7a293}
-.attacked .edge-life,.working .edge-life{display:block}
+.attacked .edge-life{display:block}
 .edge-life b{display:block;height:100%;background:#ff896e;transform:scaleX(var(--life));transform-origin:left}
-.working .edge-life b{background:var(--accent)}
 .edge-hint{position:absolute;z-index:4;bottom:8px;left:8px;max-width:calc(100% - 16px);background:#171a20f5;border:1px solid #b79967;color:#f5e5c8;padding:7px 11px;border-radius:5px;pointer-events:none;font-size:13px}
 #breaches{position:sticky;top:0;z-index:8;background:#731e19;box-shadow:0 2px 8px #120907}
 #breaches button{width:100%;display:flex;align-items:center;justify-content:center;gap:16px;min-height:40px;padding:6px 12px;border:0;border-bottom:2px solid #ffac88;background:transparent;color:#fff5e6;cursor:pointer}
@@ -96,6 +95,7 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 #map:has(.edge-hint:not(.map-hint):not([hidden])) .map-hint{display:none}
 .enemy-card .stat{display:flex;justify-content:space-between}
 
+.edge-layer,.action-layer{mask:url(#actor-mask)}
 .action-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .map-action{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;padding:3px;display:grid;place-items:center;border:0;background:none;pointer-events:auto;cursor:pointer;border-radius:50%;touch-action:manipulation}
 .map-action i{width:16px;height:16px;display:grid;place-items:center;border:1px solid #928779;color:#c4bba9;background:#282629;border-radius:50%}
@@ -108,6 +108,8 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .map-action[data-state=refused]{cursor:help}
 .map-action[data-state=refused] i{border:1px dotted #c0b7aa;color:#b4ad9f;background:#27272c}
 .map-action[data-state=running] i{border:0;background:radial-gradient(circle,#252328 56%,transparent 59%),conic-gradient(#ffbe59 var(--progress),#646473 0)}
+.map-action.walking[data-state=running] i{background:#252328;border:1px solid #e3c586}
+.map-action.walking[aria-disabled=true] i{color:#cec6b5;border-style:dotted}
 .map-action[hidden],.map-action small:empty,.map-action kbd:empty{display:none}
 .map-action svg{width:11px;height:11px;transform:rotate(var(--direction,0rad))}
 .map-action:is(.popped,[data-state=running]):not([data-state=refused]) i{width:32px;height:32px;color:#fff0cb;border-color:#e3c586}

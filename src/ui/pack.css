@@ -90,12 +90,13 @@ kbd {font:600 10px var(--body);background:#303b49;border:1px solid #667380;borde
 }
 
 
-.floor-layer {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.floor-layer {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .ground-item {position:absolute;pointer-events:auto;cursor:pointer;padding:0;display:grid;place-items:end center;border:0;background:transparent;color:#ffe0a4}
 .ground-item[data-count]:not([data-count=""])::before {content:attr(data-count);position:absolute;right:0;bottom:0;background:#16120f;color:#ffe6b6;border-radius:3px;padding:0 2px;font:bold 11px/1.1 var(--body)}
 .ground-item.remembered {opacity:.56}
 .ground-item:hover,.ground-item:focus-visible {color:#fff6d5;filter:drop-shadow(0 0 2px #ffcf89)}
-.ground-item svg {width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pickup-flight {position:fixed;pointer-events:none;z-index:40;display:block;color:#ffe0a4}
+.pickup-flight svg,.ground-item svg {width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ground-item.hop {animation:floor-hop .85s both;z-index:2}
 .ground-item.hop[data-feedback]:not([data-feedback=""])::after {content:attr(data-feedback);position:absolute;bottom:105%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#292023;border:1px solid #e59e8b;color:#ffe3da;padding:2px 7px;font:600 12px var(--body);border-radius:4px}
 @keyframes floor-hop {0%{transform:translate(var(--from-x,0px),-12%)} 40%{transform:translate(calc(var(--from-x,0px)*.6),-92%)} 80%,100%{transform:translate(0,0)}}
