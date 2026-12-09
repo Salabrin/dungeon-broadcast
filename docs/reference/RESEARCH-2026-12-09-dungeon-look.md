@@ -29,7 +29,7 @@ Source material for boards 14 to 18 of the [mock canvas](https://claude.ai/artif
 
 ## Maps
 
-- Darkest Dungeon: rooms are "large grey squares at the end of a corridor", corridors "small, dark grey square tiles connecting rooms"; visited rooms get "a golden outline and a tick sign"; an obstacle tile "blocks passage until removed" ([wiki](https://darkestdungeon.wiki.gg/wiki/Dungeon_map)).
+- Darkest Dungeon: rooms are "large grey squares at the end of a corridor", corridors "small, dark grey square tiles connecting rooms"; visited rooms get "a golden outline and a tick sign"; an obstacle tile is a wall that blocks passage until it is removed ([wiki](https://darkestdungeon.wiki.gg/wiki/Dungeon_map)).
 - Strategic zoom that swaps units for icons (Supreme Commander) and corner maps in exploration platformers since Super Metroid (memory).
 
 ## Planner's recommendations (not decided)
