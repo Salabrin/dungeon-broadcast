@@ -35,7 +35,36 @@ Rooms of different sizes, stairs, shafts, doors that shut, tap to move, ranges, 
 Branch `stage/p1.3-cut-open`, from `origin/main` if STATUS there says P1.1 is accepted, otherwise from `origin/stage/p1.1-gifts`. Push, fill in the part below, and report. Do not merge, do not open a pull request, and do not edit STATUS or DECISIONS; list what you had to choose under "Assumed".
 
 ---
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+## Built
+
+Game commit `452c322` on `stage/p1.3-cut-open`, based on `10381f6` from main. The tested footer reads `Prototype build 452c322 (2026-12-09 15:40 UTC)`.
+
+For play review, follow a doorway from a cleared room into a dim one, then use a pickaxe and compare the opening with a built arch. Zoom out once both are on screen. [Local play build](http://127.0.0.1:4181/)
+
+### Results
+
+- 183 tests passed across 12 files. Coverage includes cracked and plain knock-throughs, interrupted work, rubble clearance, building, removal, a hunter breaching boards and a passage found by searching. A browser capture reloaded a version 11 floor with the new field absent and showed its ordinary arch. Typecheck, production build and document checks passed.
+- The complete output of `npm run bot 30` was byte-identical to a fresh run on `07c3f14`, including the npm header. Both files were 1,891 bytes with SHA-256 `33bb0d1b55695f80f876cac4af77bba3b4c1ec70052d24faf2823721c19c1e09`.
+- All five capture suites passed. Reviewed 173 PNGs, comprising 66 earlier regression captures, 24 actions, 8 viewers, 51 gifts and 24 cutaway captures. Zero console errors. All five clocks measured 1.00×. Largest measured marker-centre error was 0.021 CSS px.
+- Mean frame interval at full zoom-out was 5.715 ms before and 5.715 ms after. The 95th percentile was 5.8 ms in both. Each build ran in headless Chrome at 1440 × 900 with seed 7, the same revealed floor, paused simulation, zoom 0.3235 and 180 frame intervals after warm-up. The masonry uses one repeated two-course texture, drawn once at scene creation.
+- The new suite covers four knowledge states, light spill, barricades at rest and under attack, rubble, the secret frame, open and boarded hatches, both orientations of the three-step break, the burst and remaining hole, reduced motion and a 390 px phone. The downward cracked slab uses a prepared vertical pair. Both breaks run through the normal work order and completion path.
+
+The left side of each comparison is the repository mock. The right side is a crop from the stamped game.
+
+![An arch between a cleared room and a dim room, with light crossing its threshold](arch.png)
+
+![An open hatch with the lid raised and the ladder continuing through the room below](hatch.png)
+
+![A completed wall knock-through with irregular stone and a pile at its foot](hole.png)
+
+### Assumed
+
+- The original 16 px gap leaves enough stone for the cut faces. Room centres, ladder columns, walking positions and marker geometry stay at their existing coordinates.
+- The work steps use equal thirds of elapsed job time. The finish lasts 300 ms with at most 3.5 CSS px of horizontal shake. Reduced motion shows a stationary fade. A broken slab gets its ladder immediately.
+- The brace stays on Mara's construction side during play. Saves carry no construction side, so a restored brace faces away from a known attacker or toward Mara's side of the map. Only the broken-through mark is persisted.
+
+### Known wrong
+
+At full-floor zoom the small pile at a broken opening can blend into a ladder or action marker. The ragged outline reads more clearly close up. Mara also works from her existing standing position and can appear well away from the crack.
+
+Verdict: built and awaiting the director's play review.

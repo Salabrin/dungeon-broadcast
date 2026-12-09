@@ -171,6 +171,7 @@ it('turns patrols away; a pursuing hunter announces and breaks through after exa
   const restored=JSON.parse(JSON.stringify(s)) as GameState;
   const breach = advance(s,.1);
   expect(breach).toContainEqual({type:"barricadeBroken",room:1});
+  expect(edge.brokenThrough).toBeUndefined();
   expect(breach).toEqual(advance(restored,.1));
   expect(s).toEqual(restored);
   expect(edge.barricade).toBeUndefined();
