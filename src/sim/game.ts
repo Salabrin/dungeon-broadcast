@@ -1,3 +1,4 @@
+import { createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
 import { knowsContents, readOccupants, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack } from './pack';
@@ -18,7 +19,7 @@ export function createGame(seed: number): GameState {
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
-    seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
+    viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
       level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
@@ -193,7 +194,17 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
       if (s.act.type === 'walk') s.act.after = {type:'pickUp',item:order.item};
       return null;
     }
+    const item = s.hero.items.find(i => i.id === order.item)!;
+    const onFloor = item.place.type === 'floor';
+    const intoCarriedStack = order.type === 'merge' &&
+      s.hero.items.find(i => i.id === order.target)?.place.type !== 'floor';
+    const count = item.count;
     applyItem(s,order,events);
+    if (onFloor && (order.type !== 'merge' || intoCarriedStack) &&
+        (item.place.type !== 'floor' || !s.hero.items.includes(item) || count > item.count)) {
+      resetQuiet(s);
+      events.push({type:'pickedUp',room:s.hero.at});
+    }
     observe(s);
     return null;
   }
@@ -219,6 +230,7 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
   if (fighting(s)) {
     for (const foe of foesAt(s, s.hero.at)) if (foe.hp > 0) foe.hp = foe.maxHp;
     events.push({ type: 'retreat', room: s.hero.at });
+    onRetreat(s, events);
   }
   if (s.act.type === 'walk' && s.act.path.length) {
     // Finish the step already under way, then follow the new route.
@@ -283,7 +295,10 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   while (s.carry >= RULES.step - 1e-9 && !s.won) {
     s.carry -= RULES.step;
     s.time += RULES.step;
+    const first = events.length;
+    const inFight = fighting(s);
     tick(s, RULES.step, events);
+    updateViewers(s, events, first, inFight);
   }
   return events;
 }
@@ -461,6 +476,7 @@ function fightRound(s: GameState, events: GameEvent[]): void {
     const defeated = groupAt(s, room.id)!;
     s.groups.splice(s.groups.indexOf(defeated), 1);
     observe(s);
+    events.push({type:'fightWon', room:room.id});
     clearRoom(s, room, events, false);
     s.act = { type: 'idle' };
   }
@@ -475,7 +491,7 @@ function enemyStrike(s: GameState, room: Room, events: GameEvent[]): void {
     events.push({ type: 'hurt', dmg: taken });
   }
   if (h.hp === 0) {
-    for (const foe of foesAt(s, room.id)) foe.hp = foe.maxHp;
+    for (const foe of foesAt(s, room.id)) if (foe.hp > 0) foe.hp = foe.maxHp;
     s.stats.knockouts++;
     s.act = { type: 'ko', t: 0 };
     events.push({ type: 'ko' });

@@ -4,46 +4,40 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8 are accepted and on main. P1.0 (viewers) is built, reviewed and on the play link, waiting for Gilad to play:** branch `stage/p1.0-viewers` at `78e3d31` (with fix round 1), [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.0-viewers/docs/stages/P1.0/NOTE.md), [review](stages/P1.0/REVIEW.md). P1.1 [gifts](stages/P1.1/NOTE.md) is briefed and next for the builder.
+**P0 to P0.8 and P1.0 (viewers) are accepted and on main.** P1.1 ([gifts](stages/P1.1/NOTE.md), with Gilad's three notes from playing P1.0) and P1.2 ([watchers](stages/P1.2/NOTE.md)) are briefed for the builder, each on its own branch from main. The planner is gathering references and mocks for the look of rooms, the map, doors, ladders and breaking through walls and ceilings.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.0, footer stamp `78e3d31 (2026-12-09 10:32 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.0 with fix round 1, footer stamp `78e3d31 (2026-12-09 10:32 UTC)`; main holds the same game code).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P1.0 on the play link. An older save starts a fresh floor. Nothing pays yet; judge whether the count moves for the right reasons.
-
-- Watch the chip, top right of the map. Hover it for the last eight changes and why.
-- Walk into a room without scouting and win: the gain is on the chip. Win with little health left, or against something a level above, and a pill with the eye rises from the room.
-- Stand still, rest at camp or take a long walk: after 15 seconds the chip says "quiet" and the count leaks.
-- Get knocked out, or retreat, and watch the loss. Finish the floor for the summary.
-- New in fix round 1 ([review](stages/P1.0/REVIEW.md)): markers stay put behind Mara, a running job hides the others, walking shows no seconds, a search shakes the container, a pickup flies to Pack, the dead stay dead after a knock-out.
-- The question: does the count make you want to take the risky option?
+Nothing new since he accepted P1.0. The viewer count is live and pays nothing yet; P1.1 makes it pay.
 
 ## Known wrong
 
-- Viewers: playing boldly is close to simply better (never scouting earns 77% more viewers for 0.3 more knock-outs a floor). Opening the list of changes pushes the map down. The chip and its trend line are small.
-- In a cluttered room the search marker and its stop × sit half behind Mara. The resting dots may be too quiet. Loose loot is drawn as one-colour line pictures.
-- The band under the map is mostly empty.
-- A cracked wall on the side of a grey room still shows its mark.
-- Rooms of one family look identical. The movement ripple is easy to miss.
-- The pack and the figure use two cell sizes, so a held item shrinks as it crosses to the figure; the sockets hide most of the figure.
+- Viewers: playing boldly is close to simply better (273 viewers against 152 for careful, both finishing every floor). Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
+- In a cluttered room the search marker and its stop × sit half behind Mara (fixed in the P1.1 brief). The resting dots may be too quiet.
+- Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
+- A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
+- The pack and the figure use two cell sizes; the sockets hide most of the figure.
 - A blind entry names the creature even when its level reads "?".
 - Clearing rubble by hand never pays, no automated player builds a barricade, and a pickaxe is not scarce.
-- Draughts may make fights too safe: a belt pocket holds a stack of 3. Nothing in the pack can be moved during a fight.
+- Draughts may make fights too safe: a belt pocket holds a stack of 3.
 - Floors still share one skeleton. Items cannot be turned on a touch screen. Stand-in art, no sound.
 - An older save is replaced with a fresh floor. Progress is kept in the browser.
+- [DESIGN](DESIGN.md) is behind P0.5 to P1.0; the planner owes a refresh.
 
 ## Next
 
-- Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) give options for loot that pops, showing exhaustion and the viewer popout ([references](reference/RESEARCH-2026-12-08-map-readability.md)); brief them after Gilad picks.
-- [P1.2 watchers](stages/P1.2/NOTE.md) is briefed: enemies that see Mara build up notice and chase. Codex, new branch from `stage/p1.0-viewers`.
-- Codex builds P1.1 (gifts: crates by tier, the opening, ten items, the surge).
+- Codex builds P1.1 (crates by tier, the opening, ten items, the surge, the wall spike, loot that lands by its container).
+- Codex builds P1.2 (enemies that see Mara build up notice and chase).
+- Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) (loot that pops, showing exhaustion, the viewer popout; [references](reference/RESEARCH-2026-12-08-map-readability.md)) are briefed after Gilad picks.
+- The look of the dungeon: references and option boards, then a stage.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- A verdict on P1.0, and what to do about bold play being nearly free (review item 1).
-- The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn. The six assumptions at the foot of the P1.2 brief.
 - A pick on each of boards 11, 12 and 13.
+- What to do about bold play being nearly free ([P1.0 review](stages/P1.0/REVIEW.md), finding 1).
+- The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md): the P1.1 additions, the six at the foot of the P1.2 brief, and that a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.

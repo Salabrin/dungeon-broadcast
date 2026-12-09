@@ -104,6 +104,33 @@ describe('stamina and rest', () => {
 });
 
 describe('rewards', () => {
+  it('keeps the first kill through knockout, then pays the surviving foe and room win once', () => {
+    const s=createGame(9), room=neighbours(s,s.hero.at)[0]!.room;
+    const g=groupAt(s,room.id)!;
+    s.groups=[g]; g.behaviour='sit';
+    g.foes=[{kind:'rat',level:1,hp:1,maxHp:1,atk:1,xp:4},
+      {kind:'warden',level:1,hp:1,maxHp:8,atk:5,xp:7}];
+    room.loot=['pot']; s.hero.hp=1;
+    issue(s,{type:'go',room:room.id});
+    // Departing camp keeps health fixed during the walk.
+    const lost=advance(s,RULES.walkTime+RULES.roundTime);
+    expect(s.act.type).toBe('ko'); expect(g.foes.map(f=>f.hp)).toEqual([0,8]);
+    expect(lost.filter(e=>e.type==='kill').map(e=>e.kind)).toEqual(['rat']);
+    expect(s.hero.xp).toBe(4);
+    expect(lost.filter(e=>e.type==='fightWon' || e.type==='loot')).toHaveLength(0);
+    advance(s,RULES.koTime+1);
+    issue(s,{type:'go',room:room.id});
+    const won=advance(s,10);
+    expect(won.filter(e=>e.type==='kill').map(e=>e.kind)).toEqual(['warden']);
+    expect(s.hero.xp).toBe(11);
+    expect(won.filter(e=>e.type==='loot').map(e=>e.item)).toEqual(['pot']);
+    expect(won.filter(e=>e.type==='clear')).toHaveLength(1);
+    expect(won.filter(e=>e.type==='viewers' && e.reasons.includes('win'))).toHaveLength(1);
+    issue(s,{type:'go',room:0}); advance(s,4);
+    issue(s,{type:'go',room:room.id});
+    expect(advance(s,4).filter(e=>['clear','kill','loot','fightWon','viewers'].includes(e.type))).toEqual([]);
+  });
+
   it('a room pays out once, and a knockout returns the hero to a camp with the enemies healed', () => {
     const s = createGame(9);
     const target = neighbours(s, s.hero.at)[0]!.room;

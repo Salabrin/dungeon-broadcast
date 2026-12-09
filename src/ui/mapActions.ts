@@ -1,4 +1,3 @@
-import type { MapBox } from './floorItems';
 import type { GameState, Order } from '../sim';
 import { actionPoints, type ActionPoint } from './actionPoints';
 import { actionText as text } from './strings';
@@ -83,7 +82,11 @@ export function createMapActions(issue:(o:Order)=>void) {
     const width=card.offsetWidth,height=card.offsetHeight;
     const left=x-width/2;
     card.style.left=Math.max(4,Math.min(map.clientWidth-width-4,left))+'px';
-    card.style.top=Math.max(4,Math.min(map.clientHeight-height-4,y-height-25>4 ? y-height-25 : y+36))+'px';
+    // Keep the shared door card clear of both the passage and its barricade control.
+    const pair=p.secondary ? nodes.get(p.secondary.key) : nodes.get(points.find(v=>v.secondary?.key===p.key)?.key ?? '');
+    const otherY=pair && !pair.hidden ? parseFloat(pair.style.top) : y;
+    const above=Math.min(y,otherY)-height-25, below=Math.max(y,otherY)+36;
+    card.style.top=Math.max(4,Math.min(map.clientHeight-height-4,above>4 ? above : below))+'px';
   }
   function make(p:ActionPoint) {
     const b=document.createElement('button');b.type='button';b.className='map-action';
@@ -108,7 +111,7 @@ export function createMapActions(issue:(o:Order)=>void) {
     }
   });
   let lastTime=-1,lastState:GameState,lastSelected:number|null,lastAct:GameState['act'];
-  function update(s:GameState,selected:number|null,project:(p:ActionPoint)=>XY, occupied:MapBox[]) {
+  function update(s:GameState,selected:number|null,project:(p:ActionPoint)=>XY) {
     if(lastTime!==s.time || lastState!==s || lastSelected!==selected || lastAct!==s.act) {
       points=actionPoints(s,selected);
       points.sort((a,b)=>{
@@ -121,33 +124,9 @@ export function createMapActions(issue:(o:Order)=>void) {
     const shown=points.flatMap(p=>p.secondary && mode!=='touch' &&
       (active===p.key || active===p.secondary.key) ? [p,p.secondary] : [p]);
     for(const [key,b] of nodes) b.hidden=!shown.some(p=>p.key===key);
-    const placed=[...occupied];
-    const overlaps=(a:MapBox,b:MapBox)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
-    const box=(pos:XY,half=21,below=34):MapBox=>({left:pos.x-half,right:pos.x+half,top:pos.y-20,bottom:pos.y+below});
-    // Openings are fixed anchors. Reserve them before placing any movable marker.
-    for(const p of points) if(p.to!==undefined) placed.push(box(project(p)));
-    function nearby(origin:XY,half:number,below:number) {
-      for(let radius=0;;radius+=10) {
-        const count=Math.max(1,Math.ceil(radius*.4));
-        for(let n=0;n<count;n++) {
-          const angle=n/count*Math.PI*2-Math.PI/2;
-          const pos={x:origin.x+radius*Math.cos(angle),y:origin.y+radius*Math.sin(angle)};
-          const bounds=box(pos,half,below);
-          if(!placed.some(b=>overlaps(bounds,b))) {placed.push(bounds);return pos;}
-        }
-      }
-    }
     shown.forEach((p,i)=>{
-      const pos=project(p), b=nodes.get(p.key) ?? make(p);
+      const {x,y}=project(p), b=nodes.get(p.key) ?? make(p);
       const secondary=points.some(parent=>parent.secondary?.key===p.key);
-      const {x,y}=secondary ? nearby({x:pos.x+34,y:pos.y},14,14) :
-        p.to===undefined ? nearby(pos,21,34) : pos;
-      // A walking sprite can briefly occupy the fixed opening itself. Let it
-      // pass in front of that control; the running walk marker stays visible.
-      const face=p.to!==undefined && !secondary && p.state!=='running';
-      const radius=active===p.key ? 16 : p.state==='refused' ? 6 : 8;
-      b.hidden=face && occupied.some(area=>overlaps(area,{left:x-radius,right:x+radius,top:y-radius,bottom:y+radius}));
-      if(b.hidden && active===p.key) close();
       b.classList.toggle('secondary',secondary);
       b.classList.toggle('popped',active===p.key || active===p.secondary?.key);
       b.style.left=x+'px';b.style.top=y+'px';
@@ -155,16 +134,17 @@ export function createMapActions(issue:(o:Order)=>void) {
       if(active===p.key) b.setAttribute('aria-describedby',card.id); else b.removeAttribute('aria-describedby');
       b.setAttribute('aria-label',label);b.setAttribute('aria-disabled',String(p.state==='refused' || (p.state==='running' && !p.canStop)));
       b.dataset.state=p.state;
-      const icon=p.state==='running' && p.canStop ? 'cross' : p.kind;
+      const icon=p.state==='running' ? 'cross' : p.kind;
       if(b.dataset.icon!==icon){b.dataset.icon=icon;b.children[0].innerHTML=glyph(icon);}
+      b.classList.toggle('walking',p.state==='running' && p.kind==='go');
       if(p.kind==='through') {
         const from=s.rooms[p.room]!,to=s.rooms[p.to!]!;
         b.style.setProperty('--direction',Math.atan2(to.row-from.row,to.col-from.col)+'rad');
       }
       b.style.setProperty('--progress',String((p.progress ?? 0)*360)+'deg');
       const times=p.choices.flatMap(c=>c.seconds===null ? [] : [text.time(c.seconds)]);
-      b.children[1].textContent=p.state==='running' ? text.time(Math.ceil(p.seconds!)) : active===p.key && p.state!=='refused' ? times.join(' / ') : '';
-      b.children[2].textContent=secondary || points.indexOf(p)>=9 ? '' : String(points.indexOf(p)+1);
+      b.children[1].textContent=p.state==='running' ? (p.seconds===null ? '' : text.time(Math.ceil(p.seconds))) : active===p.key && p.state!=='refused' ? times.join(' / ') : '';
+      b.children[2].textContent=p.state==='running' || secondary || points.indexOf(p)>=9 ? '' : String(points.indexOf(p)+1);
       if(layer.children[i]!==b) layer.insertBefore(b,layer.children[i] ?? null);
     });
     const p=shown.find(p=>p.key===active);

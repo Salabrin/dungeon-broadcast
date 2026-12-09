@@ -13,7 +13,7 @@ export interface ActionPoint {
   state: 'can do'|'slow way'|'refused'|'running'; progress?: number;
   canStop?: boolean; noRoute?: boolean;
 }
-function choice(s:GameState, order:Order, label:string, seconds:number, stamina:number, line=text.cost(seconds,stamina)):ActionChoice {
+function choice(s:GameState, order:Order, label:string, seconds:number|null, stamina:number, line=seconds===null ? '' : text.cost(seconds,stamina)):ActionChoice {
   const why=check(s,order);
   return {order,label,seconds:why ? null : seconds,stamina,line:why ? label : line,refusal:why ? REFUSAL[why] : ''};
 }
@@ -23,24 +23,17 @@ function point(room:number,kind:Kind,title:string,choices:ActionChoice[],extra:s
     lines:[...choices.flatMap(c=>[c.line,c.refusal]),...extra].filter(Boolean), state:best.refusal?'refused':'can do'};
 }
 function trip(s:GameState, room:Room, scout=false) {
-  const walk=s.act.type==='walk' ? s.act : null;
-  const from=walk?.path[0] ?? s.hero.at;
+  const from=s.hero.at;
   const paths=(scout ? neighbours(s,room.id).filter(n=>n.room.knowledge==='cleared').map(n=>n.room.id) : [room.id])
     .map(id=>route(s,from,id)).filter((p):p is number[]=>p!==null);
   const path=paths.sort((a,b)=>a.length-b.length)[0];
   if (!path) return null;
-  const steps=walk ? [from,...path] : path;
-  let stamina=s.hero.stamina, seconds=0;
-  for(const _ of steps) {
-    seconds+=RULES.walkTime*(stamina<=0 ? 2 : 1);
-    stamina=Math.max(0,stamina-RULES.walkCost);
-  }
-  return {seconds,steps:steps.length,danger:steps.some(id=>s.rooms[id]!.memory.present)};
+  return {steps:path.length,danger:path.some(id=>s.rooms[id]!.memory.present)};
 }
 function destination(s:GameState, r:Room, kind:'go'|'scout'|'retreat') {
   const scout=kind==='scout', t=trip(s,r,scout);
   const label=scout ? text.scout : kind==='retreat' ? text.retreat : r.knowledge==='detected' ? ui.goBlind : ui.go;
-  const seconds=(t?.seconds ?? 0)+(scout ? RULES.scoutTime : 0);
+  const seconds=scout ? RULES.scoutTime : null;
   const cost=(t?.steps ?? 0)*RULES.walkCost+(scout ? RULES.scoutCost : 0);
   const detail=[t ? t.steps ? ui.trip(t.steps) : '' : ui.noRoute, t?.danger ? living.danger : '',
     scout ? scoutRisk(s.hero.scoutSkill) : '',r.knowledge==='detected' ? ui.unknownFacts : '',
@@ -51,10 +44,36 @@ function destination(s:GameState, r:Room, kind:'go'|'scout'|'retreat') {
   return p;
 }
 
+function runningPoint(s:GameState):ActionPoint | null {
+  const act=s.act, work=act.type==='fight' ? act.removal : act.type==='work' ? act : undefined;
+  let kind:Kind, room=s.hero.at, to:number|undefined, duration:number|null;
+  if(work) {
+    to=work.order.to;
+    kind=obstacleAt(s,room,to) ?? (work.order.method==='remove' ? 'remove' : 'build');
+    duration=work.duration;
+  } else if(act.type==='walk') {
+    kind='go'; room=act.path[act.path.length-1]!; duration=null;
+  } else if(act.type==='camp' || act.type==='search' || act.type==='scout' || act.type==='dig') {
+    kind=act.type==='dig' ? 'cracked' : act.type;
+    if(act.type==='scout') room=act.room;
+    if(act.type==='dig') to=act.room;
+    duration=RULES[({camp:'campTime',search:'searchTime',scout:'scoutTime',dig:'digTime'} as const)[act.type]];
+  } else return null;
+  const elapsed=work?.t ?? ('t' in act ? act.t : 0);
+  const why=check(s,{type:'stop'});
+  const seconds=duration===null ? null : Math.max(0,duration-elapsed);
+  const lines=[why ? REFUSAL[why] : kind==='search' ? text.stopSearch : kind==='go' ? text.stopWalk : text.stopJob];
+  if(act.type==='walk') lines.unshift(ui.trip(act.path.length));
+  return {key:[room,kind,to].join('-'), room,to,kind,title:text.stop,order:{type:'stop'},choices:[],
+    state:'running',canStop:why===null,seconds,progress:duration===null ? undefined : Math.min(1,elapsed/duration),lines};
+}
+
 /** Derive map controls from a snapshot. Orders are always checked again by issue on activation. */
 export function actionPoints(s:GameState, selected:number|null=null):ActionPoint[] {
   if(s.won || s.act.type==='ko') return [];
   const room=s.rooms[s.hero.at]!, act=s.act;
+  const running=runningPoint(s);
+  if(running) return [running];
   const target=selected===null ? undefined : s.rooms[selected];
   const remote=target && target!==room && target.knowledge!=='unknown' ? target : undefined;
   if(act.type==='fight') {
@@ -63,18 +82,16 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
     return retreat ? [destination(s,retreat,'retreat')] : [];
   }
   const points:ActionPoint[]=[];
-  const approach=act.type==='walk' ? trip(s,room) : null;
-  const travelTime=approach?.seconds ?? 0, travelStamina=(approach?.steps ?? 0)*RULES.walkCost;
   if(room.knowledge==='cleared' && (!room.searched || room.draught)) {
     const count=containerCount(room), fraction=room.searched ? 1 : 1-room.opened/Math.max(1,count);
     const title=room.draught ? senses.retry : text.search;
     const hunch=searchHunch(room);
-    points.push(point(room.id,'search',title,[choice(s,{type:'search',room:room.id},title,travelTime+RULES.searchTime*fraction,travelStamina+RULES.searchCost*fraction)],
+    points.push(point(room.id,'search',title,[choice(s,{type:'search',room:room.id},title,RULES.searchTime*fraction,RULES.searchCost*fraction)],
       [searchText.marks[room.mark], count ? searchText.resume(room.opened,count) : '',
         hunch ? living.thought[hunch] : '',room.draught && hiddenAt(s,room.id) ? senses.draught : '',searchText.odds(searchChance(s,room))]));
   }
   if(room.knowledge==='cleared' && !room.camp) {
-    points.push(point(room.id,'camp',text.camp,[choice(s,{type:'camp',room:room.id},text.camp,travelTime+RULES.campTime,travelStamina+RULES.campCost)],
+    points.push(point(room.id,'camp',text.camp,[choice(s,{type:'camp',room:room.id},text.camp,RULES.campTime,RULES.campCost)],
       [text.supply(RULES.campSupplies),ui.clearFacts]));
   }
   for(const dest of s.rooms) {
@@ -86,7 +103,7 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
       const c=edgeCost(s,o.order)!;
       return choice(s,o.order,walls.method(o.order.method),c.time,c.stamina,o.label);
     }),[options[0]!.direction,kind==='cracked' ? ui.behindWall : ''],dest.id);
-    if(kind==='build' && !(act.type==='work' && act.order.to===dest.id)) {
+    if(kind==='build') {
       const go=destination(s,dest,'go');
       points.push({...go, key:room.id+'-through-'+dest.id, kind:'through', room:room.id, to:dest.id,
         title:text.through, lines:go.lines.map(line=>line===ui.unknownFacts ? text.throughBlind : line), secondary:p});
@@ -98,29 +115,6 @@ export function actionPoints(s:GameState, selected:number|null=null):ActionPoint
   if(remote) {
     points.push(destination(s,remote,'go'));
     if(!remote.sealed && (remote.knowledge!=='cleared' || remote.memory.present)) points.push(destination(s,remote,'scout'));
-  }
-  let running:ActionPoint|undefined, duration=0;
-  if(act.type==='work') {
-    running=points.find(p=>p.to===act.order.to && p.kind!=='through'); duration=act.duration;
-  } else if(act.type==='search' || act.type==='camp') {
-    running=points.find(p=>p.kind===act.type); duration=act.type==='search'?RULES.searchTime:RULES.campTime;
-  } else if(act.type==='scout' || act.type==='walk') {
-    const scout=act.type==='scout' ? act : act.after?.type==='scout' ? act.after : null;
-    const id=scout?.room ?? (act.type==='walk' ? act.path[act.path.length-1]! : act.room);
-    const kind=scout ? 'scout' : 'go';
-    running=points.find(p=>p.room===id && p.kind===kind);
-    if(!running) {running=destination(s,s.rooms[id]!,kind);points.push(running);}
-    duration=act.type==='scout' ? RULES.scoutTime : RULES.walkTime*(s.hero.stamina<=0?2:1);
-  }
-  if(running && 't' in act) {
-    running.state='running'; running.progress=Math.min(1,act.t/duration); running.seconds=Math.max(0,duration-act.t);
-    running.lines=[walls.remaining(running.seconds)];
-    if (check(s,{type:'stop'})===null) {
-      running.canStop=true;
-      running.order={type:'stop'};
-      running.title=text.stop;
-      running.lines=[act.type==='walk' ? text.stopWalk : act.type==='search' ? text.stopSearch : text.stopJob];
-    }
   }
   return points;
 }

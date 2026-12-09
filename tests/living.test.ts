@@ -70,7 +70,7 @@ describe('a living floor', () => {
     s.groups = [g];
     expect(issue(s,{type:'search',room:2})).toBeNull();
     const events = advance(s,1);
-    expect(events.map(e => e.type)).toEqual(['walkIn','hurt']);
+    expect(events.map(e => e.type)).toEqual(['walkIn','hurt','viewers']);
     expect(s.rooms[2]!.searched).toBe(false);
     expect(s.hero.searchUses).toBe(0);
     expect(s.act.type).toBe('fight');

@@ -1,4 +1,5 @@
 /** Every word the player reads. Kept in one table so the game can be translated later. */
+import type { ViewerChange, ViewerReason } from '../sim/viewers';
 import { roomView, type Room, RULES, type GameState, type GameEvent, type Refusal } from '../sim';
 
 export const ROOM: Record<string, string> = {
@@ -127,6 +128,7 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
+    case 'viewers': case 'fightWon': case 'pickedUp': return null;
     case 'patrolTurn': return ['A patrol turns back at the barricade in '+roomName(e.room)+'.',''];
     case 'attackStart': return [walls.attack(roomName(e.room)), 'bad'];
     case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
@@ -236,3 +238,22 @@ export const actionText = {
   cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
   supply:(n:number)=>n+' supplies',
 };
+
+export const viewerText = {
+  live:'Live', quiet:'Quiet', label:'Viewers', minute:'Last minute', trend:'Viewer count over five minutes',
+  history:'Recent changes', empty:'No changes yet.', end:'Final viewers', peak:'Peak', biggest:'Biggest changes',
+};
+const viewerReasons: Record<ViewerReason,string> = {
+  win:'Fight won', gatekeeper:'Gatekeeper defeated', easyWin:'Outmatched enemy', blind:'blind entry',
+  above:'one level above', farAbove:'two or more levels above', lowWin:'under 25% health',
+  criticalWin:'under 10% health', streak:'win streak', firstKind:'First encounter',
+  levelUp:'Level up', passage:'Hidden passage found', firstWall:'First wall knocked through',
+  laterWall:'Wall knocked through', attack:'Hunter attacked a barricade', spotted:'Spotted while scouting',
+  search:'Search turned up a find', ko:'Knocked out', retreat:'Retreated', lowRetreat:'Retreated under 25% health',
+  quiet:'Quiet stretch',
+};
+export function viewerReason(c: ViewerChange) {
+  const reason = c.reasons.map(r=>viewerReasons[r]).join(' · ');
+  const name = c.kind && FOE[c.kind]?.[0];
+  return name ? reason + ' · ' + name : reason;
+}

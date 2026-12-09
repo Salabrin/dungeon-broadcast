@@ -2,11 +2,15 @@
 import { play, type Policy } from './botlib';
 
 const seeds = Number(process.argv[2] ?? 20);
-for (const policy of ['hands', 'tool', 'rush'] as Policy[]) {
+for (const policy of ['hands', 'tool', 'rush', 'careful', 'bold'] as Policy[]) {
   const runs = Array.from({ length: seeds }, (_, i) => play(i + 1, policy));
   const avg = (f: (r: (typeof runs)[number]) => number): string => (runs.reduce((n, r) => n + f(r), 0) / runs.length).toFixed(1);
   const wins = runs.filter((r) => r.won).length;
-  console.log(`${policy}: ${wins}/${seeds} finished | minutes ${avg((r) => r.minutes)} | knockouts ${avg((r) => r.knockouts)} | cleared ${avg((r) => r.cleared)}/${avg((r) => r.rooms)} | scouted ${avg(r=>r.scouted)} | blind ${avg(r=>r.blind)} | hand ${avg(r=>r.hand)} | pick ${avg(r=>r.pick)} | knock-throughs ${avg(r=>r.knocks)} | barricades ${avg(r=>r.barricades)}`);
-  const worst = runs.filter((r) => !r.won).slice(0, 3);
-  for (const r of worst) console.log('  not finished:', JSON.stringify(r));
+  if (policy !== 'careful' && policy !== 'bold') {
+    console.log(`${policy}: ${wins}/${seeds} finished | minutes ${avg((r) => r.minutes)} | knockouts ${avg((r) => r.knockouts)} | cleared ${avg((r) => r.cleared)}/${avg((r) => r.rooms)} | scouted ${avg(r=>r.scouted)} | blind ${avg(r=>r.blind)} | hand ${avg(r=>r.hand)} | pick ${avg(r=>r.pick)} | knock-throughs ${avg(r=>r.knocks)} | barricades ${avg(r=>r.barricades)}`);
+    const worst = runs.filter((r) => !r.won).slice(0, 3);
+    for (const {viewers: _viewers, ...legacy} of worst) console.log('  not finished:', JSON.stringify(legacy));
+  }
+  if (policy === 'careful' || policy === 'bold' || policy === 'rush')
+    console.log(`viewers ${policy}: end ${avg(r=>r.viewers.end)} | peak ${avg(r=>r.viewers.peak)} | big gains ${avg(r=>r.viewers.gains)} | big losses ${avg(r=>r.viewers.losses)} | knockouts ${avg(r=>r.knockouts)} | finished ${wins}/${seeds}`);
 }

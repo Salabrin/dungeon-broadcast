@@ -102,7 +102,7 @@ it('a noticed scout takes the first blow, reads on contact without training and 
   s.rng.s = 7; // first roll is 0.0117
   issue(s,{type:'scout',room:room.id});
   const events = advance(s,RULES.scoutTime);
-  expect(events.map(e => e.type)).toEqual(['noticed','hurt']);
+  expect(events.map(e => e.type)).toEqual(['noticed','hurt','viewers','viewers']);
   expect(s.act.type).toBe('fight');
   expect(s.hero.at).toBe(room.id);
   expect(foesAt(s,room.id)).toEqual(before);
@@ -155,7 +155,8 @@ describe('searching a cleared room', () => {
       expect(s.rooms[id]!.searched).toBe(false);
       s = JSON.parse(JSON.stringify(s));
       const events = advance(s, 0.1);
-      expect(events).toEqual([{type:'searched',room:id,found:outcome !== 'miss'}]);
+      expect(events).toEqual([{type:'searched',room:id,found:outcome !== 'miss'},
+        ...(outcome === 'miss' ? [] : [expect.objectContaining({type:'viewers',reasons:['search'],amount:1})])]);
       expect(s.rooms[id]!.opened).toBe(5);
       expect(s.hero.stamina).toBeCloseTo(maxStamina(1)-8);
       expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
@@ -164,7 +165,7 @@ describe('searching a cleared room', () => {
       expect(carried(s).filter(i => i.def!=='pickaxe').map(i => ITEMS[i.def]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
       s = JSON.parse(JSON.stringify(s));
       expect(issue(s, order)).toBe('alreadySearched');
-      expect(advance(s, 20)).toEqual([]);
+      expect(advance(s, 20)).toEqual(outcome === 'miss' ? [] : [expect.objectContaining({type:'viewers',reasons:['quiet'],amount:-1})]);
       expect(s.hero.searchUses).toBe(1);
     });
 

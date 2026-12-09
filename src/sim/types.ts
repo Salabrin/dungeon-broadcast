@@ -157,6 +157,7 @@ export interface Hero {
 }
 
 export interface GameState {
+  viewers: import('./viewers').Viewers;
   seed: number;
   rng: Rng;
   time: number;
@@ -193,7 +194,10 @@ export type Refusal =
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
-  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'edgeOpened' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
+  | ({ type: 'viewers' } & import('./viewers').ViewerChange)
+  | { type: 'fightWon' | 'pickedUp'; room: RoomId }
+  | { type: 'edgeOpened'; room: RoomId; wall?: boolean }
+  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }

@@ -30,6 +30,10 @@
   </header>
   <div class="main">
     <div class="mapcol">
+      <div id="viewer-rail">
+        <button type="button" id="viewer-chip" aria-expanded="false" aria-controls="viewer-history"></button>
+        <section id="viewer-history" hidden></section>
+      </div>
       <div id="map"></div>
       <div class="under">
         <ol id="log" aria-live="polite"></ol>
@@ -40,7 +44,7 @@
   <footer><span id="build"></span></footer>
 </div>
 <dialog id="inventory" aria-labelledby="packTitle"></dialog>
-<div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
+<div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><section id="win-viewers"></section><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

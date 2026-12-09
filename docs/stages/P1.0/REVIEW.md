@@ -37,4 +37,4 @@ All six items are built as written. The only rules change is one line: a knock-o
 10. A crossing she is committed to still shows its ×, greyed, with the reason on hover (builder's choice). The builder replaced the older scripted seed-9 playthrough with one that equips found gear, because the old script now met a fight earlier; the new one finishes the floor.
 11. Builder's assumptions to carry at merge: a cluttered room anchors search on the front cluster and a bare room on its floor patch; the barricade control has a fixed place above the door or beside the hatch.
 
-Verdict: not played since the fix.
+Verdict: accepted by Gilad on 2026-12-09 after playing fix round 1 at `78e3d31`: "P1 is approved, let's add these notes to 1.1 (including your notes)". His notes went to the P1.1 brief. Finding 9 is carried into P1.1; findings 1, 3, 4 and 6 stay open in STATUS.

@@ -68,6 +68,7 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
     }
   } else {
     if (o.method !== 'hands') wearTool(s,toolsInPack(s).find(i => i.def === o.method && i.usesLeft > 0)!,events);
+    const wall = !edge || edge.kind === 'wall';
     if (edge?.kind === 'wall') {
       edge.kind = s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder';
       s.rooms[o.to]!.sealed = false;
@@ -83,6 +84,6 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
       }
       s.edges.push(opened);
     }
-    events.push({type:'edgeOpened',room:o.from});
+    events.push({type:'edgeOpened',room:o.from, ...(wall ? {wall:true} : {})});
   }
 }

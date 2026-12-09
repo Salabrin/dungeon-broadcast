@@ -30,19 +30,21 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
     center(Number(button.dataset.a),Number(button.dataset.b));
     map.scrollIntoView({block:'nearest'});
   };
-  function update(state:GameState,project:(a:Room,b:Room)=>Point) {
+  function update(state:GameState,project:(a:Room,b:Room,kind:ObstacleKind|'barricade')=>Point) {
     s=state;
     const active=new Set<string>();
     const attacks:string[]=[];
+    const busy=s.act.type!=='idle' && (s.act.type!=='fight' || !!s.act.removal);
     let detail='';
     function mark(a:number,b:number,kind:ObstacleKind|'barricade') {
       const key=[Math.min(a,b),Math.max(a,b)].join('-');
       active.add(key);
       const node=nodes.get(key) ?? make(key);
-      const near=s.rooms[a]!, far=s.rooms[b]!, p=project(near,far);
+      const near=s.rooms[a]!, far=s.rooms[b]!, nearFirst=b!==s.hero.at && (a===s.hero.at || (!near.sealed && near.knowledge!=='unknown'));
+      const p=nearFirst ? project(near,far,kind) : project(far,near,kind);
       node.style.left=p.x+'px'; node.style.top=p.y+'px';
       const attack=edgeBetween(s,a,b)?.barricade?.attack;
-      node.hidden=(a===s.hero.at || b===s.hero.at) && s.act.type!=='fight' && !attack;
+      node.hidden=busy || ((a===s.hero.at || b===s.hero.at) && s.act.type!=='fight' && !attack);
       node.classList.toggle('local-attack',!!attack && (a===s.hero.at || b===s.hero.at) && s.act.type!=='fight');
       node.dataset.kind=kind;
       node.dataset.axis=near.row===far.row?'door':'ladder';
@@ -54,17 +56,12 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
       }
       const from = b===s.hero.at ? b : a, to = from===a ? b : a;
       const options=edgeOptions(s,from,to);
-      const task=s.act.type==='work' ? s.act : s.act.type==='fight' ? s.act.removal : undefined;
-      const work=task?.order.from===from && task.order.to===to ? task : null;
-      node.classList.toggle('working',!!work && !attack);
-      if (work && !attack) node.style.setProperty('--life',String(work.t/work.duration));
       node.classList.toggle('unavailable',(kind==='wall' || kind==='cracked') && !!options[0]?.why);
       const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
       node.setAttribute('aria-label',title);
-      if (!node.hidden && (hover===key || work && !hover)) {
+      if (!node.hidden && hover===key) {
         const costs=options.map(o=>o.why ? walls.method(o.order.method)+' ('+o.refusal+')' : o.label).join('  /  ');
-        detail=work ? walls.working(work.order.method,kind==='wall' || kind==='cracked')+' · '+walls.remaining(work.duration-work.t) :
-          title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : '');
+        detail=title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : '');
       }
     }
     for (const e of s.edges) {

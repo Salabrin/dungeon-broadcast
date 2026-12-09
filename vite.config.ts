@@ -13,5 +13,5 @@ export default defineConfig({
     // Fixed file names, so republishing the play link replaces files instead of piling up old ones.
     rollupOptions: { output: { entryFileNames: 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' } },
   },
-  test: { include: ['tests/**/*.test.ts'] },
+  test: { include: ['tests/**/*.test.ts', 'src/sim/*.test.ts'] },
 });
