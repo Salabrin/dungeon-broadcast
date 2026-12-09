@@ -4,19 +4,26 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8 and P1.0 (viewers) are accepted and on main.** P1.1 ([gifts](stages/P1.1/NOTE.md), with Gilad's three notes from playing P1.0) and P1.2 ([watchers](stages/P1.2/NOTE.md)) are briefed for the builder, each on its own branch from main. Options for the look of rooms, doors, ladders, breaking through and the far view are on the mock canvas.
+**P0 to P0.8 and P1.0 (viewers) are accepted and on main. P1.1 (gifts) is built, reviewed and on the play link, waiting for Gilad to play:** branch `stage/p1.1-gifts` at `ba3fa95`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.1-gifts/docs/stages/P1.1/NOTE.md), [review](stages/P1.1/REVIEW.md). P1.2 ([watchers](stages/P1.2/NOTE.md)) is briefed. Options for the look of rooms, doors, ladders, breaking through and the far view are on the mock canvas.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.0 with fix round 1, footer stamp `78e3d31 (2026-12-09 10:32 UTC)`; main holds the same game code).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.1, footer stamp `ba3fa95 (2026-12-09 12:31 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Nothing new since he accepted P1.0. The viewer count is live and pays nothing yet; P1.1 makes it pay.
+P1.1 on the play link. An older save starts a fresh floor.
+
+- Watch the bar under the viewer chip. Each time the count is 30% up, a crate drops into Mara's room in its tier colour. Click it to open, click again to flip the card.
+- Wear what you get and look for its mark beside a viewer change.
+- Win three risky fights inside a minute for a surge and chase its three marks.
+- Knock through a wall with something unknown behind it and watch the count jump at the first blow.
+- Search a room: finds land by their container. Walk into a room with loot already in it: nothing moves.
+- The question: does seeing the next tier make you take the risky door, and does the item change how you dress Mara?
 
 ## Known wrong
 
-- Viewers: playing boldly is close to simply better (273 viewers against 152 for careful, both finishing every floor). Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
-- In a cluttered room the search marker and its stop × sit half behind Mara (fixed in the P1.1 brief). The resting dots may be too quiet.
+- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
+- The resting dots may be too quiet.
 - Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
 - The pack and the figure use two cell sizes; the sockets hide most of the figure.
@@ -29,7 +36,6 @@ Nothing new since he accepted P1.0. The viewer count is live and pays nothing ye
 
 ## Next
 
-- Codex builds P1.1 (crates by tier, the opening, ten items, the surge, the wall spike, loot that lands by its container).
 - Codex builds P1.2 (enemies that see Mara build up notice and chase).
 - Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) (loot that pops, showing exhaustion, the viewer popout; [references](reference/RESEARCH-2026-12-08-map-readability.md)) are briefed after Gilad picks.
 - The look of the dungeon: boards 14 to 18 on the mock canvas (rooms, doors, ladders, breaking through, the far view; [references](reference/RESEARCH-2026-12-09-dungeon-look.md)). A stage follows Gilad's picks.
@@ -38,6 +44,6 @@ Nothing new since he accepted P1.0. The viewer count is live and pays nothing ye
 ## Waiting on the director
 
 - A pick on each of boards 11 to 18.
-- What to do about bold play being nearly free ([P1.0 review](stages/P1.0/REVIEW.md), finding 1).
+- A verdict on P1.1, and what to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2).
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md): the P1.1 additions, the six at the foot of the P1.2 brief, and that a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
