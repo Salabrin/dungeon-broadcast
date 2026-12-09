@@ -4,17 +4,24 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8 are accepted and on main.** P0.7 (sight lines) and P0.8 (act on the thing) were accepted on 2026-12-09 and merged; reviews: [P0.7](stages/P0.7/REVIEW.md), [P0.8](stages/P0.8/REVIEW.md). The builder has started P1.0 [viewers](stages/P1.0/NOTE.md); P1.1 [gifts](stages/P1.1/NOTE.md) is briefed and follows.
+**P0 to P0.8 are accepted and on main. P1.0 (viewers) is built, reviewed and on the play link, waiting for Gilad to play:** branch `stage/p1.0-viewers` at `b5a470c`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.0-viewers/docs/stages/P1.0/NOTE.md), [review](stages/P1.0/REVIEW.md). P1.1 [gifts](stages/P1.1/NOTE.md) is briefed and next for the builder.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently main with P0.8, footer stamp `242f147 (2026-12-08 23:52 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.0, footer stamp `b5a470c (2026-12-09 07:26 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Nothing new is waiting. The play link shows the accepted game: fog pierced along straight runs, rooms revealed as a door opens, actions as small dots on things that pop up on hover, doors that walk Mara through.
+P1.0 on the play link. An older save starts a fresh floor. Nothing pays yet; judge whether the count moves for the right reasons.
+
+- Watch the chip, top right of the map. Hover it for the last eight changes and why.
+- Walk into a room without scouting and win: the gain is on the chip. Win with little health left, or against something a level above, and a pill with the eye rises from the room.
+- Stand still, rest at camp or take a long walk: after 15 seconds the chip says "quiet" and the count leaks.
+- Get knocked out, or retreat, and watch the loss. Finish the floor for the summary.
+- The question: does the count make you want to take the risky option?
 
 ## Known wrong
 
+- Viewers: playing boldly is close to simply better (never scouting earns 77% more viewers for 0.3 more knock-outs a floor). Opening the list of changes pushes the map down. The chip and its trend line are small.
 - The resting dots may now be too quiet; a wall's dot sits outside its room. Loose loot is drawn as one-colour line pictures.
 - The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark.
@@ -28,10 +35,12 @@ Nothing new is waiting. The play link shows the accepted game: fog pierced along
 
 ## Next
 
-- Codex builds P1.0 (viewers: the count, what moves it, the chip; it pays nothing), then P1.1 (gifts: crates by tier, the opening, ten items, the surge). Each is reviewed, published and played before it is accepted.
+- Gilad plays P1.0 and gives a verdict, and says whether to tune the risk before gifts are built on it.
+- Then Codex builds P1.1 (gifts: crates by tier, the opening, ten items, the surge).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn, and P1.0 adds no new control during a fight.
+- A verdict on P1.0, and what to do about bold play being nearly free (review item 1).
+- The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
