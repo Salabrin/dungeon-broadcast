@@ -1,7 +1,8 @@
+import { floorIcon, tierLight } from './floorArt';
 import { crateX } from './gifts';
 import { containerX } from '../view/roomArt';
-import { knowsContents, type DropSource, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
-import { icon, name, showItemCard } from './itemCard';
+import { ITEMS, knowsContents, type DropSource, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
+import { name, showItemCard } from './itemCard';
 import { REFUSAL, senses } from './strings';
 
 type Rest = {id:number; room:number; x:number; row:number; size:number; pile?:number};
@@ -25,9 +26,7 @@ function flyToPack(item:Item,source:HTMLButtonElement) {
   const a=source.getBoundingClientRect(), b=pack.getBoundingClientRect();
   const flight=document.createElement('span');
   flight.className='pickup-flight'; flight.setAttribute('aria-hidden','true');
-  flight.innerHTML=icon(item);
-  if(Number(source.dataset.item)===item.id)
-    flight.firstElementChild!.setAttribute('viewBox',source.firstElementChild!.getAttribute('viewBox')!);
+  flight.innerHTML=floorIcon(item);
   Object.assign(flight.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
   // A modal Pack is in the browser's top layer. Its backdrop would cover a body child.
   (document.querySelector('#inventory[open]') ?? document.body).append(flight);
@@ -72,22 +71,21 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     const node=document.createElement('button');
     node.className='ground-item'; node.dataset.item=String(i.id);
     node.setAttribute('aria-label',name(i));
-    node.innerHTML=icon(i);
+    const tier=ITEMS[i.def]!.giftTier;
+    node.innerHTML=(tier ? tierLight(node,tier) : '') + floorIcon(i);
     node.onpointerenter=e=>{
       if (e.pointerType==='touch') return;
       hovered=i.id;
       showItemCard(card,state,i,e.clientX,e.clientY,true);
     };
     node.onpointerleave=()=>{hovered=null;card.hidden=true;};
-    node.onanimationend=()=>{node.classList.remove('hop');delete node.dataset.feedback;};
+    node.onanimationend=e=>{if(e.target!==node) return;node.classList.remove('hop');delete node.dataset.feedback;};
     node.onclick=()=>{
       card.hidden=true;
       const why=collect(i.id);
-      if (why) {node.style.removeProperty('--from-x');feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);}
+      if (why) {node.style.removeProperty('--from-x');node.style.removeProperty('--from-y');feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);}
     };
     layer.append(node);
-    const picture=node.querySelector('svg')!, shape=picture.querySelector('path')!.getBBox();
-    picture.setAttribute('viewBox',`0 ${shape.y+shape.height+1-32} 32 32`);
     items.set(i.id,node);
     return node;
   }
@@ -164,6 +162,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         active.add(i.id);
         const left=center.x+(rest.x-size/2-115)*zoom, bottom=center.y+(67-rest.row*(size+2))*zoom, width=size*zoom;
         bounds.push({left,right:left+width,top:bottom-width,bottom});
+        node.style.setProperty('--ceiling',(bottom-center.y+74*zoom)+'px');
         node.style.left=left+'px';
         node.style.top=(bottom-width)+'px';
         node.style.width=node.style.height=width+'px';
@@ -190,11 +189,14 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
         if(node) {
           const item=s.hero.items.find(i=>i.id===Number(node.dataset.item));
           if (e.type!=='noRoom' && (!item || item.place.type!=='floor' || !onScreen.has(item.place.room) || !screen.has(item.place.room))) continue;
-          let dx=0;
+          let dx=0, dy=0;
           if(e.type!=='noRoom' && item?.source && item.place.type==='floor') {
             const p=project(s.rooms[item.place.room]!);
+            const height=item.source.kind==='crate' ? 16+crateX(s,item.source.index).rise : item.source.kind==='foe' ? 27 : 16;
+            dy=p.y+(67-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
             dx=p.x+(sourceX(s,item.source)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
           }
+          node.style.setProperty('--from-y',dy+'px');
           node.style.setProperty('--from-x',dx+'px');
           feedback(node,e.type==='noRoom'?senses.noRoom:'');
         }

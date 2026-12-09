@@ -31,6 +31,27 @@ export function floorViewers(s: GameState) {
   return `<dl><div><dt>${copy.end}</dt><dd>${v.count}</dd></div><div><dt>${copy.peak}</dt><dd>${v.peak}</dd></div></dl>
     <h3>${copy.biggest}</h3><ol>${rows(biggestChanges(v))}</ol>`;
 }
+const floorTime=(time:number)=>Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
+
+function fullGraph(s:GameState) {
+  const v=s.viewers, changes=v.changes, first=changes[0];
+  const start=first ? first.total-first.amount : v.count;
+  let lo=start, hi=start;
+  for(const change of changes) {lo=Math.min(lo,change.total);hi=Math.max(hi,change.total);}
+  const y=(n:number)=>hi===lo ? 36 : 64-56*(n-lo)/(hi-lo);
+  const x=(time:number)=>6+288*time/Math.max(1,s.time);
+  let line='M6 '+y(start), dots='';
+  for(const c of changes) {
+    const px=x(c.time), py=y(c.total);
+    line+=` H${px} V${py}`;
+    if(c.big) {
+      const reason=floorTime(c.time)+' · '+signedCount(c.amount)+' · '+viewerReason(c);
+      dots+=`<circle tabindex="0" role="img" aria-label="${reason}" cx="${px}" cy="${py}" r="4" class="${c.amount<0?'loss':'gain'}"/>`;
+    }
+  }
+  return `<svg class="floor-trend" viewBox="0 0 300 72" aria-label="${copy.floorTrend}"><path d="${line} H294"/>${dots}</svg>
+    <div class="trend-times"><span>0:00</span><span>${floorTime(s.time)}</span></div>`;
+}
 export function createViewerChip() {
   const rail = document.getElementById('viewer-rail')!;
   const chip = document.getElementById('viewer-chip')!;
@@ -40,19 +61,30 @@ export function createViewerChip() {
   const status = chip.querySelector('.live')!, count = chip.querySelector('strong')!;
   const delta = chip.querySelector('.delta')!, line = chip.querySelector('.trend path')!;
   delta.setAttribute('title',copy.minute);
+  const detail=document.createElement('div');
+  detail.className='graph-reason'; detail.hidden=true;
+  for(const event of ['pointerover','focusin']) history.addEventListener(event,e=>{
+    const dot=(e.target as Element).closest('circle');
+    if(dot){detail.textContent=dot.getAttribute('aria-label');detail.hidden=false;}
+  });
+  for(const event of ['pointerout','focusout']) history.addEventListener(event,()=>{detail.hidden=true;});
+  // Only the card is out of flow. The bars retain their slot and follow its painted height.
+  const positionBars=()=>rail.style.setProperty('--card-height',history.offsetHeight+'px');
+  new ResizeObserver(positionBars).observe(history);
   function open(show:boolean) {
     history.hidden = !show;
     chip.setAttribute('aria-expanded',String(show));
+    if(show && previous) drawGraph(previous);
+    if(!show) detail.hidden=true;
+    positionBars();
   }
-  let wasOpen = false;
-  chip.onpointerdown = () => { wasOpen = !history.hidden; };
-  chip.onpointerenter = e => { if (e.pointerType !== 'touch') open(true); };
-  rail.onpointerleave = () => { if (!chip.matches(':focus-visible')) open(false); };
-  chip.onfocus = () => open(true);
-  chip.onblur = () => open(false);
-  chip.onclick = e => open(e.detail ? !wasOpen || (e as PointerEvent).pointerType === 'mouse' : !!history.hidden);
-  chip.onkeydown = e => { if (e.key === 'Escape') open(false); };
+  chip.onclick = () => open(history.hidden);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && !history.hidden) {open(false);chip.focus();}});
   document.addEventListener('pointerdown',e=>{ if (!rail.contains(e.target as Node)) open(false); });
+  function drawGraph(s:GameState) {
+    const graph=history.querySelector<HTMLElement>('.viewer-graph')!;
+    graph.innerHTML=fullGraph(s); detail.hidden=true; graph.append(detail);
+  }
   let lastCrates=-1;
   let previous: GameState | undefined, lastLength = -1, lastSecond = -1, lastQuiet = false;
   return (s: GameState) => {
@@ -63,9 +95,11 @@ export function createViewerChip() {
       if (s === previous) chip.animate([{borderColor:'#f5f6ff',background:'#354151'},{}],{duration:320});
       else open(false);
       count.textContent = v.count.toLocaleString('en-US');
-      history.innerHTML = `<h3>${copy.history}</h3>` + (length || s.gifts.crates.some(c=>c.cause)
+      history.innerHTML = `<div class="viewer-total"><strong>${count.textContent}</strong> ${copy.label}<span>${copy.peak} <b>${v.peak.toLocaleString('en-US')}</b></span></div>
+        <div class="viewer-graph"></div><h3>${copy.history}</h3>` + (length || s.gifts.crates.some(c=>c.cause)
         ? `<ol>${recentHistory(s)}</ol>` : `<p>${copy.empty}</p>`);
     }
+    if(!history.hidden && (changed || !history.querySelector('.viewer-graph:hover,.viewer-graph:focus-within'))) drawGraph(s);
     lastCrates=s.gifts.crates.length; previous = s; lastLength = length; lastSecond = second; lastQuiet = quiet;
     status.textContent = quiet ? copy.quiet : copy.live;
     chip.classList.toggle('quiet',quiet);

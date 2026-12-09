@@ -1,3 +1,4 @@
+import { exhaustionBadge } from '../ui/exhaustion';
 import { createCrateLayer } from '../ui/gifts';
 import { Openings, breakthrough, fissure, fragments } from './cutStone';
 import { ActorMask } from './actorMask';
@@ -111,6 +112,7 @@ export class FloorScene extends Phaser.Scene {
   private links!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
   private art!: RoomArt;
+  private tired=exhaustionBadge();
   private plates:Phaser.GameObjects.Text[]=[];
   private plateCount=0;
   private occupied: {x:number; y:number; halfWidth:number; height:number; actor?:boolean}[] = [];
@@ -128,6 +130,7 @@ export class FloorScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.tired.badge.classList.add('map-badge');this.map.append(this.tired.badge);
     this.hint.className='edge-hint map-hint'; this.hint.hidden=true;
     this.card.className='item-card enemy-card'; this.card.hidden=true;
     this.card.setAttribute('role','tooltip');
@@ -538,10 +541,30 @@ export class FloorScene extends Phaser.Scene {
       this.parts(g, heroParts(outfit(s)), 0, 0, HERO_SCALE, 0.75);
       g.restore();
       this.actorMask.endTransform();
+    } else if(exhausted(s)) {
+      const walking=s.act.type==='walk', moving=!this.reducedMotion.matches;
+      const phase=moving ? (s.time+s.carry)%1.35/1.35 : 0;
+      const drag=walking ? Math.sin(phase*Math.PI*2) : 0;
+      const parts=heroParts(outfit(s));
+      // Bend the equipped upper body forward over two shuffling feet.
+      const stooped=parts.slice(1).map(part=>({...part,x:part.x+(-part.y-10)*.26,y:part.y*.78-2}));
+      const legs:Part[]=[{t:'rect',x:-7+drag*3,y:-12,w:6,h:12,c:0x55607a},
+        {t:'rect',x:1-drag*3,y:-12,w:6,h:12-Math.max(0,drag)*2,c:0x67718a}];
+      this.parts(g,[...legs,...stooped],p.x-(hit?4:0),p.y-Math.max(0,drag),HERO_SCALE,1,hit);
+      for(const offset of [0,.52]) {
+        const t=(phase+offset)%1;
+        g.fillStyle(0x9fe7f1,1-t*.75).fillEllipse(p.x+20+t*12,p.y-46-14*t+24*t*t,3,5);
+      }
+      if(!walking) g.fillStyle(0xd8e3e2,.52*(1-phase)).fillEllipse(p.x+23+phase*17,p.y-39-phase*5,5+phase*10,3+phase*6);
     } else {
       this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - 74 * HERO_SCALE;
+    this.tired.display(exhausted(s));
+    if(exhausted(s)) {
+      const pos=this.project({x:p.x,y:top-3});
+      this.tired.badge.style.left=pos.x+'px';this.tired.badge.style.top=pos.y+'px';
+    }
     this.bar(g, p.x, top, 46, h.hp / maxHp(h.level), C.good);
     this.bar(g, p.x, top + 7, 46, h.stamina / staminaLimit(s), C.accent);
 

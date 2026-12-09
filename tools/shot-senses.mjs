@@ -74,7 +74,7 @@ export async function inspectSenses({open,folder,summary}) {
     await page.$eval(selector,el=>{
       const animation=el.getAnimations()[0];
       animation.pause();
-      animation.currentTime=340;
+      animation.currentTime=animation.effect.getTiming().duration*.34;
       // Persist Chrome's sampled transform during the screenshot's compositor frame.
       animation.commitStyles(); animation.cancel();
       const lift=-new DOMMatrix(getComputedStyle(el).transform).m42;

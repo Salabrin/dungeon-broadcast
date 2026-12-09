@@ -4,6 +4,7 @@ import type { Crate } from '../sim/gifts';
 import { giftText as T } from './strings';
 import { icon, showItemCard, tierInk } from './itemCard';
 
+import { tierLight } from './floorArt';
 import { crateArt, createGiftAwards } from './giftAwards';
 export const crateX=(s:GameState,id:number)=>{
   const c=s.gifts.crates[id]!;
@@ -26,7 +27,7 @@ export function createCrateLayer(open:(id:number)=>void) {
     }).map(r=>r.id));
     function position(c:Crate) {
       const p=project(c.room), anchor=crateX(s,c.id);
-      return {x:p.x+(anchor.x-115)*zoom,y:p.y+(39-anchor.rise)*zoom};
+      return {x:p.x+(anchor.x-115)*zoom,y:p.y+(51-anchor.rise)*zoom};
     }
     awards.update(s,layer,position);
     for(const c of s.gifts.crates) {
@@ -35,7 +36,7 @@ export function createCrateLayer(open:(id:number)=>void) {
       if(!el) {
         el=document.createElement('button');
         el.className='map-crate'; el.dataset.crate=String(c.id);el.dataset.tier=c.tier;
-        el.innerHTML=crateArt+'<i>↗</i>';
+        el.innerHTML=tierLight(el,c.tier)+crateArt+'<i>↗</i>';
         const cause=c.cause;
         el.title=T.tiers[c.tier]+' '+T.crate+(cause?' · '+(cause.mark===undefined?T.atViewers(cause.viewers):T.surgeMark(cause.mark)):'');
         el.setAttribute('aria-label',T.open+' · '+el.title); el.style.setProperty('--ink',tierInk[c.tier]);
@@ -46,6 +47,7 @@ export function createCrateLayer(open:(id:number)=>void) {
         el.onanimationend=()=>el!.classList.remove('arriving','delivered');
       }
       const p=position(c);
+      el.style.setProperty('--ceiling',(141-crateX(s,c.id).rise)*zoom+'px');
       el.style.left=p.x+'px';el.style.top=p.y+'px';
       el.style.width=36*zoom+'px';el.style.height=32*zoom+'px';
       if (!onScreen.has(c.room)) el.classList.remove('arriving');

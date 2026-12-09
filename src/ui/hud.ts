@@ -1,4 +1,5 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
+import { exhaustionBadge } from './exhaustion';
 import { obstacleAt, RULES, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
 import { roomLabel, walls, living, TITLE, ui, toolName, searchText, logLine } from './strings';
@@ -19,6 +20,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       <div><h2 class="name">${ui.hero}</h2><div class="sub" id="cls"></div><div class="power" id="power"></div><div class="sub" id="stats"></div></div></div>
     ${meter('hp', ui.health, 'var(--good)')}${meter('st', ui.stamina, 'var(--accent)')}${meter('xp', ui.experience, 'var(--info)')}
     <h3>${ui.carried}</h3><ul class="slots" id="carried"></ul>`;
+  const tired=exhaustionBadge();
+  side.querySelector('.name')!.append(tired.badge);
   const portrait = ($('portrait') as HTMLCanvasElement).getContext('2d')!;
   const lines: [string, string][] = [];
   let sideKey = '', gearKey = '';
@@ -34,6 +37,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
 
   function refreshSide(s: GameState): void {
     const h = s.hero;
+    tired.display(exhausted(s));
     setMeter('hp', h.hp, maxHp(h.level));
     setMeter('st', h.stamina, staminaLimit(s));
     setMeter('xp', h.xp, xpNeed(h.level));

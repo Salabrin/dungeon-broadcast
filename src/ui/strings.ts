@@ -265,9 +265,11 @@ export const giftEffect:Record<string,string> = {
   headlineHalberd:'Viewer changes of 5% or more are half again as large.',
   gildedPick:'Each wall opened with this tool gains 5% viewers.',
 };
+export const exhaustedLabel='Exhausted';
+export const exhaustedHelp=`Exhausted · Half walking speed, −${RULES.exhaustedWalkHp} HP per room and half attack damage. Scout, search, dig and set up camp need stamina. Rest at an existing camp or drink a stamina tonic.`;
 export const viewerText = {
   live:'Live', quiet:'Quiet', label:'Viewers', minute:'Last minute', trend:'Viewer count over five minutes',
-  history:'Recent changes', empty:'No changes yet.', end:'Final viewers', peak:'Peak', biggest:'Biggest changes',
+  floorTrend:'Viewers this floor', history:'Recent changes', empty:'No changes yet.', end:'Final viewers', peak:'Peak', biggest:'Biggest changes',
 };
 const viewerReasons: Record<ViewerReason,string> = {
   win:'Fight won', gatekeeper:'Gatekeeper defeated', easyWin:'Outmatched enemy', blind:'blind entry',

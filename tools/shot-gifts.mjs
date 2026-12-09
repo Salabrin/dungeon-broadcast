@@ -62,7 +62,7 @@ await capture('p11-gifts',11,{v:10,state:old},async({open,folder,summary,clock})
     const r=path.getBoundingClientRect(),b=path.closest('.viewer-pill').querySelector('rect').getBoundingClientRect();
     return r.width>4 && r.width<=14 && r.left>=b.left && r.right<=b.right && r.height<=14 && r.bottom<=b.bottom;
   }),'the painted item mark fits inside the pill');
-  await shot(pill,'marked-pill');await pill.hover('#viewer-chip');await pill.waitForSelector('#viewer-history .gift-mark');await shot(pill,'marked-history');
+  await shot(pill,'marked-pill');await pill.click('#viewer-chip');await pill.waitForSelector('#viewer-history .gift-mark');await shot(pill,'marked-history');
   assert.ok((await state(pill)).hero.items.some(i=>i.source?.kind==='foe'));
   await pill.mouse.move(3,3);await wait(950);await shot(pill,'kill-landing');
   await pill.click('#openPack');

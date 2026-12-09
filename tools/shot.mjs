@@ -144,3 +144,4 @@ await import('./shot-actions.mjs');
 await import('./shot-viewers.mjs');
 await import('./shot-gifts.mjs');
 await import('./shot-cut-open.mjs');
+await import('./shot-on-the-floor.mjs');

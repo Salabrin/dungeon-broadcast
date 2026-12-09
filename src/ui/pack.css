@@ -94,12 +94,34 @@ kbd {font:600 10px var(--body);background:#303b49;border:1px solid #667380;borde
 .ground-item {position:absolute;pointer-events:auto;cursor:pointer;padding:0;display:grid;place-items:end center;border:0;background:transparent;color:#ffe0a4}
 .ground-item[data-count]:not([data-count=""])::before {content:attr(data-count);position:absolute;right:0;bottom:0;background:#16120f;color:#ffe6b6;border-radius:3px;padding:0 2px;font:bold 11px/1.1 var(--body)}
 .ground-item.remembered {opacity:.56}
-.ground-item:hover,.ground-item:focus-visible {color:#fff6d5;filter:drop-shadow(0 0 2px #ffcf89)}
+.ground-item .floor-picture,.pickup-flight .floor-picture {filter:drop-shadow(0 0 .8px #fff5d1) drop-shadow(0 1px 1px #09090d);position:relative}
+.ground-item .floor-picture {transition:translate .12s}
+.ground-item:hover .floor-picture,.ground-item:focus-visible .floor-picture {translate:0 -10%}
+.ground-item::after {content:"";position:absolute;bottom:0;left:9%;width:82%;height:16%;border-radius:50%;background:#08080c99;filter:blur(1.5px);z-index:-1}
+.ground-item {isolation:isolate}
+.ground-item[data-count]::before {z-index:2}
+@media(prefers-reduced-motion:no-preference){
+  .ground-item .floor-picture g {animation:loot-glint 4.8s ease-in-out infinite}
+  @keyframes loot-glint {0%,83%,95%,100%{filter:none}89%{filter:brightness(1.5)}}
+}
 .pickup-flight {position:fixed;pointer-events:none;z-index:40;display:block;color:#ffe0a4}
 .pickup-flight svg,.ground-item svg {width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ground-item.hop {animation:floor-hop .85s both;z-index:2}
-.ground-item.hop[data-feedback]:not([data-feedback=""])::after {content:attr(data-feedback);position:absolute;bottom:105%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#292023;border:1px solid #e59e8b;color:#ffe3da;padding:2px 7px;font:600 12px var(--body);border-radius:4px}
-@keyframes floor-hop {0%{transform:translate(var(--from-x,0px),-12%)} 40%{transform:translate(calc(var(--from-x,0px)*.6),-92%)} 80%,100%{transform:translate(0,0)}}
+.ground-item.hop {animation:floor-hop .44s linear both;transform-origin:center bottom;z-index:2}
+.ground-item.hop[data-feedback]:not([data-feedback=""])::after {content:attr(data-feedback);width:auto;height:auto;filter:none;z-index:auto;position:absolute;bottom:105%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#292023;border:1px solid #e59e8b;color:#ffe3da;padding:2px 7px;font:600 12px var(--body);border-radius:4px}
+@keyframes floor-hop {
+  0%{transform:translate(var(--from-x,0px),var(--from-y,0px))}
+  18%{transform:translate(calc(var(--from-x,0px)*.72),calc(var(--from-y,0px)*.72 - 84%))}
+  34%{transform:translate(calc(var(--from-x,0px)*.48),calc(var(--from-y,0px)*.48 - 110%))}
+  50%{transform:translate(calc(var(--from-x,0px)*.24),calc(var(--from-y,0px)*.24 - 84%))}
+  66%{transform:translateY(0) scale(1.12,.82)}
+  82%{transform:translateY(-20%) scale(.97,1.04)}
+  100%{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .ground-item.hop {animation:loot-fade .24s linear both}
+  .ground-item:hover .floor-picture,.ground-item:focus-visible .floor-picture {translate:none}
+  @keyframes loot-fade {from{opacity:.22}to{opacity:1}}
+}
 .rustle {position:absolute;width:40px;height:24px;border:3px double #dad2ea;border-radius:50%;pointer-events:none;animation:ripple 1.1s ease-out both}
 .rustle::before{content:"";position:absolute;inset:4px;border:1px solid #bfb1d1;border-radius:50%}
 @keyframes ripple {from{opacity:1;transform:translate(-50%,-50%) scale(.55)}to{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}

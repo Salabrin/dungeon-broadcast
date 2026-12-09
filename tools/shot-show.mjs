@@ -71,7 +71,7 @@ export async function inspectShow({open,folder,summary}){
   }
   const drop=await ready(states.drop.s);await search(drop,states.drop.s);await step(drop,states.drop.seconds);
   const dropping='.ground-item.hop:is([data-item="'+states.drop.id+'"],[data-members~="'+states.drop.id+'"])';
-  await drop.$eval(dropping,el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=300;});
+  await drop.$eval(dropping,el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=a.effect.getTiming().duration*.34;});
   assert.equal(await drop.evaluate(()=>window.__game.state().act.type),'search');
   await shot(drop,'mid-search-find');await drop.close();
   for(const [key,s] of Object.entries(states.hunch)){
