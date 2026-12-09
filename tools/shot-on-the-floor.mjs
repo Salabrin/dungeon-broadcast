@@ -36,7 +36,7 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     });
     await p.waitForSelector('.ground-item.hop');await frames(p);
     const flight=await p.$eval('.ground-item.hop',el=>({
-      id:+el.dataset.item,duration:el.getAnimations()[0].effect.getTiming().duration,
+      id:+el.dataset.item,def:window.__game.state().hero.items.find(i=>i.id===+el.dataset.item).def,duration:el.getAnimations()[0].effect.getTiming().duration,
       lift:-new DOMMatrix(getComputedStyle(el).transform).m42,opacity:+getComputedStyle(el).opacity,
       state:window.__game.state().hero.items.find(i=>i.id===+el.dataset.item).place.type,
     }));
@@ -46,7 +46,9 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     await shot(p,reduced?'03-reduced-fade':'01-mid-arc');
     const selector='.ground-item[data-item="'+flight.id+'"]';
     await p.click(selector);
-    assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id).place.type,flight.id),'pack');
+    if(flight.def==='pouch')assert.equal(await p.evaluate(()=>window.__game.state().hero.pouch),true);
+    else assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id)?.place.type,flight.id),'pack');
+    await p.waitForFunction(id=>!document.querySelector('.ground-item[data-item="'+id+'"]'),{},flight.id);
     await p.$$eval('.ground-item.hop',els=>els.forEach(el=>el.getAnimations()[0]?.finish()));
     await p.waitForSelector('.ground-item:not(.hop)');await wait(450);await p.mouse.move(1,1);
     if(!reduced)await shot(p,'02-landed');
@@ -67,7 +69,7 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     {time:36,room:2,total:113,amount:-1,reasons:['quiet'],big:false},
     {time:62,room:2,total:102,amount:-11,reasons:['ko'],big:true}];
   s.viewers.peak=114;s.viewers.count=102;
-  s.gifts.surge={base:100,ends:110,paid:[]};
+  s.gifts.surge={base:100,ends:110,paid:0};
   const p=await open(s,layout);await wait(900);
   await p.mouse.move(480,300);await p.mouse.wheel({deltaY:-420});await wait(500);
   const beltSelector='.ground-item[data-item="'+belt.id+'"]';
@@ -111,6 +113,18 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     summary[phone?'phoneMap':'desktopMap']=map;
   }
   await p.tap(chip);await clock(p);assert.equal(await p.$eval(card,e=>e.hidden),false);await p.close();
+
+  const tired=workshop();
+  tired.hero.stamina=0;tired.rooms[1].visited=true;tired.rooms[1].knowledge='cleared';tired.rooms[1].camp=true;observe(tired);
+  const walk=await open(tired);
+  assert.equal(await walk.evaluate(()=>window.__game.issue({type:'go',room:1})),null);
+  await step(walk,2);await frames(walk);
+  assert.equal(await walk.evaluate(()=>window.__game.state().act.type),'walk');
+  await shot(walk,'13-dragging-step');
+  await step(walk,4);await frames(walk);
+  assert.ok(await walk.$('.map-badge:not([hidden])'));
+  await step(walk,.5);await frames(walk);
+  assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
   const entry=createGame(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
   const q=await open(entry);assert.equal(await q.$('.ground-item'),null);

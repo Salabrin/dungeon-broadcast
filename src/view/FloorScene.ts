@@ -204,6 +204,7 @@ export class FloorScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const fit = Math.min(cam.width / (worldW + 2 * MARGIN), cam.height / (worldH + 2 * MARGIN), 1.6);
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
+    this.map.style.setProperty('--map-zoom',String(cam.zoom));
     const width = Math.max(worldW + 2 * MARGIN, cam.displayWidth);
     const height = Math.max(worldH + 2 * MARGIN, cam.displayHeight);
     this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
@@ -559,7 +560,7 @@ export class FloorScene extends Phaser.Scene {
     } else {
       this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
-    const top = p.y - 74 * HERO_SCALE;
+    const top = p.y - (exhausted(s) ? 58 : 74) * HERO_SCALE;
     this.tired.display(exhausted(s));
     if(exhausted(s)) {
       const pos=this.project({x:p.x,y:top-3});

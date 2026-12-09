@@ -78,9 +78,9 @@ export function createViewerChip() {
     if(!show) detail.hidden=true;
     positionBars();
   }
-  chip.onclick = () => open(history.hidden);
+  chip.onclick = () => open(Boolean(history.hidden));
   document.addEventListener('keydown',e=>{if(e.key==='Escape' && !history.hidden) {open(false);chip.focus();}});
-  document.addEventListener('pointerdown',e=>{ if (!rail.contains(e.target as Node)) open(false); });
+  document.addEventListener('pointerdown',e=>{ if (!history.hidden && !chip.contains(e.target as Node) && !history.contains(e.target as Node)) open(false); });
   function drawGraph(s:GameState) {
     const graph=history.querySelector<HTMLElement>('.viewer-graph')!;
     graph.innerHTML=fullGraph(s); detail.hidden=true; graph.append(detail);

@@ -16,12 +16,12 @@
 .map-crate{position:absolute;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;padding:0;background:none;border:0;color:var(--ink)}
 @keyframes crate-land{from{translate:0 -20px;opacity:.2}75%{translate:0 2px}to{translate:0 0;opacity:1}}
 @media(prefers-reduced-motion:no-preference){.map-crate.arriving{animation:crate-land .36s ease-out}}
-.tier-light{position:absolute;pointer-events:none;left:50%;bottom:0;transform:translateX(-50%);width:135%;height:65%;border-radius:50%;background:radial-gradient(ellipse,var(--ink) -20%,transparent 72%);opacity:.65}
-[data-tier=rare]{--beam-width:24%}
-[data-tier=epic]{--beam-width:38%}
-[data-tier=legendary]{--beam-width:54%}
+.tier-light{position:absolute;pointer-events:none;left:50%;bottom:0;transform:translateX(-50%);width:155%;height:58%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--ink) 80%,transparent) 18%,color-mix(in srgb,var(--ink) 55%,transparent) 47%,transparent 73%);opacity:.85}
+[data-tier=rare]{--beam-width:6px}
+[data-tier=epic]{--beam-width:9px}
+[data-tier=legendary]{--beam-width:14px}
 :is([data-tier=rare],[data-tier=epic],[data-tier=legendary])>.tier-light{
-  width:var(--beam-width);height:var(--ceiling);border-radius:0;opacity:.85;
+  width:calc(var(--beam-width)*var(--map-zoom));height:var(--ceiling);border-radius:0;opacity:.85;
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 50%,transparent) 35%,var(--ink) 50%,color-mix(in srgb,var(--ink) 50%,transparent) 65%,transparent);
   mask-image:linear-gradient(to bottom,#0007,#000 75%)
 }
