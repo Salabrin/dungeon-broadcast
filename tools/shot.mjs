@@ -143,3 +143,4 @@ await capture('p08-fix2-earlier',11,legacy,async({open,folder,summary,clock})=>{
 await import('./shot-actions.mjs');
 await import('./shot-viewers.mjs');
 await import('./shot-gifts.mjs');
+await import('./shot-cut-open.mjs');

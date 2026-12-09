@@ -34,6 +34,7 @@ it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either 
     expect(tool.usesLeft).toBe(3);
     advance(s,.1);
     expect(edge.obstacle).toBeUndefined();
+    expect(s.edges.every(e=>!e.brokenThrough)).toBe(true);
     expect([s.rooms[far]!.visible,hearing(s).includes(far),route(s,here,far)]).toEqual([true,true,[far]]);
     expect(tool.usesLeft).toBe(method === 'hands' ? 3 : 2);
     patrol.due=s.time;
@@ -88,6 +89,7 @@ it('opens unseen rooms, horizontal and vertical walls and hidden passages, with 
     expect(s.hero.items).not.toContain(tool);
     expect(far.visible).toBe(true);
     expect(edgeBetween(s,pair.a,pair.b)?.kind).toBe(s.rooms[pair.a]!.row===far.row?'door':'ladder');
+    expect(edgeBetween(s,pair.a,pair.b)?.brokenThrough).toBe(true);
     if(axis==='secret') expect(events).toContainEqual({type:'passage',room:pair.a});
   }
 });
@@ -104,6 +106,22 @@ it('protects gate and sealed faces, even with gear', () => {
   }
 });
 
+it('marks only the completed cracked opening and preserves it across reload', () => {
+  const s=createGame(7);
+  const cracked=s.edges.find(e=>e.kind==='wall')!;
+  s.hero.at=s.rooms[cracked.a]!.sealed ? cracked.b : cracked.a;
+  const to=s.hero.at===cracked.a ? cracked.b : cracked.a;
+  s.groups=[];
+  equip(s);
+  expect(work(s,to,'pickaxe')).toBeNull();
+  advance(s,9.9);
+  expect(s.edges.filter(e=>e.brokenThrough)).toEqual([]);
+  advance(s,.1);
+  expect(s.edges.filter(e=>e.brokenThrough)).toEqual([cracked]);
+  const saved=JSON.parse(JSON.stringify(s)) as GameState;
+  expect(edgeBetween(saved,s.hero.at,to)?.brokenThrough).toBe(true);
+});
+
 function boarded() {
   const s=createGame(5);
   s.groups=[];
@@ -115,6 +133,7 @@ function boarded() {
   expect(edgeBetween(s,1,2)!.barricade).toBeUndefined();
   advance(s,.1);
   expect(edgeBetween(s,1,2)!.barricade).toEqual({});
+  expect(s.edges.every(e=>!e.brokenThrough)).toBe(true);
   return s;
 }
 
@@ -127,6 +146,7 @@ it.each([1,2])('Mara can dismantle from room %i exhausted, without gear or suppl
   expect(edgeBetween(s,1,2)!.barricade).toBeDefined();
   advance(s,.1);
   expect(edgeBetween(s,1,2)!.barricade).toBeUndefined();
+  expect(s.edges.every(e=>!e.brokenThrough)).toBe(true);
   expect(s.hero.supplies).toBe(0);
 });
 

@@ -1,4 +1,5 @@
 import { createCrateLayer } from '../ui/gifts';
+import { masonry, Openings, breakthrough, fissure, fragments } from './cutStone';
 import { ActorMask } from './actorMask';
 import { createViewerFlights } from '../ui/viewerFlights';
 import { createMapActions } from '../ui/mapActions';
@@ -28,7 +29,7 @@ export interface SceneHost {
 
 const W = 230, H = 150, GAP = 16, MARGIN = 48, FLOOR = 8;
 const C = {
-  rock: 0x16120f, dark: 0x151920, dim: 0x1b212b, lit: 0x28303d, floor: 0x4a556f, dimFloor: 0x2a3140,
+  rock: 0x252a34, dark: 0x151920, dim: 0x1b212b, lit: 0x28303d, floor: 0x4a556f, dimFloor: 0x2a3140,
   line: 0x2d3644, edge: 0x56617a, accent: 0xf0b64a, info: 0x62cfc4, bad: 0xff8d7c, good: 0x6fcf8a,
   door: 0x8a6a2c, ladder: 0xc9a25a, crack: 0xb08a55, text: '#e9ecf2', mute: '#a9b2c2',
 };
@@ -100,6 +101,13 @@ export class FloorScene extends Phaser.Scene {
   floorLayout(){return this.floorItems.layout();}
 
   private g!: Phaser.GameObjects.Graphics;
+  private stone!: Phaser.GameObjects.TileSprite;
+  private openings!: Openings;
+  private reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  private broken = new WeakSet<object>();
+  private braceSides = new WeakMap<object,number>();
+  private burst?: {x:number;y:number;start:number};
+  private map = document.querySelector<HTMLElement>('#map')!;
   private links!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
   private art!: RoomArt;
@@ -126,8 +134,10 @@ export class FloorScene extends Phaser.Scene {
     this.card.setAttribute('role','tooltip');
     document.querySelector('#map')!.append(this.hint);document.body.append(this.card);
     this.art = new RoomArt(this);
+    this.stone = masonry(this);
+    this.openings = new Openings(this);
     this.g = this.add.graphics();
-    this.links = this.add.graphics().setDepth(2);
+    this.links = this.add.graphics().setDepth(3);
     this.actors = this.add.graphics().setDepth(5);
     this.fitCamera(true);
     this.scale.on('resize', () => this.fitCamera());
@@ -174,6 +184,9 @@ export class FloorScene extends Phaser.Scene {
   /** Forget everything drawn for the old floor. */
   reset(): void {
     this.flash.clear();
+    this.burst=undefined;
+    this.map.style.translate='';
+    this.broken=new WeakSet();
     this.floorItems.reset(); this.crates.reset(); this.crates.prime(this.host.state());
     this.viewerFlights.reset();
     this.actions.close();
@@ -192,6 +205,7 @@ export class FloorScene extends Phaser.Scene {
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     const width = Math.max(worldW + 2 * MARGIN, cam.displayWidth);
     const height = Math.max(worldH + 2 * MARGIN, cam.displayHeight);
+    this.stone.setPosition(worldW/2,worldH/2).setSize(width+8,height+8);
     cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height);
   }
 
@@ -223,6 +237,7 @@ export class FloorScene extends Phaser.Scene {
     this.hoverZones=[];
     this.actors.clear();
     this.drawRooms(s);
+    this.drawOpenings(s,events.some(e=>e.type==='edgeOpened' && e.wall));
     this.actorMask.begin();
     this.drawActors(s);
     this.actorMask.finish(this.project({x:0,y:0}),this.cameras.main.zoom);
@@ -266,7 +281,7 @@ export class FloorScene extends Phaser.Scene {
   // ---------- rooms ----------
 
   private drawRooms(s: GameState): void {
-    let g = this.g;
+    const g = this.g;
     g.clear();
     const sel = this.host.selected();
     this.art.begin();
@@ -274,10 +289,12 @@ export class FloorScene extends Phaser.Scene {
       const view=roomView(room);
       if (view.look==='dark' || room.sealed) continue;
       const x=roomX(room), y=roomY(room), ground=groundY(room);
-      const grey=view.look==='seen', light=view.look==='remembered' ? .6 : 1;
-      g.fillStyle(grey ? 0x343434 : room.inSight ? C.lit : C.dim).fillRoundedRect(x,y,W,H,5);
+      const grey=view.look==='seen', cleared=room.knowledge==='cleared';
+      const light=(cleared ? 1 : grey ? .6 : .57)*(view.look==='remembered' ? .82 : 1);
+      g.fillStyle(cleared ? 0x59657f : 0x3c4350).fillRect(x-3,y-3,W+6,H+6);
+      g.fillStyle(grey ? 0x212121 : cleared ? C.lit : 0x12161d).fillRect(x,y,W,H);
       this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
-      g.fillStyle(grey ? 0x505050 : room.inSight ? C.floor : C.dimFloor).fillRect(x,ground,W,FLOOR);
+      g.fillStyle(grey ? 0x515151 : cleared ? 0x879ac3 : 0x455064).fillRect(x,ground,W,FLOOR);
       this.hoverZones.push({x:x+W/2,y:y+H/2,w:W,h:H,room,line:[roomLabel(room), view.contents && room.knowledge==='cleared' ? (room.camp ? ui.campFacts : ui.clearFacts) : '',
         view.contents ? searchText.marks[room.mark] : '', view.contents?.searched ? searchText.done : ''].filter(Boolean).join(' · ')});
       if(view.contents) this.drawSearch(s,room,x,ground,light);
@@ -289,45 +306,65 @@ export class FloorScene extends Phaser.Scene {
         this.drawGate(this.actors,x+W*.34,ground,room.knowledge==='cleared',grey);
         this.occupied.push({x:x+W*.34,y:ground,halfWidth:19,height:58});
       }
-      g.lineStyle(1,grey ? 0x606060 : C.edge,light).strokeRoundedRect(x,y,W,H,5);
       if (s.hero.at===room.id) g.lineStyle(2,C.accent).strokeRoundedRect(x,y,W,H,5);
       if (sel===room.id) g.lineStyle(3,C.info).strokeRoundedRect(x-3,y-3,W+6,H+6,7);
     }
-    g=this.links;g.clear();
-    // Show the opening on the discovered face. The room beyond it can still be dark.
-    for (const e of s.edges) {
-      const a = s.rooms[e.a]!, b = s.rooms[e.b]!;
-      const seenA=a.knowledge!=='unknown', seenB=b.knowledge!=='unknown';
-      if (e.kind === 'wall' || (!seenA && !seenB)) continue;
-      if (e.obstacle || e.barricade) {
-        const p = this.edgePosition(a,b);
-        if (a.row === b.row) {
-          g.lineStyle(3,C.door).strokeRect(p.x-GAP/2-3,p.y-26,GAP+6,51);
-        } else {
-          const up = a.row < b.row ? a : b, down = up === a ? b : a;
-          const top = up.knowledge === 'unknown' ? p.y : p.y-23;
-          const bottom = down.knowledge === 'unknown' ? p.y : groundY(down);
-          g.lineStyle(3,C.ladder);
-          g.lineBetween(p.x-9,top,p.x-9,bottom).lineBetween(p.x+9,top,p.x+9,bottom);
-          for (let y=top+8; y<bottom; y+=14) g.lineBetween(p.x-9,y,p.x+9,y);
-        }
+  }
+
+  private drawOpenings(s:GameState,knockedThrough:boolean) {
+    const g=this.links, now=this.time.now, reduced=this.reducedMotion.matches;
+    const here=s.rooms[s.hero.at]!;
+    const job=s.act.type==='work' ? s.act : undefined;
+    g.clear();
+    this.openings.begin();
+    for(const e of s.edges) {
+      const a=s.rooms[e.a]!, b=s.rooms[e.b]!, slab=a.row!==b.row;
+      const first=(slab ? a.row<b.row : a.col<b.col) ? a : b;
+      const last=first===a ? b : a;
+      const x=slab ? ladderLeft(first)+ladderWidth/2 : roomX(first)+W+GAP/2;
+      const y=groundY(first);
+      if(e.brokenThrough && !this.broken.has(e)) {
+        if(knockedThrough) this.burst={x,y:y+(slab ? 12 : -33),start:now};
+        this.broken.add(e);
+      }
+      if(a.knowledge==='unknown' && b.knowledge==='unknown') continue;
+      if(e.kind==='wall') {
+        if((a.wallKnown || b.wallKnown) && !(job && [a.id,b.id].includes(job.order.from) && [a.id,b.id].includes(job.order.to)))
+          fissure(g,x,y+(slab ? 13 : -37),slab,0,now,false);
         continue;
       }
-      if (a.row === b.row) {
-        const left = a.col < b.col ? a : b;
-        const x = doorLeft(a, b), y = groundY(left) - 48;
-        const start=left.knowledge==='unknown' ? x+GAP/2 : x-1;
-        const right=left===a ? b : a;
-        const end=right.knowledge==='unknown' ? x+GAP/2 : x+GAP+1;
-        g.fillStyle(e.passage ? C.info : C.door).fillRect(start,y,end-start,48);
-      } else {
-        const up = a.row < b.row ? a : b, down = up === a ? b : a;
-        const x=ladderLeft(up), middle=roomY(up)+H+GAP/2;
-        const top=up.knowledge==='unknown' ? middle : groundY(up)-4;
-        const bottom=down.knowledge==='unknown' ? middle : groundY(down);
-        if(up.knowledge!=='unknown') g.fillStyle(C.rock).fillRect(x-3,groundY(up),28,Math.min(bottom,roomY(down))-groundY(up));
-        g.fillStyle(e.passage ? C.info : C.ladder).fillRect(x, top, 3, bottom - top).fillRect(x + ladderWidth - 3, top, 3, bottom - top);
-        for (let ry = top + 8; ry < bottom - 4; ry += 14) g.fillRect(x, ry, ladderWidth, 3);
+      const attack=e.barricade?.attack;
+      let side=0;
+      if(e.barricade) {
+        // Construction happens at Mara's end. A loaded save carries no builder side.
+        side=this.braceSides.get(e.barricade) ?? (attack ? (attack.from===first.id ? 1 : -1) : (here.col<=first.col ? -1 : 1));
+        this.braceSides.set(e.barricade,side);
+      }
+      this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0);
+      if(attack) {
+        const mark=y-(slab?23:83);
+        g.fillStyle(0x321e23).fillCircle(x,mark,9);
+        g.lineStyle(1.5,C.bad).strokeCircle(x,mark,9);
+        g.fillStyle(C.bad).fillRect(x-1.5,mark-6,3,7).fillRect(x-1.5,mark+3,3,2);
+        if(!reduced) fragments(g,x+side*16,y-(slab?5:30),now,0xe6b478,4);
+      }
+    }
+    this.openings.end();
+    if(job && job.order.method==='pickaxe') {
+      const a=s.rooms[job.order.from]!, b=s.rooms[job.order.to]!;
+      const edge=s.edges.find(e=>(e.a===a.id && e.b===b.id)||(e.a===b.id && e.b===a.id));
+      if(!edge || edge.kind==='wall'){
+        const slab=a.row!==b.row, first=a.row<b.row?a:b;
+        const x=slab ? ladderLeft(first)+ladderWidth/2 : doorLeft(a,b)+GAP/2;
+        fissure(g,x,slab ? groundY(first)+13 : groundY(a)-37,slab,1+Math.min(2,Math.floor(3*job.t/job.duration)),now,!reduced);
+      }
+    }
+    if(this.burst) {
+      const t=(now-this.burst.start)/300;
+      if(t>=1) {this.burst=undefined;this.map.style.translate='';}
+      else {
+        breakthrough(g,this.burst.x,this.burst.y,t,reduced);
+        this.map.style.translate=reduced ? '' : (Math.sin(t*30)*3.5*(1-t)).toFixed(2)+'px 0';
       }
     }
   }
