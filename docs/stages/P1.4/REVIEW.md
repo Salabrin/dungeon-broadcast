@@ -29,4 +29,4 @@ Reviewed 2026-12-09 at `a332081` (branch `stage/p1.4-on-the-floor`, cut from mai
 
 ## Verdict
 
-Built and reviewed. Not played yet.
+Accepted by Gilad on 2026-12-10 ("Approved"), as built at `a332081`. Carried, none blocking: findings 1 to 3.

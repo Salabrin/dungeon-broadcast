@@ -110,7 +110,7 @@ export async function inspectAwards({open,folder,summary}) {
     await shot(p,mode+'-landed');
     if(double) {
       assert.equal(await p.$eval('[data-crate="1"]',e=>e.title),'Rare crate · surge +25%');
-      await p.hover('#viewer-chip');
+      await p.click('#viewer-chip');
       await p.waitForSelector('#viewer-history:not([hidden]) .history-crate');
       const rows=await p.$$eval('#viewer-history li',els=>els.map(e=>e.textContent));
       assert.deepEqual(rows.slice(0,2),['Gift earned · surge +25%','Gift earned · reached 195 viewers']);

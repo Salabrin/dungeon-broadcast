@@ -34,6 +34,11 @@ h1{margin:0;font-family:var(--display);font-size:18px}
 aside{min-height:0;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
 .who{display:flex;gap:14px;align-items:flex-end}
 .who canvas{width:92px;height:118px;background:var(--well);border:1px solid var(--line);border-radius:8px}
+.exhaustion-badge{display:inline-block;vertical-align:middle;width:22px;height:22px;cursor:help}
+.exhaustion-badge[hidden]{display:none}
+.exhaustion-badge svg{width:100%;height:100%}
+.name .exhaustion-badge{margin-left:6px}
+.map-badge{position:absolute;transform:translate(-50%,-100%);z-index:6}
 h2.name{margin:0;font-family:var(--display);font-size:22px}
 .sub{color:var(--mute);font-size:13px}
 .power{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
@@ -133,7 +138,9 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 /* A reserved map margin keeps the broadcast readout clear at every camera position. */
 .mapcol{position:relative;background:#252a34 url('../view/masonry.svg') repeat}
-#viewer-rail{align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;padding:4px 8px}
+#viewer-rail{position:relative;z-index:9;pointer-events:none;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;padding:4px 8px}
+#viewer-rail>*{pointer-events:auto}
+#viewer-chip[aria-expanded=true]~.gift-bars{translate:0 var(--card-height);background:#151b22;border-radius:0 0 6px 6px}
 #viewer-chip{display:flex;align-items:center;gap:7px;padding:5px 10px;background:#11161d;border:1px solid #40505b;border-radius:7px;cursor:pointer;font-variant-numeric:tabular-nums;min-height:32px}
 #viewer-chip i{width:6px;height:6px;border-radius:50%;background:#ff646c}
 #viewer-chip .live{font:700 10px var(--display);text-transform:uppercase;letter-spacing:.09em}
@@ -143,7 +150,17 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 #viewer-chip .trend{width:54px;height:17px;stroke-width:1.6}
 #viewer-chip .delta,#viewer-chip .trend,.gain{color:#86dcaf}
 #viewer-chip.falling .delta,#viewer-chip.falling .trend,.loss{color:#ffab9e}
-#viewer-history{max-width:min(360px,100%);width:100%;padding:8px 12px;background:#12171e;border:1px solid var(--line);border-radius:6px;max-height:min(36vh,340px);overflow:auto}
+#viewer-history{position:absolute;right:8px;top:36px;box-shadow:0 6px 18px #06090daa;width:min(336px,calc(100% - 16px));padding:8px 12px;background:#12171e;border:1px solid var(--line);border-radius:6px;max-height:min(36vh,340px);overflow:auto}
+.viewer-total{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--mute)}
+.viewer-total strong{font:700 30px var(--display);color:var(--text)}
+.viewer-total span{margin-left:auto}.viewer-total b{color:var(--text)}
+.viewer-graph{position:relative;margin:5px 0 8px}
+.floor-trend{display:block;width:100%;background:repeating-linear-gradient(to top,#24303a 0 1px,#171f28 1px 25%);border-radius:4px}
+.floor-trend path{stroke:#89d9ac;stroke-width:1.8;fill:none}
+.floor-trend circle{fill:currentColor;stroke:#10151c;stroke-width:1.5;cursor:help}
+.floor-trend circle:is(:hover,:focus){stroke:white}
+.trend-times{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.graph-reason{position:absolute;top:100%;left:0;max-width:100%;padding:4px 7px;color:#f1eada;background:#242e38;border:1px solid #8f9caa;border-radius:4px;pointer-events:none;z-index:1;font-size:12px}
 #viewer-history h3,#win-viewers h3{margin:0 0 5px}
 #viewer-history p{margin:0;color:var(--mute)}
 #viewer-history ol,#win-viewers ol{list-style:none;padding:0;margin:0}

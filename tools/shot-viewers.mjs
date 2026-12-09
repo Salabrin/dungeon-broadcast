@@ -39,7 +39,7 @@ await capture('p10-viewers',11,{v:9,state:previous},async({open,folder,summary,c
   const p = await open(states.quiet);
   assert.equal(await p.$eval('#viewer-chip .live',n=>n.textContent),'Quiet');
   await shot(p,'02-quiet');
-  await p.hover('#viewer-chip'); await p.waitForSelector('#viewer-history:not([hidden])');
+  await p.click('#viewer-chip'); await p.waitForSelector('#viewer-history:not([hidden])');
   assert.equal(await p.$$eval('#viewer-history li',list=>list.length),8);
   await shot(p,'03-recent');
   await p.mouse.move(0,0); await p.focus('#viewer-chip');
