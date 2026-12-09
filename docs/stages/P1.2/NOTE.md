@@ -1,5 +1,7 @@
 # P1.2: Watchers
 
+> **Held on 2026-12-09, not built.** Gilad chose to hold this stage and have it rewritten on distance once Mara and enemies have a place inside the room (see [DECISIONS](../../DECISIONS.md)). The notice that fills and the chase carry over; every reach counted in rooms below does not. Do not build from this text.
+
 Fun question: when an enemy that can see Mara comes for her, do where she stands and how long she lingers become decisions, and does slipping past one or being caught feel fair rather than arbitrary?
 
 Builder: Codex. Branch: `stage/p1.2-watchers`, cut from `main` if P1.0 is merged by then, otherwise from `origin/stage/p1.0-viewers` once it holds fix round 1. Source: Gilad's play note of 2026-12-09 ("If enemies have a line of sight to the character let's make them chase it (each enemy type should have a different line of sight)") and his answer "Notice builds over seconds" ([DECISIONS](../../DECISIONS.md)). Numbers are first guesses and live in `rules.ts`, the per-kind reach in `content.ts`, words in `strings.ts`. Everything goes through `advance()`; no new order.
