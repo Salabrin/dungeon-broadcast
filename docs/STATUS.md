@@ -38,7 +38,7 @@ Nothing new since P1.3 was accepted. The next thing to play is P1.4.
 
 ## Waiting on the director
 
-- A pick on board 18 (the far view). One card from the P1.3 play notes: how the bonus for going without shirt or trousers is framed.
+- A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
 - The "+N" label on pack tiles; how Codex receives stage briefs.
