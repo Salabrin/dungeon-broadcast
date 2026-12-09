@@ -20,4 +20,12 @@ The build matches the brief on all nine items: a crate at each 30%, tier by audi
 6. On screen: a crate on the floor is the size of ordinary loot with a small marker, so a Legendary drop does not look like an event until it is opened. Found items are hard to tell from their containers. The gift bar, then the surge panel, stack under the chip; with the list of changes open this is a tall column. Board 11 and board 13 cover the first and last.
 7. Builder's assumptions to carry at merge are listed in the stage note: the quick-gift clock starts at floor entry and exactly 90 seconds misses; the third big gain sets the surge baseline and one gain can cross several marks; bonuses add before the halberd multiplies; a prevented first knock-out shows a marked zero; bell boots keep the quiet time already run up; a crate earned in an interrupted fight stays in that room; a kill's drop lands where the last enemy fell and a bare find at Mara's feet; the search marker sits over the leftmost container.
 
-Verdict: not played yet.
+## Fix round 1, reviewed 2026-12-09
+
+Branch tip `07c3f14` (game `798630f`), against [FIX-1](FIX-1.md). Checked in a fresh worktree: 182 of 182 tests; `npm run bot 30` output identical to `ba3fa95` line for line; build clean; four screenshot suites, 149 PNGs, clock 1.00×, no console errors. On the play link, footer `07c3f14 (2026-12-09 14:32 UTC)`.
+
+All three items are built as written. Read in the PNGs: the bar full at "195 / 195" in the tier colour with "Gift earned" and a small crate at its end; the crate in flight; the crate landed and the bar reset to "195 / 254"; a crate earned mid-fight waiting on the full bar; a surge crate leaving the 25% mark on phone width; the two history rows ("Gift earned · reached 195 viewers", "Gift earned · surge +25%"). The only change in `src/sim` is an optional `cause` on a crate, which nothing reads to decide anything.
+
+Findings, none blocking: the crate that sits on the bar is about 20 px, so the hold is easy to miss if the eye is on Mara; "Gift earned" is in the bar's small label; the whole sequence runs in real time, about a second and a half, whatever the game speed. Whether that is enough of a link is for Gilad's eye.
+
+Verdict: the first build was played ("The cause of receiving a gift crate is unclear…"); fix round 1 not played yet.

@@ -4,16 +4,16 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8 and P1.0 (viewers) are accepted and on main. P1.1 (gifts) is built, reviewed and on the play link; Gilad is playing it and [fix round 1](stages/P1.1/FIX-1.md) (the bar visibly earns the crate) is written for the builder:** branch `stage/p1.1-gifts` at `ba3fa95`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.1-gifts/docs/stages/P1.1/NOTE.md), [review](stages/P1.1/REVIEW.md). P1.2 ([watchers](stages/P1.2/NOTE.md)) is held.
+**P0 to P0.8 and P1.0 (viewers) are accepted and on main. P1.1 (gifts) with [fix round 1](stages/P1.1/FIX-1.md) (the bar visibly earns the crate) is built, reviewed and on the play link, waiting for Gilad's verdict:** branch `stage/p1.1-gifts` at `07c3f14`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.1-gifts/docs/stages/P1.1/NOTE.md), [review](stages/P1.1/REVIEW.md). P1.2 ([watchers](stages/P1.2/NOTE.md)) is held.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.1, footer stamp `ba3fa95 (2026-12-09 12:31 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.1 fix round 1, footer stamp `07c3f14 (2026-12-09 14:32 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
 P1.1 on the play link. An older save starts a fresh floor.
 
-- Watch the bar under the viewer chip. Each time the count is 30% up, a crate drops into Mara's room in its tier colour. Click it to open, click again to flip the card.
+- Watch the bar under the viewer chip. At 30% up it fills, holds with a small crate on it, and the crate flies to Mara's room. Click it to open, click again to flip the card.
 - Wear what you get and look for its mark beside a viewer change.
 - Win three risky fights inside a minute for a surge and chase its three marks.
 - Knock through a wall with something unknown behind it and watch the count jump at the first blow.
@@ -22,7 +22,7 @@ P1.1 on the play link. An older save starts a fresh floor.
 
 ## Known wrong
 
-- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. Nothing joins the bar to the crate it earns (fix round 1). A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
+- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
 - The resting dots may be too quiet.
 - Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
@@ -37,7 +37,7 @@ P1.1 on the play link. An older save starts a fresh floor.
 ## Next
 
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- Codex does P1.1 fix round 1.
+- Codex builds P1.3 (prompt given).
 - Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) are picked ([references](reference/RESEARCH-2026-12-08-map-readability.md)); a display stage is briefed from them.
 - The look and movement: Gilad approved the cut-open building and the picks on boards 15b to 17b (see DECISIONS). [P1.3](stages/P1.3/NOTE.md) (drawing only) is briefed. A place inside the room, with tap to move, follows as its own stage ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
