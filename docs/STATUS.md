@@ -4,7 +4,7 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8 and P1.0 (viewers) are accepted and on main. P1.1 (gifts) is built, reviewed and on the play link, waiting for Gilad to play:** branch `stage/p1.1-gifts` at `ba3fa95`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.1-gifts/docs/stages/P1.1/NOTE.md), [review](stages/P1.1/REVIEW.md). P1.2 ([watchers](stages/P1.2/NOTE.md)) is briefed. Options for the look of rooms, doors, ladders, breaking through and the far view are on the mock canvas.
+**P0 to P0.8 and P1.0 (viewers) are accepted and on main. P1.1 (gifts) is built, reviewed and on the play link; Gilad is playing it and [fix round 1](stages/P1.1/FIX-1.md) (the bar visibly earns the crate) is written for the builder:** branch `stage/p1.1-gifts` at `ba3fa95`, [brief and builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.1-gifts/docs/stages/P1.1/NOTE.md), [review](stages/P1.1/REVIEW.md). P1.2 ([watchers](stages/P1.2/NOTE.md)) is briefed.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.1, footer stamp `ba3fa95 (2026-12-09 12:31 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -17,12 +17,12 @@ P1.1 on the play link. An older save starts a fresh floor.
 - Wear what you get and look for its mark beside a viewer change.
 - Win three risky fights inside a minute for a surge and chase its three marks.
 - Knock through a wall with something unknown behind it and watch the count jump at the first blow.
-- Search a room: finds land by their container. Walk into a room with loot already in it: nothing moves.
+- Search a room: finds land by their container.
 - The question: does seeing the next tier make you take the risky door, and does the item change how you dress Mara?
 
 ## Known wrong
 
-- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
+- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. Nothing joins the bar to the crate it earns (fix round 1). A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
 - The resting dots may be too quiet.
 - Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
@@ -37,7 +37,8 @@ P1.1 on the play link. An older save starts a fresh floor.
 ## Next
 
 - Codex builds P1.2 (enemies that see Mara build up notice and chase).
-- Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) (loot that pops, showing exhaustion, the viewer popout; [references](reference/RESEARCH-2026-12-08-map-readability.md)) are briefed after Gilad picks.
+- Codex does P1.1 fix round 1.
+- Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) are picked ([references](reference/RESEARCH-2026-12-08-map-readability.md)); a display stage is briefed from them.
 - The look of the dungeon: boards 14 to 18 on the mock canvas (rooms, doors, ladders, breaking through, the far view; [references](reference/RESEARCH-2026-12-09-dungeon-look.md)). A stage follows Gilad's picks.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
