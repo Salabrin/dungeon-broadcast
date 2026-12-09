@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { floorScene } from './floor.mjs';
 const OUT = '/home/user/canvas-map/project/';
 const C = { bg:'#101319', panel:'#171c26', line:'#2d3644', room:'#263143', dim:'#181e2a', edge:'#3a4760', strip:'#4b5d82', gold:'#f0b64a', text:'#e9ecf2', mute:'#a9b2c2', teal:'#5fd1c5', green:'#74d39a', red:'#ee8573', amber:'#f2a651', wood:'#7a5a34', woodL:'#b08a52', ink:'#0c0e12' };
 const F = "'IBM Plex Sans', system-ui, sans-serif";
@@ -1117,6 +1118,41 @@ sizes.Zoomed = page('Zoomed.dc.html', '18. The map from far out',
 ], 'One picture at every zoom, plus overlays: press a key and the whole map is recoloured to answer one question (oxygen, power, temperature), with everything else greyed. (From memory.)',
   'C now, and B only if floors grow past what one screen can hold even as tiles. The sign that wins in a room, in order: Mara, a known enemy, loot, the exit, then the room’s state. Peter Angstadt’s test applies to both views: desaturate the screenshot, and the things that matter should still be the brightest, because “if everything is drawing attention, nothing will”.');
 
+// ---- 14b: one section of a floor, drawn properly ----
+const floorBoard = () => {
+  const f = floorScene();
+  const key = [
+    ['1', 'Shared walls and slabs', 'Neighbouring rooms share one wall, and one storey’s ceiling is the next one’s floor. The lighter rim is the cut face of the stone. Nothing floats.'],
+    ['2', 'A dining hall', 'Five cells wide and three storeys tall. Pillars, chandeliers, banners and one long table say what it is. No label.'],
+    ['3', 'A short room', 'A storage loft one storey high over the hall. Same grid, so it still lines up with everything around it.'],
+    ['4', 'A room that is a ladder', 'A well one cell wide and eight storeys tall, with a landing at each storey it serves. It is the fast way down and it is a room, so it can hold a fight.'],
+    ['5', 'A doorway', 'An arched hole in the shared wall with a stone frame. Light from a cleared room spills onto the floor of the next one.'],
+    ['6', 'A hatch and its ladder', 'A hole in the slab with the lid swung open. The ladder stands inside the lower room, so the room it belongs to is obvious.'],
+    ['7', 'Rubble', 'The pile sits in the archway it blocks, not beside the room.'],
+    ['8', 'A barricade', 'Boards nailed across the archway. The frame behind them still shows there is a way through.'],
+    ['9', 'A cracked wall', 'The crack is drawn on the stone where she can break through: here into the ladder well, and on the cellar’s ceiling slab from below.'],
+    ['10', 'A room she has not found', 'Still solid stone. The dashed line only shows where it is for this mock; in play it would appear when she learns of it.'],
+    ['11', 'A tall room with levels', 'A cistern three cells wide and four storeys tall. A walkway crosses it at the middle storey, and the ladder from the hall lands on the walkway.'],
+  ];
+  const item = ([n, name, body]) => `<div style="display: flex; gap: 10px; align-items: flex-start"><div style="flex: 0 0 22px; height: 22px; border-radius: 11px; background: ${C.gold}; color: ${C.ink}; font-weight: 700; font-size: 12px; line-height: 22px; text-align: center">${n}</div><div style="min-width: 0"><b>${name}.</b> <span style="color: ${C.mute}">${body}</span></div></div>`;
+  return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 18px">
+<svg role="img" aria-label="One section of a floor cut open: thirteen rooms of different sizes on one grid" width="${f.w}" height="${f.h}" viewBox="0 0 ${f.w} ${f.h}" style="display: block; width: ${f.w}px; height: ${f.h}px; border-radius: 8px; border: 1px solid ${C.line}">${f.svg}</svg>
+<div style="display: flex; gap: 22px; font-size: 13px; color: ${C.mute}">
+<div><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #4b3a3a; border: 2px solid #59657f; vertical-align: -2px"></span> Lit: a room she has cleared</div>
+<div><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #1f1b1c; border: 2px solid #333a48; vertical-align: -2px"></span> Dim: seen, not cleared</div>
+<div>Plates over enemies are today’s level plates. Mara is in the hall. All furniture is stand-in art.</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px">
+${key.map(item).join('\n')}
+</div>
+</div>`;
+};
+sizes.Floor = page('Floor.dc.html', '14b. A floor cut open: option B drawn properly',
+  'Asked for on board 14: “I need more fidelity. I want different room sizes, layout, taller rooms, shorter rooms, rooms with a ladder in them, rooms that are dining halls”. This is one section of a floor as one building cut open, thirteen rooms on one grid of cells. The numbers on the picture are explained underneath.', 1700,
+  [floorBoard()],
+  'Its world is one continuous grid of tiles, and a room is whatever space the walls and doors enclose, at any size. The game recognises what a room is from its size and what stands in it: a mess hall is an enclosed space of the right size with a mess table in it (memory, not checked today). That is the same idea as notes 2 and 3: the grid stays fixed, the footprint and the furniture make the room.',
+  'This direction, in two steps, because it is two different sizes of work. <b>Step one</b> is drawing only: today’s equal rooms shown as one building with shared walls, archways, hatches and the light states. No rule changes. <b>Step two</b> is rooms of different footprints (the hall, the well, the cistern). That changes how a floor is generated, how far she walks, and what sees what, so it is a stage of its own and is the “bigger rooms” entry already on the roadmap. Doors, ladders and breaking through (boards 15 to 17) can be redrawn at this fidelity next if this is the direction.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -1139,6 +1175,7 @@ const boards = {
   'Ladders.dc.html': { x: 0, y: 9080, w: 1520, h: 1400, title: '16. Ladders and going between storeys' },
   'Breaking.dc.html': { x: 1600, y: 9080, w: 1520, h: 1400, title: '17. Breaking through walls and ceilings' },
   'Zoomed.dc.html': { x: 3200, y: 9080, w: 1520, h: 1400, title: '18. The map from far out' },
+  'Floor.dc.html': { x: 0, y: 10560, w: 1520, h: 1560, title: '14b. A floor cut open' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

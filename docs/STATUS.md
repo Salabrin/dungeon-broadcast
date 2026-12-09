@@ -39,12 +39,12 @@ P1.1 on the play link. An older save starts a fresh floor.
 - Codex builds P1.2 (enemies that see Mara build up notice and chase).
 - Codex does P1.1 fix round 1.
 - Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) are picked ([references](reference/RESEARCH-2026-12-08-map-readability.md)); a display stage is briefed from them.
-- The look of the dungeon: boards 14 to 18 on the mock canvas (rooms, doors, ladders, breaking through, the far view; [references](reference/RESEARCH-2026-12-09-dungeon-look.md)). A stage follows Gilad's picks.
+- The look of the dungeon: Gilad found board 14 too low in detail; board 14b draws option B as one detailed floor section. Boards 15 to 18 (doors, ladders, breaking through, the far view; [references](reference/RESEARCH-2026-12-09-dungeon-look.md)) wait on it. A stage follows his picks.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- A pick on each of boards 14 to 18 (11 to 13 are picked, see DECISIONS).
+- Whether board 14b is the direction, then picks on boards 15 to 18 (11 to 13 are picked, see DECISIONS).
 - A verdict on P1.1, and what to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2).
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md): the P1.1 additions, the six at the foot of the P1.2 brief, and that a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
