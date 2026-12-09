@@ -40,4 +40,4 @@ Each note is met. A door or ladder walks Mara through on one click and warns whe
 14. Loose loot is drawn as line pictures in one colour, which reads as "item" but not at a glance as which item.
 15. Builder's assumptions in the fix, to carry at merge: a ladder's opening is the gap between storeys, centred between its rails; movable markers give way to loot and figures, and a marker on a fixed opening hides while a figure stands in it; a room read on an interrupted approach stays known; a finished room keeps its usable exits, and a failed passage search with a draught left keeps its action.
 
-Verdict: not played yet.
+Verdict: accepted by Gilad on 2026-12-09, after playing it with both fix rounds ("You can merge both to main").

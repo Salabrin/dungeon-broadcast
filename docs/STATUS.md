@@ -4,20 +4,14 @@ Updated 2026-12-08. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.6 are accepted and on main. P0.7 (sight lines, with fix round 1) and P0.8 (act on the thing) are built, reviewed and on the play link together, waiting for Gilad to play:** `stage/p0.7-sight` at `cbc4eb0` ([review](stages/P0.7/REVIEW.md)) and, on top of it, `stage/p0.8-actions` at `242f147` ([builder's notes](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p0.8-actions/docs/stages/P0.8/NOTE.md), [review](stages/P0.8/REVIEW.md)). Briefed and queued for the builder: P1.0 [viewers](stages/P1.0/NOTE.md), then P1.1 [gifts](stages/P1.1/NOTE.md).
+**P0 to P0.8 are accepted and on main.** P0.7 (sight lines) and P0.8 (act on the thing) were accepted on 2026-12-09 and merged; reviews: [P0.7](stages/P0.7/REVIEW.md), [P0.8](stages/P0.8/REVIEW.md). The builder has started P1.0 [viewers](stages/P1.0/NOTE.md); P1.1 [gifts](stages/P1.1/NOTE.md) is briefed and follows.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P0.8 with fix round 2, footer stamp `242f147 (2026-12-08 23:52 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently main with P0.8, footer stamp `242f147 (2026-12-08 23:52 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P0.8 on the play link; it includes P0.7 and its fix, so one play judges both. An older save starts a fresh floor.
-
-- Every action is a small dot on its thing that pops up on hover with its time and cost. Click a door or ladder to walk through; barricade is the small icon beside it. There is no room panel.
-- Click another room: go and scout appear on it and nothing is ordered until you click one.
-- Rubble with a pickaxe in hand asks which way. Try 1 to 9 and Tab with Enter.
-- Start a search or a long walk and press its ×: Mara stops and waits, and nothing is refunded.
-- Walk into a room: it is revealed as the door opens. Fog: rooms along a straight run are grey until then or until scouted.
+Nothing new is waiting. The play link shows the accepted game: fog pierced along straight runs, rooms revealed as a door opens, actions as small dots on things that pop up on hover, doors that walk Mara through.
 
 ## Known wrong
 
@@ -34,11 +28,10 @@ P0.8 on the play link; it includes P0.7 and its fix, so one play judges both. An
 
 ## Next
 
-- Gilad plays and gives verdicts on P0.7 and P0.8; accepted stages merge to main in order.
-- Codex builds P1.0, then P1.1, one at a time. P1.0 pays nothing; P1.1 makes the count matter. Then bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
+- Codex builds P1.0 (viewers: the count, what moves it, the chip; it pays nothing), then P1.1 (gifts: crates by tier, the opening, ten items, the surge). Each is reviewed, published and played before it is accepted.
+- After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- Verdicts on P0.7 and P0.8.
 - The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn, and P1.0 adds no new control during a fight.
 - The "+N" label on pack tiles; how Codex receives stage briefs.

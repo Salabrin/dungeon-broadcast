@@ -91,6 +91,40 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
   expect(choose(true)).toEqual(choice);
 });
 
+it('reads a blind crossing at t=0 and replays its committed arrival exactly', () => {
+  const play = () => {
+    const s=createGame(7), g=s.groups[0]!, r=s.rooms[1]!;
+    s.groups=[g]; Object.assign(g,{at:1,behaviour:'sit',estimate:null});
+    grant(s,'pot').place={type:'floor',room:1};
+    expect(roomView(r).contents).toBeNull();
+    const start=s.hero.at, hp=s.hero.hp;
+    expect(issue(s,{type:'go',room:1})).toBeNull();
+    expect(s.act).toMatchObject({type:'walk',t:0,blind:true});
+    expect(roomView(r).contents?.memory.foes).toEqual(g.foes);
+    expect(knownFloorItems(s,1)).toHaveLength(1);
+    expect([s.hero.at,s.hero.hp,r.visited,s.stats.blind]).toEqual([start,hp,false,0]);
+    expect(check(s,{type:'stop'})).toBe('committed');
+    expect(advance(s,RULES.walkTime-RULES.step)).not.toContainEqual(expect.objectContaining({type:'enter'}));
+    expect(s.act.type).toBe('walk');
+    const events=advance(s,RULES.step);
+    expect(events).toContainEqual(expect.objectContaining({type:'enter',blind:true}));
+    expect([s.act.type,s.stats.blind,r.visited]).toEqual(['fight',1,true]);
+    return {s,events};
+  };
+  expect(play()).toEqual(play());
+});
+
+it('keeps an unidentified patrol entering the destination mid-crossing blind',()=>{
+  const s=createGame(7),g=s.groups[0]!;
+  openRubble(s);
+  s.groups=[g]; Object.assign(g,{at:2,from:2,behaviour:'patrol',run:[2,1],direction:1,due:RULES.step,estimate:null});
+  expect(issue(s,{type:'go',room:1})).toBeNull();
+  expect(s.act).toMatchObject({type:'walk',blind:false});
+  const events=advance(s,RULES.walkTime);
+  expect(events).toContainEqual(expect.objectContaining({type:'enter',room:1,blind:true}));
+  expect(s.stats.blind).toBe(1);
+});
+
 it('reads each foe on blind entry without a notice draw, scout cost, or training', () => {
   const s = createGame(7), g = s.groups[0]!, r = s.rooms[1]!;
   s.groups = [g]; g.behaviour = 'sit'; g.at = 1;

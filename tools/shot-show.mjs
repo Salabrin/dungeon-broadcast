@@ -53,7 +53,7 @@ export async function inspectShow({open,folder,summary}){
   async function search(p,s){
     const at=await point(p,s.hero.at,0,-26);
     await p.mouse.click(at.x,at.y);
-    await p.click('#room [data-order="search"]');
+    await p.click('.map-action[data-action="search"]');
     assert.equal(await p.evaluate(()=>window.__game.state().act.type),'search');
     await p.mouse.move(2,2);
   }
@@ -89,10 +89,10 @@ export async function inspectShow({open,folder,summary}){
   }
   const crack=await ready(states.crack);
   const edge=neighbours(states.crack,states.crack.hero.at,true).find(n=>n.edge.kind==='wall');
-  const ids=[states.crack.hero.at,edge.room.id].sort((a,b)=>a-b);
-  const mark='.edge-mark[data-edge="'+ids.join('-')+'"]';
-  await crack.hover(mark);await crack.waitForSelector('.edge-hint:not([hidden])');
-  assert.match(await crack.$eval('.edge-hint',e=>e.textContent),/Cracked wall.*10 s.*20/);
+  const mark='.map-action[data-action="cracked"][data-to="'+edge.room.id+'"]';
+  await crack.hover(mark);await crack.waitForSelector('#action-cost:not([hidden])');
+  const cost=await crack.$eval('#action-cost',e=>e.textContent);
+  assert.match(cost,/Cracked wall/);assert.match(cost,/10 s.*20 stamina/);
   await shot(crack,'cracked-wall');await crack.click(mark);await step(crack,10);
   assert.equal(await crack.evaluate(id=>window.__game.state().rooms[id].sealed,edge.room.id),false);
   await crack.close();

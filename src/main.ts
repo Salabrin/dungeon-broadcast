@@ -34,27 +34,25 @@ let speed = 1;
 let sinceSave = 0;
 let pending: GameEvent[] = [];
 
-const hud = createHud({
-  state: () => state,
-  selected: () => selected,
-  order: (order: Order) => {
-    // A refused order needs no message here: the buttons already show why they are disabled.
-    const refusal = issue(state, order, pending);
-    if (!refusal && !('item' in order)) scene.followHero();
-    hud.refresh();
-  },
-});
+const hud = createHud({state:()=>state});
+function mapOrder(order:Order):void {
+  if(!issue(state,order,pending)) scene.followHero();
+  scene.invalidateActions();
+  hud.refresh();
+}
 
 const pack = createPack({state:()=>state,order:o=>{
   const why=issue(state,o,pending);
+  scene.invalidateActions();
   hud.refresh();
   return why;
 }});
 
 const scene = new FloorScene({
-  edge: o => { issue(state,o,pending); hud.refresh(); },
+  order: mapOrder,
   collect: id => {
     const why=issue(state,{type:'pickUp',item:id},pending);
+    scene.invalidateActions();
     if (!why && state.act.type==='walk') scene.followHero();
     return why;
   },

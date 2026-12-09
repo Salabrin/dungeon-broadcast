@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
-import {capture} from './capture.mjs';
+import {capture, selectRoom} from './capture.mjs';
 import {inspectSlots} from './shot-slots.mjs';
 import {inspectSight} from './shot-sight.mjs';
 import {inspectShow} from './shot-show.mjs';
@@ -46,7 +46,7 @@ function findPack(){
   }
   throw Error('no natural two-hand, shield and belt capture state');
 }
-await capture('p07-fix1',9,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-fix2-earlier',9,legacy,async({open,folder,summary,clock})=>{
   await inspectSight({open,folder,summary});
   await inspectSlots({open,folder,summary});
   await inspectShow({open,folder,summary});
@@ -54,12 +54,10 @@ await capture('p07-fix1',9,legacy,async({open,folder,summary,clock})=>{
   await inspectSenses({open,folder,summary});
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');
-  const room=await opening.evaluate(()=>window.__game.roomPoint(1));
-  const bounds=await (await opening.$('#map canvas')).boundingBox();
-  await opening.mouse.click(bounds.x+room.x,bounds.y+room.y);
-  await opening.click('#room button[data-order="go"]');
+  await selectRoom(opening,1);
+  await opening.click('.map-action[data-action="go"][data-room="1"]');
   await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
-  await opening.click('#room button[data-order="search"]');
+  await opening.click('.map-action[data-action="search"]');
   await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
   await opening.click('#openPack');
   await opening.waitForFunction(()=>window.__game.state().time>=60);
@@ -140,3 +138,6 @@ await capture('p07-fix1',9,legacy,async({open,folder,summary,clock})=>{
   await page.close();
 });
 
+
+// Both suites preserve a failing process exit code.
+await import('./shot-actions.mjs');

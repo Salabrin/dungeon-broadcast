@@ -93,6 +93,7 @@ export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands:
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  nothingRunning: 'Mara is already waiting.',
   sharperSenses:'Needs sharper senses', invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
   noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
   outOfReach:'The item is out of reach.', notTwins:'Only matching gear or draughts combine.',
@@ -207,13 +208,13 @@ export const walls = {
     walls.method(id), time+' s', stamina ? stamina+' stamina' : '',
     id==='build' ? RULES.barricadeCost+' crate' : !['remove','hands'].includes(id) ? '1 use' : '',
   ].filter(Boolean).join(' · '),
+  attackWarning:'Barricade under attack',
   attack: (room:string) => 'Barricade under attack — '+room,
   remaining: (seconds:number) => Math.ceil(seconds)+' s left',
   locate: 'Show on map', approach:'Stand beside it to work here.',
   working: (method:string,toWall:boolean) => method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
     toWall ? 'Knocking through' : 'Clearing rubble',
   direction:(x:number,y:number) => x<0 ? 'West' : x>0 ? 'East' : y<0 ? 'Above' : 'Below',
-  choose:'Choose how to clear it in the room panel.',
 };
 
 export const creatureCard = {
@@ -223,4 +224,15 @@ export const creatureCard = {
   low:'Below her level', even:'Around her level', high:'Above her level',
   hard:'Too hard to read. Raise Perception or scouting skill.', remembered:'Last scouted sighting.',
   draught:'Mara feels a draught through this wall.',
+};
+
+export const actionText = {
+  through:'Go through', throughBlind:'Mara walks in without scouting.', search:'Search', camp:'Make camp', scout:'Scout', clear:'Clear rubble', knock:'Knock through',
+  stop:'Stop',
+  stopWalk:'Finish this crossing. Drop the rest.',
+  stopSearch:'Only opened containers and finds stay.',
+  stopJob:'Unfinished work is lost. No refund.',
+  confirm:'Confirm', retreat:'Retreat', time:(s:number)=>Number(s.toFixed(1))+' s',
+  cost:(s:number,st:number)=>actionText.time(s)+' · '+Number(st.toFixed(1))+' stamina',
+  supply:(n:number)=>n+' supplies',
 };

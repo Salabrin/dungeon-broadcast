@@ -10,7 +10,7 @@ export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at ===
 export const foesAt = (s: GameState, id: number) => groupAt(s, id)?.foes ?? [];
 
 export const knowsContents = (room: Room) =>
-  room.visited || room.scouted || room.knowledge === 'cleared';
+  room.visited || !!room.readOnApproach || room.scouted || room.knowledge === 'cleared';
 
 export function roomView(room: Room) {
   if (room.knowledge === 'unknown') return {look:'dark', family:null, contents:null} as const;
@@ -90,6 +90,24 @@ function sightLines(s: GameState): Room[] {
   return rooms;
 }
 
+/** Refresh the visible occupants without advancing time or drawing a scouting roll. */
+export function readOccupants(s: GameState, room: Room, identify: boolean): void {
+  const group = groupAt(s, room.id);
+  if (group && identify && !group.estimate) {
+    room.scouted = true;
+    group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
+  }
+  const known = room.id === s.hero.at || knowsContents(room) ? group?.estimate : null;
+  const alive = known ? group!.foes.filter(f => f.hp > 0) : [];
+  room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
+    kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
+  if (known) {
+    room.scouted = true;
+    if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
+    [room.estLo, room.estHi] = known;
+  }
+}
+
 export function observe(s: GameState): void {
   for (const room of s.rooms) { room.visible = false; room.inSight = false; }
   for (const room of sightLines(s)) {
@@ -97,20 +115,7 @@ export function observe(s: GameState): void {
     if (room.knowledge === 'unknown') room.knowledge = 'detected';
     for (const {room: other, edge} of neighbours(s, room.id, true)) if (edge.kind === 'wall') other.wallKnown = true;
 
-    const group = groupAt(s, room.id);
-    if (group && room.id === s.hero.at && !group.estimate) {
-      room.scouted = true;
-      group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
-    }
-    const known = room.id === s.hero.at || knowsContents(room) ? group?.estimate : null;
-    const alive = known ? group!.foes.filter(f => f.hp > 0) : [];
-    room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
-      kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
-    if (known) {
-      room.scouted = true;
-      if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
-      [room.estLo, room.estHi] = known;
-    }
+    readOccupants(s, room, room.id === s.hero.at);
   }
 }
 

@@ -1,9 +1,9 @@
-import { edgeBetween, obstacleAt, solidWall, RULES, type EdgeOrder, type ObstacleKind, type GameState, type Room } from '../sim';
+import { edgeBetween, obstacleAt, RULES, type ObstacleKind, type GameState, type Room } from '../sim';
 import { roomLabel, walls } from './strings';
 import { edgeOptions } from './edgeControls';
 
 type Point = {x:number; y:number};
-export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)=>void, center:(a:number,b:number)=>void) {
+export function createMapEdges(center:(a:number,b:number)=>void) {
   const map = document.getElementById('map')!;
   const layer = document.createElement('div');
   layer.className = 'edge-layer';
@@ -11,23 +11,14 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
   hint.className = 'edge-hint'; hint.hidden = true;
   map.append(layer,hint);
   const warnings = document.getElementById('breaches')!;
-  const nodes = new Map<string,HTMLButtonElement>();
+  const nodes = new Map<string,HTMLSpanElement>();
   let hover = '', warningKey = '', s:GameState;
-  function make(key:string,a:number,b:number) {
-    const node=document.createElement('button');
+  function make(key:string) {
+    const node=document.createElement('span');
     node.className='edge-mark'; node.dataset.edge=key;
     node.innerHTML='<i></i><span class="edge-life"><b></b></span>';
-    node.onpointerenter=node.onfocus=()=>{hover=key;};
-    node.onpointerleave=node.onblur=()=>{if(hover===key) hover='';};
-    node.onclick=()=>{
-      hover=key;
-      const from=s.hero.at;
-      if (from!==a && from!==b) return;
-      select(from);
-      const to=from===a?b:a;
-      const options=edgeOptions(s,from,to);
-      if ((solidWall(s,from,to) || obstacleAt(s,from,to)==='cracked') && options.length===1 && !options[0]!.why) issue(options[0]!.order);
-    };
+    node.onpointerenter=()=>{hover=key;};
+    node.onpointerleave=()=>{if(hover===key) hover='';};
     layer.append(node); nodes.set(key,node);
     return node;
   }
@@ -47,17 +38,19 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
     function mark(a:number,b:number,kind:ObstacleKind|'barricade') {
       const key=[Math.min(a,b),Math.max(a,b)].join('-');
       active.add(key);
-      const node=nodes.get(key) ?? make(key,a,b);
+      const node=nodes.get(key) ?? make(key);
       const near=s.rooms[a]!, far=s.rooms[b]!, p=project(near,far);
       node.style.left=p.x+'px'; node.style.top=p.y+'px';
       const attack=edgeBetween(s,a,b)?.barricade?.attack;
+      node.hidden=(a===s.hero.at || b===s.hero.at) && s.act.type!=='fight' && !attack;
+      node.classList.toggle('local-attack',!!attack && (a===s.hero.at || b===s.hero.at) && s.act.type!=='fight');
       node.dataset.kind=kind;
       node.dataset.axis=near.row===far.row?'door':'ladder';
       node.classList.toggle('attacked',!!attack);
       if (attack) {
         node.style.setProperty('--life',String(attack.remaining/RULES.breachTime));
         const name=roomLabel(s.rooms[attack.from]!);
-        attacks.push(`<button data-a="${a}" data-b="${b}"><strong>${walls.attack(name)}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
+        attacks.push(`<button title="${walls.attack(name)}" data-a="${a}" data-b="${b}"><strong>${walls.attackWarning}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
       }
       const from = b===s.hero.at ? b : a, to = from===a ? b : a;
       const options=edgeOptions(s,from,to);
@@ -68,10 +61,10 @@ export function createMapEdges(select:(id:number)=>void, issue:(order:EdgeOrder)
       node.classList.toggle('unavailable',(kind==='wall' || kind==='cracked') && !!options[0]?.why);
       const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
       node.setAttribute('aria-label',title);
-      if (hover===key || work && !hover) {
-        const costs=options.map(o=>o.label+(o.why==='noPickaxe' ? ' ('+o.refusal+')' : '')).join('  /  ');
+      if (!node.hidden && (hover===key || work && !hover)) {
+        const costs=options.map(o=>o.why ? walls.method(o.order.method)+' ('+o.refusal+')' : o.label).join('  /  ');
         detail=work ? walls.working(work.order.method,kind==='wall' || kind==='cracked')+' · '+walls.remaining(work.duration-work.t) :
-          title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : kind==='rubble' ? ' · '+walls.choose : '');
+          title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : '');
       }
     }
     for (const e of s.edges) {

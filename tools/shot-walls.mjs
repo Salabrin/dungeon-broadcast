@@ -1,3 +1,4 @@
+import {selectRoom} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 const {createGame,advance,check,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -40,28 +41,35 @@ export async function inspectWalls({open,folder,summary}) {
   const step=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await wait(140);};
   const snap=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const marker=(from,to)=>'.edge-mark[data-edge="'+[from,to].sort((a,b)=>a-b).join('-')+'"]';
-  const button=(to,method)=>'#room [data-to="'+to+'"][data-method="'+method+'"]';
+  const face=(to)=>'.map-action[data-to="'+to+'"]';
   for(const name of ['door-hands','ladder-pick','no-tool','door','ladder','unseen']){
     const {s,from,to}=found[name];
-    const p=await open(s), sel=marker(from,to);
+    const p=await open(s), sel=face(to);
     await wait(550);
     await p.hover(sel);
-    await p.waitForSelector('.edge-hint:not([hidden])');
-    let hint=await p.$eval('.edge-hint',el=>el.textContent);
+    await p.waitForSelector('#action-cost:not([hidden])');
+    const hint=await p.$eval('#action-cost',el=>el.textContent);
     if(name.includes('-') && name!=='no-tool'){
-      assert.match(hint,/40 s/);assert.match(hint,/10 s/);
+      assert.match(hint,/40 s/);
+      if(name==='door-hands') assert.doesNotMatch(hint,/10 s/); else assert.match(hint,/10 s/);
       assert.equal(hint.includes('Needs a pickaxe'),name==='door-hands');
       await snap(p,'16-rubble-'+name);
       await p.click(sel);
       const method=name==='door-hands'?'hands':'pickaxe';
-      await p.click(button(to,method));
+      if(method==='pickaxe'){
+        const choices=await p.$$('#action-cost button');
+        const pick=await Promise.all(choices.map(b=>b.evaluate(el=>el.textContent)));
+        const index=pick.findIndex(label=>/pickaxe/i.test(label));assert.ok(index>=0);
+        await choices[index].click();
+      }
+      assert.equal(await p.evaluate(()=>window.__game.state().act.order.method),method);
       await step(p,3);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'work');
       await p.hover(sel);await snap(p,'17-clearing-'+method);
     } else if(name==='no-tool'){
       assert.match(hint,/Needs a pickaxe/);
       await p.click(sel);
-      assert.ok(await p.$eval(button(to,'pickaxe'),el=>el.disabled));
+      assert.equal(await p.$eval(sel,el=>el.getAttribute('aria-disabled')),'true');
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'idle');
       await snap(p,'18-wall-refusal');
     } else {
@@ -93,13 +101,10 @@ export async function inspectWalls({open,folder,summary}) {
   Object.assign(patrol,{estimate:[1,3],at:approach,home:approach,behaviour:'patrol',run:[approach,from,to],direction:1,due:12});
   s.groups=[patrol];observe(s);
   const p=await open(s);await wait(550);
-  const room=await p.evaluate(id=>window.__game.roomPoint(id),from);
-  const box=await (await p.$('#map canvas')).boundingBox();
-  await p.mouse.click(box.x+room.x,box.y+room.y);
-  await p.click(button(to,'build'));await step(p,8.3);
-  const perch=await p.evaluate(id=>window.__game.roomPoint(id),watch);
-  await p.mouse.click(box.x+perch.x,box.y+perch.y);
-  await p.click('#room [data-order="go"]');await step(p,14);
+  await p.hover(face(to)+'[data-action=through]');
+  await p.click(face(to)+'[data-action=build]');await step(p,8.3);
+  await selectRoom(p,watch);
+  await p.click('.map-action[data-action="go"][data-room="'+watch+'"]');await step(p,14);
   assert.equal(await p.evaluate(()=>window.__game.state().groups[0].direction),-1);
   assert.match(await p.$eval('#log',el=>el.textContent),/patrol turns back/);
   const sel=marker(from,to);await p.hover(sel);await snap(p,'21-patrol-turned');

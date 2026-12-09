@@ -48,6 +48,7 @@ export interface Room {
   memory: Sighting;
   searchRoll: number;
   visited: boolean;
+  readOnApproach?: boolean;
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
@@ -104,7 +105,7 @@ export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration:
 export type Activity =
   | EdgeWork
   | { type: 'idle' }
-  | { type: 'walk'; path: RoomId[]; t: number; after: After; via: RoomId | null }
+  | { type: 'walk'; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; t: number }
@@ -172,6 +173,7 @@ export interface GameState {
 }
 
 export type Order =
+  | { type: 'stop' }
   | EdgeOrder
   | { type: 'go'; room: RoomId }
   | { type: 'scout'; room: RoomId }
@@ -182,6 +184,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'nothingRunning'
   | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
   | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
