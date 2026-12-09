@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { floorScene } from './floor.mjs';
+import { doorVig, wallVig, slabVig, climbVig } from './look.mjs';
 const OUT = '/home/user/canvas-map/project/';
 const C = { bg:'#101319', panel:'#171c26', line:'#2d3644', room:'#263143', dim:'#181e2a', edge:'#3a4760', strip:'#4b5d82', gold:'#f0b64a', text:'#e9ecf2', mute:'#a9b2c2', teal:'#5fd1c5', green:'#74d39a', red:'#ee8573', amber:'#f2a651', wood:'#7a5a34', woodL:'#b08a52', ink:'#0c0e12' };
 const F = "'IBM Plex Sans', system-ui, sans-serif";
@@ -1184,6 +1185,110 @@ sizes.Moves = page('Moves.dc.html', '14c. Moving, seeing and fighting on this fl
   'You never move a duplicant by hand: you place errands on the tile grid and they find their own way (memory). It has no stealth and almost no combat: you “select the attack tool (press T) and drag a rectangle over the critter(s) you want to be attacked”, and “other critters will ignore the dupes unless attacked” (its wiki). The closer standard for this board is This War of Mine: “players click around to move characters and on icons to assign tasks”, noise is “denoted by emanating circles of sound”, and “NPCs that hear the sounds or spot you in their line of sight will investigate” (PC Gamer review). Fallout Shelter is what we have today: fights by room, automatic, and where a dweller stands in the room “doesn’t affect anything”.',
   'Whole steps along a floor, about one figure wide, so play stays exact and can be replayed; a tap snaps to the nearest step and nobody can tell. Fights stay automatic and happen where the two meet. <b>Order:</b> the redraw first (drawing only), then a place inside the room as a stage of its own, because walking time, stamina, scouting, sight and the automated players are all counted in rooms today. Then watchers on range, then rooms of different sizes, then weapon reach. <b>Keep in view:</b> tapping the floor is direct steering, which the game has avoided so far, so it should be something Mara can later do by herself.');
 
+// ---- 15b, 16b, 17b: doors, ladders and breaking through at the fidelity of 14b ----
+const lookRow = (letter, name, body, shots, pick) => `<div style="display: flex; gap: 16px; align-items: flex-start; box-sizing: border-box; padding: 16px; background: ${C.panel}; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 10px">
+<div style="flex: 0 0 252px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="${H}; font-weight: 700; font-size: 22px; color: ${C.gold}">${letter}</span><span style="${H}; font-weight: 600; font-size: 18px; line-height: 1.2">${name}</span></div>
+${pick ? `<div style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${C.gold}">My pick</div>` : ''}
+${body.map(([l, b]) => para(l, b)).join('\n')}
+</div>
+${shots.map(([pic, cap]) => `<div style="flex: 0 0 270px">${pic}<div style="margin-top: 7px; font-size: 13px; color: ${C.mute}">${cap}</div></div>`).join('\n')}
+</div>`;
+const lookRows = (rows) => `<div style="width: 1428px; display: flex; flex-direction: column; gap: 16px">${rows.join('\n')}</div>`;
+
+sizes.Doors2 = page('Doors2.dc.html', '15b. Doors, drawn properly',
+  'Board 15 again at the fidelity of 14b: one doorway between a lit room and a dim one, in each state it can be in. Counting sight by range raises a question the first board did not have: can a doorway be shut?', 1500,
+  [lookRows([
+    lookRow('A', 'A door in every doorway', [
+      ['How it reads', 'Each doorway has a wooden door, seen edge-on in the wall. Shut, it hides the next room until she opens it.'],
+      ['Seen in', 'This War of Mine: doors seen from the side that open and shut, some of them locked (memory).'],
+      ['Watch out', 'Every room starts behind a shut door, so the cut-open building turns back into closed boxes, and each door is one more thing to open.'],
+    ], [
+      [doorVig('leaf', 'closed'), 'Shut. What is behind stays unknown.'],
+      [doorVig('leaf', 'open'), 'Open. The leaf swings back and stays there.'],
+      [doorVig('leaf', 'barricade'), 'Barricaded: boards on her side of the door.'],
+      [doorVig('leaf', 'rubble'), 'Rubble piled against it.'],
+    ]),
+    lookRow('B', 'Open archways, and things that block them', [
+      ['How it reads', 'Every doorway is an open arch. Light and sight pass through. What stops her is a thing standing in the arch.'],
+      ['Seen in', 'Fallout Shelter and the base in XCOM: rooms open onto each other with no doors (memory).'],
+      ['Watch out', 'Nothing can be shut. With sight counted by range, an enemy looking down a row of arches sees a long way, and boards are her only way to cut its line.'],
+    ], [
+      [doorVig('arch', 'open'), 'Open. Light spills through and she sees who is there.'],
+      [doorVig('arch', 'barricade'), 'Barricaded. The arch still shows there is a way.'],
+      [doorVig('arch', 'attack'), 'Under attack: the boards jolt, splinters fly, a mark above.'],
+      [doorVig('arch', 'rubble'), 'Rubble. The pile sits in the opening.'],
+    ]),
+    lookRow('C', 'Archways, and a door is one of the things that can stand in one', [
+      ['How it reads', 'B, and some doorways also have a door. She can open it, and shut it behind her.'],
+      ['Seen in', 'Mark of the Ninja and This War of Mine, where a door is a tool against being seen (memory).'],
+      ['Watch out', 'Shutting a door is a new action with rules: who can open it, and whether it stops a chase. That belongs with the movement stage. The redraw would draw only arches, boards and rubble.'],
+    ], [
+      [doorVig('mixed', 'open'), 'Most doorways: an open arch, as in B.'],
+      [doorVig('mixed', 'closed'), 'A door in the arch, shut. It stops sight both ways.'],
+      [doorVig('mixed', 'barricade'), 'Barricaded, as in B.'],
+      [doorVig('mixed', 'rubble'), 'Rubble, as in B.'],
+    ], true),
+  ])],
+  'A door is a thin building set in the line of a wall, one tile wide and two tall, and it can be turned to lie flat as a hatch. “You can set a door to be always open”, and “Dupes obey access restrictions even when doors are open!” Light passes through it. Its doors decide who may pass, not what is seen.',
+  'C. In the redraw it looks exactly like B: arches, boards and rubble, with a barricade that visibly takes a beating, which is your rule that an attack is clearly indicated. The door arrives with the movement stage, when cutting a line of sight starts to matter: a shut door is the cheap way to do it and boards are the strong way.');
+
+sizes.Ladders2 = page('Ladders2.dc.html', '16b. Ladders and stairs, drawn properly',
+  'Board 16 again at the fidelity of 14b: the same two storeys joined three ways. Once Mara has a place inside the room, the way between storeys is somewhere she has to walk to.', 1150, [
+  card('A', 'A hatch and a ladder', climbVig('hatch'), [
+    ['How it reads', 'A hole in the slab with its lid thrown back and a ladder standing in the room below. It is one step wide. The second hatch in the picture is boarded over.'],
+    ['Seen in', 'Oxygen Not Included builds ladders through gaps in floors, and This War of Mine has ladders between floors (both memory).'],
+    ['Watch out', 'Climbing is slow and she can do nothing else while on it. It belongs at one end of a room so it does not stand over the contents.'],
+  ], true),
+  card('B', 'Stairs', climbVig('stairs'), [
+    ['How it reads', 'A flight through a long opening in the slab. She walks it at walking pace and never stops being on her feet.'],
+    ['Seen in', 'The houses of This War of Mine (memory).'],
+    ['Watch out', 'A flight takes six or seven steps of floor on both storeys. In today’s rooms that is the whole room. It suits a big room such as the dining hall, as a feature of that room.'],
+  ]),
+  card('C', 'A shaft of its own', climbVig('shaft'), [
+    ['How it reads', 'A narrow room that is all ladder, with an archway onto each storey it passes. The well on board 14b is one of these.'],
+    ['Seen in', 'The lifts of Fallout Shelter and of the base in XCOM (memory).'],
+    ['Watch out', 'It spends a column of the floor on travel, and floors must be generated around it. In return it is the fast way across many storeys and a home for a lift later.'],
+  ]),
+], 'Ladders are built tile by tile through gaps in the floor, one tile wide, and a fire pole beside one is the fast way down. Nothing is hidden behind them because rooms are tall. (From memory.)',
+  'A as the everyday way between two storeys, and C where a floor needs a long drop; board 14b already uses both. B waits for bigger rooms. With steps, a ladder has a foot and a head she must walk to, so where a ladder stands becomes part of every route, and a place an enemy can wait beside.');
+
+sizes.Breaking2 = page('Breaking2.dc.html', '17b. Breaking through, drawn properly',
+  'Board 17 again at the fidelity of 14b. Each row is four moments of one knock-through, left to right. The third row takes the recommended way down through a floor.', 1430,
+  [lookRows([
+    lookRow('A', 'The wall shows every blow', [
+      ['How it reads', 'The work is seen on the wall itself. No countdown is needed.'],
+      ['Seen in', 'Digging in Oxygen Not Included, and blocks that crack in stages in SteamWorld Dig and Dome Keeper (memory).'],
+      ['Watch out', 'The finish is quiet. The wall is simply gone.'],
+    ], [
+      [wallVig('blows', 1), 'A crack says this wall can be broken.'],
+      [wallVig('blows', 2), 'Each blow widens it and drops chips.'],
+      [wallVig('blows', 3), 'A first hole. Dark, nothing known yet.'],
+      [wallVig('blows', 4), 'It gives way. The hole stays ragged and the pile stays.'],
+    ]),
+    lookRow('B', 'One wind-up, one burst', [
+      ['How it reads', 'The work is a ring that fills. The finish is an event: a flash, flying blocks, the room behind lit, the crowd’s number jumping.'],
+      ['Seen in', 'A progress ring over the thing being worked on is how This War of Mine shows clearing rubble (memory).'],
+      ['Watch out', 'The ring is a countdown by another name, and the wall looks untouched until the last moment.'],
+    ], [
+      [wallVig('burst', 1), 'A ring on the crack.'],
+      [wallVig('burst', 2), 'The ring fills while she winds up.'],
+      [wallVig('burst', 3), 'It bursts in one frame. The room lights and the crowd jumps.'],
+      [wallVig('burst', 4), 'What was inside is known at once.'],
+    ]),
+    lookRow('A+B', 'Down through a floor', [
+      ['How it reads', 'The blows of A with the burst of B, on a slab. The debris falls into the room below and lands as a heap.'],
+      ['Open question', 'How she gets down and back up. A rope is drawn here, but a rope is gear she might not have, and your rule is that there is always a way that needs no tool. That is for the movement stage to settle, not this picture.'],
+    ], [
+      [slabVig(1), 'A crack in the floor.'],
+      [slabVig(2), 'Blows widen it.'],
+      [slabVig(3), 'It falls in. The room below shows as the dust clears.'],
+      [slabVig(4), 'The heap stays below, and a rope hangs through the hole.'],
+    ], true),
+  ])],
+  'A duplicant digs at a tile with its own animation, the tile crumbles away when done, and what it was made of drops as debris on the floor below. There is no countdown; the work is seen on the tile. (From memory.)',
+  'A for the work and B’s burst for the finish, on walls and floors alike, as in the third row. The crowd’s predictive jump from your note lands on the first blow and the reveal lands on the burst. A hole made this way stays ragged and keeps its pile, so it never looks like a built doorway. A pickaxe makes fewer, heavier blows than bare hands, so the tool is seen as well as counted.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -1208,6 +1313,9 @@ const boards = {
   'Zoomed.dc.html': { x: 3200, y: 9080, w: 1520, h: 1400, title: '18. The map from far out' },
   'Floor.dc.html': { x: 0, y: 10560, w: 1520, h: 1560, title: '14b. A floor cut open' },
   'Moves.dc.html': { x: 1600, y: 10560, w: 1520, h: 1500, title: '14c. Moving, seeing and fighting' },
+  'Doors2.dc.html': { x: 3200, y: 10560, w: 1520, h: 1500, title: '15b. Doors, drawn properly' },
+  'Ladders2.dc.html': { x: 0, y: 12200, w: 1520, h: 1150, title: '16b. Ladders and stairs, drawn properly' },
+  'Breaking2.dc.html': { x: 1600, y: 12200, w: 1520, h: 1430, title: '17b. Breaking through, drawn properly' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

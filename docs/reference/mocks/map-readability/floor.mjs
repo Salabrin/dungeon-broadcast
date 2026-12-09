@@ -143,3 +143,4 @@ export function floorScene(opts = {}) {
   }
   return { svg: s, w: 1428, h: 740 };
 }
+export { rect, circ, elli, line, path, poly, pline, text, g, st, P, FAM, glow, sconce, hero, foe, plate, ladder, rubble, crack, crate, barrel, sack, loot, shelf };
