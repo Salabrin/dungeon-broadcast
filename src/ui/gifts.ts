@@ -15,8 +15,14 @@ export function createCrateLayer(open:(id:number)=>void) {
   layer.className='crate-layer';
   document.querySelector('#map')!.append(layer);
   const nodes=new Map<number,HTMLButtonElement>();
-  function reset(){layer.replaceChildren();nodes.clear();}
+  let visible=new Set<number>();
+  function reset(){layer.replaceChildren();nodes.clear();visible.clear();}
   function update(s:GameState,project:(id:number)=>{x:number;y:number},zoom:number) {
+    const onScreen=new Set(s.rooms.filter(r=>{
+      if (!r.visited && r.id!==s.hero.at) return false;
+      const p=project(r.id);
+      return p.x+115*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y+75*zoom>0 && p.y-75*zoom<layer.clientHeight;
+    }).map(r=>r.id));
     for(const c of s.gifts.crates) {
       if(c.opened || c.pending) {nodes.get(c.id)?.remove();nodes.delete(c.id);continue;}
       let el=nodes.get(c.id);
@@ -28,12 +34,16 @@ export function createCrateLayer(open:(id:number)=>void) {
         el.setAttribute('aria-label',el.title); el.style.setProperty('--ink',tierInk[c.tier]);
         el.onclick=()=>open(c.id);
         layer.append(el);nodes.set(c.id,el);
+        if (visible.has(c.room) && onScreen.has(c.room)) el.classList.add('arriving');
+        el.onanimationend=()=>el!.classList.remove('arriving');
       }
       const p=project(c.room), anchor=crateX(s,c.id);
       el.style.left=p.x+(anchor.x-115)*zoom+'px';el.style.top=p.y+(39-anchor.rise)*zoom+'px';
       el.style.width=36*zoom+'px';el.style.height=32*zoom+'px';
+      if (!onScreen.has(c.room)) el.classList.remove('arriving');
       el.disabled=c.room!==s.hero.at || s.act.type!=='idle';
     }
+    visible=onScreen;
   }
   return {update,reset};
 }

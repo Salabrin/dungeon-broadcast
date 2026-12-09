@@ -422,9 +422,12 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           const drops:GameEvent[]=[];
           openFinds(s, room, index, steps, drops);
           for(const event of drops) {
-            if(event.type==='loot' && containerCount(room)) {
-              event.container=index;
-              s.hero.items.find(i=>i.id===event.id)!.source={kind:'container',index};
+            if(event.type==='loot') {
+              const item=s.hero.items.find(i=>i.id===event.id)!;
+              if (containerCount(room)) {
+                event.container=index;
+                item.source={kind:'container',index};
+              } else item.source={kind:'feet'};
             }
             events.push(event);
           }
@@ -581,7 +584,7 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, 
   events.push({ type: 'clear', room: room.id, empty });
   for (const def of room.loot) {
     const item = grant(s,def,events);
-    if (!empty) item.source = {kind:'foe',index:foeIndex};
+    item.source = empty ? {kind:'feet'} : {kind:'foe',index:foeIndex};
   }
   room.loot = [];
   refreshDirections(s);

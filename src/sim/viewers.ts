@@ -139,7 +139,7 @@ function quietBudget(v: Viewers) {
 }
 export function leaking(s: GameState) {
   const v=s.viewers;
-  return v.quietSteps >= quietStart(s) && v.count > V.entry && quietBudget(v) > 0;
+  return !(s.act.type==='walk' && worn(s,'bellBoots')) && v.quietSteps >= quietStart(s) && v.count > V.entry && quietBudget(v) > 0;
 }
 
 /** Consume only this fixed step's game events, including fights on already-cleared ground. */

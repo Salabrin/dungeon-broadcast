@@ -14,6 +14,8 @@
 .gift-mark,.viewer-pill svg.gift-mark{width:14px;height:14px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2.4}
 .crate-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
 .map-crate{position:absolute;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;padding:0;background:none;border:0;color:var(--ink)}
+@keyframes crate-land{from{translate:0 -20px;opacity:.2}75%{translate:0 2px}to{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:no-preference){.map-crate.arriving{animation:crate-land .36s ease-out}}
 .map-crate:disabled{cursor:default}
 .map-crate svg,.big-crate svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round}
 .map-crate .box,.big-crate .box{fill:color-mix(in srgb,var(--ink) 30%,#151921)}
