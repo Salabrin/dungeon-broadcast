@@ -30,3 +30,14 @@ Every action has a round marker drawn all the time: search on each container, go
 7. **Touch.** A tap is the click. A long press opens the line and the ring, since there is no hover.
 
 Where it lands: P1.5 is the stage that turns a tap on a thing into walk-then-act, and its prompt has not been given, so items 1 to 7 replace its "markers stay" line once Gilad agrees. Mock: board 19 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE).
+
+## Gilad's comments on board 19, 2026-12-09
+
+His words, each on the entry of the board's key it was pinned to. Board 19b on the mock canvas is the proposal with them applied; items 2 to 5 and 7 above are replaced by it.
+
+- On "Hover says what a click does": "Don't need the timer, we can lose the timers across the board (except for when actually doing the action and we show the timer counting down). Same for Stamina cost."
+- On "Only a running job has a marker" (the ring with its ×): "Why? With tap to move this is unnecessary. Just move."
+- On "More than one action: a small ring": "I don't think we need a move action. Just tap where you want to move. If a door is in the way, the move is illegal so the player moves up to the door. If a door is locked or closed, the player has an open action, a scout action (peep through the keyhole) or a barricade option. Once it's open, you can close and barricade."
+- On "Not yet, and why": "I agree with this for things that have already been scouted, but hovering over something should just tell you what it is. Clicking should move the player towards that item and then activate (without double confirmation)"
+
+Planner's reading where a comment left room, told to him on board 19b: a click on a shut door walks her there and shows its three choices; rubble uses the pickaxe when she carries one and her hands when she does not. Open before any brief: which doors start shut, whether enemies open doors, what a locked door needs, and whether work she walks away from keeps its progress (today a wall or rubble starts over; a search keeps the containers already opened).

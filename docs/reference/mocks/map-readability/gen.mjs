@@ -1211,6 +1211,32 @@ sizes.Acting = page('Acting.dc.html', '19. Acting on things in a room',
   'It has no direct control: a click selects a thing and opens its panel, with its few commands as buttons there, and the map itself carries no buttons (memory). The closest relative is This War of Mine, which does what we do today: point and click, “supplemented with icons on all objects of interest”, where “the round icons are buttons, but also progress and amount indicators” and “any started task is illustrated with a round progress bar and can be canceled by pushing the x icon”. A published UX analysis of it finds the icons too many: “Removing some icons from the screen would make others more clear and easy to use.” The Sims puts the choices at the thing, as a ring: it “extensively utilized pie menus for player-directed interaction” (Wikipedia). In Darkest Dungeon a curio “can be interacted with directly by hand, or a provision item can be used” (its wiki).',
   'The thing is the button: nothing at rest, an outline and one line on hover, a click to walk there and do it, a small ring only where a thing has several actions, and a marker only on a running job. <b>Where it lands:</b> P1.5 already turns a tap on a thing into walk-then-act and its prompt has not been given, so this replaces its “markers stay” line. <b>Keep in view:</b> with no markers, a thing must look usable by its drawing alone, which is what P1.4 is building for loot; containers and cracked walls need the same care. On a phone there is no hover, so the long press carries the line.');
 
+// ---- 19b: acting on things, after his four comments on 19 ----
+const act2Board = () => {
+  const f = floorScene({ mode: 'act2' });
+  const key = [
+    ['1', 'Nothing at rest', 'Unchanged. No markers on containers, loot, doors or walls.'],
+    ['2', 'Hover says what it is', 'An outline and its name: “Barrel”. No time, no stamina, anywhere on the map. (Your comment: “we can lose the timers across the board … Same for Stamina cost.”)'],
+    ['3', 'Click: she goes and does it', 'One click, no second confirmation, on a mouse and on a phone. While she works, the count runs down over the thing. There is no stop button: tap anywhere else and she walks off, which ends the work. (“Why? With tap to move this is unnecessary. Just move.”)'],
+    ['4', 'No move action; a shut door stops her', 'Tap where she should go. If a shut door is in the way she walks up to it and stops there (the dotted path and the faded tap). A shut or locked door offers Open, Peep through the keyhole, and Board up. An open one offers Close and Board up.'],
+    ['5', 'Why not, only for what she knows', 'A thing she has scouted or seen up close says what is missing: “Cracked wall · needs a pickaxe”. Anything else gives only its name.'],
+    ['6', 'Still mine to check with you', 'A thing with one action acts on the click. A shut door has three, so a click on it walks her there and opens these three choices; that is a choice, not a confirmation. Rubble uses the pickaxe when she carries one and her hands when she does not.'],
+  ];
+  const item = ([n, name, body]) => `<div style="display: flex; gap: 10px; align-items: flex-start"><div style="flex: 0 0 22px; height: 22px; border-radius: 11px; background: ${C.gold}; color: ${C.ink}; font-weight: 700; font-size: 12px; line-height: 22px; text-align: center">${n}</div><div style="min-width: 0"><b>${name}.</b> <span style="color: ${C.mute}">${body}</span></div></div>`;
+  return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 18px">
+<svg role="img" aria-label="The floor of board 19 redrawn after four comments: names on hover, no stop button, a shut door with three actions" width="${f.w}" height="${f.h}" viewBox="0 0 ${f.w} ${f.h}" style="display: block; width: ${f.w}px; height: ${f.h}px; border-radius: 8px; border: 1px solid ${C.line}">${f.svg}</svg>
+<div style="font-size: 13px; color: ${C.mute}">Five moments shown at once on one floor. In play the pointer is in one place, so at most one outline and one name are ever on screen.</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px">
+${key.map(item).join('\n')}
+</div>
+</div>`;
+};
+sizes.Acting2 = page('Acting2.dc.html', '19b. Acting on things, with your comments applied',
+  'Board 19 again after your four comments on it: no times or stamina on hover, no stop button, no move action, doors that are shut or open, and a click that acts at once. Where a comment left something open, the last entry of the key says how I read it.', 1500,
+  [act2Board()],
+  'Nothing new since board 19: it has no direct control and no buttons on the map (memory). This War of Mine keeps a stop × on a running task and its UX analysis notes the cost: “The game does not explain that tasks can be interrupted without loosing progress by ordering the character to move.” Dropping the × and using the move, as you ask, is the cleaner of the two if the game says once that walking off stops the work.',
+  'Build it this way. <b>What it changes in the plan:</b> doors that shut were a later stage; your comment makes the shut door the place where opening, peeping and boarding up happen, so the next question is whether doors arrive with P1.5 or right after it. That is one card in the thread. <b>Rules it touches, each to be put to you before briefing:</b> which doors start shut, whether enemies open doors, what a locked door needs (your keys), and whether work she walks away from keeps its progress (today a wall or rubble starts over, and a search keeps the containers already opened).');
+
 // ---- 15b, 16b, 17b: doors, ladders and breaking through at the fidelity of 14b ----
 const lookRow = (letter, name, body, shots, pick) => `<div style="display: flex; gap: 16px; align-items: flex-start; box-sizing: border-box; padding: 16px; background: ${C.panel}; border: 1px solid ${pick ? C.gold : C.line}; border-radius: 10px">
 <div style="flex: 0 0 252px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
@@ -1343,6 +1369,7 @@ const boards = {
   'Ladders2.dc.html': { x: 0, y: 12200, w: 1520, h: 1150, title: '16b. Ladders and stairs, drawn properly' },
   'Breaking2.dc.html': { x: 1600, y: 12200, w: 1520, h: 1430, title: '17b. Breaking through, drawn properly' },
   'Acting.dc.html': { x: 3200, y: 12200, w: 1520, h: 1500, title: '19. Acting on things in a room' },
+  'Acting2.dc.html': { x: 0, y: 13800, w: 1520, h: 1500, title: '19b. Acting on things, with your comments applied' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
