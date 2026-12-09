@@ -63,3 +63,19 @@ it('stores drops at their source after moving and reloading',()=>{
   expect(restored.hero.items.find(i=>i.id===gear.id)?.step).toBe(6);
   expect(restored.hero.items.find(i=>i.id===found.id)?.step).toBe(r.containerSteps[0]);
 });
+
+it('keeps a kill drop on the defeated enemy and an overflow on its crate through reload',()=>{
+  const s=createGame(7),g=s.groups[0];s.groups=[g];g.at=1;g.behaviour='sit';
+  g.foes=[{...g.foes[0],step:4,hp:1,maxHp:1}];s.rooms[1].loot=['pot'];
+  issue(s,{type:'go',room:1});advance(s,5);
+  const drop=s.hero.items.find(i=>i.source?.kind==='foe')!;
+  expect([s.hero.step,drop.step]).toEqual([1,4]);
+  for(let n=0;n<36;n++) expect(issue(s,{type:'pickUp',item:grant(s,'ring').id})).toBeNull();
+  const id=s.gifts.crates.length;
+  s.gifts.crates.push({id,room:1,step:7,tier:'common',def:'ribbon',pending:false,opened:false});
+  expect(issue(s,{type:'openCrate',crate:id})).toBeNull();advance(s,4);
+  const copy=JSON.parse(JSON.stringify(s)) as GameState;
+  expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(4);
+  expect(copy.hero.items.find(i=>i.source?.kind==='crate')?.step).toBe(7);
+  expect(issue(copy,{type:'openCrate',crate:id})).toBe('outOfReach');
+});

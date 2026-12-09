@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, check, createGame, grant, issue, RULES, type GameState, type Order } from '../src/sim';
+import { edgeStep, advance, check, createGame, grant, issue, RULES, type GameState, type Order } from '../src/sim';
 
 function floor() {
   const s=createGame(7);
@@ -28,6 +28,10 @@ const jobs:Job[]=[
 describe('stop',()=>{
   it.each(jobs)('ends $name in place with all spending and completed progress intact',({name,order,prepare})=>{
     const s=floor();prepare?.(s);
+    const room=s.rooms[0];
+    s.hero.step=order.type==='camp'?room.campStep:order.type==='search'?room.containerSteps[0]:edgeStep(room,s.rooms[1]);
+    // Isolate the work clock in this cancellation fixture.
+    if(order.type==='search') room.containerSteps.fill(s.hero.step);
     expect(issue(s,order)).toBeNull();
     advance(s,name==='search'?RULES.searchTime/2+.2:.5);
     if(name==='search') expect(s.rooms[0].opened).toBe(1);
@@ -50,30 +54,20 @@ describe('stop',()=>{
       }
     }
   });
-  it.each(['idle','fight','ko','committed','won'] as const)('refuses %s without changing state',kind=>{
+  it.each(['idle','fight','ko','won'] as const)('refuses %s without changing state',kind=>{
     const s=floor();
     if(kind==='won') s.won=true;
-    else if(kind==='committed') {
-      s.rooms[1].knowledge='detected';expect(issue(s,{type:'go',room:1})).toBeNull();
-    } else if(kind!=='idle') s.act={type:kind,t:.1};
+    else if(kind!=='idle') s.act={type:kind,t:.1};
     const before=structuredClone(s);
     const why={idle:'nothingRunning',fight:'busyFighting',ko:'knockedOut',committed:'committed',won:'won'}[kind];
     expect(check(s,stop)).toBe(why);expect(issue(s,stop)).toBe(why);expect(s).toEqual(before);
   });
-  it('keeps the elapsed crossing, drops the next two steps and scout, and replays exactly',()=>{
-    function replay(){
-      const s=floor();expect(issue(s,{type:'scout',room:4})).toBeNull();advance(s,.5);
-      expect(s.act).toMatchObject({type:'walk',t:.5,path:[1,2,3],after:{type:'scout',room:4}});
-      const before=structuredClone(s);
-      expect(issue(s,stop)).toBeNull();
-      expect(s).toEqual({...before,act:{...before.act,path:[1],after:null}});
-      const events=advance(s,RULES.walkTime-.5);
-      expect(s.hero.at).toBe(1);expect(s.act.type).toBe('idle');
-      expect(s.hero.stamina).toBe(before.hero.stamina-RULES.walkCost);
-      events.push(...advance(s,20));
-      expect(s.hero.at).toBe(1);expect(s.stats.scouted).toBe(0);
-      return {s,events};
-    }
-    expect(replay()).toEqual(replay());
+  it('stops at the reached step and drops the remaining scout order',()=>{
+    const s=floor();expect(issue(s,{type:'scout',room:4})).toBeNull();advance(s,.5);
+    expect(s.hero.step).toBe(5);
+    const before=structuredClone(s);
+    expect(issue(s,stop)).toBeNull();
+    expect(s).toEqual({...before,act:{type:'idle'}});
+    advance(s,20);expect(s.hero.at).toBe(0);expect(s.stats.scouted).toBe(0);
   });
 });

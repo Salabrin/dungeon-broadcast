@@ -57,12 +57,13 @@ it('opens the side pouch once when its search drop is collected', () => {
   s.groups=[]; s.hero.at=room.id; room.knowledge='cleared';
   expect(packWidth(s)).toBe(6);
   expect(issue(s,{type:'search',room:room.id})).toBeNull();
-  advance(s,6);
+  advance(s,15);
   const pouch=s.hero.items.find(i=>i.def==='pouch')!;
   expect(pouch.place).toEqual({type:'floor',room:room.id});
   expect(packWidth(s)).toBe(6);
   const events: import('../src/sim').GameEvent[]=[];
   expect(issue(s,{type:'pickUp',item:pouch.id},events)).toBeNull();
+  events.push(...advance(s,4));
   expect(events).toContainEqual({type:'pouch'});
   expect(packWidth(s)).toBe(8);
   expect(issue(s,{type:'search',room:room.id})).toBe('alreadySearched');

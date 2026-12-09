@@ -148,7 +148,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     return fighting(s)?'busyFighting':null;
   }
   if ('item' in order && order.type!=='pickUp') return checkItem(s,order);
-  if (fighting(s) && order.type!=='go') return 'fightFirst';
+  if (fighting(s) && order.type!=='go') return order.type==='pickUp'?'busyFighting':'fightFirst';
   if ('room' in order) {
     const r=s.rooms[order.room];
     if(!r) return 'unknownRoom';
@@ -165,7 +165,7 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(r.searched && !r.draught) return 'alreadySearched';
       if(order.container!==undefined && (order.container<0 || order.container>=containerCount(r) ||
         (r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)).includes(order.container))) return 'alreadySearched';
-      if(s.act.type==='search' && r.id===s.hero.at) return 'searchUnderway';
+      if(s.act.type==='search' && r.id===s.hero.at && (order.container===undefined || order.container===s.act.container)) return 'searchUnderway';
     } else if(order.type==='camp') {
       if(r.knowledge!=='cleared') return 'notCleared';
       if(r.camp) return 'alreadyCamp';
@@ -198,8 +198,16 @@ export function check(s: GameState, order: Order): Refusal | null {
   if(order.type==='search') {
     const r=s.rooms[order.room]!;
     const left=r.searched?1:1-r.opened/searchSteps(r);
-    if(s.hero.stamina+1e-8<travel+RULES.searchCost*left) return 'searchStamina';
+    const opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i);
+    const first=order.container ?? nextContainer(r);
+    let previous=d.step,inside=0;
+    for(let i=0;!r.searched && i<containerCount(r);i++) {
+      if(i===first || opened.includes(i)) continue;
+      inside+=Math.abs(previous-r.containerSteps[i]);previous=r.containerSteps[i];
+    }
+    if(s.hero.stamina+1e-8<travel+inside*RULES.walkCost/RULES.steps+RULES.searchCost*left) return 'searchStamina';
   }
+  if(order.type==='edge' && s.hero.stamina+1e-8<travel+(edgeCost(s,order)?.stamina ?? 0) && (edgeCost(s,order)?.stamina ?? 0)>0) return 'tooTired';
   if(order.type==='dig' && s.hero.stamina+1e-8<travel+RULES.digCost) return 'tooTired';
   return null;
 }
@@ -337,12 +345,17 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       while(s.act===act) {
         const stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
         if(!stride) {begin(s,act.after,events);break;}
-        const fraction=stride.units/RULES.steps;
+        const fraction=Math.min(1,stride.units)/RULES.steps;
         const duration=fraction*RULES.walkTime*(exhausted(s)?2:1);
         if(act.t+1e-9<duration) break;
         act.t=Math.max(0,act.t-duration);
         if(exhausted(s)) h.hp=Math.max(1,h.hp-RULES.exhaustedWalkHp*fraction);
         else spend(s,RULES.walkCost*fraction,events);
+        if(stride.units>1) {
+          act.ladderProgress=(act.ladderProgress ?? 0)+1;
+          if(act.ladderProgress<stride.units) continue;
+          delete act.ladderProgress;
+        }
         h.step=stride.step;
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
         if(stride.room!==h.at) {
@@ -420,7 +433,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t + 1e-9 < RULES.searchTime) {
         const next=nextContainer(room);
         if(room.opened && next>=0 && next<containerCount(room) && room.openOrder?.includes(act.container ?? -1)) {
-          s.act={type:'walk',path:[],targetStep:room.containerSteps[next],t:0,via:null,after:{type:'search',container:next}};
+          if(h.step===room.containerSteps[next]) act.container=next;
+          else s.act={type:'walk',path:[],targetStep:room.containerSteps[next],t:0,via:null,after:{type:'search',container:next}};
         }
         return;
       }

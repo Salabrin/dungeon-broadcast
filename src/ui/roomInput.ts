@@ -1,0 +1,134 @@
+import {check,edgeStep,type GameState,type Order,type Refusal} from '../sim';
+import {REFUSAL,roomThings as names} from './strings';
+
+type Point={x:number;y:number};
+export interface Thing extends Point {
+  key:string; room:number; w:number; h:number; name:string; order?:Order; to?:number;
+}
+type Host={
+  state:()=>GameState; order:(o:Order)=>Refusal|null;
+  project:(p:Point)=>Point; floor:(p:Point)=>Order|null;
+  pan:(dx:number,dy:number)=>void; zoom:()=>number;
+};
+
+export function doorwayChoices(s:GameState,from:number,to:number) {
+  const choices:{label:string;symbol:string;order:Order}[]=[];
+  const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from);
+  if(!edge || edge.obstacle || edge.kind==='wall') return choices;
+  if(edge.barricade) return [{label:names.remove,symbol:'×',order:{type:'edge',from,to,method:'remove'} as Order}];
+  if(s.rooms[to].knowledge==='unknown') choices.push({label:names.go,symbol:'→',
+    order:{type:'go',through:from,room:to,step:edgeStep(s.rooms[to],s.rooms[from])}});
+  choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}},
+    {label:names.build,symbol:'≡',order:{type:'edge',from,to,method:'build'}});
+  return choices;
+}
+
+export function createRoomInput(map:HTMLElement,host:Host) {
+  const layer=document.createElement('div'), line=document.createElement('div');
+  const menu=document.createElement('div'), count=document.createElement('div');
+  layer.className='thing-layer';line.className='thing-name';menu.className='door-choices';count.className='work-count';
+  map.append(layer,line,menu,count);line.hidden=menu.hidden=count.hidden=true;
+  const nodes=new Map<string,HTMLElement>();
+  let things=new Map<string,Thing>(), door:Thing|undefined, selected='', refusal:Refusal|null=null;
+  let drag:{id:number;start:Point;last:Point;moved:boolean;held:boolean;key:string}|undefined;
+  let timer=0,menuKey='',mouse=true;
+  const coords=(e:PointerEvent)=>{const b=map.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
+  function hit(el:EventTarget|null) {
+    if(!(el instanceof Element)) return '';
+    const node=el.closest<HTMLElement>('[data-thing],.ground-item,.map-crate');
+    if(!node) return '';
+    return node.dataset.thing ?? (node.dataset.item?'item-'+node.dataset.item:'gift-'+node.dataset.crate);
+  }
+  function get(key:string):Thing|undefined {
+    const t=things.get(key);if(t) return t;
+    const node=map.querySelector<HTMLElement>(key.startsWith('item-')?'.ground-item[data-item="'+Number(key.slice(5))+'"]':'.map-crate[data-crate="'+Number(key.slice(5))+'"]');
+    if(!node || !key) return;
+    const id=Number(key.slice(5)),s=host.state(),item=s.hero.items.find(i=>i.id===id),gift=key.startsWith('gift-');
+    const room=gift?s.gifts.crates[id]?.room:item?.place.type==='floor'?item.place.room:undefined;
+    if(room===undefined) return;
+    return {key,name:node.getAttribute('aria-label') ?? '',room,x:0,y:0,w:0,h:0,order:gift?{type:'openCrate',crate:id}:{type:'pickUp',item:id}};
+  }
+  function choose(t:Thing) {
+    door=undefined;menu.hidden=true;selected=t.key;refusal=null;
+    if(t.order) {refusal=host.order(t.order);if(!refusal) selected='';return;}
+    if(t.to===undefined) return;
+    const s=host.state(),step=edgeStep(s.rooms[t.room]!,s.rooms[t.to]!);
+    if(s.hero.at!==t.room || s.hero.step!==step || s.act.type!=='idle')
+      refusal=host.order({type:'go',room:t.room,step});
+    if(!refusal) door=t;
+  }
+  function hide(){selected='';refusal=null;clearTimeout(timer);}
+  map.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || (e.target as Element).closest('.door-choices')) return;
+    const p=coords(e),key=hit(e.target);
+    drag={id:e.pointerId,start:p,last:p,moved:false,held:false,key};
+    mouse=e.pointerType!=='touch';map.setPointerCapture(e.pointerId);
+    if(!mouse && key) timer=window.setTimeout(()=>{if(drag){drag.held=true;selected=key;refusal=null;}},450);
+  });
+  map.addEventListener('pointermove',e=>{
+    const p=coords(e);
+    if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);if(k!==selected){selected=k;refusal=null;}}return;}
+    if(drag.id!==e.pointerId) return;
+    if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>6) {drag.moved=true;hide();door=undefined;}
+    if(drag.moved) host.pan(p.x-drag.last.x,p.y-drag.last.y);
+    drag.last=p;
+  });
+  map.addEventListener('pointerleave',()=>{if(!drag && mouse) hide();});
+  map.addEventListener('pointercancel',()=>{drag=undefined;hide();});
+  map.addEventListener('pointerup',e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    const d=drag;drag=undefined;clearTimeout(timer);
+    if(d.moved || d.held) return;
+    const t=get(d.key);
+    if(t) choose(t);
+    else {hide();door=undefined;const o=host.floor(coords(e));if(o) host.order(o);}
+    if(!mouse && !refusal) selected='';
+  });
+  map.addEventListener('contextmenu',e=>e.preventDefault());
+  function update(all:Thing[],job:{p:Point;seconds:number}|null) {
+    const s=host.state(),zoom=host.zoom();
+    things=new Map(all.map(t=>[t.key,t]));
+    for(const t of all) {
+      let el=nodes.get(t.key);
+      if(!el){el=document.createElement('span');el.className='thing-hit';el.dataset.thing=t.key;layer.append(el);nodes.set(t.key,el);}
+      const p=host.project(t);
+      Object.assign(el.style,{left:p.x+'px',top:p.y+'px',width:t.w*zoom+'px',height:t.h*zoom+'px'});
+      el.setAttribute('aria-label',t.name);
+      el.classList.toggle('outlined',selected===t.key);
+    }
+    for(const [key,el] of nodes) if(!things.has(key)){el.remove();nodes.delete(key);}
+    const t=selected?get(selected):undefined;line.hidden=!t;
+    if(t){
+      const known=s.rooms[t.room]!.scouted || s.rooms[t.room]!.visited;
+      const why=refusal ?? (known && t.order?check(s,t.order):null);
+      const reason=why==='noPickaxe'?names.needsPick:why?REFUSAL[why]:'';
+      line.textContent=t.name+(reason?' · '+reason:'');
+      const el=nodes.get(selected) ?? map.querySelector<HTMLElement>(selected.startsWith('item-')?'.ground-item[data-item="'+Number(selected.slice(5))+'"]':'.map-crate[data-crate="'+Number(selected.slice(5))+'"]');
+      if(el){const b=el.getBoundingClientRect(),m=map.getBoundingClientRect();
+        line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left-m.left+b.width/2-line.offsetWidth/2))+'px';
+        line.style.top=Math.max(2,b.top-m.top-line.offsetHeight-4)+'px';}
+    }
+    if(door) {
+      const current=things.get(door.key);
+      if(!current || s.act.type==='fight' || s.act.type==='ko') door=undefined;
+    }
+    const ready=door && s.act.type==='idle' && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!);
+    menu.hidden=!ready;
+    if(ready && door){
+      const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);
+      menu.style.left=Math.max(58,Math.min(map.clientWidth-58,p.x))+'px';menu.style.top=Math.max(42,p.y-d.h*zoom/2-4)+'px';
+      const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
+      const key=[from,to,!!edge.barricade,dest.knowledge].join('/');
+      if(menuKey!==key){menuKey=key;menu.replaceChildren();
+        const option=(label:string,symbol:string,o:Order)=>{
+          const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;
+          b.onclick=()=>{refusal=host.order(o);selected=d.key;door=undefined;menu.hidden=true;};menu.append(b);
+        };
+        for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
+      }
+    } else menuKey='';
+    count.hidden=!job;
+    if(job){const p=host.project(job.p);count.textContent=Math.ceil(Math.max(0,job.seconds)).toString();count.style.left=p.x+'px';count.style.top=p.y+'px';}
+  }
+  return {update,reset(){hide();door=undefined;menu.hidden=true;}};
+}

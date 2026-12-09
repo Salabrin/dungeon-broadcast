@@ -9,6 +9,7 @@ function quiet() {
   return s;
 }
 function search(s: GameState) {
+  s.rooms[s.hero.at].containerSteps.fill(s.hero.step);
   expect(issue(s,{type:'search',room:s.hero.at})).toBeNull();
   return advance(s,RULES.searchTime);
 }
@@ -33,6 +34,7 @@ it('drops clear and search items individually, even beside a carried stack, and 
     if (e.type!=='loot') continue;
     expect(s.hero.items.find(i=>i.id===e.id)?.place).toEqual({type:'floor',room:room.id});
     expect(issue(s,{type:'pickUp',item:e.id})).toBeNull();
+    while(s.act.type==='walk') advance(s,.1);
     const saved = structuredClone(s);
     expect(issue(s,{type:'pickUp',item:e.id})).toBe('outOfReach');
     expect(s).toEqual(saved);

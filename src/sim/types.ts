@@ -114,7 +114,7 @@ export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration:
 export type Activity =
   | EdgeWork
   | { type: 'idle' }
-  | { type: 'walk'; targetStep?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
+  | { type: 'walk'; targetStep?:number; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; container?:number; t: number }

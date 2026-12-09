@@ -68,6 +68,7 @@ describe('a living floor', () => {
     s.rooms[2]!.knowledge = 'cleared';
     Object.assign(g, {at:1, behaviour:'patrol', run:[1,2], direction:1, due:1});
     s.groups = [g];
+    s.hero.step=s.rooms[2].containerSteps[0];
     expect(issue(s,{type:'search',room:2})).toBeNull();
     const events = advance(s,1);
     expect(events.map(e => e.type)).toEqual(['walkIn','hurt','viewers']);
@@ -94,7 +95,7 @@ describe('a living floor', () => {
       const s = createGame(seed);
       s.groups = [];
       for (const room of s.rooms.filter(r => !r.sealed && !r.exit && !r.entrance)) {
-        s.hero.at = room.id;
+        s.hero.at = room.id;room.containerSteps.fill(s.hero.step);
         room.knowledge = 'cleared';
         const events: GameEvent[] = [];
         arrive(s, room, events);

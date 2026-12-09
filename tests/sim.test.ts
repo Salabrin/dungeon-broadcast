@@ -53,7 +53,7 @@ describe('knowledge', () => {
   it('scouting costs time and stamina and gives a level range that contains the truth', () => {
     const s = createGame(3);
     const target = neighbours(s, s.hero.at)[0]!.room;
-    s.rng.s = 1; // successful scout
+    s.hero.step=8; s.rng.s = 1; // successful scout
     expect(issue(s, { type: 'scout', room: target.id })).toBeNull();
     advance(s, RULES.scoutTime - 0.5);
     expect(target.knowledge).toBe('detected');
@@ -97,7 +97,7 @@ describe('stamina and rest', () => {
     s.groups = s.groups.filter(g => g.at !== target.id);
     issue(s, { type: 'go', room: target.id });
     advance(s, RULES.walkTime + 0.2);
-    expect(s.hero.at).not.toBe(target.id);
+    expect([s.act.type,s.hero.at,s.hero.step]).toEqual(['walk',target.id,0]);
     advance(s, RULES.walkTime);
     expect(s.hero.at).toBe(target.id);
   });
@@ -149,6 +149,7 @@ describe('rewards', () => {
     advance(s, 30);
     expect(target.knowledge).toBe('cleared');
     expect(issue(s,{type:'pickUp',item:s.hero.items.find(i=>i.def==='pot')!.id})).toBeNull();
+    advance(s,2);
     expect(carried(s).filter(i => i.def === 'pot')).toHaveLength(1);
     issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
     advance(s, 10);

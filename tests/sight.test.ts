@@ -59,7 +59,7 @@ it.each(['scout','go'] as const)('only reveals containers, loot and enemies afte
   s.hero.at=10; observe(s);
   expect(r.inSight).toBe(false);
   expect(roomView(r)).toEqual(seen);
-  s.hero.at=0; observe(s); s.rng.s=1;
+  s.hero.at=0;s.hero.step=8; observe(s); s.rng.s=1;
   expect(issue(s,{type:action,room:r.id})).toBeNull();
   advance(s,action==='go'?RULES.walkTime:RULES.scoutTime);
   expect(neighbours(s,r.id).map(n=>n.edge)).toEqual(edges);
@@ -70,7 +70,7 @@ it.each(['scout','go'] as const)('only reveals containers, loot and enemies afte
 });
 
 it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden loot and clutter',policy=>{
-  const s=createGame(7); s.hero.at=1; s.rooms[1]!.knowledge='cleared'; observe(s);
+  const s=createGame(7); s.hero.at=1;s.groups=s.groups.filter(g=>g.at!==1); s.rooms[1]!.knowledge='cleared'; observe(s);
   // Place the tempting contents in the other branch, away from the first scout order.
   const frontier=neighbours(s,1).filter(n=>n.room.knowledge==='detected');
   expect(frontier.length).toBeGreaterThan(1);
@@ -83,7 +83,7 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
       grant(copy,'fireaxe').place={type:'floor',room:target};
     }
     equipBest(copy,policy==='tool'); chooseCareful(copy,true,policy);
-    return copy.act;
+    return copy.act.type==='walk'?copy.act.after!:copy.act;
   }
   const choice=choose(false);
   expect(choice.type).toBe('scout');
@@ -91,7 +91,7 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
   expect(choose(true)).toEqual(choice);
 });
 
-it('reads a blind crossing at t=0 and replays its committed arrival exactly', () => {
+it('reads occupants on entry and replays the first engagement exactly', () => {
   const play = () => {
     const s=createGame(7), g=s.groups[0]!, r=s.rooms[1]!;
     s.groups=[g]; Object.assign(g,{at:1,behaviour:'sit',estimate:null});
@@ -99,14 +99,13 @@ it('reads a blind crossing at t=0 and replays its committed arrival exactly', ()
     expect(roomView(r).contents).toBeNull();
     const start=s.hero.at, hp=s.hero.hp;
     expect(issue(s,{type:'go',room:1})).toBeNull();
-    expect(s.act).toMatchObject({type:'walk',t:0,blind:true});
+    expect([s.hero.at,s.hero.hp,r.visited,s.stats.blind]).toEqual([start,hp,false,0]);
+    expect(check(s,{type:'stop'})).toBeNull();
+    expect(advance(s,1.5)).not.toContainEqual(expect.objectContaining({type:'enter'}));
     expect(roomView(r).contents?.memory.foes).toEqual(g.foes);
     expect(knownFloorItems(s,1)).toHaveLength(1);
-    expect([s.hero.at,s.hero.hp,r.visited,s.stats.blind]).toEqual([start,hp,false,0]);
-    expect(check(s,{type:'stop'})).toBe('committed');
-    expect(advance(s,RULES.walkTime-RULES.step)).not.toContainEqual(expect.objectContaining({type:'enter'}));
     expect(s.act.type).toBe('walk');
-    const events=advance(s,RULES.step);
+    const events=advance(s,.4);
     expect(events).toContainEqual(expect.objectContaining({type:'enter',blind:true}));
     expect([s.act.type,s.stats.blind,r.visited]).toEqual(['fight',1,true]);
     return {s,events};
@@ -119,7 +118,7 @@ it('keeps an unidentified patrol entering the destination mid-crossing blind',()
   openRubble(s);
   s.groups=[g]; Object.assign(g,{at:2,from:2,behaviour:'patrol',run:[2,1],direction:1,due:RULES.step,estimate:null});
   expect(issue(s,{type:'go',room:1})).toBeNull();
-  expect(s.act).toMatchObject({type:'walk',blind:false});
+  expect(s.stats.blind).toBe(0);
   const events=advance(s,RULES.walkTime);
   expect(events).toContainEqual(expect.objectContaining({type:'enter',room:1,blind:true}));
   expect(s.stats.blind).toBe(1);
@@ -135,9 +134,10 @@ it('reads each foe on blind entry without a notice draw, scout cost, or training
   expect(issue(s,{type:'go',room:1})).toBeNull();
   const events = advance(s,RULES.walkTime);
   expect(events).toEqual([{type:'enter',room:1,foes:3,kind:'rat',blind:true},
+    expect.objectContaining({type:'viewers',reasons:['blind']}),
     ...['rat','bat','warden'].map(kind=>expect.objectContaining({type:'viewers',kind,amount:1,reasons:['firstKind']}))]);
   expect([s.rng.s,s.hero.stamina,s.hero.scoutSkill,s.hero.scoutUses,s.stats.scouted,s.stats.blind])
-    .toEqual([rng,stamina-RULES.walkCost,1,0,0,1]);
+    .toEqual([rng,stamina-5*RULES.walkCost/RULES.steps,1,0,0,1]);
   expect(r.memory.foes).toEqual(g.foes);
   const levels = r.memory.foes.map(f=>readLevel(s,r,f));
   expect(levels[0]).toEqual([4,4]);

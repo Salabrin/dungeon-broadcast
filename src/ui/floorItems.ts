@@ -1,24 +1,13 @@
 import { floorIcon, tierLight } from './floorArt';
 import { crateX } from './gifts';
-import { containerX } from '../view/roomArt';
-import { ITEMS, knowsContents, type DropSource, type GameEvent, type GameState, type Item, type Refusal, type Room } from '../sim';
-import { name, showItemCard } from './itemCard';
-import { REFUSAL, senses } from './strings';
+import { stepX } from '../view/roomScale';
+import { ITEMS, knowsContents, type GameEvent, type GameState, type Item, type Room } from '../sim';
+import { name } from './itemCard';
+import { senses } from './strings';
 
 type Rest = {id:number; room:number; x:number; row:number; size:number; pile?:number};
-export type FloorLayout = Rest[];
 export type MapBox = {left:number;right:number;top:number;bottom:number};
 type Projection = (room:Room) => {x:number;y:number};
-
-function sourceX(s:GameState,source:DropSource | undefined) {
-  switch(source?.kind) {
-    case 'container': return containerX(source.index);
-    case 'crate': return crateX(s,source.index).x;
-    case 'foe': return 230*.56+46*source.index;
-    case 'feet': return 230*.3;
-    default: return 216;
-  }
-}
 
 // Only the picture travels. Inventory and the floor already reflect the order.
 function flyToPack(item:Item,source:HTMLButtonElement) {
@@ -45,20 +34,16 @@ function flyToPack(item:Item,source:HTMLButtonElement) {
   };
 }
 
-export function createFloorItems(collect:(id:number)=>Refusal|null) {
+export function createFloorItems() {
   const layer=document.createElement('div');
   layer.className='floor-layer';
   document.querySelector('#map')!.append(layer);
-  const card=document.createElement('div');
-  card.className='item-card'; card.hidden=true; card.setAttribute('role','tooltip');
-  document.body.append(card);
   const items=new Map<number,HTMLButtonElement>();
   const rustles=new Map<number,HTMLElement>();
   const previous=new Map<number,{item:Item;room:number;count:number;node:HTMLButtonElement}>();
   const rests=new Map<number,Rest>();
   let onScreen=new Set<number>();
-  let state:GameState;
-  let hovered:number|null=null;
+
 
   function feedback(node:HTMLButtonElement, label='') {
     node.classList.remove('hop');
@@ -73,24 +58,14 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     node.setAttribute('aria-label',name(i));
     const tier=ITEMS[i.def]!.giftTier;
     node.innerHTML=(tier ? tierLight(node,tier) : '') + floorIcon(i);
-    node.onpointerenter=e=>{
-      if (e.pointerType==='touch') return;
-      hovered=i.id;
-      showItemCard(card,state,i,e.clientX,e.clientY,true);
-    };
-    node.onpointerleave=()=>{hovered=null;card.hidden=true;};
-    node.onanimationend=e=>{if(e.target!==node) return;node.classList.remove('hop');delete node.dataset.feedback;};
-    node.onclick=()=>{
-      card.hidden=true;
-      const why=collect(i.id);
-      if (why) {node.style.removeProperty('--from-x');node.style.removeProperty('--from-y');feedback(node,why==='noFit'?senses.noRoom:REFUSAL[why]);}
-    };
+    node.tabIndex=-1;
+    node.onanimationend=e=>{if(e.target===node){node.classList.remove('hop');delete node.dataset.feedback;}};
     layer.append(node);
     items.set(i.id,node);
     return node;
   }
-  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number, occupied:(r:Room,actorsOnly:boolean)=>number[][]) {
-    state=s;
+  function update(s:GameState,events:GameEvent[],project:Projection,zoom:number) {
+
     for(const e of events) if(e.type==='floorDrop') rests.delete(e.id);
     const collectedRooms=new Set(events.flatMap(e=>e.type==='pickedUp' ? [e.room] : []));
     if(collectedRooms.size) for(const [id,from] of previous) {
@@ -110,36 +85,13 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     }
     for(const [id,pile] of piles) {
       const room=s.rooms[id]!, center=project(room);
-      const reserved=[...rests.values()].filter(r=>r.room===id && pile.some(i=>i.id===r.id));
-      for (const i of pile) {
-        if(reserved.some(r=>r.id===i.id)) continue;
-        const source=i.source, size=24;
-        const preferred=sourceX(s,source);
-        const candidates=Array.from({length:205},(_,n)=>n+13).sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
-        const blocked=source ? [] : occupied(room,false);
-        // The camp and bare search controls share the ground line with loot.
-        if (!room.camp) blocked.push([99,131]);
-        if (room.mark==='bare') blocked.push([6,38]);
-        for(const c of s.gifts.crates) {
-          if(c.room!==id || c.opened || c.pending) continue;
-          const spot=crateX(s,c.id);
-          if(spot.rise===0) blocked.push([spot.x-18,spot.x+18]);
-        }
-        // Door controls on either side sit at ankle height.
-        blocked.push([-16,7],[223,246]);
-        let row=0;
-        const free=(x:number)=>!reserved.some(r=>r.row===row && Math.abs(x-r.x)<(size+r.size)/2+2);
-        let x=candidates.find(x=>free(x) && !blocked.some(([a,b])=>x+size/2>a! && x-size/2<b!));
-        if (x===undefined && !source && reserved.length) {
-          const last=reserved[reserved.length-1]!;
-          const rest={...last,id:i.id,pile:last.pile??last.id};rests.set(i.id,rest);reserved.push(rest);continue;
-        }
-        while(x===undefined) {
-          row++;
-          x=candidates.find(x=>free(x) && !(room.mark!=='bare' && row===1 && x<44) &&
-            !(x>93 && x<137 && row===1));
-        }
-        const rest={id:i.id,room:id,x,row,size};rests.set(i.id,rest);reserved.push(rest);
+      const rows=new Map<number,Map<string,number>>();
+      for(const i of pile) {
+        const x=stepX(i.step ?? 4);
+        const types=rows.get(x) ?? new Map<string,number>(), key=i.def+'/'+i.level;
+        const row=types.get(key) ?? types.size;
+        types.set(key,row);rows.set(x,types);
+        rests.set(i.id,{id:i.id,room:id,x,row,size:24});
       }
       const grouped=new Map<string,Item[]>();
       for(const i of pile) {
@@ -172,7 +124,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
     for(const [id] of rests) if(!s.hero.items.some(i=>i.id===id && i.place.type==='floor')) rests.delete(id);
     for(const [id,node] of items) if(!active.has(id)) {
       node.remove(); items.delete(id);
-      if(hovered===id) {card.hidden=true;hovered=null;}
+
     }
     const screen=new Set(s.rooms.filter(r=>{
       if (!knowsContents(r)) return false;
@@ -194,7 +146,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
             const p=project(s.rooms[item.place.room]!);
             const height=item.source.kind==='crate' ? 16+crateX(s,item.source.index).rise : item.source.kind==='foe' ? 27 : 16;
             dy=p.y+(67-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
-            dx=p.x+(sourceX(s,item.source)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
+            dx=p.x+(stepX(item.step ?? 4)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
           }
           node.style.setProperty('--from-y',dy+'px');
           node.style.setProperty('--from-x',dx+'px');
@@ -220,7 +172,7 @@ export function createFloorItems(collect:(id:number)=>Refusal|null) {
   }
   function reset() {
     previous.clear();rests.clear();onScreen.clear();
-    layer.replaceChildren();items.clear();rustles.clear();hovered=null;card.hidden=true;
+    layer.replaceChildren();items.clear();rustles.clear();
   }
-  return {update,reset,layout:()=>[...rests.values()],restore:(saved:FloorLayout)=>saved.forEach(r=>rests.set(r.id,r))};
+  return {update,reset};
 }

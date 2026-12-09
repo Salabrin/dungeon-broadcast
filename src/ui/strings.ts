@@ -285,3 +285,10 @@ export function viewerReason(c: ViewerChange) {
   const name = c.kind && FOE[c.kind]?.[0];
   return name ? reason + ' · ' + name : reason;
 }
+
+export const roomThings={
+  crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',site:'Camp spot',gate:'Gate',
+  bare:'Search the floor',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
+  ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
+  needsPick:'needs a pickaxe'
+};
