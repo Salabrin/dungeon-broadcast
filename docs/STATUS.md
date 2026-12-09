@@ -4,21 +4,22 @@ Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts) and [P1.3](stages/P1.3/NOTE.md) (one building, cut open) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. P1.4 (display) is with the builder. P1.5 (movement, and the thing as the control) is briefed behind it.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts) and [P1.3](stages/P1.3/NOTE.md) (one building, cut open) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.4](stages/P1.4/NOTE.md) (seen on the floor) is built and reviewed, waiting for him to play. P1.5 (movement, and the thing as the control) is briefed behind it.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.3 after fix round 1, footer stamp `e9816a0 (2026-12-09 17:24 UTC)`, the same game code as main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.4, footer stamp `a332081 (2026-12-09 20:44 UTC)`; main is P1.3).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Nothing new since P1.3 was accepted. The next thing to play is P1.4.
+P1.4. Search a container and watch the find fly out and land; click one in the air. Look for a belt or a ring lying against furniture. Open a gift crate where it stands and see what its beam and size tell you. Run Mara to zero stamina. Tap the viewer chip during play, then hover the dots on the graph; try it at phone width too.
 
 ## Known wrong
 
+- P1.4 ([review](stages/P1.4/REVIEW.md)): with the viewer card open the gift bar and surge slide down onto the room, and on a phone they cover most of it; the stoop is slight; loot at her feet is drawn over Mara.
 - P1.3: a small burst; a broken floor looks close to a hatch; Mara works away from the crack ([review](stages/P1.3/REVIEW.md)).
-- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. A crate on the floor looks no bigger than loot. Opening the list of changes pushes the map down; the chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
+- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
 - The resting dots may be too quiet.
-- Loose loot is drawn as small one-colour line pictures (options on board 11). The band under the map is mostly empty.
+- The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
 - The pack and the figure use two cell sizes; the sockets hide most of the figure.
 - A blind entry names the creature even when its level reads "?".
@@ -32,12 +33,13 @@ Nothing new since P1.3 was accepted. The next thing to play is P1.4.
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- [P1.4](stages/P1.4/NOTE.md) (seen on the floor: loot that lands, the exhausted look, the viewer card, from boards 11 to 13 of the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE)) is with the builder (prompt given; it branched from P1.3's branch, which is now on main).
-- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is briefed; its prompt waits for P1.4. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
+- P1.4 merges when he accepts it by playing; play notes become a fix note for the builder.
+- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is briefed; its prompt goes out once P1.4 is accepted. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
+- Play P1.4 and accept it or send notes.
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
