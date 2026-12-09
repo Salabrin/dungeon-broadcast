@@ -82,7 +82,15 @@ await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summ
   const f=await open(occ);await tapFloor(f,1,0);await advance(f,2);
   assert.equal((await state(f)).hero.at,1);assert.equal((await state(f)).act.type,'idle');await snap(f,folder,'08-threshold');
   await tapFloor(f,1,1);await advance(f,1);
-  assert.equal((await state(f)).act.type,'fight');await snap(f,folder,'09-fight');await f.close();
+  assert.equal((await state(f)).act.type,'fight');await snap(f,folder,'09-fight');
+  const gap=()=>f.$eval('[data-thing="foe-1-0"]',node=>{
+    const b=node.getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect();
+    return Math.abs(b.left+b.width/2-map.left-window.__game.heroPoint().x);
+  });
+  const initialGap=await gap(), foeStep=(await state(f)).groups[0].foes[0].step;
+  await advance(f,.5);assert.ok(await gap()<initialGap-5);
+  assert.equal((await state(f)).groups[0].foes[0].step,foeStep);
+  await snap(f,folder,'09b-foe-closes');await f.close();
   const phone=await open(fixture());await phone.setViewport({width:390,height:844,isMobile:true,hasTouch:true});await frames(phone);
   const sel='[data-thing="container-0-0"]',node=await phone.$(sel),box=await node.boundingBox();
   await phone.touchscreen.touchStart(box.x+box.width/2,box.y+box.height/2);await new Promise(r=>setTimeout(r,650));await phone.touchscreen.touchEnd();await frames(phone);
