@@ -35,7 +35,7 @@ P1.0 on the play link. An older save starts a fresh floor. Nothing pays yet; jud
 
 ## Next
 
-- Gilad plays P1.0 and gives a verdict, and says whether to tune the risk before gifts are built on it.
+- P1.0 fix round 1 ([note](stages/P1.0/FIX-1.md)) from Gilad's play notes: fixed markers behind the figures, one job on screen, fewer timers, a pickup that flies to the pack, the dead stay dead. Codex, same branch. Mocks first for loot that pops, showing exhaustion and the viewer popout; a stage for enemies that chase on sight.
 - Then Codex builds P1.1 (gifts: crates by tier, the opening, ten items, the surge).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
