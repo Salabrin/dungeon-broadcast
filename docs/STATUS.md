@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-08. One screen. Replace lines; do not append history.
+Updated 2026-12-09. One screen. Replace lines; do not append history.
 
 ## Now
 
@@ -35,7 +35,7 @@ P1.0 on the play link. An older save starts a fresh floor. Nothing pays yet; jud
 
 ## Next
 
-- P1.0 fix round 1 ([note](stages/P1.0/FIX-1.md)) from Gilad's play notes: fixed markers behind the figures, one job on screen, fewer timers, a pickup that flies to the pack, the dead stay dead. Codex, same branch. Mocks first for loot that pops, showing exhaustion and the viewer popout; a stage for enemies that chase on sight.
+- P1.0 fix round 1 ([note](stages/P1.0/FIX-1.md)) from Gilad's play notes: fixed markers behind the figures, one job on screen, fewer timers, a pickup that flies to the pack, the dead stay dead. Codex, same branch. Boards 11 to 13 on the [mock canvas](https://claude.ai/artifact/QHYFxLU7YKo2Gz59i1a2yE) give options for loot that pops, showing exhaustion and the viewer popout; references are in the [research note](reference/RESEARCH-2026-12-08-map-readability.md).
 - Then Codex builds P1.1 (gifts: crates by tier, the opening, ten items, the surge).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
@@ -43,4 +43,5 @@ P1.0 on the play link. An older save starts a fresh floor. Nothing pays yet; jud
 
 - A verdict on P1.0, and what to do about bold play being nearly free (review item 1).
 - The planner's choices in the two audience briefs (under "Assumed" in [DECISIONS](DECISIONS.md)), chiefly: a gift item works only while worn.
+- A pick on each of boards 11, 12 and 13.
 - The "+N" label on pack tiles; how Codex receives stage briefs.

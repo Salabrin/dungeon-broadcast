@@ -64,6 +64,27 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 - Six steps of a card reveal: start, summon, preview ("highlight rare cards before they flip over"), reveal, summary, repeat ([N3TWORK](https://medium.com/n3twork/choreographed-emotion-6-steps-to-a-great-card-reveal-ux-a6e6bb8487dd)).
 - Vampire Survivors pauses everything for its chest: "lights swirl, a jingle plays, and the game hands you an upgrade", in a few seconds ([article](https://www.thexboxhub.com/the-treasure-chest-trick-behind-vampire-survivors/)).
 
+## Loot on the floor (board 11)
+
+- Diablo: a dropped item flips up out of the body and lands with its own sound. Blizzard's sound team call it "the flippy sound" and kept Diablo II's for Diablo III: "That's the same exact sound from Diablo II, it just made sense!" (Joseph Lawrence in a Diablo III sound design interview carried by GameBanshee). The name label on the ground, coloured by rarity, is the other half (memory).
+- RuneScape loot beams: "a visual indicator that highlights valuable and rare drops", shining until the drop is picked up, in four tiers from "small but noticeable" to "grandiose" ([wiki](https://runescape.wiki/w/Lootbeams)). Borderlands, Diablo III legendaries and Path of Exile filters do the same with a coloured pillar (memory).
+- Collectibles that feel good are big, bright against the floor, move a little while they wait, and answer the player's approach: "Every orb in the game emits a small sound when the player is close" (Josh Bycer, "How to Make Catchy Collectibles", Game Developer, 2019).
+- Vampire Survivors and most idle games pull pickups to the character or straight to the counter, so nothing is ever left lying about (memory).
+- Oxygen Not Included leaves debris as small tumbling item sprites with a count, and never calls attention to them; that suits a game where debris is clutter, and loot here is a reward (memory).
+
+## Showing exhaustion (board 12)
+
+- On the character: State of Decay 2 treats the body as the display, "we replace idle and walk animations to indicate significant injuries", and the limp begins only when stamina is fully gone (Jørgen Tjernø and Brian Giaime, "Designing characters as UI in State of Decay 2", Game Developer). Breath of the Wild: with the wheel empty "Link will perform a slow trot until the wheel replenishes" ([Zelda Dungeon](https://www.zeldadungeon.net/wiki/Stamina)). Silent Hill's Harry "will become winded and start panting when he stops" ([TV Tropes, Sprint Meter](https://tvtropes.org/pmwiki/pmwiki.php/Main/SprintMeter)).
+- On the bar: Breath of the Wild's wheel turns red and flashes while it refills from empty; Stardew Valley's energy bar shows an "exhausted" face and the farmer slows (both memory, the pages would not load).
+- Above the head: Oxygen Not Included and RimWorld put a status icon over a colonist who needs something; The Sims uses a thought bubble (memory).
+- The usual answer is two signals at once: one where the player is looking (the character) and one where the number lives (the bar).
+
+## The viewer popout (board 13)
+
+- Twitch's own dashboard splits this into a stats strip and an Activity Feed, "the live event log of follows, subs, gift subs, cheers, raids and Channel Points redemptions"; its phone dashboard shows viewers and the three most recent events ([guide](https://stream-rise.com/blog/stream-manager)). Viewer graphs over the stream are an add-on there, not the default.
+- Oxygen Not Included: hover a vital for its breakdown, click through to a reports screen with graphs (memory).
+- Idle games (Cookie Clicker, Melvor Idle) keep "what earns" on its own stats tab, away from the live number (memory).
+
 ## Planner's recommendations (not decided)
 
 1. Level: a number plate above the group, coloured against Mara's level, "?" when only heard.
@@ -74,3 +95,6 @@ Gathered 2026-12-08 for Gilad's notes after playing P0.5. Source material, not a
 6. Room actions: icons on the things themselves with the time beneath and the full cost on hover, plus hotkeys; a tool-and-order-list interface kept for when Mara works from a list.
 7. Viewers: a live chip with count, change and a trend line; gains and losses fly from where they happened; a bar to the next gift; the floor graph kept for an end-of-floor summary. Chat later. Whether viewers drain while Mara rests is a rule for Gilad.
 8. Gift chests: every chest drops into the room in its tier colour; common and uncommon open in place; rare and better open full-screen, about two seconds, skippable, with the colour leaking before the reveal. No roll.
+9. Loot (board 11): it bursts out and lands, drawn big in filled colour, apart from other things, and lifts on hover; a beam in the tier colour for gift items now and rare gear later; the flight into the pack on pickup.
+10. Exhausted (board 12): a badge over her head and the stamina bar pulsing, with sweat or breath on the figure; the bar turns amber at the point where she can no longer get back to camp.
+11. Viewer popout (board 13): a card that floats over the map under the chip with the count, peak, trend and last changes, and a second tab for what pays, each row shown once it has happened; the whole-floor graph stays for the end of the floor.

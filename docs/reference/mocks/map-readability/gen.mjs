@@ -732,6 +732,146 @@ sizes.Gifts = page('Gifts.dc.html', '10. Audience-only items',
 ], 'Nothing equivalent.',
   'One audience effect per item and no new fight rules, so the first cut stays small. Together the ten let an outfit lean toward a style of play: walking in blind, close calls, streaks or pace. That is the first step toward the “oddly dressed” audience of the brief, where what Mara wears is part of the show.');
 
+// ---- 11. loot on the floor ----
+const gear = (name, cx, cy, sc, col, rot = 0, w = 2.2) => g(`translate(${cx} ${cy}) rotate(${rot}) scale(${sc})`, icons[name](st(col, w)));
+const shadow = (cx, fy, r) => elli(cx, fy, r, Math.max(2, Math.round(r / 4)), 'fill: #000; opacity: .5');
+const arc = (x1, y1, qx, qy, x2, y2, col = C.mute) => path(`M ${x1} ${y1} Q ${qx} ${qy} ${x2} ${y2}`, st(col, 1.3) + '; stroke-dasharray: 2 4');
+function loot(kind) {
+  const c = TIER.rare; let s = '';
+  if (kind === 'A') {
+    s += frame(0, 'It bursts out of what held it', (x, y) => miniRoom(x, y) + crate(x + 136, y + 118, 22, true) + arc(x + 142, y + 94, x + 122, y + 40, x + 98, y + 80) + arc(x + 150, y + 94, x + 170, y + 38, x + 178, y + 84) + gear('head', x + 106, y + 58, 0.9, C.text, -25) + gear('ring', x + 172, y + 56, 0.9, C.gold, 0));
+    s += frame(1, 'It lands, squashes and bounces', (x, y) => miniRoom(x, y) + shadow(x + 100, y + 119, 13) + g(`translate(${x + 100} ${y + 112}) scale(1.5 0.8)`, icons.head(st(C.text, 2))) + pline(`${x + 82},${y + 116} ${x + 78},${y + 112}`, st(C.mute, 1.2)) + pline(`${x + 118},${y + 116} ${x + 122},${y + 112}`, st(C.mute, 1.2)) + arc(x + 150, y + 116, x + 160, y + 84, x + 170, y + 116) + shadow(x + 160, y + 119, 5) + gear('ring', x + 160, y + 92, 0.9, C.gold));
+    s += frame(2, 'At rest: big, apart, mid-floor', (x, y) => miniRoom(x, y) + shadow(x + 104, y + 119, 14) + gear('head', x + 104, y + 108, 1.25, C.text) + shadow(x + 150, y + 119, 9) + gear('ring', x + 150, y + 108, 1.2, C.gold) + spark(x + 118, y + 92, 5, C.text));
+    s += frame(3, 'Pointing at it lifts and names it', (x, y) => miniRoom(x, y) + shadow(x + 104, y + 119, 9) + gear('head', x + 104, y + 98, 1.4, C.text) + rect(x + 124, y + 52, 64, 38, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 4) + lt(x + 130, y + 67, 'Iron pot', `fill: ${C.text}; font-weight: 600`) + lt(x + 130, y + 82, 'Armour 2', 'font-size: 10px'));
+  }
+  if (kind === 'B') {
+    const beam = (bx, top, fy, col, wide = 10) => rect(bx - wide / 2, top, wide, fy - top, `fill: ${col}; opacity: .22`) + rect(bx - 1.5, top, 3, fy - top, `fill: ${col}; opacity: .8`);
+    s += frame(0, 'A beam in its tier colour', (x, y) => miniRoom(x, y) + beam(x + 134, y + 30, y + 116, c) + shadow(x + 134, y + 119, 12) + gear('head', x + 134, y + 108, 1.2, C.text));
+    s += frame(1, 'Ordinary gear: a soft halo only', (x, y) => miniRoom(x, y) + circ(x + 134, y + 106, 17, `fill: ${TIER.common}; opacity: .14`) + shadow(x + 134, y + 119, 12) + gear('feet', x + 134, y + 108, 1.2, C.text));
+    s += frame(2, 'Readable from across the floor', (x, y) => [0, 1, 2, 3].map(i => room(x + 14 + i * 44, y + 86, 38, 26, i === 2 ? {} : { fill: C.dim })).join('') + [0, 1, 2, 3].map(i => room(x + 14 + i * 44, y + 54, 38, 26, { fill: C.dim })).join('') + beam(x + 121, y + 60, y + 108, c, 6) + circ(x + 121, y + 106, 3, `fill: ${C.text}`) + rect(x + 26, y + 96, 6, 12, 'fill: #b89668'));
+    s += frame(3, 'Gold gets the widest beam', (x, y) => miniRoom(x, y) + beam(x + 134, y + 30, y + 116, C.gold, 18) + rays(x + 134, y + 106, 16, 30, C.gold, -160, -20, 7, 1.5) + shadow(x + 134, y + 119, 12) + gear('weapon', x + 134, y + 98, 0.8, C.text, 20));
+  }
+  if (kind === 'C') {
+    s += frame(0, 'It pops out and hangs in the air', (x, y) => miniRoom(x, y) + crate(x + 136, y + 118, 22, true) + shadow(x + 120, y + 119, 6) + gear('head', x + 120, y + 78, 1.2, C.text) + chevUp(x + 142, y + 72, C.mute) + chevDown(x + 142, y + 86, C.mute));
+    s += frame(1, 'A beat to see what it is', (x, y) => miniRoom(x, y) + circ(x + 120, y + 78, 22, st('#55627c', 3)) + path(`M ${x + 120} ${y + 56} a 22 22 0 0 1 22 22`, st(C.gold, 3)) + gear('head', x + 120, y + 80, 1.2, C.text));
+    s += frame(2, 'Then it flies to Mara', (x, y) => miniRoom(x, y) + arc(x + 120, y + 78, x + 86, y + 50, x + 64, y + 88, C.text) + gear('head', x + 72, y + 80, 0.7, C.text, -20));
+    s += frame(3, 'The Pack button answers', (x, y) => rect(x + 56, y + 62, 88, 34, `fill: ${C.panel}; stroke: ${C.gold}; stroke-width: 2`, 6) + text(x + 100, y + 84, 'Pack', `fill: ${C.text}; font-weight: 600; font-size: 13px`) + circ(x + 144, y + 62, 10, `fill: ${C.gold}`) + text(x + 144, y + 66, '+1', `fill: ${C.ink}; font-weight: 600`) + rect(x + 48, y + 54, 104, 50, st(C.gold, 1) + '; opacity: .5', 9) + rect(x + 40, y + 46, 120, 66, st(C.gold, 1) + '; opacity: .25', 12), true);
+  }
+  return svg(420, 330, 'Four moments of an item dropping onto the floor', s);
+}
+sizes.Loot = page('Loot.dc.html', '11. Loot on the floor',
+  'From your note after P1.0: gear on the floor is barely visible, too small, at the side and sometimes overlapping, and it should feel physical and fun. Each option is the same drop in four moments. They are not exclusive; the recommendation combines them.', 1440, [
+  card('A', 'It bursts out and lands', loot('A'), [
+    ['How it reads', 'Loot flies out of the crate or the fallen enemy on an arc, lands, squashes and bounces once. It comes to rest at about the size of a container, each piece on its own spot across the middle of the floor, with a shadow under it and a slow glint. Pointing at it lifts it and names it.'],
+    ['Seen in', 'Diablo: loot flips out of a dying monster with a whistle the sound team calls “the flippy sound”, kept from Diablo II because “it just made sense”. Most action role-playing games since. Shadows, squash and bounce are the usual tools for weight. (The last two sentences from memory.)'],
+    ['Watch out', 'This is the physical part, and it works with stand-in art. It needs fixed landing spots so two pieces never overlap, and the arc must be short, since the dead-air clock is running.'],
+  ]),
+  card('B', 'A beam says how good it is', loot('B'), [
+    ['How it reads', 'Anything better than ordinary stands in a thin column of light in its tier colour, tall enough to see from rooms away. Ordinary gear gets a soft halo and no beam. The best tier gets the widest one.'],
+    ['Seen in', 'RuneScape’s loot beams: “a visual indicator that highlights valuable and rare drops”, shining until the item is picked up, in four sizes from “small but noticeable” to “grandiose”. Diablo III, Borderlands and Fortnite do the same in rarity colours. (Those three from memory.)'],
+    ['Watch out', 'The strongest way to make a drop pop, and it reuses the grey, green, blue, purple and gold ladder you approved for crates. Ordinary items have no tier yet, so until they do only gift items would carry a beam.'],
+  ], true),
+  card('C', 'It comes to you', loot('C'), [
+    ['How it reads', 'Loot pops out, hangs in the air for a beat so you can see what it is, then flies to Mara and into the pack by itself. The Pack button pulses and counts it.'],
+    ['Seen in', 'Vampire Survivors and most survivor games pull pickups to the player. Hades sends rewards to the counter in the corner. (Both from memory.)'],
+    ['Watch out', 'The least clicking, and it suits an idle game later. Today it fights the shape pack: gear has to be fitted in, and a full pack needs a decision. It could collect supplies and draughts by itself and leave gear on the floor.'],
+  ]),
+], 'Dropped materials lie on the floor tile as small pictures with no highlight; you find them by hovering or through the sweep order, and duplicants carry them away. It solves visibility with tools and lists, not with effects. (From memory.)',
+  'A for everything, plus B’s beam for gift items now and for rare gear once ordinary items have tiers. From C, only the flight into the pack when you collect, which you already asked for. So: loot bursts out, bounces, and rests big and apart in the middle of the floor with a shadow; pointing lifts it; the good pieces stand in a coloured beam; collecting sends it flying to the Pack button. I would draw the pieces as filled pictures in their own colours, not one-colour outlines, so you can tell a helmet from a ring at a glance.');
+
+// ---- 12. exhausted ----
+const bigHero = (cx, fy, k, rot = 0) => g(`translate(${cx} ${fy}) rotate(${rot}) scale(${k})`, hero(0, 0));
+const noBolt = (cx, cy, col, sc = 1) => g(`translate(${cx} ${cy}) scale(${sc})`, poly('1,-9 -5,1 -1,1 -2,9 5,-2 1,-2', `fill: ${col}`) + line(-8, 8, 8, -8, st(C.ink, 4)) + line(-8, 8, 8, -8, st(col, 1.8)));
+const bars = (x, y, w, hp, stam, alarm) => rect(x, y, w, 8, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1`, 2) + rect(x, y, Math.round(w * hp), 8, `fill: ${C.green}`, 2) + rect(x, y + 12, w, 8, `fill: ${C.ink}; stroke: ${alarm ? C.red : C.line}; stroke-width: ${alarm ? 2 : 1}`, 2) + (stam ? rect(x, y + 12, Math.round(w * stam), 8, `fill: ${C.amber}`, 2) : '');
+function tired(kind) {
+  let s = room(20, 40, 250, 230) + line(20, 262, 270, 262, st(C.strip, 3));
+  if (kind === 'A') {
+    s += bigHero(120, 258, 2.4) + bars(76, 96, 88, 0.6, 0, true) + noBolt(178, 112, C.red, 0.9);
+    s += [70, 170].map(px => line(px, 112, px - 6, 112, st(C.red, 1.5))).join('');
+    s += rect(284, 60, 128, 110, `fill: ${C.panel}; stroke: ${C.line}; stroke-width: 1`, 6) + lt(294, 80, 'Health', 'font-size: 10px') + rect(294, 86, 108, 7, `fill: ${C.green}`, 2) + lt(294, 114, 'Stamina', `font-size: 10px; fill: ${C.red}`) + lt(374, 114, '0 / 100', `font-size: 10px; fill: ${C.red}`) + rect(294, 120, 108, 7, `fill: ${C.ink}; stroke: ${C.red}; stroke-width: 2`, 2) + noBolt(300, 148, C.red, 0.8) + lt(312, 152, 'Exhausted', `fill: ${C.red}; font-weight: 600`);
+    s += lt(20, 296, 'The empty bar flashes red, on her and in the panel', `fill: ${C.text}`);
+  }
+  if (kind === 'B') {
+    s += bigHero(124, 258, 2.4, 9) + bars(76, 92, 88, 0.6, 0, false);
+    s += [[160, 130], [172, 150], [166, 172]].map(([px, py]) => path(`M ${px} ${py} q 5 8 0 11 q -5 -3 0 -11 z`, `fill: ${C.teal}`)).join('');
+    s += [[176, 196, 5], [190, 188, 7], [206, 178, 9]].map(([px, py, r]) => circ(px, py, r, st('#7b88a3', 1.4))).join('');
+    s += [[52, 262], [74, 262], [96, 262]].map(([px, py]) => elli(px, py - 3, 6, 2.5, 'fill: #55627c')).join('') + lt(40, 250, '½ speed', 'font-size: 10px');
+    s += rect(284, 60, 128, 96, `fill: ${C.panel}; stroke: ${C.line}; stroke-width: 1`, 6) + lt(294, 82, 'She stoops', `fill: ${C.text}`) + lt(294, 102, 'Sweat flies off', `fill: ${C.text}`) + lt(294, 122, 'Breath puffs', `fill: ${C.text}`) + lt(294, 142, 'Each step drags', `fill: ${C.text}`);
+    s += lt(20, 296, 'Nothing is written: she looks spent', `fill: ${C.text}`);
+  }
+  if (kind === 'C') {
+    s += bigHero(120, 258, 2.4) + bars(76, 96, 88, 0.6, 0, false) + circ(120, 68, 17, `fill: ${C.ink}; stroke: ${C.red}; stroke-width: 2`) + noBolt(120, 68, C.red, 1.1) + line(137, 68, 284, 100, st(C.line, 1));
+    s += rect(284, 52, 130, 150, `fill: ${C.ink}; stroke: ${C.red}; stroke-width: 1.5`, 6) + lt(294, 74, 'Exhausted', `fill: ${C.red}; font-weight: 600; font-size: 13px`) + ['Walks at half speed', 'Each step costs health', 'Hits for half', 'Cannot scout, dig', 'or make camp'].map((t, i) => lt(294, 96 + i * 18, t, `fill: ${C.text}`)).join('') + lt(294, 192, 'Rest at a camp', `fill: ${C.green}`);
+    s += lt(20, 296, 'A badge over her head; pointing at it says what it costs', `fill: ${C.text}`);
+  }
+  return svg(420, 330, 'Mara, exhausted', s);
+}
+sizes.Tired = page('Tired.dc.html', '12. Exhausted',
+  'From your note after P1.0: the log says “Mara is exhausted”, and the character herself should say it more clearly. Three places it can live. They are not exclusive.', 1400, [
+  card('A', 'The bar says it', tired('A'), [
+    ['How it reads', 'The stamina bar over her head and the one in the side panel empty out, get a red outline that pulses, and gain a struck-through bolt. The word “Exhausted” sits under the panel bar.'],
+    ['Seen in', 'Breath of the Wild’s stamina wheel turns red as it runs out, and Stardew Valley marks the energy bar when the farmer is exhausted. (Both from memory; I could not open the pages to confirm.)'],
+    ['Watch out', 'The cheapest, and the bar is where you already look for stamina. A thin bar over a small figure is easy to miss on a wide floor, which is the problem you raised.'],
+  ]),
+  card('B', 'She shows it', tired('B'), [
+    ['How it reads', 'Mara stoops, sweat flies off her, breath puffs trail behind, and her steps visibly drag at half speed. No icon and no word.'],
+    ['Seen in', 'State of Decay 2: “we replace idle and walk animations to indicate significant injuries”, and limping starts only when a character is fully out of stamina. Zelda: with the wheel empty, “Link will perform a slow trot until the wheel replenishes”. Silent Hill’s Harry “will become winded and start panting when he stops”.'],
+    ['Watch out', 'The most alive, and it fits “show, don’t write”. It leans on character animation, which is the part you plan to replace, and it says that she is spent but not what that costs.'],
+  ]),
+  card('C', 'A badge over her head', tired('C'), [
+    ['How it reads', 'A round badge with a struck-through bolt sits over her head for as long as she is exhausted. Pointing at it lists what it costs and how to end it. The same badge sits beside her name in the side panel.'],
+    ['Seen in', 'Status icons over or beside a character are the standard in role-playing and survival games: Darkest Dungeon’s tokens, the debuff icons of most online role-playing games, and Dead by Daylight, which has an Exhausted status icon of its own. (From memory.)'],
+    ['Watch out', 'Clear at any zoom, survives a change of art, and gives every later condition (poisoned, bleeding, hunted) a place to live. It is one more thing over her head, beside two bars and, soon, viewer pills.'],
+  ], true),
+], 'A duplicant in trouble shows it twice: an animation (yawning, stumbling, holding its breath) and, for the urgent ones, an icon in a bubble over its head; the full list of statuses is in its panel. (From memory.)',
+  'C as the sign, A with it, and the cheap half of B. A badge over her head that explains itself on hover; the stamina bar pulsing red with the same bolt; and sweat and breath puffs, which are particles and survive a change of art, without a new set of walk animations. One addition I would make, which you did not ask for: warn before it happens. The game’s real question is the point of no return, so the bar could turn amber when the walk to the nearest camp would cost more stamina than she has left.');
+
+// ---- 13. the viewer popout ----
+const chipTop = () => rect(232, 6, 180, 30, `fill: ${C.ink}; stroke: ${C.gold}; stroke-width: 1.5`, 10) + circ(246, 21, 4, `fill: ${LIVE}`) + lt(254, 25, 'LIVE', `fill: ${LIVE}; font-weight: 600; font-size: 10px`) + ic('eye', 296, 21, C.mute) + lt(308, 26, '1,404', `fill: ${C.text}; font-weight: 600; font-size: 14px`) + up(366, 21, C.green) + lt(376, 25, '+62', `fill: ${C.green}; font-weight: 600`);
+const dimMap = () => [60, 138, 216].map((y) => [14, 146].map((x) => room(x, y, 128, 70, { fill: C.dim })).join('')).join('') + hero(80, 200);
+const graph = (x, y, w, h, marks = true) => { const pts = [[0, .9], [.1, .88], [.2, .8], [.3, .82], [.4, .6], [.5, .62], [.6, .66], [.7, .4], [.8, .42], [.9, .2], [1, .14]].map(([px, py]) => [Math.round(x + px * w), Math.round(y + py * h)]); return rect(x, y, w, h, `fill: ${C.panel}`, 3) + pline(pts.map(p => p.join(',')).join(' '), st(C.green, 1.6)) + (marks ? circ(pts[4][0], pts[4][1], 3.5, `fill: ${C.green}`) + circ(pts[7][0], pts[7][1], 3.5, `fill: ${C.green}`) + circ(pts[6][0], pts[6][1], 3.5, `fill: ${C.red}`) + circ(pts[9][0], pts[9][1], 3.5, `fill: ${C.green}`) : ''); };
+const vrow = (x, y, amt, t, w) => lt(x, y, amt, `fill: ${amt[0] === '+' ? C.green : C.red}; font-weight: 600`) + lt(x + 34, y, t, `fill: ${C.text}`) + line(x, y + 6, x + w, y + 6, st(C.line, 1));
+function popout(kind) {
+  let s = dimMap() + chipTop();
+  if (kind === 'A') {
+    s += rect(176, 42, 236, 280, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 8);
+    s += lt(188, 68, '1,404', `fill: ${C.text}; font-weight: 600; font-size: 20px`) + lt(256, 68, 'watching', 'font-size: 11px') + lt(344, 68, 'peak 1,460', 'font-size: 10px');
+    s += graph(188, 80, 212, 70) + cap(188, 164, 'THIS FLOOR') + ic('gift', 196, 180, C.gold, 0.5) + rect(208, 177, 192, 6, `fill: ${C.panel}; stroke: ${C.line}; stroke-width: 1`, 3) + rect(208, 177, 150, 6, `fill: ${C.gold}`, 3);
+    s += cap(188, 206, 'LATEST') + [['+120', 'Won blind on low health'], ['+14', 'First of a kind'], ['−7', 'Quiet stretch'], ['+62', 'Beat one level above'], ['−140', 'Knocked out']].map(([a, t], i) => vrow(188, 224 + i * 20, a, t, 212)).join('');
+  }
+  if (kind === 'B') {
+    s += rect(240, 0, 180, 330, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`);
+    s += lt(252, 58, 'This floor', `fill: ${C.text}; font-weight: 600; font-size: 13px`) + lt(380, 58, '×', `fill: ${C.mute}; font-size: 16px`) + graph(252, 68, 156, 46, false);
+    s += [['0:42', '+4', 'Won blind'], ['1:10', '+1', 'First of a kind'], ['1:58', '+9', 'Low-health win'], ['2:30', '−1', 'Quiet'], ['2:35', '−1', 'Quiet'], ['3:02', '+3', 'Passage found'], ['3:40', '−16', 'Knocked out'], ['4:12', '+2', 'Level up'], ['4:50', '+26', 'Gatekeeper']].map(([t, a, w], i) => lt(252, 136 + i * 20, t, 'font-size: 10px') + lt(284, 136 + i * 20, a, `fill: ${a[0] === '+' ? C.green : C.red}; font-weight: 600`) + lt(314, 136 + i * 20, w, `fill: ${C.text}`) + line(252, 142 + i * 20, 408, 142 + i * 20, st(C.line, 1))).join('');
+  }
+  if (kind === 'C') {
+    s += rect(176, 42, 236, 280, `fill: ${C.ink}; stroke: ${C.line}; stroke-width: 1.2`, 8);
+    s += rect(188, 52, 60, 22, `fill: ${C.panel}; stroke: ${C.line}; stroke-width: 1`, 4) + text(218, 67, 'Live', '') + rect(252, 52, 84, 22, `fill: ${C.gold}`, 4) + text(294, 67, 'What pays', `fill: ${C.ink}; font-weight: 600`);
+    s += [['Win a fight', '+0.5%', 6], ['Walk in blind', '+3%', 4], ['Enemy above her', '+3% / +6%', 1], ['Win on low health', '+4% / +8%', 1], ['Find a passage', '+3%', 0], ['Knocked out', '−10%', 1], ['Retreat', '−3%', 0], ['Quiet for 15 s', '−0.5% / 5 s', 3]].map(([t, a, n], i) => (n ? tick(196, 96 + i * 26, C.green) : circ(196, 96 + i * 26, 4, st('#55627c', 1.4))) + lt(210, 100 + i * 26, t, `fill: ${n ? C.text : C.mute}`) + lt(318, 100 + i * 26, a, `fill: ${a[0] === '+' ? C.green : C.red}; font-weight: 600`) + (n ? lt(388, 100 + i * 26, '×' + n, 'font-size: 10px') : '') + line(188, 108 + i * 26, 400, 108 + i * 26, st(C.line, 1))).join('');
+    s += lt(188, 314, 'Ticked: happened on this floor', 'font-size: 10px');
+  }
+  return svg(420, 330, 'The viewer chip opened into a larger panel', s);
+}
+sizes.Popout = page('Popout.dc.html', '13. The viewer popout',
+  'From your note after P1.0: tapping the viewer widget should expand it. Three shapes for what opens. In all three the panel floats over the map and nothing moves underneath it, which also fixes the list pushing the map down today.', 1420, [
+  card('A', 'A stats card under the chip', popout('A'), [
+    ['How it reads', 'The chip opens downward into a card: the count large, the peak, a graph of the floor so far with a dot on every big bump, the bar to the next gift, and the latest changes with their reasons. Tap outside or press Escape to close. The game keeps running.'],
+    ['Seen in', 'Twitch’s Stream Manager keeps the count in view and puts an Activity Feed beside it, “the live event log of follows, subs, gift subs, cheers, raids”; its mobile dashboard shows viewers with the three most recent events. Graphs of viewers over a stream are what streamers add with tools such as StreaMetrics.'],
+    ['Watch out', 'Answers “how am I doing and why” in one glance and is the natural grown-up of today’s list. It does not teach what you could be doing that you are not.'],
+  ], true),
+  card('B', 'A drawer with the whole floor', popout('B'), [
+    ['How it reads', 'A drawer slides over the side panel and lists every change of the floor in order, each with its time, under a small graph. It stays open while you play until you close it.'],
+    ['Seen in', 'The full event logs of streaming dashboards, and the reports screens of colony games. (From memory.)'],
+    ['Watch out', 'Best for reading a floor back afterwards, and it could become the end-of-floor review. During play it covers Mara’s own figures and repeats the log underneath the map.'],
+  ]),
+  card('C', 'A second tab: what pays', popout('C'), [
+    ['How it reads', 'The card has two tabs. “Live” is option A. “What pays” is the table itself: every way to gain or lose viewers with its amount, a tick and a count beside the ones that have happened on this floor, and later the changes your gift items make.'],
+    ['Seen in', 'Balatro’s Run Info lists every hand with what it scores now and how often you have played it. (From memory.)'],
+    ['Watch out', 'The only one that teaches the rules, so the bold options stop being a secret. It shows the whole table from the first minute; if discovering what the audience likes should be part of the fun, the rows could start hidden and appear the first time each one happens.'],
+  ]),
+], 'The vital figures sit along the top of the screen and each opens a small breakdown on hover; the graphs over time live on a separate reports screen. That is A’s shape, with B kept for a full report. (From memory.)',
+  'A, with C’s tab added and its rows hidden until each has happened once. The card answers “why did the number move”, the second tab answers “what else could I do”, and finding a new row becomes a small reward of its own. B I would keep for the end-of-floor screen. Under P1.1 the same card carries the bar to the next gift and the surge.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -746,6 +886,9 @@ const boards = {
   'Chest.dc.html': { x: 1600, y: 4480, w: 1520, h: 1480, title: '9. Opening a gift' },
   'Tiers.dc.html': { x: 3200, y: 4480, w: 1520, h: 1340, title: '9b. Crate tiers' },
   'Gifts.dc.html': { x: 0, y: 6040, w: 1520, h: 1400, title: '10. Audience-only items' },
+  'Loot.dc.html': { x: 1600, y: 6040, w: 1520, h: 1440, title: '11. Loot on the floor' },
+  'Tired.dc.html': { x: 3200, y: 6040, w: 1520, h: 1400, title: '12. Exhausted' },
+  'Popout.dc.html': { x: 0, y: 7560, w: 1520, h: 1420, title: '13. The viewer popout' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
