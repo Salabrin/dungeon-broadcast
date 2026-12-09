@@ -43,7 +43,7 @@ P1.1 on the play link. An older save starts a fresh floor.
 
 ## Waiting on the director
 
-- A pick on each of boards 13 to 18 (11 and 12 are picked, see DECISIONS).
+- A pick on each of boards 14 to 18 (11 to 13 are picked, see DECISIONS).
 - A verdict on P1.1, and what to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2).
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md): the P1.1 additions, the six at the foot of the P1.2 brief, and that a gift item works only while worn.
 - The "+N" label on pack tiles; how Codex receives stage briefs.
