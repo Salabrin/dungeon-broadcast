@@ -20,4 +20,21 @@ The build matches the brief: the count and every row of the table are in `src/si
 6. Every change of the floor is kept in the saved state. Fine for one floor; cap it when floors chain.
 7. Builder's assumptions to carry into DECISIONS at merge: knocking through pays for cracked and solid walls alike, rubble only restarts the quiet clock; a camp built or a rest at a camp ends a win streak; the quiet cap is 10% of the count at the start of the stretch, rounded down; a loss that the floor of 100 cancels makes no entry; the 5% threshold for a pill uses the actual change after rounding; the floor-end card ranks by viewers moved, earlier first on ties; the chip sits in a reserved margin at the top right; a fight's pill appears at the final blow.
 
-Verdict: not played yet.
+## Fix round 1
+
+Reviewed 2026-12-09 at `78e3d31` (game code `03a2315`) against the [fix note](FIX-1.md). Re-run by the planner: 146 of 146 tests; build clean; `npm run shot` ran all three suites, 98 PNGs, no console errors, clock 1.00×; the bot lines match the builder's report exactly. Read: the fixed-marker room, a walk with only the stop ×, a search on its third container at desktop and phone width, the pickup flight, the ladder and door markers.
+
+All six items are built as written. The only rules change is one line: a knock-out now heals only the living. Markers no longer move and are cut away where a figure stands in front of them; while a job runs only its × is on screen; a walk shows no seconds; the bar over Mara is gone; the search countdown stays put and the container being opened tilts; a collected item arcs to the Pack button in 400 ms.
+
+| 30 floors | End viewers | Knock-outs | Finished |
+|---|---|---|---|
+| Careful | 152.0 (was 153.3) | 0.2 | 30/30 |
+| Bold | 272.8 (was 270.6) | 0.4 (was 0.5) | 30/30 |
+| Rush | 102.0 (was 103.3) | 211.9 (was 209.5) | 3/30 (was 5/30) |
+
+8. **The fix closed a double payment.** Experience is paid per kill, so an enemy that came back after a knock-out paid again when killed again. That is why the rushing player, which lives on knock-outs, now levels more slowly and finishes fewer floors. Careful and bold barely move. Finding 1 stands: bold is still close to simply better.
+9. **In a cluttered room the search marker sits where Mara stands.** Her standing spot is 30% across the room and the cluttered room's search anchor is beside it, so at rest the dot is almost wholly behind her, and while searching the stop × and its countdown are half hidden by her legs. It still takes a click. Fixed markers behind the figure is what was asked; the repair is to move that one anchor, or her standing spot, so they do not share a place.
+10. A crossing she is committed to still shows its ×, greyed, with the reason on hover (builder's choice). The builder replaced the older scripted seed-9 playthrough with one that equips found gear, because the old script now met a fight earlier; the new one finishes the floor.
+11. Builder's assumptions to carry at merge: a cluttered room anchors search on the front cluster and a bare room on its floor patch; the barricade control has a fixed place above the door or beside the hatch.
+
+Verdict: not played since the fix.
