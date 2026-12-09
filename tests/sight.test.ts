@@ -134,7 +134,8 @@ it('reads each foe on blind entry without a notice draw, scout cost, or training
   const rng = s.rng.s, stamina = s.hero.stamina;
   expect(issue(s,{type:'go',room:1})).toBeNull();
   const events = advance(s,RULES.walkTime);
-  expect(events).toEqual([{type:'enter',room:1,foes:3,kind:'rat',blind:true}]);
+  expect(events).toEqual([{type:'enter',room:1,foes:3,kind:'rat',blind:true},
+    ...['rat','bat','warden'].map(kind=>expect.objectContaining({type:'viewers',kind,amount:1,reasons:['firstKind']}))]);
   expect([s.rng.s,s.hero.stamina,s.hero.scoutSkill,s.hero.scoutUses,s.stats.scouted,s.stats.blind])
     .toEqual([rng,stamina-RULES.walkCost,1,0,0,1]);
   expect(r.memory.foes).toEqual(g.foes);

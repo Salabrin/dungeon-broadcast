@@ -122,7 +122,8 @@ it('retains a draught through reload, opens from either side and never repays lo
     expect(s).toEqual(beforeRetry);
     expect(s.passages[1]!.found).toBe(false);
     expect(issue(s,{type:'wear',item:grant(s,'lampcap').id})).toBeNull();
-    expect(search(s)).toEqual([{type:'passage',room:room.id}]);
+    expect(search(s)).toEqual([{type:'passage',room:room.id},
+      expect.objectContaining({type:'viewers',room:room.id,reasons:['passage'],amount:3})]);
     expect([s.hero.nextItem-1,s.hero.supplies,s.hero.searchUses]).toEqual(paid);
     expect(s.rooms[room.id]!.draught).toBe(false);
     expect(check(s,{type:'search',room:room.id})).toBe('alreadySearched');

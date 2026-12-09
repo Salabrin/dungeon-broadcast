@@ -5,9 +5,10 @@
  */
 import { knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
-export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush';
+export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
 export interface Result {
+  viewers: {end:number; peak:number; gains:number; losses:number};
   seed: number;
   won: boolean;
   minutes: number;
@@ -127,12 +128,12 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
-  if (unscouted.length) {
+  if (policy !== 'bold' && unscouted.length) {
     unscouted.sort((a, b) => dist(s, a.id) - dist(s, b.id));
     issue(s, { type: 'scout', room: unscouted[0]!.id });
     return;
   }
-  const targets = s.rooms.filter((r) => r.knowledge === 'scouted' && !check(s, { type: 'go', room: r.id }));
+  const targets = s.rooms.filter((r) => (r.knowledge === 'scouted' || (policy === 'bold' && r.knowledge === 'detected' && !r.sealed)) && !check(s, { type: 'go', room: r.id }));
   if (!targets.length) {
     // Only use hands when no reachable frontier remains.
     for (const e of s.edges.filter(e => e.obstacle || e.barricade)) {
@@ -150,7 +151,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   }
   const top = (r:Room) => Math.max(0,...r.memory.foes.map(f => readLevel(s,r,f)?.[1] ?? h.level+2));
   targets.sort((a,b) => top(a)-top(b) || dist(s,a.id)-dist(s,b.id));
-  const safe = targets.find(r => !r.memory.present || winnable(s,r,top(r)));
+  const safe = targets.find(r => !r.memory.present || (policy === 'bold' && top(r) === h.level + 1) || winnable(s,r,top(r)));
   issue(s, { type: 'go', room: (safe ?? targets[0]!).id });
 }
 
@@ -187,6 +188,9 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     if (events.some(e => e.type === 'barricadeBuilt')) barricades++;
   }
   return {
+    viewers: {end:s.viewers.count, peak:s.viewers.peak,
+      gains:s.viewers.changes.filter(c => c.big && c.amount > 0).length,
+      losses:s.viewers.changes.filter(c => c.big && c.amount < 0).length},
     hand, pick, knocks, barricades, seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
     left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
     cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, blind: s.stats.blind, camps: s.rooms.filter((r) => knowsContents(r) && r.camp).length,

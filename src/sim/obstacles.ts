@@ -83,6 +83,6 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[]) {
       }
       s.edges.push(opened);
     }
-    events.push({type:'edgeOpened',room:o.from});
+    events.push({type:'edgeOpened',room:o.from, ...(!edge ? {wall:true} : {})});
   }
 }

@@ -1,5 +1,14 @@
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
+  viewers: {
+    entry: 100, win: 0.5, gatekeeper: 10, blind: 3, above: 3, farAbove: 6,
+    lowHp: 0.25, criticalHp: 0.10, lowWin: 4, criticalWin: 8,
+    levelGap: 2, easyWin: -1, streakStarts: 3, streak: 0.5,
+    firstKind: 1, levelUp: 1, passage: 3, firstWall: 2, laterWall: 1,
+    attack: 2, spotted: 1, search: 0.5, ko: -10, retreat: -3, lowRetreat: -1,
+    quietDelay: 15, quietInterval: 5, quietLoss: -0.5, quietCap: 10,
+    bigPercent: 5, minute: 60, trendWindow: 300, recent: 8, highlights: 3,
+  },
   packWidth: 6, packHeight: 6, pouchWidth: 2,
   stackCap: 3, mergeCap: 3, healthDrink: 40, staminaDrink: 50, beltPockets: 3,
   draughtLootChance: 0.24, draughtSearchChance: 0.30,
