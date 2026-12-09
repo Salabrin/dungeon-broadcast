@@ -38,7 +38,7 @@ P1.3: the floor is now one stone building cut open. Walk from a cleared room int
 
 ## Waiting on the director
 
-- A pick on board 18 (the far view). Two cards from the P1.3 play notes: what the hype train replaces, and how the bonus for going without shirt or trousers is framed. Board 19 (acting on things).
+- A pick on board 18 (the far view). Two cards from the P1.3 play notes: what the hype train replaces, and how the bonus for going without shirt or trousers is framed.
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
 - The "+N" label on pack tiles; how Codex receives stage briefs.
