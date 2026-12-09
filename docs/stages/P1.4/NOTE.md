@@ -34,7 +34,18 @@ Board 11: "A1+@, rest are B can work". Board 12: "Let's do a combination of B+C"
 Branch `stage/p1.4-on-the-floor`, from `origin/main` if STATUS there says P1.3 is accepted, otherwise from `origin/stage/p1.3-cut-open`. Push, fill in the part below, and report. Do not merge, do not open a pull request, and do not edit STATUS or DECISIONS; list what you had to choose under "Assumed".
 
 ---
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+**Built** on `stage/p1.4-on-the-floor` from accepted main `27acdbd`. The tested footer reads `Prototype build 9c6df0b (2026-12-09 19:03 UTC)`. [Play locally](http://127.0.0.1:4181/).
+
+**Results**
+
+- Typecheck, production build and all 183 tests in 12 files passed. The complete `npm run bot 30` output matched a fresh run from an archive of `07c3f14`, including the npm header (1,891 bytes). Both copies have SHA-256 `33bb0d1b55695f80f876cac4af77bba3b4c1ec70052d24faf2823721c19c1e09`. Hands, tool, careful and bold finished 30/30. Rush finished 4/30. The stage changes no simulation files.
+- All 35 item definitions have filled floor pictures. A saved workshop layout puts the brown belt across the wooden bench. The dark leather edge and brass buckle stay visible on the wood. The Rare crate and Legendary item beams reached the room ceiling within 0.02 px at reading zoom. The Common crate had a low halo. Crate width measured 1.50 times item width.
+- A real pointer collected the pouch 91 ms into its 440 ms arc on the default renderer and 137 ms into it on SwiftShader. In reduced motion the same drop faded for 240 ms with zero lift. Two frames of loot already in the entered room had zero motion relative to the floor. The exhausted walk kept the badge until Mara regained stamina at camp.
+- Opening the card changed the map and canvas rectangles by **0 px** at 1440 × 900 and 390 × 844, including with an active surge. The capture checked gain/loss dots, the loss reason on hover, a running 1.00× clock with the card open, and dismissal by chip, outside tap and Escape.
+- Both the default Chrome pass and the forced SwiftShader pass completed all six suites. Reviewed all 378 PNGs, 189 per renderer, across earlier regressions (66), actions (24), viewers (8), gifts (51), cutaway (27) and P1.4 (13). All twelve clocks read 1.00× with zero browser errors. Local run indexes are `artifacts/p14/default.log` and `artifacts/p14/software.log`, with the PNGs and per-suite results under `artifacts/shots/`. The P1.4 suite includes `04-tiers-and-wood.png`, `06-exhausted.png`, `09-phone-open.png` and `13-dragging-step.png`.
+
+**Assumed.** All fresh drops burst and land. Rare, Epic and Legendary gifts get progressively wider beams. Common and Uncommon gifts get halos. Ordinary equipment uses its material colours. Crates measure 1.5× loot by width. A tap opens the viewer card, and the gift and surge bars stay visible under the chip when it closes. The graph marks the simulation's existing big-change flag.
+
+**Known wrong.** At full-floor zoom the buckle and sweat drops are small. At phone width the open card and an active surge cover much of the room until dismissed.
+
+**Verdict.** Awaiting Gilad's play review.
