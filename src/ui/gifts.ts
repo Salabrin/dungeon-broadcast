@@ -4,7 +4,7 @@ import type { Crate } from '../sim/gifts';
 import { giftText as T } from './strings';
 import { icon, showItemCard, tierInk } from './itemCard';
 
-const crateArt='<svg viewBox="0 0 64 54" aria-hidden="true"><path class="box" d="M4 16 31 5 60 15v29L33 51 4 40Z"/><path d="m4 16 29 10 27-11M33 26v25M4 23l29 10 27-11M16 12l29 10v8l-7 2v-8L11 14M14 33l8 3"/></svg>';
+import { crateArt, createGiftAwards } from './giftAwards';
 export const crateX=(s:GameState,id:number)=>{
   const c=s.gifts.crates[id]!;
   const index=s.gifts.crates.slice(0,id).filter(other=>other.room===c.room).length;
@@ -15,6 +15,7 @@ export function createCrateLayer(open:(id:number)=>void) {
   layer.className='crate-layer';
   document.querySelector('#map')!.append(layer);
   const nodes=new Map<number,HTMLButtonElement>();
+  const awards=createGiftAwards();
   let visible=new Set<number>();
   function reset(){layer.replaceChildren();nodes.clear();visible.clear();}
   function update(s:GameState,project:(id:number)=>{x:number;y:number},zoom:number) {
@@ -23,29 +24,36 @@ export function createCrateLayer(open:(id:number)=>void) {
       const p=project(r.id);
       return p.x+115*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y+75*zoom>0 && p.y-75*zoom<layer.clientHeight;
     }).map(r=>r.id));
+    function position(c:Crate) {
+      const p=project(c.room), anchor=crateX(s,c.id);
+      return {x:p.x+(anchor.x-115)*zoom,y:p.y+(39-anchor.rise)*zoom};
+    }
+    awards.update(s,layer,position);
     for(const c of s.gifts.crates) {
-      if(c.opened || c.pending) {nodes.get(c.id)?.remove();nodes.delete(c.id);continue;}
+      if(c.opened || c.pending || awards.hides(c.id)) {nodes.get(c.id)?.remove();nodes.delete(c.id);continue;}
       let el=nodes.get(c.id);
       if(!el) {
         el=document.createElement('button');
         el.className='map-crate'; el.dataset.crate=String(c.id);el.dataset.tier=c.tier;
         el.innerHTML=crateArt+'<i>↗</i>';
-        el.title=T.open+' · '+T.tiers[c.tier]+' '+T.crate;
-        el.setAttribute('aria-label',el.title); el.style.setProperty('--ink',tierInk[c.tier]);
+        const cause=c.cause;
+        el.title=T.tiers[c.tier]+' '+T.crate+(cause?' · '+(cause.mark===undefined?T.atViewers(cause.viewers):T.surgeMark(cause.mark)):'');
+        el.setAttribute('aria-label',T.open+' · '+el.title); el.style.setProperty('--ink',tierInk[c.tier]);
         el.onclick=()=>open(c.id);
         layer.append(el);nodes.set(c.id,el);
         if (visible.has(c.room) && onScreen.has(c.room)) el.classList.add('arriving');
-        el.onanimationend=()=>el!.classList.remove('arriving');
+        if(awards.justLanded(c.id)) el.classList.add('delivered');
+        el.onanimationend=()=>el!.classList.remove('arriving','delivered');
       }
-      const p=project(c.room), anchor=crateX(s,c.id);
-      el.style.left=p.x+(anchor.x-115)*zoom+'px';el.style.top=p.y+(39-anchor.rise)*zoom+'px';
+      const p=position(c);
+      el.style.left=p.x+'px';el.style.top=p.y+'px';
       el.style.width=36*zoom+'px';el.style.height=32*zoom+'px';
       if (!onScreen.has(c.room)) el.classList.remove('arriving');
       el.disabled=c.room!==s.hero.at || s.act.type!=='idle';
     }
     visible=onScreen;
   }
-  return {update,reset};
+  return {update,reset,prime:awards.prime,settled:awards.settled};
 }
 
 export function createOpening() {

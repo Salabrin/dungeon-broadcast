@@ -83,7 +83,7 @@ const scene = new FloorScene({
     pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
-    if (state.won) showWin();
+    if (state.won && scene.giftsSettled()) showWin();
     return events;
   },
 });

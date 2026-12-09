@@ -246,6 +246,11 @@ export const actionText = {
 
 export const giftText = {
   tiers:{common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'},
+  earned:'Gift earned', waiting:'Arrives after the fight',
+  atViewers:(count:number)=>'earned at '+count+' viewers',
+  reached:(count:number)=>'Gift earned · reached '+count+' viewers',
+  surgeMark:(mark:number)=>'surge +'+mark+'%',
+  surgeEarned:(mark:number)=>'Gift earned · surge +'+mark+'%',
   next:'Next gift', surge:'Surge', gained:'viewers gained', crate:'crate', open:'Open',
   flip:'Flip the card', skip:'Click or press any key to reveal', close:'Continue',
   pack:'Placed in your pack', floor:'Pack full · Left by the crate', contents:'Audience gift',

@@ -94,6 +94,7 @@ export class FloorScene extends Phaser.Scene {
   private actorMask = new ActorMask();
   private viewerFlights = createViewerFlights();
   private crates=createCrateLayer(id=>this.openGift(id));
+  giftsSettled(){return this.crates.settled(this.host.state());}
   openGift(id:number){this.host.openCrate(id);}
   private floorItems = createFloorItems(id=>this.host.collect(id));
   floorLayout(){return this.floorItems.layout();}
@@ -115,6 +116,7 @@ export class FloorScene extends Phaser.Scene {
   constructor(private host: SceneHost) {
     super('floor');
     this.floorItems.restore(host.layout);
+    this.crates.prime(host.state());
   }
 
   create(): void {
@@ -172,7 +174,7 @@ export class FloorScene extends Phaser.Scene {
   /** Forget everything drawn for the old floor. */
   reset(): void {
     this.flash.clear();
-    this.floorItems.reset(); this.crates.reset();
+    this.floorItems.reset(); this.crates.reset(); this.crates.prime(this.host.state());
     this.viewerFlights.reset();
     this.actions.close();
     this.follow = true;

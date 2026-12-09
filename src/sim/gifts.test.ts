@@ -172,3 +172,21 @@ it('rounds fractional thresholds up and leaves overflow by its own crate',()=>{
   expect(issue(s,{type:'openCrate',crate:0})).toBeNull();
   expect(s.hero.items.at(-1)).toMatchObject({place:{type:'floor',room:0},source:{kind:'crate',index:0}});
 });
+
+it('opens an existing version 11 crate without display provenance and preserves its seeded item',()=>{
+  const s=createGame(17);s.viewers.count=131;rewardGain(s,false);
+  const old=reload(s);delete old.gifts.crates[0]!.cause;
+  const loaded=reload(old);
+  for(const game of [s,loaded]) expect(issue(game,{type:'openCrate',crate:0})).toBeNull();
+  expect(loaded.hero).toEqual(s.hero);
+  expect(loaded.gifts.rng).toEqual(s.gifts.rng);
+});
+it('records the cause and viewer history position for both payouts on one gain',()=>{
+  const s=createGame(7);
+  s.gifts.surge={base:118,paid:0,ends:60};
+  s.viewers.count=129;
+  pulse(s,{type:'levelup',level:2});
+  expect(s.gifts.crates.map(c=>c.cause)).toEqual([
+    {base:100,viewers:130,change:1},{base:118,viewers:130,change:1,mark:10}
+  ]);
+});

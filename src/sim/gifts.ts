@@ -6,7 +6,10 @@ import { RULES } from './rules';
 import type { GameEvent, GameState } from './types';
 
 const G = RULES.gifts;
+// Display provenance. Version 11 saves written before fix round 1 omit this field.
+export interface GiftCause { base:number; viewers:number; change:number; mark?:number }
 export interface Crate {
+  cause?:GiftCause;
   id:number; room:number; tier:GiftTier; def:string; pending:boolean; opened:boolean;
 }
 export interface Gifts {
@@ -22,10 +25,11 @@ export const threshold = (base:number, percent:number) => Math.ceil(base*(100+pe
 export function tierAt(count:number, steps=0) {
   return giftTiers[Math.min(giftTiers.length-1,G.tierBounds.filter(n=>count>=n).length+steps)]!;
 }
-function earn(s:GameState,steps:number) {
+function earn(s:GameState,steps:number,base:number,mark?:number) {
   const g=s.gifts, tier=tierAt(s.viewers.count,steps);
   const def=pick(g.rng,Object.values(ITEMS).filter(i=>i.giftTier===tier)).id;
-  g.crates.push({id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
+  const cause:GiftCause={base,viewers:s.viewers.count,change:s.viewers.changes.length,...(mark===undefined?{}:{mark})};
+  g.crates.push({cause,id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
 }
 export function releaseCrates(s:GameState) {
   for (const crate of s.gifts.crates) crate.pending=false;
@@ -54,12 +58,13 @@ export function tickSurge(s:GameState) {
 export function rewardGain(s:GameState,big:boolean) {
   const g=s.gifts, count=s.viewers.count;
   if (count>=threshold(g.base,G.threshold)) {
-    earn(s,Number(s.time-g.last<G.quick-1e-8));
+    earn(s,Number(s.time-g.last<G.quick-1e-8),g.base);
     g.base=count; g.last=s.time;
   }
   if (g.surge) {
     while (g.surge.paid<G.marks.length && count>=threshold(g.surge.base,G.marks[g.surge.paid]!)) {
-      earn(s,g.surge.paid++);
+      const step=g.surge.paid++;
+      earn(s,step,g.surge.base,G.marks[step]);
       g.surge.ends+=G.surgeExtension;
     }
   } else if (big && s.time+1e-8>=g.restUntil) {

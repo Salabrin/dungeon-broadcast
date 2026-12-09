@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
+import {inspectAwards} from './shot-gift-awards.mjs';
 import {capture,frames} from './capture.mjs';
 
 const {createGame,grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -14,6 +15,7 @@ await capture('p11-gifts',11,{v:10,state:old},async({open,folder,summary,clock})
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();
+  await inspectAwards({open,folder,summary});
   for(const [tier,count] of Object.entries({common:130,uncommon:150,rare:250,epic:500,legendary:1000})) {
     const s=crateState(count),p=await open(s);await wait(350);
     const crate='.map-crate[data-tier='+tier+']';
