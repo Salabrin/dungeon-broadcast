@@ -40,6 +40,18 @@ Findings, all for [FIX-2](FIX-2.md):
 3. **Handling the pack ends a rest.** Turning a piece, wearing one or drinking a draught puts her back on her feet (checked by script). "Any other order ends the rest" was meant for the map.
 4. **The gifts capture suite fails here in the full run** (twice in two full runs, at the phone step that opens a crate and skips to the reveal) and passes when run alone. It passed in the one full run of `e4de26d`. The actions suite failed once and passed twice.
 
+## Fix round 2, reviewed 2026-12-10
+
+Tip `2df6490`, game `bb30df2`. Footer stamp of the published build: `2df6490 (2026-12-10 11:09 UTC)`.
+
+Checked here: build clean; 190 of 190 tests in 14 files, none skipped; `npm run bot 30` matches the builder's [table](https://github.com/Salabrin/dungeon-broadcast/blob/stage/p1.5-a-place-in-the-room/docs/stages/P1.5/BOT-FIX-2.md) line for line; all 13 capture suites pass in one full run in software rendering; the diff read in full (16 lines of rules, the bot policy, two capture scripts, tests).
+
+All four items of [FIX-2](FIX-2.md) are done. The careful player finishes 30 of 30: it drops a piece only when a trial shows the wanted one then fits, and leaves a dropped piece alone for that visit. Groups keep out of every camp again. Pack orders and a tap on her own step leave her resting; a stop, a walk or opening a crate ends it. The two capture failures were the capture scripts sending input a frame early (the skip key before the dialog had focus, a click while the camera was still moving); no wait was lengthened and the frame cost with a thing hovered is unchanged.
+
+Against main, with everything in: a hands floor takes 10.7 minutes (10.5), with a tool 13.1 (13.1), the builder policy 37.5 (29.8). Bold play has surges on 12 floors in 30 (18) and 18 Rare crates (31); careful ends with 149 viewers (154).
+
+Still open, none blocking play: the crossing of an occupied room from the ladder to the right-hand doorway (his card); the free look from a doorway step; a tall pile of loot can hide part of someone on the same step.
+
 ## Verdict
 
-Played by Gilad on 2026-12-10 ([notes](PLAY-1.md)). Fix round 1 reviewed; not built until [FIX-2](FIX-2.md) is done, because two tests fail.
+Played by Gilad on 2026-12-10 ([notes](PLAY-1.md)). Fix rounds 1 and 2 reviewed: built. Waiting for him to play the fixes.
