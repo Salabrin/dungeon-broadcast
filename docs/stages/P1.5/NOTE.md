@@ -104,3 +104,30 @@ Tap a drawn floor to place Mara, or tap an object to walk there and use it. A do
 
 - Careful failed to finish seeds 12 and 23 within the bot's 240-minute limit. The existing full-pack policy can drop an item to make space, still have too little room for the intended item, then repeatedly cross the room collecting and dropping the available items. The ordinary careful completion test first fails on seed 12. The independent hidden-shortcuts completion test fails on seed 23 with search disabled and a 45-minute limit. The thresholds and assertions remain in force.
 - The occupied-room ladder-to-right-door crossing still awaits the director's decision. Crowded drops can obscure part of an actor. Phone evidence uses Chrome touch emulation. Physical-handset feel and director play acceptance are pending.
+
+## Fix round 2
+
+**What changed**
+
+- The automated player tries the pack layout with its lowest-scored carried piece removed. It drops that piece only if the wanted item will fit, and remembers the drop until it leaves the room. Scores, thresholds and time limits are the same. The player can leave the gear and walk away. The loop was in the bot.
+- Camps exclude patrols and hunters throughout a visit, including after a hunter breaks through boards. A resting Mara keeps recovering while wearing, taking off, turning, moving, pocketing, merging, drinking, dropping or picking up an item at her feet. Picking something up at another step starts a walk.
+- The gifts capture clicks the crate and sends the skip key when the opening dialog has focus. The actions capture lets the camera settle before aiming and checks the room, step and activity after every real order against the seed replay.
+
+**Results**
+
+- `npm test` passed 190/190 tests across 14 files, with zero skips. Both original completion assertions passed unchanged. A full-pack fixture also checks a rejected swap, a successful swap and collecting the discarded piece on a later visit. The rest tests cover all nine pack actions, walking for a pickup and keeping a patrol outside the camp.
+- `npm run bot 30` ran all six policies on 30 seeds each per revision. Careful finished 30/30, up from 28/30. Seeds 12 and 23 finished in 11.7 and 11.1 game minutes. With search disabled they finished in 10.5 and 11.0 minutes, both using zero hidden passages. Hands, tool, builder and bold finished 30/30 each. Rush finished 3/30. Bold had 12 surges (+0), 18 Rare crates (+3) and 3 Epic crates (+1). [Every line against 55117d0, including signed differences](BOT-FIX-2.md).
+- In the pre-fix phone fixture Mara and the crate were both at step 4. The crate opened on pointer release. In two controlled reproductions the skip key arrived while the dialog was closed, 10 and 30 ms before it opened on the next game frame. The premature key went to the page. The crate required zero walking, and hover scales only the art inside its hit target.
+- An unforced pre-fix actions replay first diverged at 495.5 s on a click aimed at step 4 in room 9. The camera was still following Mara and the click landed on step 1. Replaying a delayed click on the moving tent also produced a walk to step 6 instead of rest on step 5. An incorrect order changes later room contents, so a missing pack piece can be a downstream symptom. Pack opening itself renders its contents synchronously.
+- `npm run build` passed. Each of the next three full `npm run shot` runs reported SwiftShader for every suite and the same footer, `Prototype build bb30df2 (2026-12-10 10:44 UTC)`. All 39 suite runs passed at 1.00×, with zero console errors and 200 PNGs per run. I read all 200 PNGs from run three, including the Epic Encore ring and full-pack overflow on the phone, plus the floor-clear screen after 84 real orders on seed 9 (884 game seconds). Its two capture folders under `artifacts/shots/` are `p11-gifts-2026-12-10T11-03-35-401Z` and `p08-actions-2026-12-10T11-01-30-237Z`.
+- SwiftShader frame timing on the same phone crate used 240 animation-frame intervals per revision and pointer position. At `e4de26d` and `bb30df2`, median frame spacing was 5.7 ms both on and off the crate. With the pointer over the crate, the 95th percentile was 11.4 ms on both revisions (+0.0 ms). Off the crate it was 11.4 ms before and 5.8 ms on the candidate. Within the candidate, hovering added 5.6 ms at the 95th percentile in this sample. No timeout was increased.
+
+**Assumed**
+
+- The planner reads Gilad's “tap the tent and then enter rest mode” to mean that handling the pack keeps Mara resting. A click on the floor at her exact step also leaves her seated. An explicit stop still stops her, and opening a crate counts as map work.
+- The bot keeps its existing choice of the worst carried piece. If removing that one cannot make the wanted piece fit, it leaves both alone. Its memory of a discarded item belongs to this game and room visit. The bot still finishes its camp recovery before collecting gear because seeking gear elsewhere can start a walk.
+- In the capture replay a map target is steady enough to aim when its projection moves less than a quarter of a CSS pixel between animation frames. The subsequent order comparison checks the exact destination and activity. The normal capture timeout applies.
+
+**Known wrong**
+
+- The occupied-room crossing from the ladder to the right-hand doorway is still awaiting a decision. Crowded drops can obscure part of an actor. Phone checks use Chrome touch emulation. Physical-handset feel and director acceptance are still pending.
