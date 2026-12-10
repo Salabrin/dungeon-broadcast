@@ -146,3 +146,27 @@ it('resumes the chase on entering the randomly chosen room if she is behind its 
   advance(s,.1);
   expect([g.at,g.trail,g.hunting,g.searchRoom,s.act.type]).toEqual([s.hero.at,s.hero.at,true,undefined,'fight']);
 });
+
+it('remembers a real sighting while Mara closes two doors and moves out of the last known room',()=>{
+  const s=createGame(7),hunter=s.groups[0];
+  s.edges=[[0,1],[1,2],[2,3],[2,4]].map(([a,b])=>({a,b,kind:'door',door:{state:'open',hp:10}}));
+  for(const room of s.rooms) Object.assign(room,{camp:false,exit:false,sealed:false,knowledge:'cleared',visited:true});
+  edgeBetween(s,2,4)!.door!.state='shut';
+  s.hero.at=2;s.hero.step=edgeStep(s.rooms[2],s.rooms[1]);
+  s.groups=[hunter];hunter.foes=[{...hunter.foes[0],kind:'imp'}];
+  Object.assign(hunter,{at:0,home:0,from:0,behaviour:'hunt',hunting:false,due:0});
+  observe(s);advance(s,.1);
+  expect([hunter.at,hunter.trail]).toEqual([1,2]);
+  expect(issue(s,{type:'edge',from:2,to:1,method:'close'})).toBeNull();advance(s,.75);
+  expect(issue(s,{type:'go',room:3,step:0})).toBeNull();advance(s,3.1);
+  expect(s.hero.at).toBe(3);
+  expect(issue(s,{type:'edge',from:3,to:2,method:'close'})).toBeNull();advance(s,.75);
+  expect(edgeBetween(s,2,1)!.door!.state).toBe('shut');
+  advance(s,3.4);
+  expect([hunter.at,hunter.trail,s.stats.lostChases]).toEqual([2,2,1]);
+  expect(edgeBetween(s,2,1)!.door!.state).toBe('open');
+  const replay=structuredClone(s);advance(s,8);advance(replay,8);
+  expect(s).toEqual(replay);expect([3,4]).toContain(hunter.at);
+  if(hunter.at===s.hero.at) expect([hunter.trail,s.act.type]).toEqual([3,'fight']);
+  else {advance(s,24);expect([hunter.hunting,hunter.at]).toEqual([false,0]);}
+});
