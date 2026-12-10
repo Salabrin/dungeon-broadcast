@@ -128,3 +128,6 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .door-choices{display:flex;gap:4px}
 .door-choices[hidden]{display:none}
 .door-choices button{width:34px;height:34px;border-radius:50%;border:1px solid #c79c56;background:#272c33;color:#ffe3ad;font-size:18px;padding:0}
+
+.work-count{width:18px;height:18px;padding:0;border:2px solid #211a13;border-radius:50%;box-shadow:0 0 0 1px #eedab5;background:conic-gradient(#ffd176 var(--fill),#514943 0)}
+.work-count::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#202127}

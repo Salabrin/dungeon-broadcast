@@ -29,7 +29,7 @@ function playedStates() {
 }
 const previous = createGame(7);
 delete previous.viewers;
-await capture('p10-viewers',12,{v:9,state:previous},async({open,folder,summary,clock})=>{
+await capture('p10-viewers',13,{v:9,state:previous},async({open,folder,summary,clock})=>{
   const states = playedStates();
   const shot = (p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const fresh = await open(createGame(1));

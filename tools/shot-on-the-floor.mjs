@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom,approach} from './capture.mjs';
@@ -15,7 +16,7 @@ function workshop() {
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',13,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());
@@ -152,7 +153,7 @@ await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
   await walk.click('[data-thing="camp-1"]');await approach(walk);await step(walk,.5);await frames(walk);
   assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
-  const entry=createGame(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
+  const entry=openDoorFloor(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
   const q=await open(entry);assert.equal(await q.$('.ground-item'),null);
   await selectRoom(q,1);await step(q,3);await frames(q);
   assert.equal(await q.evaluate(()=>window.__game.state().hero.at),1);

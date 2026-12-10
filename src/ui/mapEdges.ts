@@ -16,10 +16,11 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
   function update(s:GameState) {
     const attacks:string[]=[];
     for(const e of s.edges){
-      const attack=e.barricade?.attack;
+      const attack=e.barricade?.attack ?? e.door?.attack;
       if(!attack) continue;
       const name=roomLabel(s.rooms[attack.from]!);
-      attacks.push(`<button title="${walls.attack(name)}" data-a="${e.a}" data-b="${e.b}"><strong>${walls.attackWarning}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
+      const face=e.barricade?undefined:e.kind==='ladder'?'hatch':'door';
+      attacks.push(`<button title="${walls.attack(name,face)}" data-a="${e.a}" data-b="${e.b}"><strong>${walls.warning(face)}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
     }
     const html=attacks.join('');
     const pack=document.querySelector<HTMLDialogElement>('#inventory')!;

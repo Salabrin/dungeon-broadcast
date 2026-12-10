@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import {edgeSelector,approach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -5,7 +6,7 @@ const {createGame,grant,issue,observe,neighbours,RULES}=await tsImport('../src/s
 
 export async function inspectSight({open,folder,summary}) {
   // Two copies of the same junction, observed for the first time with and without rubble.
-  const base=createGame(7);
+  const base=openDoorFloor(7);
   base.hero.at=1;
   base.rooms[1].knowledge='cleared';
   base.rooms[1].visited=true;

@@ -42,7 +42,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     setMeter('st', h.stamina, staminaLimit(s));
     setMeter('xp', h.xp, xpNeed(h.level));
     const work = s.act.type === 'work' ? s.act : null;
-    const doing = { work:work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)!=='rubble')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, rest:ui.rest, idle:ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
+    const doing = { work:s.swing ? (s.swing.method==='open'?ui.openingDoor:ui.closingDoor) : work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)!=='rubble')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, rest:ui.rest, idle:ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
     const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, toolsInPack(s).map(t => t.usesLeft).join(), Object.values(outfit(s)).join(), doing, fighting(s)].join('|');
     if (key === sideKey) return;
     sideKey = key;

@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
@@ -45,10 +46,10 @@ async function frameEdge(page,a,b,zoom=1.5) {
   assert.ok(m.cx>10 && m.cx<m.w-10 && m.cy>10 && m.cy<m.h-10,'opening visible');
   return {x:Math.round(m.x),y:Math.round(m.y),width:Math.floor(m.w),height:Math.floor(m.h)};
 }
-const state=()=>{const s=createGame(7);s.groups=[];return s;};
+const state=()=>{const s=openDoorFloor(7);s.groups=[];return s;};
 function known(s){for(const r of s.rooms)if(!r.sealed)r.knowledge='cleared';}
 
-await capture('p13-cut-open',12,legacy,async({open,folder,summary,clock})=>{
+await capture('p13-cut-open',13,legacy,async({open,folder,summary,clock})=>{
   const snap=(p,name,clip)=>p.screenshot({path:folder+'/'+name+'.png',clip});
   const s=state();known(s);
   const door=s.edges.find(e=>e.kind==='door' && !e.obstacle && e.a>=3 && e.b===e.a+1);

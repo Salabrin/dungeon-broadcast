@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {preview} from 'vite';
+import {tsImport} from 'tsx/esm/api';
+export const {openDoorFloor}=await tsImport('../tests/open-doors.ts',import.meta.url);
 import puppeteer from 'puppeteer-core';
 
 export async function capture(stage, version, legacy, inspect) {

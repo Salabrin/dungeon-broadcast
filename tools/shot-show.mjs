@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import {searchSelector,edgeSelector,frames} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -91,7 +92,7 @@ export async function inspectShow({open,folder,summary}){
   await crack.close();
   // Arrange three controlled sightings around a single junction to compare the
   // thresholds on the same screen. Each group is stationary during inspection.
-  const s=createGame(1);s.edges.forEach(e=>delete e.obstacle);
+  const s=openDoorFloor(1);s.edges.forEach(e=>delete e.obstacle);
   s.hero.at=1;s.hero.scoutSkill=1;s.hero.level=3;
   const spots=neighbours(s,1).filter(n=>!n.room.entrance).slice(0,3);
   assert.equal(spots.length,3);

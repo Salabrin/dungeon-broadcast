@@ -1,9 +1,10 @@
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames} from './capture.mjs';
 const {createGame,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const fixture=()=>{
-  const s=createGame(7);s.groups=[];
+  const s=openDoorFloor(7);s.groups=[];
   for(const r of s.rooms.slice(0,3)) Object.assign(r,{knowledge:'cleared',visited:true,mark:'ordinary',camp:r.id===0});
   observe(s);return s;
 };
@@ -20,7 +21,7 @@ async function spot(p,id,step,dy=36) {
 async function tapFloor(p,id,step){
   const q=await spot(p,id,step);await p.mouse.click(q.x,q.y);await frames(p);
 }
-await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
+await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
   const s=fixture();
   s.gifts.crates.push({id:0,room:1,step:6,tier:'common',def:'pot',pending:false,opened:false});
   const p=await open(s);p.setDefaultTimeout(4000);
@@ -45,9 +46,10 @@ await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summ
   assert.equal((await state(p)).act.type,'search');assert.equal((await state(p)).hero.at,2);
   await p.waitForSelector('.work-count:not([hidden])');
   await snap(p,folder,'04-count');
-  const firstCount=Number(await p.$eval('.work-count',e=>e.textContent));
+  assert.equal(await p.$eval('.work-count',e=>e.textContent),'');
+  const firstCount=Number(await p.$eval('.work-count',e=>e.getAttribute('aria-valuenow')));
   await advance(p,1.1);
-  assert.ok(Number(await p.$eval('.work-count',e=>e.textContent))<firstCount);
+  assert.ok(Number(await p.$eval('.work-count',e=>e.getAttribute('aria-valuenow')))>firstCount);
   await tapFloor(p,2,7);await advance(p,3);
   assert.equal((await state(p)).rooms[2].searched,false);
   await p.click(container);await advance(p,15);assert.equal((await state(p)).rooms[2].searched,true);
@@ -66,7 +68,7 @@ await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summ
   const door=await open(unknown);
   await door.click('[data-thing="edge-0-1"]');await advance(door,2);
   assert.equal((await state(door)).act.type,'idle');assert.equal((await state(door)).hero.step,8);
-  assert.equal(await door.$$eval('.door-choices button',b=>b.length),3);
+  assert.equal(await door.$$eval('.door-choices button',b=>b.length),4);
   assert.ok(await door.evaluate(()=>{
     const line=document.querySelector('.thing-name'), menu=document.querySelector('.door-choices');
     return line.hidden || line.getBoundingClientRect().bottom<=menu.getBoundingClientRect().top;
@@ -78,7 +80,7 @@ await capture('p15-room-steps',12,{v:11,state:fixture()},async({open,folder,summ
   const wall=await open(w);await wall.hover('[data-thing="edge-'+Math.min(near,sealed)+'-'+Math.max(near,sealed)+'"]');await frames(wall);
   assert.equal(await wall.$eval('.thing-name',e=>e.textContent),'Cracked wall · needs a pickaxe');
   await snap(wall,folder,'07-wall');await wall.close();
-  const occ=createGame(7);occ.groups=[occ.groups[0]];Object.assign(occ.groups[0],{at:1,behaviour:'sit'});
+  const occ=openDoorFloor(7);occ.groups=[occ.groups[0]];Object.assign(occ.groups[0],{at:1,behaviour:'sit'});
   const f=await open(occ);await tapFloor(f,1,0);await advance(f,2);
   assert.equal((await state(f)).hero.at,1);assert.equal((await state(f)).act.type,'idle');await snap(f,folder,'08-threshold');
   await tapFloor(f,1,1);await advance(f,1);

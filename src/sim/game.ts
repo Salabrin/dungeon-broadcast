@@ -124,7 +124,7 @@ function destination(s:GameState,o:Order):Destination|null {
     room=o.room; step=o.step ?? RULES.steps/2;
     if(o.through!==undefined) {
       const path=route(s,s.hero.at,o.through);
-      return path && neighbours(s,o.through).some(n=>n.room.id===room) ? {path:[...path,room],step,after} : null;
+      return path && neighbours(s,o.through,false,true).some(n=>n.room.id===room) ? {path:[...path,room],step,after} : null;
     }
   } else if(o.type==='edge') {
     room=o.from; step=edgeStep(s.rooms[room]!,s.rooms[o.to]!); after=o;

@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {inspectAwards} from './shot-gift-awards.mjs';
@@ -10,8 +11,8 @@ const state=p=>p.evaluate(()=>window.__game.state());
 function crateState(count) {
   const s=createGame(4);s.time=95;s.viewers.count=s.viewers.peak=count;rewardGain(s,false);return s;
 }
-const old=createGame(5);delete old.gifts;
-await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})=>{
+const old=openDoorFloor(5);delete old.gifts;
+await capture('p11-gifts',13,{v:10,state:old},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();
@@ -57,7 +58,7 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
   assert.deepEqual((await state(mark)).gifts,surge.gifts);await mark.evaluate(()=>window.__game.advance(90));
   await frames(mark);assert.equal(await mark.$('.surge-bar'),null);await shot(mark,'surge-ended');await mark.close();
 
-  const fight=createGame(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
+  const fight=openDoorFloor(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
   Object.assign(g.foes[0],{hp:1,maxHp:1,atk:1,level:2});g.foes=g.foes.slice(0,1);
   issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});issue(fight,{type:'go',room:1});
   const pill=await open(fight);await pill.evaluate(()=>window.__game.advance(3));await frames(pill);
@@ -127,7 +128,7 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
     assert.equal(await q.$('.ground-item.hop'),null);await wait(300);assert.deepEqual(await positions(),resting);
     await shot(q,tag+'-reload-still');await q.close();
   }
-  const entry=createGame(5);entry.groups=[];const loose=grant(entry,'pot');loose.place={type:'floor',room:1};
+  const entry=openDoorFloor(5);entry.groups=[];const loose=grant(entry,'pot');loose.place={type:'floor',room:1};
   const first=await open(entry);assert.equal(await first.$('.ground-item'),null);
   await first.evaluate(()=>{
     window.firstLootFrame=new Promise(resolve=>{

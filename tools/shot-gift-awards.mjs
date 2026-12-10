@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {frames,selectRoom} from './capture.mjs';
@@ -5,7 +6,7 @@ const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',imp
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function wallAward(double=false) {
-  const s=createGame(7),edge=s.edges.find(e=>e.kind==='wall');
+  const s=openDoorFloor(7),edge=s.edges.find(e=>e.kind==='wall');
   const from=s.rooms[edge.a].sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
   s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.rooms[from].visited=true;s.hero.level=4;
   s.viewers.count=s.viewers.peak=184;s.gifts.base=150;
@@ -119,7 +120,7 @@ export async function inspectAwards({open,folder,summary}) {
     await p.close();
   }
 
-  const s=createGame(7),g=s.groups[0];s.viewers.count=s.viewers.peak=129;
+  const s=openDoorFloor(7),g=s.groups[0];s.viewers.count=s.viewers.peak=129;
   s.groups=[g];g.at=1;g.behaviour='sit';g.estimate=[1,1];g.foes=[{...g.foes[0],hp:1,maxHp:1,atk:1}];
   const p=await open(s);
   await selectRoom(p,1);

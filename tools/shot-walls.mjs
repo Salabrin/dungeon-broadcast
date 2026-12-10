@@ -1,3 +1,4 @@
+import {openDoorFloor} from './capture.mjs';
 import {selectRoom,edgeSelector,approach as reach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -91,7 +92,7 @@ export async function inspectWalls({open,folder,summary}) {
   }
   // Isolate a timed collision at a known door; both construction and breaching
   // still run through the game's live orders and clock.
-  const s=createGame(7), from=5;
+  const s=openDoorFloor(7), from=5;
   const to=neighbours(s,from).find(n=>n.room.col===from+1 && n.room.row===s.rooms[from].row).room.id;
   s.hero.at=from;s.hero.step=8;s.rooms[from].knowledge='cleared';
   s.rooms[to].knowledge='cleared';
@@ -112,7 +113,7 @@ export async function inspectWalls({open,folder,summary}) {
   const attacked=await p.evaluate(()=>window.__game.state());
   await p.close();
   attacked.hero.at=from;
-  attacked.groups=[hunter];
+  attacked.groups=[hunter];hunter.foes=[{...hunter.foes[0],kind:'imp'}];
   Object.assign(hunter,{at:to,home:to,behaviour:'hunt',hunting:true,trail:from,due:attacked.time});
   observe(attacked);
   const alert=await open(attacked);await wait(400);await step(alert,7);

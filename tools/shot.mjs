@@ -47,11 +47,17 @@ function findPack(){
   throw Error('no natural two-hand, shield and belt capture state');
 }
 for(const [name,inspect] of Object.entries({sight:inspectSight,slots:inspectSlots,show:inspectShow,walls:inspectWalls,senses:inspectSenses})) {
-  await capture('p08-'+name,12,legacy,inspect);
+  await capture('p08-'+name,13,legacy,inspect);
 }
-await capture('p08-pack-and-opening',12,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-pack-and-opening',13,legacy,async({open,folder,summary,clock})=>{
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');
+  if(await opening.evaluate(()=>window.__game.state().edges[0].door?.state==='shut')) {
+    await opening.click('[data-thing="edge-0-1"]');
+    await opening.waitForSelector('.door-choices:not([hidden]) [aria-label="Open"]');
+    await opening.click('[aria-label="Open"]');
+    await opening.waitForFunction(()=>window.__game.state().edges[0].door.state==='open');
+  }
   await selectRoom(opening,1);
   await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
   await opening.click('[data-thing="container-1-0"], [data-thing="bare-1"]');

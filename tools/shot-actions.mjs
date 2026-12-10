@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {inspectFixedActions} from './shot-fixed-actions.mjs';
 import {capture, selectRoom, frames, approach} from './capture.mjs';
-const {createGame,issue,grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,issue,grant,observe,edgeStep,route}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 
 function storeroom() {
@@ -45,7 +45,19 @@ function playRoute(seed) {
       else if(!low || !room.camp) {
         const nextRoom=s.rooms.filter(r=>!r.sealed && ['scouted','detected'].includes(r.knowledge) && !check(s,{type:'go',room:r.id}))
           .sort((a,b)=>b.col-a.col)[0];
-        if(nextRoom) send({type:'go',room:nextRoom.id});
+        const frontier=s.edges.flatMap(e=>e.door?.state==='shut' && !e.barricade?
+          [[e.a,e.b],[e.b,e.a]].filter(([from,to])=>s.rooms[from].knowledge==='cleared' &&
+            s.rooms[to].knowledge!=='cleared' && route(s,s.hero.at,from)):[])
+          .sort((a,b)=>s.rooms[b[1]].col-s.rooms[a[1]].col)[0];
+        if(frontier && (!nextRoom || s.rooms[frontier[1]].col>nextRoom.col)) {
+          const [from,to]=frontier;
+          if(s.hero.at!==from) send({type:'go',room:from});
+          else {
+            const step=edgeStep(s.rooms[from],s.rooms[to]);
+            if(step!==s.hero.step) send({type:'go',room:from,step});
+            else send({type:'edge',method:'open',from,to});
+          }
+        } else if(nextRoom) send({type:'go',room:nextRoom.id});
       }
     }
     advance(s,.5);
@@ -71,7 +83,10 @@ export async function playFloor(open,folder,summary) {
         return Math.hypot(a.x-b.x,a.y-b.y)<.25;
       });
       if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
-      else await selectRoom(p,o.room);
+      else if(o.type==='edge') {
+        await p.click('[data-thing="edge-'+Math.min(o.from,o.to)+'-'+Math.max(o.from,o.to)+'"]');
+        await p.click('[aria-label="Open"]');
+      } else await selectRoom(p,o.room,o.step ?? 4);
     }
     const observed=await p.evaluate(()=>{
       const s=window.__game.state();return {room:s.hero.at,step:s.hero.step,act:s.act};
@@ -82,7 +97,7 @@ export async function playFloor(open,folder,summary) {
   await p.screenshot({path:folder+'/10-gatekeeper.png'});summary.clickFloor={seed:plan.seed,orders:plan.steps.length,gameSeconds:plan.end};await p.close();
 }
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
-await capture('p08-actions',12,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-actions',13,legacy,async({open,folder,summary,clock})=>{
   const s=storeroom(),p=await open(s),snap=name=>p.screenshot({path:folder+'/'+name+'.png'});
   await wait(400);assert.equal(await p.$('.map-action,.edge-mark,.action-card'),null);await snap('01-room');
   await p.hover('[data-thing="edge-0-1"]');await frames(p);assert.match(await p.$eval('.thing-name',e=>e.textContent),/Rubble/);

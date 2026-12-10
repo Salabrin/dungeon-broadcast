@@ -47,6 +47,7 @@ export const senses = {stack:(first:string,count:number)=>first+' · '+count+' i
 export const toolName = (uses: number, id = 'pickaxe'): string => (ITEM[id] ?? id) + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
 export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
 export const ui = {
+  openingDoor:'Opening',closingDoor:'Closing',
   health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
   portrait: 'Mara, wearing her current gear', hero: 'Mara', power: 'Power ', floorBreaker: 'Floor breaker',
   attack: 'Attack ', armour: ' · Armour ', level: 'Level ', nothing: 'Nothing', empty: 'Empty', wear: 'Wear',
@@ -135,8 +136,9 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
     case 'viewers': case 'fightWon': case 'pickedUp': case 'crateOpened': return null;
+    case 'doorStop': return null;
     case 'patrolTurn': return ['A patrol turns back at the barricade in '+roomName(e.room)+'.',''];
-    case 'attackStart': return [walls.attack(roomName(e.room)), 'bad'];
+    case 'attackStart': return [walls.attack(roomName(e.room),e.face), 'bad'];
     case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
     case 'barricadeBuilt': return ['Mara secures the barricade.', 'good'];
     case 'barricadeRemoved': return ['Mara takes the barricade down.', ''];
@@ -218,7 +220,8 @@ export const walls = {
     id==='build' ? RULES.barricadeCost+' crate' : !['remove','hands'].includes(id) ? '1 use' : '',
   ].filter(Boolean).join(' · '),
   attackWarning:'Barricade under attack',
-  attack: (room:string) => 'Barricade under attack — '+room,
+  warning:(face?:'door'|'hatch')=>face==='door'?'Door under attack':face==='hatch'?'Hatch under attack':'Barricade under attack',
+  attack: (room:string,face?:'door'|'hatch') => walls.warning(face)+' — '+room,
   remaining: (seconds:number) => Math.ceil(seconds)+' s left',
   locate: 'Show on map', approach:'Stand beside it to work here.',
   working: (method:string,toWall:boolean) => method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
@@ -291,6 +294,8 @@ export function viewerReason(c: ViewerChange) {
 export const roomThings={
   crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',site:'Camp spot',gate:'Gate',
   bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
+  progress:'Work progress',open:'Open',close:'Close',peep:'Peep', shutDoor:'Shut door',openDoor:'Open door',brokenDoor:'Broken door',
+  shutHatch:'Shut hatch',openHatch:'Open hatch',brokenHatch:'Broken hatch',
   ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
   needsPick:'needs a pickaxe'
 };

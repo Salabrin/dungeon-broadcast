@@ -16,10 +16,16 @@ export function doorwayChoices(s:GameState,from:number,to:number) {
   const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from);
   if(!edge || edge.obstacle || edge.kind==='wall') return choices;
   if(edge.barricade) return [{label:names.remove,symbol:'×',order:{type:'edge',from,to,method:'remove'} as Order}];
-  if(s.rooms[to].knowledge==='unknown') choices.push({label:names.go,symbol:'→',
+  const toggle=(method:'open'|'close')=>({label:names[method],symbol:method==='open'?'↗':'↙',
+    order:{type:'edge',from,to,method} as Order});
+  const board={label:names.build,symbol:'≡',order:{type:'edge',from,to,method:'build'} as Order};
+  if(edge.door?.state==='shut') return [toggle('open'),{label:names.peep,symbol:'◉',order:{type:'scout',from,room:to} as Order},board];
+  if(s.rooms[to].knowledge==='unknown' && edge.kind!=='ladder') choices.push({label:names.go,symbol:'→',
     order:{type:'go',through:from,room:to,step:edgeStep(s.rooms[to],s.rooms[from])}});
-  choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}},
-    {label:names.build,symbol:'≡',order:{type:'edge',from,to,method:'build'}});
+  if(edge.kind!=='ladder' || edge.door?.state==='broken' || !edge.door)
+    choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
+  if(edge.door?.state==='open') choices.push(toggle('close'));
+  choices.push(board);
   return choices;
 }
 
@@ -27,6 +33,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
   const layer=document.createElement('div'), line=document.createElement('div');
   const menu=document.createElement('div'), count=document.createElement('div');
   layer.className='thing-layer';line.className='thing-name';menu.className='door-choices';count.className='work-count';
+  count.setAttribute('role','progressbar');count.setAttribute('aria-label',names.progress);
   map.append(layer,line,menu,count);line.hidden=menu.hidden=count.hidden=true;
   const nodes=new Map<string,HTMLElement>();
   let things=new Map<string,Thing>(), door:Thing|undefined, selected='', refusal:Refusal|null=null;
@@ -51,7 +58,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
   }
   let message='',choiceName='';
   const fightingHere=(t:Thing)=>host.state().act.type==='fight' && host.state().hero.at===t.room &&
-    t.to!==undefined && doorwayChoices(host.state(),t.room,t.to)[0]?.order.type==='edge';
+    t.to!==undefined && doorwayChoices(host.state(),t.room,t.to).some(c=>c.order.type==='edge' && !check(host.state(),c.order));
   function choose(t:Thing) {
     message='';choiceName='';
     refusedFloor=undefined;door=undefined;menu.hidden=true;selected=t.key;refusal=null;
@@ -95,12 +102,15 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!mouse && !refusal) selected='';
   });
   map.addEventListener('contextmenu',e=>e.preventDefault());
-  function update(all:Thing[],job:{key:string;p:Point;seconds:number}|null,events:GameEvent[]) {
+  function update(all:Thing[],job:{key:string;p:Point;progress:number}|null,events:GameEvent[]) {
     const s=host.state(),zoom=host.zoom();
     things=new Map(all.map(t=>[t.key,t]));
     for(const e of events) if(e.type==='lookFailed') {
       const key='edge-'+Math.min(s.hero.at,e.room)+'-'+Math.max(s.hero.at,e.room);
       selected=key;message=failedLook;
+    } else if(e.type==='doorStop') {
+      const key='edge-'+Math.min(s.hero.at,e.room)+'-'+Math.max(s.hero.at,e.room);
+      door=things.get(key);selected=key;refusal=null;message='';choiceName='';
     }
     for(const t of all) {
       let el=nodes.get(t.key);
@@ -112,7 +122,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     }
     for(const [key,el] of nodes) if(!things.has(key)){el.remove();nodes.delete(key);}
     count.hidden=!job;
-    if(job){const p=host.project(job.p);count.textContent=Math.ceil(Math.max(0,job.seconds)).toString();count.style.left=p.x+'px';count.style.top=p.y+'px';}
+    if(job){const p=host.project(job.p);count.style.setProperty('--fill',(job.progress*360)+'deg');count.setAttribute('aria-valuenow',String(Math.round(job.progress*100)));count.style.left=p.x+'px';count.style.top=p.y+'px';}
     const t=selected?get(selected):undefined;line.hidden=!t;
     for(const el of map.querySelectorAll<HTMLElement>('.ground-item,.map-crate')) el.classList.toggle('outlined',!!selected && hit(el)===selected);
     if(t){
@@ -155,7 +165,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
       }
       const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
-      const key=[from,to,!!edge.barricade,dest.knowledge].join('/');
+      const key=[from,to,!!edge.barricade,edge.door?.state,dest.knowledge].join('/');
       if(menuKey!==key){menuKey=key;menu.replaceChildren();
         const option=(label:string,symbol:string,o:Order)=>{
           const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;

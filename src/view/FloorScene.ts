@@ -108,9 +108,16 @@ export class FloorScene extends Phaser.Scene {
       pan:(dx,dy)=>{this.follow=false;const c=this.cameras.main;c.setScroll(c.scrollX-dx/c.zoom,c.scrollY-dy/c.zoom);},
       floor:p=>{
         const at=this.cameras.main.getWorldPoint(p.x,p.y);
-        const room=this.host.state().rooms.find(r=>r.knowledge!=='unknown' && !r.sealed &&
+        const state=this.host.state();
+        const room=state.rooms.find(r=>!r.sealed &&
           at.x>=roomX(r) && at.x<=roomX(r)+W && at.y>=roomY(r) && at.y<=roomY(r)+H);
-        return room?{type:'go',room:room.id,step:stepAt(at.x-roomX(room))}:null;
+        if(!room) return null;
+        const step=stepAt(at.x-roomX(room));
+        if(room.knowledge!=='unknown') return {type:'go',room:room.id,step};
+        const near=state.edges.filter(e=>e.door?.state==='shut' && (e.a===room.id || e.b===room.id))
+          .map(e=>e.a===room.id?e.b:e.a).filter(id=>state.rooms[id].knowledge!=='unknown' && route(state,state.hero.at,id))
+          .sort((a,b)=>route(state,state.hero.at,a)!.length-route(state,state.hero.at,b)!.length)[0];
+        return near===undefined?null:{type:'go',through:near,room:room.id,step};
       }
     });
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
@@ -187,7 +194,7 @@ export class FloorScene extends Phaser.Scene {
       this.map.parentElement!.style.backgroundPosition=Math.round(origin.x)+'px '+(this.map.offsetTop+Math.round(origin.y))+'px';
       this.stoneOrigin=offset;
     }
-    const selected=this.controls.selected().replace(/-rungs$/,'');
+    const selected=this.controls.selected();
     if(selected && !this.hover.has(selected)) this.hover.set(selected,0);
     for(const [key,amount] of this.hover) {
       const value=Phaser.Math.Clamp(amount+(key===selected?1:-1)*deltaMs/120,0,1);
@@ -281,14 +288,19 @@ export class FloorScene extends Phaser.Scene {
           this.art.draw('crack',x,y+(slab ? 13 : -37),1,slab?90:0,3,hover,!reduced);
         continue;
       }
-      const attack=e.barricade?.attack;
+      const attack=e.barricade?.attack ?? e.door?.attack;
       let side=0;
       if(e.barricade) {
         // Construction happens at Mara's end. A loaded save carries no builder side.
         side=this.braceSides.get(e.barricade) ?? (attack ? (attack.from===first.id ? 1 : -1) : (here.col<=first.col ? -1 : 1));
         this.braceSides.set(e.barricade,side);
       }
-      this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0,hover,!reduced);
+      const swing=s.swing;
+      const moving=swing && [e.a,e.b].includes(swing.from) && [e.a,e.b].includes(swing.to);
+      const fraction=moving?Math.max(0,Math.min(1,(swing.end-s.time-s.carry)/RULES.doorTime)):0;
+      const closed=moving?(swing.method==='open'?fraction:1-fraction):e.door?.state==='shut'?1:0;
+      const ladderHover=this.ink('edge-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)+'-rungs');
+      this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0,hover,!reduced,closed,ladderHover);
       if(attack) {
         const mark=y-(slab?23:83);
         g.fillStyle(0x321e23).fillCircle(x,mark,9);
@@ -360,7 +372,7 @@ export class FloorScene extends Phaser.Scene {
   private edgeSignature='';
   private edgeThings:Thing[]=[];
   private addEdges(s:GameState) {
-    const signature=[s.seed,s.hero.at,!!usablePickaxe(s),s.edges.map(e=>[e.kind,e.obstacle,!!e.barricade].join('/')).join(','),
+    const signature=[s.seed,s.hero.at,!!usablePickaxe(s),s.edges.map(e=>[e.kind,e.obstacle,e.door?.state,!!e.barricade].join('/')).join(','),
       s.rooms.map(r=>[r.knowledge,r.wallKnown,r.memory.present].join('/')).join(',')].join(':');
     if(signature===this.edgeSignature){this.things.push(...this.edgeThings);return;}
     this.edgeSignature=signature;
@@ -380,13 +392,16 @@ export class FloorScene extends Phaser.Scene {
         seen.add(key);
         const slab=a.row!==b.row,upper=a.row<b.row?a:b;
         const x=slab?ladderLeft(upper)+ladderWidth/2:doorLeft(a,b)+GAP/2;
-        const y=slab?groundY(upper)+12:groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
-        const name=obstacle?names[obstacle]:e?.barricade?names.boarded:slab?names.ladder:names.door;
-        this.things.push({key,room:a.id,to:b.id,x,y,w:slab?28:22,h:slab?27:obstacle==='rubble'?22:54,name,
+        const y=slab?groundY(upper)+(e?.door && !obstacle?0:12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
+        const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
+        this.things.push({key,room:a.id,to:b.id,x,y,w:slab?32:22,h:slab?24:obstacle==='rubble'?22:54,name,
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
-        if(slab && e?.kind==='ladder' && !obstacle && b.knowledge!=='unknown')
-          this.things.push({...this.things.at(-1)!,key:key+'-rungs',y:y+H/2,w:24,h:H-20});
+        if(slab && e?.kind==='ladder' && !obstacle) {
+          const lowerKnown=(upper===a?b:a).knowledge!=='unknown';
+          this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x,y:lowerKnown?groundY(upper)+H/2+12:groundY(upper)-17,
+            w:22,h:lowerKnown?H-20:12,order:{type:'go',through:a.id,room:b.id,step:edgeStep(b,a)}});
+        }
       }
     }
     this.edgeThings=this.things.slice(start);
@@ -394,17 +409,18 @@ export class FloorScene extends Phaser.Scene {
 
   private jobCount(s:GameState) {
     const a=s.act,r=s.rooms[s.hero.at]!;
-    let target:Thing|undefined, seconds:number;
+    if(s.swing) return null;
+    let target:Thing|undefined, progress:number;
     if(a.type==='work') {
       const to=a.order.to;
       target=this.things.find(t=>t.key==='edge-'+Math.min(r.id,to)+'-'+Math.max(r.id,to));
-      seconds=a.duration-a.t;
+      progress=a.t/a.duration;
     } else if(a.type==='search'){
       target=this.things.find(t=>r.draught?t.key==='draught-'+r.id:t.key==='container-'+r.id+'-'+a.container || t.key==='bare-'+r.id);
-      seconds=RULES.searchTime-a.t;
-    } else if(a.type==='camp') {target=this.things.find(t=>t.key==='camp-'+r.id);seconds=RULES.campTime-a.t;}
+      progress=a.t/RULES.searchTime;
+    } else if(a.type==='camp') {target=this.things.find(t=>t.key==='camp-'+r.id);progress=a.t/RULES.campTime;}
     else return null;
-    return target?{key:target.key,p:{x:target.x,y:target.y-target.h/2-4},seconds}:null;
+    return target?{key:target.key,p:{x:target.x,y:target.y-target.h/2-4},progress}:null;
   }
 
   // ---------- actors ----------
