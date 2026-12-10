@@ -94,7 +94,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
   }
 });
 
-it('a noticed scout takes the first blow, reads on contact without training and may retreat', () => {
+it('a noticed scout takes the first blow, reads on contact and trains and may retreat', () => {
   const s = createGame(2);
   const start = s.hero.at;
   const room = neighbours(s,start)[0]!.room;
@@ -103,13 +103,14 @@ it('a noticed scout takes the first blow, reads on contact without training and 
   expect(before.length).toBeGreaterThan(0);
   s.rng.s = 7; // first roll is 0.0117
   s.hero.step=edgeStep(s.rooms[s.hero.at],room);
-  issue(s,{type:'scout',room:room.id});
-  const events = advance(s,RULES.scoutTime);
+  const events:import('../src/sim').GameEvent[]=[];
+  issue(s,{type:'scout',room:room.id},events);
+  expect(s.time).toBe(0);
   expect(events.map(e => e.type)).toEqual(['noticed','hurt','viewers','viewers']);
   expect(s.act.type).toBe('fight');
   expect(s.hero.at).toBe(room.id);
   expect(foesAt(s,room.id)).toEqual(before);
-  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,0,0]);
+  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,1,0]);
   expect(room.memory.foes).toEqual(before);
   expect(issue(s,{type:'go',room:start})).toBeNull();
 });
@@ -120,8 +121,9 @@ it('quiet scouting is safe even on the notice roll', () => {
   s.groups = s.groups.filter(g => g.at !== room.id);
   s.rng.s = 7;
   s.hero.step=edgeStep(s.rooms[s.hero.at],room);
-  issue(s,{type:'scout',room:room.id});
-  expect(advance(s,RULES.scoutTime).map(e => e.type)).toEqual(['scouted']);
+  const events:import('../src/sim').GameEvent[]=[];
+  issue(s,{type:'scout',room:room.id},events);
+  expect(events.map(e => e.type)).toEqual(['scouted']);
   expect(s.hero.scoutUses).toBe(1);
   expect(check(s,{type:'go',room:room.id})).toBeNull();
 });
@@ -129,7 +131,8 @@ it('quiet scouting is safe even on the notice roll', () => {
 it('rest fills both meters in about twelve seconds', () => {
   const s = createGame(1);
   s.hero.hp = 1;
-  s.hero.stamina = 0;
+  s.hero.stamina = 0;s.hero.step=s.rooms[s.hero.at].campStep;
+  issue(s,{type:'rest',room:s.hero.at});
   advance(s, 10);
   expect(s.hero.hp).toBeLessThan(maxHp(1));
   expect(s.hero.stamina).toBeLessThan(maxStamina(1));

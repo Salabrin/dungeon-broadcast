@@ -17,7 +17,6 @@ interface Job { name:string; order:Order; prepare?:(s:GameState)=>void }
 const job=(method:string):Order=>({type:'edge',from:0,to:1,method});
 const jobs:Job[]=[
   {name:'search',order:{type:'search',room:0}},
-  {name:'scout',order:{type:'scout',room:1},prepare:s=>{s.rooms[1].knowledge='detected';}},
   {name:'camp',order:{type:'camp',room:0}},
   ...['hands','pickaxe'].map(method=>({name:'clear rubble with '+method,order:job(method),prepare:(s:GameState)=>{s.edges[0].obstacle='rubble';}})),
   {name:'cracked wall',order:job('pickaxe'),prepare:s=>{s.edges[0].kind='wall';s.rooms[1].sealed=true;}},
@@ -40,12 +39,11 @@ describe('stop',()=>{
     expect(s).toEqual({...before,act:{type:'idle'}});
     expect(issue(s,order)).toBeNull();
     expect('t' in s.act && s.act.t).toBe(name==='search'?RULES.searchTime/2:0);
-    const finish=s.act.type==='work'?s.act.duration:name==='search'?RULES.searchTime/2:name==='scout'?RULES.scoutTime:RULES.campTime;
+    const finish=s.act.type==='work'?s.act.duration:name==='search'?RULES.searchTime/2:RULES.campTime;
     advance(s,finish+.2);
     expect(s.act.type).toBe('idle');
     switch(name) {
       case 'search': expect(s.rooms[0].searched).toBe(true);break;
-      case 'scout': expect(s.rooms[1].scouted).toBe(true);break;
       case 'camp': expect(s.rooms[0].camp).toBe(true);break;
       case 'build barricade': expect(s.edges[0].barricade).toBeDefined();break;
       default:{

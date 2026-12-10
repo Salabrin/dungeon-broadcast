@@ -61,7 +61,7 @@ it.each(['scout','go'] as const)('only reveals containers, loot and enemies afte
   expect(roomView(r)).toEqual(seen);
   s.hero.at=0;s.hero.step=8; observe(s); s.rng.s=1;
   expect(issue(s,{type:action,room:r.id})).toBeNull();
-  advance(s,action==='go'?RULES.walkTime:RULES.scoutTime);
+  if(action==='go') advance(s,RULES.walkTime);
   expect(neighbours(s,r.id).map(n=>n.edge)).toEqual(edges);
   expect(roomView(r)).toMatchObject({look:'known',family,contents:{mark:'cluttered',opened:2,hunch:'worth',memory:{foes:g.foes}}});
   expect(knownFloorItems(s,r.id)).toEqual([item]);
@@ -134,7 +134,6 @@ it('reads each foe on blind entry without a notice draw, scout cost, or training
   expect(issue(s,{type:'go',room:1})).toBeNull();
   const events = advance(s,RULES.walkTime);
   expect(events).toEqual([{type:'enter',room:1,foes:3,kind:'rat',blind:true},
-    expect.objectContaining({type:'viewers',reasons:['blind']}),
     ...['rat','bat','warden'].map(kind=>expect.objectContaining({type:'viewers',kind,amount:1,reasons:['firstKind']}))]);
   expect([s.rng.s,s.hero.stamina,s.hero.scoutSkill,s.hero.scoutUses,s.stats.scouted,s.stats.blind])
     .toEqual([rng,stamina-5*RULES.walkCost/RULES.steps,1,0,0,1]);

@@ -39,6 +39,7 @@ function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
   return (!!ITEMS[item.def]!.giftTier && !change.removed.length) || d.atk*3+d.def*2+d.sight+d.stamina/10>0;
 }
 export function equipBest(s: GameState, allowPickaxe = true): void {
+  if(s.act.type==='rest') return; // Keep resting until the policy would leave camp.
   openLocalCrates(s);
   if(s.act.type!=='idle') return;
   const here = knownFloorItems(s,s.hero.at);
@@ -105,14 +106,14 @@ function shapeFloor(s: GameState, policy: Policy) {
 }
 
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
-  if(s.act.type!=='idle') return;
+  if(s.act.type!=='idle' && s.act.type!=='rest') return;
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => knowsContents(r) && r.camp);
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
   const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
-  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) return; // rest
+  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) {issue(s,{type:'rest',room:here.id});return;}
   if (policy === 'builder' && shapeFloor(s,policy)) return;
   if (low) {
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && !check(s, { type: 'camp', room: here.id })) {
@@ -172,9 +173,9 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
 }
 
 function chooseRush(s: GameState): void {
-  if(s.act.type!=='idle') return;
+  if(s.act.type!=='idle' && s.act.type!=='rest') return;
   const here = s.rooms[s.hero.at]!;
-  if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) return;
+  if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {issue(s,{type:'rest',room:here.id});return;}
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));
   if (!targets.length) return;
   targets.sort((a, b) => b.col - a.col);
@@ -189,7 +190,7 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
       const drink=s.hero.items.find(i=>i.def==='health' && !check(s,{type:'drink',item:i.id}));
       if (drink) issue(s,{type:'drink',item:drink.id});
     }
-    if (s.act.type === 'idle') {
+    if (s.act.type === 'idle' || s.act.type === 'rest') {
       equipBest(s, policy !== 'hands');
       if (policy !== 'rush') chooseCareful(s,searchRooms,policy);
       else chooseRush(s);

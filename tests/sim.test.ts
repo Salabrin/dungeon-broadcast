@@ -50,15 +50,13 @@ describe('knowledge', () => {
     expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(0);
   });
 
-  it('scouting costs time and stamina and gives a level range that contains the truth', () => {
+  it('scouting at the doorway costs stamina and no time and gives a level range that contains the truth', () => {
     const s = createGame(3);
     const target = neighbours(s, s.hero.at)[0]!.room;
     s.hero.step=8; s.rng.s = 1; // successful scout
     expect(issue(s, { type: 'scout', room: target.id })).toBeNull();
-    advance(s, RULES.scoutTime - 0.5);
-    expect(target.knowledge).toBe('detected');
+    expect(s.time).toBe(0);
     expect(s.hero.stamina).toBe(maxStamina(1) - RULES.scoutCost); // charged when the scouting starts
-    advance(s, 1);
     expect(target.knowledge).toBe('scouted');
     expect(target.estLo).toBeLessThanOrEqual(target.level);
     expect(target.estHi).toBeGreaterThanOrEqual(target.level);
@@ -73,7 +71,7 @@ describe('knowledge', () => {
 });
 
 describe('stamina and rest', () => {
-  it('walking spends stamina, and it only comes back while idle in a camp', () => {
+  it('walking spends stamina, and it only comes back while resting at a camp', () => {
     const s = createGame(5);
     const next = neighbours(s, s.hero.at).map((n) => n.room).find((r) => foesAt(s,r.id).length === 0) ?? neighbours(s, s.hero.at)[0]!.room;
     s.groups = []; // quiet floor for the idle regeneration check
@@ -86,6 +84,8 @@ describe('stamina and rest', () => {
     expect(s.hero.stamina).toBe(after); // not a camp: no recovery
     issue(s, { type: 'go', room: s.rooms.find((r) => r.entrance)!.id });
     advance(s, RULES.walkTime + 10);
+    expect(s.hero.stamina).toBe(after - RULES.walkCost);
+    issue(s,{type:'rest',room:s.hero.at});advance(s,4);
     expect(s.hero.stamina).toBeGreaterThan(after - RULES.walkCost);
   });
 

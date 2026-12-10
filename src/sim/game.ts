@@ -126,21 +126,26 @@ function destination(s:GameState,o:Order):Destination|null {
   } else if(o.type==='pickUp') {
     const i=s.hero.items.find(i=>i.id===o.item); if(i?.place.type!=='floor') return null;
     room=i.place.room; step=i.step ?? s.hero.step; after={type:'pickUp',item:o.item};
-  } else if(o.type==='camp' || o.type==='search') {
+  } else if(o.type==='camp' || o.type==='rest' || o.type==='search') {
     room=o.room; const r=s.rooms[room]!;
-    step=o.type==='camp'?r.campStep:r.containerSteps[o.container ?? nextContainer(r)] ?? r.containerSteps[0]!;
+    step=o.type!=='search'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0]!;
     if(o.type==='search' && r.draught) {
       const passage=hiddenAt(s,r.id);
       if(passage) step=edgeStep(r,s.rooms[passage.a===r.id?passage.b:passage.a]!);
     }
-    after=o.type==='camp'?{type:'camp'}:{type:'search',container:o.container};
+    after=o.type!=='search'?{type:o.type}:{type:'search',container:o.container ?? nextContainer(r,r.containerSteps[0])};
   } else return null;
   const path=route(s,s.hero.at,room) ?? (o.type==='go' && o.step!==undefined?findRoute(s,s.hero.at,room,false,true):null);
   return path ? {path,step,after} : null;
 }
-export function nextContainer(r:Room) {
-  const opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i);
-  return r.containerSteps.findIndex((_,i)=>!opened.includes(i));
+export function nextContainer(r:Room,step:number,opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)) {
+  let best=-1;
+  for(const [i,x] of r.containerSteps.entries()) {
+    if(opened.includes(i)) continue;
+    const d=Math.abs(x-step), old=Math.abs(r.containerSteps[best]-step);
+    if(best<0 || d<old || d===old && x<r.containerSteps[best]) best=i;
+  }
+  return best;
 }
 
 export function check(s: GameState, order: Order): Refusal | null {
@@ -153,6 +158,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     return fighting(s)?'busyFighting':null;
   }
   if ('item' in order && order.type!=='pickUp') return checkItem(s,order);
+  if (fighting(s) && order.type==='edge' && order.method==='remove' && order.from===s.hero.at) return checkEdge(s,order);
   if (fighting(s) && order.type!=='go') return order.type==='pickUp'?'busyFighting':'fightFirst';
   if ('room' in order) {
     const r=s.rooms[order.room];
@@ -163,7 +169,7 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(r.sealed) return 'sealed';
       if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>RULES.steps)) return 'noRoute';
       if(fighting(s) && (r.id===s.hero.at || r.knowledge!=='cleared')) return 'fightFirst';
-      if(s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
+      if(!s.hero.ladder && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
     } else if(order.type==='search') {
       if(r.knowledge!=='cleared') return 'notCleared';
       if(r.draught && perception(s)<(hiddenAt(s,r.id)?.need ?? 0)) return 'sharperSenses';
@@ -171,6 +177,8 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(order.container!==undefined && (order.container<0 || order.container>=containerCount(r) ||
         (r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)).includes(order.container))) return 'alreadySearched';
       if(s.act.type==='search' && r.id===s.hero.at && (order.container===undefined || order.container===s.act.container)) return 'searchUnderway';
+    } else if(order.type==='rest') {
+      if(!r.camp) return 'noRoute';
     } else if(order.type==='camp') {
       if(r.knowledge!=='cleared') return 'notCleared';
       if(r.camp) return 'alreadyCamp';
@@ -204,15 +212,16 @@ export function check(s: GameState, order: Order): Refusal | null {
     const r=s.rooms[order.room]!;
     const left=r.searched?1:1-r.opened/searchSteps(r);
     const opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i);
-    const first=order.container ?? nextContainer(r);
+    const visited=[...opened,order.container ?? nextContainer(r,d.step)];
     let previous=d.step,inside=0;
-    for(let i=0;!r.searched && i<containerCount(r);i++) {
-      if(i===first || opened.includes(i)) continue;
-      inside+=Math.abs(previous-r.containerSteps[i]);previous=r.containerSteps[i];
+    while(!r.searched && visited.length<containerCount(r)) {
+      const i=nextContainer(r,previous,visited);
+      inside+=Math.abs(previous-r.containerSteps[i]);previous=r.containerSteps[i];visited.push(i);
     }
     if(s.hero.stamina+1e-8<travel+inside*RULES.walkCost/RULES.steps+RULES.searchCost*left) return 'searchStamina';
   }
   if(order.type==='edge' && s.hero.stamina+1e-8<travel+(edgeCost(s,order)?.stamina ?? 0) && (edgeCost(s,order)?.stamina ?? 0)>0) return 'tooTired';
+  if(order.type==='scout' && s.hero.stamina+1e-8<travel+RULES.scoutCost) return 'tooTired';
   if(order.type==='dig' && s.hero.stamina+1e-8<travel+RULES.digCost) return 'tooTired';
   return null;
 }
@@ -220,9 +229,11 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal=check(s,order);
   if(refusal) return refusal;
+  if(s.act.type==='rest') s.act={type:'idle'};
   if(order.type==='stop') { s.act={type:'idle'}; return null; }
   const d=destination(s,order);
-  if(d && (d.path.length || d.step!==s.hero.step) && !s.won) {
+  const removing=fighting(s) && order.type==='edge' && order.method==='remove';
+  if(!removing && d && (s.hero.ladder || d.path.length || d.step!==s.hero.step) && !s.won) {
     const retreat=fighting(s);
     if(retreat) {
       for(const f of foesAt(s,s.hero.at)) if(f.hp>0) f.hp=f.maxHp;
@@ -260,7 +271,9 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     else s.act = work;
     return null;
   }
+  const first=events.length;
   begin(s,d?.after ?? null,events);
+  if(order.type==='scout') updateViewers(s,events,first,false,false,false);
   return null;
 }
 
@@ -272,12 +285,13 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
     if (issue(s,after,events) === 'noFit' && after.type==='pickUp') events.push({type:'noRoom',item:after.item});
     return;
   }
+  if(after.type==='rest') {s.act={type:'rest'};return;}
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
     const room = s.rooms[h.at]!;
     room.searchFound ??= room.searchRoll < searchChance(s, room);
-    s.act = { type: 'search', container:after.container ?? nextContainer(room), t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
-  } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); s.act = { type: 'scout', room: after.room, t: 0 }; }
+    s.act = { type: 'search', container:after.container ?? nextContainer(room,h.step), t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
+  } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); look(s,after.room,events); }
   else if (after.type === 'dig') {
     s.act = {type:'idle'};
     const order = {type:'edge', from:h.at, to:after.room, method:'pickaxe'} as const;
@@ -285,6 +299,36 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
   }
   else if (h.supplies >= RULES.campSupplies && !s.rooms[h.at]!.camp) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
+}
+
+function look(s:GameState,id:RoomId,events:GameEvent[]) {
+  const h=s.hero,skill=h.scoutSkill;
+  if(++h.scoutUses % RULES.scoutsPerSkill===0 && skill<RULES.maxScoutSkill) {
+    h.scoutSkill++;
+    events.push({type:'scoutSkill',skill:h.scoutSkill});
+  }
+  const room = s.rooms[id]!;
+  const chance=RULES.scoutNotice[skill], roll=next(s.rng);
+  if (roll<chance && foesAt(s,id).some(f=>f.hp>0)) {
+    h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
+    arrive(s, room, events);
+    s.act = { type: 'fight', t: 0 };
+    events.push({ type: 'noticed', room: room.id });
+    enemyStrike(s, room, events);
+    return;
+  }
+  s.act={type:'idle'};
+  if(roll>=chance && roll<2*chance) {events.push({type:'lookFailed',room:id});return;}
+  const width = Math.max(0, RULES.maxScoutSkill - skill);
+  room.estLo = Math.max(1, (foesAt(s, room.id)[0]?.level ?? room.level) - int(s.rng, 0, width));
+  room.estHi = room.estLo + width;
+  const group = groupAt(s, room.id);
+  if (group) {delete group.blindEntry; group.estimate = [room.estLo, room.estHi];}
+  room.scouted = true;
+  if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
+  observe(s);
+  s.stats.scouted++;
+  events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: foesAt(s, room.id).length, kind: foesAt(s, room.id)[0]?.kind ?? '' });
 }
 
 function spend(s: GameState, cost: number, events: GameEvent[]): void {
@@ -312,6 +356,12 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   return events;
 }
 
+function walkCost(s:GameState,units:number,events:GameEvent[]) {
+  const share=units/RULES.steps;
+  if(exhausted(s)) s.hero.hp=Math.max(1,s.hero.hp-RULES.exhaustedWalkHp*share);
+  else spend(s,RULES.walkCost*share,events);
+}
+
 function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
   work.t += dt;
   if (work.t + 1e-9 < work.duration) return false;
@@ -337,7 +387,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'work':
       if (stepWork(s,act,dt,events)) s.act = {type:'idle'};
       return;
-    case 'idle': {
+    case 'idle': return;
+    case 'rest': {
       const room = s.rooms[h.at]!;
       if (room.camp) {
         h.stamina = Math.min(staminaLimit(s), h.stamina + RULES.campStaminaPerSec * dt);
@@ -348,18 +399,32 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'walk': {
       act.t+=dt;
       while(s.act===act) {
-        const stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
-        if(!stride) {begin(s,act.after,events);break;}
-        const fraction=Math.min(1,stride.units)/RULES.steps;
-        const duration=fraction*RULES.walkTime*(exhausted(s)?2:1);
-        if(act.t+1e-9<duration) break;
-        act.t=Math.max(0,act.t-duration);
-        if(exhausted(s)) h.hp=Math.max(1,h.hp-RULES.exhaustedWalkHp*fraction);
-        else spend(s,RULES.walkCost*fraction,events);
-        if(stride.units>1) {
-          act.ladderProgress=(act.ladderProgress ?? 0)+1;
-          if(act.ladderProgress<stride.units) continue;
+        let stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
+        const rungTime=RULES.walkTime/RULES.steps*(exhausted(s)?2:1);
+        if(!h.ladder && stride && stride.units>1) {
+          h.ladder={to:stride.room,rung:act.ladderProgress ?? 0,travelled:0};
           delete act.ladderProgress;
+        }
+        if(h.ladder) {
+          const ladder=h.ladder, onward=act.path[0]===ladder.to;
+          const remaining=onward?RULES.steps-ladder.rung:ladder.rung;
+          const distance=Math.min(act.t/rungTime,remaining,1-ladder.travelled);
+          ladder.rung+=onward?distance:-distance;
+          act.t=Math.max(0,act.t-distance*rungTime);
+          ladder.travelled+=distance;
+          if(ladder.travelled>=1-1e-8 || remaining-distance<=1e-8) {
+            walkCost(s,Math.round(ladder.travelled*1e9)/1e9,events);ladder.travelled=0;
+          }
+          if(remaining-distance>1e-8) {if(act.t>1e-9) continue;break;}
+          delete h.ladder;
+          if(!onward) continue;
+          stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:RULES.steps};
+        } else {
+          if(!stride) {begin(s,act.after,events);break;}
+          const duration=stride.units*rungTime;
+          if(act.t+1e-9<duration) break;
+          act.t=Math.max(0,act.t-duration);
+          walkCost(s,stride.units,events);
         }
         h.step=stride.step;
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
@@ -380,42 +445,13 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       }
       return;
     }
-    case 'scout': {
-      act.t += dt;
-      if (act.t < RULES.scoutTime) return;
-      const room = s.rooms[act.room]!;
-      if (foesAt(s, room.id).some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
-        h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
-        arrive(s, room, events);
-        s.act = { type: 'fight', t: 0 };
-        events.push({ type: 'noticed', room: room.id });
-        enemyStrike(s, room, events);
-        return;
-      }
-      const width = Math.max(0, RULES.maxScoutSkill - h.scoutSkill);
-      room.estLo = Math.max(1, (foesAt(s, room.id)[0]?.level ?? room.level) - int(s.rng, 0, width));
-      room.estHi = room.estLo + width;
-      const group = groupAt(s, room.id);
-      if (group) {delete group.blindEntry; group.estimate = [room.estLo, room.estHi];}
-      room.scouted = true;
-      if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
-      observe(s);
-      s.stats.scouted++;
-      events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: foesAt(s, room.id).length, kind: foesAt(s, room.id)[0]?.kind ?? '' });
-      h.scoutUses++;
-      if (h.scoutSkill < RULES.maxScoutSkill && h.scoutUses % RULES.scoutsPerSkill === 0) {
-        h.scoutSkill++;
-        events.push({ type: 'scoutSkill', skill: h.scoutSkill });
-      }
-      s.act = { type: 'idle' };
-      return;
-    }
+    case 'scout': look(s,act.room,events); return; // Finish an older save's paid look.
     case 'search': {
       act.t += dt;
       const room = s.rooms[h.at]!;
       const steps = searchSteps(room);
       if (!room.searched && act.t + 1e-9 >= (room.opened + 1) * RULES.searchTime / steps) {
-        const index = act.container ?? nextContainer(room);
+        const index = act.container ?? nextContainer(room,h.step);
         if (containerCount(room)) {
           room.openOrder ??= Array.from({length:room.opened},(_,i)=>i);
           room.openOrder.push(index); room.opened++;
@@ -437,7 +473,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         }
       }
       if (act.t + 1e-9 < RULES.searchTime) {
-        const next=nextContainer(room);
+        const next=nextContainer(room,h.step);
         if(room.opened && next>=0 && next<containerCount(room) && room.openOrder?.includes(act.container ?? -1)) {
           if(h.step===room.containerSteps[next]) act.container=next;
           else s.act={type:'walk',path:[],targetStep:room.containerSteps[next],t:0,via:null,after:{type:'search',container:next}};
@@ -475,7 +511,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
-      s.act = { type: 'idle' };
+      delete h.ladder;
+      s.act = { type: 'rest' };
       return;
     }
   }

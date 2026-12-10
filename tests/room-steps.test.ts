@@ -41,10 +41,10 @@ it('keeps the threshold safe, pays a blind fight once across retreat and reload'
   walk(0,8); walk(1,0); expect(s.stats.blind).toBe(0);
   expect(s.viewers.changes.some(c=>c.reasons.includes('blind'))).toBe(false);
   walk(1,1); expect(s.act.type).toBe('fight');
-  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(1);
+  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
   walk(0,8);Object.assign(s,JSON.parse(JSON.stringify(s)));walk(1,1);
   expect(s.act.type).toBe('fight');expect(s.stats.blind).toBe(1);
-  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(1);
+  expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
 });
 it('puts a moving group into the fight on arrival regardless of step',()=>{
   const s=createGame(4),g=s.groups[0]; s.groups=[g];
@@ -95,4 +95,49 @@ it('applies exhaustion to the next stride, including a partial ladder crossing',
   expect(h.hp).toBe(hp-2*RULES.exhaustedWalkHp/RULES.steps);
   const loaded=JSON.parse(JSON.stringify(s));advance(s,5);advance(loaded,5);
   expect(h.at).toBe(edge.b);expect(s).toEqual(loaded);
+});
+
+it.each([true,false])('redirects at rung three through reload, onward=%s',onward=>{
+  const s=floor(),edge=s.edges.find(e=>e.kind==='ladder' && !e.obstacle)!;
+  const start=s.rooms[edge.a],end=s.rooms[edge.b];
+  s.hero.at=start.id;s.hero.step=edgeStep(start,end);
+  const go={type:'go',room:end.id,step:edgeStep(end,start)} as const;
+  issue(s,go);advance(s,1.2); // third rung plus the fraction of a rung in the fixed tick
+  const rung=s.hero.ladder!.rung;expect(Math.floor(rung)).toBe(3);
+  const copy=JSON.parse(JSON.stringify(s)) as GameState;
+  for(const a of [s,copy]) {
+    expect(issue(a,onward?go:{type:'go',room:start.id,step:edgeStep(start,end)})).toBeNull();
+    expect(a.hero.ladder).toMatchObject({to:end.id,rung});
+    runWalk(a);
+    expect(a.hero.at).toBe(onward?end.id:start.id);
+    expect(a.hero.stamina).toBeCloseTo(100-(onward?RULES.steps:2*rung)*RULES.walkCost/RULES.steps,8);
+  }
+  expect(s).toEqual(copy);
+});
+it.each([[2,[2,1,0,3,4]],[3,[3,4,2,1,0]]])('continues from container %s by distance, breaking a tie downwards',(first,expected)=>{
+  const s=floor(),r=s.rooms[0];r.mark='cluttered';r.containerSteps=[1,2,4,6,7];s.hero.step=r.containerSteps[Number(first)];
+  expect(issue(s,{type:'search',room:r.id,container:Number(first)})).toBeNull();
+  advance(s,30);expect(r.openOrder).toEqual(expected);
+});
+it('a failed look learns nothing and can be repeated at once for six stamina',()=>{
+  const s=createGame(2),r=s.rooms[1],before=structuredClone(r);
+  s.hero.step=edgeStep(s.rooms[0],r);s.rng.s=0;
+  const events:import('../src/sim').GameEvent[]=[];
+  const look={type:'scout',room:1} as const;
+  expect(issue(s,look,events)).toBeNull();
+  expect(events).toContainEqual({type:'lookFailed',room:1});expect(r).toEqual(before);
+  s.rng.s=1;expect(issue(s,look,events)).toBeNull();
+  expect(events.some(e=>e.type==='scouted')).toBe(true);
+  expect([s.hero.scoutUses,s.hero.stamina,s.time]).toEqual([2,100-2*RULES.scoutCost,0]);
+});
+it('requires the tent for rest and interrupts it on walking or a group arrival',()=>{
+  const s=createGame(4),r=s.rooms[0],g=s.groups[0];s.groups=[];
+  s.hero.hp=8;s.hero.stamina=10;advance(s,2);expect([s.hero.hp,s.hero.stamina]).toEqual([8,10]);
+  expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);expect(s.act.type).toBe('rest');
+  advance(s,1);expect(s.hero.hp).toBeGreaterThan(8);expect(s.hero.stamina).toBeGreaterThan(10);
+  issue(s,{type:'go',room:0,step:r.campStep-1});runWalk(s);
+  const hp=s.hero.hp;advance(s,1);expect(s.hero.hp).toBe(hp);
+  issue(s,{type:'rest',room:0});runWalk(s);
+  Object.assign(g,{at:1,from:1,behaviour:'patrol',run:[1,0],direction:1,due:0});s.groups=[g];
+  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:0});expect(s.act.type).toBe('fight');
 });

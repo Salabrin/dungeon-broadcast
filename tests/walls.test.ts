@@ -232,19 +232,21 @@ it('sends nearby hunters to the excavation room only along open routes', () => {
   expect(distances.get(hunter.at)).toBe(2);
 });
 
-it('refuses new dismantling in a fight without pausing the enemy or paying a crate', () => {
+it('allows dismantling in a fight without pausing the enemy or paying a crate', () => {
   const s=boarded();
   const intruder=createGame(5).groups[0]!;
   intruder.at=s.hero.at; intruder.behaviour='sit';
   intruder.foes=[{kind:'rat',hp:90,maxHp:90,level:1,atk:1,xp:1}];
   s.groups=[intruder]; s.act={type:'fight',t:0}; s.hero.supplies=s.hero.stamina=0;
   expect(work(s,3,'build')).toBe('fightFirst');
-  expect(work(s,1,'remove')).toBe('fightFirst');
+  expect(work(s,1,'remove')).toBeNull();
+  const crates=s.gifts.crates.length;
   const events=advance(s,4);
-  expect(events).not.toContainEqual({type:'barricadeRemoved',room:2});
+  expect(s.gifts.crates).toHaveLength(crates);
+  expect(events).toContainEqual({type:'barricadeRemoved',room:2});
   expect(events.some(e=>e.type==='hurt')).toBe(true);
   expect(s.act.type).toBe('fight');
-  expect(edgeBetween(s,1,2)!.barricade).toBeDefined();
+  expect(edgeBetween(s,1,2)!.barricade).toBeUndefined();
 });
 
 it('replays work orders, events and the full floor through a mid-activity save', () => {

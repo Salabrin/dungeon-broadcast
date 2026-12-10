@@ -46,7 +46,6 @@ export const RULES = {
   steps: 8,
   engage: 3,
   walkTime: 3, // seconds to cross into the next room
-  scoutTime: 4,
   containers: { bare: 0, ordinary: 2, cluttered: 5 },
   searchTime: 6,
   searchCost: 8,

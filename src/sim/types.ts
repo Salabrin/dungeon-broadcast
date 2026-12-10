@@ -106,7 +106,7 @@ export interface Edge {
   kind: 'door' | 'ladder' | 'wall';
 }
 
-export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search'; container?:number } | null;
+export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
 export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
 
@@ -114,7 +114,7 @@ export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration:
 
 export type Activity =
   | EdgeWork
-  | { type: 'idle' }
+  | { type: 'idle' } | { type: 'rest' }
   | { type: 'walk'; targetStep?:number; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
@@ -151,6 +151,7 @@ export type ItemOrder =
   | {type:'merge'; item:number; target:number};
 
 export interface Hero {
+  ladder?: { to:RoomId; rung:number; travelled:number };
   step:number;
   level: number;
   xp: number;
@@ -196,6 +197,7 @@ export type Order =
   | { type: 'scout'; room: RoomId; from?:RoomId }
   | { type: 'dig'; room: RoomId }
   | { type: 'search'; room: RoomId; container?:number }
+  | { type: 'rest'; room: RoomId }
   | { type: 'camp'; room: RoomId }
   | ItemOrder;
 
@@ -228,6 +230,7 @@ export type GameEvent =
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }

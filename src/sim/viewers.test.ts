@@ -1,6 +1,6 @@
+import {edgeStep} from './positions';
 import { describe, expect, it } from 'vitest';
 import { createGame, issue, advance } from './game';
-import {edgeStep} from './positions';
 import { grant } from './pack';
 import { maxHp } from './rules';
 import type { GameEvent, GameState } from './types';
@@ -37,10 +37,9 @@ describe('win table', () => {
       s.viewers.kinds = [kind];
       s.viewers.streak = streak;
       expect(issue(s,{type:'go',room:1})).toBeNull();
-      const blindPercent=blind && gap>-2?3:0;
-      expect(changes(advance(s,3)).map(c=>[c.reasons,c.amount])).toEqual(blindPercent?[[['blind'],6]]:[]);
+      expect(changes(advance(s,3))).toHaveLength(0);
       expect(s.viewers.fight?.blind).toBe(blind);
-      expect(changes(advance(s,2))).toEqual([expect.objectContaining({room:1,amount:Math.round((200+blindPercent*2)*(percent-blindPercent)/100)})]);
+      expect(changes(advance(s,2))).toEqual([expect.objectContaining({room:1,amount:percent*2})]);
       expect(changes(advance(s,1))).toHaveLength(0);
     });
   }
@@ -48,7 +47,7 @@ describe('win table', () => {
     const {s,g} = arena();
     Object.assign(g.foes[0]!,{level:3,xp:40});
     issue(s,{type:'go',room:1}); advance(s,3);
-    expect(changes(advance(s,2)).map(c=>c.reasons)).toEqual([['levelUp'],['win','farAbove']]);
+    expect(changes(advance(s,2)).map(c=>c.reasons)).toEqual([['levelUp'],['win','blind','farAbove']]);
   });
 });
 
@@ -60,7 +59,7 @@ describe('other changes and the quiet clock', () => {
     [{type:'searched',room:1,found:true},1], [{type:'searched',room:1,found:false},0],
     [{type:'ko'},-20], [{type:'clear',room:1,empty:true},0], [{type:'pickedUp',room:1},0],
     [{type:'scouted',room:1,lo:1,hi:1,foes:0,kind:''},0], [{type:'campBuilt',room:1},0],
-    [{type:'enter',room:1,foes:1,kind:'rat',blind:true},6],
+    [{type:'enter',room:1,foes:1,kind:'rat',blind:true},0],
   ];
   it.each(rows)('applies %j once and restarts quiet', (e,amount) => {
     const {s} = arena();
@@ -121,6 +120,7 @@ describe('other changes and the quiet clock', () => {
   });
   it('camp rest and building a camp each end the win streak', () => {
     const {s} = arena(); s.viewers.streak = 2;
+    s.hero.step=s.rooms[0].campStep;issue(s,{type:'rest',room:0});
     advance(s,0.1); expect(s.viewers.streak).toBe(0);
     s.rooms[0]!.camp = false; s.viewers.streak = 2;
     issue(s,{type:'camp',room:0}); advance(s,9);
@@ -136,7 +136,7 @@ describe('interrupted and saved fights', () => {
       g.foes = [first,{...first,kind:'bat'},{...first,kind:'bat'}];
       s.viewers.streak = 2;
       issue(s,{type:'go',room:1});
-      expect(changes(advance(s,3)).map(c=>[c.kind,c.amount])).toEqual([[undefined,6],['rat',2],['bat',2]]);
+      expect(changes(advance(s,3)).map(c=>[c.kind,c.amount])).toEqual([['rat',2],['bat',2]]);
       let events:GameEvent[] = [];
       if (outcome === 'ko') {
         s.hero.hp = 1;
@@ -148,10 +148,10 @@ describe('interrupted and saved fights', () => {
         expect(issue(s,{type:'go',room:0},events)).toBeNull();
         advance(s,3);
       }
-      expect(changes(events).map(c=>c.amount)).toEqual([outcome === 'ko' ? -21 : outcome === 'retreat' ? -6 : -2]);
+      expect(changes(events).map(c=>c.amount)).toEqual([outcome === 'ko' ? -20 : outcome === 'retreat' ? -6 : -2]);
       expect(s.viewers.streak).toBe(0);
       expect(s.viewers.quietSteps).toBeLessThan(150);
-      advance(s,12);
+      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,12);
       expect(issue(s,{type:'go',room:1})).toBeNull();
       expect(changes(advance(s,3))).toHaveLength(0);
       const copy:GameState = JSON.parse(JSON.stringify(s));

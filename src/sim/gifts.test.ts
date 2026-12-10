@@ -75,7 +75,7 @@ function fight(s:GameState, gap:number, blind:boolean, hp:number, streak=0) {
   return pulse(s,{type:'fightWon',room:0})[0]!;
 }
 it.each([
-  ['showGloves',0,false,1,2,3],['crowdCleaver',1,false,1,0,11],
+  ['showGloves',0,false,1,2,3],['sequinVest',0,true,1,0,11],['crowdCleaver',1,false,1,0,11],
   ['dareBuckle',0,false,.24,0,17],['dareBuckle',0,false,.09,0,33],
 ] as const)('%s modifies only its win row',(def,gap,blind,hp,streak,amount)=>{
   const s=createGame(1); wear(s,def);
@@ -85,13 +85,9 @@ it.each([
 it('adds two different effects once each even after merging',()=>{
   const s=createGame(1); const vest=wear(s,'sequinVest'); wear(s,'crowdCleaver');
   expect(issue(s,{type:'merge',item:grant(s,'sequinVest').id,target:vest.id})).toBeNull();
-  expect(vest.level).toBe(1); s.viewers.count=200;s.viewers.kinds=[s.groups[0].foes[0].kind];
-  const entry={type:'enter',room:s.groups[0].at,foes:1,kind:s.groups[0].foes[0].kind,blind:true} as const;
-  expect(pulse(s,entry)[0]).toMatchObject({amount:10,reasons:['blind'],marks:['sequinVest']});
-  expect(fight(s,1,true,1)).toMatchObject({amount:11,marks:['crowdCleaver']});
+  expect(vest.level).toBe(1); expect(fight(s,1,true,1)).toMatchObject({amount:21,marks:['sequinVest','crowdCleaver']});
   issue(s,{type:'takeOff',item:vest.id});
-  s.viewers.count=200;expect(pulse(s,entry)[0]).toMatchObject({amount:6,reasons:['blind']});
-  expect(fight(s,1,true,1)).toMatchObject({amount:11,marks:['crowdCleaver']});
+  expect(fight(s,1,true,1)).toMatchObject({amount:17,marks:['crowdCleaver']});
 });
 it('doubles first-kind only and amplifies qualifying gains and losses with the halberd',()=>{
   const s=createGame(3);s.viewers.count=200; wear(s,'paintedPot');wear(s,'headlineHalberd');

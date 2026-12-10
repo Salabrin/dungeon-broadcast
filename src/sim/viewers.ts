@@ -94,10 +94,6 @@ function startFight(s: GameState, events: GameEvent[], room: number, blind: bool
   if (!foes.length) return;
   s.viewers.fight = {gap:Math.max(...foes.map(f => f.level)) - s.hero.level,
     boss:foes.some(f => f.kind === BOSS.kind), blind};
-  if (blind && s.viewers.fight.gap > -V.levelGap) {
-    const vest=worn(s,'sequinVest');
-    change(s,events,room,V.blind+(vest?G.vestBonus:0),['blind'],undefined,Infinity,vest?['sequinVest']:[]);
-  }
   for (const {kind} of foes) {
     if (s.viewers.kinds.includes(kind)) continue;
     s.viewers.kinds.push(kind);
@@ -116,6 +112,7 @@ function wonFight(s: GameState, events: GameEvent[], room: number) {
   }
   const parts: (keyof Pick<typeof V, 'gatekeeper'|'win'|'blind'|'farAbove'|'above'|'criticalWin'|'lowWin'|'streak'>)[] =
     [fight.boss ? 'gatekeeper' : 'win'];
+  if (fight.blind) parts.push('blind');
   if (fight.gap >= V.levelGap) parts.push('farAbove');
   else if (fight.gap > 0) parts.push('above');
   const health = s.hero.hp / maxHp(s.hero.level);
@@ -127,6 +124,7 @@ function wonFight(s: GameState, events: GameEvent[], room: number) {
   function add(def:string,extra:number) {
     if (worn(s,def)) { percent+=extra; marks.push(def); }
   }
+  if (parts.includes('blind')) add('sequinVest',G.vestBonus);
   if (parts.includes('streak')) add('showGloves',G.gloveBonus);
   if (fight.gap>0) add('crowdCleaver',G.cleaverBonus);
   for (const close of ['criticalWin','lowWin'] as const)
@@ -145,11 +143,11 @@ export function leaking(s: GameState) {
 }
 
 /** Consume only this fixed step's game events, including fights on already-cleared ground. */
-export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean, walking = s.act.type === 'walk') {
+export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean, walking = s.act.type === 'walk', clock = true) {
   const v = s.viewers;
-  tickSurge(s);
+  if (clock) tickSurge(s);
   let active = inFight || s.act.type === 'fight';
-  if (s.act.type === 'idle' && s.rooms[s.hero.at]!.camp) v.streak = 0;
+  if (s.act.type === 'rest') v.streak = 0;
   for (let i = first, end = events.length; i < end; i++) {
     const e = events[i]!;
     switch (e.type) {
@@ -182,7 +180,7 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
     active = true;
   }
   if (active) { resetQuiet(s); return; }
-  if (walking && worn(s,'bellBoots')) return;
+  if (!clock || walking && worn(s,'bellBoots')) return;
   v.quietSteps++;
   if (leaking(s) && (v.quietSteps - quietStart(s)) % interval === 0)
     v.quietLost -= change(s, events, s.hero.at, V.quietLoss, ['quiet'], undefined, quietBudget(v));
