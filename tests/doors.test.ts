@@ -1,5 +1,8 @@
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
+import priorDraws from './fixtures/p16-door-draws.json';
+import {staysAtPeep,doorwayChoices} from '../src/ui/roomInput';
+import {logLine} from '../src/ui/strings';
 import fingerprints from './fixtures/p16-main-floors.json';
 import {generateFloor} from '../src/sim/floorgen';
 import {BOSS,FOES} from '../src/sim/content';
@@ -7,21 +10,39 @@ import {advance,check,createGame,edgeBetween,edgeStep,hearExcavation,hearing,iss
 
 it('preserves all 30 main floors and its RNG while distributing leaves on a separate stream',()=>{
   expect(RULES.doorTime).toBe(.75);
-  let doors=0,shut=0;
+  let doors=0,hatches=0,shutDoors=0,shutHatches=0,opened=0,whole=0,part=0,none=0;
   fingerprints.forEach((expected,i)=>{
     const rng={s:i+1}, {rooms,groups,passages,edges}=generateFloor(rng);
+    const onRoute=new Set();
+    for(const g of groups.filter(g=>g.behaviour==='patrol')) {
+      const legs=g.run.slice(1).map((b,j)=>{
+        const a=g.run[j];
+        return edges.find(e=>e.a===a && e.b===b || e.a===b && e.b===a)!;
+      });
+      for(const leg of legs) onRoute.add(leg);
+      const blocked=legs.findIndex(e=>e.obstacle || e.door?.state==='shut');
+      if(blocked<0) whole++;
+      else if(blocked===0) none++;
+      else part++;
+    }
+    let draw=0;
     for(const e of edges) {
       if(e.kind==='wall'||e.obstacle) expect(e.door).toBeUndefined();
       else {
         expect(e.door?.hp).toBe(10);
-        if(e.kind==='ladder') expect(e.door?.state).toBe('shut');
-        else {doors++;if(e.door?.state==='shut') shut++;}
+        const wasShut=e.kind==='ladder' || priorDraws[i][draw++]==='S';
+        expect(e.door?.state).toBe(onRoute.has(e) || !wasShut ? 'open' : 'shut');
+        if(wasShut && onRoute.has(e)) opened++;
+        if(e.kind==='ladder') {hatches++;if(e.door?.state==='shut') shutHatches++;}
+        else {doors++;if(e.door?.state==='shut') shutDoors++;}
       }
       delete e.door;
     }
+    expect(draw).toBe(priorDraws[i].length);
     expect(createHash('sha256').update(JSON.stringify({rooms,groups,passages,edges,rng})).digest('hex')).toBe(expected);
   });
-  expect(shut/doors).toBeGreaterThanOrEqual(.4);expect(shut/doors).toBeLessThanOrEqual(.6);
+  expect({opened,shutHatches,hatches,shutDoors,doors,whole,part,none}).toEqual(
+    {opened:117,shutHatches:127,hatches:180,shutDoors:259,doors:630,whole:103,part:8,none:3});
   expect([...FOES,BOSS].filter(f=>f.opensDoors).map(f=>f.kind).sort()).toEqual(['armour','gatekeeper','imp','squatter','warden']);
 });
 
@@ -170,3 +191,44 @@ it('remembers a real sighting while Mara closes two doors and moves out of the l
   if(hunter.at===s.hero.at) expect([hunter.trail,s.act.type]).toEqual([3,'fight']);
   else {advance(s,24);expect([hunter.hunting,hunter.at]).toEqual([false,0]);}
 });
+
+it('spends a crate on starting boards and shuts the open leaf only when they finish',()=>{
+  const {s,e,order}=face();e.door!.state='open';
+  const crates=s.hero.supplies;
+  expect(order('build')).toBeNull();
+  expect(s.hero.supplies).toBe(crates-RULES.barricadeCost);
+  advance(s,RULES.barricadeTime/2);
+  expect([e.door!.state,e.barricade]).toEqual(['open',undefined]);
+  expect(issue(s,{type:'stop'})).toBeNull();advance(s,RULES.barricadeTime);
+  expect([e.door!.state,e.barricade,s.hero.supplies]).toEqual(['open',undefined,crates-RULES.barricadeCost]);
+  expect(order('build')).toBeNull();advance(s,RULES.barricadeTime);
+  expect([e.door!.state,e.barricade]).toEqual(['shut',{}]);
+});
+
+it.each(['door','hatch','barricade'] as const)('reports the actual %s when a visible patrol turns',barrier=>{
+  const {s,a,b,e,group}=pursuer('rat',1,barrier==='hatch'?'ladder':'door');
+  Object.assign(group,{behaviour:'patrol',run:[b.id,a.id],direction:1,estimate:[1,1]});
+  if(barrier==='barricade') e.barricade={};
+  Object.assign(b,{visible:true,scouted:true,knowledge:'scouted'});
+  const turn=advance(s,.1).find(event=>event.type==='patrolTurn');
+  expect(turn).toBeDefined();
+  expect(logLine(turn!,()=> 'Stores')?.[0]).toBe('A patrol turns back at the '+barrier+' in Stores.');
+  expect([group.at,group.direction]).toEqual([b.id,-1]);
+});
+
+it('offers look, close and boards on the open hatch, with look aimed through it',()=>{
+  const {s,a,b,e}=face('ladder');e.door!.state='open';observe(s);
+  const choices=doorwayChoices(s,a.id,b.id);
+  expect(choices.map(c=>c.label)).toEqual(['Look first','Close','Board up']);
+  expect(choices[0].order).toEqual({type:'scout',from:a.id,room:b.id});
+});
+
+it.each([[1,'scouted',true],[12,'lookFailed',true],[7,'noticed',false]] as const)(
+  'keeps peep choices at the face only for a standing outcome (%s, %s)',(seed,outcome,keep)=>{
+    const {s,a,b}=pursuer('rat',1);s.rng.s=seed;
+    const order={type:'scout',from:a.id,room:b.id} as const;
+    const events:import('../src/sim').GameEvent[]=[];
+    const refusal=issue(s,order,events);
+    expect(refusal).toBeNull();expect(events.map(e=>e.type)).toContain(outcome);
+    expect(staysAtPeep(s,order,refusal)).toBe(keep);
+  });

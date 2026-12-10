@@ -195,6 +195,15 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   for (const edge of edges) if (edge.kind!=='wall' && !edge.obstacle) {
     edge.door={state:edge.kind==='ladder' || chance(doors,RULES.shutChance)?'shut':'open', hp:RULES.doorHp};
   }
+  // Open patrol routes after every original door draw, including shared stretches and routes past rubble.
+  for (const group of groups) {
+    if (group.behaviour !== 'patrol') continue;
+    for (let i = 1; i < group.run.length; i++) {
+      const a = group.run[i - 1], b = group.run[i];
+      const edge = edges.find(e => e.a === a && e.b === b || e.a === b && e.b === a);
+      if (edge?.door) edge.door.state = 'open';
+    }
+  }
   return { rooms, edges, groups, passages };
 }
 

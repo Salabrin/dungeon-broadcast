@@ -218,7 +218,9 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       if (dest !== undefined && (!neighbours(s,g.at).some(n => n.room.id === dest) ||
           edge?.door?.state==='shut' && !canOpen(g))) {
         g.direction *= -1;
-        if ((edge?.barricade || edge?.door?.state==='shut') && g.estimate && knowsContents(s.rooms[g.at]!) && s.rooms[g.at]!.visible) events.push({type:'patrolTurn',room:g.at});
+        if ((edge?.barricade || edge?.door?.state==='shut') && g.estimate && knowsContents(s.rooms[g.at]!) && s.rooms[g.at]!.visible) {
+          events.push({type:'patrolTurn',room:g.at,face:edge.barricade ? undefined : edge.kind === 'ladder' ? 'hatch' : 'door'});
+        }
         continue;
       }
     } else {

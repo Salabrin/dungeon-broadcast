@@ -137,7 +137,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
   switch (e.type) {
     case 'viewers': case 'fightWon': case 'pickedUp': case 'crateOpened': return null;
     case 'doorStop': return null;
-    case 'patrolTurn': return ['A patrol turns back at the barricade in '+roomName(e.room)+'.',''];
+    case 'patrolTurn': return ['A patrol turns back at the '+(e.face ?? 'barricade')+' in '+roomName(e.room)+'.',''];
     case 'attackStart': return [walls.attack(roomName(e.room),e.face), 'bad'];
     case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
     case 'barricadeBuilt': return ['Mara secures the barricade.', 'good'];

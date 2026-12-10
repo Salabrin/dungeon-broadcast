@@ -1,4 +1,4 @@
-import {check,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
 import {failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
@@ -22,11 +22,16 @@ export function doorwayChoices(s:GameState,from:number,to:number) {
   if(edge.door?.state==='shut') return [toggle('open'),{label:names.peep,symbol:'◉',order:{type:'scout',from,room:to} as Order},board];
   if(s.rooms[to].knowledge==='unknown' && edge.kind!=='ladder') choices.push({label:names.go,symbol:'→',
     order:{type:'go',through:from,room:to,step:edgeStep(s.rooms[to],s.rooms[from])}});
-  if(edge.kind!=='ladder' || edge.door?.state==='broken' || !edge.door)
-    choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
+  choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
   if(edge.door?.state==='open') choices.push(toggle('close'));
   choices.push(board);
   return choices;
+}
+
+// A peep resolves immediately at the selected face. Contact moves Mara into the other room.
+export function staysAtPeep(s:GameState,order:Order,refusal:Refusal|null) {
+  return !refusal && order.type==='scout' && s.act.type==='idle' && s.hero.at===order.from &&
+    edgeBetween(s,s.hero.at,order.room)?.door?.state==='shut';
 }
 
 export function createRoomInput(map:HTMLElement,host:Host) {
@@ -176,7 +181,12 @@ export function createRoomInput(map:HTMLElement,host:Host) {
           b.onpointercancel=()=>{clearTimeout(press);choiceName='';};
           b.onpointerup=()=>clearTimeout(press);
           b.oncontextmenu=e=>e.preventDefault();
-          b.onclick=()=>{if(held){held=false;choiceName=label;return;} choiceName='';message='';refusal=host.order(o);selected=d.key;door=undefined;menu.hidden=true;};menu.append(b);
+          b.onclick=()=>{
+            if(held){held=false;choiceName=label;return;}
+            choiceName='';message='';refusal=host.order(o);selected=d.key;
+            if(!staysAtPeep(host.state(),o,refusal)){door=undefined;menu.hidden=true;}
+          };
+          menu.append(b);
         };
         for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
       }

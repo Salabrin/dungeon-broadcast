@@ -297,11 +297,7 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     const obstacle = obstacleAt(s,order.from,order.to);
     if (obstacle === 'wall' || obstacle === 'cracked') wallSpike(s,events,order.from,order.to);
     if (obstacle) hearExcavation(s);
-    if (order.method === 'build') {
-      s.hero.supplies -= RULES.barricadeCost;
-      const door=edgeBetween(s,order.from,order.to)?.door;
-      if(door?.state==='open') {door.state='shut';observe(s);}
-    }
+    if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
     const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0,
       ...(order.method==='pickaxe' ? {toolId:usablePickaxe(s)!.id} : {})};
     if (s.act.type === 'fight') s.act.removal = work;
