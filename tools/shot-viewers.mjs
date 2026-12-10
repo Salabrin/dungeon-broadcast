@@ -12,7 +12,7 @@ function playedStates() {
   for (let seed=1;seed<=30;seed++) {
     const s = createGame(seed);
     while (!s.won && s.time < 1800) {
-      if (s.act.type === 'idle') { equipBest(s); chooseCareful(s,true,'bold'); }
+      if (s.act.type === 'idle' || s.act.type === 'rest') { equipBest(s); chooseCareful(s,true,'bold'); }
       const before = s.act.type === 'fight' && (!found.gain || !found.loss) ? structuredClone(s) : null;
       const events = advance(s,0.5);
       for (const e of events.filter(e=>e.type === 'viewers')) {
@@ -29,7 +29,7 @@ function playedStates() {
 }
 const previous = createGame(7);
 delete previous.viewers;
-await capture('p10-viewers',11,{v:9,state:previous},async({open,folder,summary,clock})=>{
+await capture('p10-viewers',12,{v:9,state:previous},async({open,folder,summary,clock})=>{
   const states = playedStates();
   const shot = (p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const fresh = await open(createGame(1));

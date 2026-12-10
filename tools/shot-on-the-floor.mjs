@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames} from './capture.mjs';
+import {capture,frames,selectRoom,approach} from './capture.mjs';
 
 const {createGame,grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -9,18 +9,18 @@ const bounds=(p,selector)=>p.$eval(selector,el=>el.getBoundingClientRect().toJSO
 const step=(p,t)=>p.evaluate(t=>window.__game.advance(t),t);
 
 function workshop() {
-  const s=createGame(7);s.hero.at=2;s.groups=[];
+  const s=createGame(7);s.hero.at=2;s.hero.step=1;s.groups=[];
   Object.assign(s.rooms[2],{name:'workshop',knowledge:'cleared',visited:true,camp:false,
     searched:false,opened:0,mark:'cluttered',searchRoll:0,pouchCache:true,searchDraught:'health'});
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());
     if(reduced) await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
-    await wait(750);await p.click('.map-action[data-action=search]');
+    await wait(750);await p.click('[data-thing="container-2-0"]');
     await p.evaluate(()=>{
       // Sample the live CSS flight while its hit target is still above the floor.
       const observer=new MutationObserver(()=>{
@@ -32,7 +32,7 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
         observer.disconnect();
       });
       observer.observe(document.querySelector('.floor-layer'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-      window.__game.advance(6);
+      window.__game.advance(10);
     });
     await p.waitForSelector('.ground-item.hop');await frames(p);
     const flight=await p.$eval('.ground-item.hop',el=>({
@@ -45,7 +45,7 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     else assert.ok(flight.lift>10);
     await shot(p,reduced?'03-reduced-fade':'01-mid-arc');
     const selector='.ground-item[data-item="'+flight.id+'"]';
-    await p.click(selector);
+    await p.click(selector);await approach(p);
     if(flight.def==='pouch')assert.equal(await p.evaluate(()=>window.__game.state().hero.pouch),true);
     else assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id)?.place.type,flight.id),'pack');
     await p.waitForFunction(id=>!document.querySelector('.ground-item[data-item="'+id+'"]'),{},flight.id);
@@ -57,11 +57,11 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
 
   // Also hit the moving target on the compositor clock, without pausing its animation for a PNG.
   const moving=await open(workshop());await wait(750);
-  await moving.click('.map-action[data-action=search]');
+  await moving.click('[data-thing="container-2-0"]');
   const aim=await moving.evaluate(async()=>{
     const sample=()=>new Promise(resolve=>requestAnimationFrame(resolve));
     const game=window.__game;
-    game.advance(6);
+    game.advance(10);
     for(let frame=0;frame<60;frame++){
       await sample();
       const el=document.querySelector('.ground-item.hop');
@@ -73,7 +73,7 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
     }
     throw Error('The search did not produce a running floor flight');
   });
-  await moving.mouse.click(aim.x,aim.y);
+  await moving.mouse.click(aim.x,aim.y);await approach(moving);
   await moving.waitForFunction(id=>!window.__game.state().hero.items.some(i=>i.id===id && i.place.type==='floor'),{},aim.id);
   summary.liveClick=await moving.evaluate(()=>window.livePickup);
   assert.equal(summary.liveClick.state,'running');assert.ok(summary.liveClick.time<440 && summary.liveClick.lift>5);
@@ -81,12 +81,12 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
 
   const s=workshop(),layout=[];
   function loose(def,x,row=0) {
-    const i=grant(s,def);i.place={type:'floor',room:2};layout.push({id:i.id,room:2,x,row,size:24});return i;
+    const i=grant(s,def);i.step=Math.round((x-27)/22);i.place={type:'floor',room:2};layout.push({id:i.id,room:2,x,row,size:24});return i;
   }
   const belt=loose('belt',145,2);
   loose('headlineHalberd',207);loose('pot',80);loose('ring',39);
   for(const [tier,def] of [['rare','crowdCleaver'],['common','ribbon']])
-    s.gifts.crates.push({id:s.gifts.crates.length,tier,def,room:2,pending:false,opened:false});
+    s.gifts.crates.push({id:s.gifts.crates.length,tier,def,step:tier==='rare'?3:5,room:2,pending:false,opened:false});
   s.hero.stamina=0;s.time=71;
   s.viewers.changes=[
     {time:12,room:2,total:114,amount:14,reasons:['blind','win'],big:true},
@@ -145,14 +145,16 @@ await capture('p14-on-the-floor',11,{v:9},async({open,folder,summary,clock})=>{
   await step(walk,2);await frames(walk);
   assert.equal(await walk.evaluate(()=>window.__game.state().act.type),'walk');
   await shot(walk,'13-dragging-step');
-  await step(walk,4);await frames(walk);
+  await approach(walk);
   assert.ok(await walk.$('.map-badge:not([hidden])'));
   await step(walk,.5);await frames(walk);
+  assert.ok(await walk.$('.map-badge:not([hidden])'));
+  await walk.click('[data-thing="camp-1"]');await approach(walk);await step(walk,.5);await frames(walk);
   assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
   const entry=createGame(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
   const q=await open(entry);assert.equal(await q.$('.ground-item'),null);
-  await q.click('.map-action[data-action=through][data-to="1"]');await step(q,3);await frames(q);
+  await selectRoom(q,1);await step(q,3);await frames(q);
   assert.equal(await q.evaluate(()=>window.__game.state().hero.at),1);
   const rest=()=>q.$eval('.ground-item',el=>{
     const g=window.__game,c=g.roomPoint(1),map=document.querySelector('#map').getBoundingClientRect(),r=el.getBoundingClientRect();

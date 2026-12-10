@@ -143,11 +143,11 @@ export function leaking(s: GameState) {
 }
 
 /** Consume only this fixed step's game events, including fights on already-cleared ground. */
-export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean, walking = s.act.type === 'walk') {
+export function updateViewers(s: GameState, events: GameEvent[], first: number, inFight: boolean, walking = s.act.type === 'walk', clock = true) {
   const v = s.viewers;
-  tickSurge(s);
+  if (clock) tickSurge(s);
   let active = inFight || s.act.type === 'fight';
-  if (s.act.type === 'idle' && s.rooms[s.hero.at]!.camp) v.streak = 0;
+  if (s.act.type === 'rest') v.streak = 0;
   for (let i = first, end = events.length; i < end; i++) {
     const e = events[i]!;
     switch (e.type) {
@@ -180,7 +180,7 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
     active = true;
   }
   if (active) { resetQuiet(s); return; }
-  if (walking && worn(s,'bellBoots')) return;
+  if (!clock || walking && worn(s,'bellBoots')) return;
   v.quietSteps++;
   if (leaking(s) && (v.quietSteps - quietStart(s)) % interval === 0)
     v.quietLost -= change(s, events, s.hero.at, V.quietLoss, ['quiet'], undefined, quietBudget(v));

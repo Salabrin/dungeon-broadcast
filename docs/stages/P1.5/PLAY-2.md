@@ -1,0 +1,8 @@
+# P1.5: Gilad's second play notes, 2026-12-10
+
+After playing `2df6490` (both fix rounds). He ended with "Otherwise approve", so P1.5 is accepted and none of these is a fix. His words, then where each one goes. Nothing here is a brief.
+
+1. "Lets have the hatch be a sepearte highlight and action from the ladder (so you can have a close/open/barricade options on hatches)" → the next stage, doors and hatches that shut. With his earlier note (hatches start closed, with peek and open): a hatch is its own thing to hover and click, apart from its ladder.
+2. "I think this is the wrong approach for breakable walls/ceiling/floor, rather than have highlighted spots we should have a hotkey/button for pickaxe that you can then select any spot with" → the holes stage on the ROADMAP, with his earlier note (break through at any spot). Planner's reading: a pickaxe mode, entered by a button or a key, in which any wall, floor or ceiling step can be picked; the marked spots go.
+3. "Rather than having a number time when search let's do a radial bar" → carried into the next stage's brief as a display item: a ring that fills over the thing she works on, in place of the seconds. Planner's reading: for every kind of work that shows a count today, not only a search.
+4. "What is this "mara feels a a draught" thing? If it's intended to indicate intuiotion in play it doesn't it's too vague to understand what it's meant to signify. Let's add to the backlog to research how other games do these types of this systems" → backlog on the ROADMAP: research how other games signal a hunch or a hidden thing, then a proposal. Today the line means a hidden passage leads out of this room and her senses are not yet sharp enough to find it.

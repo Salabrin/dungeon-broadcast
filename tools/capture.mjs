@@ -4,6 +4,7 @@ import {preview} from 'vite';
 import puppeteer from 'puppeteer-core';
 
 export async function capture(stage, version, legacy, inspect) {
+  if(process.env.SHOT_SUITE && !process.env.SHOT_SUITE.split(',').includes(stage)) return;
   const folder = 'artifacts/shots/'+stage+'-'+new Date().toISOString().replace(/[:.]/g,'-');
   mkdirSync(folder,{recursive:true});
   const server = await preview({configFile:false,preview:{host:'127.0.0.1',port:0}});
@@ -17,6 +18,7 @@ export async function capture(stage, version, legacy, inspect) {
       args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader']:[])],defaultViewport:{width:1440,height:900}});
     async function open(save) {
       const page = await browser.newPage();
+      page.setDefaultTimeout(7000);
       page.on('pageerror', e => errors.push(String(e)));
       page.on('console', m => {if(m.type()==='error') errors.push(m.text());});
       await page.evaluateOnNewDocument(raw => {
@@ -46,7 +48,7 @@ export async function capture(stage, version, legacy, inspect) {
     });
     assert.deepEqual(summary.replacement,{version,rooms:32,time:0,cleared:0});
     summary.stamp = (await old.$eval('#build',el=>el.textContent)).split(' · ')[0];
-    await old.close();
+
     async function clock(page) {
       await page.evaluate(()=>window.__game.setSpeed(1));
       summary.rate = await page.evaluate(async()=> {
@@ -61,7 +63,9 @@ export async function capture(stage, version, legacy, inspect) {
       await page.evaluate(()=>window.__game.setSpeed(0));
       assert.equal(summary.rate.toFixed(2),'1.00','real-time clock');
     }
-    await inspect({open:(s,layout)=>open({v:version,state:s,layout}),folder,summary,clock});
+    await inspect({open:(s,layout)=>open({v:version,roomFix:1,state:s,layout}),folder,summary,clock});
+    if(summary.rate===undefined) await clock(old);
+    await old.close();
     assert.deepEqual(errors,[]);
   } catch(e) {errors.push(e.stack ?? String(e)); process.exitCode=1;}
   finally {
@@ -74,7 +78,7 @@ export async function capture(stage, version, legacy, inspect) {
 
 export const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 
-export async function selectRoom(p,id) {
+export async function selectRoom(p,id,step=4) {
   const coords=()=>p.evaluate(id=>{
     const b=document.querySelector('#map canvas').getBoundingClientRect(), c=window.__game.roomPoint(id);
     return {x:b.x+c.x,y:b.y+c.y-22,l:b.left,t:b.top,w:b.width,h:b.height};
@@ -83,15 +87,16 @@ export async function selectRoom(p,id) {
     const a=await coords();
     if(a.x>a.l+85 && a.x<a.l+a.w-85 && a.y>a.t+50 && a.y<a.t+a.h-60) {
       // Click exposed canvas within the room, away from icons.
-      const spot=await p.evaluate(({a,id})=>{
+      const spot=await p.evaluate(({a,id,step})=>{
         const c=window.__game.roomPoint(id),rooms=window.__game.state().rooms;
         const other=rooms.find(r=>r.col!==rooms[id].col);
         const zoom=(window.__game.roomPoint(other.id).x-c.x)/((other.col-rooms[id].col)*246);
-        for(const dy of [-40,-12,0,20,45]) for(const dx of [0,-40,40,-85,85]) {
+        for(const dy of [-40,-12,0,20,45]) {
+          const dx=27+22*step-115;
           const x=a.l+c.x+dx*zoom,y=a.t+c.y+dy*zoom;
           if(document.elementFromPoint(x,y)?.matches('#map canvas')) return {x,y};
         }
-      },{a,id});
+      },{a,id,step});
       if(spot){await p.mouse.click(spot.x,spot.y);await frames(p);return;}
     }
     const x=a.l+a.w*.5,y=a.t+32;
@@ -101,3 +106,14 @@ export async function selectRoom(p,id) {
   }
   throw Error('Could not pan to room '+id);
 }
+
+export const edgeSelector=(a,b)=>'[data-thing="edge-'+Math.min(a,b)+'-'+Math.max(a,b)+'"]';
+export async function approach(page) {
+  await page.evaluate(()=>{
+    for(let i=0;i<240 && window.__game.state().act.type==='walk';i++) window.__game.advance(.1);
+  });
+  await frames(page);
+}
+export const searchSelector=(s)=>{const r=s.rooms[s.hero.at];
+  return '[data-thing="'+(r.draught?'draught-'+r.id:r.mark==='bare'?'bare-'+r.id:'container-'+r.id+'-'+r.opened)+'"]';
+};

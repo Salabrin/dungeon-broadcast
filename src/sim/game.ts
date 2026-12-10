@@ -1,7 +1,8 @@
+import { edgeStep, nextStride, placeGroup, walkDistance } from './positions';
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { knowsContents, readOccupants, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
@@ -22,7 +23,7 @@ export function createGame(seed: number): GameState {
   const state: GameState = {
     gifts:createGifts(seed), viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
-      level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
+      step: RULES.steps/2, level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
       supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
       intuition: 0, hunches: 0, searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
@@ -31,9 +32,26 @@ export function createGame(seed: number): GameState {
     won: false,
     stats: { drunk:0, kills: 0, knockouts: 0, cleared: 0, scouted: 0, blind: 0 },
   };
+  start.stoodAt |= 1<<state.hero.step;
+  groups.forEach(g=>placeGroup(state,g));
   arrive(state, start, []);
   roomThought(state, start, []);
   return state;
+}
+
+// An older v12 save stored completed rungs on the walk and banked the rest in t.
+export function resumeRoomSave(s:GameState) {
+  const act=s.act;
+  if(act.type==='walk' && !s.hero.ladder) {
+    const stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
+    if(stride && stride.units>1) {
+      const partial=act.t/(RULES.walkTime/RULES.steps*(exhausted(s)?2:1));
+      s.hero.ladder={to:stride.room,rung:(act.ladderProgress ?? 0)+partial,travelled:partial};
+      act.t=0;delete act.ladderProgress;
+    }
+  }
+  // This saved engagement already had its blind portion paid on entry.
+  if(s.act.type==='fight' && s.viewers.fight) s.viewers.fight.blind=false;
 }
 
 // ---------- queries ----------
@@ -58,11 +76,6 @@ export function searchHunch(room:Room) {
 
 export { usablePickaxe } from './pack';
 
-/** Where the hero stands for planning: the room being walked into, if any. */
-function planFrom(s: GameState): RoomId {
-  return s.act.type === 'walk' && s.act.path.length ? s.act.path[0]! : s.hero.at;
-}
-
 /**
  * Shortest route from `from` to `to`. Only cleared rooms may be walked through;
  * the last step may enter a room that is not cleared.
@@ -71,14 +84,14 @@ export function route(s: GameState, from: RoomId, to: RoomId): RoomId[] | null {
   return findRoute(s, from, to, true) ?? findRoute(s, from, to, false);
 }
 
-function findRoute(s: GameState, from: number, to: number, avoid: boolean): number[] | null {
+function findRoute(s: GameState, from: number, to: number, avoid: boolean, drawn=false): number[] | null {
   if (from === to) return [];
   const prev = new Map<RoomId, RoomId | null>([[from, null]]);
   const queue = [from];
   while (queue.length) {
     const a = queue.shift()!;
     if (a === to) break;
-    if (a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
+    if (!drawn && a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
     for (const { room } of neighbours(s, a)) {
       if (avoid && room.id !== to && room.memory.present) continue;
       if (!prev.has(room.id) && room.knowledge !== 'unknown') {
@@ -104,103 +117,150 @@ function standNextTo(s: GameState, from: RoomId, target: RoomId, throughWalls: b
   return best;
 }
 
-function pickupRoom(s: GameState, order: Order): RoomId | null {
-  if (order.type !== 'pickUp') return null;
-  const place = s.hero.items.find(i => i.id === order.item)?.place;
-  return place?.type === 'floor' && (place.room !== s.hero.at || s.act.type === 'walk') ? place.room : null;
-}
-
-/** Null when the order would be accepted, otherwise the reason it would be refused. */
-export function check(s: GameState, order: Order): Refusal | null {
-  if (order.type === 'openCrate') {
-    const crate = s.gifts.crates[order.crate];
-    if (!crate || crate.opened || crate.pending || crate.room !== s.hero.at) return 'outOfReach';
-    return s.act.type === 'idle' ? null : 'committed';
-  }
-  if (s.won) return 'won';
-  if (s.act.type === 'ko') return 'knockedOut';
-  if (order.type === 'stop') {
-    if (s.act.type === 'idle') return 'nothingRunning';
-    if (fighting(s)) return 'busyFighting';
-    if (s.act.type === 'walk' && s.rooms[planFrom(s)]!.knowledge !== 'cleared') return 'committed';
-    return null;
-  }
-  if ('item' in order) {
-    const target = pickupRoom(s, order);
-    if (target === null) return checkItem(s,order);
-    if (!knowsContents(s.rooms[target]!)) return 'outOfReach';
-    if (fighting(s)) return 'busyFighting';
-    return check(s,{type:'go',room:target});
-  }
-  if (order.type === 'edge') return checkEdge(s,order);
-  const room = s.rooms[order.room];
-  if (!room || (room.knowledge === 'unknown' && !(order.type === 'dig' && room.wallKnown))) return 'unknownRoom';
-  const from = planFrom(s);
-  if (s.act.type === 'walk' && s.rooms[from]!.knowledge !== 'cleared') return 'committed';
-  switch (order.type) {
-    case 'go':
-      if (room.sealed) return 'sealed';
-      if (room.id === from && s.act.type !== 'walk') return 'alreadyThere';
-      if (fighting(s) && room.knowledge !== 'cleared') return 'fightFirst';
-      return route(s, from, room.id) ? null : 'noRoute';
-    case 'scout':
-      if (fighting(s)) return 'fightFirst';
-      if (room.sealed) return 'sealed';
-      if (room.knowledge === 'cleared' && !room.memory.present) return 'alreadyCleared';
-      if (exhausted(s)) return 'tooTired';
-      return standNextTo(s, from, room.id, false) ? null : 'noRoute';
-    case 'dig':
-      if (fighting(s)) return 'fightFirst';
-      if (!room.sealed) return 'notSealed';
-      if (!toolsInPack(s).length) return 'noPickaxe';
-      if (!usablePickaxe(s)) return 'pickaxeBroken';
-      const approach = standNextTo(s, from, room.id, true);
-      if (!approach) return 'noRoute';
-      return s.hero.stamina >= RULES.digCost + RULES.walkCost * (approach.length + (s.act.type==='walk' ? 1 : 0)) ? null : 'tooTired';
-    case 'search': {
-      if (fighting(s)) return 'fightFirst';
-      if (room.knowledge !== 'cleared') return 'notCleared';
-      if (room.draught && perception(s) < (hiddenAt(s,room.id)?.need ?? 0)) return 'sharperSenses';
-      if (room.searched && !room.draught) return 'alreadySearched';
-      if (s.act.type === 'search' && s.hero.at === room.id) return 'searchUnderway';
-      const path = route(s, from, room.id);
-      if (!path) return 'noRoute';
-      const steps = path.length + (s.act.type === 'walk' ? 1 : 0);
-      const left = room.searched ? 1 : 1 - room.opened / searchSteps(room);
-      return s.hero.stamina + 1e-8 >= RULES.searchCost * left + steps * RULES.walkCost ? null : 'searchStamina';
+type Destination = {path:RoomId[]; step:number; after:After};
+function destination(s:GameState,o:Order):Destination|null {
+  let room=s.hero.at, step=s.hero.step, after:After=null;
+  if(o.type==='go') {
+    room=o.room; step=o.step ?? RULES.steps/2;
+    if(o.through!==undefined) {
+      const path=route(s,s.hero.at,o.through);
+      return path && neighbours(s,o.through).some(n=>n.room.id===room) ? {path:[...path,room],step,after} : null;
     }
-    case 'camp':
-      if (fighting(s)) return 'fightFirst';
-      if (room.knowledge !== 'cleared') return 'notCleared';
-      if (room.camp) return 'alreadyCamp';
-      if (s.hero.supplies < RULES.campSupplies) return 'noSupplies';
-      if (exhausted(s)) return 'tooTired';
-      return route(s, from, room.id) ? null : 'noRoute';
+  } else if(o.type==='edge') {
+    room=o.from; step=edgeStep(s.rooms[room]!,s.rooms[o.to]!); after=o;
+  } else if(o.type==='scout' || o.type==='dig') {
+    const path=o.type==='scout' && o.from!==undefined
+      ? (neighbours(s,o.from).some(n=>n.room.id===o.room)?route(s,s.hero.at,o.from):null)
+      : standNextTo(s,s.hero.at,o.room,o.type==='dig');
+    if(!path) return null;
+    room=path.at(-1) ?? s.hero.at;
+    return {path,step:edgeStep(s.rooms[room]!,s.rooms[o.room]!),after:{type:o.type,room:o.room}};
+  } else if(o.type==='openCrate') {
+    const c=s.gifts.crates[o.crate]; if(!c || c.opened || c.pending) return null;
+    room=c.room; step=c.step ?? s.hero.step; after=o;
+  } else if(o.type==='pickUp') {
+    const i=s.hero.items.find(i=>i.id===o.item); if(i?.place.type!=='floor') return null;
+    room=i.place.room; step=i.step ?? s.hero.step; after={type:'pickUp',item:o.item};
+  } else if(o.type==='camp' || o.type==='rest' || o.type==='search') {
+    room=o.room; const r=s.rooms[room]!;
+    step=o.type!=='search'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0]!;
+    if(o.type==='search' && r.draught) {
+      const passage=hiddenAt(s,r.id);
+      if(passage) step=edgeStep(r,s.rooms[passage.a===r.id?passage.b:passage.a]!);
+    }
+    after=o.type!=='search'?{type:o.type}:{type:'search',container:o.container ?? nextContainer(r,r.containerSteps[0])};
+  } else return null;
+  const path=route(s,s.hero.at,room) ?? (o.type==='go' && o.step!==undefined?findRoute(s,s.hero.at,room,false,true):null);
+  return path ? {path,step,after} : null;
+}
+export function nextContainer(r:Room,step:number,opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)) {
+  let best=-1;
+  for(const [i,x] of r.containerSteps.entries()) {
+    if(opened.includes(i)) continue;
+    const d=Math.abs(x-step), old=Math.abs(r.containerSteps[best]-step);
+    if(best<0 || d<old || d===old && x<r.containerSteps[best]) best=i;
   }
+  return best;
 }
 
-// ---------- orders ----------
+export function check(s: GameState, order: Order): Refusal | null {
+  if (s.won && order.type!=='openCrate') return 'won';
+  if (s.act.type==='ko') return 'knockedOut';
+  // The existing fight retains its belt drink and in-progress dismantling rules.
+  if (groupAt(s,s.hero.at) && order.type!=='go' && !fighting(s)) return 'fightFirst';
+  if (order.type==='stop') {
+    if (s.act.type==='idle') return 'nothingRunning';
+    return fighting(s)?'busyFighting':null;
+  }
+  if ('item' in order && order.type!=='pickUp') return checkItem(s,order);
+  if (fighting(s) && order.type==='edge' && order.method==='remove' && order.from===s.hero.at) return checkEdge(s,order);
+  if (fighting(s) && order.type!=='go') return order.type==='pickUp'?'busyFighting':'fightFirst';
+  if ('room' in order) {
+    const r=s.rooms[order.room];
+    if(!r) return 'unknownRoom';
+    const entrance=order.type==='go'?order.through:order.type==='scout'?order.from:undefined;
+    if(r.knowledge==='unknown' && !(order.type==='dig' && r.wallKnown) && entrance===undefined) return 'unknownRoom';
+    if(order.type==='go') {
+      if(r.sealed) return 'sealed';
+      if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>RULES.steps)) return 'noRoute';
+      if(fighting(s) && (r.id===s.hero.at || r.knowledge!=='cleared')) return 'fightFirst';
+      if(!s.hero.ladder && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
+    } else if(order.type==='search') {
+      if(r.knowledge!=='cleared') return 'notCleared';
+      if(r.draught && perception(s)<(hiddenAt(s,r.id)?.need ?? 0)) return 'sharperSenses';
+      if(r.searched && !r.draught) return 'alreadySearched';
+      if(order.container!==undefined && (order.container<0 || order.container>=containerCount(r) ||
+        (r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)).includes(order.container))) return 'alreadySearched';
+      if(s.act.type==='search' && r.id===s.hero.at && (order.container===undefined || order.container===s.act.container)) return 'searchUnderway';
+    } else if(order.type==='rest') {
+      if(!r.camp) return 'noRoute';
+    } else if(order.type==='camp') {
+      if(r.knowledge!=='cleared') return 'notCleared';
+      if(r.camp) return 'alreadyCamp';
+      if(s.hero.supplies<RULES.campSupplies) return 'noSupplies';
+      if(exhausted(s)) return 'tooTired';
+    } else if(order.type==='scout') {
+      if(r.sealed) return 'sealed';
+      if(r.knowledge==='cleared' && !r.memory.present) return 'alreadyCleared';
+      if(exhausted(s)) return 'tooTired';
+    } else {
+      if(!r.sealed) return 'notSealed';
+      if(!toolsInPack(s).length) return 'noPickaxe';
+      if(!usablePickaxe(s)) return 'pickaxeBroken';
+    }
+  }
+  if(order.type==='edge') {
+    if(!s.rooms[order.from] || !s.rooms[order.to]) return 'invalidEdge';
+    const why=checkEdge(s,order); if(why) return why;
+  }
+  if(order.type==='openCrate' || order.type==='pickUp') {
+    const r=order.type==='openCrate'?s.gifts.crates[order.crate]?.room:s.hero.items.find(i=>i.id===order.item)?.place;
+    if(r===undefined || (typeof r!=='number' && r.type!=='floor')) return 'outOfReach';
+    const id=typeof r==='number'?r:r.room;
+    if(id!==s.hero.at && !knowsContents(s.rooms[id]!)) return 'outOfReach';
+    if(order.type==='pickUp' && id===s.hero.at) {const why=checkItem(s,order);if(why) return why;}
+  }
+  const d=destination(s,order);
+  if(!d) return order.type==='openCrate'?'outOfReach':'noRoute';
+  const travel=walkDistance(s,d.path,d.step)*RULES.walkCost/RULES.steps;
+  if(order.type==='search') {
+    const r=s.rooms[order.room]!;
+    const left=r.searched?1:1-r.opened/searchSteps(r);
+    const opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i);
+    const visited=[...opened,order.container ?? nextContainer(r,d.step)];
+    let previous=d.step,inside=0;
+    while(!r.searched && visited.length<containerCount(r)) {
+      const i=nextContainer(r,previous,visited);
+      inside+=Math.abs(previous-r.containerSteps[i]);previous=r.containerSteps[i];visited.push(i);
+    }
+    if(s.hero.stamina+1e-8<travel+inside*RULES.walkCost/RULES.steps+RULES.searchCost*left) return 'searchStamina';
+  }
+  if(order.type==='edge' && s.hero.stamina+1e-8<travel+(edgeCost(s,order)?.stamina ?? 0) && (edgeCost(s,order)?.stamina ?? 0)>0) return 'tooTired';
+  if(order.type==='scout' && s.hero.stamina+1e-8<travel+RULES.scoutCost) return 'tooTired';
+  if(order.type==='dig' && s.hero.stamina+1e-8<travel+RULES.digCost) return 'tooTired';
+  return null;
+}
 
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
-  const refusal = check(s, order);
-  if (refusal) return refusal;
-  if (order.type === 'openCrate') { openCrate(s,order.crate,events); return null; }
-  if (order.type === 'stop') {
-    if (s.act.type === 'walk') {
-      s.act.path = s.act.path.slice(0, 1);
-      s.act.after = null;
-    } else {
-      s.act = { type: 'idle' };
+  const refusal=check(s,order);
+  if(refusal) return refusal;
+  if(order.type==='stop') { s.act={type:'idle'}; return null; }
+  const d=destination(s,order);
+  const removing=fighting(s) && order.type==='edge' && order.method==='remove';
+  if(!removing && d && (s.hero.ladder || d.path.length || d.step!==s.hero.step) && !s.won) {
+    const retreat=fighting(s);
+    if(retreat) {
+      for(const f of foesAt(s,s.hero.at)) if(f.hp>0) f.hp=f.maxHp;
+      events.push({type:'retreat',room:s.hero.at}); onRetreat(s,events); releaseCrates(s);
     }
+    s.act={type:'walk',path:d.path,targetStep:d.step,t:0,via:null,after:d.after,leavingFight:retreat};
     return null;
   }
+  if(order.type==='openCrate') {
+    if(s.act.type==='rest') s.act={type:'idle'};
+    openCrate(s,order.crate,events); return null;
+  }
   if ('item' in order) {
-    const target = pickupRoom(s, order);
-    if (target !== null && order.type === 'pickUp') {
-      issue(s,{type:'go',room:target},events);
-      if (s.act.type === 'walk') s.act.after = {type:'pickUp',item:order.item};
-      return null;
-    }
     const item = s.hero.items.find(i => i.id === order.item)!;
     const onFloor = item.place.type === 'floor';
     const intoCarriedStack = order.type === 'merge' &&
@@ -228,59 +288,29 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     else s.act = work;
     return null;
   }
-  const from = planFrom(s);
-  const target = s.rooms[order.room]!;
-  let path: RoomId[];
-  let after: After = null;
-  if (order.type === 'go') path = route(s, from, target.id)!;
-  else if (order.type === 'scout') { path = standNextTo(s, from, target.id, false)!; after = { type: 'scout', room: target.id }; }
-  else if (order.type === 'dig') { path = standNextTo(s, from, target.id, true)!; after = { type: 'dig', room: target.id }; }
-  else { path = route(s, from, target.id)!; after = { type: order.type }; }
-
-  if (fighting(s)) {
-    for (const foe of foesAt(s, s.hero.at)) if (foe.hp > 0) foe.hp = foe.maxHp;
-    events.push({ type: 'retreat', room: s.hero.at });
-    onRetreat(s, events);
-    releaseCrates(s);
-  }
-  if (s.act.type === 'walk' && s.act.path.length) {
-    // Finish the step already under way, then follow the new route.
-    s.act.path = [s.act.path[0]!, ...path];
-    s.act.after = after;
-  } else if (path.length) {
-    s.act = { type: 'walk', path, via: null, t: 0, after };
-    readCrossing(s);
-  } else {
-    begin(s, after, events);
-  }
+  // A destination already under her feet requires neither walking nor work.
+  if(order.type==='go' && s.act.type==='rest') return null;
+  const first=events.length;
+  begin(s,d?.after ?? null,events);
+  if(order.type==='scout') updateViewers(s,events,first,false,false,false);
   return null;
-}
-
-function readCrossing(s: GameState): void {
-  if (s.act.type !== 'walk') return;
-  const room = s.rooms[s.act.path[0]!]!;
-  const group = groupAt(s, room.id);
-  s.act.blind = !!group && !group.estimate;
-  if (!room.visited) {
-    room.readOnApproach = true;
-    readOccupants(s, room, true);
-  }
 }
 
 function begin(s: GameState, after: After, events: GameEvent[]): void {
   const h = s.hero;
   if (!after) { s.act = { type: 'idle' }; return; }
-  if (after.type === 'pickUp') {
+  if (after.type === 'pickUp' || after.type==='openCrate' || after.type==='edge') {
     s.act = {type:'idle'};
-    if (issue(s,after,events) === 'noFit') events.push({type:'noRoom',item:after.item});
+    if (issue(s,after,events) === 'noFit' && after.type==='pickUp') events.push({type:'noRoom',item:after.item});
     return;
   }
+  if(after.type==='rest') {s.act={type:'rest'};return;}
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
     const room = s.rooms[h.at]!;
     room.searchFound ??= room.searchRoll < searchChance(s, room);
-    s.act = { type: 'search', t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
-  } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); s.act = { type: 'scout', room: after.room, t: 0 }; }
+    s.act = { type: 'search', container:after.container ?? nextContainer(room,h.step), t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
+  } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); look(s,after.room,events); }
   else if (after.type === 'dig') {
     s.act = {type:'idle'};
     const order = {type:'edge', from:h.at, to:after.room, method:'pickaxe'} as const;
@@ -288,6 +318,36 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
   }
   else if (h.supplies >= RULES.campSupplies && !s.rooms[h.at]!.camp) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
+}
+
+function look(s:GameState,id:RoomId,events:GameEvent[]) {
+  const h=s.hero,skill=h.scoutSkill;
+  if(++h.scoutUses % RULES.scoutsPerSkill===0 && skill<RULES.maxScoutSkill) {
+    h.scoutSkill++;
+    events.push({type:'scoutSkill',skill:h.scoutSkill});
+  }
+  const room = s.rooms[id]!;
+  const chance=RULES.scoutNotice[skill], roll=next(s.rng);
+  if (roll<chance && foesAt(s,id).some(f=>f.hp>0)) {
+    h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
+    arrive(s, room, events);
+    s.act = { type: 'fight', t: 0 };
+    events.push({ type: 'noticed', room: room.id });
+    enemyStrike(s, room, events);
+    return;
+  }
+  s.act={type:'idle'};
+  if(roll>=chance && roll<2*chance) {events.push({type:'lookFailed',room:id});return;}
+  const width = Math.max(0, RULES.maxScoutSkill - skill);
+  room.estLo = Math.max(1, (foesAt(s, room.id)[0]?.level ?? room.level) - int(s.rng, 0, width));
+  room.estHi = room.estLo + width;
+  const group = groupAt(s, room.id);
+  if (group) {delete group.blindEntry; group.estimate = [room.estLo, room.estHi];}
+  room.scouted = true;
+  if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
+  observe(s);
+  s.stats.scouted++;
+  events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: foesAt(s, room.id).length, kind: foesAt(s, room.id)[0]?.kind ?? '' });
 }
 
 function spend(s: GameState, cost: number, events: GameEvent[]): void {
@@ -315,6 +375,12 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   return events;
 }
 
+function walkCost(s:GameState,units:number,events:GameEvent[]) {
+  const share=units/RULES.steps;
+  if(exhausted(s)) s.hero.hp=Math.max(1,s.hero.hp-RULES.exhaustedWalkHp*share);
+  else spend(s,RULES.walkCost*share,events);
+}
+
 function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
   work.t += dt;
   if (work.t + 1e-9 < work.duration) return false;
@@ -340,7 +406,8 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'work':
       if (stepWork(s,act,dt,events)) s.act = {type:'idle'};
       return;
-    case 'idle': {
+    case 'idle': return;
+    case 'rest': {
       const room = s.rooms[h.at]!;
       if (room.camp) {
         h.stamina = Math.min(staminaLimit(s), h.stamina + RULES.campStaminaPerSec * dt);
@@ -349,74 +416,65 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'walk': {
-      if (act.blind === undefined) readCrossing(s); // Resume a crossing from an older save.
-      act.t += dt;
-      if (act.t < RULES.walkTime * (exhausted(s) ? 2 : 1)) return;
-      if (exhausted(s)) h.hp = Math.max(1, h.hp - RULES.exhaustedWalkHp);
-      else spend(s, RULES.walkCost, events);
-      act.via = h.at;
-      h.at = act.path.shift()!;
-      act.t = 0;
-      const room = s.rooms[h.at]!;
-      // A different, unread group can move in after the door opened.
-      const occupant = groupAt(s, room.id);
-      const blind = !!act.blind || (!!occupant && !occupant.estimate);
-      delete room.readOnApproach;
-      arrive(s, room, events);
-      if (room.knowledge !== 'cleared' || groupAt(s, room.id)) {
-        const alive = foesAt(s, room.id).filter((f) => f.hp > 0);
-        if (blind) s.stats.blind++;
-        if (alive.length) {
-          events.push({ type: 'enter', room: room.id, foes: alive.length, kind: alive[0]!.kind, blind });
-          s.act = { type: 'fight', t: 0 };
-        } else {
-          clearRoom(s, room, events);
-          s.act = { type: 'idle' };
+      act.t+=dt;
+      while(s.act===act) {
+        let stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
+        const rungTime=RULES.walkTime/RULES.steps*(exhausted(s)?2:1);
+        if(!h.ladder && stride && stride.units>1) {
+          h.ladder={to:stride.room,rung:act.ladderProgress ?? 0,travelled:0};
+          delete act.ladderProgress;
         }
-      } else if (!act.path.length) {
-        begin(s, act.after, events);
-      } else {
-        readCrossing(s);
+        if(h.ladder) {
+          const ladder=h.ladder, onward=act.path[0]===ladder.to;
+          const remaining=onward?RULES.steps-ladder.rung:ladder.rung;
+          const distance=Math.min(act.t/rungTime,remaining,1-ladder.travelled);
+          ladder.rung+=onward?distance:-distance;
+          act.t=Math.max(0,act.t-distance*rungTime);
+          ladder.travelled+=distance;
+          if(ladder.travelled>=1-1e-8 || remaining-distance<=1e-8) {
+            walkCost(s,Math.round(ladder.travelled*1e9)/1e9,events);ladder.travelled=0;
+          }
+          if(remaining-distance>1e-8) {if(act.t>1e-9) continue;break;}
+          delete h.ladder;
+          if(!onward) continue;
+          stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:RULES.steps};
+        } else {
+          if(!stride) {begin(s,act.after,events);break;}
+          const duration=stride.units*rungTime;
+          if(act.t+1e-9<duration) break;
+          act.t=Math.max(0,act.t-duration);
+          walkCost(s,stride.units,events);
+        }
+        h.step=stride.step;
+        const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
+        room.stoodAt |= 1<<h.step;
+        if(stride.room!==h.at) {
+          act.via=h.at; act.path.shift(); h.at=room.id; act.leavingFight=false;
+          if(group && !group.estimate) group.blindEntry=true;
+          arrive(s,room,events);
+          if(!group && room.knowledge!=='cleared') clearRoom(s,room,events);
+        }
+        if(!act.leavingFight && group?.foes.some(f=>f.hp>0 && Math.abs((f.step ?? RULES.steps/2)-h.step)<=RULES.engage)) {
+          const alive=group.foes.filter(f=>f.hp>0);
+          const blind=!!group.blindEntry; delete group.blindEntry;
+          if(blind) s.stats.blind++;
+          events.push({type:'enter',room:room.id,foes:alive.length,kind:alive[0]!.kind,blind});
+          s.act={type:'fight',t:0};
+        }
       }
       return;
     }
-    case 'scout': {
-      act.t += dt;
-      if (act.t < RULES.scoutTime) return;
-      const room = s.rooms[act.room]!;
-      if (foesAt(s, room.id).some((foe) => foe.hp > 0) && next(s.rng) < RULES.scoutNotice[h.scoutSkill]) {
-        h.at = room.id;
-        arrive(s, room, events);
-        s.act = { type: 'fight', t: 0 };
-        events.push({ type: 'noticed', room: room.id });
-        enemyStrike(s, room, events);
-        return;
-      }
-      const width = Math.max(0, RULES.maxScoutSkill - h.scoutSkill);
-      room.estLo = Math.max(1, (foesAt(s, room.id)[0]?.level ?? room.level) - int(s.rng, 0, width));
-      room.estHi = room.estLo + width;
-      const group = groupAt(s, room.id);
-      if (group) group.estimate = [room.estLo, room.estHi];
-      room.scouted = true;
-      if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
-      observe(s);
-      s.stats.scouted++;
-      events.push({ type: 'scouted', room: room.id, lo: room.estLo, hi: room.estHi, foes: foesAt(s, room.id).length, kind: foesAt(s, room.id)[0]?.kind ?? '' });
-      h.scoutUses++;
-      if (h.scoutSkill < RULES.maxScoutSkill && h.scoutUses % RULES.scoutsPerSkill === 0) {
-        h.scoutSkill++;
-        events.push({ type: 'scoutSkill', skill: h.scoutSkill });
-      }
-      s.act = { type: 'idle' };
-      return;
-    }
+    case 'scout': look(s,act.room,events); return; // Finish an older save's paid look.
     case 'search': {
       act.t += dt;
       const room = s.rooms[h.at]!;
       const steps = searchSteps(room);
       if (!room.searched && act.t + 1e-9 >= (room.opened + 1) * RULES.searchTime / steps) {
-        const index = room.opened;
-        if (containerCount(room)) room.opened++;
+        const index = act.container ?? nextContainer(room,h.step);
+        if (containerCount(room)) {
+          room.openOrder ??= Array.from({length:room.opened},(_,i)=>i);
+          room.openOrder.push(index); room.opened++;
+        }
         spend(s, RULES.searchCost / steps, events);
         if (room.searchFound) {
           const drops:GameEvent[]=[];
@@ -426,14 +484,21 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
               const item=s.hero.items.find(i=>i.id===event.id)!;
               if (containerCount(room)) {
                 event.container=index;
-                item.source={kind:'container',index};
+                item.source={kind:'container',index}; item.step=room.containerSteps[index];
               } else item.source={kind:'feet'};
             }
             events.push(event);
           }
         }
       }
-      if (act.t + 1e-9 < RULES.searchTime) return;
+      if (act.t + 1e-9 < RULES.searchTime) {
+        const next=nextContainer(room,h.step);
+        if(room.opened && next>=0 && next<containerCount(room) && room.openOrder?.includes(act.container ?? -1)) {
+          if(h.step===room.containerSteps[next]) act.container=next;
+          else s.act={type:'walk',path:[],targetStep:room.containerSteps[next],t:0,via:null,after:{type:'search',container:next}};
+        }
+        return;
+      }
       if (room.searched) spend(s, RULES.searchCost, events);
       finishSearch(s, room, events);
       s.act = { type: 'idle' };
@@ -460,12 +525,13 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'ko': {
       act.t += dt;
       if (act.t < RULES.koTime) return;
-      h.at = nearestCamp(s, h.at);
+      h.at = nearestCamp(s, h.at); h.step=s.rooms[h.at]!.campStep;s.rooms[h.at].stoodAt |= 1<<h.step;
       observe(s);
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
-      s.act = { type: 'idle' };
+      delete h.ladder;
+      s.act = { type: 'rest' };
       return;
     }
   }
@@ -495,7 +561,7 @@ function fightRound(s: GameState, events: GameEvent[]): void {
     s.groups.splice(s.groups.indexOf(defeated), 1);
     observe(s);
     events.push({type:'fightWon', room:room.id});
-    clearRoom(s, room, events, false, index);
+    clearRoom(s, room, events, false, index,target.step);
     s.act = { type: 'idle' };
   }
 }
@@ -577,13 +643,14 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   }
 }
 
-function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, foeIndex = 0): void {
+function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, foeIndex = 0, foeStep?:number): void {
   if (room.knowledge === 'cleared') return;
   room.knowledge = 'cleared';
   s.stats.cleared++;
   events.push({ type: 'clear', room: room.id, empty });
   for (const def of room.loot) {
     const item = grant(s,def,events);
+    item.step=empty?s.hero.step:foeStep ?? RULES.steps/2;
     item.source = empty ? {kind:'feet'} : {kind:'foe',index:foeIndex};
   }
   room.loot = [];

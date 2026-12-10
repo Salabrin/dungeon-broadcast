@@ -1,3 +1,4 @@
+import {edgeSelector,approach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 const {createGame,grant,issue,observe,neighbours,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -47,20 +48,13 @@ export async function inspectSight({open,folder,summary}) {
     assert.ok(end.x < (await (await p.$('#map canvas')).boundingBox()).width);
     const at=await point(p,target,14,48);
     await p.mouse.move(at.x,at.y);await settle(p);
-    assert.equal(await p.$eval('.enemy-card',el=>el.hidden),true);
+    assert.equal(await p.$('[data-thing="foe-2-0"]'),null);
     await shot(p,rubble?'junction-rubble':'junction-open');
     if(!rubble){
       const where=await point(p,target,0,-24);
-      await p.mouse.click(where.x,where.y);
-      await p.waitForFunction(()=>document.querySelector('.map-hint:not([hidden])')?.textContent==='Holding room');
-      assert.match(await p.$eval('.map-hint',e=>e.textContent),/Holding room/);
-      for(const kind of ['go','scout']){
-        const targetAction='.map-action[data-action="'+kind+'"][data-room="'+target+'"]';
-        await p.waitForSelector(targetAction,{visible:true});
-        await p.hover(targetAction);
-        await p.waitForSelector('#action-cost:not([hidden])');
-        assert.doesNotMatch(await p.$eval('#action-cost',e=>e.textContent),/warden|known danger|last seen occupied|helm|container|clutter|ossuary/i);
-      }
+      assert.equal(await p.$('[data-thing^="container-2-"]'),null);
+      await p.hover(edgeSelector(1,2));
+      assert.doesNotMatch(await p.$eval('.thing-name',e=>e.textContent),/warden|helm|clutter/i);
       await p.mouse.move(where.x,where.y);
       assert.equal(await p.$(floorHelm),null);
       await shot(p,'seen-only-hover-panel');
@@ -68,29 +62,26 @@ export async function inspectSight({open,folder,summary}) {
       assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
       await p.click('#closePack');
       await shot(p,'unentered-occupied');
-      await p.locator('.map-action[data-action=go][data-room="'+target+'"]').click();
+      await p.mouse.click(where.x,where.y);
       await p.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(p);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'fight');
-      const foe=await point(p,target,14,48);
-      await p.mouse.move(foe.x,foe.y);
-      await p.waitForSelector('.enemy-card:not([hidden])');
-      assert.match(await p.$eval('.enemy-card',e=>e.textContent),/Vault warden.*Too hard to read/);
+      await p.hover('[data-thing="foe-2-0"]');
+      assert.match(await p.$eval('.thing-name',e=>e.textContent),/Vault warden/);
       await shot(p,'blind-entry');
       assert.ok(await p.$(floorHelm));
       // Scout the same occupied room from the original junction without entering.
       const scout=await open(s); await settle(scout);
       await scout.mouse.move(680,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
-      const aim=await point(scout,target,0,-24);
-      await scout.mouse.click(aim.x,aim.y);
-      await scout.locator('.map-action[data-action=scout][data-room="'+target+'"]').click();
-      await scout.evaluate(t=>window.__game.advance(t),RULES.scoutTime); await settle(scout);
+      await scout.click(edgeSelector(1,2));await approach(scout);
+      await scout.click('[aria-label="Look first"]');
+      await settle(scout);
       const read=await scout.evaluate(id=>{const r=window.__game.state().rooms[id];return [r.scouted,r.visited,r.inSight,r.memory.present];},target);
       assert.deepEqual(read,[true,false,true,true]);
       await scout.waitForSelector(floorHelm);
       await scout.mouse.move(2,2); await shot(scout,'junction-scouted');
       const perch=await point(scout,branch.id,0,-24);
       await scout.mouse.click(perch.x,perch.y);
-      await scout.locator('.map-action[data-action=go][data-room="'+branch.id+'"]').click();
+      await approach(scout);
       await scout.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(scout);
       const memory=await scout.evaluate(id=>{
         const s=window.__game.state(),r=s.rooms[id],next=s.rooms[id+1];

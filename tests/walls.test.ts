@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { advance, createGame, edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
+import { edgeStep, advance, createGame, edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
   type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 
@@ -8,7 +8,11 @@ function equip(s: GameState) {
   expect(issue(s,{type:'pickUp',item:tool.id})).toBeNull();
   return tool;
 }
-const work = (s: GameState, to: number, method: string) => issue(s,{type:'edge',from:s.hero.at,to,method});
+// These tests time the work itself, starting at the relevant face.
+const work = (s: GameState, to: number, method: string) => {
+  s.hero.step=edgeStep(s.rooms[s.hero.at],s.rooms[to]);
+  return issue(s,{type:'edge',from:s.hero.at,to,method});
+};
 
 it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either side using %s', (method,time,cost) => {
   for (const side of ['a','b'] as const) {
@@ -46,6 +50,7 @@ it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either 
 it('loses interrupted clearance and keeps tool wear for completion', () => {
   const s = createGame(1), edge = s.edges.find(e => e.obstacle)!;
   s.hero.at = edge.a;
+  s.groups=s.groups.filter(g=>g.at!==s.hero.at);
   const tool = equip(s);
   const neighbour = neighbours(s,edge.a)[0]!.room.id;
   const g = s.groups[0]!;
@@ -96,7 +101,7 @@ it('opens unseen rooms, horizontal and vertical walls and hidden passages, with 
 
 it('protects gate and sealed faces, even with gear', () => {
   const s=createGame(7);
-  equip(s);
+  s.groups=[]; equip(s);
   for (const r of s.rooms.filter(r=>r.exit||r.sealed)) {
     const near=s.rooms.filter(a=>Math.abs(a.col-r.col)+Math.abs(a.row-r.row)===1&&!edgeBetween(s,a.id,r.id));
     for (const a of near) {
@@ -235,7 +240,9 @@ it('allows dismantling in a fight without pausing the enemy or paying a crate', 
   s.groups=[intruder]; s.act={type:'fight',t:0}; s.hero.supplies=s.hero.stamina=0;
   expect(work(s,3,'build')).toBe('fightFirst');
   expect(work(s,1,'remove')).toBeNull();
+  const crates=s.gifts.crates.length;
   const events=advance(s,4);
+  expect(s.gifts.crates).toHaveLength(crates);
   expect(events).toContainEqual({type:'barricadeRemoved',room:2});
   expect(events.some(e=>e.type==='hurt')).toBe(true);
   expect(s.act.type).toBe('fight');

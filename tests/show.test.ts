@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { advance, check, containerCount, createGame, edgeCost, grant, issue, neighbours, observe, obstacleAt, readLevel, RULES } from '../src/sim';
+import { edgeStep, advance, check, containerCount, createGame, edgeCost, grant, issue, neighbours, observe, obstacleAt, readLevel, RULES } from '../src/sim';
 import { FAMILY, ROOM_NAMES, methodsFor } from '../src/sim/content';
 import { openRubble } from './open-rubble';
 
@@ -13,7 +13,7 @@ it('gives each ordinary name one family and each search mark its container count
 it('opens and pays each container once across a walk-in, retreat and save', () => {
   let s=createGame(7);
   const r=s.rooms[2]!, g=s.groups[0]!;
-  s.hero.at=2;
+  s.hero.at=2;r.containerSteps.fill(s.hero.step);
   Object.assign(r,{mark:'cluttered',knowledge:'cleared',pouchCache:true,searchRoll:0,searchDraught:'health'});
   s.rooms[1]!.knowledge='cleared';
   Object.assign(g,{at:1,behaviour:'patrol',run:[1,2],due:2.5,direction:1});
@@ -42,7 +42,7 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
 
 it('searches a bare floor at full cost and leaves it marked when the passage opens', () => {
   const s=createGame(4), p=s.passages[0]!, r=s.rooms[p.a]!;
-  s.groups=[]; s.hero.at=r.id;
+  s.groups=[]; s.hero.at=r.id;s.hero.step=r.containerSteps[0];
   Object.assign(r,{mark:'bare',knowledge:'cleared',searchRoll:1});
   expect(issue(s,{type:'search',room:r.id})).toBeNull();
   advance(s,5.9);expect(r.searched).toBe(false);
@@ -81,6 +81,7 @@ it('shows terrain through openings but withholds a still neighbour until identif
 it('prices and opens a cracked wall through the obstacle table', () => {
   const s=createGame(1), r=s.rooms.find(r=>r.sealed)!;
   s.groups=[];s.hero.at=neighbours(s,r.id,true)[0]!.room.id;
+  s.hero.step=edgeStep(s.rooms[s.hero.at],r);
   const order={type:'edge',method:'pickaxe',from:s.hero.at,to:r.id} as const;
   expect(obstacleAt(s,order.from,order.to)).toBe('cracked');
   expect(edgeCost(s,order)).toEqual(methodsFor('cracked').pickaxe);

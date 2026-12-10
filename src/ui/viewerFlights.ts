@@ -45,7 +45,7 @@ export function createViewerFlights() {
     const target = {x:badge.left-box.left+badge.width/2, y:badge.top-box.top+badge.height/2};
     // Keep the flying ink behind plates, loose loot, markers and expanded action cards.
     const holes = occupied.map(b=>({x:b.left+left,y:b.top+top,w:b.right-b.left,h:b.bottom-b.top}));
-    for (const el of map.querySelectorAll('.map-action:not([hidden]), .edge-mark:not([hidden]), .action-card:not([hidden])')) {
+    for (const el of map.querySelectorAll('.door-choices:not([hidden]), .work-count:not([hidden]), .thing-name:not([hidden])')) {
       const r = el.getBoundingClientRect();
       holes.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height});
     }

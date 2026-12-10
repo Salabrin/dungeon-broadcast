@@ -7,6 +7,7 @@ export type RoomId = number;
 export type Knowledge = 'unknown' | 'detected' | 'scouted' | 'cleared';
 
 export interface Foe {
+  step?: number;
   kind: string;
   level: number;
   hp: number;
@@ -18,6 +19,7 @@ export interface Foe {
 export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
 export interface Group {
+  blindEntry?: boolean;
   home: RoomId;
   at: RoomId;
   foes: Foe[];
@@ -44,6 +46,11 @@ export interface Sighting {
 
 export interface Room {
   visible: boolean;
+  containerSteps: number[];
+  campStep: number;
+  gateStep: number;
+  stoodAt:number;
+  wallSteps: {left:number;right:number;vertical:number};
   wallKnown: boolean;
   memory: Sighting;
   searchRoll: number;
@@ -53,6 +60,7 @@ export interface Room {
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
   mark: SearchMark;
+  openOrder?: number[];
   opened: number;
   searchFound: boolean | null;
   scouted: boolean;
@@ -98,7 +106,7 @@ export interface Edge {
   kind: 'door' | 'ladder' | 'wall';
 }
 
-export type After = { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'camp' } | { type: 'search' } | null;
+export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
 export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
 
@@ -106,11 +114,11 @@ export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration:
 
 export type Activity =
   | EdgeWork
-  | { type: 'idle' }
-  | { type: 'walk'; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
+  | { type: 'idle' } | { type: 'rest' }
+  | { type: 'walk'; targetStep?:number; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
-  | { type: 'search'; t: number }
+  | { type: 'search'; container?:number; t: number }
   | { type: 'camp'; t: number }
   | { type: 'fight'; t: number; removal?: EdgeWork }
   | { type: 'ko'; t: number };
@@ -123,6 +131,7 @@ export type Place =
 
 export type DropSource = {kind:'container'|'foe'|'crate'; index:number} | {kind:'feet'};
 export interface Item {
+  step?:number;
   source?: DropSource;
   id: number;
   def: string;
@@ -142,6 +151,8 @@ export type ItemOrder =
   | {type:'merge'; item:number; target:number};
 
 export interface Hero {
+  ladder?: { to:RoomId; rung:number; travelled:number };
+  step:number;
   level: number;
   xp: number;
   hp: number;
@@ -182,10 +193,11 @@ export type Order =
   | { type:'openCrate'; crate:number }
   | { type: 'stop' }
   | EdgeOrder
-  | { type: 'go'; room: RoomId }
-  | { type: 'scout'; room: RoomId }
+  | { type: 'go'; room: RoomId; step?:number; through?:RoomId }
+  | { type: 'scout'; room: RoomId; from?:RoomId }
   | { type: 'dig'; room: RoomId }
-  | { type: 'search'; room: RoomId }
+  | { type: 'search'; room: RoomId; container?:number }
+  | { type: 'rest'; room: RoomId }
   | { type: 'camp'; room: RoomId }
   | ItemOrder;
 
@@ -211,12 +223,14 @@ export type GameEvent =
   | { type: 'clear'; room: RoomId; empty: boolean }
   | { type:'left'; item:string } | { type:'pouch' } | { type:'drank'; item:string }
   | { type: 'loot'; item: string; id: number; container?: number }
+  | { type:'crateOpened'; crate:number; item:number }
   | { type:'floorDrop'; id:number }
   | { type: 'noRoom'; item: number }
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }

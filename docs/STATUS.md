@@ -4,14 +4,14 @@ Updated 2026-12-10. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open) and [P1.4](stages/P1.4/NOTE.md) (seen on the floor) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.5](stages/P1.5/NOTE.md) (movement, and the thing as the control) is built after two fix rounds and waits for him to play the fixes.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. Next is doors and hatches that shut; its rules are with him as cards.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.5, footer stamp `2df6490 (2026-12-10 11:09 UTC)`, after fix round 2; main is P1.4).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.5, footer stamp `2df6490 (2026-12-10 11:09 UTC)`, the same game code as main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P1.5 after its fixes: hover a thing; search a room with several containers; look first from a doorway a few times; change your mind halfway up a ladder; tap the tent to rest, then sort the pack while she rests.
+Nothing new since P1.5 was accepted. The next thing to play is doors and hatches.
 
 ## Known wrong
 
@@ -33,12 +33,12 @@ P1.5 after its fixes: hover a thing; search a room with several containers; look
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is built after his [play notes](stages/P1.5/PLAY-1.md) and two fix rounds; hatches that start closed go to the doors stage and breaking a floor anywhere to the holes stage. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
+- Doors and hatches that shut is the next stage, not briefed: its rules go to him first. His [second notes](stages/P1.5/PLAY-2.md) on P1.5 add a hatch apart from its ladder, a ring in place of the count, a pickaxe mode (holes stage) and research on hunches (backlog). Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- Play the P1.5 fixes and accept it or send notes; the card on slipping through an occupied room.
+- The cards on doors and hatches: which start shut, and whether enemies open them.
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).

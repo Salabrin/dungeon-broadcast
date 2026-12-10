@@ -1,27 +1,10 @@
-import { edgeBetween, obstacleAt, RULES, type ObstacleKind, type GameState, type Room } from '../sim';
+import type {GameState} from '../sim';
 import { roomLabel, walls } from './strings';
-import { edgeOptions } from './edgeControls';
 
-type Point = {x:number; y:number};
 export function createMapEdges(center:(a:number,b:number)=>void) {
   const map = document.getElementById('map')!;
-  const layer = document.createElement('div');
-  layer.className = 'edge-layer';
-  const hint = document.createElement('div');
-  hint.className = 'edge-hint'; hint.hidden = true;
-  map.append(layer,hint);
-  const warnings = document.getElementById('breaches')!;
-  const nodes = new Map<string,HTMLSpanElement>();
-  let hover = '', warningKey = '', s:GameState;
-  function make(key:string) {
-    const node=document.createElement('span');
-    node.className='edge-mark'; node.dataset.edge=key;
-    node.innerHTML='<i></i><span class="edge-life"><b></b></span>';
-    node.onpointerenter=()=>{hover=key;};
-    node.onpointerleave=()=>{if(hover===key) hover='';};
-    layer.append(node); nodes.set(key,node);
-    return node;
-  }
+  const warnings=document.getElementById('breaches')!;
+  let warningKey='';
   warnings.onclick=event=>{
     const button=(event.target as HTMLElement).closest('button');
     if (!button) return;
@@ -30,52 +13,14 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
     center(Number(button.dataset.a),Number(button.dataset.b));
     map.scrollIntoView({block:'nearest'});
   };
-  function update(state:GameState,project:(a:Room,b:Room,kind:ObstacleKind|'barricade')=>Point) {
-    s=state;
-    const active=new Set<string>();
+  function update(s:GameState) {
     const attacks:string[]=[];
-    const busy=s.act.type!=='idle' && (s.act.type!=='fight' || !!s.act.removal);
-    let detail='';
-    function mark(a:number,b:number,kind:ObstacleKind|'barricade') {
-      const key=[Math.min(a,b),Math.max(a,b)].join('-');
-      active.add(key);
-      const node=nodes.get(key) ?? make(key);
-      const near=s.rooms[a]!, far=s.rooms[b]!, nearFirst=b!==s.hero.at && (a===s.hero.at || (!near.sealed && near.knowledge!=='unknown'));
-      const p=nearFirst ? project(near,far,kind) : project(far,near,kind);
-      node.style.left=p.x+'px'; node.style.top=p.y+'px';
-      const attack=edgeBetween(s,a,b)?.barricade?.attack;
-      node.hidden=busy || ((a===s.hero.at || b===s.hero.at) && s.act.type!=='fight' && !attack);
-      node.classList.toggle('local-attack',!!attack && (a===s.hero.at || b===s.hero.at) && s.act.type!=='fight');
-      node.dataset.kind=kind;
-      node.dataset.axis=near.row===far.row?'door':'ladder';
-      node.classList.toggle('attacked',!!attack);
-      if (attack) {
-        node.style.setProperty('--life',String(attack.remaining/RULES.breachTime));
-        const name=roomLabel(s.rooms[attack.from]!);
-        attacks.push(`<button title="${walls.attack(name)}" data-a="${a}" data-b="${b}"><strong>${walls.attackWarning}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
-      }
-      const from = b===s.hero.at ? b : a, to = from===a ? b : a;
-      const options=edgeOptions(s,from,to);
-      node.classList.toggle('unavailable',(kind==='wall' || kind==='cracked') && !!options[0]?.why);
-      const title=walls.kindName(kind)+' · '+walls.kind[near.row===far.row?'door':'ladder'];
-      node.setAttribute('aria-label',title);
-      if (!node.hidden && hover===key) {
-        const costs=options.map(o=>o.why ? walls.method(o.order.method)+' ('+o.refusal+')' : o.label).join('  /  ');
-        detail=title+' — '+costs+(from!==s.hero.at ? ' · '+walls.approach : '');
-      }
+    for(const e of s.edges){
+      const attack=e.barricade?.attack;
+      if(!attack) continue;
+      const name=roomLabel(s.rooms[attack.from]!);
+      attacks.push(`<button title="${walls.attack(name)}" data-a="${e.a}" data-b="${e.b}"><strong>${walls.attackWarning}</strong><span>${walls.remaining(attack.remaining)} · ${walls.locate} ↗</span></button>`);
     }
-    for (const e of s.edges) {
-      if (s.rooms[e.a]!.knowledge==='unknown' && s.rooms[e.b]!.knowledge==='unknown') continue;
-      if (e.kind==='wall' && (s.rooms[e.a]!.wallKnown || s.rooms[e.b]!.wallKnown)) mark(e.a,e.b,'cracked');
-      else if (e.obstacle || e.barricade) mark(e.a,e.b,e.obstacle ?? 'barricade');
-    }
-    for (const r of s.rooms) if (obstacleAt(s,s.hero.at,r.id)==='wall') mark(s.hero.at,r.id,'wall');
-    for (const [key,node] of nodes) if (!active.has(key)) {
-      node.remove(); nodes.delete(key);
-      if (hover===key) hover='';
-    }
-    hint.hidden=!detail;
-    if(hint.textContent!==detail) hint.textContent=detail;
     const html=attacks.join('');
     const pack=document.querySelector<HTMLDialogElement>('#inventory')!;
     const parent=pack.open?pack:document.querySelector('.app')!;

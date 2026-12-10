@@ -1,5 +1,5 @@
 import { openRubble } from './open-rubble';
-import { carried, toolsInPack, foesAt, groupAt } from '../src/sim';
+import { edgeStep, carried, toolsInPack, foesAt, groupAt } from '../src/sim';
 import { next as rollNext } from '../src/sim/rng';
 import { describe, expect, it } from 'vitest';
 import { ITEMS, RULES, searchChance, advance, check, createGame, issue, maxHp, maxStamina, neighbours } from '../src/sim';
@@ -67,6 +67,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
   issue(s, { type: 'go', room: first.id });
   advance(s, RULES.walkTime);
   expect(issue(s,{type:'pickUp',item:s.hero.items.find(i=>i.def==='pickaxe')!.id})).toBeNull();
+  advance(s,2);
   expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual([{kind: 'pickaxe', usesLeft: 3}]);
   for (const r of s.rooms) if (!r.sealed) r.knowledge = 'cleared';
   s.groups = []; // isolate tool wear from walk-ins
@@ -74,6 +75,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
   for (const [i, wall] of walls.entries()) {
     wall.knowledge = 'detected';
     s.hero.at = neighbours(s, wall.id, true)[0]!.room.id;
+    s.hero.step=edgeStep(s.rooms[s.hero.at],wall);
     const order = {type: 'dig' as const, room: wall.id};
     const noTool = structuredClone(s);
     noTool.hero.items = noTool.hero.items.filter(item => item.def !== 'pickaxe');
@@ -92,7 +94,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
   }
 });
 
-it('a noticed scout takes the first blow, reads on contact without training and may retreat', () => {
+it('a noticed scout takes the first blow, reads on contact and trains and may retreat', () => {
   const s = createGame(2);
   const start = s.hero.at;
   const room = neighbours(s,start)[0]!.room;
@@ -100,13 +102,15 @@ it('a noticed scout takes the first blow, reads on contact without training and 
   const before = structuredClone(foesAt(s,room.id));
   expect(before.length).toBeGreaterThan(0);
   s.rng.s = 7; // first roll is 0.0117
-  issue(s,{type:'scout',room:room.id});
-  const events = advance(s,RULES.scoutTime);
+  s.hero.step=edgeStep(s.rooms[s.hero.at],room);
+  const events:import('../src/sim').GameEvent[]=[];
+  issue(s,{type:'scout',room:room.id},events);
+  expect(s.time).toBe(0);
   expect(events.map(e => e.type)).toEqual(['noticed','hurt','viewers','viewers']);
   expect(s.act.type).toBe('fight');
   expect(s.hero.at).toBe(room.id);
   expect(foesAt(s,room.id)).toEqual(before);
-  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,0,0]);
+  expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,1,0]);
   expect(room.memory.foes).toEqual(before);
   expect(issue(s,{type:'go',room:start})).toBeNull();
 });
@@ -116,8 +120,10 @@ it('quiet scouting is safe even on the notice roll', () => {
   const room = neighbours(s,s.hero.at)[0]!.room;
   s.groups = s.groups.filter(g => g.at !== room.id);
   s.rng.s = 7;
-  issue(s,{type:'scout',room:room.id});
-  expect(advance(s,RULES.scoutTime).map(e => e.type)).toEqual(['scouted']);
+  s.hero.step=edgeStep(s.rooms[s.hero.at],room);
+  const events:import('../src/sim').GameEvent[]=[];
+  issue(s,{type:'scout',room:room.id},events);
+  expect(events.map(e => e.type)).toEqual(['scouted']);
   expect(s.hero.scoutUses).toBe(1);
   expect(check(s,{type:'go',room:room.id})).toBeNull();
 });
@@ -125,7 +131,8 @@ it('quiet scouting is safe even on the notice roll', () => {
 it('rest fills both meters in about twelve seconds', () => {
   const s = createGame(1);
   s.hero.hp = 1;
-  s.hero.stamina = 0;
+  s.hero.stamina = 0;s.hero.step=s.rooms[s.hero.at].campStep;
+  issue(s,{type:'rest',room:s.hero.at});
   advance(s, 10);
   expect(s.hero.hp).toBeLessThan(maxHp(1));
   expect(s.hero.stamina).toBeLessThan(maxStamina(1));
@@ -140,7 +147,7 @@ describe('searching a cleared room', () => {
       let s = createGame(1);
       s.groups = []; // Isolate loot and reload from independent movement events.
       const id = s.hero.at;
-      s.rooms[id]!.mark = 'cluttered';
+      s.rooms[id]!.mark = 'cluttered';s.rooms[id].containerSteps.fill(s.hero.step);
       s.rooms[id]!.level = 6;
       s.rng.s = roll;
       s.rooms[id]!.searchRoll = rollNext(s.rng);
@@ -161,7 +168,8 @@ describe('searching a cleared room', () => {
       expect(s.hero.stamina).toBeCloseTo(maxStamina(1)-8);
       expect(s.hero.supplies).toBe(RULES.startSupplies + (outcome === 'supplies' ? 1 : 0));
       for (const i of s.hero.items.filter(item=>item.place.type==='floor')) expect(issue(s,{type:'pickUp',item:i.id})).toBeNull();
-      expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:3}] : []);
+      advance(s,2);
+  expect(toolsInPack(s).map(i=>({kind:i.def,usesLeft:i.usesLeft}))).toEqual(outcome === 'spare' ? [{kind:'pickaxe',usesLeft:3}] : []);
       expect(carried(s).filter(i => i.def!=='pickaxe').map(i => ITEMS[i.def]!.tier)).toEqual(outcome === 'gear' ? [3] : []);
       s = JSON.parse(JSON.stringify(s));
       expect(issue(s, order)).toBe('alreadySearched');
@@ -172,7 +180,7 @@ describe('searching a cleared room', () => {
   it('keeps a paid search spent after retreat and knockout', () => {
     const s = createGame(2);
     const home = s.hero.at;
-    s.rooms[home]!.mark = 'cluttered';
+    s.rooms[home]!.mark = 'cluttered';s.rooms[home].containerSteps.fill(s.hero.step);
     s.rng.s = 8;
     s.rooms[home]!.searchRoll = rollNext(s.rng);
     issue(s,{type:'search',room:home});
@@ -200,7 +208,7 @@ describe('searching a cleared room', () => {
     const order = {type:'search' as const,room:r.id};
     expect(issue(s,order)).toBe('notCleared');
     s.groups = []; // safe completed search fixture
-    r.knowledge = 'cleared';
+    r.knowledge = 'cleared';r.containerSteps.fill(4);
     s.hero.stamina = RULES.walkCost + RULES.searchCost - 1;
     expect(issue(s,order)).toBe('searchStamina');
     s.hero.stamina++;

@@ -1,3 +1,4 @@
+import {searchSelector,edgeSelector,frames} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 const {createGame,advance,issue,observe,neighbours,readLevel,check}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -10,22 +11,22 @@ function playedRooms(){
   for(let seed=1;seed<=12;seed++){
     const s=createGame(seed);
     while(!s.won && s.time<1800){
-      if(s.act.type==='idle'){
+      if(s.act.type==='idle' || s.act.type==='rest'){
         const r=s.rooms[s.hero.at], family=FAMILY[r.name];
         if(family && !result.family[family]) result.family[family]=structuredClone(s);
         if(s.stats.cleared>=14 && !result.wide && s.rooms.filter(r=>r.scouted && r.memory.present).some(n=>Math.abs(r.col-n.col)<=1)) result.wide=structuredClone(s);
         if(!result.search[r.mark] && !check(s,{type:'search',room:r.id})){
           const copy=structuredClone(s);
-          issue(copy,{type:'search',room:r.id});advance(copy,6);
+          issue(copy,{type:'search',room:r.id});advance(copy,15);
           if(copy.rooms[r.id].searched) result.search[r.mark]=structuredClone(s);
         }
         if(!r.searched && r.hunch && r.mark!=='bare' && !result.hunch[r.hunch]) result.hunch[r.hunch]=structuredClone(s);
         if(r.direction!==null && !result.hunch.direction) result.hunch.direction=structuredClone(s);
         if(!result.drop && r.mark==='cluttered' && !check(s,{type:'search',room:r.id})){
           const copy=structuredClone(s);issue(copy,{type:'search',room:r.id});
-          for(let i=1;i<5;i++) {
-            const loot=advance(copy,1.2).find(e=>e.type==='loot');
-            if(loot && copy.act.type==='search'){result.drop={s:structuredClone(s),seconds:i*1.2,id:loot.id};break;}
+          for(let i=1;i<100;i++) {
+            const loot=advance(copy,.1).find(e=>e.type==='loot');
+            if(loot && !copy.rooms[r.id].searched){result.drop={s:structuredClone(s),seconds:i*.1,id:loot.id};break;}
           }
         }
         if(!result.crack && neighbours(s,r.id,true).some(n=>n.edge.kind==='wall' && !check(s,{type:'edge',from:r.id,to:n.room.id,method:'pickaxe'}))) result.crack=structuredClone(s);
@@ -51,49 +52,41 @@ export async function inspectShow({open,folder,summary}){
     },{id,dx,dy});
   }
   async function search(p,s){
-    const at=await point(p,s.hero.at,0,-26);
-    await p.mouse.click(at.x,at.y);
-    await p.click('.map-action[data-action="search"]');
-    assert.equal(await p.evaluate(()=>window.__game.state().act.type),'search');
+    await p.click(searchSelector(s));await frames(p);
+    assert.ok(await p.evaluate(()=>['walk','search'].includes(window.__game.state().act.type)));
     await p.mouse.move(2,2);
   }
   const step=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await wait(70);};
   const wide=await ready(states.wide);await shot(wide,'wide');await wide.close();
   for(const [family,s] of Object.entries(states.family)){
     const p=await ready(s), at=await point(p,s.hero.at,0,-41);
-    await p.mouse.move(at.x,at.y);await p.waitForSelector('.map-hint:not([hidden])');
+    await p.mouse.move(at.x,at.y);assert.equal(await p.$('.map-action'),null);
     await shot(p,'family-'+family);await p.close();
   }
   for(const [mark,s] of Object.entries(states.search)){
-    const p=await ready(s);await shot(p,mark+'-before');await search(p,s);await step(p,6);
+    const p=await ready(s);await shot(p,mark+'-before');await search(p,s);await step(p,15);
     assert.ok(await p.evaluate(()=>{const s=window.__game.state();return s.rooms[s.hero.at].searched;}));
     await wait(900);await shot(p,mark+'-after');await p.close();
   }
   const drop=await ready(states.drop.s);await search(drop,states.drop.s);await step(drop,states.drop.seconds);
   const dropping='.ground-item.hop:is([data-item="'+states.drop.id+'"],[data-members~="'+states.drop.id+'"])';
   await drop.$eval(dropping,el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=a.effect.getTiming().duration*.34;});
-  assert.equal(await drop.evaluate(()=>window.__game.state().act.type),'search');
+  assert.ok(await drop.evaluate(()=>!window.__game.state().rooms[window.__game.state().hero.at].searched));
   await shot(drop,'mid-search-find');await drop.close();
   for(const [key,s] of Object.entries(states.hunch)){
     const p=await ready(s), r=s.rooms[s.hero.at];
-    let dx=-72,dy=36;
-    if(key==='direction'){
-      const next=s.rooms[r.direction], horizontal=next.row===r.row;
-      dx=horizontal?Math.sign(next.col-r.col)*95:88;
-      dy=horizontal?39:Math.sign(next.row-r.row)*54;
-    }
-    const at=await point(p,r.id,dx,dy);
-    await p.mouse.move(at.x,at.y);await wait(100);
-    assert.match(await p.$eval('.map-hint',e=>e.hidden?'':e.textContent),{worth:/Worth/,empty:/Nothing/,direction:/that way/}[key]);
+    const clue=key==='direction'?'way':key==='worth'?'glint':'web';
+    const selector='[data-thing^="clue-'+r.id+'-'+clue+'-"]';
+    await p.hover(selector);await p.waitForSelector('.thing-name:not([hidden])');
+    assert.equal(await p.$eval('.thing-name',e=>e.textContent),await p.$eval(selector,e=>e.ariaLabel));
     await shot(p,'hunch-'+key);await p.close();
   }
   const crack=await ready(states.crack);
   const edge=neighbours(states.crack,states.crack.hero.at,true).find(n=>n.edge.kind==='wall');
-  const mark='.map-action[data-action="cracked"][data-to="'+edge.room.id+'"]';
-  await crack.hover(mark);await crack.waitForSelector('#action-cost:not([hidden])');
-  const cost=await crack.$eval('#action-cost',e=>e.textContent);
-  assert.match(cost,/Cracked wall/);assert.match(cost,/10 s.*20 stamina/);
-  await shot(crack,'cracked-wall');await crack.click(mark);await step(crack,10);
+  const mark=edgeSelector(states.crack.hero.at,edge.room.id);
+  await crack.hover(mark);await crack.waitForSelector('.thing-name:not([hidden])');
+  assert.equal(await crack.$eval('.thing-name',e=>e.textContent),'Cracked wall');
+  await shot(crack,'cracked-wall');await crack.click(mark);await step(crack,14);
   assert.equal(await crack.evaluate(id=>window.__game.state().rooms[id].sealed,edge.room.id),false);
   await crack.close();
   // Arrange three controlled sightings around a single junction to compare the
@@ -113,10 +106,9 @@ export async function inspectShow({open,folder,summary}){
   assert.ok(levels[0][0]===levels[0][1] && levels[1][0]<levels[1][1] && levels[2]===null);
   const plates=await ready(s);await shot(plates,'three-plates-and-neighbour');
   for(const [i,key] of ['read','range','unreadable'].entries()){
-    const at=await point(plates,spots[i].room.id,14,52);
-    await plates.mouse.move(at.x,at.y);await plates.waitForSelector('.enemy-card:not([hidden])');
-    const content=await plates.$eval('.enemy-card',el=>el.textContent);
-    assert.match(content,[/Tunnel rat.*Health/,/.*bat.*Health/i,/Vault warden.*Health\?.*Too hard/][i]);
+    await plates.hover('[data-thing="foe-'+spots[i].room.id+'-0"]');await frames(plates);
+    const content=await plates.$eval('.thing-name',el=>el.textContent);
+    assert.match(content,[/Tunnel rat/,/bat/i,/Vault warden/][i]);
     await shot(plates,'tooltip-'+key);
   }
   await plates.close();

@@ -4,14 +4,15 @@ import type { Crate } from '../sim/gifts';
 import { giftText as T } from './strings';
 import { icon, showItemCard, tierInk } from './itemCard';
 
+import { stepX } from '../view/roomScale';
 import { tierLight } from './floorArt';
 import { crateArt, createGiftAwards } from './giftAwards';
 export const crateX=(s:GameState,id:number)=>{
   const c=s.gifts.crates[id]!;
-  const index=s.gifts.crates.slice(0,id).filter(other=>other.room===c.room).length;
-  return {x:178-index%4*40, rise:Math.floor(index/4)*32};
+  const index=s.gifts.crates.slice(0,id).filter(other=>other.room===c.room && other.step===c.step && !other.opened && !other.pending).length;
+  return {x:stepX(c.step ?? 4), rise:index*26};
 };
-export function createCrateLayer(open:(id:number)=>void) {
+export function createCrateLayer() {
   const layer=document.createElement('div');
   layer.className='crate-layer';
   document.querySelector('#map')!.append(layer);
@@ -36,11 +37,9 @@ export function createCrateLayer(open:(id:number)=>void) {
       if(!el) {
         el=document.createElement('button');
         el.className='map-crate'; el.dataset.crate=String(c.id);el.dataset.tier=c.tier;
-        el.innerHTML=tierLight(el,c.tier)+crateArt+'<i>↗</i>';
-        const cause=c.cause;
-        el.title=T.tiers[c.tier]+' '+T.crate+(cause?' · '+(cause.mark===undefined?T.atViewers(cause.viewers):T.surgeMark(cause.mark)):'');
-        el.setAttribute('aria-label',T.open+' · '+el.title); el.style.setProperty('--ink',tierInk[c.tier]);
-        el.onclick=()=>open(c.id);
+        el.innerHTML=tierLight(el,c.tier)+crateArt;
+        el.setAttribute('aria-label',T.tiers[c.tier]+' '+T.crate);
+        el.style.setProperty('--ink',tierInk[c.tier]); el.tabIndex=-1;
         layer.append(el);nodes.set(c.id,el);
         if (visible.has(c.room) && onScreen.has(c.room)) el.classList.add('arriving');
         if(awards.justLanded(c.id)) el.classList.add('delivered');
@@ -51,7 +50,7 @@ export function createCrateLayer(open:(id:number)=>void) {
       el.style.left=p.x+'px';el.style.top=p.y+'px';
       el.style.width=36*zoom+'px';el.style.height=32*zoom+'px';
       if (!onScreen.has(c.room)) el.classList.remove('arriving');
-      el.disabled=c.room!==s.hero.at || s.act.type!=='idle';
+
     }
     visible=onScreen;
   }

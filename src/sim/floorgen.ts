@@ -23,6 +23,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
     const name = names.length ? names.splice(Math.floor(next(rng) * names.length), 1)[0]! : 'room';
     const room: Room = {
       id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
+      stoodAt:0,campStep:5, gateStep:3, containerSteps:[1,2,4,6,7], wallSteps:{left:0,right:RULES.steps,vertical:RULES.steps},
       memory: { foes: [], present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
       knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', opened: 0, searchFound: null, scouted: false, inSight: false, searched: false, draught: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
     };

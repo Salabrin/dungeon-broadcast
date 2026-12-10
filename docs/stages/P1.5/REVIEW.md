@@ -54,4 +54,4 @@ Still open, none blocking play: the crossing of an occupied room from the ladder
 
 ## Verdict
 
-Played by Gilad on 2026-12-10 ([notes](PLAY-1.md)). Fix rounds 1 and 2 reviewed: built. Waiting for him to play the fixes.
+Accepted by Gilad on 2026-12-10 ("Otherwise approve"), as built at `2df6490` after fix rounds 1 and 2. His four notes for later stages are in [PLAY-2](PLAY-2.md). Carried, none blocking: the crossing of an occupied room from the ladder to the right-hand doorway, the free look from a doorway step, a pile of loot that can hide someone on its step.

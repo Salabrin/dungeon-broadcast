@@ -1,3 +1,4 @@
+import {edgeStep} from './positions';
 import { describe, expect, it } from 'vitest';
 import { createGame, issue, advance } from './game';
 import { grant } from './pack';
@@ -79,7 +80,7 @@ describe('other changes and the quiet clock', () => {
     const wall = s.edges.find(e=>e.kind === 'wall')!;
     const from = s.rooms[wall.a]!.sealed ? wall.b : wall.a;
     const to = from === wall.a ? wall.b : wall.a;
-    s.hero.at = from;
+    s.hero.at = from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);
     issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
     expect(issue(s,{type:'edge',from,to,method:'pickaxe'})).toBeNull();
     expect(changes(advance(s,10)).map(c=>[c.reasons,c.amount])).toEqual([[['firstWall'],2]]);
@@ -119,6 +120,7 @@ describe('other changes and the quiet clock', () => {
   });
   it('camp rest and building a camp each end the win streak', () => {
     const {s} = arena(); s.viewers.streak = 2;
+    s.hero.step=s.rooms[0].campStep;issue(s,{type:'rest',room:0});
     advance(s,0.1); expect(s.viewers.streak).toBe(0);
     s.rooms[0]!.camp = false; s.viewers.streak = 2;
     issue(s,{type:'camp',room:0}); advance(s,9);
@@ -149,7 +151,7 @@ describe('interrupted and saved fights', () => {
       expect(changes(events).map(c=>c.amount)).toEqual([outcome === 'ko' ? -20 : outcome === 'retreat' ? -6 : -2]);
       expect(s.viewers.streak).toBe(0);
       expect(s.viewers.quietSteps).toBeLessThan(150);
-      advance(s,12);
+      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,12);
       expect(issue(s,{type:'go',room:1})).toBeNull();
       expect(changes(advance(s,3))).toHaveLength(0);
       const copy:GameState = JSON.parse(JSON.stringify(s));

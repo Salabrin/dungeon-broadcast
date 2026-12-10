@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {frames} from './capture.mjs';
-const {createGame,grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
+import {frames,selectRoom} from './capture.mjs';
+const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function wallAward(double=false) {
   const s=createGame(7),edge=s.edges.find(e=>e.kind==='wall');
   const from=s.rooms[edge.a].sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
-  s.hero.at=from;s.rooms[from].visited=true;s.hero.level=4;
+  s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.rooms[from].visited=true;s.hero.level=4;
   s.viewers.count=s.viewers.peak=184;s.gifts.base=150;
   if(double) s.gifts.surge={base:155,paid:1,ends:60};
   const group=s.groups[0];group.at=to;group.behaviour='sit';
@@ -80,7 +80,7 @@ export async function inspectAwards({open,folder,summary}) {
     await frames(p);
     const trace=await p.evaluate(()=>window.awardTrace);
     assert.equal(await p.$eval('.next-gift b',el=>el.textContent),'195 / 254');
-    assert.equal(await p.$eval('.map-crate',el=>el.title),'Rare crate · earned at 195 viewers');
+    assert.equal(await p.$eval('.map-crate',el=>el.getAttribute('aria-label')),'Rare crate');
     if(mode==='edge') {
       assert.deepEqual(await camera(),original);
       const last=trace.filter(f=>f.fly).at(-1),r=await (await p.$('.crate-layer')).boundingBox();
@@ -109,7 +109,7 @@ export async function inspectAwards({open,folder,summary}) {
     }
     await shot(p,mode+'-landed');
     if(double) {
-      assert.equal(await p.$eval('[data-crate="1"]',e=>e.title),'Rare crate · surge +25%');
+      assert.equal(await p.$eval('[data-crate="1"]',e=>e.getAttribute('aria-label')),'Rare crate');
       await p.click('#viewer-chip');
       await p.waitForSelector('#viewer-history:not([hidden]) .history-crate');
       const rows=await p.$$eval('#viewer-history li',els=>els.map(e=>e.textContent));
@@ -120,9 +120,9 @@ export async function inspectAwards({open,folder,summary}) {
   }
 
   const s=createGame(7),g=s.groups[0];s.viewers.count=s.viewers.peak=129;
-  s.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;g.foes=[{...g.foes[0],hp:1,maxHp:1,atk:1}];
+  s.groups=[g];g.at=1;g.behaviour='sit';g.estimate=[1,1];g.foes=[{...g.foes[0],hp:1,maxHp:1,atk:1}];
   const p=await open(s);
-  await p.click('.map-action[data-action=through][data-to="1"]');
+  await selectRoom(p,1);
   await p.evaluate(()=>window.__game.advance(3));await phase(p,'hold');await wait(650);
   assert.equal(await p.$eval('.award-crate',e=>e.title),'Arrives after the fight');
   assert.equal(await p.$('.map-crate'),null);assert.equal(await p.$eval('.next-gift b',e=>e.textContent),'130 / 130');
@@ -133,7 +133,7 @@ export async function inspectAwards({open,folder,summary}) {
   const old=wallAward();issue(old.s,old.order);issue(old.s,{type:'stop'});delete old.s.gifts.crates[0].cause;
   const legacy=await open(old.s);await legacy.waitForSelector('.map-crate');
   assert.equal(await legacy.$eval('.gift-bars',b=>b.dataset.phase),'idle');
-  assert.equal(await legacy.$eval('.map-crate',b=>b.title),'Rare crate');
+  assert.equal(await legacy.$eval('.map-crate',b=>b.getAttribute('aria-label')),'Rare crate');
   await legacy.click('.map-crate');await legacy.waitForSelector('.gift-opening[open]');await legacy.close();
   summary.flightEndpointErrorPx=endpointErrors;
 }

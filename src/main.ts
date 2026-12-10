@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
@@ -11,19 +11,17 @@ declare const __BUILD__: string;
 const SAVE_KEY = 'dungeon-broadcast-save-v1';
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
-type FloorLayout=import('./ui/floorItems').FloorLayout;
-let loadedLayout:FloorLayout=[];
 function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState; layout?:FloorLayout }) : null;
-    if (saved?.v!==11 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
-    loadedLayout=saved.layout??[];
+    const saved = raw ? (JSON.parse(raw) as { v: number; roomFix?:number; state: GameState }) : null;
+    if (saved?.v!==12 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    if(!saved.roomFix) resumeRoomSave(saved.state);
     return saved.state;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 11, state, layout: scene.floorLayout() })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 12, roomFix:1, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -42,34 +40,21 @@ let pending: GameEvent[] = [];
 
 const refreshViewers = createViewerChip();
 const hud = createHud({state:()=>state});
-function mapOrder(order:Order):void {
-  if(!issue(state,order,pending)) scene.followHero();
-  scene.invalidateActions();
+function mapOrder(order:Order) {
+  const why=issue(state,order,pending);
+  if(!why) scene.followHero();
   hud.refresh();
+  return why;
 }
 
 const pack = createPack({state:()=>state,order:o=>{
   const why=issue(state,o,pending);
-  scene.invalidateActions();
   hud.refresh();
   return why;
 }});
 
 const scene = new FloorScene({
   order: mapOrder,
-  layout:loadedLayout,
-  openCrate:id=>{
-    const next=state.hero.nextItem;
-    if(issue(state,{type:'openCrate',crate:id},pending)) return;
-    opening.open(state,state.gifts.crates[id]!,state.hero.items.find(i=>i.id===next)!);
-    save(state);
-  },
-  collect: id => {
-    const why=issue(state,{type:'pickUp',item:id},pending);
-    scene.invalidateActions();
-    if (!why && state.act.type==='walk') scene.followHero();
-    return why;
-  },
   state: () => state,
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
@@ -77,6 +62,10 @@ const scene = new FloorScene({
     if (opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
+    for(const e of events) if(e.type==='crateOpened') {
+      opening.open(state,state.gifts.crates[e.crate]!,state.hero.items.find(i=>i.id===e.item)!);
+      save(state);
+    }
     refreshViewers(state);
     hud.log(events);
     hud.refresh();
@@ -96,7 +85,7 @@ function showWin(): void {
   for(const c of state.gifts.crates.filter(c=>!c.opened && c.room===state.hero.at)) {
     const button=document.createElement('button');
     button.textContent=giftText.open+' · '+giftText.tiers[c.tier]+' '+giftText.crate;
-    button.onclick=()=>{scene.openGift(c.id);button.remove();};
+    button.onclick=()=>{mapOrder({type:'openCrate',crate:c.id});button.remove();};
     $('win-viewers').append(button);
   }
   $('win').classList.add('on');
@@ -116,6 +105,12 @@ function setSpeed(n: number): void {
   speed = n;
   document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === n)));
 }
+window.addEventListener('keydown',e=>{
+  if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open],#win.on')) return;
+  if(e.key===' ' && !(e.target instanceof HTMLButtonElement)){e.preventDefault();setSpeed(speed?0:1);}
+  if(e.key==='+' || e.key==='=') setSpeed(speed===0?1:Math.min(4,speed*2));
+  if(e.key==='-') setSpeed(speed<=1?0:speed/2);
+});
 const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed); };
 
 document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
@@ -148,6 +143,7 @@ if (location.hash === '#debug') {
   (window as unknown as Record<string, unknown>).__game = {
     state: () => state, issue: (o: Order) => issue(state, o, pending), advance: (t: number) => { pending.push(...advance(state, t)); },
     select: (id: RoomId | null) => { selected = id; }, setSpeed,
+    heroPoint: () => scene.heroPoint(state),
     roomPoint: (id: RoomId) => scene.roomPoint(state.rooms[id]!),
   };
 }

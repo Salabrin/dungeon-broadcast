@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import {edgeStep} from './positions';
 import { solidWall } from './obstacles';
 import { bonus, usablePickaxe } from './pack';
 import { advance, createGame, issue } from './game';
@@ -40,10 +41,9 @@ it.each(['retreat','ko'] as const)('keeps the same pending reward through %s, re
     expect(s.gifts.crates[0]).toMatchObject({pending:true,room:1}); expect(issue(s,order)).toBeTruthy();
     if (outcome==='retreat') { expect(issue(s,{type:'go',room:0})).toBeNull(); advance(s,3); }
     else {advance(s,2); expect(s.act.type).toBe('ko'); advance(s,13);}
-    expect(issue(s,order)).toBeTruthy();
+    expect(s.gifts.crates[0]!.opened).toBe(false);
     const saved=reload(s); saved.groups=[];
-    expect(issue(saved,{type:'go',room:1})).toBeNull(); advance(saved,3);
-    expect(issue(saved,order)).toBeNull();
+    expect(issue(saved,order)).toBeNull();advance(saved,4);
     const again=reload(saved);
     expect(issue(again,order)).toBeTruthy(); expect(again.gifts.crates).toHaveLength(1);
     const result=again.hero.items.filter(i=>i.def===again.gifts.crates[0]!.def);
@@ -112,7 +112,7 @@ it('defers quiet to 20 seconds with the ribbon and excludes walking with boots',
 function wall(gap:number) {
   const s=createGame(7), edge=s.edges.find(e=>e.kind==='wall')!;
   const from=s.rooms[edge.a]!.sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
-  s.hero.at=from;s.hero.level=4; s.viewers.count=200;
+  s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.hero.level=4; s.viewers.count=200;
   const group=s.groups[0]!;group.at=to;group.behaviour='sit';
   group.foes=[{...group.foes[0]!,level:1},{...group.foes[0]!,level:4+gap}];
   s.groups=[group];s.rooms[to]!.memory.present=false;
@@ -140,7 +140,7 @@ it.each(['remembered','empty'])('no wall spike for %s',why=>{
 it('fires when work on a solid wall starts, never for a remembered question plate',()=>{
   const s=createGame(3),from=s.rooms.find(a=>s.rooms.some(b=>solidWall(s,a.id,b.id)))!.id;
   const to=s.rooms.find(r=>solidWall(s,from,r.id))!.id,order={type:'edge',from,to,method:'pickaxe'} as const;
-  s.hero.at=from;const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
+  s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
   issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
   const known=reload(s);Object.assign(known.rooms[to]!.memory,{present:true,foes:g.foes,lo:0,hi:0});
   expect(issue(known,order)).toBeNull();expect(known.viewers.changes).toHaveLength(0);

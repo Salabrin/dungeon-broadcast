@@ -84,10 +84,11 @@ export const searchText = {
   action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
 };
 export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
+export const failedLook="Look failed · Mara learned nothing.";
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
 export const supplyCache = 'Supply cache';
-export const mapHelp = 'Click a room to choose an order. Scroll to zoom and drag to pan.';
+export const mapHelp = 'Tap the floor to walk. Tap a thing to use it. Walking away ends work. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
   slime: ['Drain slime', 'Drain slimes'], armour: ['Rattling armour', 'Rattling armours'], imp: ['Steam imp', 'Steam imps'],
@@ -133,7 +134,7 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
-    case 'viewers': case 'fightWon': case 'pickedUp': return null;
+    case 'viewers': case 'fightWon': case 'pickedUp': case 'crateOpened': return null;
     case 'patrolTurn': return ['A patrol turns back at the barricade in '+roomName(e.room)+'.',''];
     case 'attackStart': return [walls.attack(roomName(e.room)), 'bad'];
     case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
@@ -159,6 +160,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
+    case 'lookFailed': return [failedLook, ''];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
     case 'toolBroke': return [(ITEM[e.tool] ?? e.tool)+' broke on its last use.', 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
@@ -285,3 +287,10 @@ export function viewerReason(c: ViewerChange) {
   const name = c.kind && FOE[c.kind]?.[0];
   return name ? reason + ' · ' + name : reason;
 }
+
+export const roomThings={
+  crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',site:'Camp spot',gate:'Gate',
+  bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
+  ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
+  needsPick:'needs a pickaxe'
+};

@@ -1,3 +1,4 @@
+import { placeGroup } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
 import { ITEMS, BOSS, FOES, FAMILY } from './content';
@@ -152,6 +153,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
         hearMove(hunter,hunter.at,dest);
         hunter.from = hunter.at;
         hunter.at = dest;
+        placeGroup(s,hunter);
         hunter.movedAt = s.time;
         if (dest === s.hero.at && s.act.type !== 'ko') arrived = hunter;
       }
@@ -199,6 +201,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
     hearMove(g,g.at,dest);
     g.from = g.at;
     g.at = dest;
+    placeGroup(s,g);
     g.movedAt = s.time;
     changed = true;
     if (dest === s.hero.at && s.act.type !== 'ko') arrived = g;
