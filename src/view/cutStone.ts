@@ -106,7 +106,9 @@ export class Openings {
       const frame=Math.round(12*closed);
       const broken=edge.door.state==='broken';
       const key='leaf:'+f.slab+'/'+broken+'/'+damage+'/'+frame;
-      this.sprite(key,x+(f.slab?0:jolt),y+(f.slab?jolt:0),-24,f.slab?-26:-63,24,7,c=>{
+      this.sprite(key,x+(f.slab?0:jolt),y+(f.slab?jolt:0),-24,f.slab?-26:-63,24,10,c=>{
+        // Match the slab rims and boards; preserve the walkable strip beside the arch.
+        if(f.slab) {c.translate(-3,0);c.scale(.8,1);}
         if(broken) {
           if(f.slab) {
             shape(c,'M-18 -7l12 2-5 3 6 1-13 5Z M11 1l9 4-3 5-13-6 8 1Z','#be8854','#4c301e',1.5);

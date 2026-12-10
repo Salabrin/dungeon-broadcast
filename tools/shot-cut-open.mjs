@@ -41,9 +41,9 @@ await capture('p13-cut-open',13,legacy,async({open,folder,summary,clock})=>{
     });
     assert.ok(e,'hatch fixture needs a right-hand arch');
     s.hero.at=e.a;
-    if(block==='boards' || block==='attack')e.barricade={};
+    if(block==='boards' || block==='attack') {e.door.state='shut';e.barricade={};}
     if(block==='attack')e.barricade.attack={from:e.b,hunter:e.b,remaining:12};
-    if(block==='rubble')e.obstacle='rubble';
+    if(block==='rubble') {delete e.door;e.obstacle='rubble';}
     if(block==='secret')e.passage=true;
     const p=await open(s);
     const box=await frameEdge(p,e.a,e.b);
@@ -101,7 +101,7 @@ await capture('p13-cut-open',13,legacy,async({open,folder,summary,clock})=>{
       // Generated treasure tips are horizontal in this seed. Use the same cracked
       // edge and sealed far room on a vertical pair for the slab drawing fixture.
       const link=s.edges.find(e=>e.kind==='ladder' && !e.obstacle);
-      link.kind='wall';from=s.rooms[link.a].row<s.rooms[link.b].row?link.a:link.b;
+      link.kind='wall';delete link.door;from=s.rooms[link.a].row<s.rooms[link.b].row?link.a:link.b;
       to=from===link.a?link.b:link.a;s.rooms[to].sealed=true;
     }
     s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.rooms[from].knowledge='cleared';s.rooms[to].knowledge='unknown';s.rooms[to].wallKnown=true;

@@ -140,6 +140,8 @@ await capture('p14-on-the-floor',13,{v:9},async({open,folder,summary,clock})=>{
   await p.tap(chip);await clock(p);assert.equal(await p.$eval(card,e=>e.hidden),false);await p.close();
 
   const tired=workshop();
+  // This capture times an exhausted walk to camp along an open corridor.
+  tired.edges.find(e=>e.a===1 && e.b===2).door.state='open';
   tired.hero.stamina=0;tired.rooms[1].visited=true;tired.rooms[1].knowledge='cleared';tired.rooms[1].camp=true;observe(tired);
   const walk=await open(tired);
   assert.equal(await walk.evaluate(()=>window.__game.issue({type:'go',room:1})),null);
