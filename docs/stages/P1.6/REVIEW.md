@@ -33,6 +33,15 @@ No policy loses a floor. Hands, tool and builder take 0.4, 0.5 and 1.3 minutes l
 
 Gilad picked "Their own route starts open" for finding 1. With that rule, counted on the same 30 seeds: 127 of 180 hatches and 259 of 630 doors stay shut, and 103 of 114 patrols have their whole route. [FIX-1](FIX-1.md) carries it with findings 2, 3, 4, 6 and 7.
 
+## Fix round 1, reviewed
+
+Reviewed 2026-12-10 at `2d2dbed` (game code `158db92`). Footer stamp of the published build: `2d2dbed (2026-12-10 16:08 UTC)`.
+
+- `npm run build` clean. `npm test`: 216 of 216 in 15 files. `npm run shot` here, in software rendering: 14 of 14 suites pass, 258 pictures, 56 readback notices counted and nothing else. `npm run bot 30` run here matches the builder's "after" table line for line.
+- All six items are in. Patrol routes open after the door draws, and the counts match the planner's: 127 of 180 hatches and 259 of 630 doors shut, 103 of 114 patrols with their whole route, 8 part, 3 none. The choices stay up after a peep that leaves her at the door. Boarding an open door shuts it when the boards are up. An open hatch offers look first, close, board up. The patrol line names the door or hatch. The capture check lets through the exact readback notice only, counts it, and refuses it on any renderer that is not the software one.
+- Bots against main, now: hands, tool and builder take 0.4, 0.4 and 1.1 minutes longer a floor. Patrols walk into her room 195 times over 180 floors, against 98 before the round. Rush finishes 4 of 30 (3 on main); the rest 30 of 30. Careful ends 2.4 viewers up on main, bold 5.2 down with 8 Epic crates against 3. About 13 to 16 peeps a floor.
+- Still open, none blocking: a barricade she walks away from costs its crate and leaves nothing (the builder felt it; this is how it works on main too); with software rendering through the GPU compositor the builder saw a "blit feedback loop" warning in four suites, traced to Chromium's own copy of the canvas, cause not proven, and it did not appear here; the small items of finding 8.
+
 ## Verdict
 
-Built. Fix round 1 is with the builder; waiting for Gilad to play.
+Built, fix round 1 in. Waiting for Gilad to play.
