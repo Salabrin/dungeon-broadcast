@@ -401,8 +401,8 @@ export class FloorScene extends Phaser.Scene {
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
         if(slab && e?.kind==='ladder' && !obstacle) {
           const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || y===groundY(upper)+24);
-          this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+12:groundY(upper)-17,
-            w:22,h:lowerKnown?H-20:12,order:{type:'go',through:a.id,room:b.id,step:edgeStep(b,a)}});
+          this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+21:groundY(upper)-17,
+            w:22,h:lowerKnown?H-40:12,order:{type:'go',through:a.id,room:b.id,step:edgeStep(b,a)}});
         }
       }
     }
