@@ -172,7 +172,7 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
           v.wallOpened = true;
         }
         break;
-      case 'attackStart': change(s, events, e.room, V.attack, ['attack']); break;
+      case 'attackStart': if(!e.face) change(s, events, e.room, V.attack, ['attack']); break;
       case 'searched': if (e.found) change(s, events, e.room, V.search, ['search']); break;
       case 'pickedUp': case 'scouted': case 'clear': break;
       default: continue;

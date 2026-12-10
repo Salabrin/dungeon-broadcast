@@ -124,7 +124,6 @@ function shutFrontiers(s:GameState) {
     return [[e.a,e.b],[e.b,e.a]].filter(([from,to])=>
       s.rooms[from]!.knowledge==='cleared' && s.rooms[to]!.knowledge!=='cleared' && route(s,s.hero.at,from));
   }).sort(([a],[b])=>dist(s,a)-dist(s,b));
-
 }
 
 function operateDoor(s:GameState,policy:Policy,from:number,to:number) {
@@ -224,8 +223,12 @@ function chooseRush(s: GameState): void {
 
 export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true): Result {
   const s = createGame(seed);
-  const cutPatrols=s.groups.filter(g=>g.behaviour==='patrol' &&
-    g.run.some((id,i)=>i>0 && edgeBetween(s,g.run[i-1],id)?.door?.state==='shut')).length;
+  const cutPatrols=s.groups.filter(g=>{
+    if(g.behaviour!=='patrol') return false;
+    const firstStop=g.run.slice(1).map((id,i)=>edgeBetween(s,g.run[i],id))
+      .find(e=>e?.obstacle || e?.door?.state==='shut');
+    return firstStop?.door?.state==='shut';
+  }).length;
   let hand=0, pick=0, knocks=0, barricades=0;
   while (!s.won && s.time < maxMinutes * 60) {
     if (policy!=='rush' && s.hero.hp<maxHp(s.hero.level)*0.4) {

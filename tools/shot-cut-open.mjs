@@ -2,50 +2,12 @@ import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames} from './capture.mjs';
+import {capture,frames,frameEdge} from './capture.mjs';
 
 const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url)));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-// Place the live camera by wheel and drag. Preserve all normal overlays in the capture.
-async function frameEdge(page,a,b,zoom=1.5) {
-  const measure=()=>page.evaluate(({a,b})=>{
-    const box=document.querySelector('#map canvas').getBoundingClientRect(),g=window.__game;
-    const p=g.roomPoint(a),q=g.roomPoint(b);
-    const z=(g.roomPoint(1).x-g.roomPoint(0).x)/246;
-    const vertical=g.state().rooms[a].row!==g.state().rooms[b].row;
-    return {x:box.x,y:box.y,w:box.width,h:box.height,z,
-      cx:(p.x+q.x)/2+(vertical?88:0)*z,cy:(p.y+q.y)/2+(vertical?0:34)*z};
-  },{a,b});
-  let m=await measure();
-  const mx=m.x+m.w*.54,my=m.y+24;
-  await page.mouse.move(mx,my);
-  await page.mouse.wheel({deltaY:-Math.log(zoom/m.z)/.0015});await wait(100);
-  for(let i=0;i<16;i++){
-    m=await measure();
-    const dx=Math.max(-m.w*.35,Math.min(m.w*.35,m.w/2-m.cx));
-    const dy=Math.max(-m.h*.32,Math.min(m.h*.32,m.h/2-m.cy));
-    if(Math.hypot(dx,dy)<6)break;
-    // Use a clear part of the canvas as the drag handle.
-    const h=await page.evaluate(({m,dx,dy})=>{
-      for(const sy of [.45,.33,.56,.67,.22])for(const sx of [.5,.4,.6,.3,.7]){
-        const x=m.x+sx*m.w,y=m.y+sy*m.h;
-        if(x+dx>m.x && x+dx<m.x+m.w && y+dy>m.y && y+dy<m.y+m.h &&
-          document.elementFromPoint(x,y)?.matches('#map canvas'))return {x,y};
-      }
-    },{m,dx,dy});
-    assert.ok(h,'exposed map for camera pan');
-    await page.mouse.move(h.x,h.y);await page.mouse.down();
-    await page.mouse.move(h.x+dx,h.y+dy,{steps:4});await page.mouse.up();await frames(page);
-    const next=await measure();
-    if(Math.hypot(next.cx-m.cx,next.cy-m.cy)<1)break;
-  }
-  await page.mouse.move(1,1);await frames(page);
-  m=await measure();
-  assert.ok(m.cx>10 && m.cx<m.w-10 && m.cy>10 && m.cy<m.h-10,'opening visible');
-  return {x:Math.round(m.x),y:Math.round(m.y),width:Math.floor(m.w),height:Math.floor(m.h)};
-}
 const state=()=>{const s=openDoorFloor(7);s.groups=[];return s;};
 function known(s){for(const r of s.rooms)if(!r.sealed)r.knowledge='cleared';}
 

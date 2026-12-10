@@ -135,3 +135,14 @@ it.each([false,true])('searches one other exit from the last sighting; found=%s,
   if(found) {expect(group.at).toBe(5);expect(group.hunting).toBe(true);}
   else {expect(group.hunting).toBe(false);advance(s,8);expect(group.at).toBe(1);}
 });
+
+it('resumes the chase on entering the randomly chosen room if she is behind its shut door',()=>{
+  const s=createGame(7),g=s.groups[0];s.groups=[g];g.foes[0].kind='imp';
+  Object.assign(g,{at:2,home:1,from:1,trail:2,hunting:true,due:0,behaviour:'hunt'});
+  s.edges=[[1,2],[2,3],[2,4]].map(([a,b])=>({a,b,kind:'door',door:{state:'shut',hp:10}}));
+  for(const r of s.rooms) r.camp=r.sealed=r.exit=false;
+  const replay=structuredClone(s);replay.hero.at=5;advance(replay,.1);
+  s.hero.at=replay.groups[0].at;
+  advance(s,.1);
+  expect([g.at,g.trail,g.hunting,g.searchRoom,s.act.type]).toEqual([s.hero.at,s.hero.at,true,undefined,'fight']);
+});

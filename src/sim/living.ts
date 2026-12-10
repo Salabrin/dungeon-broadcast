@@ -146,7 +146,15 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
     placeGroup(s,g);
     g.movedAt=s.time;
     changed=true;
-    if(dest===s.hero.at && s.act.type!=='ko') arrived=g;
+    if(dest===s.hero.at && s.act.type!=='ko') {
+      if(g.behaviour==='hunt') {
+        g.hunting=true;
+        g.trail=dest;
+        delete g.searchRoom;
+        delete g.lostBehindDoor;
+      }
+      arrived=g;
+    }
   }
   const attacking=new Set<Group>();
   for(const edge of s.edges) {
@@ -158,6 +166,20 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
         !hunter.foes.some(f=>f.hp>0)) {
       delete layer.attack;
       continue;
+    }
+    const dest=edge.a===hunter.at?edge.b:edge.a;
+    if(hunter.due<=s.time+1e-8) {
+      const notices=explore(s,hunter.at,RULES.giveUpRange,undefined,false,true).some(n=>n.id===s.hero.at);
+      if(notices) {
+        hunter.trail=s.hero.at;
+        delete hunter.searchRoom;
+        delete hunter.lostBehindDoor;
+      }
+      const goal=hunter.searchRoom ?? hunter.trail;
+      const pass=(r:Room)=>!r.camp && !r.exit && !r.sealed && !groupAt(s,r.id);
+      const route=explore(s,hunter.at,Infinity,pass,true).find(n=>n.id===goal);
+      if(route && route.first!==dest) {delete layer.attack;continue;}
+      hunter.due=s.time+RULES.huntTime;
     }
     attacking.add(hunter);
     const rate=hunter.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
@@ -179,7 +201,6 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       edge.door.hp=0;
     }
     changed=true;
-    const dest=edge.a===hunter.at?edge.b:edge.a;
     if(!groupAt(s,dest) && !s.rooms[dest]!.camp) cross(hunter,dest);
     hunter.due=s.time+RULES.huntTime;
   }
@@ -230,7 +251,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
     if (dest === undefined || !pass(s.rooms[dest]!)) continue;
     const edge=edgeBetween(s,g.at,dest)!;
     const shut=edge.door?.state==='shut';
-    if(shut && g.behaviour==='hunt' && !g.hunting) continue;
+    if(shut && g.behaviour==='hunt' && !g.hunting && !canOpen(g)) continue;
     const barrier=edge.barricade ?? (shut && !canOpen(g)?edge.door:undefined);
     if(barrier) {
       if(g.hunting && !barrier.attack) {

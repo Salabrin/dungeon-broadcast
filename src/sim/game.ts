@@ -676,7 +676,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
       passage.found = true;
       const a = s.rooms[passage.a]!, b = s.rooms[passage.b]!;
       a.draught = b.draught = false;
-      s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true});
+      s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true,door:{state:'open',hp:RULES.doorHp}});
       refreshDirections(s);
       events.push({type:'passage',room:room.id});
       observe(s);

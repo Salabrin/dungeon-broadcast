@@ -65,7 +65,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(t.order) {refusal=host.order(t.order);if(!refusal) selected='';return;}
     if(t.to===undefined) return;
     const s=host.state(),step=edgeStep(s.rooms[t.room]!,s.rooms[t.to]!);
-    if(!fightingHere(t) && (s.hero.at!==t.room || s.hero.step!==step || s.act.type!=='idle'))
+    if(!fightingHere(t) && (s.hero.at!==t.room || s.hero.step!==step || (s.act.type!=='idle' && s.act.type!=='rest')))
       refusal=host.order({type:'go',room:t.room,step});
     if(!refusal) door=t;
   }
@@ -155,7 +155,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       const current=things.get(door.key);
       if(!current || s.act.type==='fight' && !fightingHere(door) || s.act.type==='ko') door=undefined;
     }
-    const ready=door && (fightingHere(door) || s.act.type==='idle' && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!));
+    const ready=door && (fightingHere(door) || (s.act.type==='idle' || s.act.type==='rest') && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!));
     menu.hidden=!ready;
     if(ready && door){
       const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);

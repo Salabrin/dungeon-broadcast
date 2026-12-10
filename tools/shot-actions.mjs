@@ -30,7 +30,7 @@ const {advance,check,changeIfWorn}=await tsImport('../src/sim/index.ts',import.m
 // reproduce the entire floor through map clicks and the pack, including the win.
 function playRoute(seed) {
   const s=createGame(seed),steps=[];
-  const send=o=>{if(issue(s,o))return false;steps.push({o,t:s.time,room:s.hero.at,step:s.hero.step,act:structuredClone(s.act)});return true;};
+  const send=(o,face)=>{if(issue(s,o))return false;steps.push({o,face,t:s.time,room:s.hero.at,step:s.hero.step,act:structuredClone(s.act)});return true;};
   for(let tick=0;!s.won && tick<2400;tick++){
     if(s.act.type==='idle' || s.act.type==='rest') {
       for(const i of s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at)){
@@ -54,7 +54,7 @@ function playRoute(seed) {
           if(s.hero.at!==from) send({type:'go',room:from});
           else {
             const step=edgeStep(s.rooms[from],s.rooms[to]);
-            if(step!==s.hero.step) send({type:'go',room:from,step});
+            if(step!==s.hero.step) send({type:'go',room:from,step},frontier);
             else send({type:'edge',method:'open',from,to});
           }
         } else if(nextRoom) send({type:'go',room:nextRoom.id});
@@ -69,7 +69,7 @@ export async function playFloor(open,folder,summary) {
   assert.ok(plan,'a floor won with map and pack orders');
   const p=await open(createGame(plan.seed));
   const elapse=async t=>{await p.evaluate(t=>window.__game.advance(Math.max(0,t-window.__game.state().time)),t);await frames(p);};
-  for(const {o,t,room,step,act} of plan.steps){
+  for(const {o,face,t,room,step,act} of plan.steps){
     await elapse(t);
     if(o.type==='wear'){
       await p.click('#openPack');await p.click('#inventory .piece[data-item="'+o.item+'"]',{button:'right'});await p.click('#closePack');
@@ -83,6 +83,7 @@ export async function playFloor(open,folder,summary) {
         return Math.hypot(a.x-b.x,a.y-b.y)<.25;
       });
       if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
+      else if(face) await p.click('[data-thing="edge-'+Math.min(...face)+'-'+Math.max(...face)+'"]');
       else if(o.type==='edge') {
         await p.click('[data-thing="edge-'+Math.min(o.from,o.to)+'-'+Math.max(o.from,o.to)+'"]');
         await p.click('[aria-label="Open"]');

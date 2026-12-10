@@ -151,3 +151,5 @@ await import('./shot-on-the-floor.mjs');
 
 await import('./shot-room-steps.mjs');
 await import('./shot-fix-room.mjs');
+
+await import('./shot-doors.mjs');

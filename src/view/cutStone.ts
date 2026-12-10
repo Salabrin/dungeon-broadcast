@@ -107,20 +107,27 @@ export class Openings {
       const broken=edge.door.state==='broken';
       const key='leaf:'+f.slab+'/'+broken+'/'+damage+'/'+frame;
       this.sprite(key,x+(f.slab?0:jolt),y+(f.slab?jolt:0),-24,f.slab?-26:-63,24,7,c=>{
+        if(broken) {
+          if(f.slab) {
+            shape(c,'M-18 -7l12 2-5 3 6 1-13 5Z M11 1l9 4-3 5-13-6 8 1Z','#be8854','#4c301e',1.5);
+            shape(c,'M-15 -4l6 1 M8 6l7 2','','#ffe1a2',2);
+          } else {
+            shape(c,'M-11 0v-29l5 8 1-5 4 16-4-2 4 12Z M1 1l16-12 5 5-17 9Z','#c58e50','#452d20',1.5);
+            shape(c,'M-10 -28l5 10 M4 0l13-9','','#ffe1a2',2.4);
+          }
+          return;
+        }
         if(f.slab) {c.translate(-16,1);c.rotate(-Math.PI/2*(1-frame/12)*.72);}
         else {c.translate(-10,0);c.scale(.19+.81*frame/12,1);}
-        const outline=f.slab?(broken?'M0 -6h9l-4 4 7 3-12 4Z':'M0 -6h32v10H0Z'):
-          broken?'M0 0v-46l4 14 4-8-3 24 5-5-3 21Z M12 2l8-10-3 11Z':'M0 0v-46q0-14 10-14t10 14V0Z';
-        shape(c,outline,broken?'#b27d46':'#aa7640','#391f16',2);
-        if(!broken) {
-          shape(c,f.slab?'M3 -4h26 M3 1h26':'M6 -51V-3 M13 -53v50','','#d8a363',1.5);
-          shape(c,f.slab?'M13 -7v-3h6v3':'M13 -28h6v4h-6Z','#f4d296','#45321e',1);
-          for(let i=0;i<damage;i++){
-            c.save();
-            if(f.slab){c.translate(6+i*9,-5);shape(c,'M0 0l-1 4 3-1-2 6','','#261913',2);}
-            else {c.translate(4+i*5,-46+i*9);shape(c,'M0 0l3 8-4-2 3 14','','#25170d',2.2);}
-            c.restore();
-          }
+        const outline=f.slab?'M0 -6h32v10H0Z':'M0 0v-46q0-14 10-14t10 14V0Z';
+        shape(c,outline,'#aa7640','#391f16',2);
+        shape(c,f.slab?'M3 -4h26 M3 1h26':'M6 -51V-3 M13 -53v50','','#d8a363',1.5);
+        shape(c,f.slab?'M13 -7v-3h6v3':'M13 -28h6v4h-6Z','#f4d296','#45321e',1);
+        for(let i=0;i<damage;i++){
+          c.save();
+          if(f.slab){c.translate(6+i*9,-5);shape(c,'M0 0l-1 4 3-1-2 6','','#261913',2);}
+          else {c.translate(4+i*5,-46+i*9);shape(c,'M0 0l3 8-4-2 3 14','','#25170d',2.2);}
+          c.restore();
         }
       },f.blocked?0:hover,grow);
     }
