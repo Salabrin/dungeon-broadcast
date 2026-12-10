@@ -30,7 +30,9 @@ export function createCampControl(state:()=>GameState,order:(o:Order)=>void){
     else {asked={room:s.hero.at,step:s.hero.step};question.hidden=false;button.setAttribute('aria-expanded','true');}
     refresh();
   }
-  button.onclick=press;make.onclick=press;cancel.onclick=()=>{dismiss();button.focus();};
+  button.onclick=()=>{if(!asked) press();};
+  make.onclick=press;
+  cancel.onclick=()=>{dismiss();button.focus();};
   document.querySelector('#map')!.addEventListener('pointerdown',dismiss,true);
   window.addEventListener('keydown',e=>{
     if(e.key==='Escape'){dismiss();return;}

@@ -71,6 +71,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
     const second=()=>mode==='key'?p.keyboard.press('c'):tap('#make-camp');
     assert.equal(await p.$eval('#camp-button',b=>b.disabled),false);await shot(p,'camp-'+mode+'-enabled');
     await first();await frames(p);assert.equal((await state(p)).hero.supplies,3);await shot(p,'camp-'+mode+'-question');
+    await tap('#camp-button');assert.equal((await state(p)).hero.supplies,3);assert.equal(await p.$eval('#camp-question',e=>e.hidden),false);
     await tap('#cancel-camp');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
     await first();await p.keyboard.press('Escape');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
     await first();await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
