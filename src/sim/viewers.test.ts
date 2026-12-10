@@ -1,13 +1,14 @@
+import {openDoorFloor} from '../../tests/open-doors';
 import {edgeStep} from './positions';
 import { describe, expect, it } from 'vitest';
-import { createGame, issue, advance } from './game';
+import { issue, advance } from './game';
 import { grant } from './pack';
 import { maxHp } from './rules';
 import type { GameEvent, GameState } from './types';
 import { updateViewers } from './viewers';
 
 function arena() {
-  const s = createGame(7);
+  const s = openDoorFloor(7);
   const g = s.groups[0]!;
   s.groups = [g];
   g.at = 1; g.behaviour = 'sit'; g.estimate = null;
@@ -76,7 +77,7 @@ describe('other changes and the quiet clock', () => {
     }
   });
   it('knocking through a cracked wall uses the same floor allowance as a solid wall', () => {
-    const s = createGame(7); s.groups = [];
+    const s = openDoorFloor(7); s.groups = [];
     const wall = s.edges.find(e=>e.kind === 'wall')!;
     const from = s.rooms[wall.a]!.sealed ? wall.b : wall.a;
     const to = from === wall.a ? wall.b : wall.a;
@@ -89,7 +90,7 @@ describe('other changes and the quiet clock', () => {
     expect(changes(events).map(c=>[c.reasons,c.amount])).toEqual([[['laterWall'],1]]);
   });
   it('starts at 15 seconds, repeats on 5 seconds, stops at 10% including rounding', () => {
-    const s = createGame(1); s.groups = [];
+    const s = openDoorFloor(1); s.groups = [];
     s.viewers.count = s.viewers.peak = 179;
     expect(changes(advance(s,14.9))).toHaveLength(0);
     expect(changes(advance(s,0.1)).map(c=>c.amount)).toEqual([-1]);

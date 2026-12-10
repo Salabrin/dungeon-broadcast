@@ -1,10 +1,11 @@
+import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { describe, expect, it } from 'vitest';
-import { grant, advance, arrive, check, createGame, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
+import { grant, advance, arrive, check, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
 
 describe('a living floor', () => {
   it('holds a frozen sighting outside perception and remembers a scouted group at its next position', () => {
-    const s = createGame(1), g = s.groups[0]!;
+    const s = openDoorFloor(1), g = s.groups[0]!;
     openRubble(s);
     s.rooms[g.home]!.scouted = s.rooms[9]!.scouted = true;
     g.estimate = [1, 3];
@@ -28,7 +29,7 @@ describe('a living floor', () => {
   });
 
   it('keeps patrols, sitters and occupied or forbidden rooms legal for ten minutes', () => {
-    const s = createGame(7);
+    const s = openDoorFloor(7);
     const moved = new Set<number>();
     for (let i = 0; i < 600; i++) {
       advance(s, 1);
@@ -50,7 +51,7 @@ describe('a living floor', () => {
   });
 
   it('hunts at two rooms and returns home once Mara escapes', () => {
-    const s = createGame(7), g = s.groups.find(g => g.behaviour === 'hunt')!;
+    const s = openDoorFloor(7), g = s.groups.find(g => g.behaviour === 'hunt')!;
     s.groups = [g];
     g.at = g.home = 8;
     s.hero.at = 6;
@@ -63,7 +64,7 @@ describe('a living floor', () => {
   });
 
   it('interrupts a search with an immediate blow and leaves its reward unpaid', () => {
-    const s = createGame(7), g = s.groups[0]!;
+    const s = openDoorFloor(7), g = s.groups[0]!;
     s.hero.at = 2;
     s.rooms[2]!.knowledge = 'cleared';
     Object.assign(g, {at:1, behaviour:'patrol', run:[1,2], direction:1, due:1});
@@ -79,7 +80,7 @@ describe('a living floor', () => {
 
   it('replays the same orders and ten minutes exactly', () => {
     function replay() {
-      const s = createGame(4);
+      const s = openDoorFloor(4);
       for (let t = 0; t < 600; t++) {
         if (t % 30 === 0) issue(s,{type:'go',room:(t / 30) % 2});
         advance(s,1);
@@ -92,7 +93,7 @@ describe('a living floor', () => {
   it('resolves each room thought against actual searches across thirty seeds, silently missing rolls', () => {
     let hits = 0, misses = 0, directions = 0;
     for (let seed = 1; seed <= 30; seed++) {
-      const s = createGame(seed);
+      const s = openDoorFloor(seed);
       s.groups = [];
       for (const room of s.rooms.filter(r => !r.sealed && !r.exit && !r.entrance)) {
         s.hero.at = room.id;room.containerSteps.fill(s.hero.step);

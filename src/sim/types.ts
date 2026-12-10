@@ -27,6 +27,8 @@ export interface Group {
   run: RoomId[];
   direction: number;
   hunting: boolean;
+  searchRoom?:RoomId;
+  lostBehindDoor?:boolean;
   trail?: RoomId;
   due: number;
   from: RoomId;
@@ -95,11 +97,15 @@ export interface Passage {
   found: boolean;
 }
 
+export interface BarrierAttack { hunter:RoomId; from:RoomId; remaining:number }
+export interface Door { state:'open'|'shut'|'broken'; hp:number; attack?:BarrierAttack }
+
 export interface Edge {
+  door?: Door;
   /** Display history. Absent on built passages and on saves from before P1.3. */
   brokenThrough?: true;
   obstacle?: import('./content').ObstacleKind;
-  barricade?: { attack?: { hunter: RoomId; from: RoomId; remaining: number } };
+  barricade?: { hp?:number; attack?:BarrierAttack };
   passage?: true;
   a: RoomId;
   b: RoomId;
@@ -172,6 +178,8 @@ export interface Hero {
 }
 
 export interface GameState {
+  stoppedAtDoor?: RoomId;
+  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; end:number};
   gifts: import('./gifts').Gifts;
   viewers: import('./viewers').Viewers;
   seed: number;
@@ -186,7 +194,7 @@ export interface GameState {
   hero: Hero;
   act: Activity;
   won: boolean;
-  stats: { drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
+  stats: { lostChases?:number; peeps?:number; drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
 }
 
 export type Order =
@@ -215,7 +223,8 @@ export type GameEvent =
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
   | { type: 'fightWon' | 'pickedUp'; room: RoomId }
   | { type: 'edgeOpened'; room: RoomId; wall?: boolean; gilded?:boolean }
-  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
+  | {type:'doorStop'; room:RoomId}
+  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId; face?:'door'|'hatch' }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }

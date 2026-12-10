@@ -5,6 +5,8 @@ const seeds = Number(process.argv[2] ?? 20);
 for (const policy of ['hands', 'tool', 'builder', 'rush', 'careful', 'bold'] as Policy[]) {
   const runs = Array.from({ length: seeds }, (_, i) => play(i + 1, policy));
   const avg = (f: (r: (typeof runs)[number]) => number): string => (runs.reduce((n, r) => n + f(r), 0) / runs.length).toFixed(1);
+  const total=(key:keyof typeof runs[number]['doors'])=>runs.reduce((sum,r)=>sum+r.doors[key],0);
+  console.log(`doors ${policy}: patrol runs cut ${total('cutPatrols')} | doors broken ${total('broken')} | hatches broken ${total('hatches')} | chases lost at a shut door ${total('lostChases')} | peeps ${total('peeps')} / ${seeds} floors`);
   const wins = runs.filter((r) => r.won).length;
   if (policy !== 'careful' && policy !== 'bold') {
     console.log(`${policy}: ${wins}/${seeds} finished | minutes ${avg((r) => r.minutes)} | knockouts ${avg((r) => r.knockouts)} | cleared ${avg((r) => r.cleared)}/${avg((r) => r.rooms)} | scouted ${avg(r=>r.scouted)} | blind ${avg(r=>r.blind)} | hand ${avg(r=>r.hand)} | pick ${avg(r=>r.pick)} | knock-throughs ${avg(r=>r.knocks)} | barricades ${avg(r=>r.barricades)}`);

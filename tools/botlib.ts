@@ -4,11 +4,12 @@
  * that can be finished by normal play.
  */
 import { giftTiers, ITEMS } from '../src/sim/content';
-import { knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
 export interface Result {
+  doors:{lostChases:number; cutPatrols:number; broken:number; hatches:number; peeps:number};
   gifts:{tiers:number[]; surges:number; spikes:number};
   viewers: {end:number; peak:number; gains:number; losses:number};
   seed: number;
@@ -116,8 +117,25 @@ function shapeFloor(s: GameState, policy: Policy) {
   return false;
 }
 
+function shutFrontiers(s:GameState) {
+  // Look for a shut leaf on the boundary of the cleared, reachable floor.
+  return s.edges.flatMap(e=>{
+    if(e.door?.state!=='shut' || e.barricade) return [];
+    return [[e.a,e.b],[e.b,e.a]].filter(([from,to])=>
+      s.rooms[from]!.knowledge==='cleared' && s.rooms[to]!.knowledge!=='cleared' && route(s,s.hero.at,from));
+  }).sort(([a],[b])=>dist(s,a)-dist(s,b));
+
+}
+
+function operateDoor(s:GameState,policy:Policy,from:number,to:number) {
+  if(policy!=='bold' && policy!=='rush' && !s.rooms[to].scouted &&
+      s.rooms[to].knowledge!=='cleared' && !issue(s,{type:'scout',from,room:to})) return true;
+  return !issue(s,{type:'edge',from,to,method:'open'});
+}
+
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
+  if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
   const h = s.hero;
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => knowsContents(r) && r.camp);
@@ -155,7 +173,12 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
+  const faces=shutFrontiers(s);
   const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
+  const unseenFace=faces.find(([,to])=>s.rooms[to].knowledge==='unknown');
+  if(policy!=='bold' && unseenFace &&
+      unscouted.every(r=>dist(s,r.id)>=dist(s,unseenFace[0])+1) &&
+      operateDoor(s,policy,unseenFace[0],unseenFace[1])) return;
   if (policy !== 'bold' && unscouted.length) {
     unscouted.sort((a, b) => dist(s, a.id) - dist(s, b.id));
     issue(s, { type: 'scout', room: unscouted[0]!.id });
@@ -163,6 +186,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   }
   const targets = s.rooms.filter((r) => (r.knowledge === 'scouted' || (policy === 'bold' && r.knowledge === 'detected' && !r.sealed)) && !check(s, { type: 'go', room: r.id }));
   if (!targets.length) {
+    if(faces.length && operateDoor(s,policy,faces[0][0],faces[0][1])) return;
     // Only use hands when no reachable frontier remains.
     for (const e of s.edges.filter(e => e.obstacle || e.barricade)) {
       for (const [from,to] of [[e.a,e.b],[e.b,e.a]] as const) {
@@ -186,8 +210,13 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
 function chooseRush(s: GameState): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   const here = s.rooms[s.hero.at]!;
+  if(s.stoppedAtDoor!==undefined && operateDoor(s,'rush',s.hero.at,s.stoppedAtDoor)) return;
   if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {issue(s,{type:'rest',room:here.id});return;}
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));
+  const frontier=shutFrontiers(s).sort((a,b)=>s.rooms[b[1]].col-s.rooms[a[1]].col)[0];
+  if(frontier && targets.every(r=>r.col<s.rooms[frontier[1]].col)) {
+    operateDoor(s,'rush',frontier[0],frontier[1]);return;
+  }
   if (!targets.length) return;
   targets.sort((a, b) => b.col - a.col);
   issue(s, { type: 'go', room: targets[0]!.id });
@@ -195,6 +224,8 @@ function chooseRush(s: GameState): void {
 
 export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true): Result {
   const s = createGame(seed);
+  const cutPatrols=s.groups.filter(g=>g.behaviour==='patrol' &&
+    g.run.some((id,i)=>i>0 && edgeBetween(s,g.run[i-1],id)?.door?.state==='shut')).length;
   let hand=0, pick=0, knocks=0, barricades=0;
   while (!s.won && s.time < maxMinutes * 60) {
     if (policy!=='rush' && s.hero.hp<maxHp(s.hero.level)*0.4) {
@@ -220,6 +251,8 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
   }
   if (s.won) openLocalCrates(s);
   return {
+    doors:{lostChases:s.stats.lostChases ?? 0,cutPatrols,broken:s.edges.filter(e=>e.kind==='door' && e.door?.state==='broken').length,
+      hatches:s.edges.filter(e=>e.kind==='ladder' && e.door?.state==='broken').length,peeps:s.stats.peeps ?? 0},
     gifts:{tiers:giftTiers.map(t=>s.gifts.crates.filter(c=>c.tier===t).length),surges:s.gifts.surges,spikes:s.gifts.wallSpikes.length},
     viewers: {end:s.viewers.count, peak:s.viewers.peak,
       gains:s.viewers.changes.filter(c => c.big && c.amount > 0).length,

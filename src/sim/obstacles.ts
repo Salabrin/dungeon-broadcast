@@ -29,6 +29,10 @@ export function edgeCost(s: GameState, o: EdgeOrder) {
 export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
 
   const edge = edgeBetween(s,o.from,o.to);
+  if (o.method==='open' || o.method==='close') {
+    const expected=o.method==='open'?'shut':'open';
+    return edge?.door?.state===expected && !edge.obstacle && !edge.barricade ? null : 'wrongMethod';
+  }
   if (o.method === 'remove' && edge?.barricade && s.act.type !== 'walk') {
     if (s.act.type === 'fight' && s.act.removal || s.act.type === 'work' && s.act.order.method === 'remove') return 'committed';
     return null;
@@ -59,6 +63,8 @@ export function wearTool(s: GameState, tool: Item, events: GameEvent[]) {
 export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], toolId?:number) {
   const edge = edgeBetween(s,o.from,o.to);
   if (o.method === 'build') {
+    if (edge!.door?.state==='open') edge!.door.state='shut';
+    if(edge!.door) delete edge!.door.attack;
     edge!.barricade = {};
     events.push({type:'barricadeBuilt',room:o.from});
   } else if (o.method === 'remove') {

@@ -1,8 +1,9 @@
+import {openDoorFloor} from '../../tests/open-doors';
 import { expect, it } from 'vitest';
 import {edgeStep} from './positions';
 import { solidWall } from './obstacles';
 import { bonus, usablePickaxe } from './pack';
-import { advance, createGame, issue } from './game';
+import { advance, issue } from './game';
 import { rewardGain, threshold, tickSurge, tierAt } from './gifts';
 import { grant } from './pack';
 import { updateViewers } from './viewers';
@@ -23,7 +24,7 @@ function pulse(s:GameState,e:GameEvent) {
 it.each([[149,'common'],[150,'uncommon'],[249,'uncommon'],[250,'rare'],[499,'rare'],[500,'epic'],
   [999,'epic'],[1000,'legendary']] as const)('base tier at %i', (n,tier)=>expect(tierAt(n)).toBe(tier));
 it.each([[89.9,'uncommon'],[90,'common'],[90.1,'common']] as const)('exact threshold and quick boundary at %f',(time,tier)=>{
-  const s=createGame(3); s.time=time; s.viewers.count=128;
+  const s=openDoorFloor(3); s.time=time; s.viewers.count=128;
   pulse(s,{type:'levelup',level:2});
   expect(s.gifts.crates).toEqual([]);
   pulse(s,{type:'levelup',level:3});
@@ -32,7 +33,7 @@ it.each([[89.9,'uncommon'],[90,'common'],[90.1,'common']] as const)('exact thres
 });
 it.each(['retreat','ko'] as const)('keeps the same pending reward through %s, return, replay and reload',outcome=>{
   function run() {
-    const s=createGame(7);
+    const s=openDoorFloor(7);
     const group=s.groups[0]!; group.at=1; group.behaviour='sit'; group.estimate=null;
     group.foes=[{...group.foes[0]!,hp:999,maxHp:999,atk:999}]; s.groups=[group]; s.viewers.count=129;
     expect(issue(s,{type:'go',room:1})).toBeNull(); advance(s,3);
@@ -53,7 +54,7 @@ it.each(['retreat','ko'] as const)('keeps the same pending reward through %s, re
   expect(run()).toEqual(run());
 });
 it('pays each surge mark separately, keeps the ordinary bar, extends and cools down from expiry',()=>{
-  const s=createGame(1);
+  const s=openDoorFloor(1);
   function gain(time:number,count:number,big=true) {s.time=time; s.viewers.count=count;rewardGain(s,big);}
   gain(1,105);gain(61,111);gain(65,117);expect(s.gifts.surge).toBeNull();
   gain(70,124);expect(s.gifts.surge).toEqual({base:124,ends:130,paid:0});
@@ -78,19 +79,19 @@ it.each([
   ['showGloves',0,false,1,2,3],['sequinVest',0,true,1,0,11],['crowdCleaver',1,false,1,0,11],
   ['dareBuckle',0,false,.24,0,17],['dareBuckle',0,false,.09,0,33],
 ] as const)('%s modifies only its win row',(def,gap,blind,hp,streak,amount)=>{
-  const s=createGame(1); wear(s,def);
+  const s=openDoorFloor(1); wear(s,def);
   expect(fight(s,gap,blind,hp,streak)).toMatchObject({amount,marks:[def]});
   expect(fight(s,0,false,1)).toMatchObject({amount:1,reasons:['win']});
 });
 it('adds two different effects once each even after merging',()=>{
-  const s=createGame(1); const vest=wear(s,'sequinVest'); wear(s,'crowdCleaver');
+  const s=openDoorFloor(1); const vest=wear(s,'sequinVest'); wear(s,'crowdCleaver');
   expect(issue(s,{type:'merge',item:grant(s,'sequinVest').id,target:vest.id})).toBeNull();
   expect(vest.level).toBe(1); expect(fight(s,1,true,1)).toMatchObject({amount:21,marks:['sequinVest','crowdCleaver']});
   issue(s,{type:'takeOff',item:vest.id});
   expect(fight(s,1,true,1)).toMatchObject({amount:17,marks:['crowdCleaver']});
 });
 it('doubles first-kind only and amplifies qualifying gains and losses with the halberd',()=>{
-  const s=createGame(3);s.viewers.count=200; wear(s,'paintedPot');wear(s,'headlineHalberd');
+  const s=openDoorFloor(3);s.viewers.count=200; wear(s,'paintedPot');wear(s,'headlineHalberd');
   const room=s.groups[0]!.at;
   const first=pulse(s,{type:'enter',room,foes:1,kind:'rat',blind:false});
   expect(first[0]).toMatchObject({amount:4,marks:['paintedPot']});
@@ -99,18 +100,18 @@ it('doubles first-kind only and amplifies qualifying gains and losses with the h
   s.viewers.count=200;expect(pulse(s,{type:'ko'})[0]).toMatchObject({amount:-30,marks:['headlineHalberd']});
 });
 it('protects only the first floor KO and only while wearing the ring',()=>{
-  const s=createGame(2);s.stats.knockouts=1;s.viewers.count=200;wear(s,'encoreRing');
+  const s=openDoorFloor(2);s.stats.knockouts=1;s.viewers.count=200;wear(s,'encoreRing');
   expect(pulse(s,{type:'ko'})[0]).toMatchObject({amount:0,total:200,marks:['encoreRing']});s.stats.knockouts++;
   expect(pulse(s,{type:'ko'})[0]?.amount).toBe(-20);
 });
 it('defers quiet to 20 seconds with the ribbon and excludes walking with boots',()=>{
-  const s=createGame(1);s.groups=[];s.viewers.count=200;
+  const s=openDoorFloor(1);s.groups=[];s.viewers.count=200;
   wear(s,'ribbon');wear(s,'bellBoots');issue(s,{type:'go',room:1});advance(s,3);
   expect(s.viewers.quietSteps).toBe(0);
   advance(s,19.9);expect(s.viewers.count).toBe(200);advance(s,.1);expect(s.viewers.count).toBe(199);
 });
 function wall(gap:number) {
-  const s=createGame(7), edge=s.edges.find(e=>e.kind==='wall')!;
+  const s=openDoorFloor(7), edge=s.edges.find(e=>e.kind==='wall')!;
   const from=s.rooms[edge.a]!.sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
   s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.hero.level=4; s.viewers.count=200;
   const group=s.groups[0]!;group.at=to;group.behaviour='sit';
@@ -138,7 +139,7 @@ it.each(['remembered','empty'])('no wall spike for %s',why=>{
   issue(s,order);expect(s.gifts.wallSpikes).toEqual([]);
 });
 it('fires when work on a solid wall starts, never for a remembered question plate',()=>{
-  const s=createGame(3),from=s.rooms.find(a=>s.rooms.some(b=>solidWall(s,a.id,b.id)))!.id;
+  const s=openDoorFloor(3),from=s.rooms.find(a=>s.rooms.some(b=>solidWall(s,a.id,b.id)))!.id;
   const to=s.rooms.find(r=>solidWall(s,from,r.id))!.id,order={type:'edge',from,to,method:'pickaxe'} as const;
   s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
   issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
@@ -159,14 +160,14 @@ it('keeps the working pick on a mid-job pickup and pays five percent even on its
   expect(usablePickaxe(other.s)).toBeUndefined();
 });
 it('merging a ribbon improves its stat once and leaves the quiet delay at twenty seconds',()=>{
-  const s=createGame(6);s.groups=[];s.viewers.count=200;
+  const s=openDoorFloor(6);s.groups=[];s.viewers.count=200;
   const ribbon=wear(s,'ribbon');expect(bonus(ribbon,'stamina')).toBe(0);
   issue(s,{type:'merge',item:grant(s,'ribbon').id,target:ribbon.id});expect(bonus(ribbon,'stamina')).toBe(1);
   advance(s,19.9);expect(s.viewers.count).toBe(200);advance(s,.1);expect(s.viewers.count).toBe(199);
 });
 it('rounds fractional thresholds up and leaves overflow by its own crate',()=>{
   expect(threshold(131,30)).toBe(171);
-  const s=createGame(3);
+  const s=openDoorFloor(3);
   for(let i=0;i<36;i++) {const ring=grant(s,'ring'); issue(s,{type:'pickUp',item:ring.id});}
   s.viewers.count=130; rewardGain(s,false);
   expect(issue(s,{type:'openCrate',crate:0})).toBeNull();
@@ -174,7 +175,7 @@ it('rounds fractional thresholds up and leaves overflow by its own crate',()=>{
 });
 
 it('opens an existing version 11 crate without display provenance and preserves its seeded item',()=>{
-  const s=createGame(17);s.viewers.count=131;rewardGain(s,false);
+  const s=openDoorFloor(17);s.viewers.count=131;rewardGain(s,false);
   const old=reload(s);delete old.gifts.crates[0]!.cause;
   const loaded=reload(old);
   for(const game of [s,loaded]) expect(issue(game,{type:'openCrate',crate:0})).toBeNull();
@@ -182,7 +183,7 @@ it('opens an existing version 11 crate without display provenance and preserves 
   expect(loaded.gifts.rng).toEqual(s.gifts.rng);
 });
 it('records the cause and viewer history position for both payouts on one gain',()=>{
-  const s=createGame(7);
+  const s=openDoorFloor(7);
   s.gifts.surge={base:118,paid:0,ends:60};
   s.viewers.count=129;
   pulse(s,{type:'levelup',level:2});

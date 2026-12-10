@@ -1,17 +1,18 @@
+import {openDoorFloor} from './open-doors';
 import { expect, it } from 'vitest';
-import { edgeStep, advance, check, containerCount, createGame, edgeCost, grant, issue, neighbours, observe, obstacleAt, readLevel, RULES } from '../src/sim';
+import { edgeStep, advance, check, containerCount, edgeCost, grant, issue, neighbours, observe, obstacleAt, readLevel, RULES } from '../src/sim';
 import { FAMILY, ROOM_NAMES, methodsFor } from '../src/sim/content';
 import { openRubble } from './open-rubble';
 
 it('gives each ordinary name one family and each search mark its container count', () => {
   expect(Object.keys(FAMILY).sort()).toEqual([...ROOM_NAMES].sort());
   expect(new Set(Object.values(FAMILY)).size).toBe(6);
-  const s=createGame(4);
+  const s=openDoorFloor(4);
   for(const r of s.rooms) expect(containerCount(r)).toBe(({bare:0,ordinary:2,cluttered:5})[r.mark]);
 });
 
 it('opens and pays each container once across a walk-in, retreat and save', () => {
-  let s=createGame(7);
+  let s=openDoorFloor(7);
   const r=s.rooms[2]!, g=s.groups[0]!;
   s.hero.at=2;r.containerSteps.fill(s.hero.step);
   Object.assign(r,{mark:'cluttered',knowledge:'cleared',pouchCache:true,searchRoll:0,searchDraught:'health'});
@@ -41,7 +42,7 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
 });
 
 it('searches a bare floor at full cost and leaves it marked when the passage opens', () => {
-  const s=createGame(4), p=s.passages[0]!, r=s.rooms[p.a]!;
+  const s=openDoorFloor(4), p=s.passages[0]!, r=s.rooms[p.a]!;
   s.groups=[]; s.hero.at=r.id;s.hero.step=r.containerSteps[0];
   Object.assign(r,{mark:'bare',knowledge:'cleared',searchRoll:1});
   expect(issue(s,{type:'search',room:r.id})).toBeNull();
@@ -51,7 +52,7 @@ it('searches a bare floor at full cost and leaves it marked when the passage ope
 });
 
 it('uses Perception alone until scouting, with unknown, range and exact thresholds', () => {
-  const s=createGame(1), r=s.rooms[1]!, foe=s.groups[0]!.foes[0]!;
+  const s=openDoorFloor(1), r=s.rooms[1]!, foe=s.groups[0]!.foes[0]!;
   foe.kind='imp'; foe.level=5; s.hero.scoutSkill=3;
   expect(readLevel(s,r,foe)).toBeNull();
   for(const id of ['lampcap','pendant']) issue(s,{type:'wear',item:grant(s,id).id});
@@ -65,7 +66,7 @@ it('uses Perception alone until scouting, with unknown, range and exact threshol
 });
 
 it('shows terrain through openings but withholds a still neighbour until identified', () => {
-  const s=createGame(2);openRubble(s);
+  const s=openDoorFloor(2);openRubble(s);
   const g=s.groups[0]!;s.groups=[g];g.behaviour='sit';g.at=2;
   observe(s);expect(s.rooms[2]!.memory.present).toBe(false);
   expect(advance(s,2)).toEqual([]);
@@ -79,7 +80,7 @@ it('shows terrain through openings but withholds a still neighbour until identif
 });
 
 it('prices and opens a cracked wall through the obstacle table', () => {
-  const s=createGame(1), r=s.rooms.find(r=>r.sealed)!;
+  const s=openDoorFloor(1), r=s.rooms.find(r=>r.sealed)!;
   s.groups=[];s.hero.at=neighbours(s,r.id,true)[0]!.room.id;
   s.hero.step=edgeStep(s.rooms[s.hero.at],r);
   const order={type:'edge',method:'pickaxe',from:s.hero.at,to:r.id} as const;

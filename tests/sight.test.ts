@@ -1,11 +1,12 @@
+import {openDoorFloor} from './open-doors';
 import { expect, it } from 'vitest';
-import { advance, check, knownFloorItems, roomView, createGame, grant, issue, neighbours, observe, readLevel, route, RULES } from '../src/sim';
+import { advance, check, knownFloorItems, roomView, grant, issue, neighbours, observe, readLevel, route, RULES } from '../src/sim';
 import { FAMILY } from '../src/sim/content';
 import { chooseCareful, equipBest } from '../tools/botlib';
 import { openRubble } from './open-rubble';
 
 it('sees exactly three open doors with Perception 3, including terrain but never around a bend', () => {
-  const s = createGame(7);
+  const s = openDoorFloor(7);
   openRubble(s);
   const branch = neighbours(s, 1).find(n => n.edge.kind === 'ladder')!.room;
   observe(s);
@@ -23,7 +24,7 @@ it('sees exactly three open doors with Perception 3, including terrain but never
 });
 
 it.each(['rubble','barricade','wall'] as const)('stops at %s and resumes when it opens', blocker => {
-  const s = createGame(1);
+  const s = openDoorFloor(1);
   const edge = neighbours(s,1).find(n => n.room.id === 2)!.edge;
   if (blocker === 'wall') edge.kind = 'wall';
   else if (blocker === 'rubble') edge.obstacle = 'rubble';
@@ -36,7 +37,7 @@ it.each(['rubble','barricade','wall'] as const)('stops at %s and resumes when it
 });
 
 it.each(['scout','go'] as const)('only reveals containers, loot and enemies after %s', action => {
-  const s=createGame(7), r=s.rooms[1]!, g=s.groups[0]!;
+  const s=openDoorFloor(7), r=s.rooms[1]!, g=s.groups[0]!;
   s.groups=[g]; Object.assign(g,{at:r.id,behaviour:'sit'});
   Object.assign(r,{mark:'cluttered',opened:2,hunch:'worth'});
   const item=grant(s,'pot'); item.place={type:'floor',room:r.id};
@@ -70,7 +71,7 @@ it.each(['scout','go'] as const)('only reveals containers, loot and enemies afte
 });
 
 it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden loot and clutter',policy=>{
-  const s=createGame(7); s.hero.at=1;s.groups=s.groups.filter(g=>g.at!==1); s.rooms[1]!.knowledge='cleared'; observe(s);
+  const s=openDoorFloor(7); s.hero.at=1;s.groups=s.groups.filter(g=>g.at!==1); s.rooms[1]!.knowledge='cleared'; observe(s);
   // Place the tempting contents in the other branch, away from the first scout order.
   const frontier=neighbours(s,1).filter(n=>n.room.knowledge==='detected');
   expect(frontier.length).toBeGreaterThan(1);
@@ -93,7 +94,7 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
 
 it('reads occupants on entry and replays the first engagement exactly', () => {
   const play = () => {
-    const s=createGame(7), g=s.groups[0]!, r=s.rooms[1]!;
+    const s=openDoorFloor(7), g=s.groups[0]!, r=s.rooms[1]!;
     s.groups=[g]; Object.assign(g,{at:1,behaviour:'sit',estimate:null});
     grant(s,'pot').place={type:'floor',room:1};
     expect(roomView(r).contents).toBeNull();
@@ -114,7 +115,7 @@ it('reads occupants on entry and replays the first engagement exactly', () => {
 });
 
 it('keeps an unidentified patrol entering the destination mid-crossing blind',()=>{
-  const s=createGame(7),g=s.groups[0]!;
+  const s=openDoorFloor(7),g=s.groups[0]!;
   openRubble(s);
   s.groups=[g]; Object.assign(g,{at:2,from:2,behaviour:'patrol',run:[2,1],direction:1,due:RULES.step,estimate:null});
   expect(issue(s,{type:'go',room:1})).toBeNull();
@@ -125,7 +126,7 @@ it('keeps an unidentified patrol entering the destination mid-crossing blind',()
 });
 
 it('reads each foe on blind entry without a notice draw, scout cost, or training', () => {
-  const s = createGame(7), g = s.groups[0]!, r = s.rooms[1]!;
+  const s = openDoorFloor(7), g = s.groups[0]!, r = s.rooms[1]!;
   s.groups = [g]; g.behaviour = 'sit'; g.at = 1;
   g.foes = ['rat','bat','warden'].map(kind=>({...g.foes[0]!,kind,level:4}));
   r.visited = true; // isolate entry from the separate first-visit junction hunch
@@ -145,7 +146,7 @@ it('reads each foe on blind entry without a notice draw, scout cost, or training
 });
 
 it('reads a walk-in immediately and remembers an identified group only at its observed destination', () => {
-  const s = createGame(7), g = s.groups[0]!;
+  const s = openDoorFloor(7), g = s.groups[0]!;
   openRubble(s); s.hero.at = 2;
   Object.assign(g,{at:1,behaviour:'patrol',run:[1,2],due:0,direction:1}); s.groups = [g];
   observe(s);

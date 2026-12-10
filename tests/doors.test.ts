@@ -1,0 +1,137 @@
+import {expect,it} from 'vitest';
+import {createHash} from 'node:crypto';
+import fingerprints from './fixtures/p16-main-floors.json';
+import {generateFloor} from '../src/sim/floorgen';
+import {BOSS,FOES} from '../src/sim/content';
+import {advance,check,createGame,edgeBetween,edgeStep,hearExcavation,hearing,issue,observe,RULES} from '../src/sim';
+
+it('preserves all 30 main floors and its RNG while distributing leaves on a separate stream',()=>{
+  expect(RULES.doorTime).toBe(.75);
+  let doors=0,shut=0;
+  fingerprints.forEach((expected,i)=>{
+    const rng={s:i+1}, {rooms,groups,passages,edges}=generateFloor(rng);
+    for(const e of edges) {
+      if(e.kind==='wall'||e.obstacle) expect(e.door).toBeUndefined();
+      else {
+        expect(e.door?.hp).toBe(10);
+        if(e.kind==='ladder') expect(e.door?.state).toBe('shut');
+        else {doors++;if(e.door?.state==='shut') shut++;}
+      }
+      delete e.door;
+    }
+    expect(createHash('sha256').update(JSON.stringify({rooms,groups,passages,edges,rng})).digest('hex')).toBe(expected);
+  });
+  expect(shut/doors).toBeGreaterThanOrEqual(.4);expect(shut/doors).toBeLessThanOrEqual(.6);
+  expect([...FOES,BOSS].filter(f=>f.opensDoors).map(f=>f.kind).sort()).toEqual(['armour','gatekeeper','imp','squatter','warden']);
+});
+
+function face(kind:'door'|'ladder'='door') {
+  const s=createGame(7), e=s.edges.find(e=>e.kind===kind && e.door)!;
+  s.edges=[e];s.groups=[];
+  const a=s.rooms[e.a],b=s.rooms[e.b];
+  s.hero.at=a.id;s.hero.step=edgeStep(a,b);
+  a.camp=b.camp=false;a.knowledge='cleared';b.knowledge='unknown';
+  e.door!.state='shut';observe(s);
+  const order=(method:string)=>issue(s,{type:'edge',method,from:a.id,to:b.id});
+  return {s,e,a,b,order};
+}
+
+it.each(['door','ladder'] as const)('the shut %s hides sight and stops a walk at its own step',kind=>{
+  const {s,e,a,b,order}=face(kind);
+  expect(b.knowledge).toBe('unknown');expect(hearing(s)).toContain(b.id);
+  s.hero.step=4;
+  expect(issue(s,{type:'go',through:a.id,room:b.id})).toBeNull();
+  expect(advance(s,8)).toContainEqual({type:'doorStop',room:b.id});
+  expect([s.hero.at,s.hero.step,e.door!.state]).toEqual([a.id,edgeStep(a,b),'shut']);
+  order('open');advance(s,.75);expect(b.visible).toBe(true);
+  order('close');advance(s,.75);expect([b.visible,b.knowledge]).toEqual([false,'detected']);
+});
+
+it.each([false,true])('both swings commit at exactly .75 s, cancel on another order and cost nothing (fight %s)',fight=>{
+  const {s,e,order}=face();const stamina=s.hero.stamina;
+  if(fight) s.act={type:'fight',t:0};
+  for(const [method,before,after] of [['open','shut','open'],['close','open','shut']]) {
+    if(fight) s.act={type:'fight',t:0};
+    expect(order(method)).toBeNull();advance(s,.749);
+    expect(e.door!.state).toBe(before);
+    const copy=structuredClone(s);
+    advance(copy,.001);expect(copy.edges[0].door!.state).toBe(after);
+    if(!fight) {
+      expect(issue(s,{type:'stop'})).toBeNull();advance(s,.2);expect(e.door!.state).toBe(before);
+      expect(order(method)).toBeNull();advance(s,.75);
+    } else {advance(s,.001);expect(s.act.type).toBe('fight');}
+    expect(e.door!.state).toBe(after);expect(s.hero.stamina).toBe(stamina);
+  }
+});
+
+function pursuer(kind:string,count:number,edgeKind:'door'|'ladder'='door'){
+  const f=face(edgeKind),{s,a,b}=f;
+  const group=createGame(7).groups[0];
+  group.foes=Array.from({length:count},()=>({...group.foes[0],kind}));
+  Object.assign(group,{at:b.id,home:b.id,from:b.id,behaviour:'hunt',hunting:true,trail:a.id,due:0});
+  s.groups=[group];return {...f,group};
+}
+it.each(['door','ladder'] as const)('hunter notice and excavation noise stop at the shut %s',kind=>{
+  const {s,e,group}=pursuer('imp',1,kind);
+  group.hunting=false;delete group.trail;
+  hearExcavation(s);advance(s,.1);expect(group.hunting).toBe(false);expect(group.at).toBe(e.b);
+  e.door!.state='open';group.due=s.time;advance(s,.1);expect(group.at).toBe(e.a);
+});
+it('a hunter comes through a still-open leaf during a close',()=>{
+  const {s,e,group,order}=pursuer('hound',1);
+  e.door!.state='open';group.due=.5;
+  expect(order('close')).toBeNull();advance(s,.75);
+  expect([group.at,s.act.type,e.door!.state,s.swing]).toEqual([s.hero.at,'fight','open',undefined]);
+});
+it('peeping uses the existing noticed roll and opens on contact',()=>{
+  const {s,a,b,e}=pursuer('rat',1);
+  s.rng.s=7;
+  expect(issue(s,{type:'scout',from:a.id,room:b.id})).toBeNull();
+  expect([e.door!.state,s.hero.at,s.act.type,s.stats.peeps]).toEqual(['open',b.id,'fight',1]);
+});
+it('patrol reverses while a pursuing imp opens and leaves the door open',()=>{
+  const {s,a,b,e,group}=pursuer('rat',1);
+  Object.assign(group,{behaviour:'patrol',run:[b.id,a.id],direction:1});
+  advance(s,.1);expect([group.at,group.direction]).toEqual([b.id,-1]);
+  group.behaviour='hunt';group.foes[0].kind='imp';group.due=s.time;advance(s,.1);
+  expect([group.at,e.door!.state]).toEqual([a.id,'open']);
+});
+it.each([1,2])('charges each of %i living attackers against boards then the leaf',count=>{
+  for(const boards of [false,true]){
+    const {s,e,a,b,group}=pursuer('hound',count);
+    group.foes.push({...group.foes[0],hp:0});
+    if(boards) e.barricade={};
+    expect(advance(s,.1).some(x=>x.type==='attackStart')).toBe(true);
+    advance(s,(boards?30:10)/count-.1);expect(group.at).toBe(b.id);
+    const copy=JSON.parse(JSON.stringify(s));advance(s,.1);advance(copy,.1);
+    expect(s).toEqual(copy);expect([group.at,e.door!.state,e.barricade]).toEqual([a.id,'broken',undefined]);
+    s.groups=[];s.act={type:'idle'};
+    expect(check(s,{type:'edge',from:a.id,to:b.id,method:'close'})).toBe('wrongMethod');
+    expect(issue(s,{type:'edge',from:a.id,to:b.id,method:'build'})).toBeNull();
+    advance(s,8);expect(e.barricade).toBeDefined();expect(e.door!.state).toBe('broken');
+  }
+});
+it('keeps damage when abandoned, and makes an imp break only the boards',()=>{
+  const {s,e,group}=pursuer('hound',1);
+  advance(s,2.1);group.at=3;advance(s,.1);
+  expect(e.door!.hp).toBeCloseTo(8);expect(e.door!.attack).toBeUndefined();
+  const imp=pursuer('imp',1);imp.e.barricade={};advance(imp.s,20.1);
+  expect([imp.group.at,imp.e.door!.hp,imp.e.door!.state]).toEqual([imp.a.id,10,'open']);
+});
+
+it.each([false,true])('searches one other exit from the last sighting; found=%s, with replay',found=>{
+  const s=createGame(7);s.hero.at=4;
+  const group=s.groups[0];s.groups=[group];group.foes[0].kind='imp';
+  Object.assign(group,{at:1,home:1,from:0,trail:2,hunting:true,due:0,behaviour:'hunt'});
+  s.edges=[[1,2],[2,3],[2,4],[3,5],[4,5]].map(([a,b])=>({a,b,kind:'door',door:{state:'shut',hp:10}}));
+  for(const r of s.rooms) r.camp=r.exit=r.sealed=false;
+  s.hero.at=5;
+  advance(s,.1);expect(group.at).toBe(2);
+  const copy=structuredClone(s);
+  advance(s,8);advance(copy,8);expect(s).toEqual(copy);
+  expect([3,4]).toContain(group.at);expect(group.searchRoom).toBe(group.at);
+  if(found) edgeBetween(s,group.at,5)!.door!.state='open';
+  advance(s,8);
+  if(found) {expect(group.at).toBe(5);expect(group.hunting).toBe(true);}
+  else {expect(group.hunting).toBe(false);advance(s,8);expect(group.at).toBe(1);}
+});

@@ -1,7 +1,8 @@
+import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { carried, foesAt, groupAt } from '../src/sim';
 import { describe, expect, it } from 'vitest';
-import { RULES, advance, check, createGame, issue, maxStamina, neighbours, route } from '../src/sim';
+import { RULES, advance, check, issue, maxStamina, neighbours, route } from '../src/sim';
 import { play } from '../tools/botlib';
 
 const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -9,7 +10,7 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
 describe('floor', () => {
   it('is wide and shallow, with every open room reachable and the exit far from the entrance', () => {
     for (const seed of SEEDS) {
-      const s = createGame(seed);
+      const s = openDoorFloor(seed);
     openRubble(s);
       expect(s.rooms.length).toBeGreaterThanOrEqual(28);
       expect(Math.max(...s.rooms.map((r) => r.row))).toBeLessThan(RULES.rows);
@@ -26,7 +27,7 @@ describe('floor', () => {
   });
 
   it('keeps the same clock whether time arrives in small frames or large chunks', () => {
-    const a = createGame(4), b = createGame(4);
+    const a = openDoorFloor(4), b = openDoorFloor(4);
     for (let i = 0; i < 600; i++) advance(a, 1 / 60);
     advance(b, 10);
     expect(a.time).toBeCloseTo(10, 1);
@@ -42,7 +43,7 @@ describe('floor', () => {
 
 describe('knowledge', () => {
   it('starts with only the entrance cleared and its two-room sight range detected, with no details', () => {
-    const s = createGame(3);
+    const s = openDoorFloor(3);
     const known = s.rooms.filter((r) => r.knowledge !== 'unknown');
     expect(known.filter((r) => r.knowledge === 'cleared').map((r) => r.entrance)).toEqual([true]);
     expect(known.map(r => r.id)).toEqual([0,1,2]);
@@ -51,7 +52,7 @@ describe('knowledge', () => {
   });
 
   it('scouting at the doorway costs stamina and no time and gives a level range that contains the truth', () => {
-    const s = createGame(3);
+    const s = openDoorFloor(3);
     const target = neighbours(s, s.hero.at)[0]!.room;
     s.hero.step=8; s.rng.s = 1; // successful scout
     expect(issue(s, { type: 'scout', room: target.id })).toBeNull();
@@ -63,7 +64,7 @@ describe('knowledge', () => {
   });
 
   it('refuses orders about rooms the player has not found', () => {
-    const s = createGame(3);
+    const s = openDoorFloor(3);
     const hidden = s.rooms.find((r) => r.knowledge === 'unknown')!;
     expect(check(s, { type: 'go', room: hidden.id })).toBe('unknownRoom');
     expect(route(s, s.hero.at, hidden.id)).toBeNull();
@@ -72,7 +73,7 @@ describe('knowledge', () => {
 
 describe('stamina and rest', () => {
   it('walking spends stamina, and it only comes back while resting at a camp', () => {
-    const s = createGame(5);
+    const s = openDoorFloor(5);
     const next = neighbours(s, s.hero.at).map((n) => n.room).find((r) => foesAt(s,r.id).length === 0) ?? neighbours(s, s.hero.at)[0]!.room;
     s.groups = []; // quiet floor for the idle regeneration check
     issue(s, { type: 'go', room: next.id });
@@ -90,7 +91,7 @@ describe('stamina and rest', () => {
   });
 
   it('an exhausted hero cannot scout, and walks at half speed', () => {
-    const s = createGame(5);
+    const s = openDoorFloor(5);
     s.hero.stamina = 0;
     const target = neighbours(s, s.hero.at)[0]!.room;
     expect(check(s, { type: 'scout', room: target.id })).toBe('tooTired');
@@ -105,7 +106,7 @@ describe('stamina and rest', () => {
 
 describe('rewards', () => {
   it('keeps the first kill through knockout, then pays the surviving foe and room win once', () => {
-    const s=createGame(9), room=neighbours(s,s.hero.at)[0]!.room;
+    const s=openDoorFloor(9), room=neighbours(s,s.hero.at)[0]!.room;
     const g=groupAt(s,room.id)!;
     s.groups=[g]; g.behaviour='sit';
     g.foes=[{kind:'rat',level:1,hp:1,maxHp:1,atk:1,xp:4},
@@ -132,7 +133,7 @@ describe('rewards', () => {
   });
 
   it('a room pays out once, and a knockout returns the hero to a camp with the enemies healed', () => {
-    const s = createGame(9);
+    const s = openDoorFloor(9);
     const target = neighbours(s, s.hero.at)[0]!.room;
     groupAt(s,target.id)!.behaviour = 'sit';
     groupAt(s,target.id)!.foes = [{ kind: 'warden', level: 8, hp: 500, maxHp: 500, atk: 40, xp: 1 }];

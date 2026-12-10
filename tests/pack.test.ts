@@ -1,5 +1,6 @@
+import {openDoorFloor} from './open-doors';
 import { expect, it } from 'vitest';
-import { advance, changeIfWorn, createGame, firstFit, fits, footprint, grant, issue, maxHp, packWidth, pockets, RULES, type GameState, type Item, type Place } from '../src/sim';
+import { advance, changeIfWorn, firstFit, fits, footprint, grant, issue, maxHp, packWidth, pockets, RULES, type GameState, type Item, type Place } from '../src/sim';
 
 function fixture(s: GameState, def: string, place: Place): Item {
   const item: Item={id:s.hero.nextItem++,def,place,turn:0,count:1,level:0,usesLeft:0};
@@ -8,7 +9,7 @@ function fixture(s: GameState, def: string, place: Place): Item {
 }
 
 it('rotates back to the original shape and rejects overlapping and out-of-bounds moves atomically', () => {
-  const s=createGame(2), a=grant(s,'pickaxe'), b=grant(s,'shield');
+  const s=openDoorFloor(2), a=grant(s,'pickaxe'), b=grant(s,'shield');
   expect(issue(s,{type:'pickUp',item:b.id})).toBeNull();
   expect(footprint(a.def,4)).toEqual(footprint(a.def,0));
   const before=structuredClone(s), p=b.place;
@@ -18,7 +19,7 @@ it('rotates back to the original shape and rejects overlapping and out-of-bounds
 });
 
 it('tries another turn in a narrow gap and preserves overflow on its room floor through travel and reload', () => {
-  const s=createGame(5);
+  const s=openDoorFloor(5);
   for(let y=0;y<6;y++) for(let x=0;x<6;x++) if(x!==5 || y>=3) fixture(s,'ring',{type:'pack',x,y});
   const belt=grant(s,'belt');
   expect(issue(s,{type:'pickUp',item:belt.id})).toBeNull();
@@ -34,7 +35,7 @@ it('tries another turn in a narrow gap and preserves overflow on its room floor 
 });
 
 it('predicts both displaced slots, stows largest first and drops overflow', () => {
-  const s=createGame(3), shield=grant(s,'shield'), axe=grant(s,'fireaxe');
+  const s=openDoorFloor(3), shield=grant(s,'shield'), axe=grant(s,'fireaxe');
   expect(issue(s,{type:'wear',item:shield.id})).toBeNull();
   expect(changeIfWorn(s,axe)?.delta).toMatchObject({atk:6,def:-2});
   expect(issue(s,{type:'wear',item:axe.id})).toBeNull();
@@ -52,7 +53,7 @@ it('predicts both displaced slots, stows largest first and drops overflow', () =
 });
 
 it('opens the side pouch once when its search drop is collected', () => {
-  const s=createGame(1), room=s.rooms.find(r=>r.pouchCache)!;
+  const s=openDoorFloor(1), room=s.rooms.find(r=>r.pouchCache)!;
   expect(s.rooms.filter(r=>r.pouchCache)).toHaveLength(1);
   s.groups=[]; s.hero.at=room.id; room.knowledge='cleared';
   expect(packWidth(s)).toBe(6);
@@ -70,7 +71,7 @@ it('opens the side pouch once when its search drop is collected', () => {
 });
 
 it('stows extra pockets when the belt comes off, preserving individual stacks', () => {
-  const s=createGame(5), belt=grant(s,'belt');
+  const s=openDoorFloor(5), belt=grant(s,'belt');
   expect(issue(s,{type:'wear',item:belt.id})).toBeNull();
   expect(pockets(s)).toBe(3);
   const stacks=Array.from({length:3},(_,index)=>{
@@ -84,7 +85,7 @@ it('stows extra pockets when the belt comes off, preserving individual stacks', 
 });
 
 it('consumes exactly one twin, caps the headline at +3 and refuses a capped target', () => {
-  const s=createGame(4), a=grant(s,'fireaxe'), b=grant(s,'fireaxe');
+  const s=openDoorFloor(4), a=grant(s,'fireaxe'), b=grant(s,'fireaxe');
   a.level=2; b.level=1;
   const n=s.hero.items.length;
   expect(issue(s,{type:'merge',item:a.id,target:b.id})).toBeNull();
@@ -97,7 +98,7 @@ it('consumes exactly one twin, caps the headline at +3 and refuses a capped targ
 });
 
 it('drinks one dose, caps stacks at three and only allows pocket drinking during combat', () => {
-  const s=createGame(4), a=grant(s,'health');
+  const s=openDoorFloor(4), a=grant(s,'health');
   const b=grant(s,'health');
   for (const item of [a,grant(s,'health'),grant(s,'health'),b]) expect(issue(s,{type:'pickUp',item:item.id})).toBeNull();
   expect([a.count,b.count]).toEqual([3,1]);
@@ -115,7 +116,7 @@ it('drinks one dose, caps stacks at three and only allows pocket drinking during
 
 it('replays identical inventory orders through saves', () => {
   const run=()=>{
-    const s=createGame(8),i=grant(s,'belt');
+    const s=openDoorFloor(8),i=grant(s,'belt');
     issue(s,{type:'move',item:i.id,x:1,y:2,turn:1});
     issue(s,{type:'wear',item:i.id});advance(s,8);
     const loaded:GameState=JSON.parse(JSON.stringify(s));
@@ -126,7 +127,7 @@ it('replays identical inventory orders through saves', () => {
 
 
 it('adds only the gained level to the surviving pickaxe uses and keeps occupied gear locked in a fight', () => {
-  const s=createGame(4), a=grant(s,'pickaxe'), b=grant(s,'pickaxe');
+  const s=openDoorFloor(4), a=grant(s,'pickaxe'), b=grant(s,'pickaxe');
   b.usesLeft=1;
   expect(issue(s,{type:'merge',item:a.id,target:b.id})).toBeNull();
   expect([b.level,b.usesLeft]).toEqual([1,2]);

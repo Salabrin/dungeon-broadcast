@@ -1,8 +1,9 @@
+import {openDoorFloor} from './open-doors';
 import {expect,it} from 'vitest';
-import {advance,check,createGame,edgeStep,grant,issue,observe,resumeRoomSave,RULES,type GameState} from '../src/sim';
+import {advance,check,edgeStep,grant,issue,observe,resumeRoomSave,RULES,type GameState} from '../src/sim';
 
 function floor() {
-  const s=createGame(21);
+  const s=openDoorFloor(21);
   s.groups=[];
   for(const r of s.rooms) Object.assign(r,{knowledge:'cleared',camp:false,visited:true,sealed:false});
   s.hero.step=0;
@@ -31,7 +32,7 @@ it('charges the approach and one whole crossing for a ladder',()=>{
   expect(s.hero.stamina).toBe(100-10*RULES.walkCost/RULES.steps);
 });
 it('keeps the threshold safe, pays a blind fight once across retreat and reload',()=>{
-  const s=createGame(7),g=s.groups[0]; s.groups=[g];
+  const s=openDoorFloor(7),g=s.groups[0]; s.groups=[g];
   Object.assign(g,{at:1,behaviour:'sit',estimate:null});g.foes.forEach(f=>{f.step=4;f.level=s.hero.level;});
   s.hero.step=8;
   const walk=(room:number,step:number)=>{expect(issue(s,{type:'go',room,step})).toBeNull();runWalk(s);};
@@ -47,7 +48,7 @@ it('keeps the threshold safe, pays a blind fight once across retreat and reload'
   expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
 });
 it('puts a moving group into the fight on arrival regardless of step',()=>{
-  const s=createGame(4),g=s.groups[0]; s.groups=[g];
+  const s=openDoorFloor(4),g=s.groups[0]; s.groups=[g];
   s.hero.at=1;s.hero.step=0; s.rooms[1].camp=false;
   Object.assign(g,{at:0,from:0,behaviour:'patrol',run:[0,1],direction:1,due:0});observe(s);
   expect(advance(s,.1)).toContainEqual({type:'walkIn',room:1});
@@ -65,7 +66,7 @@ it('stores drops at their source after moving and reloading',()=>{
 });
 
 it('keeps a kill drop on the defeated enemy and an overflow on its crate through reload',()=>{
-  const s=createGame(7),g=s.groups[0];s.groups=[g];g.at=1;g.behaviour='sit';
+  const s=openDoorFloor(7),g=s.groups[0];s.groups=[g];g.at=1;g.behaviour='sit';
   g.foes=[{...g.foes[0],step:4,hp:1,maxHp:1}];s.rooms[1].loot=['pot'];
   issue(s,{type:'go',room:1});advance(s,5);
   const drop=s.hero.items.find(i=>i.source?.kind==='foe')!;
@@ -120,7 +121,7 @@ it.each([[2,[2,1,0,3,4]],[3,[3,4,2,1,0]]])('continues from container %s by dista
   advance(s,30);expect(r.openOrder).toEqual(expected);
 });
 it('a failed look learns nothing and can be repeated at once for six stamina',()=>{
-  const s=createGame(2),r=s.rooms[1],before=structuredClone(r);
+  const s=openDoorFloor(2),r=s.rooms[1],before=structuredClone(r);
   s.hero.step=edgeStep(s.rooms[0],r);s.rng.s=0;
   const events:import('../src/sim').GameEvent[]=[];
   const look={type:'scout',room:1} as const;
@@ -131,7 +132,7 @@ it('a failed look learns nothing and can be repeated at once for six stamina',()
   expect([s.hero.scoutUses,s.hero.stamina,s.time]).toEqual([2,100-2*RULES.scoutCost,0]);
 });
 it('requires the tent for rest, ends it on walking and keeps a patrol outside camp',()=>{
-  const s=createGame(4),r=s.rooms[0],g=s.groups[0];s.groups=[];
+  const s=openDoorFloor(4),r=s.rooms[0],g=s.groups[0];s.groups=[];
   s.hero.hp=8;s.hero.stamina=10;advance(s,2);expect([s.hero.hp,s.hero.stamina]).toEqual([8,10]);
   expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);expect(s.act.type).toBe('rest');
   advance(s,1);expect(s.hero.hp).toBeGreaterThan(8);expect(s.hero.stamina).toBeGreaterThan(10);
@@ -144,7 +145,7 @@ it('requires the tent for rest, ends it on walking and keeps a patrol outside ca
 });
 
 it('keeps resting through pack orders and only walks for a pickup away from the tent',()=>{
-  const s=createGame(7);s.groups=[];s.hero.stamina=10;
+  const s=openDoorFloor(7);s.groups=[];s.hero.stamina=10;
   expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);
   const ring=grant(s,'ring'),second=grant(s,'ring'),drink=grant(s,'health');
   const packOrders=[

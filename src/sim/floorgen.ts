@@ -13,6 +13,7 @@ function makeFoe(def: FoeDef, level: number, share: number): Foe {
  * to the exit on the right, side branches, a few loops and a few sealed dead ends.
  */
 export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[]; passages: Passage[] } {
+  const doors = {s:rng.s ^ 0x444f4f52};
   const { cols, rows } = RULES;
   const rooms: Room[] = [];
   const edges: Edge[] = [];
@@ -191,6 +192,9 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   }
   const passages = placePassages(rooms, edges, { ...rng });
   for (const edge of rubble) edge.obstacle = 'rubble';
+  for (const edge of edges) if (edge.kind!=='wall' && !edge.obstacle) {
+    edge.door={state:edge.kind==='ladder' || chance(doors,RULES.shutChance)?'shut':'open', hp:RULES.doorHp};
+  }
   return { rooms, edges, groups, passages };
 }
 

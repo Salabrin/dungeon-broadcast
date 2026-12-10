@@ -1,13 +1,14 @@
+import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { edgeStep, carried, toolsInPack, foesAt, groupAt } from '../src/sim';
 import { next as rollNext } from '../src/sim/rng';
 import { describe, expect, it } from 'vitest';
-import { ITEMS, RULES, searchChance, advance, check, createGame, issue, maxHp, maxStamina, neighbours } from '../src/sim';
+import { ITEMS, RULES, searchChance, advance, check, issue, maxHp, maxStamina, neighbours } from '../src/sim';
 
 describe('two successive ways forward', () => {
   it('offers independent long and short routes with useful dead ends on 30 floors', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const s = createGame(seed);
+      const s = openDoorFloor(seed);
     openRubble(s);
       const exit = s.rooms.find(r => r.exit)!;
       const paths: number[][] = [];
@@ -60,7 +61,7 @@ describe('two successive ways forward', () => {
 });
 
 it('wears the found tool only on completed digs and removes it only when the third wall opens', () => {
-  const s = createGame(1);
+  const s = openDoorFloor(1);
   const first = neighbours(s, s.hero.at)[0]!.room;
   s.groups = s.groups.filter(g => g.at !== first.id);
   first.loot = ['pickaxe'];
@@ -95,7 +96,7 @@ it('wears the found tool only on completed digs and removes it only when the thi
 });
 
 it('a noticed scout takes the first blow, reads on contact and trains and may retreat', () => {
-  const s = createGame(2);
+  const s = openDoorFloor(2);
   const start = s.hero.at;
   const room = neighbours(s,start)[0]!.room;
   room.visited = true; // isolate the scout encounter from a first-arrival thought
@@ -116,7 +117,7 @@ it('a noticed scout takes the first blow, reads on contact and trains and may re
 });
 
 it('quiet scouting is safe even on the notice roll', () => {
-  const s = createGame(2);
+  const s = openDoorFloor(2);
   const room = neighbours(s,s.hero.at)[0]!.room;
   s.groups = s.groups.filter(g => g.at !== room.id);
   s.rng.s = 7;
@@ -129,7 +130,7 @@ it('quiet scouting is safe even on the notice roll', () => {
 });
 
 it('rest fills both meters in about twelve seconds', () => {
-  const s = createGame(1);
+  const s = openDoorFloor(1);
   s.hero.hp = 1;
   s.hero.stamina = 0;s.hero.step=s.rooms[s.hero.at].campStep;
   issue(s,{type:'rest',room:s.hero.at});
@@ -144,7 +145,7 @@ it('rest fills both meters in about twelve seconds', () => {
 describe('searching a cleared room', () => {
   it.each([[0, 'gear'], [1, 'miss'], [8, 'supplies'], [19, 'spare']] as const)(
     'resolves roll %i once (%s), including mid-search and post-search reloads', (roll, outcome) => {
-      let s = createGame(1);
+      let s = openDoorFloor(1);
       s.groups = []; // Isolate loot and reload from independent movement events.
       const id = s.hero.at;
       s.rooms[id]!.mark = 'cluttered';s.rooms[id].containerSteps.fill(s.hero.step);
@@ -178,7 +179,7 @@ describe('searching a cleared room', () => {
     });
 
   it('keeps a paid search spent after retreat and knockout', () => {
-    const s = createGame(2);
+    const s = openDoorFloor(2);
     const home = s.hero.at;
     s.rooms[home]!.mark = 'cluttered';s.rooms[home].containerSteps.fill(s.hero.step);
     s.rng.s = 8;
@@ -203,7 +204,7 @@ describe('searching a cleared room', () => {
   });
 
   it('requires clearance and stamina for the walk and work, and grants skill on completion', () => {
-    const s = createGame(3);
+    const s = openDoorFloor(3);
     const r = neighbours(s,s.hero.at)[0]!.room;
     const order = {type:'search' as const,room:r.id};
     expect(issue(s,order)).toBe('notCleared');

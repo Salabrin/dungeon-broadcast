@@ -39,7 +39,7 @@ export const RULES = {
   pickaxeUses: 3,
   handRubble: { time: 40, stamina: 40 }, pickRubble: { time: 10, stamina: 20 },
   pickWall: { time: 20, stamina: 30 },
-  barricadeCost: 1, barricadeTime: 8, dismantleTime: 4, breachTime: 20,
+  barricadeCost: 1, barricadeTime: 8, dismantleTime: 4, boardHp: 20, doorHp: 10, doorTime: 0.75, breachDamagePerSecond: 1, shutChance: 0.5,
   scoutNotice: [0.20, 0.15, 0.10, 0.05],
 
   step: 0.1, // seconds per simulation step

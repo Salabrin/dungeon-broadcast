@@ -1,10 +1,11 @@
+import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { expect, it } from 'vitest';
-import { advance, carried, check, createGame, grant, hearing, issue, observe, roomThought, route, RULES, type GameEvent, type GameState } from '../src/sim';
+import { advance, carried, check, grant, hearing, issue, observe, roomThought, route, RULES, type GameEvent, type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 
 function quiet() {
-  const s = createGame(7);
+  const s = openDoorFloor(7);
   s.groups = [];
   return s;
 }
@@ -55,7 +56,7 @@ it('keeps a full-pack refusal atomic and never picks up in combat', () => {
 });
 
 it.each([false,true])('revalidates collection on arrival; encounter interrupts it (%s)', (interrupted) => {
-  const s=createGame(7);
+  const s=openDoorFloor(7);
   const room=s.rooms[1]!;
   room.knowledge='cleared';
   if (interrupted) s.groups=s.groups.filter(g=>g.at===1);
@@ -79,7 +80,7 @@ it.each([
   [2,3,'patrol',[2,3]], [3,4,'patrol',[3,4]], [4,5,'patrol',[4]],
   [5,6,'patrol',[]], [1,2,'patrol',[1,2]], [3,4,'sit',[]],
 ] as const)('only hears actual unidentified movement at %i to %i (%s)', (from,to,behaviour,expected) => {
-  const s=createGame(7), g=s.groups[0]!;
+  const s=openDoorFloor(7), g=s.groups[0]!;
   s.groups=[g];
   Object.assign(g,{at:from,home:from,behaviour,run:[from,to],direction:1,due:0});
     openRubble(s);
@@ -90,7 +91,7 @@ it.each([
 });
 
 it('keeps a hidden link out of all senses and routes until a search opens it for Mara and hunters', () => {
-  const s=createGame(23), p=s.passages[0]!, a=s.rooms[p.a]!, b=s.rooms[p.b]!;
+  const s=openDoorFloor(23), p=s.passages[0]!, a=s.rooms[p.a]!, b=s.rooms[p.b]!;
   for (const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
   s.hero.at=a.id;
   const hunter=s.groups[0]!;
@@ -139,7 +140,7 @@ it('retains a draught through reload, opens from either side and never repays lo
 
 it('gives 30 floors two real shortcuts, truthful hunches and a playable gate with both doors hidden', () => {
   for(let seed=1;seed<=30;seed++) {
-    const s=createGame(seed);
+    const s=openDoorFloor(seed);
     for(const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
     expect(s.passages.map(p=>p.need)).toEqual([2,3]);
     for(const p of s.passages) {

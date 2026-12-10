@@ -1,9 +1,10 @@
+import {openDoorFloor} from './open-doors';
 import {expect,it} from 'vitest';
-import {advance,carried,createGame,grant,issue,RULES,ITEMS} from '../src/sim';
+import {advance,carried,grant,issue,RULES,ITEMS} from '../src/sim';
 import {equipBest} from '../tools/botlib';
 
 it('drops gear only for a proven fit and leaves it there until a new visit',()=>{
-  const s=createGame(7);s.groups=[];
+  const s=openDoorFloor(7);s.groups=[];
   expect(issue(s,{type:'wear',item:grant(s,'ribbon').id})).toBeNull();
   const count=RULES.packWidth*RULES.packHeight/ITEMS.ribbon!.shape.length;
   for(let i=0;i<count;i++) {

@@ -157,7 +157,9 @@ it.each([1,2])('Mara can dismantle from room %i exhausted, without gear or suppl
 
 it('turns patrols away; a pursuing hunter announces and breaks through after exactly 20 s', () => {
   const s=boarded(), edge=edgeBetween(s,1,2)!;
+  if(edge.door) {edge.door.state='broken';edge.door.hp=0;}
   const g=createGame(5).groups[0]!;
+  g.foes=g.foes.slice(0,1);
   s.groups=[g];
   Object.assign(g,{at:1,home:1,behaviour:'patrol',run:[1,2],direction:1,due:s.time});
   observe(s);
@@ -216,6 +218,7 @@ it('finishes all 30 seeds with no pickaxe and after spending crates and tools at
 
 it('sends nearby hunters to the excavation room only along open routes', () => {
   const s=createGame(2);
+  for(const edge of s.edges) if(edge.door) edge.door.state='open';
   const pocket=s.edges.find(e=>e.obstacle && e.kind==='ladder')!;
   s.hero.at=pocket.a;
   const distances=new Map([[s.hero.at,0]]);
