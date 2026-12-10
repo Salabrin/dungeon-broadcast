@@ -4,9 +4,9 @@ Updated 2026-12-10. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch; [fix round 1](stages/P1.6/FIX-1.md) is with the builder.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch; his [play notes](stages/P1.6/PLAY-1.md) are [fix round 2](stages/P1.6/FIX-2.md), with the builder.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `9ecfd38 (2026-12-10 13:40 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `2d2dbed (2026-12-10 16:08 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
@@ -15,7 +15,7 @@ P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it,
 
 ## Known wrong
 
-- P1.6 ([review](stages/P1.6/REVIEW.md)): three patrols in four are shut in their starting room; the choices close after a peep; boarding an open door shuts it at once; an open hatch has no "look first"; the capture run reads red in software rendering.
+- P1.6 ([review](stages/P1.6/REVIEW.md)): a barricade she walks away from costs its crate; the ring is small; Mara can cover a hatch at far zoom.
 - P1.5 ([review](stages/P1.5/REVIEW.md)): she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing; a tall pile of loot can hide part of someone on its step; bold play has fewer surges and Rare crates than on main.
 - P1.4 and P1.3, carried: see their reviews ([P1.4](stages/P1.4/REVIEW.md), [P1.3](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
@@ -38,7 +38,7 @@ P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it,
 
 ## Waiting on the director
 
-- To play P1.6 and accept it or send notes. The planner's rules and numbers for P1.6 under "Assumed".
+- The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
