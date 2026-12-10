@@ -47,8 +47,18 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
         await p.click(choice('Peep'));await frames(p);
         assert.equal(await p.evaluate(()=>window.__game.state().stats.peeps),1);
         await snap(p,tag+'-peep');
-        await p.click(sel);await approach(p);await p.click(choice('Open'));await advance(p,.75);
-        await display('open',kind==='door'?['Look first','Close','Board up']:['Close','Board up']);
+        await p.waitForSelector(choice('Open'));
+        await p.click(choice('Open'));await advance(p,.75);
+        await display('open',['Look first','Close','Board up']);
+        if(kind==='ladder') {
+          await p.hover(choice('Look first'));await frames(p);
+          assert.equal(await p.$eval('.thing-name',n=>n.textContent),'Look first');
+          await snap(p,tag+'-look-first');
+          const uses=await p.evaluate(()=>window.__game.state().hero.scoutUses);
+          await p.click(choice('Look first'));await frames(p);
+          assert.equal(await p.evaluate(()=>window.__game.state().hero.scoutUses),uses+1);
+          await p.click(sel);await approach(p);
+        }
         await p.click(choice('Close'));await advance(p,.375);
         assert.equal(await p.evaluate(()=>!!window.__game.state().swing),true);
         assert.equal(await p.$('.work-count:not([hidden])'),null);
@@ -57,6 +67,17 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
       await p.close();
     }
   }
+  const quiet=fixture('door');
+  quiet.s.rng.s=12;
+  const quietPage=await open(quiet.s);
+  await frameEdge(quietPage,quiet.e.a,quiet.e.b,1.55);
+  await quietPage.click(edgeSelector(quiet.e.a,quiet.e.b));await approach(quietPage);
+  await quietPage.click(choice('Peep'));await frames(quietPage);
+  assert.match(await quietPage.$eval('.thing-name',n=>n.textContent),/learned nothing/);
+  await quietPage.waitForSelector(choice('Open'));await snap(quietPage,'quiet-peep-choices');
+  await quietPage.click(choice('Open'));await advance(quietPage,.75);
+  assert.equal(await quietPage.evaluate(({a,b})=>window.__game.state().edges.find(e=>e.a===a && e.b===b).door.state,quiet.e),'open');
+  await quietPage.close();
   const {s,e,a,b}=fixture('door','open');
   const h=createGame(7).groups[0];h.foes=[{...h.foes[0],kind:'hound'}];
   Object.assign(h,{at:b.id,home:b.id,from:b.id,behaviour:'hunt',hunting:true,trail:a.id,due:1});s.groups=[h];

@@ -10,7 +10,10 @@ export async function capture(stage, version, legacy, inspect) {
   const folder = 'artifacts/shots/'+stage+'-'+new Date().toISOString().replace(/[:.]/g,'-');
   mkdirSync(folder,{recursive:true});
   const server = await preview({configFile:false,preview:{host:'127.0.0.1',port:0}});
-  const errors = [], summary = {};
+  const errors = [], summary = {readbackWarnings:0};
+  // Chromium adds a context ID and, on the last occurrence, a repetition notice.
+  const readback=/^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, GL_CLOSE_PATH_NV, High\): GPU stall due to ReadPixels(?: \(this message will no longer repeat\))?$/;
+
   const url = 'http://127.0.0.1:'+server.httpServer.address().port+'/#debug';
   let browser;
   try {
@@ -22,7 +25,11 @@ export async function capture(stage, version, legacy, inspect) {
       const page = await browser.newPage();
       page.setDefaultTimeout(7000);
       page.on('pageerror', e => errors.push(String(e)));
-      page.on('console', m => {if(m.type()==='error' || m.type()==='warn') errors.push(m.text());});
+      page.on('console', m => {
+        if(m.type()!=='error' && m.type()!=='warn') return;
+        if(m.type()==='warn' && m.args().length===0 && readback.test(m.text())) summary.readbackWarnings++;
+        else errors.push(m.text());
+      });
       await page.evaluateOnNewDocument(raw => {
         if (!sessionStorage.injected) localStorage.setItem('dungeon-broadcast-save-v1',raw);
         sessionStorage.injected='1';
@@ -37,13 +44,11 @@ export async function capture(stage, version, legacy, inspect) {
       return page;
     }
     const old = await open(legacy);
-    if(software){
-      summary.renderer=await old.$eval('#map canvas',canvas=>{
-        const gl=canvas.getContext('webgl2')??canvas.getContext('webgl');
-        return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
-      });
-      assert.match(summary.renderer,/SwiftShader/i);
-    }
+    summary.renderer=await old.$eval('#map canvas',canvas=>{
+      const gl=canvas.getContext('webgl2')??canvas.getContext('webgl');
+      return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+    });
+    if(software) assert.match(summary.renderer,/SwiftShader/i);
     summary.replacement = await old.evaluate(()=> {
       const {v,state}=JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1'));
       return {version:v,rooms:state.rooms.length,time:state.time,cleared:state.stats.cleared};
@@ -68,6 +73,7 @@ export async function capture(stage, version, legacy, inspect) {
     await inspect({open:(s,layout)=>open({v:version,roomFix:1,state:s,layout}),folder,summary,clock});
     if(summary.rate===undefined) await clock(old);
     await old.close();
+    if(summary.readbackWarnings) assert.match(summary.renderer,/SwiftShader/i,'readback allowance is for software rendering only');
     assert.deepEqual(errors,[]);
   } catch(e) {errors.push(e.stack ?? String(e)); process.exitCode=1;}
   finally {
