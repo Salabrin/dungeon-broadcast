@@ -18,7 +18,7 @@ viewers bold: end 277.0 | peak 277.7 | big gains 6.8 | big losses 0.3 | knockout
 gifts bold: crates/floor 3.3 | common 22/30 | uncommon 57/30 | rare 18/30 | epic 3/30 | legendary 0/30 | surges 12/30 | wall spikes 0/30
 ```
 
-## After · candidate 96edb94
+## After · playable build 2ca21ac
 
 ```text
 doors hands: patrol runs cut 92 | doors broken 0 | hatches broken 0 | chases lost at a shut door 2 | peeps 530 / 30 floors

@@ -41,15 +41,41 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 
 ## Built
 
-(builder)
+2026-12-10, branch `stage/p1.6-doors-and-hatches`. Fresh main baseline `8e932ae`, corrected brief `71bc75d` merged in `d969d35`. The two corrected simulation rules are in `e7f0e0e`, the swing drawing in `3d05fba`, the chase-on-contact and screen checks in `96edb94`. Playable build `2ca21ac`. Footer **Prototype build 2ca21ac (2026-12-10 12:37 UTC)**.
+
+| Scope | Delivered |
+|---|---|
+| 1 | Independent seeded leaves. All 180 hatches and 323 of 630 doors start shut across seeds 1–30 (51.3% of doors). All 30 pre-door generation fingerprints match, including the RNG state. |
+| 2 | Shut leaves stop sight and crossing at the near step. A click beyond one shows the choices. The room retains its previous knowledge. Mara's hearing and hunches keep their original range. |
+| 3 | Open, close, board and dismantle at the face. The 0.75 s swing costs no stamina, stays interruptible and works in a fight. An enemy can cross during the close. |
+| 4 | Peep uses the scout order, training, six stamina and both failure outcomes. Being noticed throws the leaf open and starts the fight. |
+| 5 | Hatch lid and rungs have separate hover and click targets. The lid offers the actions. Tapping a rung climbs or stops at the hatch. |
+| 6 | All nine kinds have the specified opening flag. A moving imp leaves the leaf open. |
+| 7 | Patrols turn. Shut doors and hatches cut off hunter notice and excavation noise. The last sighting survives the loss. A hunter checks that room and one seeded exit, then returns home or resumes pursuit. |
+| 8 | The leaf retains damage, takes one point per living attacker per second and breaks permanently at ten. |
+| 9 | Twenty board points absorb damage first. An imp clears the boards and opens the intact leaf. Broken frames can still be boarded. |
+| 10 | Separate silhouettes, three splinter stages, shaking, warning line and recenter button. Broken leaves have snapped wood on the hinge and sill. |
+| 11 | Walls, boards, searches and camp work have a filling ring without digits. Swinging uses the leaf animation alone. |
+| 12 | Bots operate reachable leaves through normal orders. Look-first policies peep. Rush and bold retain their blind-entry policies. |
+
+**Assumed.** A fight permits a swing at Mara's actual step. The original in-fight board removal still works as before. An accepted replacement order cancels a swing. Enemy notice uses the existing movement cadence. A search choice excludes the incoming edge, camps, exits, sealed rooms and occupied rooms, using the existing enemy movement limits. With no eligible exit the hunter goes home. A discovered secret passage opens with an intact leaf. Excavation leaves an opening in the rock. Door attacks use the warning line without paying the existing barricade-only audience reward. The open hatch offers close and board, with entry on its rungs. A broken hatch also offers the former look action. An old v12 save starts a new floor; v13 keeps partial swings, damage, attack and search state. Per-policy counting conventions are in [BOT.md](BOT.md).
 
 ## Results
 
-(builder)
+- `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.
+- `npm run bot 30` finished 153/180 on each revision. Five policies finished 30/30. Rush finished 3/30. [Both complete tables, all moved lines, the new counters and paired audience-ledger differences](BOT.md).
+- `npm run build` passed type-check and bundled 40 modules without a warning.
+- After that build, `npm run shot` passed 14/14 suites at 1.00× on the default renderer, with zero warnings or console errors. Reviewed all 255 PNGs, including 55 P1.6 captures at 0.62× and 1.55× zoom and on a 390 × 844 touch viewport. The halfway capture is at 0.375 s. The existing boarded-hatch floor-strip check exposed a lid drawn across the walking surface. Fixed the lid placement and reran the suite at its original waits.
+- In a separate real-time, ordinary-click run on seed 7, the dark-room tap stopped Mara at the first door at 1.5 s. She peeped, opened it, cleared the room at 7.4 s and had shut the door behind her by 8.6 s. The full-floor click replay on seed 15 reached the gate in 87 orders and 472 game seconds.
+- `node tools/docs-check.mjs` checked all seven live documents and their local links. STATUS and DECISIONS are near their caps.
 
 ## Known wrong
 
-(builder)
+- Patrols hit a shut leaf before any existing obstruction on 92 of 114 starting routes. In play the shut leaf gives Mara a clear choice, but many patrols lose most of their route before she makes one. The specified door share and creature flags are intact.
+- On seed 7 I had to select the same door again after a successful peep to open it. I felt the extra click on the next shut door.
+- Rush has 233.3 knockouts per floor against 210.2 on main. Bold got seven Epic crates against three on main. The same combat, audience and gift rules now see different encounters.
+- The old patrol log calls the obstruction a barricade even at a shut door. Item 7 expressly retains that line. A shut hatch shares its ladder step with Mara; her figure can cover the lid at far zoom. The open viewer card still takes up much of the phone map.
+- An extra forced-SwiftShader run on `96edb94` returned warnings in 14/14 suites. It reported 56 “GPU stall due to ReadPixels” and 17 “GL_INVALID_OPERATION: glBlitFramebufferANGLE: Blit feedback loop” messages. The readback warning also occurred on untouched main. The cause of the feedback warning is unresolved. The local default-renderer check is reported above. Phone testing used Chrome touch emulation. Director play and acceptance remain pending.
 
 ## Verdict
 
