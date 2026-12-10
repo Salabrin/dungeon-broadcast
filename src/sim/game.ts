@@ -244,7 +244,6 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal=check(s,order);
   if(refusal) return refusal;
-  if(s.act.type==='rest') s.act={type:'idle'};
   if(order.type==='stop') { s.act={type:'idle'}; return null; }
   const d=destination(s,order);
   const removing=fighting(s) && order.type==='edge' && order.method==='remove';
@@ -257,7 +256,10 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     s.act={type:'walk',path:d.path,targetStep:d.step,t:0,via:null,after:d.after,leavingFight:retreat};
     return null;
   }
-  if(order.type==='openCrate') { openCrate(s,order.crate,events); return null; }
+  if(order.type==='openCrate') {
+    if(s.act.type==='rest') s.act={type:'idle'};
+    openCrate(s,order.crate,events); return null;
+  }
   if ('item' in order) {
     const item = s.hero.items.find(i => i.id === order.item)!;
     const onFloor = item.place.type === 'floor';
@@ -286,6 +288,8 @@ export function issue(s: GameState, order: Order, events: GameEvent[] = []): Ref
     else s.act = work;
     return null;
   }
+  // A destination already under her feet requires neither walking nor work.
+  if(order.type==='go' && s.act.type==='rest') return null;
   const first=events.length;
   begin(s,d?.after ?? null,events);
   if(order.type==='scout') updateViewers(s,events,first,false,false,false);

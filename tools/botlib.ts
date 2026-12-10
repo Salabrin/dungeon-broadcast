@@ -38,21 +38,32 @@ function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
   const d=change.delta;
   return (!!ITEMS[item.def]!.giftTier && !change.removed.length) || d.atk*3+d.def*2+d.sight+d.stamina/10>0;
 }
+// This is the automated player's memory, scoped to its current visit.
+const droppedForSpace=new WeakMap<GameState,{room:number; ids:Set<number>}>();
 export function equipBest(s: GameState, allowPickaxe = true): void {
   if(s.act.type==='rest') return; // Keep resting until the policy would leave camp.
   openLocalCrates(s);
   if(s.act.type!=='idle') return;
+  let visit=droppedForSpace.get(s);
+  if(!visit || visit.room!==s.hero.at) {
+    visit={room:s.hero.at,ids:new Set()};
+    droppedForSpace.set(s,visit);
+  }
   const here = knownFloorItems(s,s.hero.at);
   for (const item of [...carried(s),...here]) {
     if (!allowPickaxe && ITEMS[item.def]!.slot === 'tool') continue;
     if (item.place.type==='floor') {
+      if(visit.ids.has(item.id)) continue;
       if (ITEMS[item.def]!.giftTier && improvesOutfit(s,item)) {
         issue(s,{type:'wear',item:item.id});continue;
       }
       const score=(i:typeof item)=>i.def==='pouch' || ITEMS[i.def]!.slot==='tool' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
       if (!firstFit(s,item)) {
         const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
-        if (worst && score(worst)<score(item)) issue(s,{type:'leave',item:worst.id});
+        if (!worst || score(worst)>=score(item)) continue;
+        const trial={...s,hero:{...s.hero,items:s.hero.items.filter(i=>i.id!==worst.id)}};
+        if (!firstFit(trial,item) || issue(s,{type:'leave',item:worst.id})) continue;
+        visit.ids.add(worst.id);
       }
       issue(s,{type:'pickUp',item:item.id});
       if((s.act as GameState['act']).type==='walk') return;
@@ -197,7 +208,9 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     }
     const work = s.act.type === 'work' ? s.act.order : null;
     const obstacle = work && obstacleAt(s,work.from,work.to);
+    const roomBefore=s.hero.at;
     const events = advance(s, 0.5);
+    if(s.hero.at!==roomBefore) droppedForSpace.delete(s);
     if (work && events.some(e => e.type === 'edgeOpened')) {
       if (obstacle === 'wall') knocks++;
       else if (obstacle === 'rubble' && work.method === 'hands') hand++;

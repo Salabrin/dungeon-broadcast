@@ -121,8 +121,6 @@ export function observe(s: GameState): void {
 }
 
 export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined {
-  // Groups still avoid camps, except the tent where Mara is currently resting.
-  const campBlocks=(id:number)=>s.rooms[id]!.camp && !(s.act.type==='rest' && s.hero.at===id);
   let arrived: Group | undefined;
   let changed = false;
   let audible: Set<number> | undefined;
@@ -151,7 +149,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
       refreshDirections(s);
       const dest = edge.a === hunter.at ? edge.b : edge.a;
       events.push({type:'barricadeBroken',room:attack.from});
-      if (!groupAt(s,dest) && !campBlocks(dest)) {
+      if (!groupAt(s,dest) && !s.rooms[dest]!.camp) {
         hearMove(hunter,hunter.at,dest);
         hunter.from = hunter.at;
         hunter.at = dest;
@@ -167,7 +165,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
     if (g.behaviour === 'sit' || g.due > s.time + 1e-8) continue;
     g.due = s.time + (g.behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime);
     if (g.at === s.hero.at && (s.act.type === 'fight' || s.act.type === 'walk' || s.act.type === 'ko')) continue;
-    const pass = (r: Room) => !campBlocks(r.id) && !r.exit && !r.sealed && !groupAt(s, r.id);
+    const pass = (r: Room) => !r.camp && !r.exit && !r.sealed && !groupAt(s, r.id);
     let dest: number | undefined;
     if (g.behaviour === 'patrol') {
       const index = g.run.indexOf(g.at);

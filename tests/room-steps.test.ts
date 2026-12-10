@@ -130,7 +130,7 @@ it('a failed look learns nothing and can be repeated at once for six stamina',()
   expect(events.some(e=>e.type==='scouted')).toBe(true);
   expect([s.hero.scoutUses,s.hero.stamina,s.time]).toEqual([2,100-2*RULES.scoutCost,0]);
 });
-it('requires the tent for rest and interrupts it on walking or a group arrival',()=>{
+it('requires the tent for rest, ends it on walking and keeps a patrol outside camp',()=>{
   const s=createGame(4),r=s.rooms[0],g=s.groups[0];s.groups=[];
   s.hero.hp=8;s.hero.stamina=10;advance(s,2);expect([s.hero.hp,s.hero.stamina]).toEqual([8,10]);
   expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);expect(s.act.type).toBe('rest');
@@ -139,7 +139,29 @@ it('requires the tent for rest and interrupts it on walking or a group arrival',
   const hp=s.hero.hp;advance(s,1);expect(s.hero.hp).toBe(hp);
   issue(s,{type:'rest',room:0});runWalk(s);
   Object.assign(g,{at:1,from:1,behaviour:'patrol',run:[1,0],direction:1,due:0});s.groups=[g];
-  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:0});expect(s.act.type).toBe('fight');
+  expect(advance(s,.1)).not.toContainEqual({type:'walkIn',room:0});
+  expect(g.at).toBe(1);expect(s.act.type).toBe('rest');
+});
+
+it('keeps resting through pack orders and only walks for a pickup away from the tent',()=>{
+  const s=createGame(7);s.groups=[];s.hero.stamina=10;
+  expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);
+  const ring=grant(s,'ring'),second=grant(s,'ring'),drink=grant(s,'health');
+  const packOrders=[
+    {type:'pickUp',item:ring.id}, {type:'turn',item:ring.id,turn:1},
+    {type:'move',item:ring.id,x:4,y:2,turn:0}, {type:'wear',item:ring.id},
+    {type:'takeOff',item:ring.id}, {type:'merge',item:second.id,target:ring.id},
+    {type:'pickUp',item:drink.id}, {type:'pocket',item:drink.id}, {type:'drink',item:drink.id},
+    {type:'leave',item:ring.id}, {type:'pickUp',item:ring.id},
+    {type:'go',room:0,step:s.hero.step}
+  ] as const;
+  for(const order of packOrders) {
+    expect(issue(s,order),order.type).toBeNull();expect(s.act.type,order.type).toBe('rest');
+  }
+  const stamina=s.hero.stamina;advance(s,1);expect(s.hero.stamina).toBeGreaterThan(stamina);
+  const away=grant(s,'ring');away.step=s.hero.step===0?1:s.hero.step-1;
+  expect(issue(s,{type:'pickUp',item:away.id})).toBeNull();expect(s.act.type).toBe('walk');
+  runWalk(s);expect(away.place.type).toBe('pack');expect(s.act.type).toBe('idle');
 });
 
 it.each([true,false])('continues an e4de26d save at exactly rung 3 before the clock runs, onward=%s',onward=>{
