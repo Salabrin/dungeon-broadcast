@@ -38,6 +38,7 @@ P1.6 at fix round 2: two like weapons on one step; the ring over each container;
 
 ## Waiting on the director
 
+- The card "Decide when enemies start reacting to a clear line of sight".
 - The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
