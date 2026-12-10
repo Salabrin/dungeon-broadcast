@@ -69,6 +69,18 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 5. Visible, identified patrols name the door, hatch or barricade that turned them. Boards take precedence on a boarded leaf.
 6. Count the exact native SwiftShader readback notice separately, including Chrome's final repetition suffix. Other warnings and errors fail the suite. Use Chromium's all-software WebGL fallback for the forced run.
 
+### Fix round 2
+
+1. Each floor item uses its own picture and hit target. Matching draughts share a count. Equipment on a common step uses separate rows.
+2. The ring uses the current container's share of the existing search clock and sits above Mara on that container's vertical line. A bare search has one fill.
+3. On seed 7 the first two rooms were both cleared and their open door emitted no light. Two open ladders at the right of the second room used the horizontal doorway wedge. Restricted that wedge to horizontal openings at its source. A shut door fills its arch with a dark leaf and two plain bands.
+4. Camp [C] asks at the button. Make camp or a second C starts work at the current legal step. Stop, walking off or an arrival returns the two crates. The tent, rest and wake all use that step. When the tent shares a container step, its canopy is clickable above the container.
+5. The old stoop shifted each shape's origin according to height without transforming its outline. This moved the top of a long handle independently from the hand. The equipped upper body now rotates and compresses about the hips as one piece, with a joined neck and arms.
+6. The shut hatch ends at the near floor or ceiling. Its rungs stop on that side. An open lid folds back flat and its hit target follows it.
+7. The ordinary gift meter is gone. Its earned crate flies from the viewer chip. The surge keeps its meter, marks and award animation.
+
+Implementation choices for [FIX-2](FIX-2.md) include keeping an unanswered question tied to one room and step, allowing C to stop camp, and refunding any accepted replacement that actually ends camp. Instant inventory orders that leave camp running keep its reservation. Old paid work completes at the saved step. A previous floor's existing tent stays put.
+
 ## Results
 
 - `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.
@@ -85,6 +97,16 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 - Build passed type-check and bundled 40 modules. Footer `Prototype build 7887869 (2026-12-10 15:56 UTC)`. Then all 14 capture suites passed at 1.00× on the RTX 3080 and on forced SwiftShader. Reviewed 258 PNGs per renderer, including 58 for doors and hatches. Default reported zero warnings. Software reported 56 exact readback notices, zero other warnings and zero console errors. The first phone pickup fixture hit an arriving patrol; the checkpoint finder now verifies the pickup by playing it, at the original timeout. Docs check passed 7/7.
 - Real-time seed 7: peeped, opened directly from the retained choices, cleared room 1, began boarding and walked away. The door was open, the boards absent and the crate spent.
 
+### Fix round 2
+
+- 232/232 tests across 16 files. The new cases cover every camp refusal, saving paid work, rest and wake position, and exact crate and stamina balances after each interruption.
+- The six policies finished 154/180 on each revision. Nine of 19 lines changed. For example, hands built 100 forward tents against 107, and tool built 94 against 108. [Both complete tables and the paired explanations](BOT.md#fix-round-2).
+- Type-check passed and Vite bundled 41 modules. Footer on seed 7: `Prototype build 8a7edef (2026-12-10 17:45 UTC) · floor seed 7 · progress is kept in this browser only`.
+- On that build, both complete capture runs passed 15/15 at 1.00×. Reviewed 301 PNGs per renderer, including 43 new play-note pictures per renderer. RTX 3080 reported zero warnings or errors. SwiftShader reported 60 recognized readback notices, zero other warnings and zero errors. The full floor on seed 9 took 61 real orders and 401.4 game seconds on both. The new suites are under `artifacts/shots/p16-play-notes-2026-12-10T17-53-06-388Z` (default) and `p16-play-notes-2026-12-10T17-57-16-494Z` (software).
+- Real-time seed 7 through 60 seconds: after clearing room 1, Stop on step 2 left 81 stamina and two crates, down from 91 and two. Arrivals interrupted the next attempts at 10 and 20 seconds. The first arrival left 71 stamina and two crates.
+- During development the old crowded-floor check expected a pair of rings to pile, and the full-floor replay kept returning from a short rest without enough stamina to make onward progress. The fixtures now use matching draughts for the pile and rest to recovery on the winning route. A ceiling rung hit area covered the lid, the old camp timer needed an extra tick at 8 seconds, and a wheel over an overlay missed the requested zoom. Fixed the targets, the clock comparison and the capture aim. The new screenshots assert the measured zoom. A development capture also lost its preview page when the output directory was being rebuilt. In an overlapping software run, a pickup hop finished before its capture could pause it. The final full run passed that check at its original timing.
+- Documentation check passed all seven live documents and their local links. STATUS and DECISIONS are near their size caps.
+
 ## Known wrong
 
 - Patrols hit a shut leaf before any existing obstruction on 92 of 114 starting routes. In play the shut leaf gives Mara a clear choice, but many patrols lose most of their route before she makes one. The specified door share and creature flags are intact.
@@ -96,6 +118,10 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 ### Fix round 1
 
 The spent crate felt expensive when cancelling open-door boarding: I walked away with one of my two crates and no barrier. The specified upfront charge stays. Three starts remain blocked by rubble, and an occupant can still block a move on an open route. The earlier GPU-compositor SwiftShader run reported nine unfiltered framebuffer feedback warnings in four suites. The native trace places the blit in Chromium's resolve of the antialiased WebGL canvas for presentation. The same gift suite issued 2,200 native blits with multisampling and zero in a separate single-sample diagnostic. The driver reported identical read and draw targets; the exact driver state transition is unverified. Both SwiftShader modes used four samples in the actual game. [Chromium drawing buffer](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/platform/graphics/gpu/drawing_buffer.cc#L1684) · [Software compositor modes](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/gpu/swiftshader.md).
+
+### Fix round 2
+
+On seed 7 the first Stop returned both crates, but cost the full 10 stamina. The patrol arriving during my next attempt returned the crates and cost another 10. That felt expensive for a room with no tent. The planner's stamina rule stands. At far zoom a folded hatch lid is small beside the rungs. Mobile checks use Chrome touch emulation. Director play and acceptance are pending.
 
 ## Verdict
 
