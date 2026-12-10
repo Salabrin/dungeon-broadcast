@@ -2,7 +2,8 @@ import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {frames,selectRoom} from './capture.mjs';
-const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,grant,issue,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {threshold}=await tsImport('../src/sim/gifts.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function wallAward(double=false) {
@@ -80,7 +81,8 @@ export async function inspectAwards({open,folder,summary}) {
     await p.waitForFunction(n=>document.querySelectorAll('.map-crate').length===n,{},double?2:1);
     await frames(p);
     const trace=await p.evaluate(()=>window.awardTrace);
-    assert.equal(await p.evaluate(()=>window.__game.state().gifts.base),195);
+    const base=await p.evaluate(()=>window.__game.state().gifts.base);
+    assert.equal(base,195);assert.equal(threshold(base,RULES.gifts.threshold),254);
     assert.equal(await p.$eval('.map-crate',el=>el.getAttribute('aria-label')),'Rare crate');
     if(mode==='edge') {
       assert.deepEqual(await camera(),original);

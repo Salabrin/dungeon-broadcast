@@ -136,7 +136,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
       else if(o?.type==='search') step=room.containerSteps[o.container ?? 0];
       else if(o?.type==='go') step=o.step;
-      else if(o?.type==='camp' || o?.type==='rest') step=room.campStep;
+      else if(o?.type==='rest') step=room.campStep;
       else if(o?.type==='pickUp') step=s.hero.items.find(i=>i.id===o.item)?.step;
       else if(o?.type==='openCrate') step=s.gifts.crates[o.crate]?.step;
       const known=room.scouted || (step!==undefined && (room.stoodAt & (1<<step))!==0) ||

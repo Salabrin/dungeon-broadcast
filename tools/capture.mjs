@@ -138,8 +138,14 @@ export async function frameEdge(page,a,b,zoom=1.5) {
       cx:(p.x+q.x)/2+(vertical?88:0)*z,cy:(p.y+q.y)/2+(vertical?0:34)*z};
   },{a,b});
   let m=await measure();
-  const mx=m.x+m.w*.54,my=m.y+24;
-  await page.mouse.move(mx,my);
+  const wheel=await page.evaluate(m=>{
+    for(const dy of [24,40,m.h*.35,m.h*.65])for(const col of [.54,.25,.75,.1,.9]){
+      const x=m.x+m.w*col,y=m.y+dy;
+      if(document.elementFromPoint(x,y)?.matches('#map canvas'))return {x,y};
+    }
+  },m);
+  assert.ok(wheel,'exposed canvas for zoom');
+  await page.mouse.move(wheel.x,wheel.y);
   await page.mouse.wheel({deltaY:-Math.log(zoom/m.z)/.0015});await new Promise(resolve=>setTimeout(resolve,100));
   for(let i=0;i<16;i++){
     m=await measure();

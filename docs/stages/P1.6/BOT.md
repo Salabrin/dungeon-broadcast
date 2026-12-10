@@ -160,3 +160,74 @@ The six door lines all lose the same 92 initial cuts because route leaves start 
 | Gifts · bold | Crates/floor −0.1, Common −1, Uncommon +2, Rare −4, Epic +1. Fewer total gains qualify for awards and the order of the remaining gains changes their tiers. Surges still total 17. |
 
 Ledger differences are totals over 30 paired seeds, grouped by the first reason on each transaction. The reports round per-floor averages to one decimal.
+
+
+## Fix round 2
+
+Same six policies, seeds 1 to 30, 240 game minutes per floor. Both runs finished 154/180. All five non-rush policies finished every floor. Rush finished 4/30 on both revisions.
+
+### Before on 2d2dbed
+
+```text
+doors hands: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 3 | peeps 406 / 30 floors
+hands: 30/30 finished | minutes 11.1 | knockouts 0.1 | cleared 25.9/31.0 | scouted 24.2 | blind 0.3 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+doors tool: patrol runs cut 0 | doors broken 0 | hatches broken 1 | chases lost at a shut door 2 | peeps 386 / 30 floors
+tool: 30/30 finished | minutes 13.5 | knockouts 0.1 | cleared 27.5/31.0 | scouted 25.5 | blind 0.4 | hand 0.0 | pick 0.6 | knock-throughs 1.0 | barricades 0.0
+doors builder: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 7 | peeps 471 / 30 floors
+builder: 30/30 finished | minutes 38.6 | knockouts 0.2 | cleared 26.0/31.0 | scouted 24.1 | blind 0.7 | hand 0.0 | pick 0.0 | knock-throughs 3.2 | barricades 17.4
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 1 | chases lost at a shut door 0 | peeps 0 / 30 floors
+rush: 4/30 finished | minutes 217.1 | knockouts 218.0 | cleared 18.5/31.0 | scouted 0.0 | blind 12.7 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":178,"left":0,"drunk":0,"passages":0,"cleared":21,"rooms":31,"scouted":0,"blind":17,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":210,"left":0,"drunk":0,"passages":0,"cleared":19,"rooms":31,"scouted":0,"blind":18,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":281,"left":0,"drunk":0,"passages":0,"cleared":13,"rooms":31,"scouted":0,"blind":11,"camps":1}
+viewers rush: end 103.0 | peak 143.7 | big gains 6.8 | big losses 7.2 | knockouts 218.0 | finished 4/30
+gifts rush: crates/floor 1.0 | common 4/30 | uncommon 24/30 | rare 3/30 | epic 0/30 | legendary 0/30 | surges 14/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 3 | peeps 399 / 30 floors
+viewers careful: end 151.0 | peak 151.6 | big gains 2.1 | big losses 0.0 | knockouts 0.1 | finished 30/30
+gifts careful: crates/floor 0.9 | common 23/30 | uncommon 4/30 | rare 1/30 | epic 0/30 | legendary 0/30 | surges 0/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+viewers bold: end 271.8 | peak 271.8 | big gains 6.8 | big losses 0.3 | knockouts 0.4 | finished 30/30
+gifts bold: crates/floor 3.5 | common 25/30 | uncommon 55/30 | rare 18/30 | epic 8/30 | legendary 0/30 | surges 17/30 | wall spikes 0/30
+```
+
+### After on ba50a4f
+
+```text
+doors hands: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 1 | peeps 404 / 30 floors
+hands: 30/30 finished | minutes 11.6 | knockouts 0.2 | cleared 25.9/31.0 | scouted 24.2 | blind 0.5 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+doors tool: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 385 / 30 floors
+tool: 30/30 finished | minutes 14.1 | knockouts 0.2 | cleared 27.5/31.0 | scouted 25.4 | blind 0.3 | hand 0.0 | pick 0.5 | knock-throughs 1.2 | barricades 0.0
+doors builder: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 7 | peeps 471 / 30 floors
+builder: 30/30 finished | minutes 38.6 | knockouts 0.2 | cleared 26.0/31.0 | scouted 24.1 | blind 0.7 | hand 0.0 | pick 0.0 | knock-throughs 3.2 | barricades 17.4
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 1 | chases lost at a shut door 0 | peeps 0 / 30 floors
+rush: 4/30 finished | minutes 217.1 | knockouts 218.0 | cleared 18.5/31.0 | scouted 0.0 | blind 12.7 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":178,"left":0,"drunk":0,"passages":0,"cleared":21,"rooms":31,"scouted":0,"blind":17,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":210,"left":0,"drunk":0,"passages":0,"cleared":19,"rooms":31,"scouted":0,"blind":18,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":281,"left":0,"drunk":0,"passages":0,"cleared":13,"rooms":31,"scouted":0,"blind":11,"camps":1}
+viewers rush: end 103.0 | peak 143.7 | big gains 6.8 | big losses 7.2 | knockouts 218.0 | finished 4/30
+gifts rush: crates/floor 1.0 | common 4/30 | uncommon 24/30 | rare 3/30 | epic 0/30 | legendary 0/30 | surges 14/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 400 / 30 floors
+viewers careful: end 142.3 | peak 142.5 | big gains 2.1 | big losses 0.1 | knockouts 0.1 | finished 30/30
+gifts careful: crates/floor 0.7 | common 22/30 | uncommon 0/30 | rare 0/30 | epic 0/30 | legendary 0/30 | surges 1/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+viewers bold: end 267.2 | peak 267.2 | big gains 6.8 | big losses 0.3 | knockouts 0.4 | finished 30/30
+gifts bold: crates/floor 3.3 | common 25/30 | uncommon 55/30 | rare 17/30 | epic 3/30 | legendary 0/30 | surges 19/30 | wall spikes 0/30
+```
+
+### Changed lines
+
+The policies use the same decisions. Previously a camp order could start at a doorway and walk to step 5. Now the order must be legal at the current step. A low-stamina bot on a threshold can return to an older tent, and the new tents have different rest and wake positions. That changes encounter order and the times at which patrols and hunters meet Mara. Counts below come from rerunning each seed on both simulations. Audience ledger differences are totals over all 30 floors.
+
+| Output line | Movement and cause |
+|---|---|
+| Doors · hands | Peeps 406 → 404. Two lost chases on seed 21 disappear. Seed 28 still accounts for one. The new camp and return routes encounter different occupied doors. |
+| Hands | Minutes 11.1 → 11.6, knockouts 0.1 → 0.2, blind entries 0.3 → 0.5. Previously 52 camp orders started on steps 0 or 8. Forward camps built fall from 107 to 100. Returning to earlier camps costs time and exposes different fights. Knockouts total 3 → 5. |
+| Doors · tool | Peeps 386 → 385. Seed 11 loses its broken hatch and seed 21 loses both interrupted chases. Those hunters no longer meet the same barriers on the changed route. |
+| Tool | Minutes 13.5 → 14.1, knockouts 0.1 → 0.2, scouted 25.5 → 25.4, blind 0.4 → 0.3, pick 0.6 → 0.5, knock-throughs 1.0 → 1.2. The old policy started 53 camps on steps 0 or 8. Built camps fall from 108 to 94, knockouts rise from 3 to 6, and the changed route takes different walls and rubble. Seed 28 takes 3.6 extra minutes. |
+| Doors · careful | Peeps 399 → 400. Lost chases 3 → 0. Two on seed 21 and one on seed 28 disappear. There are 100 new tents against 112 before, changing where Mara crosses hunters. |
+| Viewers · careful | End 151.0 → 142.3, peak 151.6 → 142.5, big losses 0.0 → 0.1. Quiet costs 140 more viewers. Ordinary wins pay 51 fewer and gatekeepers pay 40 fewer. Four knockouts instead of three cost another 14 viewers. |
+| Gifts · careful | Crates/floor 0.9 → 0.7, Common 23 → 22, Uncommon 4 → 0, Rare 1 → 0, surges 0 → 1. The altered gain sequence crosses fewer ordinary thresholds and qualifies for one surge. |
+| Viewers · bold | End and peak 271.8 → 267.2. Built camps fall from 106 to 102. The new combat and rest sequence pays 43 fewer viewers for ordinary wins and 23 fewer for gatekeepers. Quiet costs 55 more. |
+| Gifts · bold | Crates/floor 3.5 → 3.3, Rare 18 → 17, Epic 8 → 3, surges 17 → 19. The changed audience sequence crosses fewer thresholds overall. Its gain windows trigger two more surges. |
+
+Ten other lines match in full, including all three rush timeout examples. Builder starts zero camps in either run. Rush does not order camp. Bold opens directly, so its door line remains all zeroes.

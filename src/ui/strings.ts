@@ -297,7 +297,7 @@ export function viewerReason(c: ViewerChange) {
 }
 
 export const roomThings={
-  crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',site:'Camp spot',gate:'Gate',
+  crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',gate:'Gate',
   bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
   progress:'Work progress',open:'Open',close:'Close',peep:'Peep', shutDoor:'Shut door',openDoor:'Open door',brokenDoor:'Broken door',
   shutHatch:'Shut hatch',openHatch:'Open hatch',brokenHatch:'Broken hatch',

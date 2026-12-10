@@ -4,6 +4,11 @@ import {capture,frames,frameEdge,edgeSelector,approach,selectRoom} from './captu
 const {createGame,grant,observe,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const state=p=>p.evaluate(()=>window.__game.state());
 const advance=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
+async function frame(p,a,b,zoom){
+  await frameEdge(p,a,b,zoom);
+  const measured=await p.evaluate(()=>(window.__game.roomPoint(1).x-window.__game.roomPoint(0).x)/246);
+  assert.ok(Math.abs(measured-zoom)<.005,'requested zoom '+zoom+', measured '+measured);
+}
 const choice=text=>'.door-choices:not([hidden]) [aria-label="'+text+'"]';
 function room(){
   const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=3;s.hero.supplies=3;
@@ -14,7 +19,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
   {
     const s=room(),items=['cleaver','cleaver','health','health'].map(def=>grant(s,def));
     for(const item of items)item.step=3;
-    const p=await open(s);await frameEdge(p,0,1,1.55);
+    const p=await open(s);await frame(p,0,1,1.55);
     const buttons=await p.$$('.ground-item');assert.equal(buttons.length,3);
     for(const [n,item] of items.slice(0,3).entries()){
       const sel='.ground-item[data-item="'+item.id+'"]';await p.hover(sel);await frames(p);
@@ -29,7 +34,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
   }
   for(const bare of [false,true]){
     const s=room(),r=s.rooms[1];r.mark=bare?'bare':'ordinary';r.opened=0;r.searched=false;
-    const p=await open(s);await frameEdge(p,0,1,1.55);
+    const p=await open(s);await frame(p,0,1,1.55);
     await p.click('[data-thing="'+(bare?'bare-1':'container-1-0')+'"]');await approach(p);
     const interval=RULES.searchTime/(bare?1:RULES.containers.ordinary);
     await advance(p,interval/2);
@@ -53,7 +58,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
       }
       await selectRoom(p,1,4);await approach(p);
       for(const z of [.62,1.55]){
-        await frameEdge(p,1,2,z);await shot(p,'seed7-doors-'+(seen?'seen':'unseen')+'-'+z);
+        await frame(p,1,2,z);await shot(p,'seed7-doors-'+(seen?'seen':'unseen')+'-'+z);
       }
     }
     await p.close();
@@ -61,34 +66,44 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
   for(const mode of ['mouse','key','phone']){
     const p=await open(room()),phone=mode==='phone',tap=sel=>phone?p.tap(sel):p.click(sel);
     if(phone)await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
-    await frames(p);await selectRoom(p,1,3);await approach(p);
+    await frames(p);await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);
     const first=()=>mode==='key'?p.keyboard.press('c'):tap('#camp-button');
     const second=()=>mode==='key'?p.keyboard.press('c'):tap('#make-camp');
     assert.equal(await p.$eval('#camp-button',b=>b.disabled),false);await shot(p,'camp-'+mode+'-enabled');
     await first();await frames(p);assert.equal((await state(p)).hero.supplies,3);await shot(p,'camp-'+mode+'-question');
     await tap('#cancel-camp');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
     await first();await p.keyboard.press('Escape');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
-    await first();await selectRoom(p,1,3);assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
+    await first();await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
     await first();await second();await advance(p,1);
     assert.equal((await state(p)).act.type,'camp');await shot(p,'camp-'+mode+'-stop');
     await first();assert.equal((await state(p)).hero.supplies,3);
     await first();await second();await advance(p,RULES.campTime);
     assert.equal((await state(p)).rooms[1].campStep,3);
+    await selectRoom(p,1,6);await approach(p);await shot(p,'camp-'+mode+'-finished');
     await tap('[data-thing="camp-1"]');await approach(p);assert.equal((await state(p)).act.type,'rest');
     await shot(p,'camp-'+mode+'-tent');
     if(phone)await tap('#camp-control');else await p.hover('#camp-control');
     assert.equal(await p.$eval('#camp-button',n=>n.disabled),true);
     await p.waitForSelector('#camp-reason',{visible:true});await shot(p,'camp-'+mode+'-disabled');await p.close();
   }
+  {
+    const p=await open(room());await selectRoom(p,1,2);await approach(p);
+    await p.click('#camp-button');await p.click('#make-camp');await advance(p,RULES.campTime);
+    await selectRoom(p,1,3);await approach(p);await frame(p,0,1,1.55);
+    await shot(p,'camp-shared-step');await p.click('[data-thing="camp-1"]');await approach(p);
+    assert.equal((await state(p)).act.type,'rest');
+    await p.click('[data-thing="container-1-1"]');await approach(p);assert.equal((await state(p)).act.type,'search');await p.close();
+  }
   for(const lower of [false,true]){
     const s=room(),far=lower?14:19,e=s.edges.find(e=>e.a===1 && e.b===far);
     e.door.state='shut';Object.assign(s.rooms[far],{knowledge:'unknown',visible:false,inSight:false,visited:false});
-    const p=await open(s);await frameEdge(p,1,far,1.55);
+    const p=await open(s);await frame(p,1,far,1.55);
     await p.click(edgeSelector(1,far));await approach(p);
     assert.equal((await state(p)).rooms[far].knowledge,'unknown');
+    await selectRoom(p,1,3);await approach(p);await frame(p,1,far,1.55);
     await shot(p,'hatch-shut-'+(lower?'ceiling':'floor'));
-    await p.click(choice('Open'));await advance(p,RULES.doorTime);
-    for(const z of [.62,1.55]){await frameEdge(p,1,far,z);await shot(p,'hatch-open-'+(lower?'above':'below')+'-'+z);}
+    await p.click(edgeSelector(1,far));await approach(p);await p.click(choice('Open'));await advance(p,RULES.doorTime);
+    for(const z of [.62,1.55]){await frame(p,1,far,z);await shot(p,'hatch-open-'+(lower?'above':'below')+'-'+z);}
     await p.close();
   }
   for(const pose of ['stand','walk','ladder','work','fight']){
@@ -97,7 +112,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
       const g=createGame(7).groups[0];g.at=2;g.behaviour='sit';s.groups=[g];
       s.edges.find(e=>e.a===1 && e.b===2).door.state='open';observe(s);
     }
-    const p=await open(s);await frameEdge(p,1,pose==='ladder'?19:2,1.55);
+    const p=await open(s);await frame(p,1,pose==='ladder'?19:2,1.55);
     if(pose==='work'){await p.click('#camp-button');await p.click('#make-camp');}
     else if(pose==='ladder'){
       const rim=edgeSelector(1,19);await p.click(rim);await approach(p);

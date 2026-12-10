@@ -251,8 +251,11 @@ export class FloorScene extends Phaser.Scene {
         this.drawSearch(s,room,x,ground,light);
         const cx=x+stepX(room.campStep);
         if(room.camp) {
-          this.art.draw('tent',cx,ground-15,1,0,4,this.ink('camp-'+room.id),!this.reducedMotion.matches);
-          this.things.push({key:'camp-'+room.id,room:room.id,x:cx,y:ground-15,w:32,h:30,
+          const shared=room.containerSteps.slice(0,Math.max(1,containerCount(room))).includes(room.campStep);
+          // On a searchable step the canopy rises behind the find. Both keep an exposed target.
+          this.art.draw(shared?'tent-canopy':'tent',cx,ground-(shared?27:15),1,0,shared?2:4,
+            this.ink('camp-'+room.id),!this.reducedMotion.matches);
+          this.things.push({key:'camp-'+room.id,room:room.id,x:cx,y:ground-(shared?44:15),w:shared?18:32,h:shared?14:30,
             name:names.camp,order:{type:'rest',room:room.id}});
         }
       }
@@ -418,8 +421,9 @@ export class FloorScene extends Phaser.Scene {
       target=this.things.find(t=>t.key==='edge-'+Math.min(r.id,to)+'-'+Math.max(r.id,to));
       progress=a.t/a.duration;
     } else if(a.type==='search'){
-      target=this.things.find(t=>r.draught?t.key==='draught-'+r.id:t.key==='container-'+r.id+'-'+a.container || t.key==='bare-'+r.id);
       const containers=r.searched?0:containerCount(r);
+      const key=containers?'container-'+r.id+'-'+a.container:r.draught?'draught-'+r.id:'bare-'+r.id;
+      target=this.things.find(t=>t.key===key);
       progress=containers?a.t*containers/RULES.searchTime-r.opened:a.t/RULES.searchTime;
       if(target) return {key:target.key,p:{x:target.x,y:groundY(r)-96},progress:Phaser.Math.Clamp(progress,0,1)};
     } else if(a.type==='camp') {
