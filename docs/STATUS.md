@@ -4,18 +4,18 @@ Updated 2026-12-10. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open) and [P1.4](stages/P1.4/NOTE.md) (seen on the floor) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.5](stages/P1.5/NOTE.md) (movement, and the thing as the control) is played; fix round 1 is with the builder.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open) and [P1.4](stages/P1.4/NOTE.md) (seen on the floor) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.5](stages/P1.5/NOTE.md) (movement, and the thing as the control) is played and fix round 1 is in; fix round 2 is with the builder.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.5, footer stamp `e4de26d (2026-12-09 23:05 UTC)`; main is P1.4).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.5, footer stamp `349bf91 (2026-12-10 09:57 UTC)`, fix round 1; main is P1.4).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Nothing new until fix round 1 of P1.5 comes back.
+P1.5 after fix round 1: hover a thing; search a room with several containers; look first from a doorway a few times; change your mind halfway up a ladder; tap the tent to rest.
 
 ## Known wrong
 
-- P1.5 ([review](stages/P1.5/REVIEW.md)): a blind entry is paid at the start of the fight, which ends surges and most Rare crates for bold play; a barricade cannot be taken down in a fight; she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing; a floor takes 16% to 29% longer.
+- P1.5 ([review](stages/P1.5/REVIEW.md)): two tests fail because the careful automated player loops between two pieces of loot; a camp is not safe while she rests in it; handling the pack ends a rest; she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing.
 - P1.4 ([review](stages/P1.4/REVIEW.md)): with the viewer card open the gift bar and surge slide down onto the room, and on a phone they cover most of it; the stoop is slight; loot at her feet is drawn over Mara.
 - P1.3: a small burst; a broken floor looks close to a hatch; Mara works away from the crack ([review](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
@@ -33,7 +33,7 @@ Nothing new until fix round 1 of P1.5 comes back.
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is in [fix round 1](stages/P1.5/FIX-1.md), from his [play notes](stages/P1.5/PLAY-1.md); hatches that start closed go to the doors stage and breaking a floor anywhere to the holes stage. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
+- Movement: [P1.5](stages/P1.5/NOTE.md) (a place in the room: steps, tap to move, click a thing to act, no markers; fights as today) is in [fix round 2](stages/P1.5/FIX-2.md) after his [play notes](stages/P1.5/PLAY-1.md); hatches that start closed go to the doors stage and breaking a floor anywhere to the holes stage. Doors that shut are the stage after it. Being seen by range, fights by reach, room sizes and holes follow ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md)).
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
