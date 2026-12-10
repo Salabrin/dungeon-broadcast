@@ -4,7 +4,7 @@ Updated 2026-12-10. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. Next is doors and hatches that shut; its rules are with him as cards.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. Next is doors and hatches that shut; its [proposal](reference/RESEARCH-2026-12-10-doors.md) is with him.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.5, footer stamp `2df6490 (2026-12-10 11:09 UTC)`, the same game code as main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -38,7 +38,7 @@ Nothing new since P1.5 was accepted. The next thing to play is doors and hatches
 
 ## Waiting on the director
 
-- The cards on doors and hatches: which start shut, and whether enemies open them.
+- The [doors proposal](reference/RESEARCH-2026-12-10-doors.md): which kinds open doors, its numbers, and the card on when Mara can break one down.
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
