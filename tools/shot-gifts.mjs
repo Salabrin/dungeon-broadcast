@@ -38,8 +38,11 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
   }
   const full=crateState(500);
   for(let i=0;i<36;i++) issue(full,{type:'pickUp',item:grant(full,'ring').id});
-  const p=await open(full);await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});await wait(450);
-  await p.click('.map-crate');await p.keyboard.press('x');await phase(p,'reveal');await shot(p,'phone-skip-full');
+  const p=await open(full);await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+  await p.locator('.map-crate').click();
+  // The simulation opens the crate on this step. Its dialog takes focus on the next game frame.
+  await p.waitForFunction(()=>document.activeElement?.matches('.gift-opening[open] button'));
+  await p.keyboard.press('x');await phase(p,'reveal');await shot(p,'phone-skip-full');
   await p.click('.gift-stage button');await frames(p);
   const overflow=(await state(p)).hero.items.at(-1);
   assert.deepEqual(overflow.source,{kind:'crate',index:0});await p.waitForSelector('.ground-item');

@@ -30,7 +30,7 @@ const {advance,check,changeIfWorn}=await tsImport('../src/sim/index.ts',import.m
 // reproduce the entire floor through map clicks and the pack, including the win.
 function playRoute(seed) {
   const s=createGame(seed),steps=[];
-  const send=o=>{if(issue(s,o))return false;steps.push({o,t:s.time});return true;};
+  const send=o=>{if(issue(s,o))return false;steps.push({o,t:s.time,room:s.hero.at,step:s.hero.step,act:structuredClone(s.act)});return true;};
   for(let tick=0;!s.won && tick<2400;tick++){
     if(s.act.type==='idle' || s.act.type==='rest') {
       for(const i of s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at)){
@@ -57,13 +57,26 @@ export async function playFloor(open,folder,summary) {
   assert.ok(plan,'a floor won with map and pack orders');
   const p=await open(createGame(plan.seed));
   const elapse=async t=>{await p.evaluate(t=>window.__game.advance(Math.max(0,t-window.__game.state().time)),t);await frames(p);};
-  for(const {o,t} of plan.steps){
+  for(const {o,t,room,step,act} of plan.steps){
     await elapse(t);
     if(o.type==='wear'){
       await p.click('#openPack');await p.click('#inventory .piece[data-item="'+o.item+'"]',{button:'right'});await p.click('#closePack');
       assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id).place.type,o.item),'body');
-    } else if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
-    else await selectRoom(p,o.room);
+    } else {
+      // Fast-forward moves Mara at once. Wait for the projected map to settle before aiming.
+      await p.waitForFunction(async()=>{
+        const a=window.__game.roomPoint(0);
+        await new Promise(requestAnimationFrame);
+        const b=window.__game.roomPoint(0);
+        return Math.hypot(a.x-b.x,a.y-b.y)<.25;
+      });
+      if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
+      else await selectRoom(p,o.room);
+    }
+    const observed=await p.evaluate(()=>{
+      const s=window.__game.state();return {room:s.hero.at,step:s.hero.step,act:s.act};
+    });
+    assert.deepEqual(observed,{room,step,act},'map and pack replay at '+t+'s: '+o.type);
   }
   await elapse(plan.end);assert.ok(await p.evaluate(()=>window.__game.state().won));
   await p.screenshot({path:folder+'/10-gatekeeper.png'});summary.clickFloor={seed:plan.seed,orders:plan.steps.length,gameSeconds:plan.end};await p.close();
