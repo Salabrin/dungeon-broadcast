@@ -20,7 +20,8 @@ export async function capture(stage, version, legacy, inspect) {
     const windows = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
     const software=process.env.SHOT_SOFTWARE==='1';
     browser = await puppeteer.launch({executablePath:process.env.CHROME ?? (existsSync(windows) ? windows : '/usr/bin/google-chrome'),
-      args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader']:[])],defaultViewport:{width:1440,height:900}});
+      // Use Chrome's software compositor and SwiftShader for the WebGL canvas.
+      args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader-webgl']:[])],defaultViewport:{width:1440,height:900}});
     async function open(save) {
       const page = await browser.newPage();
       page.setDefaultTimeout(7000);

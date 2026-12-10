@@ -41,7 +41,12 @@ function checkpoints() {
               if(advance(copy,14).some(e=>e.type==='passage')) {
                 const loose=copy.hero.items.find(i=>i.place.type==='floor' && i.place.room===here.id &&
                   !check(copy,{type:'pickUp',item:i.id}) && i.def!=='pouch' && !['health','tonic'].includes(i.def));
-                if(loose) result.secret={save:start,id:lamp.id,loose:loose.id};
+                if(loose) {
+                  // A roaming patrol can interrupt the pickup between the search step and the item.
+                  issue(copy,{type:'pickUp',item:loose.id});
+                  while(copy.act.type==='walk') advance(copy,.1);
+                  if(loose.place.type==='pack') result.secret={save:start,id:lamp.id,loose:loose.id};
+                }
               }
             }
           }
