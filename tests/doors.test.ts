@@ -205,6 +205,16 @@ it('spends a crate on starting boards and shuts the open leaf only when they fin
   expect([e.door!.state,e.barricade]).toEqual(['shut',{}]);
 });
 
+it('lets a hunter interrupt boarding through the still-open door',()=>{
+  const {s,e,group,order}=pursuer('hound',1);
+  e.door!.state='open';group.due=.5;
+  const crates=s.hero.supplies;
+  expect(order('build')).toBeNull();
+  advance(s,.6);
+  expect([group.at,s.act.type,e.door!.state,e.barricade,s.hero.supplies])
+    .toEqual([s.hero.at,'fight','open',undefined,crates-RULES.barricadeCost]);
+});
+
 it.each(['door','hatch','barricade'] as const)('reports the actual %s when a visible patrol turns',barrier=>{
   const {s,a,b,e,group}=pursuer('rat',1,barrier==='hatch'?'ladder':'door');
   Object.assign(group,{behaviour:'patrol',run:[b.id,a.id],direction:1,estimate:[1,1]});
