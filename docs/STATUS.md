@@ -33,12 +33,11 @@ P1.6 at fix round 2: two like weapons on one step; the ring over each container;
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- After P1.6: locked doors, keys and Mara breaking a door down (his pick), then being seen by range, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- After P1.6, first: enemies react to a clear line of sight (his pick; the held watchers stage rewritten; rules to him as cards). Then locked doors, keys and Mara breaking a door down, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
-- The card "Decide when enemies start reacting to a clear line of sight".
 - The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
