@@ -8,12 +8,12 @@ import {generateFloor} from '../src/sim/floorgen';
 import {BOSS,FOES} from '../src/sim/content';
 import {advance,check,createGame,edgeBetween,edgeStep,hearExcavation,hearing,issue,observe,RULES} from '../src/sim';
 
-it('preserves all 30 main floors and its RNG while distributing leaves on a separate stream',()=>{
+it('opens all patrol-route leaves, keeps off-route hatches shut and preserves the original door draws and 30 main floors',()=>{
   expect(RULES.doorTime).toBe(.75);
   let doors=0,hatches=0,shutDoors=0,shutHatches=0,opened=0,whole=0,part=0,none=0;
   fingerprints.forEach((expected,i)=>{
     const rng={s:i+1}, {rooms,groups,passages,edges}=generateFloor(rng);
-    const onRoute=new Set();
+    const onRoute=new Set<(typeof edges)[number]>();
     for(const g of groups.filter(g=>g.behaviour==='patrol')) {
       const legs=g.run.slice(1).map((b,j)=>{
         const a=g.run[j];

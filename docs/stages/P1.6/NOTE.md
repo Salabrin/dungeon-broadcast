@@ -60,6 +60,15 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 
 **Assumed.** A fight permits a swing at Mara's actual step. The original in-fight board removal still works as before. An accepted replacement order cancels a swing. Enemy notice uses the existing movement cadence. A search choice excludes the incoming edge, camps, exits, sealed rooms and occupied rooms, using the existing enemy movement limits. With no eligible exit the hunter goes home. A discovered secret passage opens with an intact leaf. Excavation leaves an opening in the rock. Door attacks use the warning line without paying the existing barricade-only audience reward. The open hatch offers close and board, with entry on its rungs. A broken hatch also offers the former look action. An old v12 save starts a new floor; v13 keeps partial swings, damage, attack and search state. Per-policy counting conventions are in [BOT.md](BOT.md).
 
+### Fix round 1
+
+1. Open route doors and hatches after the original seeded draws. This applies only to newly generated floors.
+2. Keep the three choices after a successful or quiet peep. Being spotted still starts combat.
+3. Spend the crate on ordering boards. Keep the leaf open until the work finishes, including when a new order or arriving enemy interrupts it.
+4. Open hatches offer Look first, Close and Board up. The rungs climb.
+5. Visible, identified patrols name the door, hatch or barricade that turned them. Boards take precedence on a boarded leaf.
+6. Count the exact native SwiftShader readback notice separately, including Chrome's final repetition suffix. Other warnings and errors fail the suite. Use Chromium's all-software WebGL fallback for the forced run.
+
 ## Results
 
 - `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.
@@ -69,6 +78,13 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 - In a separate real-time, ordinary-click run on seed 7, the dark-room tap stopped Mara at the first door at 1.5 s. She peeped, opened it, cleared the room at 7.4 s and had shut the door behind her by 8.6 s. The full-floor click replay on seed 15 reached the gate in 87 orders and 472 game seconds.
 - `node tools/docs-check.mjs` checked all seven live documents and their local links. STATUS and DECISIONS are near their caps.
 
+### Fix round 1
+
+- 216/216 tests, 15 files. Across 30 seeds, 117 route leaves opened. Shut hatches 127/180, shut doors 259/630, whole/partial/blocked patrol routes 103/8/3. All match the planner. Each off-route leaf also matches its original seed.
+- Bots finished 153/180 before and 154/180 after. Rush added seed 14. Patrols walking into Mara's room rose from 98 to 195. [Both raw tables and all 19 line changes](BOT.md#fix-round-1).
+- Build passed type-check and bundled 40 modules. Footer `Prototype build 7887869 (2026-12-10 15:56 UTC)`. Then all 14 capture suites passed at 1.00× on the RTX 3080 and on forced SwiftShader. Reviewed 258 PNGs per renderer, including 58 for doors and hatches. Default reported zero warnings. Software reported 56 exact readback notices, zero other warnings and zero console errors. The first phone pickup fixture hit an arriving patrol; the checkpoint finder now verifies the pickup by playing it, at the original timeout. Docs check passed 7/7.
+- Real-time seed 7: peeped, opened directly from the retained choices, cleared room 1, began boarding and walked away. The door was open, the boards absent and the crate spent.
+
 ## Known wrong
 
 - Patrols hit a shut leaf before any existing obstruction on 92 of 114 starting routes. In play the shut leaf gives Mara a clear choice, but many patrols lose most of their route before she makes one. The specified door share and creature flags are intact.
@@ -76,6 +92,10 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 - Rush has 233.3 knockouts per floor against 210.2 on main. Bold got seven Epic crates against three on main. The same combat, audience and gift rules now see different encounters.
 - The old patrol log calls the obstruction a barricade even at a shut door. Item 7 expressly retains that line. A shut hatch shares its ladder step with Mara; her figure can cover the lid at far zoom. The open viewer card still takes up much of the phone map.
 - An extra forced-SwiftShader run on `96edb94` returned warnings in 14/14 suites. It reported 56 “GPU stall due to ReadPixels” and 17 “GL_INVALID_OPERATION: glBlitFramebufferANGLE: Blit feedback loop” messages. The readback warning also occurred on untouched main. The cause of the feedback warning is unresolved. The local default-renderer check is reported above. Phone testing used Chrome touch emulation. Director play and acceptance remain pending.
+
+### Fix round 1
+
+The spent crate felt expensive when cancelling open-door boarding: I walked away with one of my two crates and no barrier. The specified upfront charge stays. Three starts remain blocked by rubble, and an occupant can still block a move on an open route. The earlier GPU-compositor SwiftShader run reported nine unfiltered framebuffer feedback warnings in four suites. The native trace places the blit in Chromium's resolve of the antialiased WebGL canvas for presentation. The same gift suite issued 2,200 native blits with multisampling and zero in a separate single-sample diagnostic. The driver reported identical read and draw targets; the exact driver state transition is unverified. Both SwiftShader modes used four samples in the actual game. [Chromium drawing buffer](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/platform/graphics/gpu/drawing_buffer.cc#L1684) · [Software compositor modes](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/gpu/swiftshader.md).
 
 ## Verdict
 
