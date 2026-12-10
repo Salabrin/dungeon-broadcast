@@ -29,7 +29,7 @@ await capture('p15-fix-1',12,{v:11,state:room()},async({open,folder,summary,cloc
       await wait(180);
     }
     const p=await page(room());
-    for(const [sel,name] of [[thing('container-0-0'),'container'],[thing('edge-0-1'),'doorway'],['.ground-item','loot']]) {
+    for(const [sel,name] of [[thing('container-0-1'),'container'],[thing('edge-0-1'),'doorway'],['.ground-item','loot']]) {
       await mark(p,sel);assert.ok(await p.$eval(sel,e=>e.classList.contains('outlined')));
       assert.ok(await p.$eval('.thing-name',e=>!e.hidden && !!e.textContent));
       await snap(p,name);
@@ -56,6 +56,16 @@ await capture('p15-fix-1',12,{v:11,state:room()},async({open,folder,summary,cloc
     await snap(p,'failed-look');
     if(!touch) await clock(p);await p.close();
 
+    const boarded=room(),guard=createGame(3).groups[0];
+    guard.at=boarded.hero.at;guard.behaviour='sit';boarded.groups=[guard];boarded.act={type:'fight',t:0};
+    boarded.edges.find(e=>e.a===0 && e.b===1).barricade={};
+    const battle=await page(boarded);
+    await tap(battle,thing('edge-0-1'));await frames(battle);
+    const remove='[aria-label="Take it down"]';
+    await mark(battle,remove);assert.equal(await battle.$eval('.thing-name',e=>e.textContent),'Take it down');
+    assert.equal(await battle.evaluate(()=>!!window.__game.state().act.removal),false);
+    await tap(battle,remove);assert.equal(await battle.evaluate(()=>window.__game.state().act.removal.order.method),'remove');
+    await battle.close();
     const s=room(),e=s.edges.find(e=>e.kind==='ladder' && !e.obstacle);
     for(const id of [e.a,e.b]) Object.assign(s.rooms[id],{knowledge:'cleared',visited:true,sealed:false});
     s.hero.at=e.a;s.hero.step=edgeStep(s.rooms[e.a],s.rooms[e.b]);observe(s);

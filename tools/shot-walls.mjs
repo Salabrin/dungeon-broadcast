@@ -6,13 +6,13 @@ const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 
 function checkpoints() {
   const found={};
-  for(let seed=1;seed<=30;seed++) {
+  for(let seed=1;seed<=150;seed++) {
     const s=createGame(seed);
     while(!s.won && s.time<2400) {
       if(s.act.type==='idle' || s.act.type==='rest') {
         equipBest(s);
         const from=s.hero.at;
-        const record=(key,to)=>{if(s.act.type==='idle' && !found[key]) found[key]={s:structuredClone(s),from,to};};
+        const record=(key,to)=>{if((s.act.type==='idle' || s.act.type==='rest') && !found[key]) found[key]={s:structuredClone(s),from,to};};
         for(const e of s.edges.filter(e=>e.obstacle && [e.a,e.b].includes(from))) {
           const to=e.a===from?e.b:e.a;
           const method=check(s,{type:'edge',from,to,method:'pickaxe'})===null?'pick':'hands';

@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {advance,check,createGame,edgeStep,grant,issue,observe,RULES,type GameState} from '../src/sim';
+import {advance,check,createGame,edgeStep,grant,issue,observe,resumeRoomSave,RULES,type GameState} from '../src/sim';
 
 function floor() {
   const s=createGame(21);
@@ -140,4 +140,17 @@ it('requires the tent for rest and interrupts it on walking or a group arrival',
   issue(s,{type:'rest',room:0});runWalk(s);
   Object.assign(g,{at:1,from:1,behaviour:'patrol',run:[1,0],direction:1,due:0});s.groups=[g];
   expect(advance(s,.1)).toContainEqual({type:'walkIn',room:0});expect(s.act.type).toBe('fight');
+});
+
+it.each([true,false])('continues an e4de26d save at exactly rung 3 before the clock runs, onward=%s',onward=>{
+  const s=floor(),e=s.edges.find(e=>e.kind==='ladder' && !e.obstacle)!;
+  s.hero.at=e.a;s.hero.step=edgeStep(s.rooms[e.a],s.rooms[e.b]);
+  const go={type:'go',room:e.b,step:edgeStep(s.rooms[e.b],s.rooms[e.a])} as const;
+  issue(s,go);if(s.act.type!=='walk') throw Error('expected climb');
+  s.act.ladderProgress=3;s.hero.stamina-=3*RULES.walkCost/RULES.steps;
+  const loaded=JSON.parse(JSON.stringify(s)) as GameState;
+  resumeRoomSave(loaded);const stamina=loaded.hero.stamina;
+  expect(loaded.hero.ladder?.rung).toBe(3);
+  issue(loaded,onward?go:{type:'go',room:e.a,step:s.hero.step});runWalk(loaded);
+  expect(stamina-loaded.hero.stamina).toBe((onward?5:3)*RULES.walkCost/RULES.steps);
 });

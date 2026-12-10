@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { advance, createGame, issue, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
@@ -14,13 +14,14 @@ const $ = (id: string): HTMLElement => document.getElementById(id)!;
 function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    const saved = raw ? (JSON.parse(raw) as { v: number; state: GameState }) : null;
+    const saved = raw ? (JSON.parse(raw) as { v: number; roomFix?:number; state: GameState }) : null;
     if (saved?.v!==12 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    if(!saved.roomFix) resumeRoomSave(saved.state);
     return saved.state;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 12, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 12, roomFix:1, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {

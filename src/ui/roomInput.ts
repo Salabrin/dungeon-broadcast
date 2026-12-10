@@ -160,7 +160,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
           const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;
           let held=false,press=0;
           b.onpointerenter=e=>{if(e.pointerType!=='touch') choiceName=label;};
-          b.onpointerleave=()=>{clearTimeout(press);choiceName='';};
+          b.onpointerleave=e=>{clearTimeout(press);if(e.pointerType!=='touch' || !held) choiceName='';};
           b.onpointerdown=e=>{held=false;if(e.pointerType==='touch') press=window.setTimeout(()=>{held=true;choiceName=label;},450);};
           b.onpointercancel=()=>{clearTimeout(press);choiceName='';};
           b.onpointerup=()=>clearTimeout(press);

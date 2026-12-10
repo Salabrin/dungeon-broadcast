@@ -148,6 +148,8 @@ await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
   await approach(walk);
   assert.ok(await walk.$('.map-badge:not([hidden])'));
   await step(walk,.5);await frames(walk);
+  assert.ok(await walk.$('.map-badge:not([hidden])'));
+  await walk.click('[data-thing="camp-1"]');await approach(walk);await step(walk,.5);await frames(walk);
   assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
   const entry=createGame(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};

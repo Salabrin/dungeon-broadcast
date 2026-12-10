@@ -57,7 +57,9 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
   const fight=createGame(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
   Object.assign(g.foes[0],{hp:1,maxHp:1,atk:1,level:2});g.foes=g.foes.slice(0,1);
   issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});issue(fight,{type:'go',room:1});
-  const pill=await open(fight);await pill.evaluate(()=>window.__game.advance(3));await pill.waitForSelector('.viewer-pill .gift-mark');
+  const pill=await open(fight);await pill.evaluate(()=>window.__game.advance(3));await frames(pill);
+  assert.equal(await pill.$('.viewer-pill .gift-mark'),null);
+  await pill.evaluate(()=>window.__game.advance(2));await pill.waitForSelector('.viewer-pill .gift-mark');
   assert.ok(await pill.$eval('.viewer-pill .gift-mark path',path=>{
     const r=path.getBoundingClientRect(),b=path.closest('.viewer-pill').querySelector('rect').getBoundingClientRect();
     return r.width>4 && r.width<=14 && r.left>=b.left && r.right<=b.right && r.height<=14 && r.bottom<=b.bottom;

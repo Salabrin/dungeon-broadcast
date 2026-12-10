@@ -92,13 +92,12 @@ export class Openings {
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
       spill:!edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
     if(f.spill) this.sprite('opening-light:'+f.spill,x,y,f.spill<0?-80:0,-47,f.spill<0?0:80,1,c=>{
-
       c.save();c.scale(f.spill,1);
       const gradient=c.createLinearGradient(12,0,77,0);
       gradient.addColorStop(0,'rgba(249,194,96,.34)');gradient.addColorStop(1,'rgba(249,194,96,.035)');
       c.fillStyle=gradient;c.fill(new Path2D('M12 -46L79 0H12Z'));c.restore();
-        });
-    const key='opening:' +Object.values(f).join('/');
+    });
+    const key='opening:'+Object.values(f).join('/');
     const left=f.slab ? -46 : f.spill<0 ? -80 : -23;
     const right=f.slab ? 16 : f.spill>0 ? 80 : f.broken ? 36 : 24;
     this.sprite(key,x,y,left,f.slab?-25:-70,right,f.slab?(f.lower?169:30):6,c=>opening(c,f),f.rubble || f.blocked?0:hover,grow);

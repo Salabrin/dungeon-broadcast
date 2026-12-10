@@ -90,6 +90,7 @@ for(const [key,parts] of Object.entries(marks)) shapes[key]={w:32,h:32,parts};
 shapes.tent={w:44,h:34,parts:[['M2 32L22 2l20 30z','#6bb682'],['M16 32l6-16 6 16z','#28303d']]};
 shapes.site={w:34,h:12,parts:[['M2 7a15 3 0 1 0 30 0a15 3 0 1 0-30 0','','#967958'],['M6 3h22v4H6z','#796650']]};
 shapes.bare={w:24,h:10,parts:[['M1 7a11 2 0 1 0 22 0a11 2 0 1 0-22 0','#857867'],['M5 5q2-3 5 0t-5 0M16 6q1-2 3 0t-3 0','#b3a18b']]};
+shapes['stone-face']={w:16,h:40,parts:[['M4 2l9 1-1 11-8 1zM3 17l9-1 2 9-10 1zM4 28l9-1-1 11H3z','#39414c','#59657a',1]]};
 shapes.crack={w:22,h:40,parts:[['M10 2l3 8-5 6 5 9-4 11','','#d6dbe4',1.4],['M13 10l5-5M8 16l-6 5','','#9ca9bc',1.5]]};
 for(const [name,fill,line] of [['gate','#39415a','#8b94a8'],['gate-open','#f0d58a','#f0b64a'],['gate-grey','#424242','#909090']])
   shapes[name]={w:40,h:62,parts:[['M2 60V20a18 18 0 0 1 36 0v40z',fill,line]]};

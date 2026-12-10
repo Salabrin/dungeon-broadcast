@@ -141,7 +141,14 @@ export async function inspectSenses({open,folder,summary}) {
   const secret=await open(found.secret.save);
   const room=found.secret.save.hero.at;
   await wait(650);
-  await secret.click(searchSelector(found.secret.save));await step(secret,14);await turn(secret);
+  // Loose loot can cover the centre of the container in a naturally played room.
+  const visiblePoint=await secret.$eval(searchSelector(found.secret.save),el=>{
+    const r=el.getBoundingClientRect();
+    for(let y=r.top+1;y<r.bottom;y+=2) for(let x=r.left+1;x<r.right;x+=2)
+      if(el.contains(document.elementFromPoint(x,y))) return {x,y};
+  });
+  assert.ok(visiblePoint,'container has an exposed clickable surface');
+  await secret.mouse.click(visiblePoint.x,visiblePoint.y);await step(secret,14);await turn(secret);
   assert.equal(await secret.evaluate(id=>window.__game.state().rooms[id].draught,room),true);
   const search='[data-thing="draught-'+room+'"]';
   await secret.hover(search);await turn(secret);

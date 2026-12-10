@@ -63,7 +63,7 @@ export async function capture(stage, version, legacy, inspect) {
       await page.evaluate(()=>window.__game.setSpeed(0));
       assert.equal(summary.rate.toFixed(2),'1.00','real-time clock');
     }
-    await inspect({open:(s,layout)=>open({v:version,state:s,layout}),folder,summary,clock});
+    await inspect({open:(s,layout)=>open({v:version,roomFix:1,state:s,layout}),folder,summary,clock});
     if(summary.rate===undefined) await clock(old);
     await old.close();
     assert.deepEqual(errors,[]);

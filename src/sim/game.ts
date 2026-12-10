@@ -39,6 +39,21 @@ export function createGame(seed: number): GameState {
   return state;
 }
 
+// An older v12 save stored completed rungs on the walk and banked the rest in t.
+export function resumeRoomSave(s:GameState) {
+  const act=s.act;
+  if(act.type==='walk' && !s.hero.ladder) {
+    const stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
+    if(stride && stride.units>1) {
+      const partial=act.t/(RULES.walkTime/RULES.steps*(exhausted(s)?2:1));
+      s.hero.ladder={to:stride.room,rung:(act.ladderProgress ?? 0)+partial,travelled:partial};
+      act.t=0;delete act.ladderProgress;
+    }
+  }
+  // This saved engagement already had its blind portion paid on entry.
+  if(s.act.type==='fight' && s.viewers.fight) s.viewers.fight.blind=false;
+}
+
 // ---------- queries ----------
 
 export const heroAtk = (s: GameState): number => 4 + 2 * s.hero.level + gearStat(s,'atk');

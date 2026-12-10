@@ -201,8 +201,13 @@ export class FloorScene extends Phaser.Scene {
     this.drawOpenings(s,events.some(e=>e.type==='edgeOpened' && e.wall));
     this.fightStart=s.act.type==='fight'?this.fightStart ?? s.time:undefined;
     this.drawActors(s);
-    this.art.end();
     this.addEdges(s);
+    // A solid seam has no mark at rest. Reveal the actual stone face under the pointer.
+    for(const target of this.things) if(target.name===names.wall && this.ink(target.key)) {
+      const slab=s.rooms[target.room].row!==s.rooms[target.to!].row;
+      this.art.draw('stone-face',target.x,target.y,1,slab?90:0,3,this.ink(target.key),!this.reducedMotion.matches);
+    }
+    this.art.end();
     const zoom=this.cameras.main.zoom;
     this.crates.update(s,id=>this.roomPoint(s.rooms[id]!),zoom);
     const blocks=this.floorItems.update(s,events,r=>this.roomPoint(r),zoom);
@@ -462,7 +467,14 @@ export class FloorScene extends Phaser.Scene {
         const x=fight?Phaser.Math.Linear(idle,hero.x+side*(26+i*22),Math.min(1,(s.time-(this.fightStart ?? s.time))/.4)):idle;
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(foe.kind)*1.15;
-        this.parts(g,foeParts(foe.kind),x,ground,1.15,alpha,fight && this.flash.has('foe:'+i));
+        const hover=this.ink('foe-'+room.id+'-'+i);
+        const scale=1.15*(1+(this.reducedMotion.matches?0:hover*.1));
+        const parts=foeParts(foe.kind);
+        if(hover) {
+          const ink=parts.map(p=>({...p,c:0xffe1a2}));
+          for(let i=0;i<8;i++) this.parts(g,ink,x+1.5*Math.cos(i*Math.PI/4),ground+1.5*Math.sin(i*Math.PI/4),scale,alpha);
+        }
+        this.parts(g,parts,x,ground,scale,alpha,fight && this.flash.has('foe:'+i));
         if(fight) this.bar(g,x,ground-height-7,36,foe.hp/foe.maxHp,C.bad);
         const level=readLevel(s,room,foe);
         const label=level ? level[0]===level[1] ? String(level[0]) : level.join('–') : '?';
