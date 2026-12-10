@@ -88,9 +88,10 @@ export class Openings {
   draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean,closed:number,ladderHover:number,near:Room) {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
-    const closedSide=first.row!==last.row && edge.door?.state==='shut' && !edge.obstacle
-      ? near===last || !known(first)?'lower':'upper' : null;
-    const lidY=closedSide==='lower'?24:0;
+    const lowerFace=first.row!==last.row && (near===last || !known(first));
+    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle
+      ? lowerFace?'lower':'upper' : null;
+    const lidY=lowerFace?24:0;
     const f:Face={closedSide,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
@@ -109,8 +110,8 @@ export class Openings {
       const damage=Math.ceil(3*(1-edge.door.hp/RULES.doorHp)-1e-8);
       const frame=Math.round(12*closed);
       const broken=edge.door.state==='broken';
-      const key='leaf:'+f.slab+'/'+broken+'/'+damage+'/'+frame;
-      this.sprite(key,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),f.slab?-47:-24,f.slab?-32:-65,24,10,c=>{
+      const key='leaf:'+f.slab+'/'+lowerFace+'/'+broken+'/'+damage+'/'+frame;
+      this.sprite(key,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),f.slab?-47:-24,f.slab?-32:-65,24,f.slab && lowerFace?34:10,c=>{
         // Match the slab rims and boards; preserve the walkable strip beside the arch.
         if(f.slab) {c.translate(-3,0);c.scale(.8,1);}
         if(broken) {
@@ -123,7 +124,7 @@ export class Openings {
           }
           return;
         }
-        if(f.slab) {c.translate(-16,1);c.rotate(-Math.PI*(1-frame/12));}
+        if(f.slab) {c.translate(-16,1);c.rotate((lowerFace?1:-1)*Math.PI*(1-frame/12));}
         else {c.translate(-12,0);c.scale(.18+.82*frame/12,1);}
         const outline=f.slab?'M0 -6h32v10H0Z':'M0 1v-47q0-17 12-17t12 17V1Z';
         shape(c,outline,f.slab?'#795333':'#382a21','#211913',2);

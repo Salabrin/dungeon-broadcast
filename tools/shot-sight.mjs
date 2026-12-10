@@ -100,7 +100,7 @@ export async function inspectSight({open,folder,summary}) {
   const room=crowded.rooms[target];
   Object.assign(room,{visited:true,mark:'cluttered',opened:5,searched:true});
   crowded.act={type:'fight',t:0};
-  for(const def of ['ring','gloves','belt','ring','pot','health','tonic']) grant(crowded,def);
+  for(const def of ['ring','gloves','belt','ring','pot','health','health','tonic']) grant(crowded,def);
   observe(crowded);
   const p=await open(crowded);await settle(p);
   const count=await p.$eval('.ground-item[data-count]:not([data-count=""])',e=>Number(e.dataset.count));

@@ -566,7 +566,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     }
     case 'camp': {
       act.t += dt;
-      if (act.t < RULES.campTime) return;
+      if (act.t + 1e-9 < RULES.campTime) return;
       s.rooms[h.at]!.camp = true;
       s.rooms[h.at]!.campStep=h.step;
       events.push({ type: 'campBuilt', room: h.at });

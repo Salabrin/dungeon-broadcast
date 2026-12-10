@@ -14,7 +14,7 @@ it('builds, rests and wakes on the chosen step across reload',()=>{
   const s=floor();
   expect(issue(s,camp)).toBeNull();expect(s.act.type).toBe('camp');
   const copy=JSON.parse(JSON.stringify(s));
-  advance(s,RULES.campTime+.2);advance(copy,RULES.campTime+.2);
+  advance(s,RULES.campTime);advance(copy,RULES.campTime);
   expect(s).toEqual(copy);expect([s.rooms[0].camp,s.rooms[0].campStep]).toEqual([true,2]);
   s.hero.step=4;expect(issue(s,{type:'rest',room:0})).toBeNull();advance(s,5);
   expect([s.hero.step,s.act.type]).toEqual([2,'rest']);

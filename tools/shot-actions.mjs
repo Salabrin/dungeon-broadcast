@@ -24,7 +24,7 @@ function storeroom() {
   return s;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const {advance,check,changeIfWorn}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,check,changeIfWorn,staminaLimit,maxHp,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 // Record a fresh, normally played route in the current rules. The browser must
 // reproduce the entire floor through map clicks and the pack, including the win.
@@ -37,10 +37,14 @@ function playRoute(seed) {
         const d=changeIfWorn(s,i)?.delta;
         if(d && d.atk*3+d.def*2+d.stamina/10+d.sight>0) send({type:'wear',item:i.id});
       }
-      const room=s.rooms[s.hero.at],low=s.hero.hp<30 || s.hero.stamina<30;
+      const room=s.rooms[s.hero.at],low=s.act.type==='rest'
+        ? s.hero.hp<maxHp(s.hero.level)-.5 || s.hero.stamina<staminaLimit(s)-.5
+        : s.hero.hp<30 || s.hero.stamina<30;
       const camps=s.rooms.filter(r=>r.camp && r.visited);
       if(low && room.camp && s.act.type!=='rest') send({type:'rest',room:room.id});
       else if(low && !room.camp && !check(s,{type:'camp',room:room.id})) send({type:'camp',room:room.id});
+      else if(low && !room.camp && check(s,{type:'camp',room:room.id})==='campAtOpening' && s.hero.supplies>=RULES.campSupplies && s.hero.stamina>0)
+        send({type:'go',room:room.id,step:4});
       else if(low && !room.camp && camps.length) send({type:'go',room:camps.at(-1).id});
       else if(!low || !room.camp) {
         const nextRoom=s.rooms.filter(r=>!r.sealed && ['scouted','detected'].includes(r.knowledge) && !check(s,{type:'go',room:r.id}))

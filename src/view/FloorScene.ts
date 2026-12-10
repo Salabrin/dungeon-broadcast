@@ -394,7 +394,7 @@ export class FloorScene extends Phaser.Scene {
         const slab=a.row!==b.row,upper=a.row<b.row?a:b;
         const shaft=ladderLeft(upper)+ladderWidth/2;
         const x=slab?shaft+(e?.door?.state==='open' && !obstacle && !e.barricade?-29:0):doorLeft(a,b)+GAP/2;
-        const y=slab?groundY(upper)+(e?.door && !obstacle?(e.door.state==='shut' && (s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown')?24:0):12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
+        const y=slab?groundY(upper)+(e?.door && !obstacle?(s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown'?24:0):12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
         const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
         this.things.push({key,room:a.id,to:b.id,x,y,w:slab?32:22,h:slab?24:obstacle==='rubble'?22:54,name,
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
