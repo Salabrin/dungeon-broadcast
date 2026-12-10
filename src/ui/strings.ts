@@ -131,6 +131,10 @@ export const REFUSAL: Record<Refusal, string> = {
   busyFighting: 'Not in the middle of a fight.',
 };
 
+export const campControl={
+  button:'Camp [C]',stop:'Stop [C]',question:'Make camp here · '+RULES.campSupplies+' crates',make:'Make camp',cancel:'Cancel'
+};
+
 const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : 'level ' + lo + ' to ' + hi);
 
 /** One log line per event. Returns null for events that are shown some other way. */

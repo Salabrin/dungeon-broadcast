@@ -4,6 +4,7 @@ import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings'
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
 import { createViewerChip, floorViewers } from './ui/viewers';
+import {createCampControl} from './ui/campControl';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -47,6 +48,7 @@ function mapOrder(order:Order) {
   return why;
 }
 
+const camp=createCampControl(()=>state,mapOrder);
 const pack = createPack({state:()=>state,order:o=>{
   const why=issue(state,o,pending);
   hud.refresh();
@@ -69,6 +71,7 @@ const scene = new FloorScene({
     refreshViewers(state);
     hud.log(events);
     hud.refresh();
+    camp.refresh();
     pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
@@ -95,6 +98,7 @@ function newFloor(): void {
   selected = null;
   $('win').classList.remove('on');
   pending=[];
+  camp.dismiss();camp.refresh();
   scene.reset();
   hud.clearLog();
   hud.refresh();

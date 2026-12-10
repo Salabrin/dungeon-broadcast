@@ -82,7 +82,8 @@ export async function playFloor(open,folder,summary) {
         const b=window.__game.roomPoint(0);
         return Math.hypot(a.x-b.x,a.y-b.y)<.25;
       });
-      if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
+      if(o.type==='camp'){await p.click('#camp-button');await p.click('#make-camp');}
+      else if(o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
       else if(face) await p.click('[data-thing="edge-'+Math.min(...face)+'-'+Math.max(...face)+'"]');
       else if(o.type==='edge') {
         await p.click('[data-thing="edge-'+Math.min(o.from,o.to)+'-'+Math.max(o.from,o.to)+'"]');

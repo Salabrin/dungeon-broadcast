@@ -93,9 +93,11 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
   await snap(attacked,'hound-through');await attacked.close();
   for(const job of ['search','boards','camp']) {
     const {s,a,b}=fixture('door');s.hero.supplies=3;
+    if(job==='camp') s.hero.step=3;
     const p=await open(s);await frameEdge(p,a.id,b.id,1.55);
     if(job==='boards') {await p.click(edgeSelector(a.id,b.id));await frames(p);await p.click(choice('Board up'));}
-    else await p.click('[data-thing="'+(job==='camp'?'camp-'+a.id:'container-'+a.id+'-0')+'"]');
+    else if(job==='camp'){await p.click('#camp-button');await p.click('#make-camp');}
+    else await p.click('[data-thing="container-'+a.id+'-0"]');
     await approach(p);await advance(p,.8);await p.waitForSelector('.work-count:not([hidden])');
     assert.equal(await p.$eval('.work-count',n=>n.textContent),'');
     await snap(p,'ring-'+job);await p.close();

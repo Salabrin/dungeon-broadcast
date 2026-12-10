@@ -30,7 +30,7 @@ function planks(c:Brush,side:number) {
   shape(c,'M13 -1l9-41 4 1-8 41Z','#a17b4e',grain,1);c.restore();
 }
 
-type Face = {leaf:boolean; slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
+type Face = {closedSide:'upper'|'lower'|null; leaf:boolean; slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
 function opening(c:Brush,f:Face) {
   const rim=f.frame;
   if(!f.slab) {
@@ -52,9 +52,10 @@ function opening(c:Brush,f:Face) {
     const sides=f.broken?'M-19 -1l5 6-6 8 4 6-5 8 M18 -1l4 8-6 5 5 7-4 8':'M-17 -1v28 M17 -1v28';
     const outline=f.broken?'M-19 -1l5 6-6 8 4 6-5 8h38l4-8-5-7 6-5-4-8Z':'M-17 -1h34v28h-34Z';
     c.save();c.translate(-3,0);c.scale(.8,1);
-    shape(c,outline,ink);shape(c,sides,'',rim,2.5);c.restore();
-    const top=f.upper && !f.blocked && !f.rubble?-22:24;
-    const bottom=f.lower?166:24;
+    if(!f.closedSide){shape(c,outline,ink);shape(c,sides,'',rim,2.5);}
+    c.restore();
+    const top=f.closedSide!=='lower' && f.upper && !f.blocked && !f.rubble?-22:24;
+    const bottom=f.closedSide==='upper'?0:f.lower?166:24;
     if(top<bottom) {
       const rails=new Path2D();rails.moveTo(-9,top);rails.lineTo(-9,bottom);
       rails.moveTo(9,top);rails.lineTo(9,bottom);
@@ -84,13 +85,16 @@ export class Openings {
   private used=0;
   constructor(private scene:Phaser.Scene) {}
   begin(){this.used=0;}
-  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean,closed:number,ladderHover:number) {
+  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean,closed:number,ladderHover:number,near:Room) {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
-    const f:Face={leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
+    const closedSide=first.row!==last.row && edge.door?.state==='shut' && !edge.obstacle
+      ? near===last || !known(first)?'lower':'upper' : null;
+    const lidY=closedSide==='lower'?24:0;
+    const f:Face={closedSide,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
-      spill:edge.door?.state!=='shut' && !edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
+      spill:first.row===last.row && edge.door?.state!=='shut' && !edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
     if(f.spill) this.sprite('opening-light:'+f.spill,x,y,f.spill<0?-80:0,-47,f.spill<0?0:80,1,c=>{
       c.save();c.scale(f.spill,1);
       const gradient=c.createLinearGradient(12,0,77,0);
@@ -106,7 +110,7 @@ export class Openings {
       const frame=Math.round(12*closed);
       const broken=edge.door.state==='broken';
       const key='leaf:'+f.slab+'/'+broken+'/'+damage+'/'+frame;
-      this.sprite(key,x+(f.slab?0:jolt),y+(f.slab?jolt:0),-24,f.slab?-26:-63,24,10,c=>{
+      this.sprite(key,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),f.slab?-47:-24,f.slab?-32:-65,24,10,c=>{
         // Match the slab rims and boards; preserve the walkable strip beside the arch.
         if(f.slab) {c.translate(-3,0);c.scale(.8,1);}
         if(broken) {
@@ -119,11 +123,11 @@ export class Openings {
           }
           return;
         }
-        if(f.slab) {c.translate(-16,1);c.rotate(-Math.PI/2*(1-frame/12)*.72);}
-        else {c.translate(-10,0);c.scale(.19+.81*frame/12,1);}
-        const outline=f.slab?'M0 -6h32v10H0Z':'M0 0v-46q0-14 10-14t10 14V0Z';
-        shape(c,outline,'#aa7640','#391f16',2);
-        shape(c,f.slab?'M3 -4h26 M3 1h26':'M6 -51V-3 M13 -53v50','','#d8a363',1.5);
+        if(f.slab) {c.translate(-16,1);c.rotate(-Math.PI*(1-frame/12));}
+        else {c.translate(-12,0);c.scale(.18+.82*frame/12,1);}
+        const outline=f.slab?'M0 -6h32v10H0Z':'M0 1v-47q0-17 12-17t12 17V1Z';
+        shape(c,outline,f.slab?'#795333':'#382a21','#211913',2);
+        shape(c,f.slab?'M3 -4h26 M3 1h26':'M1 -40h22 M1 -15h22','',f.slab?'#d8a363':'#91795d',f.slab?1.5:4);
         shape(c,f.slab?'M13 -7v-3h6v3':'M13 -28h6v4h-6Z','#f4d296','#45321e',1);
         for(let i=0;i<damage;i++){
           c.save();
@@ -134,7 +138,7 @@ export class Openings {
       },f.blocked?0:hover,grow);
     }
     if(f.rubble && hover) this.sprite('hover-rubble:'+f.slab,x,y,-30,-34,30,5,c=>{if(f.slab) pile(c,-5,2,.7);else {c.scale(.72,1);pile(c,0,1,1.12);}},hover,grow);
-    if(f.blocked) this.sprite('boards:'+f.slab+'/'+side,x+(f.slab?0:jolt),y+(f.slab?jolt:0),
+    if(f.blocked) this.sprite('boards:'+f.slab+'/'+side,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),
       -22,f.slab?-10:-53,21,f.slab?10:3,c=>barricade(c,f),hover,grow);
   }
   private sprite(key:string,x:number,y:number,left:number,top:number,right:number,bottom:number,paint:(c:Brush)=>void,hover=0,grow=true) {

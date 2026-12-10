@@ -131,3 +131,12 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 .work-count{width:18px;height:18px;padding:0;border:2px solid #211a13;border-radius:50%;box-shadow:0 0 0 1px #eedab5;background:conic-gradient(#ffd176 var(--fill),#514943 0)}
 .work-count::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#202127}
+
+#camp-control{position:relative;z-index:10}
+#camp-button:disabled{opacity:.5;pointer-events:none}
+#camp-question,#camp-reason{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:210px;background:#191e27;color:var(--text);border:1px solid #786d57;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px #08090d88}
+#camp-question div{display:flex;gap:6px;margin-top:6px}
+#camp-question button{cursor:pointer;padding:4px 8px}
+#camp-reason{display:none;pointer-events:none}
+#camp-control:is(:hover,:focus-within) #camp-reason:not(:empty){display:block}
+@media(max-width:600px){#camp-question,#camp-reason{left:0;transform:none}}

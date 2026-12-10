@@ -250,10 +250,11 @@ export class FloorScene extends Phaser.Scene {
       if(view.contents) {
         this.drawSearch(s,room,x,ground,light);
         const cx=x+stepX(room.campStep);
-        if(room.camp || cleared) this.art.draw(room.camp?'tent':'site',cx,ground-(room.camp?15:4),1,0,4,
-          this.ink('camp-'+room.id),!this.reducedMotion.matches);
-        if(cleared) this.things.push({key:'camp-'+room.id,room:room.id,x:cx,y:ground-(room.camp?15:4),w:32,h:room.camp?30:12,
-          name:room.camp?names.camp:names.site,order:room.camp?{type:'rest',room:room.id}:{type:'camp',room:room.id}});
+        if(room.camp) {
+          this.art.draw('tent',cx,ground-15,1,0,4,this.ink('camp-'+room.id),!this.reducedMotion.matches);
+          this.things.push({key:'camp-'+room.id,room:room.id,x:cx,y:ground-15,w:32,h:30,
+            name:names.camp,order:{type:'rest',room:room.id}});
+        }
       }
       if (room.exit) {
         const cx=x+stepX(room.gateStep);
@@ -300,7 +301,7 @@ export class FloorScene extends Phaser.Scene {
       const fraction=moving?Math.max(0,Math.min(1,(swing.end-s.time-s.carry)/RULES.doorTime)):0;
       const closed=moving?(swing.method==='open'?fraction:1-fraction):e.door?.state==='shut'?1:0;
       const ladderHover=this.ink('edge-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)+'-rungs');
-      this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0,hover,!reduced,closed,ladderHover);
+      this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0,hover,!reduced,closed,ladderHover,here);
       if(attack) {
         const mark=y-(slab?23:83);
         g.fillStyle(0x321e23).fillCircle(x,mark,9);
@@ -391,15 +392,16 @@ export class FloorScene extends Phaser.Scene {
           (route(s,s.hero.at,b.id)?.length ?? Infinity)<(route(s,s.hero.at,a.id)?.length ?? Infinity))) continue;
         seen.add(key);
         const slab=a.row!==b.row,upper=a.row<b.row?a:b;
-        const x=slab?ladderLeft(upper)+ladderWidth/2:doorLeft(a,b)+GAP/2;
-        const y=slab?groundY(upper)+(e?.door && !obstacle?0:12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
+        const shaft=ladderLeft(upper)+ladderWidth/2;
+        const x=slab?shaft+(e?.door?.state==='open' && !obstacle && !e.barricade?-29:0):doorLeft(a,b)+GAP/2;
+        const y=slab?groundY(upper)+(e?.door && !obstacle?(e.door.state==='shut' && (s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown')?24:0):12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
         const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
         this.things.push({key,room:a.id,to:b.id,x,y,w:slab?32:22,h:slab?24:obstacle==='rubble'?22:54,name,
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
         if(slab && e?.kind==='ladder' && !obstacle) {
-          const lowerKnown=(upper===a?b:a).knowledge!=='unknown';
-          this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x,y:lowerKnown?groundY(upper)+H/2+12:groundY(upper)-17,
+          const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || y===groundY(upper)+24);
+          this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+12:groundY(upper)-17,
             w:22,h:lowerKnown?H-20:12,order:{type:'go',through:a.id,room:b.id,step:edgeStep(b,a)}});
         }
       }
@@ -417,8 +419,12 @@ export class FloorScene extends Phaser.Scene {
       progress=a.t/a.duration;
     } else if(a.type==='search'){
       target=this.things.find(t=>r.draught?t.key==='draught-'+r.id:t.key==='container-'+r.id+'-'+a.container || t.key==='bare-'+r.id);
-      progress=a.t/RULES.searchTime;
-    } else if(a.type==='camp') {target=this.things.find(t=>t.key==='camp-'+r.id);progress=a.t/RULES.campTime;}
+      const containers=r.searched?0:containerCount(r);
+      progress=containers?a.t*containers/RULES.searchTime-r.opened:a.t/RULES.searchTime;
+      if(target) return {key:target.key,p:{x:target.x,y:groundY(r)-96},progress:Phaser.Math.Clamp(progress,0,1)};
+    } else if(a.type==='camp') {
+      return {key:'camp-'+r.id,p:{x:roomX(r)+stepX(s.hero.step),y:groundY(r)-96},progress:a.t/RULES.campTime};
+    }
     else return null;
     return target?{key:target.key,p:{x:target.x,y:target.y-target.h/2-4},progress}:null;
   }
@@ -531,11 +537,17 @@ export class FloorScene extends Phaser.Scene {
       const phase=moving ? (s.time+s.carry)%1.35/1.35 : 0;
       const drag=walking ? Math.sin(phase*Math.PI*2) : 0;
       const parts=heroParts(outfit(s));
-      // Bend the equipped upper body forward over two shuffling feet.
-      const stooped=parts.slice(1).map(part=>({...part,x:part.x+(-part.y-10)*.26,y:part.y*.78-2}));
-      const legs:Part[]=[{t:'rect',x:-7+drag*3,y:-12,w:6,h:12,c:0x55607a},
-        {t:'rect',x:1-drag*3,y:-12,w:6,h:12-Math.max(0,drag)*2,c:0x67718a}];
-      this.parts(g,[...legs,...stooped],p.x-(hit?4:0),p.y-Math.max(0,drag),HERO_SCALE,1,hit);
+      // Rotate the assembled torso about the hips. Hands, headgear and tool
+      // share the same transform, including the ends of long weapon shafts.
+      const legs:Part[]=[{t:'rect',x:-6+drag*2,y:-14,w:7,h:14,c:0x55607a},
+        {t:'rect',x:-1-drag*2,y:-14,w:7,h:14-Math.max(0,drag)*2,c:0x67718a}];
+      const joints:Part[]=[{t:'rect',x:-3,y:-38,w:6,h:8,c:0xe3b68f},
+        {t:'rect',x:-13,y:-25,w:26,h:5,c:0x876344}];
+      g.save().translateCanvas(p.x-(hit?4:0),p.y-Math.max(0,drag)).scaleCanvas(HERO_SCALE,HERO_SCALE);
+      this.parts(g,legs,0,0,1,1,hit);
+      g.translateCanvas(0,-12).rotateCanvas(.26).scaleCanvas(1,.84);
+      this.parts(g,[...joints,...parts.slice(1)],0,12,1,1,hit);
+      g.restore();
       for(const offset of [0,.52]) {
         const t=(phase+offset)%1;
         g.fillStyle(0x9fe7f1,1-t*.75).fillEllipse(p.x+20+t*12,p.y-46-14*t+24*t*t,3,5);

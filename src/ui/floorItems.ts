@@ -88,7 +88,7 @@ export function createFloorItems() {
       const rows=new Map<number,Map<string,number>>();
       for(const i of pile) {
         const x=stepX(i.step ?? 4);
-        const types=rows.get(x) ?? new Map<string,number>(), key=i.def+'/'+i.level;
+        const types=rows.get(x) ?? new Map<string,number>(), key=ITEMS[i.def]!.slot==='draught'?i.def+'/'+i.level:String(i.id);
         let row=types.get(key);
         if(row===undefined) {
           const taken=new Set<number>();

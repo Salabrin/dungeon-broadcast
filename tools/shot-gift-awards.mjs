@@ -30,7 +30,7 @@ async function observeFlight(p) {
       const bars=document.querySelector('.gift-bars'), fly=document.querySelector('.award-flight');
       const pin=document.querySelector('.award-crate');
       window.awardTrace.push({ms,phase:bars.dataset.phase,fly:rect(fly),opacity:Number(fly.style.opacity),
-        pin:rect(pin),source:pin?.parentElement.dataset.mark??'ordinary',value:document.querySelector('.next-gift progress').value,
+        pin:rect(pin),source:pin?.parentElement.dataset.mark??'ordinary',ordinaryPin:pin?.parentElement.id==='viewer-chip',
         crates:[...document.querySelectorAll('.map-crate')].map(rect)});
       requestAnimationFrame(sample);
     }
@@ -65,8 +65,8 @@ export async function inspectAwards({open,folder,summary}) {
     }
     await phase(p,'hold');
     assert.equal(await p.$('.map-crate'),null);
-    assert.equal(await p.$eval('.next-gift b',el=>el.textContent),'195 / 195');
-    assert.equal(await p.$eval('.next-gift progress',el=>el.value/el.max),1);
+    assert.equal(await p.$('.next-gift'),null);
+    assert.equal(await p.evaluate(()=>window.__game.state().gifts.crates[0].cause.viewers),195);
     await shot(p,mode+'-full');
     if(mode!=='reduced') {
       await phase(p,'flight');await wait(210);await shot(p,mode+'-flight');
@@ -80,7 +80,7 @@ export async function inspectAwards({open,folder,summary}) {
     await p.waitForFunction(n=>document.querySelectorAll('.map-crate').length===n,{},double?2:1);
     await frames(p);
     const trace=await p.evaluate(()=>window.awardTrace);
-    assert.equal(await p.$eval('.next-gift b',el=>el.textContent),'195 / 254');
+    assert.equal(await p.evaluate(()=>window.__game.state().gifts.base),195);
     assert.equal(await p.$eval('.map-crate',el=>el.getAttribute('aria-label')),'Rare crate');
     if(mode==='edge') {
       assert.deepEqual(await camera(),original);
@@ -104,7 +104,7 @@ export async function inspectAwards({open,folder,summary}) {
         assert.ok(Math.abs(duration-(i?300:600))<90);
       }
       if(!double) {
-        assert.ok(trace.some(f=>f.phase==='fill' && f.value>34 && f.value<45));
+        assert.ok(trace.some(f=>f.phase==='fill' && f.ordinaryPin));
         assert.ok(await p.evaluate(()=>window.__game.state().time>=1.4));
       }
     }
@@ -126,7 +126,7 @@ export async function inspectAwards({open,folder,summary}) {
   await selectRoom(p,1);
   await p.evaluate(()=>window.__game.advance(3));await phase(p,'hold');await wait(650);
   assert.equal(await p.$eval('.award-crate',e=>e.title),'Arrives after the fight');
-  assert.equal(await p.$('.map-crate'),null);assert.equal(await p.$eval('.next-gift b',e=>e.textContent),'130 / 130');
+  assert.equal(await p.$('.map-crate'),null);assert.equal(await p.evaluate(()=>window.__game.state().gifts.crates[0].cause.viewers),130);
   await shot(p,'fight-waiting');await p.evaluate(()=>window.__game.advance(2));
   await phase(p,'flight');await wait(220);await shot(p,'fight-released');
   await p.waitForSelector('.map-crate');await p.click('.map-crate');await p.waitForSelector('.gift-opening[open]');await p.close();
