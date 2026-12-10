@@ -116,7 +116,11 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 .thing-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .thing-hit{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border-radius:4px}
-.thing-hit.outlined,.ground-item.outlined,.map-crate.outlined{outline:1.5px solid #f3d390}
+.ground-item.outlined .floor-picture,.map-crate.outlined>svg{filter:drop-shadow(1px 0 #ffe1a2) drop-shadow(-1px 0 #ffe1a2) drop-shadow(0 1px #ffe1a2) drop-shadow(0 -1px #ffe1a2)}
+@media(prefers-reduced-motion:no-preference){
+  .ground-item .floor-picture,.map-crate>svg{transition:scale 120ms ease-out}
+  .ground-item.outlined .floor-picture,.map-crate.outlined>svg{scale:1.1}
+}
 .thing-name,.work-count,.door-choices{position:absolute;z-index:8}
 .thing-name,.work-count{pointer-events:none;color:#fff0d2;background:#171a20ed;border:1px solid #8e7650;border-radius:4px;padding:3px 7px;font-size:13px;max-width:calc(100% - 8px)}
 .work-count,.door-choices{transform:translate(-50%,-100%)}

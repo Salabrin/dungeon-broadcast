@@ -84,6 +84,7 @@ export const searchText = {
   action: 'Search room (' + RULES.searchTime + 's, ' + RULES.searchCost + ' stamina)',
 };
 export const fightHere = (enemies: string) => enemies + ' here. Choose a cleared room to retreat.';
+export const failedLook="Look failed · Mara learned nothing.";
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
 export const supplyCache = 'Supply cache';
@@ -159,6 +160,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
+    case 'lookFailed': return [failedLook, ''];
     case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
     case 'toolBroke': return [(ITEM[e.tool] ?? e.tool)+' broke on its last use.', 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];

@@ -1,5 +1,5 @@
-import {check,edgeStep,type GameState,type Order,type Refusal} from '../sim';
-import {REFUSAL,roomThings as names} from './strings';
+import {check,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
 export interface Thing extends Point {
@@ -49,16 +49,20 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(room===undefined) return;
     return {key,name:node.getAttribute('aria-label') ?? '',room,x:0,y:0,w:0,h:0,order:gift?{type:'openCrate',crate:id}:{type:'pickUp',item:id}};
   }
+  let message='',choiceName='';
+  const fightingHere=(t:Thing)=>host.state().act.type==='fight' && host.state().hero.at===t.room &&
+    t.to!==undefined && doorwayChoices(host.state(),t.room,t.to)[0]?.order.type==='edge';
   function choose(t:Thing) {
+    message='';choiceName='';
     refusedFloor=undefined;door=undefined;menu.hidden=true;selected=t.key;refusal=null;
     if(t.order) {refusal=host.order(t.order);if(!refusal) selected='';return;}
     if(t.to===undefined) return;
     const s=host.state(),step=edgeStep(s.rooms[t.room]!,s.rooms[t.to]!);
-    if(s.hero.at!==t.room || s.hero.step!==step || s.act.type!=='idle')
+    if(!fightingHere(t) && (s.hero.at!==t.room || s.hero.step!==step || s.act.type!=='idle'))
       refusal=host.order({type:'go',room:t.room,step});
     if(!refusal) door=t;
   }
-  function hide(){refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
+  function hide(){message='';choiceName='';refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
   map.addEventListener('pointerdown',e=>{
     if(e.button!==0 || (e.target as Element).closest('.door-choices')) return;
     const p=coords(e),key=hit(e.target);
@@ -67,6 +71,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!mouse && key) timer=window.setTimeout(()=>{if(drag){drag.held=true;selected=key;refusal=null;}},450);
   });
   map.addEventListener('pointermove',e=>{
+    if(!drag && (e.target as Element).closest('.door-choices')) return;
     const p=coords(e);
     if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);if(k!==selected || refusedFloor){hide();selected=k;}}return;}
     if(drag.id!==e.pointerId) return;
@@ -90,9 +95,13 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!mouse && !refusal) selected='';
   });
   map.addEventListener('contextmenu',e=>e.preventDefault());
-  function update(all:Thing[],job:{key:string;p:Point;seconds:number}|null) {
+  function update(all:Thing[],job:{key:string;p:Point;seconds:number}|null,events:GameEvent[]) {
     const s=host.state(),zoom=host.zoom();
     things=new Map(all.map(t=>[t.key,t]));
+    for(const e of events) if(e.type==='lookFailed') {
+      const key='edge-'+Math.min(s.hero.at,e.room)+'-'+Math.max(s.hero.at,e.room);
+      selected=key;message=failedLook;
+    }
     for(const t of all) {
       let el=nodes.get(t.key);
       if(!el){el=document.createElement('span');el.className='thing-hit';el.dataset.thing=t.key;layer.append(el);nodes.set(t.key,el);}
@@ -112,14 +121,14 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
       else if(o?.type==='search') step=room.containerSteps[o.container ?? 0];
       else if(o?.type==='go') step=o.step;
-      else if(o?.type==='camp') step=room.campStep;
+      else if(o?.type==='camp' || o?.type==='rest') step=room.campStep;
       else if(o?.type==='pickUp') step=s.hero.items.find(i=>i.id===o.item)?.step;
       else if(o?.type==='openCrate') step=s.gifts.crates[o.crate]?.step;
       const known=room.scouted || (step!==undefined && (room.stoodAt & (1<<step))!==0) ||
         (t.to!==undefined && s.rooms[t.to].scouted);
       const why=refusal ?? (known && t.order && job?.key!==t.key?check(s,t.order):null);
       const reason=why==='noPickaxe'?names.needsPick:why?REFUSAL[why]:'';
-      line.textContent=t.name+(reason?' · '+reason:'');
+      line.textContent=message || t.name+(reason?' · '+reason:'');
       const el=nodes.get(selected) ?? map.querySelector<HTMLElement>(selected.startsWith('item-')?'.ground-item[data-item="'+Number(selected.slice(5))+'"]':'.map-crate[data-crate="'+Number(selected.slice(5))+'"]');
       if(el){const b=el.getBoundingClientRect(),m=map.getBoundingClientRect();
         line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left-m.left+b.width/2-line.offsetWidth/2))+'px';
@@ -133,9 +142,9 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     }
     if(door) {
       const current=things.get(door.key);
-      if(!current || s.act.type==='fight' || s.act.type==='ko') door=undefined;
+      if(!current || s.act.type==='fight' && !fightingHere(door) || s.act.type==='ko') door=undefined;
     }
-    const ready=door && s.act.type==='idle' && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!);
+    const ready=door && (fightingHere(door) || s.act.type==='idle' && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!));
     menu.hidden=!ready;
     if(ready && door){
       const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);
@@ -149,12 +158,25 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       if(menuKey!==key){menuKey=key;menu.replaceChildren();
         const option=(label:string,symbol:string,o:Order)=>{
           const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;
-          b.onclick=()=>{refusal=host.order(o);selected=d.key;door=undefined;menu.hidden=true;};menu.append(b);
+          let held=false,press=0;
+          b.onpointerenter=e=>{if(e.pointerType!=='touch') choiceName=label;};
+          b.onpointerleave=()=>{clearTimeout(press);choiceName='';};
+          b.onpointerdown=e=>{held=false;if(e.pointerType==='touch') press=window.setTimeout(()=>{held=true;choiceName=label;},450);};
+          b.onpointercancel=()=>{clearTimeout(press);choiceName='';};
+          b.onpointerup=()=>clearTimeout(press);
+          b.oncontextmenu=e=>e.preventDefault();
+          b.onclick=()=>{if(held){held=false;choiceName=label;return;} choiceName='';message='';refusal=host.order(o);selected=d.key;door=undefined;menu.hidden=true;};menu.append(b);
         };
         for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
+      }
+      if(choiceName) {
+        line.hidden=false;line.textContent=choiceName;
+        const b=menu.getBoundingClientRect(),m=map.getBoundingClientRect();
+        line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left+b.width/2-m.left-line.offsetWidth/2))+'px';
+        line.style.top=Math.max(2,b.top-m.top-line.offsetHeight-4)+'px';
       }
     } else menuKey='';
 
   }
-  return {update,reset(){hide();door=undefined;menu.hidden=true;}};
+  return {update,selected:()=>selected,reset(){hide();door=undefined;menu.hidden=true;}};
 }

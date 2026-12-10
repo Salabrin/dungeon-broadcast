@@ -16,7 +16,7 @@ function findPack(){
   for(let seed=1;seed<=30;seed++){
     const s=createGame(seed);
     while(!s.won && s.time<1800){
-      if(s.act.type==='idle'){
+      if(s.act.type==='idle' || s.act.type==='rest'){
         const get=id=>s.hero.items.find(i=>i.def===id && reachable(s,i));
         const axe=get('fireaxe')??get('halberd'), shield=get('shield'), belt=get('belt');
         if(axe && shield && belt && s.rooms[s.hero.at].camp){
@@ -144,3 +144,4 @@ await import('./shot-cut-open.mjs');
 await import('./shot-on-the-floor.mjs');
 
 await import('./shot-room-steps.mjs');
+await import('./shot-fix-room.mjs');

@@ -9,7 +9,7 @@ function checkpoints() {
   for(let seed=1;seed<=30;seed++) {
     const s=createGame(seed);
     while(!s.won && s.time<2400) {
-      if(s.act.type==='idle') {
+      if(s.act.type==='idle' || s.act.type==='rest') {
         equipBest(s);
         const from=s.hero.at;
         const record=(key,to)=>{if(s.act.type==='idle' && !found[key]) found[key]={s:structuredClone(s),from,to};};

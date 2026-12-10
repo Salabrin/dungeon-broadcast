@@ -11,7 +11,7 @@ function checkpoints() {
     const s=createGame(seed);
     while(!s.won && s.time<1800){
       const here=s.rooms[s.hero.at];
-      if(s.act.type==='idle'){
+      if(s.act.type==='idle' || s.act.type==='rest'){
         const ground=s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id);
         const blocked=ground.find(i=>!firstFit(s,i));
         if(!result.full && blocked) result.full={save:structuredClone(s),id:blocked.id};

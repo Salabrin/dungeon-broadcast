@@ -32,14 +32,15 @@ function playRoute(seed) {
   const s=createGame(seed),steps=[];
   const send=o=>{if(issue(s,o))return false;steps.push({o,t:s.time});return true;};
   for(let tick=0;!s.won && tick<2400;tick++){
-    if(s.act.type==='idle') {
+    if(s.act.type==='idle' || s.act.type==='rest') {
       for(const i of s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at)){
         const d=changeIfWorn(s,i)?.delta;
         if(d && d.atk*3+d.def*2+d.stamina/10+d.sight>0) send({type:'wear',item:i.id});
       }
       const room=s.rooms[s.hero.at],low=s.hero.hp<30 || s.hero.stamina<30;
       const camps=s.rooms.filter(r=>r.camp && r.visited);
-      if(low && !room.camp && !check(s,{type:'camp',room:room.id})) send({type:'camp',room:room.id});
+      if(low && room.camp && s.act.type!=='rest') send({type:'rest',room:room.id});
+      else if(low && !room.camp && !check(s,{type:'camp',room:room.id})) send({type:'camp',room:room.id});
       else if(low && !room.camp && camps.length) send({type:'go',room:camps.at(-1).id});
       else if(!low || !room.camp) {
         const nextRoom=s.rooms.filter(r=>!r.sealed && ['scouted','detected'].includes(r.knowledge) && !check(s,{type:'go',room:r.id}))
@@ -61,7 +62,7 @@ export async function playFloor(open,folder,summary) {
     if(o.type==='wear'){
       await p.click('#openPack');await p.click('#inventory .piece[data-item="'+o.item+'"]',{button:'right'});await p.click('#closePack');
       assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id).place.type,o.item),'body');
-    } else if(o.type==='camp') await p.click('[data-thing="camp-'+o.room+'"]');
+    } else if(o.type==='camp' || o.type==='rest') await p.click('[data-thing="camp-'+o.room+'"]');
     else await selectRoom(p,o.room);
   }
   await elapse(plan.end);assert.ok(await p.evaluate(()=>window.__game.state().won));

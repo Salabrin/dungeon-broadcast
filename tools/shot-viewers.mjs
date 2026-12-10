@@ -12,7 +12,7 @@ function playedStates() {
   for (let seed=1;seed<=30;seed++) {
     const s = createGame(seed);
     while (!s.won && s.time < 1800) {
-      if (s.act.type === 'idle') { equipBest(s); chooseCareful(s,true,'bold'); }
+      if (s.act.type === 'idle' || s.act.type === 'rest') { equipBest(s); chooseCareful(s,true,'bold'); }
       const before = s.act.type === 'fight' && (!found.gain || !found.loss) ? structuredClone(s) : null;
       const events = advance(s,0.5);
       for (const e of events.filter(e=>e.type === 'viewers')) {

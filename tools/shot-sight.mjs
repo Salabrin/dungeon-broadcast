@@ -74,7 +74,7 @@ export async function inspectSight({open,folder,summary}) {
       await scout.mouse.move(680,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
       await scout.click(edgeSelector(1,2));await approach(scout);
       await scout.click('[aria-label="Look first"]');
-      await scout.evaluate(t=>window.__game.advance(t),RULES.scoutTime); await settle(scout);
+      await settle(scout);
       const read=await scout.evaluate(id=>{const r=window.__game.state().rooms[id];return [r.scouted,r.visited,r.inSight,r.memory.present];},target);
       assert.deepEqual(read,[true,false,true,true]);
       await scout.waitForSelector(floorHelm);

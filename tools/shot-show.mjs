@@ -11,7 +11,7 @@ function playedRooms(){
   for(let seed=1;seed<=12;seed++){
     const s=createGame(seed);
     while(!s.won && s.time<1800){
-      if(s.act.type==='idle'){
+      if(s.act.type==='idle' || s.act.type==='rest'){
         const r=s.rooms[s.hero.at], family=FAMILY[r.name];
         if(family && !result.family[family]) result.family[family]=structuredClone(s);
         if(s.stats.cleared>=14 && !result.wide && s.rooms.filter(r=>r.scouted && r.memory.present).some(n=>Math.abs(r.col-n.col)<=1)) result.wide=structuredClone(s);

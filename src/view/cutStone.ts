@@ -1,3 +1,4 @@
+import {hoverArt} from './hoverArt';
 import type * as Phaser from 'phaser';
 import type { Edge, Room } from '../sim';
 
@@ -43,12 +44,6 @@ function opening(c:Brush,f:Face) {
       shape(c,'M-15 0h30v4h-30Z','#697890');
     }
     c.restore();
-    if(f.spill) {
-      c.save();c.scale(f.spill,1);
-      const gradient=c.createLinearGradient(12,0,77,0);
-      gradient.addColorStop(0,'rgba(249,194,96,.34)');gradient.addColorStop(1,'rgba(249,194,96,.035)');
-      c.fillStyle=gradient;c.fill(new Path2D('M12 -46L79 0H12Z'));c.restore();
-    }
     if(f.rubble) {c.save();c.scale(.72,1);pile(c,0,1,1.12);c.restore();}
     // Ladders occupy the right end of a room, always left of the adjoining arch.
     if(f.broken) pile(c,22,2,.44);
@@ -89,21 +84,29 @@ export class Openings {
   private used=0;
   constructor(private scene:Phaser.Scene) {}
   begin(){this.used=0;}
-  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number) {
+  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean) {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
     const f:Face={slab:first.row!==last.row,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
       spill:!edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
-    const key='opening:'+Object.values(f).join('/');
+    if(f.spill) this.sprite('opening-light:'+f.spill,x,y,f.spill<0?-80:0,-47,f.spill<0?0:80,1,c=>{
+
+      c.save();c.scale(f.spill,1);
+      const gradient=c.createLinearGradient(12,0,77,0);
+      gradient.addColorStop(0,'rgba(249,194,96,.34)');gradient.addColorStop(1,'rgba(249,194,96,.035)');
+      c.fillStyle=gradient;c.fill(new Path2D('M12 -46L79 0H12Z'));c.restore();
+        });
+    const key='opening:' +Object.values(f).join('/');
     const left=f.slab ? -46 : f.spill<0 ? -80 : -23;
     const right=f.slab ? 16 : f.spill>0 ? 80 : f.broken ? 36 : 24;
-    this.sprite(key,x,y,left,f.slab?-25:-70,right,f.slab?(f.lower?169:30):6,c=>opening(c,f));
+    this.sprite(key,x,y,left,f.slab?-25:-70,right,f.slab?(f.lower?169:30):6,c=>opening(c,f),f.rubble || f.blocked?0:hover,grow);
+    if(f.rubble && hover) this.sprite('hover-rubble:'+f.slab,x,y,-30,-34,30,5,c=>{if(f.slab) pile(c,-5,2,.7);else {c.scale(.72,1);pile(c,0,1,1.12);}},hover,grow);
     if(f.blocked) this.sprite('boards:'+f.slab+'/'+side,x+(f.slab?0:jolt),y+(f.slab?jolt:0),
-      -22,f.slab?-10:-53,21,f.slab?10:3,c=>barricade(c,f));
+      -22,f.slab?-10:-53,21,f.slab?10:3,c=>barricade(c,f),hover,grow);
   }
-  private sprite(key:string,x:number,y:number,left:number,top:number,right:number,bottom:number,paint:(c:Brush)=>void) {
+  private sprite(key:string,x:number,y:number,left:number,top:number,right:number,bottom:number,paint:(c:Brush)=>void,hover=0,grow=true) {
     const w=right-left,h=bottom-top;
     if(!this.scene.textures.exists(key)){
       const tex=this.scene.textures.createCanvas(key,w*2,h*2)!;
@@ -112,7 +115,7 @@ export class Openings {
     }
     const img=this.images[this.used]??this.scene.add.image(0,0,'__DEFAULT').setDepth(2);
     this.images[this.used++]=img;
-    if(img.texture.key!==key) img.setTexture(key).setDisplaySize(w,h).setOrigin(-left/w,-top/h);
+    hoverArt(this.scene,img,key,w,h,hover,grow,-left/w,-top/h);
     img.setPosition(x,y).setVisible(true);
   }
   end(){for(let i=this.used;i<this.images.length;i++) this.images[i]!.setVisible(false);}
