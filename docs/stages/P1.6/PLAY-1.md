@@ -9,7 +9,7 @@ On the build `2d2dbed` (fix round 1). His words in full, then what the planner s
 3. "Closed doors look visually open, let's add a visual closed state"
    Reproduced on seed 7: open the first door, walk into the second room. The shut door on its right has a wedge of light lying past it, as an open door has. FIX-2 item 3, with a plainer shut leaf.
 4. "Let's add a double confirmation for creating a camp and add a cancel button (look for references)"
-   Today one tap on a camp spot walks her there and spends 2 crates and 10 stamina when the work starts; walking away loses them. References and three options went to him as a card; the planner's pick is FIX-2 item 4.
+   Today one tap on a camp spot walks her there and spends 2 crates and 10 stamina when the work starts; walking away loses them. References and three options went to him as a card. He answered in words at 7:16 PM, in place of the card: "I think rather than a dedicated camping spot it should just be a hotkey and the camp can be anywhere (except where excluded by the system, then the button is disabled)". FIX-2 item 4 is rewritten to that.
 5. "The "exhausted" state is vroken visually, limbs are detached and such"
    Reproduced at 0 stamina: the head sits off the neck, the body leans away from the legs, the arm and staff hang apart. From P1.4. FIX-2 item 5.
 6. "You can see slightly above and below closed hatches, you should be able to see anything (except for an empty room)"

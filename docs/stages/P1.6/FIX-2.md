@@ -16,15 +16,19 @@ On seed 7: open the first door and walk into the second room. The shut door on t
 
 Then make the shut leaf unmistakable at both zooms: it fills the whole arch, is darker than the lit room, and carries a plain mark of being shut (bands or a bar), so that an open and a shut door side by side cannot be confused at 0.62.
 
-## 4. Making camp asks first, and can be stopped (his: "a double confirmation", "a cancel button"; the form is the planner's pick and is on a card with him)
+## 4. Camp by a button and a key, wherever she stands (his, 2026-12-10 7:16 PM; this replaces the first version of this item)
 
-Today one tap on a camp spot walks her there and spends 2 crates and 10 stamina as the work starts; walking away loses both.
+His words: "rather than a dedicated camping spot it should just be a hotkey and the camp can be anywhere (except where excluded by the system, then the button is disabled)". With his play note: "a double confirmation for creating a camp and add a cancel button". The details below are the planner's.
 
-- A tap on a camp spot walks her to it and shows two round buttons at the spot, as a door shows its choices: make camp, and not now. The name of the first, on hover or long press, says what it costs ("Make camp · 2 crates"). Nothing is spent until she chooses it. Any tap elsewhere is "not now".
-- While the camp goes up, the spot shows one button: stop. Stopping, walking off, or an enemy arriving before it is done gives the 2 crates back. The stamina is not given back. This is a rule change in `src/sim`.
+Today every cleared room has a camp spot on step 5; one tap walks her there and spends 2 crates and 10 stamina as the work starts, and walking away loses both.
+
+- **No camp spots.** The marked spot on the floor goes. A camp is made on the step where she stands. The room's camp step becomes that step: the tent is drawn there, she rests there and she wakes there after a knock-out. Floors that start with a camp keep it where it is.
+- **A Camp button and a key.** A "Camp" button in the top bar beside Pack, with the key C shown on it as I is on Pack. It makes camp where she stands.
+- **Where it is refused, the button is disabled** (his) and its hover line gives the reason in the words used today. Refused as today: the room is not cleared, it already has a camp, fewer than 2 crates, exhausted, an enemy in the room or a fight, knocked out. Refused as well: on a ladder, and on a step that holds a doorway, a ladder or a hatch.
+- **It asks first.** The first press, by button or key, spends nothing and opens the question at the button: "Make camp here · 2 crates" with Make camp and Cancel. A second press of the key or a click on Make camp starts it. Escape, Cancel or any tap on the map drops it.
+- **It can be stopped.** While the camp goes up the button reads "Stop". Stopping, walking off, or an enemy arriving before it is done gives the 2 crates back. The stamina is not given back.
 - Resting at a finished camp is unchanged: one tap on the tent.
-
-If the card comes back with another pick, a correction follows for this item only.
+- The automated players make camp where they stand when they decide to; they no longer walk to step 5.
 
 ## 5. The exhausted figure holds together (his)
 
@@ -42,7 +46,7 @@ The bar under the viewer chip is not shown. The surge bar appears and leaves as 
 
 ## Checks
 
-- `npm test`, with tests for item 4 (nothing spent before the choice; crates back on stop, on walking off and on an enemy arriving; stamina kept spent) and for anything else that touches `src/sim`.
-- `npm run bot 30` before (`2d2dbed`) and after, every line, as a new section of [BOT.md](BOT.md). Expect no line to move; explain any that does.
-- `npm run build`, then `npm run shot` on the default renderer and once in software rendering: all suites, plus new pictures by real clicks for every item. For 3: an open and a shut door in one frame at both zooms, with a seen and an unseen room beyond, and the seed 7 case. For 5: the tired figure in each of the five poses at 1.55. For 6: a shut hatch above and below with unseen rooms beyond, and an open one. For 1: two like pieces and two like draughts on one step.
+- `npm test`, with tests for item 4 (a camp on the step she stands on, resting and waking there; each refusal; crates back on stop, on walking off and on an enemy arriving; stamina kept spent) and for anything else that touches `src/sim`.
+- `npm run bot 30` before (`2d2dbed`) and after, every line, as a new section of [BOT.md](BOT.md). Item 4 may move minutes a little, since camps no longer cost a walk to step 5; explain every line that moves.
+- `npm run build`, then `npm run shot` on the default renderer and once in software rendering: all suites, plus new pictures by real clicks for every item. For 3: an open and a shut door in one frame at both zooms, with a seen and an unseen room beyond, and the seed 7 case. For 5: the tired figure in each of the five poses at 1.55. For 6: a shut hatch above and below with unseen rooms beyond, and an open one. For 4: the button enabled, disabled with its reason, the question open, a camp going up with Stop, and a tent on a step other than 5, by mouse, by key and on the phone. For 1: two like pieces and two like draughts on one step.
 - Add a short "Fix round 2" part to Built, Results and Known wrong in [NOTE.md](NOTE.md).

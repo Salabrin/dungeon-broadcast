@@ -38,7 +38,7 @@ P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it,
 
 ## Waiting on the director
 
-- A card: how making camp is confirmed. The planner's rules and numbers for P1.6 under "Assumed".
+- The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
