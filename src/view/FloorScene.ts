@@ -383,6 +383,7 @@ export class FloorScene extends Phaser.Scene {
         const y=slab?groundY(upper)+12:groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
         const name=obstacle?names[obstacle]:e?.barricade?names.boarded:slab?names.ladder:names.door;
         this.things.push({key,room:a.id,to:b.id,x,y,w:slab?28:22,h:slab?27:obstacle==='rubble'?22:54,name,
+          labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
         if(slab && e?.kind==='ladder' && !obstacle && b.knowledge!=='unknown')
           this.things.push({...this.things.at(-1)!,key:key+'-rungs',y:y+H/2,w:24,h:H-20});

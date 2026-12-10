@@ -56,6 +56,15 @@ await capture('p15-fix-1',12,{v:11,state:room()},async({open,folder,summary,cloc
     await snap(p,'failed-look');
     if(!touch) await clock(p);await p.close();
 
+    const dark=room();dark.rooms[1].knowledge='unknown';
+    const threshold=await page(dark);
+    await tap(threshold,thing('edge-0-1'));await approach(threshold);
+    const enter='[aria-label="Go in"]';
+    await mark(threshold,enter);assert.equal(await threshold.$eval('.thing-name',e=>e.textContent),'Go in');
+    assert.equal(await threshold.evaluate(()=>window.__game.state().hero.at),0);
+    await tap(threshold,enter);await approach(threshold);
+    assert.equal(await threshold.evaluate(()=>window.__game.state().hero.at),1);
+    await threshold.close();
     const boarded=room(),guard=createGame(3).groups[0];
     guard.at=boarded.hero.at;guard.behaviour='sit';boarded.groups=[guard];boarded.act={type:'fight',t:0};
     boarded.edges.find(e=>e.a===0 && e.b===1).barricade={};

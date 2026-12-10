@@ -3,7 +3,7 @@ import {failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
 export interface Thing extends Point {
-  key:string; room:number; w:number; h:number; name:string; order?:Order; to?:number;
+  key:string; room:number; w:number; h:number; name:string; order?:Order; to?:number; labelTop?:number;
 }
 type Host={
   state:()=>GameState; order:(o:Order)=>Refusal|null;
@@ -132,7 +132,8 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       const el=nodes.get(selected) ?? map.querySelector<HTMLElement>(selected.startsWith('item-')?'.ground-item[data-item="'+Number(selected.slice(5))+'"]':'.map-crate[data-crate="'+Number(selected.slice(5))+'"]');
       if(el){const b=el.getBoundingClientRect(),m=map.getBoundingClientRect();
         line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left-m.left+b.width/2-line.offsetWidth/2))+'px';
-        const top=job?.key===t.key?Math.min(b.top,count.getBoundingClientRect().top):b.top;
+        const artTop=t.labelTop===undefined?b.top:m.top+host.project({x:t.x,y:t.labelTop}).y;
+        const top=Math.min(artTop,b.top,job?.key===t.key?count.getBoundingClientRect().top:Infinity);
         line.style.top=Math.max(2,top-m.top-line.offsetHeight-4)+'px';}
     }
     if(refusedFloor && refusal){
