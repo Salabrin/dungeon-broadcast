@@ -143,7 +143,7 @@ function destination(s:GameState,o:Order):Destination|null {
     room=i.place.room; step=i.step ?? s.hero.step; after={type:'pickUp',item:o.item};
   } else if(o.type==='camp' || o.type==='rest' || o.type==='search') {
     room=o.room; const r=s.rooms[room]!;
-    step=o.type!=='search'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0]!;
+    step=o.type==='camp'?s.hero.step:o.type==='rest'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0]!;
     if(o.type==='search' && r.draught) {
       const passage=hiddenAt(s,r.id);
       if(passage) step=edgeStep(r,s.rooms[passage.a===r.id?passage.b:passage.a]!);
@@ -202,7 +202,11 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(!r.camp) return 'noRoute';
     } else if(order.type==='camp') {
       if(r.knowledge!=='cleared') return 'notCleared';
+      if(r.id!==s.hero.at) return 'noRoute';
       if(r.camp) return 'alreadyCamp';
+      if(s.act.type==='camp') return 'committed';
+      if(s.hero.ladder || s.edges.some(e=>e.kind!=='wall' && (e.a===r.id || e.b===r.id) &&
+        edgeStep(r,s.rooms[e.a===r.id?e.b:e.a]!)===s.hero.step)) return 'campAtOpening';
       if(s.hero.supplies<RULES.campSupplies) return 'noSupplies';
       if(exhausted(s)) return 'tooTired';
     } else if(order.type==='scout') {
@@ -250,6 +254,13 @@ export function check(s: GameState, order: Order): Refusal | null {
 export function issue(s: GameState, order: Order, events: GameEvent[] = []): Refusal | null {
   const refusal=check(s,order);
   if(refusal) return refusal;
+  const camping=s.act.type==='camp';
+  applyOrder(s,order,events);
+  if(camping && s.act.type!=='camp') s.hero.supplies+=RULES.campSupplies;
+  return null;
+}
+
+function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
   if(s.swing) {
     delete s.swing;
     if(s.act.type==='work') s.act={type:'idle'};
@@ -332,7 +343,7 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
     const order = {type:'edge', from:h.at, to:after.room, method:'pickaxe'} as const;
     if (issue(s,order,events) === null) events.push({type:'digStart',room:after.room});
   }
-  else if (h.supplies >= RULES.campSupplies && !s.rooms[h.at]!.camp) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
+  else if (!check(s,{type:'camp',room:h.at})) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
 }
 
@@ -431,6 +442,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
   const arrival = moveGroups(s, events);
   if (arrival) {
+    if(s.act.type==='camp') h.supplies+=RULES.campSupplies;
     delete s.swing;
     const interrupted = ['scout','search','dig','camp','work'].includes(s.act.type);
     const removal = s.act.type === 'work' && s.act.order.method === 'remove' ? s.act : undefined;
@@ -556,6 +568,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t += dt;
       if (act.t < RULES.campTime) return;
       s.rooms[h.at]!.camp = true;
+      s.rooms[h.at]!.campStep=h.step;
       events.push({ type: 'campBuilt', room: h.at });
       s.act = { type: 'idle' };
       return;

@@ -35,6 +35,7 @@ describe('stop',()=>{
     advance(s,name==='search'?RULES.searchTime/2+.2:.5);
     if(name==='search') expect(s.rooms[0].opened).toBe(1);
     const before=structuredClone(s);
+    if(name==='camp') before.hero.supplies+=RULES.campSupplies;
     expect(check(s,stop)).toBeNull();expect(issue(s,stop)).toBeNull();
     expect(s).toEqual({...before,act:{type:'idle'}});
     expect(issue(s,order)).toBeNull();

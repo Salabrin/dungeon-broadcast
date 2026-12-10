@@ -214,7 +214,7 @@ export type Refusal =
   | 'nothingRunning'
   | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
-  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'campAtOpening' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
   | 'noFit' | 'wrongSlot' | 'outOfReach' | 'notTwins' | 'atCap' | 'notDraught' | 'packInFight' | 'toolBusy'
   | 'notInPack' | 'busyFighting';

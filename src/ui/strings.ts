@@ -124,6 +124,7 @@ export const REFUSAL: Record<Refusal, string> = {
   alreadySearched: 'Already searched.',
   searchUnderway: 'The search is underway.',
   searchStamina: 'Mara needs enough stamina for the walk and the search.',
+  campAtOpening: 'Move clear of the doorway or ladder first.',
   alreadyCamp: 'There is already a camp here.',
   noSupplies: 'Not enough supply crates.',
   notInPack: 'That item is not in the pack.',
