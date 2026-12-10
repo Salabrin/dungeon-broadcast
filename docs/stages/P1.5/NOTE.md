@@ -72,3 +72,35 @@ Tap a drawn floor to place Mara, or tap an object to walk there and use it. A do
 - The phone checks used touch input in Chrome at phone width. Comfort on a physical handset and the stage's fun question still need the director's playthrough.
 
 **Verdict** — awaiting director play. The judgment is whether naming a destination and watching Mara get there feels better than picking a room.
+
+## Fix round 1
+
+**Built**
+
+- Hover or hold a room object to see its name and an outline drawn from its silhouette. It grows 10% over 120 ms, then shrinks when the pointer leaves. Reduced motion keeps the outline at the original size. Doorway choice buttons also show their name on hover or hold. Releasing a hold leaves the choice open.
+- A search starts at the chosen container and continues from Mara's step to the nearest unopened one, taking the lower step on a tie. The stamina check prices the same route the search will take.
+- Look first resolves at the doorway. Success reads the room. Exposure pulls Mara inside for the first blow. An ordinary failure leaves the room unread and shows “Look failed · Mara learned nothing.” in the name line and log.
+- A saved climb carries the ladder, exact rung position and distance already travelled towards the next charge. A replacement order can continue or reverse there. Tapping the tent walks Mara to it, seats her beside it and starts recovery. An accepted order or an arriving group interrupts rest.
+- The fight records blind entry at engagement. A victory combines its blind part and any sequin vest bonus in one reward. Taking down a barricade during a fight starts concurrent work from the current position. The fight clock keeps running.
+
+**Results**
+
+- The production footer reads `Prototype build 55117d0 (2026-12-10 09:50 UTC)`. The baseline was `e4de26d`.
+- `npm test` passed 186 of 188 tests. All item-specific checks passed, including seed-selected instant looks, exact payment on the third ladder rung after reload, rest interrupted by a patrol, combined win rewards and in-fight removal. Both failing tests and their impact are below.
+- `npm run bot 30` played 180 floors per revision. Hands, tool, builder and bold each finished 30/30. Rush finished 3/30 on both. Careful fell from 30/30 to 28/30. Bold surges rose from 0 to 12 (+12), Rare crates from 11 to 15 (+4), and Epic crates fell from 3 to 2 (−1). Average bold crates per floor stayed at 3.2. [Every printed line and signed difference](BOT-FIX-1.md).
+- `npm run build` passed before `npm run shot`. All 13 capture suites passed at 1.00×, with zero console errors. I read all 200 PNGs. The 14 new pictures in `artifacts/shots/p15-fix-1-2026-12-10T09-55-14-150Z/` cover the grown sack, doorway and loose helm, the choice name, failed look, seated rest and reversed climb on desktop and touch. At native size the name clears the crown of the arch in both views. The climb was at rung 3.2 when redirected and at 2.67 after reversing on both.
+- The browser checks played the opening minute through the controls and finished seed 9 in 84 map and pack orders over 884 game seconds. The floor click landed with 0 px error. The suites also exercised save replacement, mid-climb reload, reduced motion, and holding then tapping doorway choices, including taking a barricade down in a fight.
+
+**Assumed**
+
+- A look costs 6 stamina every time. Exposure chances by skill are 20%, 15%, 10%, 5%. Failure gets a second interval of the same size on the same roll. At skill zero, 60% of occupied-room looks succeed. In an empty room nobody can expose Mara, so the exposure interval succeeds there. A failed look can be repeated immediately. All attempts train the skill. The skill at the start of the look sets its odds and estimate width.
+- A search ordered without a specific container starts at the first remaining container from the low-step end. A redirected climb follows the existing room route. A route through the far landing continues the climb. Other routes return to the departure landing. A stop can hold a fractional rung. Stamina is billed per rung of travel, with any final fraction settled at the landing.
+- Rest is indefinite, without a countdown. Building the tent leaves Mara waiting. After a knock-out she wakes at the tent already resting. The old recovery rates and audience treatment apply during rest. A refused order leaves rest in progress. Groups ordinarily avoid camps, so the exception that makes the specified interruption possible is limited to the camp where she is actually resting.
+- The bots issue the tent order at their former camp-wait thresholds. A resting bot finishes that recovery before trying to collect equipment. The existing inventory scores, route priorities, time limits and balance constants are intact.
+- A fight has no reach positions. The barricade must border Mara's current room and she works from where she stands. A pre-fix save partway through a blind fight keeps its original entry payment. A pre-fix climb keeps its paid rungs and its fractional progress, and an already-paid timed look resolves on the next simulation tick.
+- Touch uses the existing 450 ms hold. A short tap acts. The name appears above the choices, and the outline follows the object ink, excluding loot beams and light cast through a doorway.
+
+**Known wrong**
+
+- Careful failed to finish seeds 12 and 23 within the bot's 240-minute limit. The existing full-pack policy can drop an item to make space, still have too little room for the intended item, then repeatedly cross the room collecting and dropping the available items. The ordinary careful completion test first fails on seed 12. The independent hidden-shortcuts completion test fails on seed 23 with search disabled and a 45-minute limit. The thresholds and assertions remain in force.
+- The occupied-room ladder-to-right-door crossing still awaits the director's decision. Crowded drops can obscure part of an actor. Phone evidence uses Chrome touch emulation. Physical-handset feel and director play acceptance are pending.
