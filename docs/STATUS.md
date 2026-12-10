@@ -4,7 +4,7 @@ Updated 2026-12-10. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch, waiting for him to play.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch; [fix round 1](stages/P1.6/FIX-1.md) is with the builder.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `9ecfd38 (2026-12-10 13:40 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -38,7 +38,7 @@ P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it,
 
 ## Waiting on the director
 
-- To play P1.6 and accept it or send notes. A card: what to do about patrols shut in by doors. The planner's rules and numbers for P1.6 under "Assumed".
+- To play P1.6 and accept it or send notes. The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).

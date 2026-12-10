@@ -20,7 +20,7 @@ All twelve items are there. Every hatch and 323 of 630 doors start shut over 30 
 2. **After a peep the choices close**, so opening the door she just looked through takes a second click on it. The builder felt this in play too.
 3. **Boarding an open door shuts it the moment the order is given**, not when the boards go up or after a swing. Stopping the work leaves the door shut and the crate spent. A free instant close for the price of a crate.
 4. **An open hatch offers no "look first"**, while an open door does. This follows the brief's item 5, which listed only close and board up; the planner's wording, not the builder's choice. To look into the room through an open hatch she has to shut it and peep.
-5. **An open door to an unseen room shows four choices** (go in, look first, close, board up). P1.5 set three as the most.
+5. Withdrawn. A script showed four choices at an open door to an unseen room, but the script had not refreshed sight; in play the room beyond an open door is always seen, and real clicks show three.
 6. **The capture run reports every suite as failed in software rendering.** The builder made browser warnings count as failures, which is right by AGENTS. Here the renderer prints "GPU stall due to ReadPixels" each time a screenshot is taken, so all 14 suites end red with nothing else wrong. It appears on a plain page load followed by a screenshot. The check needs to let that one renderer message through and nothing else. The "blit feedback loop" warning the builder saw did not appear here.
 7. **The patrol line says "barricade" at a shut door.** The brief asked for the same line; it should name the door.
 8. Small: the ring is 18 pixels and sits on Mara when she stands at the thing; at far zoom Mara covers a shut hatch she stands under; a hunter that is going home no longer attacks a barricade in its way (in line with the brief). The stage note is 13 KB against a guide of about 6.
@@ -29,6 +29,10 @@ All twelve items are there. Every hatch and 323 of 630 doors start shut over 30 
 
 No policy loses a floor. Hands, tool and builder take 0.4, 0.5 and 1.3 minutes longer a floor: walking up to doors, about 17 to 20 peeps a floor, and swings. Blind entries fall from 0.6–0.9 to 0.2–0.3 a floor for the three that look first. Bold gains (surges 12 to 17 of 30, Epic crates 3 to 7), so the gap between bold and careful play that is already open from P1.1 widens a little. Enemies broke two doors or hatches in 180 floors and lost her behind a shut door 17 times, 12 of those against the builder policy. The automated players never shut a door behind them, so the bots say little about escapes.
 
+## After the review
+
+Gilad picked "Their own route starts open" for finding 1. With that rule, counted on the same 30 seeds: 127 of 180 hatches and 259 of 630 doors stay shut, and 103 of 114 patrols have their whole route. [FIX-1](FIX-1.md) carries it with findings 2, 3, 4, 6 and 7.
+
 ## Verdict
 
-Built. Waiting for Gilad to play.
+Built. Fix round 1 is with the builder; waiting for Gilad to play.
