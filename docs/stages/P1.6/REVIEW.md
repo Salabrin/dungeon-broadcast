@@ -42,6 +42,29 @@ Reviewed 2026-12-10 at `2d2dbed` (game code `158db92`). Footer stamp of the publ
 - Bots against main, now: hands, tool and builder take 0.4, 0.4 and 1.1 minutes longer a floor. Patrols walk into her room 195 times over 180 floors, against 98 before the round (the builder's count, not rerun here). Rush finishes 4 of 30 (3 on main); the rest 30 of 30. Careful ends 2.4 viewers up on main, bold 5.2 down with 8 Epic crates against 3. About 13 to 16 peeps a floor.
 - Still open, none blocking: a barricade she walks away from costs its crate and leaves nothing (the builder felt it; this is how it works on main too); with software rendering through the GPU compositor the builder saw a "blit feedback loop" warning in four suites, traced to Chromium's own copy of the canvas, cause not proven, and it did not appear here; the small items of finding 8.
 
+## Fix round 2, reviewed
+
+Reviewed 2026-12-10 at `511cb7c` (game code `8a7edef`), against [FIX-2](FIX-2.md) and his [play notes](PLAY-1.md). Footer stamp of the published build: `511cb7c (2026-12-10 18:00 UTC)`.
+
+- `npm run build` clean. `npm test`: 232 of 232 in 16 files. `npm run shot` here, in software rendering: 15 of 15 suites pass, 301 pictures, 60 readback notices counted and nothing else. `npm run bot 30` run here matches the builder's "after" table line for line. The rules and interface diffs were read, and the new pictures for each note were read at full size.
+- All seven notes are in.
+  1. Two cleavers on one step lie as two things with their own rows; only draughts pile.
+  2. The search ring sits over the container being searched and starts again at the next one.
+  3. On seed 7, with door 0-1 open and door 1-2 shut, no light falls past the shut leaf. The cause was two open hatches beside the shut door drawing a doorway's light. A shut leaf is dark with two bands.
+  4. No camp spots. A Camp button beside Pack and the key C. The first press asks "Make camp here · 2 crates" with Make camp and Cancel; while it is being made the button reads Stop and gives the 2 crates back. Where she may not camp the button is greyed and says why. The tent stands on the step she stood on.
+  5. The exhausted figure leans as one piece in all five poses (standing, walking, on a ladder, working, in a dark room).
+  6. Nothing is drawn past a shut hatch from either side, and an open lid lies flat beside the ladder.
+  7. The "Next gift" bar is gone from the map; the surge bar still appears during a surge.
+- The builder's own choices, all fine: an ordinary crate flies from the viewer chip now that its bar is gone; C also presses Stop; crates set aside for a camp in the making cannot be spent from the pack; a tent's canopy is drawn behind a container on the same step.
+
+Findings, none blocking play:
+
+1. **The automated players were not taught the new camp rule.** FIX-2 said they camp where they stand; `tools/botlib.ts` is unchanged, so a bot standing on a doorway step is refused and walks back to an older tent. Nine of the 19 bot lines moved for that reason alone: hands 11.1 to 11.6 minutes, tool 13.5 to 14.1, careful ends on 142.3 viewers against 151.0 and 0.7 crates against 0.9, bold on 267.2 against 271.8 with 3 Epic crates against 8. The game did not change in those respects; the measure did. The bot should take a step clear of the opening and camp. Until then these numbers should not become the baseline.
+2. **A stopped camp keeps the 10 stamina.** This is the planner's rule in FIX-2 ("the crates come back, the stamina does not"), built as written, and the builder felt it wrong in play. A Cancel that costs is half a cancel. The planner now thinks the stamina should be charged when the camp is finished, not when it starts.
+3. Small: the camp question lies over the name "Mara" at the top of the side panel; at the farthest zoom the folded hatch lid is a few pixels; phone checks were by touch emulation only.
+
+Still open from before: a barricade she walks away from costs its crate; the "blit feedback loop" warning the builder saw on one renderer path, cause unproven.
+
 ## Verdict
 
-Built, fix round 1 in. Waiting for Gilad to play.
+Built, fix rounds 1 and 2 in. Waiting for Gilad to play.

@@ -1,21 +1,21 @@
 # Status
 
-Updated 2026-12-10. One screen. Replace lines; do not append history.
+Updated 2026-12-11. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch; his [play notes](stages/P1.6/PLAY-1.md) are [fix round 2](stages/P1.6/FIX-2.md), with the builder.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is held. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through fix round 2. His second [play notes](stages/P1.6/PLAY-2.md) are [fix round 3](stages/P1.6/FIX-3.md), with the builder.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `2d2dbed (2026-12-10 16:08 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `511cb7c (2026-12-10 18:00 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it, peep through it, board it. Shut a door behind her and watch it swing. Hover a hatch and its ladder apart. With an imp or hound after her (level 4 rooms and up), shut two doors between them and see where it searches; let a hound reach a shut door and watch it splinter. Search a crate: a ring, no number.
+P1.6 at fix round 2: two like weapons on one step; the ring over each container; a shut door's leaf; C or Camp anywhere, cancel, stop; tire her out; shut and open hatches. Then doors: open, peep, board, shut one on a hunter.
 
 ## Known wrong
 
-- P1.6 ([review](stages/P1.6/REVIEW.md)): a barricade she walks away from costs its crate; the ring is small; Mara can cover a hatch at far zoom.
+- P1.6, in [fix round 3](stages/P1.6/FIX-3.md): no sight through open doors; enemies wait for her to step in; a new tap sets her back a step; hunches are per room; a hatch above is worked from the ladder's foot; a stopped camp keeps its stamina; bot numbers are off. Carried: a walked-away barricade costs its crate.
 - P1.5 ([review](stages/P1.5/REVIEW.md)): she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing; a tall pile of loot can hide part of someone on its step; bold play has fewer surges and Rare crates than on main.
 - P1.4 and P1.3, carried: see their reviews ([P1.4](stages/P1.4/REVIEW.md), [P1.3](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
@@ -33,7 +33,7 @@ P1.6. Tap a dark room beyond a shut door: she walks up to it and stops. Open it,
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
 - P1.2 (watchers) is held, to be rewritten on distance after the movement change.
-- After P1.6: locked doors, keys and Mara breaking a door down (his pick), then being seen by range, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- After P1.6, first: enemies react to a clear line of sight (his pick; the held watchers stage rewritten; rules to him as cards). Then locked doors, keys and Mara breaking a door down, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
