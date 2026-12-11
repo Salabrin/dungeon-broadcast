@@ -4,9 +4,9 @@ Updated 2026-12-11. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through [fix round 3](stages/P1.6/FIX-3.md), his second play notes; waiting for him to play. A small [fix round 4](stages/P1.6/FIX-4.md) is written.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through [fix round 4](stages/P1.6/FIX-4.md); waiting for him to play.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `296b1f7 (2026-12-11 07:19 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `8fdc13d (2026-12-11 18:58 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
@@ -15,7 +15,7 @@ P1.6 at fix round 3: open a door and see who is inside (unpeeped, the fight star
 
 ## Known wrong
 
-- P1.6 ([review](stages/P1.6/REVIEW.md)): one test is red because it counts paid looks; intuition grows twice as fast; the camp question covers the viewer count (all in fix round 4). Enemies in other rooms do not react yet (P1.7). A walked-away barricade costs its crate.
+- P1.6 ([review](stages/P1.6/REVIEW.md)): intuition now grows too slowly (9 hunches a level; 7 matches the old pace). Enemies in other rooms do not react yet (P1.7). A walked-away barricade costs its crate.
 - P1.5 ([review](stages/P1.5/REVIEW.md)): she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing; a tall pile of loot can hide part of someone on its step; bold play has fewer surges and Rare crates than on main.
 - P1.4 and P1.3, carried: see their reviews ([P1.4](stages/P1.4/REVIEW.md), [P1.3](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
