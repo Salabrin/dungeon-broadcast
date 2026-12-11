@@ -99,6 +99,8 @@ The dice use a faceted numbered silhouette. At 1.55 the numerals, rotating edges
 
 The careful-floor test now checks a win in more than 6 and less than 45 minutes, at most two blind entries and at least one paid look on each seed. Intuition takes nine hunches per level. The camp question opens directly below the viewer chip inside the map column. Mouse, keyboard and phone captures measure the question against both the chip and the map bounds.
 
+After the report (2026-12-11), the planner corrected nine hunches per level to seven. On 30 careful floors, levels 1, 2 and 3 were reached on 30, 22 and 5 floors after 13, 22 and 28 rooms respectively using the lower median. [Bot comparison](BOT.md#correction-from-nine-hunches-to-seven).
+
 ## Results
 
 - `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.

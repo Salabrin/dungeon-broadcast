@@ -400,3 +400,26 @@ New Floor starts Mara at intuition zero each time. The first seed is the first o
 | 3 | 2 → none | 27/30 → 0/30 | 18 → never reached |
 
 After tuning, seeds 9 and 17 finished before level 1. Seeds 14, 16, 18, 20, 21, 24 and 25 reached level 2. The cap of level 3 now takes 27 hunches in one floor. Whether it should be attainable during ordinary careful play remains a director play judgment.
+
+### Correction from nine hunches to seven
+
+The 30-seed baseline at `8fdc13d` reproduced all 25 lines of the round-four After table above. Seven lines moved at seven hunches per skill level. Six were the policy averages below. Mara reaches the higher pass chances in fewer hunches, so more later checks succeed on the same floors.
+
+| Hunches per floor | At 9 | At 7 |
+|---|---:|---:|
+| Hands | 14.5 | 15.6 |
+| Tool | 15.9 | 16.9 |
+| Builder | 14.8 | 15.8 |
+| Rush | 10.5 | 11.2 |
+| Careful | 15.5 | 16.4 |
+| Bold | 14.6 | 15.8 |
+
+The seventh line was the rush timeout example on seed 2. Its hunch count rose from 9 to 12 for the same reason. Every other field on that line matched. The other 18 lines matched in full. Both runs finished 153/180 floors, including all 30 careful floors.
+
+| Careful intuition level at 7 | Floors reaching it | Median rooms cleared when reached |
+|---|---:|---:|
+| 1 | 30/30 | 13 |
+| 2 | 22/30 | 22.5 |
+| 3 | 5/30 | 28 |
+
+Each seed started fresh. Medians include only floors that reached the level. For level 2 the two middle observations were 22 and 23 rooms. Using the lower middle gives the planner’s whole-room counts of 13, 22 and 28.
