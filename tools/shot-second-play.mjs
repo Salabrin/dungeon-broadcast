@@ -54,7 +54,11 @@ await capture('p16-second-play',13,{v:12,state:createGame(7)},async({open,folder
       const g=s.groups[0];Object.assign(g,{at:far,from:far,behaviour:'sit',estimate:null});
       g.foes.forEach(f=>f.step=4);s.groups=[g];s.hero.at=near;s.hero.step=edgeStep(r,dest);
       Object.assign(r,{knowledge:'cleared',visited:true});edgeBetween(s,near,far).door.state='open';observe(s);
-      if(!vertical){edgeBetween(s,1,2).door.state='shut';observe(s);}
+      if(!vertical){
+        edgeBetween(s,1,2).door.state='shut';
+        Object.assign(s.rooms[2],{knowledge:'cleared',visited:true});
+        observe(s);assert.equal(s.rooms[1].inSight,true);assert.equal(s.rooms[2].inSight,false);
+      }
       const pg=await open(s);await frameEdge(pg,near,far,z);if(vertical) await pg.click(edgeSelector(near,far).replace('"]','-rungs"]'));
       else {
         const spot=await pg.evaluate(id=>{
