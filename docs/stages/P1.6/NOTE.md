@@ -81,6 +81,20 @@ In [DECISIONS](../../DECISIONS.md): "All hatches, about half the doors"; his wor
 
 Implementation choices for [FIX-2](FIX-2.md) include keeping an unanswered question tied to one room and step, allowing C to stop camp, and refunding any accepted replacement that actually ends camp. Instant inventory orders that leave camp running keep its reservation. Old paid work completes at the saved step. A previous floor's existing tent stays put.
 
+### Fix round 3
+
+1. Mara reads the contents and occupants along open horizontal and vertical lines, remembers the last sighting, and only gets Look first when a level is unreadable. Opening a shut occupied room starts a fight at its threshold, with the blind award determined from the pre-opening reading. Remote groups keep their old patrol and hunt rules.
+2. Living foes in Mara's room step toward her every walking stride and engage at the existing reach. Retreat suppresses pursuit until she stops or leaves. The open-door and ladder arrivals in the capture both end in a fight after one enemy step while Mara stands still.
+3. A shut hatch still covers the shaft. A previously seen room draws its own ladder segment below or above it, dimmed for memory.
+4. The sim retains the fractional stride and distance walked across new orders, saves and direction changes. The view uses that same position. Repeats at 0.1, 0.2, 0.3 and 0.5 seconds match one uninterrupted order on foot and on the ladder.
+5. The sim rolls a d20 for each container once, nearest first, from a floor-seed and room-ID stream. The thresholds are 16, 13, 10 and 7. A reward possible only with more skill gets a dim result even on a high roll. Practice counts a room with any passed check. Each room can log one thought. Bare-floor and directional checks retain their existing roll. Dice tumble for 0.50 s, gold for a marked pass and slate for a miss. A bright landing lasts 0.35 s and a dim landing 1.0 s, including its final 0.22 s fade. The next die starts when the previous one lands. Reduced motion holds the shown face still for the full interval. There is no audio or target number on the map.
+6. Upward hatch orders walk to the ladder and climb to rung seven of eight, with Mara's hands at the lid and her feet below. She stays in the lower room, including for enemy arrivals and camp refusals. Crossing uses the final rung. A floor hatch still operates from the floor. The lower-room climb draws the seventh rung at hand height under the lid. Returning enemies reset to their generated places.
+7. Crates are reserved at the start and returned on interruption. Stamina is paid only when the tent is finished. An older in-progress saved camp gets its prepayment credited on load.
+8. A bot refused at an opening walks to the closest legal step before trying camp again. Equal-distance steps use the lower step number.
+9. The camp question aligns to the map boundary, clear of the character panel.
+
+The dice use a faceted numbered silhouette. At 1.55 the numerals, rotating edges, gold landing and subsequent mark are distinct. At 0.62 the motion and colour are easier to read than the number. It felt busy when the next die launched beside a dim one that was still fading. A bright result can be a cobweb. The threshold is available from the rules and omitted from the side panel. Ties between equally near containers use their index. For a mixed room the single log line prefers the glint, then the web. A directional thought already logged in that room keeps its line. After a wholly inconclusive room there is no new log line. The earlier room RNG slot is reserved on the main stream so a change to the number of containers does not itself shift loot or combat rolls.
+
 ## Results
 
 - `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.
@@ -107,6 +121,16 @@ Implementation choices for [FIX-2](FIX-2.md) include keeping an unanswered quest
 - During development the old crowded-floor check expected a pair of rings to pile, and the full-floor replay kept returning from a short rest without enough stamina to make onward progress. The fixtures now use matching draughts for the pile and rest to recovery on the winning route. A ceiling rung hit area covered the lid, the old camp timer needed an extra tick at 8 seconds, and a wheel over an overlay missed the requested zoom. Fixed the targets, the clock comparison and the capture aim. The new screenshots assert the measured zoom. A development capture also lost its preview page when the output directory was being rebuilt. In an overlapping software run, a pickup hop finished before its capture could pause it. The final full run passed that check at its original timing.
 - Documentation check passed all seven live documents and their local links. STATUS and DECISIONS are near their size caps.
 
+### Fix round 3
+
+- Simulation tests: 241/242 across 17 files. Ten new regression cases passed, including the four repeat intervals, mid-stride reversal, standing contact, upper-rung peeping, exact door timing for known/blind entry, and 120 seeded container/skill combinations. The single failing test and the independent 12-seed audit are below.
+- All six policies ran 30 floors before and after. Completions went from 154/180 to 153/180. The five non-rush policies each finished 30/30. Rush lost seed 17. [Full output, hunches, blind entries and the paired camp comparison](BOT.md#fix-round-3).
+- The production build type-checked and bundled 41 modules. The verified footer reads `Prototype build 8d9cc9b (2026-12-11 00:21 UTC) · floor seed 7 · progress is kept in this browser only`. On a clean seed 7, real-time door, camp, Stop and search clicks reached 60.0 seconds, room 1 step 1, one room cleared and one blind entry. Stop preserved stamina.
+- Capture totals after targeted reruns were 16/16 suites and 339 inspected pictures on each renderer, including 38 real-click round-three pictures per renderer. The RTX 3080 reported zero warnings or errors. SwiftShader reported 64 readback notices (four per suite), zero other warnings or errors. Both ran at 1.00×. The first gift capture expected hidden loot beyond an open door. The repaired setup reveals the item by opening a shut door and checks its first frame and entry. The door suite also exercises an unreadable enemy across a hatch. The three-room picture includes a remembered room behind the second, shut door. No capture wait was increased.
+- The final round-three pictures are in local capture directories `artifacts/shots/p16-second-play-2026-12-11T00-30-05-754Z` (default) and `artifacts/shots/p16-second-play-2026-12-11T00-30-06-785Z` (software). Both show seed 3 rolling 10 dim, 18 gold/glint, 20 gold/cobweb, 4 dim and 10 dim. The documentation check passed all seven entries.
+- On both renderers the full-floor browser replay won seed 9 in 60 real orders and 394.7 game seconds.
+- The seed 7 opening puts Mara in the squatter's room immediately. The two views show contact first, then the open door and visible squatter from Mara's starting room after a real retreat. On seed 2 the upper rung gives choices below the lid. Neither an occupied ladder arrival nor waiting at an occupied threshold gives Mara a free look.
+
 ## Known wrong
 
 - Patrols hit a shut leaf before any existing obstruction on 92 of 114 starting routes. In play the shut leaf gives Mara a clear choice, but many patrols lose most of their route before she makes one. The specified door share and creature flags are intact.
@@ -122,6 +146,12 @@ The spent crate felt expensive when cancelling open-door boarding: I walked away
 ### Fix round 2
 
 On seed 7 the first Stop returned both crates, but cost the full 10 stamina. The patrol arriving during my next attempt returned the crates and cost another 10. That felt expensive for a room with no tent. The planner's stamina rule stands. At far zoom a folded hatch lid is small beside the rungs. Mobile checks use Chrome touch emulation. Director play and acceptance are pending.
+
+### Fix round 3
+
+- The older natural-play test requires more than ten successful paid looks on each of its twelve careful floors. Its first failure is seed 1 with nine. Checking every seed separately also found 10 on seed 8, 10 on seed 9, nine on seed 10 and six on seed 12. Seed 12 finishes in 7.9 minutes against the same test's lower bound of more than eight. Open sight is free and the brief expressly excludes it from the look count. Both bounds remain in the test.
+- Bold blind entries fell from 14.9 to 7.3 per floor, rush from 12.7 to 6.1. The doorway rule preserves blind entry at an unread shut door, but it cannot pay that bonus on an already-open line. Practice also rose substantially (careful 10.0 to 19.5 hunches per floor) even with the one-practice limit, since five containers give five chances for a pass. Both differences exceed the planner's expectations.
+- The director's play verdict remains pending. Phone evidence uses touch emulation.
 
 ## Verdict
 

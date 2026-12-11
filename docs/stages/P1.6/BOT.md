@@ -231,3 +231,83 @@ The policies use the same decisions. Previously a camp order could start at a do
 | Gifts · bold | Crates/floor 3.5 → 3.3, Rare 18 → 17, Epic 8 → 3, surges 17 → 19. The changed audience sequence crosses fewer thresholds overall. Its gain windows trigger two more surges. |
 
 Ten other lines match in full, including all three rush timeout examples. Builder starts zero camps in either run. Rush does not order camp. Bold opens directly, so its door line remains all zeroes.
+
+## Fix round 3
+
+Each policy played seeds 1–30 with the 240-minute limit. The before run was taken on `511cb7c` before the merge. Eighteen of the 19 existing output lines moved. The unchanged line is bold doors. Six new policy lines print hunches and blind entries per floor. The supplemental before measurements used the same source with the hero's existing hunch counter exposed at the end of a floor.
+
+### Before
+
+```text
+doors hands: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 1 | peeps 404 / 30 floors
+hands: 30/30 finished | minutes 11.6 | knockouts 0.2 | cleared 25.9/31.0 | scouted 24.2 | blind 0.5 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+doors tool: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 385 / 30 floors
+tool: 30/30 finished | minutes 14.1 | knockouts 0.2 | cleared 27.5/31.0 | scouted 25.4 | blind 0.3 | hand 0.0 | pick 0.5 | knock-throughs 1.2 | barricades 0.0
+doors builder: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 7 | peeps 471 / 30 floors
+builder: 30/30 finished | minutes 38.6 | knockouts 0.2 | cleared 26.0/31.0 | scouted 24.1 | blind 0.7 | hand 0.0 | pick 0.0 | knock-throughs 3.2 | barricades 17.4
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 1 | chases lost at a shut door 0 | peeps 0 / 30 floors
+rush: 4/30 finished | minutes 217.1 | knockouts 218.0 | cleared 18.5/31.0 | scouted 0.0 | blind 12.7 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":178,"left":0,"drunk":0,"passages":0,"cleared":21,"rooms":31,"scouted":0,"blind":17,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":210,"left":0,"drunk":0,"passages":0,"cleared":19,"rooms":31,"scouted":0,"blind":18,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":281,"left":0,"drunk":0,"passages":0,"cleared":13,"rooms":31,"scouted":0,"blind":11,"camps":1}
+viewers rush: end 103.0 | peak 143.7 | big gains 6.8 | big losses 7.2 | knockouts 218.0 | finished 4/30
+gifts rush: crates/floor 1.0 | common 4/30 | uncommon 24/30 | rare 3/30 | epic 0/30 | legendary 0/30 | surges 14/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 400 / 30 floors
+viewers careful: end 142.3 | peak 142.5 | big gains 2.1 | big losses 0.1 | knockouts 0.1 | finished 30/30
+gifts careful: crates/floor 0.7 | common 22/30 | uncommon 0/30 | rare 0/30 | epic 0/30 | legendary 0/30 | surges 1/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+viewers bold: end 267.2 | peak 267.2 | big gains 6.8 | big losses 0.3 | knockouts 0.4 | finished 30/30
+gifts bold: crates/floor 3.3 | common 25/30 | uncommon 55/30 | rare 17/30 | epic 3/30 | legendary 0/30 | surges 19/30 | wall spikes 0/30
+```
+
+### After
+
+```text
+doors hands: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 426 / 30 floors
+intuition hands: hunches/floor 18.2 | blind entries/floor 0.0
+hands: 30/30 finished | minutes 10.0 | knockouts 0.1 | cleared 26.0/31.0 | scouted 11.3 | blind 0.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+doors tool: patrol runs cut 0 | doors broken 0 | hatches broken 1 | chases lost at a shut door 1 | peeps 413 / 30 floors
+intuition tool: hunches/floor 20.1 | blind entries/floor 0.1
+tool: 30/30 finished | minutes 12.8 | knockouts 0.1 | cleared 28.1/31.0 | scouted 11.1 | blind 0.1 | hand 0.0 | pick 0.6 | knock-throughs 1.3 | barricades 0.0
+doors builder: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 8 | peeps 484 / 30 floors
+intuition builder: hunches/floor 19.2 | blind entries/floor 0.0
+builder: 30/30 finished | minutes 34.2 | knockouts 0.2 | cleared 26.1/31.0 | scouted 13.4 | blind 0.0 | hand 0.0 | pick 0.0 | knock-throughs 3.2 | barricades 16.5
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+intuition rush: hunches/floor 13.0 | blind entries/floor 6.1
+rush: 3/30 finished | minutes 220.3 | knockouts 216.1 | cleared 19.0/31.0 | scouted 0.0 | blind 6.1 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":179,"left":0,"drunk":0,"passages":0,"hunches":14,"cleared":21,"rooms":31,"scouted":0,"blind":7,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":6,"knockouts":192,"left":0,"drunk":0,"passages":0,"hunches":17,"cleared":21,"rooms":31,"scouted":0,"blind":10,"camps":1}
+  not finished: {"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":286,"left":0,"drunk":0,"passages":0,"hunches":5,"cleared":13,"rooms":31,"scouted":0,"blind":5,"camps":1}
+viewers rush: end 102.1 | peak 133.0 | big gains 5.8 | big losses 6.1 | knockouts 216.1 | finished 3/30
+gifts rush: crates/floor 0.6 | common 10/30 | uncommon 9/30 | rare 0/30 | epic 0/30 | legendary 0/30 | surges 8/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 1 | peeps 429 / 30 floors
+intuition careful: hunches/floor 19.5 | blind entries/floor 0.1
+viewers careful: end 147.7 | peak 148.2 | big gains 1.6 | big losses 0.1 | knockouts 0.1 | finished 30/30
+gifts careful: crates/floor 0.9 | common 24/30 | uncommon 3/30 | rare 0/30 | epic 0/30 | legendary 0/30 | surges 1/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+intuition bold: hunches/floor 18.6 | blind entries/floor 7.3
+viewers bold: end 215.2 | peak 215.2 | big gains 4.3 | big losses 0.1 | knockouts 0.3 | finished 30/30
+gifts bold: crates/floor 2.3 | common 30/30 | uncommon 34/30 | rare 4/30 | epic 0/30 | legendary 0/30 | surges 5/30 | wall spikes 0/30
+```
+
+### Hunches and blind entries per floor
+
+| Policy | Hunches before | Hunches after | Blind before | Blind after |
+|---|---:|---:|---:|---:|
+| Hands | 8.3 | 18.2 | 0.5 | 0.0 |
+| Tool | 8.9 | 20.1 | 0.3 | 0.1 |
+| Builder | 8.5 | 19.2 | 0.7 | 0.0 |
+| Rush | 5.7 | 13.0 | 12.7 | 6.1 |
+| Careful | 10.0 | 19.5 | 0.5 | 0.1 |
+| Bold | 8.4 | 18.6 | 14.9 | 7.3 |
+
+### Why the lines moved
+
+- **Intuition, all six.** Two or five independent checks give more rooms at least one pass. That one practice raises intuition sooner and increases the chance on later rooms on the floor. A passing roll on an inconclusive reward slot earns the practice and displays a dim die. The directional and bare-floor chances are unchanged. The container stream reserves the old room roll on the main generator wherever the former rule would have used it. Different routes and fewer paid looks still change later main-stream draws.
+- **Hands.** Open lines identify groups before entry and eliminate many paid looks. More shut-door peeps (404 to 426) coexist with fewer total successful looks (24.2 to 11.3). Travel and search order change, as do the opportunities for a hunter to lose her (one to zero). A paired run on the new rules with the previous camp fallback changed 29/30 floor results, with 4.10 tents per floor against 4.57 when stepping clear. Hands still finishes 30 and takes less time.
+- **Tool.** Reads and camp locations change which walls save travel, and when she meets a hunter. Peeps rise 385 to 413, rubble picks 0.5 to 0.6, knock-throughs 1.2 to 1.3, hatches broken zero to one, lost chases zero to one. Seen entry replaces most blind entry and reduces successful paid scouting from 25.4 to 11.1. The old camp fallback changes 29/30 results (4.07 versus 4.77 tents). All 30 still finish.
+- **Builder.** More open-line readings and immediate doorway combat change the amount of time available to place and dismantle boards and the timing of a frontier fight. It peeps 484 times against 471, loses eight chases at shut doors against seven, performs 16.5 barricades against 17.4, and finishes in 34.2 versus 38.6 minutes. The fallback experiment produced identical results on all 30 builder floors. Their only camp was the entrance.
+- **Rush.** It never peeps or makes camp. Already-open lines remove about half its blind entries. The remaining blind bonus requires a win after opening onto an unread group. Combat at the doorway, pursuit inside the room and the changed sequence of fights alter survival and progression. Seed 17 is the one lost finish (4/30 to 3/30). The three printed unfinished examples remain seeds 1, 2 and 3. Their blind entries fall from 17/18/11 to 7/10/5. Seed 2 also gains a level and two clears. Knockouts change on all three. End/peak viewers fall from 103.0/143.7 to 102.1/133.0. Fewer big gains and surges mean fewer crates and a lower tier mix. The single previously broken hatch disappears. The camp fallback cannot affect this policy.
+- **Careful.** It peeps more shut leaves (400 to 429, with one chase lost at a shut door against zero) but gets open rooms for free. Earlier information and the ability to camp one step from an opening change which fights it takes and when. The fallback changes 28/30 results, 4.10 tents per floor versus 4.73. All 30 still finish. End/peak viewers rise from 142.3/142.5 to 147.7/148.2, enough for more common gifts and three uncommon gifts. Big gains fall slightly and the surge count remains one.
+- **Bold.** The doors line stays level. It never peeps. Sight halves blind entries, reducing the blind-win bonuses, big gains, viewer peaks and gift-tier crossings. It ends at 215.2 against 267.2, earns 2.3 instead of 3.3 crates per floor, and triggers 5 rather than 19 surges. Camp fallback affects 22/30 results (4.13 versus 4.60 tents). All 30 still finish.
+- **Comparison with round 1.** The camp improvement is measurable in isolation, but it cannot restore the nine old lines on a floor whose sight, contact, scouting costs and intuition have all changed. The combined outcomes above are paired observations. Individual later loot draws and individual hunter paths were not attributed to a single earlier decision.
