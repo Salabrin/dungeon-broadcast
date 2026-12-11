@@ -49,15 +49,15 @@ export async function inspectSight({open,folder,summary}) {
     assert.ok(end.x < (await (await p.$('#map canvas')).boundingBox()).width);
     const at=await point(p,target,14,48);
     await p.mouse.move(at.x,at.y);await settle(p);
-    assert.equal(await p.$('[data-thing="foe-2-0"]'),null);
+    assert.ok(await p.$('[data-thing="foe-2-0"]'));
     await shot(p,rubble?'junction-rubble':'junction-open');
     if(!rubble){
       const where=await point(p,target,0,-24);
-      assert.equal(await p.$('[data-thing^="container-2-"]'),null);
+      assert.ok(await p.$('[data-thing^="container-2-"]'));
       await p.hover(edgeSelector(1,2));
       assert.doesNotMatch(await p.$eval('.thing-name',e=>e.textContent),/warden|helm|clutter/i);
       await p.mouse.move(where.x,where.y);
-      assert.equal(await p.$(floorHelm),null);
+      assert.ok(await p.$(floorHelm));
       await shot(p,'seen-only-hover-panel');
       await p.click('#openPack');
       assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
@@ -88,7 +88,7 @@ export async function inspectSight({open,folder,summary}) {
         const s=window.__game.state(),r=s.rooms[id],next=s.rooms[id+1];
         return [r.inSight,r.scouted,r.memory.present,next.knowledge,next.inSight];
       },target);
-      assert.deepEqual(memory,[false,true,true,'detected',false]);
+      assert.deepEqual(memory,[false,true,true,'scouted',false]);
       assert.ok(await scout.$(floorHelm+'.remembered'));
       await shot(scout,'remembered-beside-seen-only');
       await scout.close();

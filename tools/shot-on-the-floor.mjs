@@ -156,7 +156,7 @@ await capture('p14-on-the-floor',13,{v:9},async({open,folder,summary,clock})=>{
   assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
   const entry=openDoorFloor(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
-  const q=await open(entry);assert.equal(await q.$('.ground-item'),null);
+  const q=await open(entry);assert.ok(await q.$('.ground-item'));
   await selectRoom(q,1);await step(q,3);await frames(q);
   assert.equal(await q.evaluate(()=>window.__game.state().hero.at),1);
   const rest=()=>q.$eval('.ground-item',el=>{

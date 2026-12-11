@@ -131,7 +131,7 @@ export async function inspectAwards({open,folder,summary}) {
   assert.equal(await p.$('.map-crate'),null);assert.equal(await p.evaluate(()=>window.__game.state().gifts.crates[0].cause.viewers),130);
   await shot(p,'fight-waiting');await p.evaluate(()=>window.__game.advance(2));
   await phase(p,'flight');await wait(220);await shot(p,'fight-released');
-  await p.waitForSelector('.map-crate');await p.click('.map-crate');await p.waitForSelector('.gift-opening[open]');await p.close();
+  await p.waitForSelector('.map-crate');await p.click('.map-crate');await p.evaluate(()=>{while(window.__game.state().act.type==='walk')window.__game.advance(.1);});await p.waitForSelector('.gift-opening[open]');await p.close();
 
   const old=wallAward();issue(old.s,old.order);issue(old.s,{type:'stop'});delete old.s.gifts.crates[0].cause;
   const legacy=await open(old.s);await legacy.waitForSelector('.map-crate');

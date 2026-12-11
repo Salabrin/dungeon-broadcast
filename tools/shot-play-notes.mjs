@@ -108,13 +108,16 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
     await p.close();
   }
   for(const pose of ['stand','walk','ladder','work','fight']){
-    const s=room();s.hero.stamina=pose==='work'?RULES.campCost:0;
+    const s=room();s.hero.stamina=0;
     if(pose==='fight'){
       const g=createGame(7).groups[0];g.at=2;g.behaviour='sit';s.groups=[g];
       s.edges.find(e=>e.a===1 && e.b===2).door.state='open';observe(s);
     }
     const p=await open(s);await frame(p,1,pose==='ladder'?19:2,1.55);
-    if(pose==='work'){await p.click('#camp-button');await p.click('#make-camp');}
+    if(pose==='work'){
+      // A tired builder can still board a door. Camping only exhausts her on completion.
+      await p.click(edgeSelector(1,2));await approach(p);await p.click(choice('Board up'));
+    }
     else if(pose==='ladder'){
       const rim=edgeSelector(1,19);await p.click(rim);await approach(p);
       await p.click(edgeSelector(1,19).replace('"]','-rungs"]'));await advance(p,1.5);
@@ -124,7 +127,7 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
       if(pose==='fight')await approach(p);else await advance(p,.4);
     }
     const current=await state(p);assert.equal(current.hero.stamina,0);
-    assert.equal(current.act.type,{stand:'idle',work:'camp',ladder:'walk',fight:'fight',walk:'walk'}[pose]);
+    assert.equal(current.act.type,{stand:'idle',work:'work',ladder:'walk',fight:'fight',walk:'walk'}[pose]);
     await frames(p);await shot(p,'exhausted-'+pose);await p.close();
   }
   for(const surge of [false,true]){

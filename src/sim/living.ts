@@ -68,7 +68,7 @@ const openers=new Set([...FOES,BOSS].filter(f=>f.opensDoors).map(f=>f.kind));
 const canOpen=(g:Group)=>g.foes.some(f=>f.hp>0 && openers.has(f.kind));
 const difficulty = new Map([...FOES,BOSS].map(f => [f.kind,f.difficulty]));
 export function readLevel(s: GameState, room: Room, foe: Foe): [number, number] | null {
-  const skill = room.scouted ? s.hero.scoutSkill : 0;
+  const skill = room.scouted || room.visited ? s.hero.scoutSkill : 0;
   const margin = perception(s) + skill - difficulty.get(foe.kind)!;
   if (margin < 0) return null;
   if (margin >= 2) return [foe.level, foe.level];

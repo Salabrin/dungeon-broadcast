@@ -199,7 +199,7 @@ export function check(s: GameState, order: Order): Refusal | null {
         s.hero.step!==edgeStep(s.rooms[s.hero.at],s.rooms[order.to])) return 'fightFirst';
     return checkEdge(s,order);
   }
-  if (groupAt(s,s.hero.at) && order.type!=='go' && !fighting(s)) return 'fightFirst';
+  if (groupAt(s,s.hero.at) && order.type!=='go' && order.type!=='stop' && !fighting(s)) return 'fightFirst';
   if (order.type==='stop') {
     if (s.act.type==='idle') return 'nothingRunning';
     return fighting(s)?'busyFighting':null;

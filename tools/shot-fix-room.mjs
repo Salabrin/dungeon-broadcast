@@ -7,7 +7,8 @@ const wait=t=>new Promise(resolve=>setTimeout(resolve,t));
 const thing=id=>'[data-thing="'+id+'"]';
 function room() {
   const s=openDoorFloor(7);s.groups=[];s.rooms[0].mark='ordinary';
-  s.rooms[1].knowledge='detected';s.rng.s=0;
+  const g=createGame(7).groups[0];Object.assign(g,{at:1,from:1,behaviour:'sit'});g.foes[0].kind='warden';
+  s.groups=[g];observe(s);s.rng.s=0;
   const item=grant(s,'pot');item.step=3;
   return s;
 }

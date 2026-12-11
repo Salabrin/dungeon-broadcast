@@ -42,13 +42,13 @@ describe('floor', () => {
 });
 
 describe('knowledge', () => {
-  it('starts with only the entrance cleared and its two-room sight range detected, with no details', () => {
+  it('starts with only the entrance cleared and its two-room sight range read with no paid look', () => {
     const s = openDoorFloor(3);
     const known = s.rooms.filter((r) => r.knowledge !== 'unknown');
     expect(known.filter((r) => r.knowledge === 'cleared').map((r) => r.entrance)).toEqual([true]);
     expect(known.map(r => r.id)).toEqual([0,1,2]);
-    expect(known.every(r => !r.memory.present)).toBe(true);
-    expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(0);
+    expect(known.map(r=>r.memory.present)).toEqual(known.map(r=>s.groups.some(g=>g.at===r.id)));
+    expect(s.rooms.filter((r) => r.knowledge === 'scouted')).toHaveLength(2);expect(s.stats.scouted).toBe(0);
   });
 
   it('scouting at the doorway costs stamina and no time and gives a level range that contains the truth', () => {

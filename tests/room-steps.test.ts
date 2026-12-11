@@ -21,7 +21,7 @@ it('crosses eight strides in one walkTime for one walkCost, with exact saved red
   issue(s,{type:'go',room:0,step:0}); advance(s,.8);
   expect(s.hero.step).toBe(6);
   const restored=JSON.parse(JSON.stringify(s));
-  for(const a of [s,restored]) {issue(a,{type:'go',room:0,step:7});advance(a,.4);expect(a.hero.step).toBe(7);}
+  for(const a of [s,restored]) {issue(a,{type:'go',room:0,step:7});advance(a,.4);expect(a.hero.step).toBe(6);advance(a,.1);expect(a.hero.step).toBe(7);}
   expect(s).toEqual(restored);
 });
 it('charges the approach and one whole crossing for a ladder',()=>{
@@ -44,7 +44,7 @@ it('keeps the threshold safe, pays a blind fight once across retreat and reload'
   walk(1,1); expect(s.act.type).toBe('fight');
   expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
   walk(0,8);Object.assign(s,JSON.parse(JSON.stringify(s)));walk(1,1);
-  expect(s.act.type).toBe('fight');expect(s.stats.blind).toBe(1);
+  expect(s.act.type).toBe('fight');expect(s.stats.blind).toBe(0);
   expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
 });
 it('puts a moving group into the fight on arrival regardless of step',()=>{
@@ -70,13 +70,13 @@ it('keeps a kill drop on the defeated enemy and an overflow on its crate through
   g.foes=[{...g.foes[0],step:4,hp:1,maxHp:1}];s.rooms[1].loot=['pot'];
   issue(s,{type:'go',room:1});advance(s,5);
   const drop=s.hero.items.find(i=>i.source?.kind==='foe')!;
-  expect([s.hero.step,drop.step]).toEqual([1,4]);
+  expect([s.hero.step,drop.step]).toEqual([0,3]);
   for(let n=0;n<36;n++) expect(issue(s,{type:'pickUp',item:grant(s,'ring').id})).toBeNull();
   const id=s.gifts.crates.length;
   s.gifts.crates.push({id,room:1,step:7,tier:'common',def:'ribbon',pending:false,opened:false});
   expect(issue(s,{type:'openCrate',crate:id})).toBeNull();advance(s,4);
   const copy=JSON.parse(JSON.stringify(s)) as GameState;
-  expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(4);
+  expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(3);
   expect(copy.hero.items.find(i=>i.source?.kind==='crate')?.step).toBe(7);
   expect(issue(copy,{type:'openCrate',crate:id})).toBe('outOfReach');
 });

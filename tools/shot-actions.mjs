@@ -20,7 +20,7 @@ function storeroom() {
     {a:2,b:3,kind:'door'},{a:1,b:4,kind:'wall'}];
   assert.equal(issue(s,{type:'pickUp',item:grant(s,'pickaxe').id}),null);
   observe(s);
-  assert.equal(east.knowledge,'detected');
+  assert.equal(east.knowledge,'scouted');
   return s;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -110,7 +110,7 @@ await capture('p08-actions',13,legacy,async({open,folder,summary,clock})=>{
   await p.click('[data-thing="edge-0-1"]');await approach(p);assert.equal(await p.evaluate(()=>window.__game.state().act.order.method),'pickaxe');
   await snap('02-working');await selectRoom(p,1,5);await approach(p);
   await p.click('[data-thing="edge-1-2"]');await approach(p);await snap('03-door-choices');
-  assert.deepEqual(await p.$$eval('.door-choices button',els=>els.map(e=>e.ariaLabel)),['Look first','Board up']);
+  assert.deepEqual(await p.$$eval('.door-choices button',els=>els.map(e=>e.ariaLabel)),['Board up']);
   await p.click('[aria-label="Board up"]');await p.evaluate(()=>window.__game.advance(8));await frames(p);
   assert.ok(await p.evaluate(()=>window.__game.state().edges.find(e=>e.b===2).barricade));
   await p.click('[data-thing="edge-1-2"]');await approach(p);await p.waitForSelector('[aria-label="Take it down"]',{visible:true});await p.click('[aria-label="Take it down"]');await p.evaluate(()=>window.__game.advance(4));

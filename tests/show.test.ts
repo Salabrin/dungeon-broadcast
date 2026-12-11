@@ -65,13 +65,13 @@ it('uses Perception alone until scouting, with unknown, range and exact threshol
   r.scouted=false;foe.kind='slime';expect(readLevel(s,r,foe)).toEqual([5,5]);
 });
 
-it('shows terrain through openings but withholds a still neighbour until identified', () => {
+it('identifies a stationary neighbour through an open line and remembers the last position', () => {
   const s=openDoorFloor(2);openRubble(s);
   const g=s.groups[0]!;s.groups=[g];g.behaviour='sit';g.at=2;
-  observe(s);expect(s.rooms[2]!.memory.present).toBe(false);
+  observe(s);expect(s.rooms[2]!.memory.present).toBe(true);
   expect(advance(s,2)).toEqual([]);
-  g.at=1;observe(s);expect(s.rooms[1]!.memory.foes).toEqual([]);
-  g.estimate=[1,3];observe(s);expect(s.rooms[1]!.memory.foes).toEqual([]);
+  g.at=1;observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
+  g.estimate=[1,3];observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
   s.rooms[1]!.scouted=true;observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
   const edge=neighbours(s,0).find(n=>n.room.id===1)!.edge;
   edge.obstacle='rubble';g.at=2;observe(s);

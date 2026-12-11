@@ -155,3 +155,4 @@ await import('./shot-fix-room.mjs');
 await import('./shot-doors.mjs');
 
 await import('./shot-play-notes.mjs');
+await import('./shot-second-play.mjs');

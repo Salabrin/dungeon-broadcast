@@ -33,12 +33,12 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
         assert.deepEqual(await p.$$eval('.door-choices button',els=>els.map(n=>n.ariaLabel)),labels);
         await snap(p,tag+'-'+state+'-choices');
       };
-      if(start==='broken') await display(start,['Look first','Board up']);
+      if(start==='broken') await display(start,['Board up']);
       else {
         if(kind==='ladder') {
           await frameEdge(p,e.a,e.b,zoom);await p.hover(rungs);await frames(p);
           assert.equal(await p.$eval('.thing-name',n=>n.textContent),'Ladder');await snap(p,tag+'-rungs');
-          await p.click(rungs);await advance(p,.1);
+          await p.click(rungs);await approach(p);
           assert.equal(await p.evaluate(()=>window.__game.state().hero.at),e.a);
           await p.waitForSelector(choice('Open'));
           await selectRoom(p,e.a,4);await approach(p);
@@ -49,16 +49,8 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
         await snap(p,tag+'-peep');
         await p.waitForSelector(choice('Open'));
         await p.click(choice('Open'));await advance(p,.75);
-        await display('open',['Look first','Close','Board up']);
-        if(kind==='ladder') {
-          await p.hover(choice('Look first'));await frames(p);
-          assert.equal(await p.$eval('.thing-name',n=>n.textContent),'Look first');
-          await snap(p,tag+'-look-first');
-          const uses=await p.evaluate(()=>window.__game.state().hero.scoutUses);
-          await p.click(choice('Look first'));await frames(p);
-          assert.equal(await p.evaluate(()=>window.__game.state().hero.scoutUses),uses+1);
-          await p.click(sel);await approach(p);
-        }
+        await display('open',['Close','Board up']);
+        assert.equal(await p.$(choice('Look first')),null);
         await p.click(choice('Close'));await advance(p,.375);
         assert.equal(await p.evaluate(()=>!!window.__game.state().swing),true);
         assert.equal(await p.$('.work-count:not([hidden])'),null);

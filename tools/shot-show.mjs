@@ -21,7 +21,11 @@ function playedRooms(){
           issue(copy,{type:'search',room:r.id});advance(copy,15);
           if(copy.rooms[r.id].searched) result.search[r.mark]=structuredClone(s);
         }
-        if(!r.searched && r.hunch && r.mark!=='bare' && !result.hunch[r.hunch]) result.hunch[r.hunch]=structuredClone(s);
+        for(const roll of r.containerChecks?.rolls ?? []) {
+          if(!roll.mark || result.hunch[roll.mark] || r.searched || r.openOrder?.includes(roll.index)) continue;
+          const sample=structuredClone(s);advance(sample,4);
+          if(sample.hero.at===r.id && sample.act.type!=='fight') result.hunch[roll.mark]=sample;
+        }
         if(r.direction!==null && !result.hunch.direction) result.hunch.direction=structuredClone(s);
         if(!result.drop && r.mark==='cluttered' && !check(s,{type:'search',room:r.id})){
           const copy=structuredClone(s);issue(copy,{type:'search',room:r.id});

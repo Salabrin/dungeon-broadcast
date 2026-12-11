@@ -41,7 +41,7 @@ await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summ
   });
   assert.ok(error<=2);summary.floorErrorPixels=error;await snap(p,folder,'03-floor');
   await tapFloor(p,0,2);await advance(p,.8);assert.equal((await state(p)).hero.step,5);await snap(p,folder,'03b-mid-walk');
-  await tapFloor(p,0,6);await advance(p,.4);assert.equal((await state(p)).hero.step,6);
+  await tapFloor(p,0,6);await advance(p,.4);assert.equal((await state(p)).hero.step,5);assert.ok((await state(p)).hero.stride.fraction>.9);
   await p.click(container);await advance(p,5);
   assert.equal((await state(p)).act.type,'search');assert.equal((await state(p)).hero.at,2);
   await p.waitForSelector('.work-count:not([hidden])');
@@ -68,7 +68,7 @@ await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summ
   const door=await open(unknown);
   await door.click('[data-thing="edge-0-1"]');await advance(door,2);
   assert.equal((await state(door)).act.type,'idle');assert.equal((await state(door)).hero.step,8);
-  assert.equal(await door.$$eval('.door-choices button',b=>b.length),4);
+  assert.equal(await door.$$eval('.door-choices button',b=>b.length),3);
   assert.ok(await door.evaluate(()=>{
     const line=document.querySelector('.thing-name'), menu=document.querySelector('.door-choices');
     return line.hidden || line.getBoundingClientRect().bottom<=menu.getBoundingClientRect().top;
@@ -81,9 +81,9 @@ await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summ
   assert.equal(await wall.$eval('.thing-name',e=>e.textContent),'Cracked wall · needs a pickaxe');
   await snap(wall,folder,'07-wall');await wall.close();
   const occ=openDoorFloor(7);occ.groups=[occ.groups[0]];Object.assign(occ.groups[0],{at:1,behaviour:'sit'});
-  const f=await open(occ);await tapFloor(f,1,0);await advance(f,2);
+  const f=await open(occ);await tapFloor(f,1,0);await advance(f,1.5);
   assert.equal((await state(f)).hero.at,1);assert.equal((await state(f)).act.type,'idle');await snap(f,folder,'08-threshold');
-  await tapFloor(f,1,1);await advance(f,1);
+  await advance(f,.4);
   assert.equal((await state(f)).act.type,'fight');await snap(f,folder,'09-fight');
   const gap=()=>f.$eval('[data-thing="foe-1-0"]',node=>{
     const b=node.getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect();

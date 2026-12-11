@@ -21,7 +21,7 @@ function load(): GameState | null {
     if((saved.roomFix ?? 0)<2 && saved.state.act.type==='camp') {
       saved.state.hero.stamina+=RULES.campCost;
     }
-    observe(saved.state);
+    if((saved.roomFix ?? 0)<2) observe(saved.state);
     return saved.state;
   } catch { return null; }
 }

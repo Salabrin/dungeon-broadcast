@@ -109,6 +109,19 @@ describe('a living floor', () => {
         }
         events.length = 0;
         roomThought(s,room,events);
+        if(room.containerChecks){
+          const rolls=room.containerChecks.rolls;
+          const won=room.searchRoll<RULES.searchChance[room.mark]+s.hero.searchSkill*RULES.searchSkillBonus;
+          for(const {index,mark} of rolls){
+            const reward=index===room.id%rolls.length || index===0 && room.pouchCache || index===1 && !!room.searchDraught;
+            if(mark==='worth') expect(reward && won).toBe(true);
+            if(mark==='empty') expect(reward && room.searchRoll<RULES.searchChance[room.mark]+RULES.maxSearchSkill*RULES.searchSkillBonus).toBe(false);
+          }
+          if(rolls.some(d=>d.mark)) hits++;else {misses++;expect(events).toEqual([]);}
+          s.hero.stamina=100;expect(issue(s,{type:'search',room:room.id})).toBeNull();
+          expect(advance(s,6)).toContainEqual({type:'searched',room:room.id,found:won});
+          continue;
+        }
         if (!room.hunch) { misses++; expect(events).toEqual([]); continue; }
         hits++;
         if (room.hunch === 'empty') s.hero.searchSkill = RULES.maxSearchSkill;

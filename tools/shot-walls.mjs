@@ -17,7 +17,11 @@ function checkpoints() {
         for(const e of s.edges.filter(e=>e.obstacle && [e.a,e.b].includes(from))) {
           const to=e.a===from?e.b:e.a;
           const method=check(s,{type:'edge',from,to,method:'pickaxe'})===null?'pick':'hands';
-          if(!check(s,{type:'edge',from,to,method:'hands'})) record(e.kind+'-'+method,to);
+          const trial=structuredClone(s);
+          if(issue(trial,{type:'edge',from,to,method:method==='pick'?'pickaxe':'hands'})) continue;
+          while(trial.act.type==='walk') advance(trial,.1);
+          advance(trial,3);
+          if(trial.act.type==='work') record(e.kind+'-'+method,to);
         }
         for(const r of s.rooms.filter(r=>solidWall(s,from,r.id))) {
           const why=check(s,{type:'edge',from,to:r.id,method:'pickaxe'});

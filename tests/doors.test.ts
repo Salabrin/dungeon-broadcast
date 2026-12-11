@@ -65,7 +65,7 @@ it.each(['door','ladder'] as const)('the shut %s hides sight and stops a walk at
   expect(advance(s,8)).toContainEqual({type:'doorStop',room:b.id});
   expect([s.hero.at,s.hero.step,e.door!.state]).toEqual([a.id,edgeStep(a,b),'shut']);
   order('open');advance(s,.75);expect(b.visible).toBe(true);
-  order('close');advance(s,.75);expect([b.visible,b.knowledge]).toEqual([false,'detected']);
+  order('close');advance(s,.75);expect([b.visible,b.knowledge]).toEqual([false,'scouted']);
 });
 
 it.each([false,true])('both swings commit at exactly .75 s, cancel on another order and cost nothing (fight %s)',fight=>{
@@ -228,6 +228,8 @@ it.each(['door','hatch','barricade'] as const)('reports the actual %s when a vis
 
 it('offers look, close and boards on the open hatch, with look aimed through it',()=>{
   const {s,a,b,e}=face('ladder');e.door!.state='open';observe(s);
+  expect(doorwayChoices(s,a.id,b.id).map(c=>c.label)).toEqual(['Close','Board up']);
+  const g=createGame(7).groups[0];g.at=b.id;g.foes[0].kind='warden';s.groups=[g];observe(s);
   const choices=doorwayChoices(s,a.id,b.id);
   expect(choices.map(c=>c.label)).toEqual(['Look first','Close','Board up']);
   expect(choices[0].order).toEqual({type:'scout',from:a.id,room:b.id});
