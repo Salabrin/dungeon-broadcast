@@ -59,6 +59,22 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
       await p.close();
     }
   }
+  // A known level removes the look choice. An unreadable level across an open
+  // hatch still has the original hover, click and scouting-practice checks.
+  for(const zoom of [.62,1.55]) {
+    const {s,a,b}=fixture('ladder','open'),g=createGame(7).groups[0];
+    Object.assign(g,{at:b.id,from:b.id,behaviour:'sit',estimate:null});g.foes[0].kind='warden';
+    s.groups=[g];s.rng.s=1;observe(s);
+    const p=await open(s);await frameEdge(p,a.id,b.id,zoom);
+    await p.click(edgeSelector(a.id,b.id));await approach(p);
+    await p.hover(choice('Look first'));await frames(p);
+    assert.equal(await p.$eval('.thing-name',n=>n.textContent),'Look first');
+    await snap(p,'hatch-'+zoom+'-look-first');
+    const uses=await p.evaluate(()=>window.__game.state().hero.scoutUses);
+    await p.click(choice('Look first'));await frames(p);
+    assert.equal(await p.evaluate(()=>window.__game.state().hero.scoutUses),uses+1);
+    await p.close();
+  }
   const quiet=fixture('door');
   quiet.s.rng.s=12;
   const quietPage=await open(quiet.s);
