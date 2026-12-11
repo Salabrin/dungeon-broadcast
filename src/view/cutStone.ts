@@ -30,7 +30,7 @@ function planks(c:Brush,side:number) {
   shape(c,'M13 -1l9-41 4 1-8 41Z','#a17b4e',grain,1);c.restore();
 }
 
-type Face = {closedSide:'upper'|'lower'|null; leaf:boolean; slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
+type Face = {farSeen:boolean; farRemembered:boolean; closedSide:'upper'|'lower'|null; leaf:boolean; slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
 function opening(c:Brush,f:Face) {
   const rim=f.frame;
   if(!f.slab) {
@@ -56,12 +56,16 @@ function opening(c:Brush,f:Face) {
     c.restore();
     const top=f.closedSide!=='lower' && f.upper && !f.blocked && !f.rubble?-22:24;
     const bottom=f.closedSide==='upper'?0:f.lower?166:24;
-    if(top<bottom) {
+    function railsBetween(top:number,bottom:number,remembered=false) {
+      if(top>=bottom) return;
       const rails=new Path2D();rails.moveTo(-9,top);rails.lineTo(-9,bottom);
       rails.moveTo(9,top);rails.lineTo(9,bottom);
       for(let y=top+9;y<bottom-3;y+=13){rails.moveTo(-9,y);rails.lineTo(9,y);}
-      c.strokeStyle=f.blocked?'#907549':'#d5ab62';c.lineWidth=3;c.stroke(rails);
+      c.strokeStyle=remembered?'#83785f':f.blocked?'#907549':'#d5ab62';c.lineWidth=3;c.stroke(rails);
     }
+    railsBetween(top,bottom);
+    if(f.farSeen && f.closedSide==='upper' && f.lower) railsBetween(24,166,f.farRemembered);
+    if(f.farSeen && f.closedSide==='lower' && f.upper) railsBetween(-22,0,f.farRemembered);
     if(!f.leaf && !f.broken && !f.blocked && !f.rubble && f.upper)
       shape(c,'M-17 -1l-24-18 -3 4L-20 3Z',wood,grain,1.5);
     if(f.rubble) pile(c,-5,2,.7);
@@ -89,10 +93,11 @@ export class Openings {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
     const lowerFace=first.row!==last.row && (near===last || !known(first));
-    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle && !knowsContents(lowerFace?first:last)
+    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle
       ? lowerFace?'lower':'upper' : null;
     const lidY=lowerFace?24:0;
-    const f:Face={closedSide,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
+    const far=lowerFace?first:last;
+    const f:Face={closedSide,farSeen:!!closedSide && knowsContents(far),farRemembered:!!closedSide && !far.inSight,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
       spill:first.row===last.row && edge.door?.state!=='shut' && !edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};

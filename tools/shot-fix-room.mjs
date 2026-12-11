@@ -77,7 +77,7 @@ await capture('p15-fix-1',13,{v:11,state:room()},async({open,folder,summary,cloc
     assert.equal(await battle.evaluate(()=>!!window.__game.state().act.removal),false);
     await tap(battle,remove);assert.equal(await battle.evaluate(()=>window.__game.state().act.removal.order.method),'remove');
     await battle.close();
-    const s=room(),e=s.edges.find(e=>e.kind==='ladder' && !e.obstacle);
+    const s=room(),e=s.edges.find(e=>e.kind==='ladder' && !e.obstacle);s.groups=[];
     for(const id of [e.a,e.b]) Object.assign(s.rooms[id],{knowledge:'cleared',visited:true,sealed:false});
     s.hero.at=e.a;s.hero.step=edgeStep(s.rooms[e.a],s.rooms[e.b]);observe(s);
     issue(s,{type:'go',room:e.b,step:edgeStep(s.rooms[e.b],s.rooms[e.a])});advance(s,1.2);

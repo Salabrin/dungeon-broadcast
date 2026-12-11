@@ -53,10 +53,11 @@ it('searches a bare floor at full cost and leaves it marked when the passage ope
 
 it('uses Perception alone until scouting, with unknown, range and exact thresholds', () => {
   const s=openDoorFloor(1), r=s.rooms[1]!, foe=s.groups[0]!.foes[0]!;
-  foe.kind='imp'; foe.level=5; s.hero.scoutSkill=3;
+  // Check the unaided reading of a foe outside the line, then a trained reading.
+  r.readOnApproach=false;foe.kind='imp'; foe.level=5; s.hero.scoutSkill=3;
   expect(readLevel(s,r,foe)).toBeNull();
   for(const id of ['lampcap','pendant']) issue(s,{type:'wear',item:grant(s,id).id});
-  const range=readLevel(s,r,foe)!;
+  r.readOnApproach=false;const range=readLevel(s,r,foe)!;
   expect(range[0]).toBeLessThanOrEqual(5);expect(range[1]).toBeGreaterThanOrEqual(5);
   expect(range[1]-range[0]).toBe(3);
   r.scouted=true;
