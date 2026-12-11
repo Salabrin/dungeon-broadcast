@@ -4,10 +4,10 @@ import {campControl as copy,REFUSAL} from './strings';
 export function createCampControl(state:()=>GameState,order:(o:Order)=>void){
   const root=document.querySelector<HTMLElement>('#camp-control')!;
   const button=root.querySelector<HTMLButtonElement>('#camp-button')!;
-  const question=root.querySelector<HTMLElement>('#camp-question')!;
+  const question=document.querySelector<HTMLElement>('#camp-question')!;
   const reason=root.querySelector<HTMLElement>('#camp-reason')!;
-  const make=root.querySelector<HTMLButtonElement>('#make-camp')!;
-  const cancel=root.querySelector<HTMLButtonElement>('#cancel-camp')!;
+  const make=question.querySelector<HTMLButtonElement>('#make-camp')!;
+  const cancel=question.querySelector<HTMLButtonElement>('#cancel-camp')!;
   question.querySelector('strong')!.textContent=copy.question;
   make.textContent=copy.make;cancel.textContent=copy.cancel;
   let asked:{room:number;step:number}|undefined;
@@ -28,10 +28,7 @@ export function createCampControl(state:()=>GameState,order:(o:Order)=>void){
     if(s.act.type==='camp') order({type:'stop'});
     else if(asked){dismiss();order({type:'camp',room:s.hero.at});}
     else {asked={room:s.hero.at,step:s.hero.step};question.hidden=false;
-      const bounds=document.querySelector('#map')!.getBoundingClientRect(),anchor=root.getBoundingClientRect();
-      const left=Math.max(bounds.left+4,Math.min(anchor.left,bounds.right-question.offsetWidth-4));
-      question.style.left=(left-anchor.left)+'px';question.style.transform='none';
-      button.setAttribute('aria-expanded','true');}
+      button.setAttribute('aria-expanded','true');make.focus({preventScroll:true});}
     refresh();
   }
   button.onclick=()=>{if(!asked) press();};

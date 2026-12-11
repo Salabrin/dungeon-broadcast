@@ -70,7 +70,13 @@ await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,
     const first=()=>mode==='key'?p.keyboard.press('c'):tap('#camp-button');
     const second=()=>mode==='key'?p.keyboard.press('c'):tap('#make-camp');
     assert.equal(await p.$eval('#camp-button',b=>b.disabled),false);await shot(p,'camp-'+mode+'-enabled');
-    await first();await frames(p);assert.equal((await state(p)).hero.supplies,3);await shot(p,'camp-'+mode+'-question');
+    await first();await frames(p);assert.equal((await state(p)).hero.supplies,3);
+    const [question,chip,map]=await Promise.all(['#camp-question','#viewer-chip','#map'].map(async selector=>
+      (await p.waitForSelector(selector,{visible:true})).boundingBox()));
+    assert.ok(question.y>=chip.y+chip.height,mode+' camp question covers the viewer count');
+    assert.ok(question.x>=map.x && question.x+question.width<=map.x+map.width &&
+      question.y>=map.y && question.y+question.height<=map.y+map.height,mode+' camp question leaves the map');
+    await shot(p,'camp-'+mode+'-question');
     await tap('#camp-button');assert.equal((await state(p)).hero.supplies,3);assert.equal(await p.$eval('#camp-question',e=>e.hidden),false);
     await tap('#cancel-camp');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
     await first();await p.keyboard.press('Escape');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);

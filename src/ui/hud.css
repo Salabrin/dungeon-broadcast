@@ -134,9 +134,11 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 
 #camp-control{position:relative;z-index:10}
 #camp-button:disabled{opacity:.5;pointer-events:none}
-#camp-question,#camp-reason{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:210px;background:#191e27;color:var(--text);border:1px solid #786d57;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px #08090d88}
+#camp-question,#camp-reason{position:absolute;top:calc(100% + 4px);width:max-content;max-width:210px;background:#191e27;color:var(--text);border:1px solid #786d57;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px #08090d88}
+#camp-question{right:8px;max-width:min(210px,calc(100% - 16px))}
+#viewer-chip[aria-expanded=true]~#camp-question{translate:0 var(--card-height)}
 #camp-question div{display:flex;gap:6px;margin-top:6px}
 #camp-question button{cursor:pointer;padding:4px 8px}
-#camp-reason{display:none;pointer-events:none}
+#camp-reason{left:50%;transform:translateX(-50%);display:none;pointer-events:none}
 #camp-control:is(:hover,:focus-within) #camp-reason:not(:empty){display:block}
-@media(max-width:600px){#camp-question,#camp-reason{left:0;transform:none}}
+@media(max-width:600px){#camp-reason{left:0;transform:none}}
