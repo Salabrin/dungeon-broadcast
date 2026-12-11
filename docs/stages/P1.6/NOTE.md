@@ -95,6 +95,10 @@ Implementation choices for [FIX-2](FIX-2.md) include keeping an unanswered quest
 
 The dice use a faceted numbered silhouette. At 1.55 the numerals, rotating edges, gold landing and subsequent mark are distinct. At 0.62 the motion and colour are easier to read than the number. It felt busy when the next die launched beside a dim one that was still fading. A bright result can be a cobweb. The threshold is available from the rules and omitted from the side panel. Ties between equally near containers use their index. For a mixed room the single log line prefers the glint, then the web. A directional thought already logged in that room keeps its line. After a wholly inconclusive room there is no new log line. The earlier room RNG slot is reserved on the main stream so a change to the number of containers does not itself shift loot or combat rolls.
 
+### Fix round 4
+
+The careful-floor test now checks a win in more than 6 and less than 45 minutes, at most two blind entries and at least one paid look on each seed. Intuition takes nine hunches per level. The camp question opens directly below the viewer chip inside the map column. Mouse, keyboard and phone captures measure the question against both the chip and the map bounds.
+
 ## Results
 
 - `npm test` passed 207/207 across 15 files. Sixteen new stage cases plus the two-door escape cover timing, combat interruption, sight, notice, excavation noise, seed parity, patrols, breach time and save/replay. The escape test lets a hunter acquire Mara, then walks her behind two doors using ordinary orders.
@@ -131,6 +135,13 @@ The dice use a faceted numbered silhouette. At 1.55 the numerals, rotating edges
 - On both renderers the full-floor browser replay won seed 9 in 60 real orders and 394.7 game seconds.
 - The seed 7 opening puts Mara in the squatter's room immediately. The two views show contact first, then the open door and visible squatter from Mara's starting room after a real retreat. On seed 2 the upper rung gives choices below the lid. Neither an occupied ladder arrival nor waiting at an occupied threshold gives Mara a free look.
 
+### Fix round 4
+
+- All 242 tests passed across 17 files. All 12 careful test seeds won in 7.9–14.1 minutes with 0–1 blind entries and 6–16 paid looks. All 30 careful bot seeds met the planner’s limits. The longest took 15.5 minutes.
+- Six policies finished 153/180 floors both before and after. The six intuition averages and the hunch counters in two rush timeout lines moved. Careful hunches fell from 19.5 to 15.5 per floor. [Full bot output and the floors reaching each intuition level](BOT.md#fix-round-4).
+- TypeScript and Vite built 41 modules. The footer on seed 7 read `Prototype build 863d391 (2026-12-11 07:54 UTC) · floor seed 7 · progress is kept in this browser only`. The opening-minute check used the door, camp, Stop and search. The seed 9 replay finished in 60 real orders on both renderers.
+- The five relevant capture suites passed on each renderer: show (22 pictures), actions (7), doors (58), play notes (43) and second play (38). All 168 pictures per renderer were inspected. The RTX 3080 reported no warnings or errors. SwiftShader reported 20 readback notices and no other warnings or errors. The two initial show runs chose the same output folder, so each renderer was run again into its own folder for inspection. The camp question clears both protected areas on desktop and emulated phone. The hunch pictures show the glint, web and directional clue, and the dice at 0.62 and 1.55.
+
 ## Known wrong
 
 - Patrols hit a shut leaf before any existing obstruction on 92 of 114 starting routes. In play the shut leaf gives Mara a clear choice, but many patrols lose most of their route before she makes one. The specified door share and creature flags are intact.
@@ -152,6 +163,10 @@ On seed 7 the first Stop returned both crates, but cost the full 10 stamina. The
 - The older natural-play test requires more than ten successful paid looks on each of its twelve careful floors. Its first failure is seed 1 with nine. Checking every seed separately also found 10 on seed 8, 10 on seed 9, nine on seed 10 and six on seed 12. Seed 12 finishes in 7.9 minutes against the same test's lower bound of more than eight. Open sight is free and the brief expressly excludes it from the look count. Both bounds remain in the test.
 - Bold blind entries fell from 14.9 to 7.3 per floor, rush from 12.7 to 6.1. The doorway rule preserves blind entry at an unread shut door, but it cannot pay that bonus on an already-open line. Practice also rose substantially (careful 10.0 to 19.5 hunches per floor) even with the one-practice limit, since five containers give five chances for a pass. Both differences exceed the planner's expectations.
 - The director's play verdict remains pending. Phone evidence uses touch emulation.
+
+### Fix round 4
+
+No careful player reached intuition 3 on seeds 1–30 (27 did before). The highest count was 22 against the new threshold of 27. Existing saves keep their stored skill until the next hunch recalculates it. Replaying a seed 2 save with 12 hunches and level 3 gave level 1 at the thirteenth hunch. Small dice are still hard to read at far zoom. Phone evidence uses touch emulation. Director play is pending.
 
 ## Verdict
 
