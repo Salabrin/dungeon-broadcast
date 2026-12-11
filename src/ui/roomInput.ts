@@ -1,4 +1,4 @@
-import {check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
 import {failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
@@ -22,7 +22,7 @@ export function doorwayChoices(s:GameState,from:number,to:number) {
   if(edge.door?.state==='shut') return [toggle('open'),{label:names.peep,symbol:'◉',order:{type:'scout',from,room:to} as Order},board];
   if(s.rooms[to].knowledge==='unknown' && edge.kind!=='ladder') choices.push({label:names.go,symbol:'→',
     order:{type:'go',through:from,room:to,step:edgeStep(s.rooms[to],s.rooms[from])}});
-  choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
+  if(s.rooms[to].memory.foes.some(f=>!readLevel(s,s.rooms[to],f))) choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
   if(edge.door?.state==='open') choices.push(toggle('close'));
   choices.push(board);
   return choices;
@@ -170,7 +170,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
       }
       const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
-      const key=[from,to,!!edge.barricade,edge.door?.state,dest.knowledge].join('/');
+      const key=[from,to,!!edge.barricade,edge.door?.state,dest.knowledge,dest.memory.lo,dest.memory.kind,s.hero.scoutSkill].join('/');
       if(menuKey!==key){menuKey=key;menu.replaceChildren();
         const option=(label:string,symbol:string,o:Order)=>{
           const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;

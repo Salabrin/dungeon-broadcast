@@ -29,6 +29,7 @@ export const RULES = {
   giveUpRange: 4,
   hunchRangeBonus: 2,
   hunchChance: [0.25, 0.40, 0.55, 0.70],
+  dieSides: 20, dieTumble: .5, dieBright: .35, dieDim: 1,
   hunchesPerSkill: 4,
   cols: 14,
   rows: 3,

@@ -8,7 +8,7 @@ import { ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
-import type { After, EdgeWork, GameEvent, GameState, Order, Refusal, Room, RoomId } from './types';
+import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room, RoomId } from './types';
 
 /**
  * The one authoritative simulation. It knows nothing about the screen.
@@ -67,8 +67,14 @@ export const searchChance = (s: GameState, room: Room): number =>
 
 export const containerCount = (room: Room) => RULES.containers[room.mark];
 const searchSteps = (room: Room) => Math.max(1, containerCount(room));
-export function searchHunch(room:Room) {
+export function searchHunch(room:Room,index?:number) {
   if(room.searched) return null;
+  if(room.containerChecks) {
+    const opened=room.openOrder ?? Array.from({length:room.opened},(_,i)=>i);
+    const remaining=room.containerChecks.rolls.filter(r=>!opened.includes(r.index));
+    if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
+    return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
+  }
   if(room.hunch!=='worth' || !room.opened) return room.hunch;
   const steps=searchSteps(room);
   return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
@@ -128,6 +134,10 @@ function destination(s:GameState,o:Order):Destination|null {
     }
   } else if(o.type==='edge') {
     room=o.from; step=edgeStep(s.rooms[room]!,s.rooms[o.to]!); after=o;
+    if(o.method==='open' && o.unreadGroup===undefined) {
+      const group=groupAt(s,o.to);
+      after={...o,unreadGroup:group && !group.estimate?group.home:-1};
+    }
   } else if(o.type==='scout' || o.type==='dig') {
     const path=o.type==='scout' && o.from!==undefined
       ? (neighbours(s,o.from).some(n=>n.room.id===o.room)?route(s,s.hero.at,o.from):null)
@@ -299,7 +309,9 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
   }
   if (order.type === 'edge') {
     if(order.method==='open' || order.method==='close') {
-      s.swing={from:order.from,to:order.to,method:order.method,end:s.time+s.carry+RULES.doorTime};
+      const target=groupAt(s,order.to);
+      const blind=!!target && (!target.estimate || order.unreadGroup===target.home);
+      s.swing={blind,from:order.from,to:order.to,method:order.method,end:s.time+s.carry+RULES.doorTime};
       if(!fighting(s)) s.act={type:'work',order,duration:RULES.doorTime,t:0};
       return null;
     }
@@ -343,7 +355,7 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
     const order = {type:'edge', from:h.at, to:after.room, method:'pickaxe'} as const;
     if (issue(s,order,events) === null) events.push({type:'digStart',room:after.room});
   }
-  else if (!check(s,{type:'camp',room:h.at})) { spend(s, RULES.campCost, events); h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
+  else if (!check(s,{type:'camp',room:h.at})) { h.supplies -= RULES.campSupplies; s.act = { type: 'camp', t: 0 }; }
   else s.act = { type: 'idle' };
 }
 
@@ -398,26 +410,37 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
   while (bank >= RULES.step - 1e-9 && !s.won) {
     bank -= RULES.step;
     s.time += RULES.step;
-    finishSwing(s,s.time);
     const first = events.length;
+    finishSwing(s,s.time,events);
     const inFight = fighting(s), walking=s.act.type==='walk';
     tick(s, RULES.step, events);
     updateViewers(s, events, first, inFight, walking);
     if (!fighting(s) && (inFight || s.act.type==='ko')) releaseCrates(s);
   }
   s.carry=bank;
-  finishSwing(s,s.time+s.carry);
+  const first=events.length;
+  finishSwing(s,s.time+s.carry,events);
+  if(events.length>first) updateViewers(s,events,first,false,false,false);
   return events;
 }
 
-function finishSwing(s:GameState,now:number) {
+function finishSwing(s:GameState,now:number,events:GameEvent[]) {
   const swing=s.swing;
   if(!swing || now+1e-9<swing.end) return;
   const edge=edgeBetween(s,swing.from,swing.to);
   if(edge?.door && edge.door.state!=='broken' && !edge.barricade) {
+    const group=groupAt(s,swing.to);
+    const engage=edge.door.state==='shut' && swing.method==='open' && group?.foes.some(f=>f.hp>0) && !fighting(s);
     edge.door.state=swing.method==='open'?'open':'shut';
     delete edge.door.attack;
-    observe(s);
+    if(engage && group) {
+      const room=s.rooms[swing.to];
+      s.hero.step=edgeStep(room,s.rooms[swing.from]);s.hero.at=room.id;delete s.hero.ladder;
+      room.stoodAt|=1<<s.hero.step;
+      const blind=!!swing.blind || !group.estimate;
+      arrive(s,room,events);
+      startEngagement(s,group,blind,events);
+    } else observe(s);
   }
   delete s.swing;
   if(s.act.type==='work') s.act={type:'idle'};
@@ -438,6 +461,31 @@ function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[])
   return true;
 }
 
+function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[]) {
+  const alive=group.foes.filter(f=>f.hp>0);
+  if(blind) s.stats.blind++;
+  delete group.blindEntry;delete group.approachTime;
+  events.push({type:'enter',room:group.at,foes:alive.length,kind:alive[0].kind,blind});
+  s.act={type:'fight',t:0};
+}
+
+function approachHero(s:GameState,dt:number,events:GameEvent[]) {
+  const g=groupAt(s,s.hero.at);
+  if(!g || !g.foes.some(f=>f.hp>0) || fighting(s) || s.act.type==='ko' || s.act.type==='walk' && s.act.leavingFight) return;
+  const alive=g.foes.filter(f=>f.hp>0);
+  const distance=(f:typeof alive[number])=>s.hero.step-(f.step ?? RULES.steps/2);
+  const near=()=>alive.some(f=>Math.abs(distance(f))<=RULES.engage);
+  if(!near()){
+    g.approachTime=(g.approachTime ?? 0)+dt;
+    const pace=RULES.walkTime/RULES.steps*(exhausted(s)?2:1);
+    if(g.approachTime+1e-9<pace) return;
+    g.approachTime-=pace;
+    for(const f of alive) f.step=(f.step ?? RULES.steps/2)+Math.sign(distance(f));
+    readOccupants(s,s.rooms[g.at],true);
+  }
+  if(near()) startEngagement(s,g,!!g.blindEntry,events);
+}
+
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
   const h = s.hero;
   const arrival = moveGroups(s, events);
@@ -451,6 +499,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
     return;
   }
+  approachHero(s,dt,events);
   const act = s.act;
   switch (act.type) {
     case 'work':
@@ -509,17 +558,15 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
         room.stoodAt |= 1<<h.step;
         if(stride.room!==h.at) {
+          const departed=groupAt(s,h.at);
+          if(departed){placeGroup(s,departed);delete departed.approachTime;}
           act.via=h.at; act.path.shift(); h.at=room.id; act.leavingFight=false;
           if(group && !group.estimate) group.blindEntry=true;
           arrive(s,room,events);
           if(!group && room.knowledge!=='cleared') clearRoom(s,room,events);
         }
         if(!act.leavingFight && group?.foes.some(f=>f.hp>0 && Math.abs((f.step ?? RULES.steps/2)-h.step)<=RULES.engage)) {
-          const alive=group.foes.filter(f=>f.hp>0);
-          const blind=!!group.blindEntry; delete group.blindEntry;
-          if(blind) s.stats.blind++;
-          events.push({type:'enter',room:room.id,foes:alive.length,kind:alive[0]!.kind,blind});
-          s.act={type:'fight',t:0};
+          startEngagement(s,group,!!group.blindEntry,events);
         }
       }
       return;
@@ -567,6 +614,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'camp': {
       act.t += dt;
       if (act.t + 1e-9 < RULES.campTime) return;
+      spend(s,RULES.campCost,events);
       s.rooms[h.at]!.camp = true;
       s.rooms[h.at]!.campStep=h.step;
       events.push({ type: 'campBuilt', room: h.at });

@@ -348,6 +348,25 @@ export class FloorScene extends Phaser.Scene {
         name:names[key as keyof typeof names],order:{type:'search',room:room.id,container:i}});
       this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
       const shake=s.act.type==='search' && s.hero.at===room.id && i===s.act.container ? Math.sin(s.act.t*21) : 0;
+      const checks=room.containerChecks;
+      const rank=checks?.rolls.findIndex(r=>r.index===i) ?? -1;
+      const roll=checks?.rolls[rank];
+      let hunch=searchHunch(room,i);
+      if(checks && roll && !opened) {
+        const elapsed=s.time+s.carry-checks.at-rank*RULES.dieTumble;
+        const hold=roll.mark?RULES.dieBright:RULES.dieDim;
+        if(elapsed<RULES.dieTumble+hold) {
+          hunch=null;
+          if(elapsed>=0) {
+            const air=elapsed<RULES.dieTumble && !this.reducedMotion.matches;
+            const phase=Math.min(1,elapsed/RULES.dieTumble);
+            const lift=air?Math.sin(Math.PI*phase)*20:0;
+            const opacity=Math.min(1,(RULES.dieTumble+hold-elapsed)/.22);
+            const tone=air?'air':roll.mark?'bright':'dim';
+            this.art.draw('die-'+tone+'-'+roll.face,cx,ground-48-lift,opacity,air?(phase-1)*280:0,7);
+          }
+        }
+      }
       this.art.draw(key+(opened?'-open':''),cx+2*shake,ground-15,light*(opened || hunch==='empty' ? .7 : 1),5*shake,4,this.ink('container-'+room.id+'-'+i),!this.reducedMotion.matches);
       if(!opened && hunch) {
         addMark(hunch==='worth'?'glint':'web',cx,ground-31,living.thought[hunch],0,hunch==='worth'?pulse:1,{type:'search',room:room.id,container:i});

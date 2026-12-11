@@ -2,7 +2,7 @@ import { placeGroup } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
 import { ITEMS, BOSS, FOES, FAMILY } from './content';
-import { next, pick } from './rng';
+import { int, next, pick } from './rng';
 import { RULES } from './rules';
 import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './types';
 
@@ -117,10 +117,11 @@ export function observe(s: GameState): void {
   for (const room of s.rooms) { room.visible = false; room.inSight = false; }
   for (const room of sightLines(s)) {
     room.visible = room.inSight = true;
-    if (room.knowledge === 'unknown') room.knowledge = 'detected';
+    room.readOnApproach=true;
+    if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
     for (const {room: other, edge} of neighbours(s, room.id, true)) if (edge.kind === 'wall') other.wallKnown = true;
 
-    readOccupants(s, room, room.id === s.hero.at);
+    readOccupants(s, room, true);
   }
 }
 
@@ -207,7 +208,7 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
   for (const g of s.groups) {
     if (attacking.has(g) || g.behaviour === 'sit' || g.due > s.time + 1e-8) continue;
     g.due = s.time + (g.behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime);
-    if (g.at === s.hero.at && (s.act.type === 'fight' || s.act.type === 'walk' || s.act.type === 'ko')) continue;
+    if (g.at === s.hero.at) continue;
     const pass = (r: Room) => !r.camp && !r.exit && !r.sealed && !groupAt(s, r.id);
     let dest: number | undefined;
     if (g.behaviour === 'patrol') {
@@ -275,17 +276,43 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
 function thought(s: GameState, room: Room, kind: 'worth' | 'empty' | 'direction', events: GameEvent[]) {
   if (next(s.rng) >= RULES.hunchChance[s.hero.intuition]!) return false;
   events.push({type:'hunch', room:room.id, thought:kind});
+  practiseHunch(s);
+  return true;
+}
+
+function practiseHunch(s:GameState) {
   s.hero.hunches++;
   s.hero.intuition = Math.min(RULES.hunchChance.length - 1, Math.floor(s.hero.hunches / RULES.hunchesPerSkill));
-  return true;
 }
 
 export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
   const base = RULES.searchChance[room.mark];
   const kind = room.searchRoll < base + s.hero.searchSkill * RULES.searchSkillBonus ? 'worth'
     : room.searchRoll >= base + RULES.maxSearchSkill * RULES.searchSkillBonus ? 'empty' : null;
-  if (kind === 'empty' && hiddenAt(s, room.id)) return;
-  if (kind && thought(s, room, kind, events)) room.hunch = kind;
+  const count=RULES.containers[room.mark];
+  const legacyRoll=kind && !(kind==='empty' && hiddenAt(s,room.id));
+  if(!count) {
+    if(legacyRoll && thought(s,room,kind!,events)) room.hunch=kind;
+    return;
+  }
+  if(room.containerChecks) return;
+  // Reserve the old room roll so independent container checks cannot shift loot or combat.
+  if(legacyRoll) next(s.rng);
+  const rng={s:(s.seed ^ Math.imul(room.id+1,0x9e3779b1))|0};
+  const target=1+RULES.dieSides-Math.round(RULES.dieSides*RULES.hunchChance[s.hero.intuition]);
+  const indices=Array.from({length:count},(_,i)=>i).sort((a,b)=>
+    Math.abs(room.containerSteps[a]-s.hero.step)-Math.abs(room.containerSteps[b]-s.hero.step) || a-b);
+  const rolls=indices.map(index=>{
+    const face=int(rng,1,RULES.dieSides);
+    const reward=index===room.id%count || (index===0 && room.pouchCache) || (index===Math.min(1,count-1) && !!room.searchDraught);
+    const mark=face<target ? null : reward ? kind : 'empty' as const;
+    return {index,face,mark};
+  });
+  room.containerChecks={at:s.time,rolls};
+  if(rolls.some(r=>r.face>=target)) practiseHunch(s);
+  const message=rolls.find(r=>r.mark==='worth') ?? rolls.find(r=>r.mark);
+  if(message?.mark && !events.some(e=>e.type==='hunch' && e.room===room.id))
+    events.push({type:'hunch',room:room.id,thought:message.mark});
 }
 
 export function arrive(s: GameState, room: Room, events: GameEvent[]) {

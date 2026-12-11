@@ -19,6 +19,7 @@ export interface Foe {
 export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
 export interface Group {
+  approachTime?:number;
   blindEntry?: boolean;
   home: RoomId;
   at: RoomId;
@@ -58,6 +59,7 @@ export interface Room {
   searchRoll: number;
   visited: boolean;
   readOnApproach?: boolean;
+  containerChecks?: {at:number; rolls:{index:number; face:number; mark:'worth'|'empty'|null}[]};
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
@@ -114,7 +116,7 @@ export interface Edge {
 
 export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
-export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; unreadGroup?:number };
 
 export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number; toolId?:number }
 
@@ -179,7 +181,7 @@ export interface Hero {
 
 export interface GameState {
   stoppedAtDoor?: RoomId;
-  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; end:number};
+  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; end:number};
   gifts: import('./gifts').Gifts;
   viewers: import('./viewers').Viewers;
   seed: number;

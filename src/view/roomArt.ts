@@ -94,6 +94,12 @@ shapes['stone-face']={w:16,h:40,parts:[['M4 2l9 1-1 11-8 1zM3 17l9-1 2 9-10 1zM4
 shapes.crack={w:22,h:40,parts:[['M10 2l3 8-5 6 5 9-4 11','','#d6dbe4',1.4],['M13 10l5-5M8 16l-6 5','','#9ca9bc',1.5]]};
 for(const [name,fill,line] of [['gate','#39415a','#8b94a8'],['gate-open','#f0d58a','#f0b64a'],['gate-grey','#424242','#909090']])
   shapes[name]={w:40,h:62,parts:[['M2 60V20a18 18 0 0 1 36 0v40z',fill,line]]};
+for (const [tone,fill,edge] of [['bright','#845612','#ffe8a6'],['dim','#39414e','#aeb7c3'],['air','#384b61','#dce7ec']]) {
+  for(let face=1;face<=20;face++) shapes['die-'+tone+'-'+face]={w:32,h:34,parts:[
+    ['M16 1L30 8v17L16 33 2 25V8Z',fill,edge,1.8],
+    ['M16 1L6 10l10 18 10-18ZM2 8l4 2h20l4-2M2 25l14 3 14-3M16 28v5','',edge,.75],
+  ]};
+}
 export class RoomArt {
   private images:Phaser.GameObjects.Image[]=[];
   private used=0;
@@ -108,6 +114,11 @@ export class RoomArt {
         if(fill){ctx.fillStyle=fill;ctx.fill(p);}
         if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width??2;ctx.stroke(p);}
         ctx.restore();
+      }
+      if(name.startsWith('die-')) {
+        ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.lineWidth=3;ctx.strokeStyle='#232832';ctx.fillStyle='#fff';
+        ctx.strokeText(name.split('-')[2],16,16);ctx.fillText(name.split('-')[2],16,16);
       }
       texture.refresh();
     }

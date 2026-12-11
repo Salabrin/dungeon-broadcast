@@ -13,9 +13,10 @@ const camp={type:'camp',room:0} as const;
 it('builds, rests and wakes on the chosen step across reload',()=>{
   const s=floor();
   expect(issue(s,camp)).toBeNull();expect(s.act.type).toBe('camp');
+  const before=s.hero.stamina;
   const copy=JSON.parse(JSON.stringify(s));
   advance(s,RULES.campTime);advance(copy,RULES.campTime);
-  expect(s).toEqual(copy);expect([s.rooms[0].camp,s.rooms[0].campStep]).toEqual([true,2]);
+  expect(s.hero.stamina).toBe(before-RULES.campCost);expect(s).toEqual(copy);expect([s.rooms[0].camp,s.rooms[0].campStep]).toEqual([true,2]);
   s.hero.step=4;expect(issue(s,{type:'rest',room:0})).toBeNull();advance(s,5);
   expect([s.hero.step,s.act.type]).toEqual([2,'rest']);
   s.hero.at=1;s.hero.step=4;s.act={type:'ko',t:0};advance(s,RULES.koTime+.2);
@@ -45,5 +46,5 @@ it.each(['stop','walk','arrival'])('refunds exactly the crates on %s',kind=>{
     const g=createGame(7).groups[0];Object.assign(g,{at:1,home:1,from:1,behaviour:'hunt',hunting:true,trail:0,due:0});
     s.groups=[g];advance(s,.1);expect(s.act.type).toBe('fight');
   } else expect(issue(s,kind==='walk'?{type:'go',room:0,step:3}:{type:'stop'})).toBeNull();
-  expect(s.hero.supplies).toBe(3);expect(s.hero.stamina).toBe(stamina-RULES.campCost);
+  expect(s.hero.supplies).toBe(3);expect(s.hero.stamina).toBe(stamina);
 });
