@@ -36,4 +36,6 @@ Standing at both doorways and the middle of every empty room (783 places), doors
 
 ## Asked as cards
 
-How far enemies see; whether a camp is seen like any other place; what a second group does when it reaches her in a fight.
+- How far enemies see along a clear line. **Answered 2026-12-11, 2:00 AM (his): "By kind, up to four rooms"**, the middle row of the table above: slime 0, rat 8, armour 8, squatter 16, warden 16, imp 24, bat 24, hound 32 steps. The other options were "By kind, shorter" and "Everyone as far as she sees".
+- Whether enemies see her while she rests at a camp. Open.
+- What a second group does when it reaches her in a fight. Open.
