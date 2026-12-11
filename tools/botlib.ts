@@ -181,7 +181,8 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
   const faces=shutFrontiers(s);
-  const unscouted = s.rooms.filter((r) => r.knowledge === 'detected' && !r.sealed && !check(s, { type: 'scout', room: r.id }));
+  const unscouted = s.rooms.filter(r=>(r.knowledge==='detected' || r.knowledge==='scouted' &&
+    !r.scouted && r.memory.foes.some(f=>!readLevel(s,r,f))) && !r.sealed && !check(s,{type:'scout',room:r.id}));
   const unseenFace=faces.find(([,to])=>s.rooms[to].knowledge==='unknown');
   if(policy!=='bold' && unseenFace &&
       unscouted.every(r=>dist(s,r.id)>=dist(s,unseenFace[0])+1) &&

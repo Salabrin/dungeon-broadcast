@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
-import {advance,atTop,check,createGame,edgeBetween,edgeStep,issue,observe,roomThought,RULES,searchHunch} from '../src/sim';
-import type {GameEvent,GameState} from '../src/sim';
+import {advance,atTop,check,createGame,edgeBetween,issue,roomThought,searchHunch} from '../src/sim';
+import type {GameEvent} from '../src/sim';
 
 it.each([false,true])('opening onto the seed 7 squatter commits contact at the swing end, peep %s',peep=>{
   const s=createGame(7),room=s.rooms[1];s.hero.step=8;s.rng.s=1;
