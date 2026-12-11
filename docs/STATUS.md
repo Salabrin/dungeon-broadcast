@@ -4,18 +4,18 @@ Updated 2026-12-11. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through fix round 2. His second [play notes](stages/P1.6/PLAY-2.md) are [fix round 3](stages/P1.6/FIX-3.md), with the builder.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through [fix round 3](stages/P1.6/FIX-3.md), his second play notes; waiting for him to play. A small [fix round 4](stages/P1.6/FIX-4.md) is written.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `511cb7c (2026-12-10 18:00 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `296b1f7 (2026-12-11 07:19 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-P1.6 at fix round 2: two like weapons on one step; the ring over each container; a shut door's leaf; C or Camp anywhere, cancel, stop; tire her out; shut and open hatches. Then doors: open, peep, board, shut one on a hunter.
+P1.6 at fix round 3: open a door and see who is inside (unpeeped, the fight starts blind at the door); climb into an occupied room and wait; peep down a hatch; tap a hatch above; tap again and again while she walks; watch the dice over the containers of a new room; start a camp and stop it.
 
 ## Known wrong
 
-- P1.6, in [fix round 3](stages/P1.6/FIX-3.md): no sight through open doors; enemies wait for her to step in; a new tap sets her back a step; hunches are per room; a hatch above is worked from the ladder's foot; a stopped camp keeps its stamina; bot numbers are off. Carried: a walked-away barricade costs its crate.
+- P1.6 ([review](stages/P1.6/REVIEW.md)): one test is red because it counts paid looks; intuition grows twice as fast; the camp question covers the viewer count (all in fix round 4). Enemies in other rooms do not react yet (P1.7). A walked-away barricade costs its crate.
 - P1.5 ([review](stages/P1.5/REVIEW.md)): she can slip through an occupied room from the ladder to the right-hand doorway; the doorway shows who is inside for nothing; a tall pile of loot can hide part of someone on its step; bold play has fewer surges and Rare crates than on main.
 - P1.4 and P1.3, carried: see their reviews ([P1.4](stages/P1.4/REVIEW.md), [P1.3](stages/P1.3/REVIEW.md)).
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small. Arriving in an empty uncleared room resets the quiet clock.
