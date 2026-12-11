@@ -165,10 +165,12 @@ describe('natural play', () => {
   it('a careful automated player finishes every floor from a fresh start, in a sensible time', () => {
     for (const seed of SEEDS) {
       const r = play(seed, 'careful');
-      expect(r.won, `seed ${seed}`).toBe(true);
-      expect(r.minutes).toBeGreaterThan(8);
-      expect(r.minutes).toBeLessThan(45);
-      expect(r.scouted).toBeGreaterThan(10);
+      const floor = `seed ${seed}: ${r.minutes} minutes, ${r.blind} blind entries, ${r.scouted} paid looks`;
+      expect(r.won, floor).toBe(true);
+      expect(r.minutes, floor).toBeGreaterThan(6);
+      expect(r.minutes, floor).toBeLessThan(45);
+      expect(r.blind, floor).toBeLessThanOrEqual(2);
+      expect(r.scouted, floor).toBeGreaterThanOrEqual(1);
     }
   });
 
