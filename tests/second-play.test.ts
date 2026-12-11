@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {advance,atTop,check,createGame,edgeBetween,issue,roomThought,searchHunch} from '../src/sim';
+import {advance,atTop,check,createGame,edgeBetween,issue,observe,readLevel,roomThought,searchHunch} from '../src/sim';
 import type {GameEvent} from '../src/sim';
 
 it.each([false,true])('opening onto the seed 7 squatter commits contact at the swing end, peep %s',peep=>{
@@ -77,4 +77,29 @@ it('rolls on an independent stream, once per container in near order and awards 
     r.openOrder=[0,2];expect(searchHunch(r,2)).toBeNull();
     const save=structuredClone(s);roomThought(s,r,events);expect(s).toEqual(save);
   }
+});
+
+it('shows the same enemy level from the doorway and inside without changing notice, time or practice',()=>{
+  const s=cleared(),g=createGame(7).groups[0];g.at=g.from=1;g.behaviour='sit';
+  g.foes[0].kind='armour';s.groups=[g];s.hero.scoutSkill=2;
+  const costs=()=>[s.time,s.rng.s,s.hero.stamina,s.hero.scoutUses,s.stats.scouted];
+  const before=costs();observe(s);const room=s.rooms[1],remote=readLevel(s,room,g.foes[0]);
+  expect(room.memory.foes).toEqual(g.foes);expect(remote).not.toBeNull();expect(s.act.type).toBe('idle');
+  s.hero.at=1;observe(s);expect(readLevel(s,room,g.foes[0])).toEqual(remote);expect(costs()).toEqual(before);
+});
+it('intercepts the ladder-to-far-door crossing and finds a hero waiting below a shut lid',()=>{
+  const s=cleared(),g=createGame(2).groups[0];g.at=g.from=1;g.behaviour='sit';g.foes.forEach(f=>f.step=4);
+  s.groups=[g];s.hero.at=20;s.hero.step=8;
+  expect(issue(s,{type:'go',through:1,room:0,step:8})).toBeNull();
+  advance(s,2.9);expect(g.foes[0].step).toBe(4);expect(s.hero.at).toBe(20);
+  advance(s,1);expect([s.hero.at,s.act.type]).toEqual([1,'fight']);
+  const c=cleared(),hunter=createGame(2).groups[0];c.groups=[];c.hero.at=20;c.hero.step=8;
+  edgeBetween(c,20,1)!.door!.state='shut';
+  issue(c,{type:'go',room:20,step:8,hatch:1});advance(c,3);expect(atTop(c,1)).toBe(true);
+  const from=21;
+  c.rooms[from].row=c.rooms[20].row;c.rooms[from].col=c.rooms[20].col+1;
+  c.edges=c.edges.filter(e=>!(e.a===from && e.b===20 || e.b===from && e.a===20));
+  c.edges.push({a:from,b:20,kind:'door'});
+  Object.assign(hunter,{at:from,from,home:from,behaviour:'patrol',run:[from,20],direction:1,due:0});
+  c.groups=[hunter];advance(c,.1);expect([c.hero.at,c.act.type,hunter.at]).toEqual([20,'fight',20]);
 });

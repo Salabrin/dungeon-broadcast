@@ -130,7 +130,8 @@ await capture('p11-gifts',13,{v:10,state:old},async({open,folder,summary,clock})
     assert.equal(await q.$('.ground-item.hop'),null);await wait(300);assert.deepEqual(await positions(),resting);
     await shot(q,tag+'-reload-still');await q.close();
   }
-  const entry=openDoorFloor(5);entry.groups=[];const loose=grant(entry,'pot');loose.place={type:'floor',room:1};
+  const entry=createGame(7);entry.groups=[];entry.hero.step=8;
+  const loose=grant(entry,'pot');loose.place={type:'floor',room:1};observe(entry);
   const first=await open(entry);assert.equal(await first.$('.ground-item'),null);
   await first.evaluate(()=>{
     window.firstLootFrame=new Promise(resolve=>{
@@ -138,8 +139,11 @@ await capture('p11-gifts',13,{v:10,state:old},async({open,folder,summary,clock})
         .observe(document.querySelector('.floor-layer'),{childList:true});
     });
   });
-  await selectRoom(first,1);await first.evaluate(()=>window.__game.advance(3));
+  await first.click('[data-thing="edge-0-1"]');await approach(first);
+  await first.click('.door-choices [aria-label="Open"]');await first.evaluate(()=>window.__game.advance(.75));
   assert.equal(await first.evaluate(()=>window.firstLootFrame),0);
+  await selectRoom(first,1);await first.evaluate(()=>window.__game.advance(3));await frames(first);
+  assert.equal(await first.$eval('.ground-item',el=>el.getAnimations().length),0);
   await shot(first,'entry-first-frame-still');await first.close();
   summary.controls='Map crate, click flip, key skip, pack tile, clutter search and room entry';
 });
