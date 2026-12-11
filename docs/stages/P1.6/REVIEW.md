@@ -97,6 +97,7 @@ Reviewed 2026-12-11 at `8fdc13d`, against [FIX-4](FIX-4.md). Footer stamp of the
 - The test now asks what FIX-4 said and every careful floor meets it (7.9 to 15.5 minutes, 0 to 1 blind entries, 6 to 16 paid looks). The camp question opens under the viewer chip and covers neither the chip nor the side panel, by mouse, key and phone.
 - **The planner's number for intuition is wrong.** FIX-4 set `hunchesPerSkill` to 9 without counting it. Counted now on 30 careful floors: before round 3 (4 a level) 29, 20 and 9 floors reached levels 1, 2 and 3, after a median of 13, 20 and 25 rooms. With 9 it is 28, 7 and 0 floors. With 7 it is 30, 22 and 5 floors after 13, 22 and 28 rooms, the closest to the old pace; 6 is too fast (30, 26, 18). The number should be 7. Not blocking: it changes how soon hunches get likelier, nothing else.
 - The builder's note: a save from round 3 keeps its stored intuition until the next hunch recounts it. Fresh floors are right.
+- **Corrected at `a565242`** (reviewed 2026-12-11, footer `a565242 (2026-12-11 20:49 UTC)`, published): `hunchesPerSkill` is 7. Build clean, 242 of 242 tests, and the bot run here differs from the round 4 table in exactly the seven lines the builder names (the six hunch averages, 10.5 to 14.5-15.9 before and 11.2 to 15.6-16.9 now, and rush seed 2's hunch count). The builder counts 30, 22 and 5 floors reaching levels 1, 2 and 3, the same as the planner. Nothing visible changed, so no pictures were taken.
 
 ## Verdict
 
