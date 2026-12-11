@@ -30,7 +30,7 @@ const {advance,check,changeIfWorn,staminaLimit,maxHp,RULES}=await tsImport('../s
 // reproduce the entire floor through map clicks and the pack, including the win.
 function playRoute(seed) {
   const s=createGame(seed),steps=[];
-  const send=(o,face)=>{if(issue(s,o))return false;steps.push({o,face,t:s.time,room:s.hero.at,step:s.hero.step,act:structuredClone(s.act)});return true;};
+  const send=(o,face)=>{if(issue(s,o))return false;steps.push({o,face,t:s.time,room:s.hero.at,step:s.hero.step,act:JSON.parse(JSON.stringify(s.act))});return true;};
   for(let tick=0;!s.won && tick<2400;tick++){
     if(s.act.type==='idle' || s.act.type==='rest') {
       for(const i of s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===s.hero.at)){

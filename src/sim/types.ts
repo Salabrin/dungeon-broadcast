@@ -59,6 +59,7 @@ export interface Room {
   searchRoll: number;
   visited: boolean;
   readOnApproach?: boolean;
+  hunchLogged?:boolean;
   containerChecks?: {at:number; rolls:{index:number; face:number; mark:'worth'|'empty'|null}[]};
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;

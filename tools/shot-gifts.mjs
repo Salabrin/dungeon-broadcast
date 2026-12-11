@@ -60,7 +60,9 @@ await capture('p11-gifts',13,{v:10,state:old},async({open,folder,summary,clock})
 
   const fight=openDoorFloor(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
   Object.assign(g.foes[0],{hp:1,maxHp:1,atk:1,level:2});g.foes=g.foes.slice(0,1);
-  issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});issue(fight,{type:'go',room:1});
+  fight.edges.find(e=>e.a===0 && e.b===1).door.state='shut';
+  issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});
+  issue(fight,{type:'edge',from:0,to:1,method:'open'});
   const pill=await open(fight);await pill.evaluate(()=>window.__game.advance(3));await frames(pill);
   assert.equal(await pill.$('.viewer-pill .gift-mark'),null);
   await pill.evaluate(()=>window.__game.advance(2));await pill.waitForSelector('.viewer-pill .gift-mark');

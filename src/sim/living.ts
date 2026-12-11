@@ -273,7 +273,8 @@ export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined
 
 function thought(s: GameState, room: Room, kind: 'worth' | 'empty' | 'direction', events: GameEvent[]) {
   if (next(s.rng) >= RULES.hunchChance[s.hero.intuition]!) return false;
-  events.push({type:'hunch', room:room.id, thought:kind});
+  if(!room.hunchLogged) events.push({type:'hunch', room:room.id, thought:kind});
+  room.hunchLogged=true;
   practiseHunch(s);
   return true;
 }
@@ -309,8 +310,9 @@ export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
   room.containerChecks={at:s.time,rolls};
   if(rolls.some(r=>r.face>=target)) practiseHunch(s);
   const message=rolls.find(r=>r.mark==='worth') ?? rolls.find(r=>r.mark);
-  if(message?.mark && !events.some(e=>e.type==='hunch' && e.room===room.id))
-    events.push({type:'hunch',room:room.id,thought:message.mark});
+  if(message?.mark && !room.hunchLogged) {
+    events.push({type:'hunch',room:room.id,thought:message.mark});room.hunchLogged=true;
+  }
 }
 
 export function arrive(s: GameState, room: Room, events: GameEvent[]) {

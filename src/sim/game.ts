@@ -75,6 +75,11 @@ export function searchHunch(room:Room,index?:number) {
     if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
+  // Older saves have only a room-level mark. Keep it on possible reward slots.
+  if(index!==undefined && room.hunch==='worth') {
+    const count=searchSteps(room);
+    return index===room.id%count || index===0 && room.pouchCache || index===Math.min(1,count-1) && room.searchDraught?'worth':null;
+  }
   if(room.hunch!=='worth' || !room.opened) return room.hunch;
   const steps=searchSteps(room);
   return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
@@ -294,16 +299,16 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
   delete s.stoppedAtDoor;
   if(order.type==='stop') { s.act={type:'idle'}; return null; }
   const d=destination(s,order);
-  const removing=fighting(s) && order.type==='edge' && order.method==='remove';
+  const workingInFight=fighting(s) && order.type==='edge';
   const readyAtTop=d?.top!==undefined && atTop(s,d.top) && !d.path.length;
-  if(!removing && d && !readyAtTop && (d.top!==undefined || s.hero.ladder || s.hero.stride || d.path.length || d.step!==s.hero.step) && !s.won) {
+  if(!workingInFight && d && !readyAtTop && (d.top!==undefined || s.hero.ladder || s.hero.stride || d.path.length || d.step!==s.hero.step) && !s.won) {
     const retreat=fighting(s);
     if(retreat) {
       for(const f of foesAt(s,s.hero.at)) if(f.hp>0) f.hp=f.maxHp;
       events.push({type:'retreat',room:s.hero.at}); onRetreat(s,events); releaseCrates(s);
     }
     const old=s.act.type==='walk'?s.act:undefined;
-    s.act={type:'walk',path:d.top===undefined?d.path:[...d.path,d.top],top:d.top,targetStep:d.step,t:old?.t ?? 0,
+    s.act={type:'walk',path:d.top===undefined?d.path:[...d.path,d.top],...(d.top===undefined?{}:{top:d.top}),targetStep:d.step,t:old?.t ?? 0,
       via:old?.via ?? null,after:d.after,leavingFight:retreat || !!old?.leavingFight && d.path.length>0};
     return null;
   }

@@ -7,7 +7,7 @@ const step=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await fr
 const choice=name=>'.door-choices:not([hidden]) [aria-label="'+name+'"]';
 function diceRoom(){
   for(let seed=1;seed<300;seed++){
-    const s=createGame(seed),r=s.rooms[1];s.groups=[];s.hero.step=8;
+    const s=createGame(seed),r=s.rooms[1];s.groups=[];s.hero.step=8;s.time=10;
     edgeBetween(s,0,1).door.state='open';Object.assign(r,{mark:'cluttered',searchRoll:0});
     observe(s);
     const trial=structuredClone(s);issue(trial,{type:'go',room:1,step:0});advance(trial,.1);
@@ -44,6 +44,10 @@ await capture('p16-second-play',13,{v:12,state:createGame(7)},async({open,folder
     await frameEdge(p,0,1,z);await p.click(edgeSelector(0,1));await approach(p);
     await p.click(choice('Open'));await step(p,RULES.doorTime);
     assert.equal((await read(p)).act.type,'fight');await shot(p,'seed7-door-contact',z);
+    await selectRoom(p,0,7);await approach(p);
+    const retreated=await read(p);assert.equal(retreated.hero.at,0);
+    assert.equal(retreated.rooms[1].inSight,true);assert.ok(await p.$('[data-thing="foe-1-0"]'));
+    await frameEdge(p,0,1,z);await shot(p,'seed7-squatter-from-entrance',z);
     await p.close();
     for(const vertical of [false,true]){
       const s=createGame(2),near=vertical?20:0,far=1,r=s.rooms[near],dest=s.rooms[far];
@@ -80,12 +84,23 @@ await capture('p16-second-play',13,{v:12,state:createGame(7)},async({open,folder
     const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=0;s.hero.supplies=3;
     Object.assign(s.rooms[1],{knowledge:'cleared',visited:true,camp:false});observe(s);
     const pg=await open(s);await frameEdge(pg,0,1,z);await selectRoom(pg,1,7);
+    await pg.evaluate(()=>{
+      window.walkFrames=[];
+      const record=()=>{
+        if(!window.walkFrames) return;
+        const g=window.__game;window.walkFrames.push(g.heroPoint().x-g.roomPoint(1).x);
+        requestAnimationFrame(record);
+      };record();
+    });
     for(let i=0;i<12;i++){
-      const before=await pg.evaluate(()=>window.__game.heroPoint().x);
+      const before=await pg.evaluate(()=>window.__game.heroPoint().x-window.__game.roomPoint(1).x);
       await selectRoom(pg,1,7);await step(pg,.1);
-      const after=await pg.evaluate(()=>window.__game.heroPoint().x);
+      const after=await pg.evaluate(()=>window.__game.heroPoint().x-window.__game.roomPoint(1).x);
       assert.ok(after>=before-.01,'repeated taps move forward');
     }
+    const positions=await pg.evaluate(()=>{const trace=window.walkFrames;delete window.walkFrames;return trace;});
+    assert.ok(positions.length>=12 && positions.at(-1)>positions[0]);
+    assert.ok(positions.every((x,i)=>!i || x>=positions[i-1]-.01),'no backwards frame on a repeated tap');
     await shot(pg,'repeated-walk',z);await approach(pg);
     await selectRoom(pg,1,0);await approach(pg);assert.equal(await pg.$eval('#camp-button',e=>e.disabled),true);
     await selectRoom(pg,1,1);await approach(pg);await pg.click('#camp-button');
