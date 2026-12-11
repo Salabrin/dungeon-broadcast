@@ -31,7 +31,7 @@ it('charges the approach and one whole crossing for a ladder',()=>{
   issue(s,{type:'go',room:edge.b,step:end}); runWalk(s);
   expect(s.hero.stamina).toBe(100-10*RULES.walkCost/RULES.steps);
 });
-it('keeps the threshold safe, pays a blind fight once across retreat and reload',()=>{
+it('allows a prompt retreat from the threshold and remembers the foes across reload',()=>{
   const s=openDoorFloor(7),g=s.groups[0]; s.groups=[g];
   Object.assign(g,{at:1,behaviour:'sit',estimate:null});g.foes.forEach(f=>{f.step=4;f.level=s.hero.level;});
   s.hero.step=8;

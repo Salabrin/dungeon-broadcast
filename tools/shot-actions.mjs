@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {inspectFixedActions} from './shot-fixed-actions.mjs';
 import {capture, selectRoom, frames, approach} from './capture.mjs';
-const {createGame,issue,grant,observe,edgeStep,route}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,issue,grant,observe,edgeStep,isUpperHatch,atTop,route}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 
 function storeroom() {
@@ -58,7 +58,8 @@ function playRoute(seed) {
           if(s.hero.at!==from) send({type:'go',room:from});
           else {
             const step=edgeStep(s.rooms[from],s.rooms[to]);
-            if(step!==s.hero.step) send({type:'go',room:from,step},frontier);
+            const above=isUpperHatch(s,from,to);
+            if(step!==s.hero.step || above && !atTop(s,to)) send({type:'go',room:from,step,hatch:above?to:undefined},frontier);
             else send({type:'edge',method:'open',from,to});
           }
         } else if(nextRoom) send({type:'go',room:nextRoom.id});

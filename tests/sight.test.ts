@@ -116,7 +116,7 @@ it('reads occupants on entry and replays the first engagement exactly', () => {
   expect(play()).toEqual(play());
 });
 
-it('keeps an unidentified patrol entering the destination mid-crossing blind',()=>{
+it('identifies a patrol entering the visible destination mid-crossing',()=>{
   const s=openDoorFloor(7),g=s.groups[0]!;
   openRubble(s);
   s.groups=[g]; Object.assign(g,{at:2,from:2,behaviour:'patrol',run:[2,1],direction:1,due:RULES.step,estimate:null});
@@ -127,7 +127,7 @@ it('keeps an unidentified patrol entering the destination mid-crossing blind',()
   expect(s.stats.blind).toBe(0);
 });
 
-it('reads each foe on blind entry without a notice draw, scout cost, or training', () => {
+it('reads each foe on a seen entry without a notice draw, scout cost, or training', () => {
   const s = openDoorFloor(7), g = s.groups[0]!, r = s.rooms[1]!;
   s.groups = [g]; g.behaviour = 'sit'; g.at = 1;
   g.foes = ['rat','bat','warden'].map(kind=>({...g.foes[0]!,kind,level:4}));

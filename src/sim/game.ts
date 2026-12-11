@@ -76,6 +76,7 @@ export function searchHunch(room:Room,index?:number) {
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
   // Older saves have only a room-level mark. Keep it on possible reward slots.
+  if(index!==undefined && (room.openOrder?.includes(index) || !room.openOrder && index<room.opened)) return null;
   if(index!==undefined && room.hunch==='worth') {
     const count=searchSteps(room);
     return index===room.id%count || index===0 && room.pouchCache || index===Math.min(1,count-1) && room.searchDraught?'worth':null;
