@@ -99,7 +99,6 @@ function sightLines(s: GameState): Room[] {
 export function readOccupants(s: GameState, room: Room, identify: boolean): void {
   const group = groupAt(s, room.id);
   if (group && identify && !group.estimate) {
-    room.scouted = true;
     group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
   }
   const known = room.id === s.hero.at || knowsContents(room) ? group?.estimate : null;
@@ -107,7 +106,6 @@ export function readOccupants(s: GameState, room: Room, identify: boolean): void
   room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
     kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
   if (known) {
-    room.scouted = true;
     if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
     [room.estLo, room.estHi] = known;
   }
@@ -305,7 +303,7 @@ export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
   const rolls=indices.map(index=>{
     const face=int(rng,1,RULES.dieSides);
     const reward=index===room.id%count || (index===0 && room.pouchCache) || (index===Math.min(1,count-1) && !!room.searchDraught);
-    const mark=face<target ? null : reward ? kind : 'empty' as const;
+    const mark:Room['hunch']=face<target ? null : reward ? kind : 'empty' as const;
     return {index,face,mark};
   });
   room.containerChecks={at:s.time,rolls};

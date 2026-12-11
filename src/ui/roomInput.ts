@@ -1,4 +1,4 @@
-import {readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
 import {failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
@@ -70,8 +70,9 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(t.order) {refusal=host.order(t.order);if(!refusal) selected='';return;}
     if(t.to===undefined) return;
     const s=host.state(),step=edgeStep(s.rooms[t.room]!,s.rooms[t.to]!);
-    if(!fightingHere(t) && (s.hero.at!==t.room || s.hero.step!==step || (s.act.type!=='idle' && s.act.type!=='rest')))
-      refusal=host.order({type:'go',room:t.room,step});
+    const above=isUpperHatch(s,t.room,t.to);
+    if(!fightingHere(t) && (above && !atTop(s,t.to) || s.hero.at!==t.room || s.hero.step!==step || (s.act.type!=='idle' && s.act.type!=='rest')))
+      refusal=host.order({type:'go',room:t.room,step,hatch:above?t.to:undefined});
     if(!refusal) door=t;
   }
   function hide(){message='';choiceName='';refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
@@ -160,7 +161,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       const current=things.get(door.key);
       if(!current || s.act.type==='fight' && !fightingHere(door) || s.act.type==='ko') door=undefined;
     }
-    const ready=door && (fightingHere(door) || (s.act.type==='idle' || s.act.type==='rest') && s.hero.at===door.room && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!));
+    const ready=door && (fightingHere(door) || (s.act.type==='idle' || s.act.type==='rest') && s.hero.at===door.room && (!isUpperHatch(s,door.room,door.to!) || atTop(s,door.to!)) && s.hero.step===edgeStep(s.rooms[door.room]!,s.rooms[door.to!]!));
     menu.hidden=!ready;
     if(ready && door){
       const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);

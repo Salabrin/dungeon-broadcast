@@ -19,6 +19,8 @@ export function placeGroup(s:GameState,g:Group) {
 
 export function walkDistance(s:GameState,path:number[],goal:number) {
   let r=s.rooms[s.hero.at]!, step=s.hero.step, distance=s.hero.ladder?(path[0]===s.hero.ladder.to?-1:1)*s.hero.ladder.rung:0;
+  const foot=s.hero.stride;
+  if(foot) distance+=(nextStride(s,path,goal)?.step===foot.to?-1:1)*foot.fraction;
   for(const id of path) {
     const next=s.rooms[id]!;
     distance+=Math.abs(step-edgeStep(r,next))+(r.row===next.row?0:RULES.steps);

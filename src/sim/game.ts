@@ -123,17 +123,20 @@ function standNextTo(s: GameState, from: RoomId, target: RoomId, throughWalls: b
   return best;
 }
 
-type Destination = {path:RoomId[]; step:number; after:After};
+type Destination = {path:RoomId[]; step:number; after:After; top?:RoomId};
 function destination(s:GameState,o:Order):Destination|null {
-  let room=s.hero.at, step=s.hero.step, after:After=null;
+  let room=s.hero.at, step=s.hero.step, after:After=null, top:number|undefined;
   if(o.type==='go') {
     room=o.room; step=o.step ?? RULES.steps/2;
+    if(o.hatch!==undefined && isUpperHatch(s,room,o.hatch)) top=o.hatch;
     if(o.through!==undefined) {
+      if(s.hero.at===o.room) return {path:[],step,after};
       const path=route(s,s.hero.at,o.through);
       return path && neighbours(s,o.through,false,true).some(n=>n.room.id===room) ? {path:[...path,room],step,after} : null;
     }
   } else if(o.type==='edge') {
     room=o.from; step=edgeStep(s.rooms[room]!,s.rooms[o.to]!); after=o;
+    if(isUpperHatch(s,room,o.to)) top=o.to;
     if(o.method==='open' && o.unreadGroup===undefined) {
       const group=groupAt(s,o.to);
       after={...o,unreadGroup:group && !group.estimate?group.home:-1};
@@ -144,7 +147,7 @@ function destination(s:GameState,o:Order):Destination|null {
       : standNextTo(s,s.hero.at,o.room,o.type==='dig');
     if(!path) return null;
     room=path.at(-1) ?? s.hero.at;
-    return {path,step:edgeStep(s.rooms[room]!,s.rooms[o.room]!),after:{type:o.type,room:o.room}};
+    return {path,step:edgeStep(s.rooms[room]!,s.rooms[o.room]!),after:{type:o.type,room:o.room},top:o.type==='scout' && isUpperHatch(s,room,o.room)?o.room:undefined};
   } else if(o.type==='openCrate') {
     const c=s.gifts.crates[o.crate]; if(!c || c.opened || c.pending) return null;
     room=c.room; step=c.step ?? s.hero.step; after=o;
@@ -161,8 +164,16 @@ function destination(s:GameState,o:Order):Destination|null {
     after=o.type!=='search'?{type:o.type}:{type:'search',container:o.container ?? nextContainer(r,r.containerSteps[0])};
   } else return null;
   const path=route(s,s.hero.at,room) ?? (o.type==='go' && o.step!==undefined?findRoute(s,s.hero.at,room,false,true):null);
-  return path ? {path,step,after} : null;
+  return path ? {path,step,after,top} : null;
 }
+export function isUpperHatch(s:GameState,from:number,to:number) {
+  const e=edgeBetween(s,from,to);
+  return e?.kind==='ladder' && !e.obstacle && s.rooms[to].row<s.rooms[from].row;
+}
+export function atTop(s:GameState,to:number) {
+  return s.hero.ladder?.to===to && Math.abs(s.hero.ladder.rung-(RULES.steps-1))<1e-8;
+}
+
 export function nextContainer(r:Room,step:number,opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)) {
   let best=-1;
   for(const [i,x] of r.containerSteps.entries()) {
@@ -173,13 +184,18 @@ export function nextContainer(r:Room,step:number,opened=r.openOrder ?? Array.fro
   return best;
 }
 
+export function campOpening(s:GameState,room:Room,step:number) {
+  return s.edges.some(e=>e.kind!=='wall' && (e.a===room.id || e.b===room.id) &&
+    edgeStep(room,s.rooms[e.a===room.id?e.b:e.a])===step);
+}
+
 export function check(s: GameState, order: Order): Refusal | null {
   if (s.won && order.type!=='openCrate') return 'won';
   if (s.act.type==='ko') return 'knockedOut';
   // The existing fight retains its belt drink and in-progress dismantling rules.
   const toggle=order.type==='edge' && (order.method==='open' || order.method==='close');
   if(toggle && (fighting(s) || groupAt(s,s.hero.at))) {
-    if(order.from!==s.hero.at || !s.rooms[order.to] || s.hero.ladder ||
+    if(order.from!==s.hero.at || !s.rooms[order.to] || (isUpperHatch(s,order.from,order.to)?!atTop(s,order.to):!!s.hero.ladder) ||
         s.hero.step!==edgeStep(s.rooms[s.hero.at],s.rooms[order.to])) return 'fightFirst';
     return checkEdge(s,order);
   }
@@ -200,7 +216,7 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(r.sealed) return 'sealed';
       if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>RULES.steps)) return 'noRoute';
       if(fighting(s) && (r.id===s.hero.at || r.knowledge!=='cleared')) return 'fightFirst';
-      if(!s.hero.ladder && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
+      if(!s.hero.stride && !s.hero.ladder && order.hatch===undefined && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
     } else if(order.type==='search') {
       if(r.knowledge!=='cleared') return 'notCleared';
       if(r.draught && perception(s)<(hiddenAt(s,r.id)?.need ?? 0)) return 'sharperSenses';
@@ -215,8 +231,7 @@ export function check(s: GameState, order: Order): Refusal | null {
       if(r.id!==s.hero.at) return 'noRoute';
       if(r.camp) return 'alreadyCamp';
       if(s.act.type==='camp') return 'committed';
-      if(s.hero.ladder || s.edges.some(e=>e.kind!=='wall' && (e.a===r.id || e.b===r.id) &&
-        edgeStep(r,s.rooms[e.a===r.id?e.b:e.a]!)===s.hero.step)) return 'campAtOpening';
+      if(s.hero.ladder || campOpening(s,r,s.hero.step)) return 'campAtOpening';
       if(s.hero.supplies<RULES.campSupplies) return 'noSupplies';
       if(exhausted(s)) return 'tooTired';
     } else if(order.type==='scout') {
@@ -242,7 +257,8 @@ export function check(s: GameState, order: Order): Refusal | null {
   }
   const d=destination(s,order);
   if(!d) return order.type==='openCrate'?'outOfReach':'noRoute';
-  const travel=walkDistance(s,d.path,d.step)*RULES.walkCost/RULES.steps;
+  const path=d.top===undefined?d.path:[...d.path,d.top];
+  const travel=(walkDistance(s,path,d.step)-(d.top===undefined?0:1))*RULES.walkCost/RULES.steps;
   if(order.type==='search') {
     const r=s.rooms[order.room]!;
     const left=r.searched?1:1-r.opened/searchSteps(r);
@@ -279,13 +295,16 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
   if(order.type==='stop') { s.act={type:'idle'}; return null; }
   const d=destination(s,order);
   const removing=fighting(s) && order.type==='edge' && order.method==='remove';
-  if(!removing && d && (s.hero.ladder || d.path.length || d.step!==s.hero.step) && !s.won) {
+  const readyAtTop=d?.top!==undefined && atTop(s,d.top) && !d.path.length;
+  if(!removing && d && !readyAtTop && (d.top!==undefined || s.hero.ladder || s.hero.stride || d.path.length || d.step!==s.hero.step) && !s.won) {
     const retreat=fighting(s);
     if(retreat) {
       for(const f of foesAt(s,s.hero.at)) if(f.hp>0) f.hp=f.maxHp;
       events.push({type:'retreat',room:s.hero.at}); onRetreat(s,events); releaseCrates(s);
     }
-    s.act={type:'walk',path:d.path,targetStep:d.step,t:0,via:null,after:d.after,leavingFight:retreat};
+    const old=s.act.type==='walk'?s.act:undefined;
+    s.act={type:'walk',path:d.top===undefined?d.path:[...d.path,d.top],top:d.top,targetStep:d.step,t:old?.t ?? 0,
+      via:old?.via ?? null,after:d.after,leavingFight:retreat || !!old?.leavingFight && d.path.length>0};
     return null;
   }
   if(order.type==='openCrate') {
@@ -371,6 +390,7 @@ function look(s:GameState,id:RoomId,events:GameEvent[]) {
   const chance=RULES.scoutNotice[skill], roll=next(s.rng);
   if (roll<chance && foesAt(s,id).some(f=>f.hp>0)) {
     if(door?.state==='shut') {door.state='open';delete door.attack;}
+    delete h.ladder;delete h.stride;
     h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
     arrive(s, room, events);
     s.act = { type: 'fight', t: 0 };
@@ -521,7 +541,9 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         let stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
         if(stride && stride.room!==h.at && (!h.ladder || act.path[0]===h.ladder.to)) {
           const edge=edgeBetween(s,h.at,stride.room);
-          if(edge?.door?.state==='shut' || edge?.barricade) {
+          const below=isUpperHatch(s,h.at,stride.room) && !atTop(s,stride.room);
+          const approachTop=isUpperHatch(s,h.at,stride.room) && act.top===stride.room && act.path.length===1;
+          if(!below && !approachTop && (edge?.door?.state==='shut' || edge?.barricade)) {
             s.stoppedAtDoor=stride.room;
             events.push({type:'doorStop',room:stride.room});
             s.act=groupAt(s,h.at) && act.leavingFight?{type:'fight',t:0}:{type:'idle'};
@@ -535,7 +557,9 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         }
         if(h.ladder) {
           const ladder=h.ladder, onward=act.path[0]===ladder.to;
-          const remaining=onward?RULES.steps-ladder.rung:ladder.rung;
+          const edge=edgeBetween(s,h.at,ladder.to);
+          const stopBelow=onward && isUpperHatch(s,h.at,ladder.to) && (act.top===ladder.to && act.path.length===1 || edge?.door?.state==='shut' || edge?.barricade);
+          const remaining=onward?RULES.steps-(stopBelow?1:0)-ladder.rung:ladder.rung;
           const distance=Math.min(act.t/rungTime,remaining,1-ladder.travelled);
           ladder.rung+=onward?distance:-distance;
           act.t=Math.max(0,act.t-distance*rungTime);
@@ -544,15 +568,34 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
             walkCost(s,Math.round(ladder.travelled*1e9)/1e9,events);ladder.travelled=0;
           }
           if(remaining-distance>1e-8) {if(act.t>1e-9) continue;break;}
+          if(stopBelow) {
+            if(act.top===ladder.to && act.path.length===1) begin(s,act.after,events);
+            else {s.stoppedAtDoor=ladder.to;events.push({type:'doorStop',room:ladder.to});s.act={type:'idle'};}
+            break;
+          }
           delete h.ladder;
           if(!onward) continue;
           stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:RULES.steps};
         } else {
-          if(!stride) {begin(s,act.after,events);break;}
-          const duration=stride.units*rungTime;
-          if(act.t+1e-9<duration) break;
-          act.t=Math.max(0,act.t-duration);
-          walkCost(s,stride.units,events);
+          if(!h.stride && stride?.units===1) {
+            if(act.t<=1e-9) break;
+            const across=act.path.length?s.rooms[act.path[0]]:undefined;
+            h.stride={to:stride.step,fraction:0,travelled:0,
+              across:across && across.row===s.rooms[h.at].row && stride.step===edgeStep(s.rooms[h.at],across) &&
+                edgeBetween(s,h.at,across.id)?.door?.state!=='shut'?across.id:undefined};
+          }
+          if(h.stride) {
+            const foot=h.stride,onward=stride?.room===h.at && stride.step===foot.to;
+            const remaining=onward?1-foot.fraction:foot.fraction;
+            const distance=Math.min(act.t/rungTime,remaining);
+            foot.fraction+=onward?distance:-distance;foot.travelled+=distance;
+            act.t=Math.max(0,act.t-distance*rungTime);
+            if(remaining-distance>1e-8) break;
+            walkCost(s,Math.round(foot.travelled*1e9)/1e9,events);
+            delete h.stride;
+            if(!onward) continue;
+          }
+          if(!stride){begin(s,act.after,events);break;}
         }
         h.step=stride.step;
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
@@ -639,7 +682,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
-      delete h.ladder;
+      delete h.ladder;delete h.stride;
       s.act = { type: 'rest' };
       return;
     }

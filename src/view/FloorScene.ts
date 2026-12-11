@@ -7,7 +7,7 @@ import {stepAt,stepX} from './roomScale';
 import { RoomArt, containerTypes } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, edgeStep, nextStride, route, obstacleAt, usablePickaxe, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -422,9 +422,9 @@ export class FloorScene extends Phaser.Scene {
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
         if(slab && e?.kind==='ladder' && !obstacle) {
-          const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || y===groundY(upper)+24);
+          const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || knowsContents(upper===a?b:a) || y===groundY(upper)+24);
           this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+21:groundY(upper)-17,
-            w:22,h:lowerKnown?H-40:12,order:{type:'go',through:a.id,room:b.id,step:edgeStep(b,a)}});
+            w:22,h:lowerKnown?H-40:12,...(a!==upper && e.door?.state==='shut'?{to:b.id}:{order:{type:'go' as const,through:a.id,room:b.id,step:edgeStep(b,a)}})});
         }
       }
     }
@@ -458,21 +458,19 @@ export class FloorScene extends Phaser.Scene {
     const here = s.rooms[s.hero.at]!;
     const base={x:roomX(here)+stepX(s.hero.step),y:groundY(here)};
     if(s.hero.ladder) {
-      const next=s.rooms[s.hero.ladder.to],t=s.hero.ladder.rung/RULES.steps;
+      const next=s.rooms[s.hero.ladder.to],r=s.hero.ladder.rung;
+      const upward=next.row<here.row;
+      const progress=upward?r:RULES.steps-r;
+      // Her hands reach the lid while her feet are still in the room below.
+      const visual=progress<=RULES.steps-1?.48*progress/(RULES.steps-1):.48+.52*(progress-RULES.steps+1);
+      const t=upward?visual:1-visual;
       return {x:Phaser.Math.Linear(base.x,roomX(next)+stepX(edgeStep(next,here)),t),y:Phaser.Math.Linear(base.y,groundY(next),t)};
     }
-    if(s.act.type!=='walk') return base;
-    const n=nextStride(s,s.act.path,s.act.targetStep ?? RULES.steps/2);
-    if(!n || !n.units) return base;
-    let next=s.rooms[n.room]!,endStep=n.step;
-    // Two doorway faces share a logical threshold. Draw the last approach
-    // stride through the arch so a continuous crossing has no visual jump.
-    const across=s.act.path.length?s.rooms[s.act.path[0]]:undefined;
-    if(n.room===here.id && across && here.row===across.row && n.step===edgeStep(here,across)) {
-      next=across;endStep=edgeStep(across,here);
-    }
-    const t=Math.min(1,((s.act.ladderProgress ?? 0)+s.act.t/(RULES.walkTime/RULES.steps*(exhausted(s)?2:1)))/n.units);
-    return {x:Phaser.Math.Linear(base.x,roomX(next)+stepX(endStep),t),y:Phaser.Math.Linear(base.y,groundY(next),t)};
+    const foot=s.hero.stride;
+    if(!foot) return base;
+    const next=foot.across===undefined?here:s.rooms[foot.across];
+    const end=roomX(next)+stepX(next===here?foot.to:edgeStep(next,here));
+    return {x:Phaser.Math.Linear(base.x,end,foot.fraction),y:base.y};
   }
 
   private parts(g: Phaser.GameObjects.Graphics, parts: Part[], ox: number, oy: number, scale: number, alpha = 1, tint = false): void {
@@ -550,6 +548,12 @@ export class FloorScene extends Phaser.Scene {
       g.rotateCanvas(-Math.PI / 2);
       this.parts(g, heroParts(outfit(s)), 0, 0, HERO_SCALE, 0.75);
       g.restore();
+    } else if(h.ladder) {
+      this.parts(g,heroParts(outfit(s)),p.x,p.y,HERO_SCALE,1,hit);
+      for(const [dx,dy] of [[-9,-38],[9,-48]]) {
+        g.lineStyle(4,0x876344).lineBetween(p.x+dx*.55,p.y-31,p.x+dx,p.y+dy);
+        g.fillStyle(0xe3b68f).fillCircle(p.x+dx,p.y+dy,2.5);
+      }
     } else if(s.act.type==='rest') {
       const x=p.x+15;
       g.fillStyle(0x55607a).fillRoundedRect(x-7,p.y-8,21,7,3);

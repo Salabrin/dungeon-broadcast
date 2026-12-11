@@ -123,7 +123,7 @@ export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration:
 export type Activity =
   | EdgeWork
   | { type: 'idle' } | { type: 'rest' }
-  | { type: 'walk'; targetStep?:number; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
+  | { type: 'walk'; targetStep?:number; top?:RoomId; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; container?:number; t: number }
@@ -159,6 +159,7 @@ export type ItemOrder =
   | {type:'merge'; item:number; target:number};
 
 export interface Hero {
+  stride?: {to:number; fraction:number; travelled:number; across?:RoomId};
   ladder?: { to:RoomId; rung:number; travelled:number };
   step:number;
   level: number;
@@ -203,7 +204,7 @@ export type Order =
   | { type:'openCrate'; crate:number }
   | { type: 'stop' }
   | EdgeOrder
-  | { type: 'go'; room: RoomId; step?:number; through?:RoomId }
+  | { type: 'go'; room: RoomId; step?:number; hatch?:RoomId; through?:RoomId }
   | { type: 'scout'; room: RoomId; from?:RoomId }
   | { type: 'dig'; room: RoomId }
   | { type: 'search'; room: RoomId; container?:number }

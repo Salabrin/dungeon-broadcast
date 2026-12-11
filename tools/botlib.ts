@@ -4,7 +4,7 @@
  * that can be finished by normal play.
  */
 import { giftTiers, ITEMS } from '../src/sim/content';
-import { edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
@@ -19,6 +19,7 @@ export interface Result {
   knockouts: number;
   cleared: number;
   rooms: number;
+  hunches:number;
   scouted: number;
   blind: number;
   camps: number;
@@ -132,6 +133,15 @@ function operateDoor(s:GameState,policy:Policy,from:number,to:number) {
   return !issue(s,{type:'edge',from,to,method:'open'});
 }
 
+function tryCamp(s:GameState,here:Room) {
+  const order={type:'camp' as const,room:here.id},reason=check(s,order);
+  if(!reason) return issue(s,order)===null;
+  if(reason!=='campAtOpening' || s.hero.stamina<=0) return false;
+  const step=Array.from({length:RULES.steps+1},(_,i)=>i).filter(i=>!campOpening(s,here,i))
+    .sort((a,b)=>Math.abs(a-s.hero.step)-Math.abs(b-s.hero.step) || a-b)[0];
+  return step!==undefined && issue(s,{type:'go',room:here.id,step})===null;
+}
+
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
@@ -144,8 +154,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) {issue(s,{type:'rest',room:here.id});return;}
   if (policy === 'builder' && shapeFloor(s,policy)) return;
   if (low) {
-    if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && !check(s, { type: 'camp', room: here.id })) {
-      issue(s, { type: 'camp', room: here.id });
+    if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && tryCamp(s,here)) {
       return;
     }
     if (!here.camp) issue(s, { type: 'go', room: nearestCamp.id });
@@ -153,8 +162,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   }
   if (policy !== 'builder' && shapeFloor(s,policy)) return;
   // Push the camp forward when the frontier is far from any bed.
-  if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 5 && !check(s, { type: 'camp', room: here.id })) {
-    issue(s, { type: 'camp', room: here.id });
+  if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 5 && tryCamp(s,here)) {
     return;
   }
   // Search promising rooms while already there, keeping a reserve for the trip home.
@@ -262,6 +270,6 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
       losses:s.viewers.changes.filter(c => c.big && c.amount < 0).length},
     hand, pick, knocks, barricades, seed, won: s.won, minutes: Math.round(s.time / 6) / 10, level: s.hero.level, knockouts: s.stats.knockouts,
     left: s.hero.items.filter(i=>i.place.type==='floor').length, drunk:s.stats.drunk, passages:s.passages.filter(p=>p.found).length,
-    cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, blind: s.stats.blind, camps: s.rooms.filter((r) => knowsContents(r) && r.camp).length,
+    hunches:s.hero.hunches,cleared: s.stats.cleared, rooms: s.rooms.length - 1, scouted: s.stats.scouted, blind: s.stats.blind, camps: s.rooms.filter((r) => knowsContents(r) && r.camp).length,
   };
 }

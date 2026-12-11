@@ -1,6 +1,6 @@
 import {hoverArt} from './hoverArt';
 import type * as Phaser from 'phaser';
-import { RULES,type Edge,type Room } from '../sim';
+import { knowsContents,RULES,type Edge,type Room } from '../sim';
 
 type Brush = CanvasRenderingContext2D;
 const ink = '#101319', wood = '#795835', grain = '#c09865';
@@ -89,7 +89,7 @@ export class Openings {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
     const lowerFace=first.row!==last.row && (near===last || !known(first));
-    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle
+    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle && !knowsContents(lowerFace?first:last)
       ? lowerFace?'lower':'upper' : null;
     const lidY=lowerFace?24:0;
     const f:Face={closedSide,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
