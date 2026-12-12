@@ -99,3 +99,14 @@ it('exchanges sparse sets with the CLI and names all malformed lines',async()=>{
   const {data}=apply(set.changes);
   expect(cli.trimEnd()).toBe(report(measure(Array.from({length:7},(_,i)=>generate({s:i+1},data)))));
 });
+
+it('plays the chosen seed and tables, revealing only a view copy',async()=>{
+  const {start,display}=await import('../src/dev/run');
+  const {createGame}=await import('../src/sim/game');
+  const state=start(7,{name:'Deep',changes:{'plans.0.weight':0},reveal:true});
+  expect(state.building!.plan).not.toBe(createGame(7).building!.plan);
+  const before=structuredClone(state);
+  expect(display(state).rooms.every(r=>r.inSight)).toBe(true);
+  expect(state).toEqual(before);
+  expect(state.rooms.some(r=>!r.inSight)).toBe(true);
+});

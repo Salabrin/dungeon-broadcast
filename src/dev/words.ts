@@ -120,3 +120,5 @@ export const sets={
   format:'Floor tuning',line:'Line',storage:'Storage unavailable. Copy changes before leaving.',bad:'Cannot read this set.',
   reading:'Paste the build line, name and changes.',duplicateLine:'Repeated value'
 };
+
+export const play={start:'Play this floor',reveal:'Reveal floor',tuned:'tuned',leave:'Leave tuned run'};

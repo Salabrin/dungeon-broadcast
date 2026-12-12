@@ -11,6 +11,9 @@ import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
 declare const __BUILD__: string;
+const bench=__WORKBENCH__?await import('./dev/workbench'):undefined;
+const resumed=bench?.restore();
+let run=resumed?.run;
 const SAVE_KEY = 'dungeon-broadcast-save-v1';
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
@@ -28,6 +31,7 @@ function load(): GameState | null {
   } catch { return null; }
 }
 function save(state: GameState): void {
+  if(run) return bench!.store(run,state);
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 15, roomFix:2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
@@ -38,7 +42,9 @@ $('map').setAttribute('aria-label', mapHelp);
 document.querySelector('.speed')!.setAttribute('aria-label', shellText.speed);
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
-let state = load() ?? createGame(freshSeed());
+let normal=load()??createGame(freshSeed());
+let state=resumed?.state??normal;
+let normalSpeed=1,normalPending:GameEvent[]=[],normalSelection:RoomId|null=null,normalTimer=0;
 const opening=createOpening();
 let selected: RoomId | null = null;
 let speed = 1;
@@ -63,6 +69,7 @@ const pack = createPack({state:()=>state,order:o=>{
 
 const scene = new FloorScene({
   order: mapOrder,
+  display:()=>run?.reveal?bench!.display(state):state,
   state: () => state,
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
@@ -100,15 +107,19 @@ function showWin(): void {
   $('win').classList.add('on');
 }
 function newFloor(): void {
-  state = createGame(freshSeed());
+  state = run?bench!.start(freshSeed(),run):createGame(freshSeed());
+  showFloor();
+  save(state);
+}
+function showFloor() {
   selected = null;
   $('win').classList.remove('on');
   pending=[];
   camp.dismiss();camp.refresh();
-  scene.reset();
+  if(scene.sys.isActive()) scene.reset();
   hud.clearLog();
   hud.refresh();
-  save(state);
+  refreshViewers(state);
   stamp();
 }
 function setSpeed(n: number): void {
@@ -121,7 +132,12 @@ window.addEventListener('keydown',e=>{
   if(e.key==='+' || e.key==='=') setSpeed(speed===0?1:Math.min(4,speed*2));
   if(e.key==='-') setSpeed(speed<=1?0:speed/2);
 });
-const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed); };
+const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed);bench?.footer(run,leave); };
+function leave() {
+  run=undefined;bench!.store(undefined,state);
+  state=normal;showFloor();
+  setSpeed(normalSpeed);pending=normalPending;selected=normalSelection;sinceSave=normalTimer;
+}
 
 document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
 $('find').addEventListener('click', () => scene.followHero());
@@ -147,7 +163,13 @@ async function start(): Promise<void> {
   });
 }
 void start();
-if(__WORKBENCH__) void import('./dev/workbench').then(({mount})=>mount(state.seed,open=>{workbenchOpen=open;}));
+bench?.mount(state.seed,open=>{workbenchOpen=open;},(seed,next)=>{
+  if(!run) {
+    normal=state;normalSpeed=speed;normalPending=pending;normalSelection=selected;normalTimer=sinceSave;
+  }
+  run=next;state=bench.start(seed,run);sinceSave=0;
+  showFloor();setSpeed(1);save(state);
+});
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.
 if (location.hash === '#debug') {

@@ -7,7 +7,8 @@ import { alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavatio
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
 import { BOSS, ITEMS } from './content';
-import { generateFloor } from './floorgen';
+import type {FloorData} from './floorData';
+import { generate,generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
 import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room, RoomId } from './types';
@@ -16,9 +17,9 @@ import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room
  * The one authoritative simulation. It knows nothing about the screen.
  * The view reads state and sends orders; it never awards anything itself.
  */
-export function createGame(seed: number): GameState {
+export function createGame(seed: number, data?:FloorData): GameState {
   const rng = { s: seed | 0 };
-  const floor=generateFloor(rng);
+  const floor=data?generate(rng,data):generateFloor(rng);
   const state=startFloor(seed,rng,floor);
   state.building={plan:floor.plan,width:floor.width,depth:floor.depth,walk:floor.walk,
     direction:floor.plan==='deep'?'below':floor.rooms[0].col===0?'right':'left'};

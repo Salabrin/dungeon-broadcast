@@ -1,0 +1,38 @@
+import {createGame,type GameState} from '../sim';
+import {apply} from './tuning';
+import type {Preset} from './exchange';
+import {play} from './words';
+
+export interface Run extends Preset {reveal:boolean}
+const key='dungeon-broadcast-tuned-v1';
+export function start(seed:number,run:Run) {
+  return createGame(seed,apply(run.changes).data);
+}
+export function restore():{run:Run;state:GameState}|undefined {
+  try {
+    const raw=sessionStorage.getItem(key);
+    if(!raw) return;
+    const saved=JSON.parse(raw);
+    if(saved.version!==15||!saved.state?.rooms||!saved.run) return;
+    apply(saved.run.changes);
+    return saved;
+  } catch {return;}
+}
+export function store(run:Run|undefined,state:GameState) {
+  try {
+    if(run) sessionStorage.setItem(key,JSON.stringify({run,state,version:15}));
+    else sessionStorage.removeItem(key);
+  } catch { /* A storage-disabled tab can still play in memory. */ }
+}
+export function display(state:GameState):GameState {
+  return {...state,rooms:state.rooms.map(r=>({...r,knowledge:r.knowledge==='unknown'?'scouted':r.knowledge,
+    scouted:true,inSight:true,wallKnown:true,visible:true}))};
+}
+export function footer(run:Run|undefined,leave:()=>void) {
+  document.querySelector('.wb-leave')?.remove();
+  if(!run) return;
+  const build=document.getElementById('build')!;
+  build.textContent+=' · '+play.tuned+' · '+run.name;
+  const button=document.createElement('button');
+  button.className='wb-leave';button.textContent=play.leave;button.onclick=leave;build.after(button);
+}

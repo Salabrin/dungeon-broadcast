@@ -91,3 +91,6 @@
 #exchange p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;color:#ffce70}
 #exchange textarea,#exchange input{width:100%}
 #exchange textarea{height:180px;font:13px Consolas,monospace!important}
+#workbench #play button{background:#efb549;color:#1b1407;font-weight:600}
+#play label{display:flex;align-items:center;gap:4px}
+.app>footer:has(.wb-leave){color:#ffd578;overflow-wrap:anywhere}

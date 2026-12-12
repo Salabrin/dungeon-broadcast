@@ -17,6 +17,7 @@ import { foeHeight, foeParts, heroParts, type Part } from './looks';
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
   state(): GameState;
+  display?():GameState;
   order(order: Order): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -184,7 +185,7 @@ export class FloorScene extends Phaser.Scene {
     const dt = Math.min(0.25, deltaMs / 1000);
     // Phaser smooths animation deltas. The simulation clock needs actual elapsed time.
     const events = this.host.frame(Math.min(0.25, this.game.loop.rawDelta / 1000));
-    const s = this.host.state();
+    const s = this.host.display?.()??this.host.state();
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
     if (this.follow) {
