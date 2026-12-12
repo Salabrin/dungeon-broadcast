@@ -135,7 +135,7 @@ export function createFloorItems() {
     const screen=new Set(s.rooms.filter(r=>{
       if (!knowsContents(r)) return false;
       const p=project(r);
-      return p.x+115*zoom>0 && p.y+75*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y-75*zoom<layer.clientHeight;
+      return p.x+roomWidth(r)/2*zoom>0 && p.y+roomHeight(r)/2*zoom>0 && p.x-roomWidth(r)/2*zoom<layer.clientWidth && p.y-roomHeight(r)/2*zoom<layer.clientHeight;
     }).map(r=>r.id));
     for(const [itemId,node] of items) {
       const room=rests.get(itemId)?.room;

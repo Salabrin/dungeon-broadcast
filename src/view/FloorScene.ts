@@ -284,12 +284,19 @@ export class FloorScene extends Phaser.Scene {
     const job=s.act.type==='work' ? s.act : undefined;
     g.clear();
     this.openings.begin();
+    const rails=(x:number,y:number,end:number,colour:number)=>{
+      g.lineStyle(3,colour);
+      for(const dx of [-9,9]) g.lineBetween(x+dx,y,x+dx,end);
+      for(let cy=y+9;cy<end-3;cy+=13) g.lineBetween(x-9,cy,x+9,cy);
+    };
+    for(const room of s.rooms) if(room.height && room.name==='shaft' && room.knowledge!=='unknown')
+      rails(roomX(room)+roomWidth(room)/2,roomY(room)+5,groundY(room),C.ladder);
     for(const e of s.edges) {
       const a=s.rooms[e.a]!, b=s.rooms[e.b]!, slab=slabBetween(a,b);
       const first=(slab ? a.row<b.row : a.col<b.col) ? a : b;
       const last=first===a ? b : a;
       const x=slab ? ladderX(first,last) : doorLeft(a,b)+GAP/2;
-      const y=groundY(first);
+      const y=Math.min(groundY(a),groundY(b));
       if(e.brokenThrough && !this.broken.has(e)) {
         if(knockedThrough) this.burst={x,y:y+(slab ? 12 : -33),start:now};
         this.broken.add(e);
@@ -313,6 +320,25 @@ export class FloorScene extends Phaser.Scene {
       const fraction=moving?Math.max(0,Math.min(1,(swing.end-s.time-s.carry)/RULES.doorTime)):0;
       const closed=moving?(swing.method==='open'?fraction:1-fraction):e.door?.state==='shut'?1:0;
       const ladderHover=this.ink('edge-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)+'-rungs');
+      if(!slab && a.row!==b.row) {
+        const lower=a.row>b.row?a:b, upper=lower===a?b:a;
+        if(lower.knowledge!=='unknown') {
+          const foot=ladderX(lower,upper), end=groundY(lower);
+          const colour=ladderHover?0xffe1a2:e.obstacle?0x876344:C.ladder;
+          if(e.way==='stairs') {
+            const dx=(foot-x)/6,dy=(end-y)/6;
+            g.lineStyle(6,0x28303d).lineBetween(x,y+5,foot,end+5);
+            for(let i=0;i<6;i++) {
+              const tx=x+i*dx,ty=y+i*dy;
+              g.lineStyle(4,colour).lineBetween(tx,ty,tx+dx,ty);
+              g.lineStyle(3,0x92754f).lineBetween(tx+dx,ty,tx+dx,ty+dy);
+            }
+          } else {
+            if(e.way!=='shaft') rails(foot,y,end,colour);
+            g.lineStyle(4,colour).lineBetween(x,y,foot,y);
+          }
+        }
+      }
       this.openings.draw(e,first,last,x,y,side,attack && !reduced ? 2.4*Math.sin(now/32) : 0,hover,!reduced,closed,ladderHover,here);
       if(attack) {
         const mark=y-(slab?23:83);
@@ -329,7 +355,7 @@ export class FloorScene extends Phaser.Scene {
       if(!edge || edge.kind==='wall'){
         const slab=slabBetween(a,b), first=a.row<b.row?a:b;
         const x=slab ? ladderX(first,first===a?b:a) : doorLeft(a,b)+GAP/2;
-        fissure(g,x,slab ? groundY(first)+13 : groundY(a)-37,slab,1+Math.min(2,Math.floor(3*job.t/job.duration)),now,!reduced);
+        fissure(g,x,slab ? groundY(first)+13 : Math.min(groundY(a),groundY(b))-37,slab,1+Math.min(2,Math.floor(3*job.t/job.duration)),now,!reduced);
       }
     }
     if(this.burst) {
@@ -391,10 +417,10 @@ export class FloorScene extends Phaser.Scene {
     }
     const passage=room.draught ? hiddenAt(s,room.id) : undefined;
     const exitMark=(to:Room,key:string,line:string)=>{
-      const dx=Math.sign(to.col-room.col),dy=Math.sign(to.row-room.row);
+      const slab=slabBetween(room,to),dx=slab?0:Math.sign(to.col-room.col),dy=slab?Math.sign(to.row-room.row):0;
       const wall=key==='shimmer';
       const cx=dx ? x+(dx>0?W-20:20) : ladderX(room,to);
-      const cy=dy ? roomY(room)+(dy>0?H-21:21) : wall ? roomY(room)+H/2 : ground-28;
+      const cy=dy ? roomY(room)+(dy>0?H-21:21) : wall && !room.height ? roomY(room)+H/2 : Math.min(groundY(to),ground)-28;
       if(wall) this.things.push({key:'draught-'+room.id,room:room.id,x:cx,y:cy,w:28,h:28,name:cardText.draught,order:{type:'search',room:room.id}});
       addMark(key,cx,cy,line,wall ? (dy?90:0) : Math.atan2(dy,dx)*180/Math.PI,pulse,{type:'go',room:room.id,step:edgeStep(room,to)});
     };
@@ -426,11 +452,24 @@ export class FloorScene extends Phaser.Scene {
         const slab=slabBetween(a,b),upper=a.row<b.row?a:b;
         const shaft=ladderX(upper,upper===a?b:a);
         const x=slab?shaft+(e?.door?.state==='open' && !obstacle && !e.barricade?-29:0):doorLeft(a,b)+GAP/2;
-        const y=slab?groundY(upper)+(e?.door && !obstacle?(s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown'?24:0):12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
+        const y=slab?groundY(upper)+(e?.door && !obstacle?(s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown'?24:0):12):groundY(upper)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
         const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
         this.things.push({key,room:a.id,to:b.id,x,y,w:slab?32:22,h:slab?24:obstacle==='rubble'?22:54,name,
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
+        if(!slab && e?.kind==='ladder' && !obstacle) {
+          const lower=upper===a?b:a, stairs=e.way==='stairs';
+          if(lower.knowledge!=='unknown') {
+            const foot=ladderX(lower,upper), rise=groundY(lower)-groundY(upper);
+            // Leave the shared shaft rail unambiguous by giving each
+            // landing a short target directly under its doorway.
+            const h=stairs?32:e.way==='shaft'?30:rise-14;
+            this.things.push({key:key+'-rungs',room:a.id,name:stairs?names.stairs:names.ladder,
+              x:stairs?(foot+x)/2:foot,y:groundY(upper)+(e.way==='shaft'?20:rise/2),
+              w:stairs?44:20,h,...(e.door?.state==='shut'?{to:b.id}:
+                {order:{type:'go' as const,through:a.id,room:b.id,step:edgeStep(b,a)}})});
+          }
+        }
         if(slab && e?.kind==='ladder' && !obstacle) {
           const H=roomHeight(upper===a?b:a);
           const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || knowsContents(upper===a?b:a) || y===groundY(upper)+24);
@@ -476,7 +515,10 @@ export class FloorScene extends Phaser.Scene {
       const below=1-86/(units*20.75);
       const visual=here.height ? progress/units : progress<=units-1?below*progress/(units-1):below+(1-below)*(progress-units+1);
       const t=upward?visual:1-visual;
-      return {x:Phaser.Math.Linear(base.x,roomX(next)+stepX(edgeStep(next,here),next),t),y:Phaser.Math.Linear(base.y,groundY(next),t)};
+      const mode=way(here,next),lower=upward?here:next,upper=upward?next:here;
+      const x=mode==='stairs'?Phaser.Math.Linear(ladderX(lower,upper),doorLeft(lower,upper)+GAP/2,visual):
+        ladderX(lower,upper);
+      return {x,y:Phaser.Math.Linear(base.y,groundY(next),t)};
     }
     const foot=s.hero.stride;
     if(!foot) return base;
@@ -524,7 +566,13 @@ export class FloorScene extends Phaser.Scene {
         const ox=Phaser.Math.Linear(roomX(from),roomX(room),k);
         const floor=group?.ladder?Phaser.Math.Linear(groundY(room),groundY(s.rooms[group.ladder.to]),group.ladder.rung/climb(room,s.rooms[group.ladder.to]))
           :Phaser.Math.Linear(groundY(from),groundY(room),k);
-        const idle=ox+stepX(foe.step ?? RULES.steps/2,room)+i*9;
+        let idle=ox+stepX(foe.step ?? RULES.steps/2,room)+i*9;
+        if(group?.ladder) {
+          const other=s.rooms[group.ladder.to], upper=room.row<other.row?room:other,lower=upper===room?other:room;
+          const t=(groundY(lower)-floor)/(groundY(lower)-groundY(upper));
+          idle=ladderX(lower,upper);
+          if(way(room,other)==='stairs') idle=Phaser.Math.Linear(idle,doorLeft(room,other)+GAP/2,t);
+        }
         const slot=fighting.indexOf(foe), side=idle>=hero.x?1:-1;
         const progress=fight?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
         const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
@@ -581,7 +629,7 @@ export class FloorScene extends Phaser.Scene {
       g.rotateCanvas(-Math.PI / 2);
       this.parts(g, heroParts(outfit(s)), 0, 0, HERO_SCALE, 0.75);
       g.restore();
-    } else if(h.ladder) {
+    } else if(h.ladder && way(s.rooms[h.at],s.rooms[h.ladder.to])!=='stairs') {
       this.parts(g,heroParts(outfit(s)),p.x,p.y,HERO_SCALE,1,hit);
       for(const [dx,dy] of [[-9,-38],[9,-48]]) {
         g.lineStyle(4,0x876344).lineBetween(p.x+dx*.55,p.y-31,p.x+dx,p.y+dy);

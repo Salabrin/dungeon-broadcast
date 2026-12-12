@@ -307,6 +307,6 @@ export const roomThings={
   bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
   progress:'Work progress',open:'Open',close:'Close',peep:'Peep', shutDoor:'Shut door',openDoor:'Open door',brokenDoor:'Broken door',
   shutHatch:'Shut hatch',openHatch:'Open hatch',brokenHatch:'Broken hatch',
-  ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
+  stairs:'Stairs',ladder:'Ladder',boarded:'Barricade',go:'Go in',scout:'Look first',build:'Board up',remove:'Take it down',
   needsPick:'needs a pickaxe'
 };

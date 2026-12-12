@@ -92,12 +92,13 @@ export class Openings {
   draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean,closed:number,ladderHover:number,near:Room) {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
-    const lowerFace=first.row!==last.row && (near===last || !known(first));
-    const closedSide=edge.door?.state==='shut' && first.row!==last.row && !edge.obstacle
+    const slab=edge.way?edge.way==='ladder':first.row!==last.row;
+    const lowerFace=slab && (near===last || !known(first));
+    const closedSide=edge.door?.state==='shut' && slab && !edge.obstacle
       ? lowerFace?'lower':'upper' : null;
     const lidY=lowerFace?24:0;
     const far=lowerFace?first:last;
-    const f:Face={run:(last.height??2)*83,closedSide,farSeen:!!closedSide && knowsContents(far),farRemembered:!!closedSide && !far.inSight,leaf:!!edge.door,slab:first.row!==last.row,upper:known(first),lower:known(last),
+    const f:Face={run:(last.height??2)*83,closedSide,farSeen:!!closedSide && knowsContents(far),farRemembered:!!closedSide && !far.inSight,leaf:!!edge.door,slab,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
       spill:first.row===last.row && edge.door?.state!=='shut' && !edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
