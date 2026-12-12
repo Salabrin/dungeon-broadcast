@@ -38,7 +38,6 @@ P1.6 at fix round 3: open a door and see who is inside (unpeeped, the fight star
 ## Waiting on the director
 
 - His list of issues from playing P1.6.
-- Three cards for the map layout ([proposal](reference/RESEARCH-2026-12-12-map-layout.md)): floor size, stairs, tall rooms.
 - The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.

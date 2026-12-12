@@ -60,6 +60,14 @@ Not counted, because nothing can count it before it is built: how many minutes a
 2. **What do stairs do that a ladder with a hatch does not?** "Floor that rises" (recommended): the doorway at the top is an ordinary doorway, with or without a door; sight and a chase carry over the stairs; half a storey costs 4 steps of walking. Or "a ladder without a lid": never shut, and sight stops at them as it does on a ladder.
 3. **What is a tall room in play?** One floor, with the height showing in long ladders and doorways high on its walls (recommended for this stage). Or a walkway part-way up, as the cistern of board 14b has: someone on it sees the floor below and is seen, and it has its own doorways. The walkway is the bigger change, because a position stops being a step along one floor.
 
+## His answers (2026-12-12, 12:35 PM, in words in place of the three cards)
+
+- "For floor size, we need a dedicated map generator system. I don't want a fixed number or fixed layout. I want a system that generated levels so each run feels new and unique."
+- "Stairs do the exact thing that ladders do just connect in a different way. Also fights can happen on stairs. On ladder you can only take damage but not deal it."
+- "A tall room can just be a tall room. We can also have room that have more utility in the layout as suggested, but not every one needs to have that. For instance, we can have chandeliers you can shoot down later on. Or enemies that hide in the shadows of the ceiling and drop down. Or a hidden nook you can build a ladder to or shoot."
+
+So question 1 has neither answer: the size, the shape and the number of rooms all change with the seed. Question 2 is neither as written: stairs follow every ladder rule and differ in where they connect and in that a fight can happen on them. Question 3 is the first answer for now, with features for some tall rooms later.
+
 ## How it would be staged
 
 One stage if the builder can finish it in hours, otherwise two: sizes with doorways, hatches and doorways up a wall first, then stairs and shafts. Holes and the pickaxe mode follow as their own stage. The issues he found playing P1.6 are fixed in the same stage as the layout; they are not listed yet.
