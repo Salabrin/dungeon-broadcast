@@ -81,3 +81,9 @@ Candidate on `stage/p1.7-line-of-sight` from P1.6 `a565242`, with seven hunches 
 - The eye made the first catch understandable. The second interruption after waking felt harsh. At 0.62 the one-second ? was easy to miss. Two rats crowded their level labels on the same step and Mara covered much of the tent. The phone at 1.55 needed panning between the warning and camp. No timing or gameplay adjustment made.
 
 Verdict: director play and acceptance pending.
+
+## Fix round 1
+
+**Careful recovered to 30/30.** In `1c13654`, rest still starts below 80% stamina and continues to 95% once underway. Health checks and closing doors first stay. Low bots cut the first board on the shortest cleared route to camp, repeating as needed before resuming building. They try to camp locally with supplies if removal fails. Builder finished seed 9 in 24.7 minutes. Only the rush test allowance changed, to 30 seconds.
+
+All 275 tests passed. [Both bot runs and reasons](BOT.md#fix-round-1) show 30/30 for careful, bold, hands, tool and builder. Rush stayed 2/30. Production build passed with stamp `1c13654 (2026-12-12 11:56 UTC)`. No game or view edits and no new captures. The earlier play and renderer findings remain open. Director acceptance pending.

@@ -108,3 +108,112 @@ sight bold: groups noticed/floor 16.5 | chases reached/floor 3.1 | joined fights
 viewers bold: end 175.7 | peak 180.3 | big gains 4.2 | big losses 0.4 | knockouts 0.5 | finished 24/30
 gifts bold: crates/floor 1.7 | common 26/30 | uncommon 24/30 | rare 2/30 | epic 0/30 | legendary 0/30 | surges 6/30 | wall spikes 0/30
 ```
+
+## Fix round 1
+
+**Careful recovered from 17/30 to 30/30.** Every non-rush policy finished all 30 seeds. These runs used `npm run bot 30` on `a09304b` and `1c13654`, with the same 240-minute cap. The baseline matched the original P1.7 after run line for line. No game changes. The rush test allowance has no effect on bot output.
+
+| Policy | Finished / 30 | KO / floor | Groups noticing | Chases reaching | Fights joined | Rests broken |
+|---|---:|---:|---:|---:|---:|---:|
+| Careful | 17 → 30 | 0.4 → 0.3 | 15.7 → 18.7 | 3.2 → 3.6 | 0.7 → 0.7 | 0.0 → 0.0 |
+| Bold | 24 → 30 | 0.5 → 0.6 | 16.5 → 17.6 | 3.1 → 3.5 | 0.5 → 0.7 | 0.1 → 0.1 |
+| Hands | 20 → 30 | 0.4 → 0.3 | 16.1 → 18.6 | 3.1 → 3.8 | 0.7 → 0.9 | 0.0 → 0.0 |
+| Tool | 19 → 30 | 0.4 → 0.3 | 16.1 → 18.8 | 3.4 → 4.4 | 0.7 → 1.0 | 0.0 → 0.1 |
+| Builder | 29 → 30 | 0.6 → 0.4 | 18.3 → 18.8 | 5.6 → 5.7 | 0.8 → 0.9 | 0.1 → 0.1 |
+| Rush | 2 → 2 | 221.9 → 221.9 | 14.9 → 14.9 | 62.9 → 62.9 | 26.4 → 26.4 | 0.0 → 0.0 |
+
+### Why the lines moved
+
+The extra stamina reserve lets a bot walk to the handle, open the door and still leave. Closing before rest is unchanged. Finishing replaces 240-minute timeouts and exposes the bots to more rooms, chases and rewards. Longer rests also shift when Mara meets patrols, which doors are shut at contact and how audience gains cluster. The paired counts below use the earlier 60-minute traces and a separate 120-minute replay after the fix. They distinguish recovered seeds from already completed ones. Timing and route explanations are interpretations of those traces.
+
+- **Hands.** Removing ten stalls took mean time from 89.3 to 11.1 minutes. Those seeds added 110 clears, 48 peeps, 48 scouts, 80 hunches, 77 groups noticing, 18 reaches and eight joins. Already completed seeds account for both fewer knockouts and the extra broken door and three lost chases. The bot still used no pickaxe and cut no walls.
+- **Tool.** Removing eleven stalls cut 98.1 minutes to 14.0. Those seeds added 128 clears, 55 peeps, 52 scouts and 85 hunches, all six extra pick uses and nine of ten extra knock-throughs. They account for 78 additional groups noticing, 25 reaches, six joins and three fewer knockouts. Both cohorts added one broken door, one lost chase and one interrupted rest each. Interruptions went from one to three in total.
+- **Builder.** The 95% change alone still left seed 9 unfinished at 120 minutes. At 22 HP it removed boards on 15–14 and 14–1, reached camp 0 around 110 seconds and finished in 24.7 minutes. That floor added 23 clears, ten scouts, nine peeps, 18 notices, seven reaches, three joins and six builds. The other 29 averaged 35.0 → 28.0 minutes with six fewer knockouts. Changed routes there offset most of the extra scouting and peeps and cost 24 hunches. A rest-only comparison showed the return policy changed results on 17 seeds including 9. Against rest alone it added one hand clearance and seven builds and cut five knock-throughs. Overall there were two more broken doors, two fewer broken hatches and one fewer lost chase. The switch away from hatch breaks was already present with longer rests alone.
+- **Careful.** The 13 recovered seeds added 150 clears, 73 peeps, 102 hunches, 92 groups noticing and 20 reaches. More successful fights and two fewer knockouts overall raised big gains, reduced big losses and lifted mean viewers from 118.2 to 135.6 and peak from 124.9 to 136.9. Recovered seeds accounted for all nine extra crates (eight common, one rare). The sole former surge on seed 16 disappeared as the gain sequence changed. One more door broke and three more chases were lost at shut doors.
+- **Bold.** The six recovered floors added 44 clears, 35 hunches, 13 blind entries, 30 notices and seven reaches, with no peeping. They account for the extra broken door. Two fewer chases were lost on other floors. Across the run four more joins and four more knockouts accompanied higher big losses. Successful fights still raised big gains, end viewers (175.7 → 194.1) and peak (180.3 → 194.3). Six of eight extra crates came from recovered floors. Overall the increases were four common, two uncommon and two rare. Gains clustered into new surges on seeds 8 and 12.
+- **Rush.** It uses its own decision function. Every line including the three unfinished examples is identical. The seven printed non-rush failure examples disappeared because their seeds finished.
+
+### Before · a09304b
+
+```text
+> dungeon-broadcast@0.0.1 bot
+> tsx tools/bot.ts 30
+
+doors hands: patrol runs cut 0 | doors broken 2 | hatches broken 0 | chases lost at a shut door 2 | peeps 434 / 30 floors
+intuition hands: hunches/floor 12.9 | blind entries/floor 0.1
+sight hands: groups noticed/floor 16.1 | chases reached/floor 3.1 | joined fights/floor 0.7 | broken rests/floor 0.0
+hands: 20/30 finished | minutes 89.3 | knockouts 0.4 | cleared 22.3/31.0 | scouted 11.5 | blind 0.1 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"sight":{"notices":15,"reached":2,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":15},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":0,"left":1,"drunk":3,"passages":0,"hunches":12,"cleared":18,"rooms":31,"scouted":13,"blind":0,"camps":4}
+  not finished: {"sight":{"notices":16,"reached":3,"joined":1,"brokenRests":0},"doors":{"lostChases":1,"cutPatrols":0,"broken":0,"hatches":0,"peeps":18},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":6,"won":false,"minutes":240,"level":5,"knockouts":0,"left":1,"drunk":5,"passages":0,"hunches":7,"cleared":19,"rooms":31,"scouted":14,"blind":0,"camps":4}
+  not finished: {"sight":{"notices":4,"reached":0,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":3},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":8,"won":false,"minutes":240,"level":2,"knockouts":0,"left":0,"drunk":1,"passages":1,"hunches":4,"cleared":5,"rooms":31,"scouted":3,"blind":0,"camps":2}
+doors tool: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 2 | peeps 407 / 30 floors
+intuition tool: hunches/floor 14.0 | blind entries/floor 0.1
+sight tool: groups noticed/floor 16.1 | chases reached/floor 3.4 | joined fights/floor 0.7 | broken rests/floor 0.0
+tool: 19/30 finished | minutes 98.1 | knockouts 0.4 | cleared 23.3/31.0 | scouted 11.1 | blind 0.1 | hand 0.0 | pick 0.4 | knock-throughs 1.1 | barricades 0.0
+  not finished: {"sight":{"notices":4,"reached":0,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":3},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":8,"won":false,"minutes":240,"level":2,"knockouts":0,"left":0,"drunk":1,"passages":1,"hunches":4,"cleared":5,"rooms":31,"scouted":3,"blind":0,"camps":2}
+  not finished: {"sight":{"notices":9,"reached":3,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":12},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":15,"won":false,"minutes":240,"level":3,"knockouts":1,"left":0,"drunk":0,"passages":1,"hunches":14,"cleared":17,"rooms":31,"scouted":9,"blind":0,"camps":3}
+  not finished: {"sight":{"notices":11,"reached":4,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":17},"hand":0,"pick":1,"knocks":3,"barricades":0,"seed":16,"won":false,"minutes":240,"level":4,"knockouts":0,"left":0,"drunk":0,"passages":2,"hunches":21,"cleared":24,"rooms":31,"scouted":15,"blind":0,"camps":4}
+doors builder: patrol runs cut 0 | doors broken 2 | hatches broken 2 | chases lost at a shut door 8 | peeps 461 / 30 floors
+intuition builder: hunches/floor 16.5 | blind entries/floor 0.0
+sight builder: groups noticed/floor 18.3 | chases reached/floor 5.6 | joined fights/floor 0.8 | broken rests/floor 0.1
+builder: 29/30 finished | minutes 41.9 | knockouts 0.6 | cleared 25.4/31.0 | scouted 12.4 | blind 0.0 | hand 0.0 | pick 0.0 | knock-throughs 3.5 | barricades 15.7
+  not finished: {"sight":{"notices":4,"reached":1,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":1},"hand":0,"pick":0,"knocks":0,"barricades":4,"seed":9,"won":false,"minutes":240,"level":2,"knockouts":0,"left":0,"drunk":0,"passages":0,"hunches":0,"cleared":3,"rooms":31,"scouted":1,"blind":0,"camps":1}
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+intuition rush: hunches/floor 10.8 | blind entries/floor 6.0
+sight rush: groups noticed/floor 14.9 | chases reached/floor 62.9 | joined fights/floor 26.4 | broken rests/floor 0.0
+rush: 2/30 finished | minutes 226.7 | knockouts 221.9 | cleared 18.7/31.0 | scouted 0.0 | blind 6.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"sight":{"notices":18,"reached":4,"joined":1,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":176,"left":0,"drunk":0,"passages":0,"hunches":13,"cleared":21,"rooms":31,"scouted":0,"blind":7,"camps":1}
+  not finished: {"sight":{"notices":18,"reached":177,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":215,"left":2,"drunk":0,"passages":0,"hunches":10,"cleared":19,"rooms":31,"scouted":0,"blind":10,"camps":1}
+  not finished: {"sight":{"notices":12,"reached":4,"joined":1,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":287,"left":0,"drunk":0,"passages":0,"hunches":5,"cleared":13,"rooms":31,"scouted":0,"blind":5,"camps":1}
+viewers rush: end 101.5 | peak 129.7 | big gains 5.8 | big losses 6.3 | knockouts 221.9 | finished 2/30
+gifts rush: crates/floor 0.4 | common 3/30 | uncommon 9/30 | rare 1/30 | epic 0/30 | legendary 0/30 | surges 9/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 397 / 30 floors
+intuition careful: hunches/floor 13.7 | blind entries/floor 0.1
+sight careful: groups noticed/floor 15.7 | chases reached/floor 3.2 | joined fights/floor 0.7 | broken rests/floor 0.0
+viewers careful: end 118.2 | peak 124.9 | big gains 1.5 | big losses 0.3 | knockouts 0.4 | finished 17/30
+gifts careful: crates/floor 0.3 | common 10/30 | uncommon 0/30 | rare 0/30 | epic 0/30 | legendary 0/30 | surges 1/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 1 | hatches broken 0 | chases lost at a shut door 8 | peeps 0 / 30 floors
+intuition bold: hunches/floor 14.6 | blind entries/floor 6.8
+sight bold: groups noticed/floor 16.5 | chases reached/floor 3.1 | joined fights/floor 0.5 | broken rests/floor 0.1
+viewers bold: end 175.7 | peak 180.3 | big gains 4.2 | big losses 0.4 | knockouts 0.5 | finished 24/30
+gifts bold: crates/floor 1.7 | common 26/30 | uncommon 24/30 | rare 2/30 | epic 0/30 | legendary 0/30 | surges 6/30 | wall spikes 0/30
+```
+
+### After · 1c13654
+
+```text
+> dungeon-broadcast@0.0.1 bot
+> tsx tools/bot.ts 30
+
+doors hands: patrol runs cut 0 | doors broken 3 | hatches broken 0 | chases lost at a shut door 5 | peeps 472 / 30 floors
+intuition hands: hunches/floor 15.8 | blind entries/floor 0.1
+sight hands: groups noticed/floor 18.6 | chases reached/floor 3.8 | joined fights/floor 0.9 | broken rests/floor 0.0
+hands: 30/30 finished | minutes 11.1 | knockouts 0.3 | cleared 25.9/31.0 | scouted 12.7 | blind 0.1 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+doors tool: patrol runs cut 0 | doors broken 2 | hatches broken 0 | chases lost at a shut door 4 | peeps 464 / 30 floors
+intuition tool: hunches/floor 16.7 | blind entries/floor 0.1
+sight tool: groups noticed/floor 18.8 | chases reached/floor 4.4 | joined fights/floor 1.0 | broken rests/floor 0.1
+tool: 30/30 finished | minutes 14.0 | knockouts 0.3 | cleared 27.6/31.0 | scouted 12.6 | blind 0.1 | hand 0.0 | pick 0.6 | knock-throughs 1.5 | barricades 0.0
+doors builder: patrol runs cut 0 | doors broken 4 | hatches broken 0 | chases lost at a shut door 7 | peeps 462 / 30 floors
+intuition builder: hunches/floor 16.0 | blind entries/floor 0.0
+sight builder: groups noticed/floor 18.8 | chases reached/floor 5.7 | joined fights/floor 0.9 | broken rests/floor 0.1
+builder: 30/30 finished | minutes 27.9 | knockouts 0.4 | cleared 26.1/31.0 | scouted 12.5 | blind 0.0 | hand 0.1 | pick 0.0 | knock-throughs 3.4 | barricades 16.2
+doors rush: patrol runs cut 0 | doors broken 0 | hatches broken 0 | chases lost at a shut door 0 | peeps 0 / 30 floors
+intuition rush: hunches/floor 10.8 | blind entries/floor 6.0
+sight rush: groups noticed/floor 14.9 | chases reached/floor 62.9 | joined fights/floor 26.4 | broken rests/floor 0.0
+rush: 2/30 finished | minutes 226.7 | knockouts 221.9 | cleared 18.7/31.0 | scouted 0.0 | blind 6.0 | hand 0.0 | pick 0.0 | knock-throughs 0.0 | barricades 0.0
+  not finished: {"sight":{"notices":18,"reached":4,"joined":1,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":1,"won":false,"minutes":240,"level":5,"knockouts":176,"left":0,"drunk":0,"passages":0,"hunches":13,"cleared":21,"rooms":31,"scouted":0,"blind":7,"camps":1}
+  not finished: {"sight":{"notices":18,"reached":177,"joined":0,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":2,"won":false,"minutes":240,"level":5,"knockouts":215,"left":2,"drunk":0,"passages":0,"hunches":10,"cleared":19,"rooms":31,"scouted":0,"blind":10,"camps":1}
+  not finished: {"sight":{"notices":12,"reached":4,"joined":1,"brokenRests":0},"doors":{"lostChases":0,"cutPatrols":0,"broken":0,"hatches":0,"peeps":0},"hand":0,"pick":0,"knocks":0,"barricades":0,"seed":3,"won":false,"minutes":240,"level":4,"knockouts":287,"left":0,"drunk":0,"passages":0,"hunches":5,"cleared":13,"rooms":31,"scouted":0,"blind":5,"camps":1}
+viewers rush: end 101.5 | peak 129.7 | big gains 5.8 | big losses 6.3 | knockouts 221.9 | finished 2/30
+gifts rush: crates/floor 0.4 | common 3/30 | uncommon 9/30 | rare 1/30 | epic 0/30 | legendary 0/30 | surges 9/30 | wall spikes 0/30
+doors careful: patrol runs cut 0 | doors broken 1 | hatches broken 0 | chases lost at a shut door 3 | peeps 473 / 30 floors
+intuition careful: hunches/floor 17.0 | blind entries/floor 0.1
+sight careful: groups noticed/floor 18.7 | chases reached/floor 3.6 | joined fights/floor 0.7 | broken rests/floor 0.0
+viewers careful: end 135.6 | peak 136.9 | big gains 1.9 | big losses 0.2 | knockouts 0.3 | finished 30/30
+gifts careful: crates/floor 0.6 | common 18/30 | uncommon 0/30 | rare 1/30 | epic 0/30 | legendary 0/30 | surges 0/30 | wall spikes 0/30
+doors bold: patrol runs cut 0 | doors broken 2 | hatches broken 0 | chases lost at a shut door 6 | peeps 0 / 30 floors
+intuition bold: hunches/floor 15.5 | blind entries/floor 7.3
+sight bold: groups noticed/floor 17.6 | chases reached/floor 3.5 | joined fights/floor 0.7 | broken rests/floor 0.1
+viewers bold: end 194.1 | peak 194.3 | big gains 4.5 | big losses 0.5 | knockouts 0.6 | finished 30/30
+gifts bold: crates/floor 2.0 | common 30/30 | uncommon 26/30 | rare 4/30 | epic 0/30 | legendary 0/30 | surges 8/30 | wall spikes 0/30
+```
