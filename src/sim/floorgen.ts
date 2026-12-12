@@ -127,7 +127,13 @@ function onRoute(edges:Edge[],path:number[]) {
 function loop(edges:Edge[],path:number[]) {
   return onRoute(edges,path).some(e=>hops(edges.filter(x=>x!==e)).has(path.at(-1)!));
 }
-function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:ReturnType<typeof distances>,c:FloorData) {
+export interface Trace {
+  why:Record<number,{source:'count'|'shaft'|'cast'|'fallback';options?:{
+    name:string;weight:number; neighbours:{name:string;id:number;factor:number}[]
+  }[]}>;
+}
+
+function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:ReturnType<typeof distances>,c:FloorData,trace?:Trace) {
   const bounds=c.floor;
   const depths=hops(edges);
   for(const r of rooms) r.depth=depths.get(r.id)!;
@@ -138,6 +144,7 @@ function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:R
   if(!loop(edges,path)) return 'no loop on route';
   const counts=new Map<string,number>();
   const assign=(r:Room,k:Kind)=>{
+    if(trace && !trace.why[r.id]) trace.why[r.id]={source:k.where==='shaft'?'shaft':'count'};
     r.name=k.name;counts.set(k.name,(counts.get(k.name)??0)+1);
     r.entrance=k.where==='start';r.exit=k.where==='farthest';r.sealed=k.name==='sealed room';
   };
@@ -165,9 +172,16 @@ function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:R
   let fallback=0;
   for(const r of ordered) if(!r.name) {
     const options=data.filter(k=>k.weight && allowed(r,k))
-      .map(k=>({give:k,weight:(typeof k.weight==='number'?k.weight:c.weights[k.weight!])*factor(r,k)})).filter(e=>e.weight>0);
-    if(!options.length) fallback++;
-    assign(r,options.length?draw(rng,options):data.find(k=>k.fallback)!);
+      .map(k=>({give:k,weight:(typeof k.weight==='number'?k.weight:c.weights[k.weight!])*factor(r,k)}));
+    if(trace) trace.why[r.id]={source:options.some(e=>e.weight>0)?'cast':'fallback',
+      options:options.map(({give,weight})=>({name:give.name,weight,
+        neighbours:incident(edges,r.id).map(e=>{
+          const {name,id}=rooms[other(e,r.id)];
+          return {name,id,factor:multiplier(give.name,name,rules)};
+        }).filter(n=>n.factor!==1)}))};
+    const eligible=options.filter(e=>e.weight>0);
+    if(!eligible.length) fallback++;
+    assign(r,eligible.length?draw(rng,eligible):data.find(k=>k.fallback)!);
   }
   return {path,gate,fallback};
 }
@@ -209,14 +223,15 @@ export function checkFloor(rooms:Room[],edges:Edge[],data=kinds,rules=pairs,boun
   if(edges.some(e=>!multiplier(rooms[e.a].name,rooms[e.b].name,rules))) return 'forbidden pair';
 }
 
-function attempt(rng:Rng,c:FloorData) {
+function attempt(rng:Rng,c:FloorData,trace?:Trace) {
+  if(trace) trace.why={};
   const {kinds:data,pairs:rules,floor:bounds}=c;
   const building=pack(rng,c), {rooms}=building;
   if(rooms.length<bounds.minRooms || rooms.length>bounds.maxRooms) return 'room count';
   const {edges,spare}=join(rng,rooms,data.find(k=>k.name==='sealed room')!,c);
   const routes=distances(rooms,edges);
   if(routes.some(r=>!isFinite(r.distance))) return 'unreachable';
-  const castResult=cast(rng,rooms,edges,data,rules,routes,c);
+  const castResult=cast(rng,rooms,edges,data,rules,routes,c,trace);
   if(typeof castResult==='string') return castResult;
   const {gate,path,fallback}=castResult;
   const steps=routes.map(r=>r.distance);
@@ -233,12 +248,12 @@ export function generateFloor(rng:Rng,data=kinds,rules=pairs) {
   return generate(rng,data===kinds && rules===pairs?defaults:{...defaults,kinds:data,pairs:rules});
 }
 
-export function generate(rng:Rng,c:FloorData) {
+export function generate(rng:Rng,c:FloorData,trace?:Trace) {
   const bounds=c.floor;
   const seed=rng.s,rejected:string[]=[];
   for(let i=0;i<bounds.tries;i++) {
     let result;
-    try { result=attempt(rng,c); }
+    try { result=attempt(rng,c,trace); }
     catch(error) {
       // A tuned table can have entries but none fitting this particular gap.
       if(c===defaults || !(error instanceof Error) || error.message!=='No eligible entry') throw error;
@@ -248,9 +263,9 @@ export function generate(rng:Rng,c:FloorData) {
     rejected.push(result);
   }
   if(c===defaults) console.error('Floor generation exhausted',seed,rejected);
-  const plain=attempt({s:1},defaults);
+  const plain=attempt({s:1},defaults,trace);
   if(typeof plain==='string') throw Error(plain);
   for(const r of plain.rooms) if(!r.entrance && !r.exit && !r.sealed && r.name!=='store room' && width(r)>4)
-    r.name=kinds.find(k=>k.fallback)!.name;
+    {r.name=kinds.find(k=>k.fallback)!.name;if(trace) trace.why[r.id]={source:'fallback'};}
   return {...plain,rejected,emergency:true};
 }

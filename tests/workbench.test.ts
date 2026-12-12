@@ -55,3 +55,13 @@ it('refuses invalid edits with the data check message',()=>{
   expect(()=>apply({'kinds.2.min':3})).toThrow('kinds[2] cannot place store room');
   expect(()=>apply(Object.fromEntries(defaults.plans.map((_,i)=>['plans.'+i+'.weight',0])))).toThrow('plans empty at level 1, depth 0, start room');
 });
+
+it('records cast-time neighbours and required placements without changing draws',()=>{
+  const trace:import('../src/sim/floorgen').Trace={why:{}};
+  const f=generate({s:7},defaults,trace);
+  expect(f).toEqual(generateFloor({s:7}));
+  expect(trace.why[0].source).toBe('count');
+  expect(Object.keys(trace.why)).toHaveLength(f.rooms.length);
+  for(const r of f.rooms) if(trace.why[r.id].source==='cast')
+    expect(trace.why[r.id].options?.find(o=>o.name===r.name)?.weight).toBeGreaterThan(0);
+});

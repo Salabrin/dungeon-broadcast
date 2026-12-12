@@ -84,3 +84,15 @@ export const invalid='Outside the allowed range or step';
 export const unknown='Unknown setting';
 export const noFloor='No valid building within the attempt limit';
 
+
+export const words={
+  layers:['Room kinds','Levels','Enemies','Finds','Gate walk','Distance'],
+  legend:['Door','Stairs','Hatch & ladder','Wall ladder','Shaft','Shut','Rubble','Hidden','Sealed'],
+  source:{cast:'Weighted cast',count:'Required by count',shaft:'Reserved shaft',fallback:'Fallback'},
+  inspect:'Select a room for its contents, connections and casting weights. Drag to move · wheel or pinch to zoom.',
+  steps:'steps',storeys:'storeys',level:'Level',containers:'containers',supplies:'supplies',rooms:'rooms',
+  walk:'steps to gate',tries:'tries',emergency:'Emergency floor',joins:'Connects to',why:'Why this room',holds:'Contents',
+  hidden:'hidden',sealed:'sealed',shut:'shut',rubble:'rubble',fit:'Fit',pouch:'pouch',none:'None',
+  find:'F',supply:'S',container:'C',key:'F finds · S supplies · C containers',
+};
+
