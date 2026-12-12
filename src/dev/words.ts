@@ -104,3 +104,11 @@ export const ui={
 };
 
 export const nav={seed:'Seed',random:'Random',many:'12 floors',one:'One floor',passes:['Packed','Joined','Cast','Filled']};
+
+export const measures={
+  title:'Census',defaults:'Default',current:'Current',delta:'Change',overview:'Generation · seeds 1–200',
+  kinds:'Room kinds · share of floors',bars:'Gold tick marks the default',first:'First 30 floors',
+  stats:['Floors with ≥1','Mean','Minimum','Maximum','Total'],
+  sample:['Plan','Width','Storeys','Rooms','Gate walk','Groups','XP','Tries'],
+  summary:['Mean tries','Rebuilt','Emergency','Forced fallback','All boxes','Fallback share']
+};

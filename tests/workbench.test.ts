@@ -78,3 +78,11 @@ it('takes detached pass snapshots only on request, retaining the winning attempt
   expect(cast.rooms.every(r=>r.name && !r.loot.length)).toBe(true);
   expect(f.rooms.some(r=>r.loot.length)).toBe(true);
 });
+
+it('prints the workbench default measurements verbatim from the floors command',async()=>{
+  const {measure,report}=await import('../src/dev/measure');
+  const {execFileSync}=await import('node:child_process');
+  const figures=measure(Array.from({length:200},(_,i)=>generate({s:i+1},defaults)));
+  const cli=execFileSync(process.execPath,['--import','tsx','tools/floors.ts'],{encoding:'utf8'});
+  expect(cli.trimEnd()).toBe(report(figures));
+});

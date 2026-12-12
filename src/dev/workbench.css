@@ -70,3 +70,17 @@
 #gallery button{display:flex;flex-direction:column;align-items:center;font-size:12px}
 #gallery svg{width:100%;flex:1;min-height:0}
 @media(max-width:900px){#gallery{grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,124px)}}
+
+#tabs{display:flex;padding:6px;gap:5px}
+#tabs button{flex:1}
+#census{min-height:0;display:flex;flex-direction:column;padding:6px 12px}
+#census>div:last-child{overflow:auto;scrollbar-width:thin}
+#census h3{font-size:13px;margin:16px 0 4px;color:#9ddacf}
+#census select{width:100%}
+#census summary{cursor:pointer;padding:6px}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,18%);font-size:12px;text-align:right;padding:5px 3px;border-bottom:1px solid #313948;align-items:center}
+.metric span:first-child{text-align:left;overflow-wrap:anywhere}
+.metric span:nth-child(2){color:#a7b6c9}
+.metric .diff{color:var(--accent)}
+.metric i{position:relative;display:block;margin:4px 0;width:92%;height:6px;background:linear-gradient(90deg,#66cabb var(--now),#354358 var(--now))}
+.metric i:before{content:'';position:absolute;left:var(--base);top:-2px;height:10px;width:2px;background:#ffbf4d}

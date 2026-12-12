@@ -1,3 +1,4 @@
+import {census} from './census';
 import './workbench.css';
 import {viewer} from './viewer';
 import {panel} from './panel';
@@ -12,7 +13,7 @@ export function mount(seed:number,pause:(open:boolean)=>void) {
   dialog.innerHTML=`<div class="wb-row wb-head"><h1>${t.title}</h1><span id="changed"></span>
     <button id="reset">${t.reset}</button><div id="transfer"></div><span class="spacer"></span>
     <div id="play"></div><button id="back">${t.back}</button></div>
-    <div class="wb-body"><div id="viewer"></div><div id="rail"><div id="tuning"></div></div></div>`;
+    <div class="wb-body"><div id="viewer"></div><div id="rail"><div id="tabs"></div><div id="tuning"></div><div id="census" hidden></div></div></div>`;
   document.body.append(dialog);
   const get=(id:string)=>dialog.querySelector<HTMLElement>('#'+id)!;
   let ready=false;
@@ -23,10 +24,11 @@ export function mount(seed:number,pause:(open:boolean)=>void) {
     ready=true;
     let readySeed=false;
     const view=viewer(get('viewer'));
+    const recount=census(get('tabs'),get('tuning'),get('census'));
     const load=panel(get('tuning'),({data,changes})=>{
       get('changed').textContent=Object.keys(changes).length+' '+t.changed;
       view.show(readySeed?view.seed():seed,data);
-      readySeed=true;
+      readySeed=true;recount(data);
     });
     get('reset').onclick=()=>load({});
     load({});
