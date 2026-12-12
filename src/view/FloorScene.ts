@@ -86,7 +86,6 @@ export class FloorScene extends Phaser.Scene {
   private plateCount=0;
   private occupied: {x:number; y:number; halfWidth:number; height:number; actor?:boolean}[] = [];
   private follow = true;
-  private fightStart?:number;
   private flash = new Map<string, number>(); // 'hero' or 'foe:<index>' -> seconds left
 
   constructor(private host: SceneHost) {
@@ -212,7 +211,6 @@ export class FloorScene extends Phaser.Scene {
     this.actors.clear();
     this.drawRooms(s);
     this.drawOpenings(s,events.some(e=>e.type==='edgeOpened' && e.wall));
-    this.fightStart=s.act.type==='fight'?this.fightStart ?? s.time:undefined;
     this.drawActors(s);
     this.addEdges(s);
     // A solid seam has no mark at rest. Reveal the actual stone face under the pointer.
@@ -541,6 +539,18 @@ export class FloorScene extends Phaser.Scene {
     g.fillStyle(color).fillRect(x - w / 2, y, Math.max(0, w * Math.min(1, share)), 5);
   }
 
+  // Interpolate only the last individual step or rung, using the opening's
+  // actual rail even when the rooms on either side have different widths.
+  private enemyPoint(s:GameState,room:Room,step:number,ladder?:Group['ladder']) {
+    if(!ladder) return {x:roomX(room)+stepX(step,room),y:groundY(room)};
+    const other=s.rooms[ladder.to],upper=room.row<other.row?room:other,lower=upper===room?other:room;
+    const progress=ladder.rung/climb(room,other);
+    const rail=ladderX(lower,upper);
+    const x=way(room,other)==='stairs'?
+      Phaser.Math.Linear(rail,doorLeft(room,other)+GAP/2,lower===room?progress:1-progress):rail;
+    return {x,y:Phaser.Math.Linear(groundY(room),groundY(other),progress)};
+  }
+
   private drawActors(s: GameState): void {
     const g = this.actors;
     this.plateCount=0;
@@ -560,23 +570,16 @@ export class FloorScene extends Phaser.Scene {
       members.forEach(({foe,group},i)=>{
         if(foe.hp<=0) return;
         const fight=!!group?.engaged;
-        const from=group && !fight && !group.hunting && !group.returning &&
-          s.rooms[group.from].inSight && knowsContents(s.rooms[group.from])?s.rooms[group.from]:room;
-        const k=group ? Math.min(1,(s.time-group.movedAt)/2) : 1;
-        const ox=Phaser.Math.Linear(roomX(from),roomX(room),k);
-        const floor=group?.ladder?Phaser.Math.Linear(groundY(room),groundY(s.rooms[group.ladder.to]),group.ladder.rung/climb(room,s.rooms[group.ladder.to]))
-          :Phaser.Math.Linear(groundY(from),groundY(room),k);
-        let idle=ox+stepX(foe.step ?? RULES.steps/2,room)+i*9;
-        if(group?.ladder) {
-          const other=s.rooms[group.ladder.to], upper=room.row<other.row?room:other,lower=upper===room?other:room;
-          const t=(groundY(lower)-floor)/(groundY(lower)-groundY(upper));
-          idle=ladderX(lower,upper);
-          if(way(room,other)==='stairs') idle=Phaser.Math.Linear(idle,doorLeft(room,other)+GAP/2,t);
+        const slot=fighting.indexOf(foe);
+        const point=this.enemyPoint(s,room,foe.step ?? RULES.steps/2,group?.ladder);
+        const prev=group?.previous;
+        if(group && prev && s.time+s.carry-group.movedAt<prev.duration && s.rooms[prev.at].inSight) {
+          const start=this.enemyPoint(s,s.rooms[prev.at],prev.steps[group.foes.indexOf(foe)],prev.ladder);
+          const t=Phaser.Math.Clamp((s.time+s.carry-group.movedAt)/prev.duration,0,1);
+          point.x=Phaser.Math.Linear(start.x,point.x,t);
+          point.y=Phaser.Math.Linear(start.y,point.y,t);
         }
-        const slot=fighting.indexOf(foe), side=idle>=hero.x?1:-1;
-        const progress=fight && !group?.ladder && !s.hero.ladder?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
-        const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
-        const ground=Phaser.Math.Linear(floor,hero.y,progress);
+        const x=point.x+i*9,ground=point.y;
         if(fight) this.fightPositions[slot]={x,y:ground};
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(foe.kind)*1.15;
@@ -680,27 +683,17 @@ export class FloorScene extends Phaser.Scene {
   private drawNotice(s:GameState,heads:Map<Group,{x:number;y:number}>) {
     const cam=this.cameras.main, w=cam.width, h=cam.height;
     const used:{x:number;y:number}[]=[];
-    const hero=this.heroPos(s);
     for(const group of s.groups) {
       if(group.engaged) continue;
       const lost=group.lostAt!==undefined && s.time-group.lostAt<RULES.lostSign;
       if(!lost && !group.hunting && !group.notice) continue;
-      const room=s.rooms[group.at], head=heads.get(group);
-      const p=head && this.project(head);
-      let x=p?.x ?? 0,y=(p?.y ?? 0)-14;
-      const edge=!p || x<16 || x>w-16 || y<14 || y>h-14;
-      if(edge) {
-        if(lost) continue;
-        const dx=roomX(room)+stepX(lead(group).step ?? RULES.steps/2,room)-hero.x;
-        const dy=groundY(room)-hero.y;
-        if(Math.abs(dx)>=Math.abs(dy)) {
-          x=dx<0?19:w-19;y=h/2;
-        } else {x=w/2;y=dy<0?17:h-17;}
-      }
-      while(used.some(a=>Math.abs(x-a.x)<30 && Math.abs(y-a.y)<24)) {
-        if(edge && x!==w/2) y+=26;
-        else x+=32;
-      }
+      const head=heads.get(group);
+      if(!head || !s.rooms[group.at].inSight) continue;
+      const p=this.project(head);
+      let x=p.x;
+      const y=p.y-14;
+      while(used.some(a=>Math.abs(x-a.x)<30 && Math.abs(y-a.y)<24)) x+=32;
+      if(x<16 || x>w-16 || y<14 || y>h-14) continue;
       let mark=this.signs[used.length];
       if(!mark) {
         mark=document.createElement('div');
@@ -714,7 +707,6 @@ export class FloorScene extends Phaser.Scene {
         mark.lastElementChild!.textContent=lost?cardText.lost:group.hunting?cardText.chasing:'';
       }
       mark.hidden=false;
-      mark.classList.toggle('at-edge',edge);
       mark.style.setProperty('--seen',String(100*(group.notice ?? 0)));
       mark.style.left=x+'px';mark.style.top=y+'px';
       used.push({x,y});

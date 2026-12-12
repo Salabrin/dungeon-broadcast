@@ -3,14 +3,17 @@ import {expect,it} from 'vitest';
 import {advance,atTop,check,edgeBetween,issue,observe,readLevel,roomThought,searchHunch} from '../src/sim';
 import type {GameEvent} from '../src/sim';
 
-it.each([false,true])('opening onto the seed 7 squatter commits contact at the swing end, peep %s',peep=>{
+it.each([false,true])('opening onto the seed 7 squatter alerts at the swing end and fights on contact, peep %s',peep=>{
   const s=createGame(7),room=s.rooms[1];s.hero.step=8;s.rng.s=1;
   if(peep) expect(issue(s,{type:'scout',from:0,room:1})).toBeNull();
   const hp=s.hero.hp, stamina=s.hero.stamina;
   expect(issue(s,{type:'edge',from:0,to:1,method:'open'})).toBeNull();
   advance(s,.749);expect([s.hero.at,s.act.type]).toEqual([0,'work']);
-  expect(advance(s,.001)).toContainEqual(expect.objectContaining({type:'enter',room:1,blind:!peep}));
-  expect([s.hero.at,s.hero.step,s.act.type,room.memory.present,s.hero.hp,s.hero.stamina]).toEqual([1,0,'fight',true,hp,stamina]);
+  expect(advance(s,.001)).toEqual([]);
+  expect([s.hero.at,s.hero.step,s.act.type,room.memory.present,s.hero.hp,s.hero.stamina]).toEqual([0,8,'idle',true,hp,stamina]);
+  expect([s.groups[0].notice,s.groups[0].hunting,s.stats.blind]).toEqual([1,true,peep?0:1]);
+  expect(advance(s,.55)).toContainEqual({type:'walkIn',room:0});
+  expect([s.hero.at,s.hero.step,s.act.type]).toEqual([0,8,'fight']);
   expect(s.stats.blind).toBe(peep?0:1);expect(s.viewers.fight?.blind).toBe(!peep);
 });
 
@@ -102,5 +105,5 @@ it('intercepts the ladder-to-far-door crossing and loses sight beneath a shut li
   c.edges=c.edges.filter(e=>!(e.a===from && e.b===20 || e.b===from && e.a===20));
   c.edges.push({a:from,b:20,kind:'door'});
   Object.assign(hunter,{at:from,from,home:from,behaviour:'patrol',run:[from,20],direction:1,due:0});
-  c.groups=[hunter];advance(c,.1);expect([c.hero.at,c.act.type,hunter.at]).toEqual([20,'idle',20]);expect(hunter.notice ?? 0).toBe(0);
+  c.groups=[hunter];advance(c,.1);expect(hunter.at).toBe(from);advance(c,4);expect([c.hero.at,c.act.type,hunter.at]).toEqual([20,'idle',20]);expect(hunter.notice ?? 0).toBe(0);
 });

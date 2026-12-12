@@ -59,9 +59,14 @@ await capture('p17-line',14,{v:12,state:createGame(7)},async({open,summary,folde
     const hidden=await start(row([7,'hound']));
     await hidden.click(tent);await step(hidden,9);
     assert.equal((await read(hidden)).groups[0].estimate,null);
-    await shot(hidden,'edge-eye','.at-edge[data-state=eye]');
+    assert.ok((await read(hidden)).groups[0].notice>0);
+    assert.equal(await hidden.$('.notice-sign:not([hidden])'),null);
+    await shot(hidden,'unseen-no-eye');
     await step(hidden,9);
-    await shot(hidden,'edge-coming','.at-edge[data-state=chase]');await hidden.close();
+    assert.ok((await read(hidden)).groups[0].hunting);
+    assert.equal(await hidden.$('.notice-sign:not([hidden])'),null);
+    assert.doesNotMatch(await hidden.$eval('#log',e=>e.textContent),/starting to notice|coming for Mara/);
+    await shot(hidden,'unseen-no-chase-mark');await hidden.close();
 
     const join=await start(row([3,'rat'],[5,'squatter']));
     await join.click(tent);await step(join,13);

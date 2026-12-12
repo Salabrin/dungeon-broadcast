@@ -83,6 +83,8 @@ it.each([
   const s=openDoorFloor(7), g=s.groups[0]!;
   s.groups=[g];
   Object.assign(g,{at:from,home:from,behaviour,run:[from,to],direction:1,due:0});
+  s.hero.step=7;
+  if(behaviour==='patrol') {g.foes.forEach(f=>f.step=7);g.stroll={to,next:.1};}
     openRubble(s);
   observe(s);
   const before=structuredClone(s.rooms);

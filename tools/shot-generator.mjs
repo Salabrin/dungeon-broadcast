@@ -154,3 +154,57 @@ await capture('p18-generator',14,{v:13,state:createGame(1)},async({open,summary,
     await shot(p,plan+'-fit-'+(phone?'phone':'desktop'));await p.close();
   }
 });
+
+await capture('p18-walking',14,{v:13,state:createGame(1)},async({open,summary,folder})=>{
+  summary.cases=[];
+  for(const z of [.62,1.55]) {
+    const snap=async(p,name)=>{
+      summary.cases.push(name+'-'+z);
+      await frames(p);await p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
+    };
+    for(const [from,to,patrol] of [[11,15,false],[4,5,false],[11,7,true],[4,5,true]]) {
+      const s=prepare(1),a=s.rooms[from],b=s.rooms[to];
+      const e=s.edges.find(e=>[from,to].includes(e.a) && [from,to].includes(e.b));
+      const start=edgeStep(a,b),end=edgeStep(b,a),sel=edgeSelector(from,to);
+      e.door.state=patrol?'open':'shut';
+      s.hero.at=from;
+      s.hero.step=patrol?(start>4?2:10):start;
+      const g=createGame(1).groups[0];
+      Object.assign(g,{home:to,at:to,from:to,behaviour:patrol?'patrol':'sit',direction:1,run:[to,from],due:1,estimate:null});
+      g.foes=[{...g.foes[0],kind:patrol?'rat':'slime',step:e.kind==='door'?6:end}];
+      s.groups=[g];
+      if(patrol) {a.camp=true;a.campStep=s.hero.step;s.hero.hp=20;}
+      observe(s);
+      const p=await open(s);await frames(p);await frame(p,from,z,sel);
+      if(patrol) {
+        await p.click('[data-thing="camp-'+from+'"]');
+        const half=(b.row-a.row)*4;
+        await advance(p,1+half+.9);
+        const t=await read(p);
+        assert.equal(t.act.type,'rest');assert.equal(t.groups[0].ladder.rung,half);
+        assert.equal(t.groups[0].at,to);assert.ok(!t.groups[0].hunting);
+        await snap(p,e.way==='stairs'?'patrol-stairs':'patrol-hatch');
+      } else {
+        await p.click(sel);await approach(p);
+        await p.click('.door-choices:not([hidden]) [aria-label="Open"]');
+        await advance(p,.75);
+        const t=await read(p);
+        assert.equal(t.act.type,'idle');assert.ok(t.groups[0].hunting);
+        assert.deepEqual([t.hero.at,t.hero.step],[from,start]);
+        if(e.kind==='door') {
+          await snap(p,'opened-onto-slime');
+          await advance(p,2.05);
+          const fight=await read(p);
+          assert.equal(fight.act.type,'fight');assert.deepEqual([fight.hero.at,fight.hero.step],[from,start]);
+          await snap(p,'reached-at-door');
+        } else {
+          await advance(p,2.45);
+          const climb=await read(p);
+          assert.equal(climb.groups[0].ladder.rung,4);assert.equal(climb.hero.at,from);
+          await snap(p,'opened-from-above');
+        }
+      }
+      await p.close();
+    }
+  }
+});

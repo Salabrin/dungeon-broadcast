@@ -30,6 +30,9 @@ export interface Group {
   retreating?:boolean;
   payout?:{gap:number;boss:boolean;blind:boolean};
   blindEntry?: boolean;
+  opening?:'peep'|'blind'|'read';
+  stroll?:{to:RoomId;next:number;checked?:boolean};
+  previous?:{at:RoomId;steps:number[];ladder?:{to:RoomId;rung:number};duration:number};
   home: RoomId;
   at: RoomId;
   foes: Foe[];
@@ -238,7 +241,7 @@ export type Refusal =
 export type GameEvent =
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
   | { type: 'fightWon'; room:RoomId; payout?:Group['payout'] }
-  | { type:'alert'|'coming'|'lost'; kind?:string }
+  | { type:'alert'|'coming'|'lost'; kind:string }
   | { type:'joined'; room:RoomId }
   | { type: 'pickedUp'; room: RoomId }
   | { type: 'edgeOpened'; room: RoomId; wall?: boolean; gilded?:boolean }

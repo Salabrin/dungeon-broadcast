@@ -89,6 +89,12 @@ export function inReach(s:GameState,g:Group) {
   const limit=Math.max(RULES.engage,seesSteps(first.kind));
   if(!g.ladder && !s.hero.ladder && (climb(a,b)>limit ||
     Math.max(left(a)-left(b)-width(b),left(b)-left(a)-width(a))>limit)) return Infinity;
+  if(g.ladder || s.hero.ladder) {
+    const y=(room:Room,ladder?:Group['ladder'])=>bottom(room)+(ladder?Math.sign(s.rooms[ladder.to].row-room.row)*ladder.rung:0);
+    if(Math.abs(y(a,g.ladder)-y(b,s.hero.ladder))>limit+1e-9) return Infinity;
+    if(a!==b && !s.hero.ladder && !s.edges.some(e=>e.kind==='ladder' && other(e,b.id)>=0 &&
+      edgeStep(b,s.rooms[other(e,b.id)])===heroFoot(s))) return Infinity;
+  }
   let d=lineDistance(s,g,first);
   for(const f of g.foes) if(f!==first && f.hp>0 && foot(f)!==foot(first)) d=Math.min(d,lineDistance(s,g,f));
   return d<=limit+1e-9 ? d : Infinity;

@@ -152,9 +152,11 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
   for (let i = first, end = events.length; i < end; i++) {
     const e = events[i]!;
     switch (e.type) {
-      case 'enter': case 'noticed': case 'walkIn': case 'joined':
+      case 'noticed':
+        change(s, events, e.room, V.spotted, ['spotted']);
+        break;
+      case 'enter': case 'walkIn': case 'joined':
         startFight(s, events, e.room, e.type === 'enter' && e.blind);
-        if (e.type === 'noticed') change(s, events, e.room, V.spotted, ['spotted']);
         break;
       case 'fightWon':
         if(e.payout) v.fight=e.payout;

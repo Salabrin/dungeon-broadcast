@@ -1,0 +1,104 @@
+import {expect,it} from 'vitest';
+import {advance,createGame,edgeBetween,edgeStep,heroFoot,issue,observe,RULES,type GameState,type GameEvent} from '../src/sim';
+import {climb,width} from '../src/sim/geometry';
+import {play} from '../tools/botlib';
+
+type Place={at:number;step:number;ladder?:{to:number;rung:number}};
+const position=({at,ladder}:Omit<Place,'step'>,step:number):Place=>({at,step,ladder:ladder && {...ladder}});
+const hero=(s:GameState)=>position(s.hero,heroFoot(s));
+
+// Measure actual floor travel on both sides of the opening, plus any
+// remaining climb. A room change costs zero only at a common threshold.
+function checkMove(s:GameState,a:Place,b:Place,limit:number,heroTick=false) {
+  const r=s.rooms[a.at],t=s.rooms[b.at];
+  const x=a.ladder?.rung ?? 0,y=b.ladder?.rung ?? 0;
+  let cost=Infinity;
+  if(a.at===b.at) {
+    cost=Math.abs(a.step-b.step)+(a.ladder?.to===b.ladder?.to?Math.abs(y-x):x+y);
+  } else {
+    const edge=edgeBetween(s,a.at,b.at);
+    if(edge && edge.kind!=='wall' && !edge.obstacle && !edge.barricade && edge.door?.state!=='shut')
+      cost=Math.abs(a.step-edgeStep(r,t))+Math.abs(b.step-edgeStep(t,r))+
+        climb(r,t)+(a.ladder?.to===b.at?-x:x)+(b.ladder?.to===a.at?-y:y);
+  }
+  // A player tick can finish the last fraction of a climb and cross a
+  // zero-length doorway at the same landing (seed 6, shaft 6).
+  if(heroTick && cost>limit+1e-7 && a.ladder && a.ladder.to!==b.at && a.at!==b.at) {
+    const mid=s.rooms[a.ladder.to],landing={at:mid.id,step:edgeStep(mid,r)};
+    const remaining=climb(r,mid)-x;
+    checkMove(s,a,landing,limit);
+    checkMove(s,landing,b,limit-remaining);
+    return;
+  }
+  if(b.ladder) {
+    const e=edgeBetween(s,b.at,b.ladder.to),other=s.rooms[b.ladder.to];
+    if(e?.kind!=='ladder' || e.obstacle || b.step!==edgeStep(t,other) || y<0 || y>climb(t,other)) cost=Infinity;
+  }
+  if(cost>limit+1e-7 || cost<0 || !isFinite(cost) || b.step<0 || b.step>width(t))
+    throw Error(JSON.stringify({seed:s.seed,time:s.time,a,b,cost,limit}));
+}
+
+it('never jumps on a careful, bold or builder order or simulation tick across 30 floors',()=>{
+  for(const policy of ['careful','bold','builder'] as const) for(let seed=1;seed<=30;seed++) {
+    let last=hero(createGame(seed));
+    play(seed,policy,240,true,(s,seconds)=>{
+      checkMove(s,last,hero(s),0);
+      const events:GameEvent[]=[];
+      for(let i=0;i<Math.round(seconds/RULES.step) && !s.won;i++) {
+        const wasKO=s.act.type==='ko', speed=RULES.steps/RULES.walkTime/(s.hero.stamina<=0?2:1);
+        const tick=advance(s,RULES.step);
+        const now=hero(s);
+        if(wasKO && tick.some(e=>e.type==='wake')) {
+          const camp=s.rooms[now.at];
+          expect([camp.camp,now.step,now.ladder]).toEqual([true,camp.campStep,undefined]);
+        } else checkMove(s,last,now,RULES.step*speed,true);
+        last=now;events.push(...tick);
+      }
+      return events;
+    });
+  }
+},180000);
+
+it('checks every living enemy for ten minutes on 30 seeds, at most one step or rung through a real opening',()=>{
+  const crossed=new Set<string>();
+  for(let seed=1;seed<=30;seed++) {
+    const s=createGame(seed);
+    // Isolate the observer behind a cracked wall so no fight freezes the walkers.
+    s.hero.at=s.rooms.find(r=>r.sealed)!.id;
+    observe(s);
+    const actors=s.groups.flatMap(g=>g.foes.map(f=>({g,f,last:position(g,f.step!)})));
+    for(let i=0;i<600/RULES.step;i++) {
+      advance(s,RULES.step);
+      for(const actor of actors) {
+        const {g,f,last}=actor,now=position(g,f.step!);
+        checkMove(s,last,now,1);
+        if(now.at!==last.at) crossed.add(edgeBetween(s,last.at,now.at)!.way!);
+        actor.last=now;
+      }
+    }
+  }
+  expect([...crossed].sort()).toEqual(['door','ladder','shaft','stairs','wall ladder']);
+},90000);
+
+it('alerts even two distant slimes without pulling Mara down the open hatch',()=>{
+  const s=createGame(1);
+  const e=s.edges.find(e=>e.way==='ladder' && e.door)!;
+  const [above,below]=[s.rooms[e.a],s.rooms[e.b]].sort((a,b)=>a.row-b.row);
+  e.door!.state='shut';
+  s.hero.at=above.id;s.hero.step=edgeStep(above,below);
+  s.groups=s.groups.slice(0,2);
+  for(const g of s.groups) {
+    Object.assign(g,{at:below.id,behaviour:'sit',estimate:null});
+    g.foes=[{...g.foes[0],step:edgeStep(below,above),kind:'slime'}];
+  }
+  observe(s);
+  const start=hero(s);
+  expect(issue(s,{type:'edge',from:above.id,to:below.id,method:'open'})).toBeNull();
+  advance(s,RULES.doorTime);
+  expect(hero(s)).toEqual(start);
+  expect(s.stats.blind).toBe(1);
+  expect(s.groups.every(g=>g.hunting && g.notice===1 && !g.engaged)).toBe(true);
+  advance(s,RULES.chaseStep+.05); // 0.75 swing + 0.5 chase, first tick at 1.3
+  expect(s.groups.map(g=>g.ladder?.rung)).toEqual([1,1]);
+  expect(hero(s)).toEqual(start);
+});

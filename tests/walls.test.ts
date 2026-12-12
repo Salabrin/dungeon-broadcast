@@ -42,8 +42,10 @@ it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either 
     expect(s.edges.every(e=>!e.brokenThrough)).toBe(true);
     expect([s.rooms[far]!.visible,hearing(s).includes(far),route(s,here,far)]).toEqual([true,true,[far]]);
     expect(tool.usesLeft).toBe(method === 'hands' ? 3 : 2);
+    s.hero.step=0; // clear the landing so contact cannot interrupt the crossing
     patrol.due=s.time;
-    advance(s,.1);
+    advance(s,.1);expect(patrol.at).toBe(far);
+    advance(s,12);
     expect(patrol.at).toBe(here);
   }
 });
@@ -57,8 +59,10 @@ it('loses interrupted clearance and keeps tool wear for completion', () => {
   const g = s.groups[0]!;
   s.groups = [g];
   Object.assign(g,{at:neighbour,behaviour:'patrol',run:[neighbour,edge.a],direction:1,due:1});
+  g.foes.forEach(f=>f.step=7);g.stroll={to:edge.a,next:.1};g.due=10.1;
+  observe(s);
   expect(work(s,edge.b,'pickaxe')).toBeNull();
-  expect(advance(s,1)).toEqual([]);
+  expect(advance(s,1)).toEqual([{type:'alert',kind:'rat'}]);
   expect(g.at).toBe(edge.a);
   expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:edge.a});
   expect(s.act.type).toBe('fight');

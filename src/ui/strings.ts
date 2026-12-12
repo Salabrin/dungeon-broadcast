@@ -153,9 +153,9 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
     case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
     case 'walkIn': return ['An enemy catches Mara.', 'bad'];
-    case 'alert': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' is starting to notice Mara.', 'gold'];
-    case 'coming': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' is coming for Mara!', 'bad'];
-    case 'lost': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' lost her trail.', ''];
+    case 'alert': return ['The '+FOE[e.kind][0].toLowerCase()+' is starting to notice Mara.', 'gold'];
+    case 'coming': return ['The '+FOE[e.kind][0].toLowerCase()+' is coming for Mara!', 'bad'];
+    case 'lost': return ['The '+FOE[e.kind][0].toLowerCase()+' lost her trail.', ''];
     case 'joined': return ['Another group joins the fight!', 'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
     case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
@@ -173,7 +173,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'lookFailed': return [failedLook, ''];
-    case 'noticed': return ['Spotted at the door! The enemies pull Mara inside and strike first.', 'bad'];
+    case 'noticed': return ['Spotted at the door! The enemies will strike first when they reach Mara.', 'bad'];
     case 'toolBroke': return [(ITEM[e.tool] ?? e.tool)+' broke on its last use.', 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];

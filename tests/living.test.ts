@@ -72,6 +72,7 @@ describe('a living floor', () => {
     Object.assign(g, {at:1, behaviour:'patrol', run:[1,2], direction:1, due:1});
     s.groups = [g];
     s.hero.step=s.rooms[2].containerSteps[0];
+    g.foes.forEach(f=>f.step=5);g.stroll={to:2,next:1};
     expect(issue(s,{type:'search',room:2})).toBeNull();
     const events = advance(s,1);
     expect(events.map(e => e.type)).toEqual(['alert','walkIn','hurt','viewers']);

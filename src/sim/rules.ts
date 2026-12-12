@@ -25,6 +25,7 @@ export const RULES = {
   passageNeeds: [2, 3],
   shortcutSaving: 3,
   lampBonus: 1,
+  strollStep: 1,
   patrolTime: 10,
   huntTime: 8,
   huntRange: 2, excavationNoiseRange: 3,

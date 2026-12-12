@@ -18,7 +18,8 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
   Object.assign(r,{mark:'cluttered',knowledge:'cleared',pouchCache:true,searchRoll:0,searchDraught:'health'});
   s.rooms[1]!.knowledge='cleared';
   Object.assign(g,{at:1,behaviour:'patrol',run:[1,2],due:2.5,direction:1});
-  s.groups=[g];
+  g.foes.forEach(f=>f.step=7);g.stroll={to:2,next:1.5};
+  s.groups=[g];observe(s);
   const order={type:'search',room:2} as const;
   expect(issue(s,order)).toBeNull();
   expect(advance(s,1.1)).toEqual([{type:'alert',kind:'squatter'}]);

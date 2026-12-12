@@ -115,7 +115,9 @@ it('peeping uses the existing noticed roll and opens on contact',()=>{
   const {s,a,b,e}=pursuer('rat',1);
   s.rng.s=7;
   expect(issue(s,{type:'scout',from:a.id,room:b.id})).toBeNull();
-  expect([e.door!.state,s.hero.at,s.act.type,s.stats.peeps]).toEqual(['open',b.id,'fight',1]);
+  expect([e.door!.state,s.hero.at,s.act.type,s.stats.peeps]).toEqual(['open',a.id,'idle',1]);
+  expect(advance(s,.1)).toContainEqual(expect.objectContaining({type:'hurt'}));
+  expect([s.hero.at,s.act.type]).toEqual([a.id,'fight']);
 });
 it('patrol reverses while a pursuing imp opens and leaves the door open',()=>{
   const {s,a,b,e,group}=pursuer('rat',1);

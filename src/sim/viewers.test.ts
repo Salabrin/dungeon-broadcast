@@ -157,6 +157,7 @@ describe('interrupted and saved fights', () => {
       expect(issue(s,{type:'edge',from:0,to:1,method:'close'})).toBeNull();advance(s,4);
       expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,14);
       expect(issue(s,{type:'edge',from:0,to:1,method:'open'})).toBeNull();advance(s,3.1);
+      expect(s.groups[0].opening).toBe('read');advance(s,.5);
       expect(s.act.type).toBe('fight');
       expect(changes(advance(s,1))).toHaveLength(0);
       const copy:GameState = JSON.parse(JSON.stringify(s));

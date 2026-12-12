@@ -49,11 +49,12 @@ it('allows a prompt retreat from the threshold and remembers the foes across rel
 });
 it('waits for reach when a patrol arrives outside three steps',()=>{
   const s=openDoorFloor(4),g=s.groups[0]; s.groups=[g];
-  s.hero.at=1;s.hero.step=0; s.rooms[1].camp=false;
+  s.hero.at=1;s.hero.step=4; s.rooms[1].camp=false;
   Object.assign(g,{at:0,from:0,behaviour:'patrol',run:[0,1],direction:1,due:0});observe(s);
   expect(advance(s,.1)).toEqual([{type:'alert',kind:'rat'}]);
-  expect([g.at,s.act.type]).toEqual([1,'idle']);
-  expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:1});
+  expect([g.at,s.act.type]).toEqual([0,'idle']);
+  advance(s,4);expect([g.at,g.foes[0].step,s.act.type]).toEqual([1,0,'idle']);
+  expect(advance(s,1)).toContainEqual({type:'walkIn',room:1});
   expect(s.act.type).toBe('fight');expect(g.foes.every(f=>Number.isInteger(f.step))).toBe(true);
 });
 it('stores drops at their source after moving and reloading',()=>{
@@ -146,7 +147,8 @@ it('requires the tent for rest, ends it on walking and lets a patrol interrupt c
   const hp=s.hero.hp;advance(s,1);expect(s.hero.hp).toBe(hp);
   issue(s,{type:'rest',room:0});runWalk(s);
   Object.assign(g,{at:1,from:1,behaviour:'patrol',run:[1,0],direction:1,due:0});s.groups=[g];
-  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:0});
+  expect(advance(s,.1).some(e=>e.type==='walkIn')).toBe(false);
+  expect(advance(s,4)).toContainEqual({type:'walkIn',room:0});
   expect(g.at).toBe(0);expect(s.act.type).toBe('fight');
 });
 

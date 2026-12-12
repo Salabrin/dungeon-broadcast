@@ -89,10 +89,11 @@ it('picks one seeded exit, gives up, goes home, then resumes the patrol',()=>{
   advance(s,.5);expect(g.searchRoom).toBe(0);
   const copy=structuredClone(s);
   const events=advance(s,4);advance(copy,4);
-  expect(s).toEqual(copy);expect(events).toContainEqual({type:'lost',kind:'rat'});
+  expect(s).toEqual(copy);expect(events.some(e=>e.type==='lost')).toBe(false);
   expect([g.at,g.hunting,g.returning]).toEqual([0,false,true]);
   advance(s,9);expect([g.at,g.returning]).toEqual([2,undefined]);
-  advance(s,10);expect(g.at).toBe(3);
+  advance(s,10);expect(g.at).toBe(2);expect(g.stroll?.to).toBe(3);
+  advance(s,4);expect(g.at).toBe(3);
 });
 function arena() {
   const {s,g}=row('rat',1);s.hero.at=1;
@@ -145,11 +146,15 @@ it('breaks rest at the first camp without attacking the tent or gaining a free b
   expect([s.stats.brokenRests,g.at,s.act.type,s.rooms[0].camp]).toEqual([1,0,'fight',true]);
   expect(events.some(e=>e.type==='hurt')).toBe(false);
 });
-it('leaves an unrecognised group anonymous on the far side of the map',()=>{
+it('gives no warning for a chaser outside sight, even when remembered',()=>{
   const {s,g}=row('hound',3);
   expect(g.estimate).toBeNull();
   const events=advance(s,18);
-  expect(events).toContainEqual({type:'alert'});expect(events).toContainEqual({type:'coming'});
+  expect(g.hunting).toBe(true);
+  expect(events.some(e=>e.type==='alert' || e.type==='coming')).toBe(false);
+  g.estimate=[1,1];g.hunting=false;g.notice=0;
+  expect(advance(s,18).some(e=>e.type==='alert' || e.type==='coming')).toBe(false);
+  expect(g.hunting).toBe(true);
 });
 it('closes every usable camp face, including the upper hatch, before resting',()=>{
   const {s}=row();s.groups=[];

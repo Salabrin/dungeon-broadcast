@@ -44,6 +44,11 @@ await capture('p16-second-play',14,{v:12,state:createGame(7)},async({open,folder
     const p=await open(createGame(7));
     await frameEdge(p,0,1,z);await p.click(edgeSelector(0,1));await approach(p);
     await p.click(choice('Open'));await step(p,RULES.doorTime);
+    const opened=await read(p);
+    assert.equal(opened.hero.at,0);assert.equal(opened.act.type,'idle');assert.ok(opened.groups[0].hunting);
+    await shot(p,'seed7-door-open',z);
+    await step(p,.6);
+    assert.equal((await read(p)).hero.at,0);
     assert.equal((await read(p)).act.type,'fight');await shot(p,'seed7-door-contact',z);
     await selectRoom(p,0,7);await approach(p);
     const retreated=await read(p);assert.equal(retreated.hero.at,0);

@@ -3,7 +3,7 @@ import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from '
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
 import { BOSS, ITEMS } from './content';
@@ -106,25 +106,9 @@ export function route(s: GameState, from: RoomId, to: RoomId): RoomId[] | null {
 }
 
 function findRoute(s: GameState, from: number, to: number, avoid: boolean, drawn=false): number[] | null {
-  if (from === to) return [];
-  const prev = new Map<RoomId, RoomId | null>([[from, null]]);
-  const queue = [from];
-  while (queue.length) {
-    const a = queue.shift()!;
-    if (a === to) break;
-    if (!drawn && a !== from && s.rooms[a]!.knowledge !== 'cleared') continue;
-    for (const { room } of neighbours(s, a)) {
-      if (avoid && room.id !== to && room.memory.present) continue;
-      if (!prev.has(room.id) && room.knowledge !== 'unknown') {
-        prev.set(room.id, a);
-        queue.push(room.id);
-      }
-    }
-  }
-  if (!prev.has(to)) return null;
-  const path: RoomId[] = [];
-  for (let a: RoomId | null = to; a !== null && a !== from; a = prev.get(a) ?? null) path.unshift(a);
-  return path;
+  return pathTo(s,from,to,(a,room)=>
+    (drawn || a===from || s.rooms[a].knowledge==='cleared') && room.knowledge!=='unknown' &&
+    (!avoid || room.id===to || !room.memory.present));
 }
 
 /** The nearest cleared room next to `target`, for scouting and digging. */
@@ -230,7 +214,8 @@ export function check(s: GameState, order: Order): Refusal | null {
     if(order.type==='go') {
       if(r.sealed) return 'sealed';
       if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>width(r))) return 'noRoute';
-      if(fighting(s) && (r.id===s.hero.at || r.knowledge!=='cleared')) return 'fightFirst';
+      if(fighting(s) && (r.knowledge!=='cleared' || r.id===s.hero.at &&
+        (participants(s).some(g=>g.at===r.id) || (order.step ?? center(r))===s.hero.step))) return 'fightFirst';
       if(!s.hero.stride && !s.hero.ladder && order.hatch===undefined && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
     } else if(order.type==='search') {
       if(r.knowledge!=='cleared') return 'notCleared';
@@ -406,13 +391,10 @@ function look(s:GameState,id:RoomId,events:GameEvent[]) {
   const chance=RULES.scoutNotice[skill], roll=next(s.rng);
   if (roll<chance && foesAt(s,id).some(f=>f.hp>0)) {
     if(door?.state==='shut') {door.state='open';delete door.attack;}
-    delete h.ladder;delete h.stride;
-    h.step=edgeStep(room,s.rooms[h.at]!); h.at = room.id; room.stoodAt |= 1<<h.step;
-    arrive(s, room, events);
-    s.act = { type: 'fight', t: 0 };
-    events.push({ type: 'noticed', room: room.id });
-    enlist(s,groupAt(s,id)!,false);
-    enemyStrike(s,events);
+    s.act={type:'idle'};
+    events.push({type:'noticed',room:id});
+    alertRoom(s,id,'peep');
+    observe(s);
     return;
   }
   s.act={type:'idle'};
@@ -467,17 +449,11 @@ function finishSwing(s:GameState,now:number,events:GameEvent[]) {
   const edge=edgeBetween(s,swing.from,swing.to);
   if(edge?.door && edge.door.state!=='broken' && !edge.barricade) {
     const group=groupAt(s,swing.to);
-    const engage=edge.door.state==='shut' && swing.method==='open' && group?.foes.some(f=>f.hp>0) && !fighting(s);
+    const opened=edge.door.state==='shut' && swing.method==='open';
     edge.door.state=swing.method==='open'?'open':'shut';
     delete edge.door.attack;
-    if(engage && group) {
-      const room=s.rooms[swing.to];
-      s.hero.step=edgeStep(room,s.rooms[swing.from]);s.hero.at=room.id;delete s.hero.ladder;
-      room.stoodAt|=1<<s.hero.step;
-      const blind=!!swing.blind || !group.estimate;
-      arrive(s,room,events);
-      startEngagement(s,group,blind,events);
-    } else observe(s);
+    if(opened && group) alertRoom(s,swing.to,swing.blind || !group.estimate?'blind':'read');
+    observe(s);
   }
   delete s.swing;
   if(s.act.type==='work') s.act={type:'idle'};
@@ -508,7 +484,7 @@ function enlist(s:GameState,g:Group,blind:boolean) {
   if(!g.noticed) {g.noticed=true;s.stats.notices=(s.stats.notices ?? 0)+1;}
   g.engaged=true;
   g.payout={gap:Math.max(...alive.map(f=>f.level))-s.hero.level,boss:alive.some(f=>f.kind===BOSS.kind),blind};
-  delete g.blindEntry; delete g.returning;
+  delete g.blindEntry; delete g.returning; delete g.stroll;
   resetChase(g); g.notice=1;
 }
 
@@ -523,6 +499,7 @@ function leaveFight(s:GameState,ko=false) {
       if(ko) {
         g.at=g.from=g.home;
         delete g.ladder; delete g.returning; delete g.retreating;
+        delete g.previous;delete g.stroll;
         placeGroup(s,g);
       } else g.returning=true;
       g.due=s.time+(ko?(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime):RULES.chaseStep);
@@ -567,13 +544,16 @@ function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[
   if(group.engaged || s.act.type==='ko') return;
   const alive=group.foes.filter(f=>f.hp>0);
   if(!alive.length) return;
+  const opening=group.opening;
+  blind=blind || opening==='blind';
   if(s.act.type==='fight') {
-    enlist(s,group,false);
+    enlist(s,group,blind);
     if(!s.act.joined) {
       s.act.joined=true;
       s.stats.joined=(s.stats.joined ?? 0)+1;
     }
     events.push({type:'joined',room:s.hero.at});
+    if(opening==='peep') enemyStrike(s,events,group);
     return;
   }
   const interrupted=['scout','search','dig','camp','work'].includes(s.act.type);
@@ -581,13 +561,13 @@ function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[
   if(s.act.type==='camp') s.hero.supplies+=RULES.campSupplies;
   if(s.act.type==='rest') s.stats.brokenRests=(s.stats.brokenRests ?? 0)+1;
   delete s.swing;
-  if(blind) s.stats.blind++;
+  if(blind && !opening) s.stats.blind++;
   enlist(s,group,blind);
-  if(incoming && !blind) events.push({type:'walkIn',room:s.hero.at});
+  if(opening || incoming && !blind) events.push({type:'walkIn',room:s.hero.at});
   else events.push({type:'enter',room:s.hero.at,foes:alive.length,kind:alive[0].kind,blind});
   const backDown=s.hero.ladder && s.act.type==='walk' && s.act.path[0]!==s.hero.ladder.to;
   s.act={type:'fight',t:0,...(backDown?{backDown:true}:{}),...(removal?{removal}:{}),target:{home:group.home,index:group.foes.indexOf(alive[0])}};
-  if(interrupted && incoming) enemyStrike(s,events);
+  if(opening==='peep' || interrupted && incoming) enemyStrike(s,events);
 }
 
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
@@ -806,10 +786,10 @@ function fightRound(s: GameState, events: GameEvent[]): void {
   }
 }
 
-function enemyStrike(s: GameState, events: GameEvent[]): void {
+function enemyStrike(s: GameState, events: GameEvent[], first?:Group): void {
   const h=s.hero;
   let taken=0;
-  for(const g of participants(s)) if(!onLadder(s,g)) for(const foe of g.foes)
+  for(const g of participants(s)) if((!first || first===g) && !onLadder(s,g)) for(const foe of g.foes)
     if(foe.hp>0 && (!onLadder(s,h) || lineDistance(s,g,foe)<=RULES.engage))
     taken+=Math.max(1,Math.round((foe.atk-heroDef(s))*swing(s)));
   if(taken) {

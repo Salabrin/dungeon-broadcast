@@ -178,6 +178,7 @@ const returningToCamp=new WeakSet<GameState>();
 
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
+  if(s.groups.some(g=>g.opening && g.hunting)) return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
   const h = s.hero;
   const here = s.rooms[h.at]!;
@@ -264,6 +265,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
 function chooseRush(s: GameState): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   const here = s.rooms[s.hero.at]!;
+  if(s.groups.some(g=>g.opening && g.hunting)) return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,'rush',s.hero.at,s.stoppedAtDoor)) return;
   if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {secureRest(s,here);return;}
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));
@@ -277,7 +279,7 @@ function chooseRush(s: GameState): void {
   issue(s, { type: 'go', room: targets[0]!.id });
 }
 
-export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true): Result {
+export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms = true, elapse = advance): Result {
   const s = createGame(seed);
   const layout=s.building!,groups=s.groups.filter(g=>!s.rooms[g.home].exit);
   const floor:Result['floor']={plan:layout.plan,rooms:s.rooms.length,width:layout.width,storeys:layout.depth/2,
@@ -295,14 +297,14 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
       if (drink) issue(s,{type:'drink',item:drink.id});
     }
     if (s.act.type === 'idle' || s.act.type === 'rest') {
-      equipBest(s, policy !== 'hands');
+      if(!s.groups.some(g=>g.opening && g.hunting)) equipBest(s, policy !== 'hands');
       if (policy !== 'rush') chooseCareful(s,searchRooms,policy);
       else chooseRush(s);
     }
     const work = s.act.type === 'work' ? s.act.order : null;
     const obstacle = work && obstacleAt(s,work.from,work.to);
     const roomBefore=s.hero.at;
-    const events = advance(s, 0.5);
+    const events = elapse(s, 0.5);
     if(s.rooms[s.hero.at].exit) floor.gateLevel??=s.hero.level;
     if(s.hero.at!==roomBefore) droppedForSpace.delete(s);
     if (work && events.some(e => e.type === 'edgeOpened')) {

@@ -107,12 +107,13 @@ it('a noticed scout takes the first blow, reads on contact and trains and may re
   const events:import('../src/sim').GameEvent[]=[];
   issue(s,{type:'scout',room:room.id},events);
   expect(s.time).toBe(0);
-  expect(events.map(e => e.type)).toEqual(['noticed','hurt','viewers','viewers']);
-  expect(s.act.type).toBe('fight');
-  expect(s.hero.at).toBe(room.id);
+  expect(events.map(e => e.type)).toEqual(['noticed','viewers']);
+  expect([s.hero.at,s.act.type]).toEqual([start,'idle']);
   expect(foesAt(s,room.id)).toEqual(before);
   expect([room.knowledge,room.estLo,room.estHi,s.hero.scoutUses,s.stats.scouted]).toEqual(['scouted',1,4,1,0]);
   expect(room.memory.foes).toEqual(before);
+  expect(advance(s,.5).map(e=>e.type)).toEqual(['walkIn','hurt','viewers']);
+  expect([s.hero.at,s.act.type]).toEqual([start,'fight']);
   expect(issue(s,{type:'go',room:start})).toBeNull();
 });
 

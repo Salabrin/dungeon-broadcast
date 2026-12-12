@@ -120,6 +120,7 @@ it('identifies a patrol entering the visible destination mid-crossing',()=>{
   const s=openDoorFloor(7),g=s.groups[0]!;
   openRubble(s);
   s.groups=[g]; Object.assign(g,{at:2,from:2,behaviour:'patrol',run:[2,1],direction:1,due:RULES.step,estimate:null});
+  g.foes.forEach(f=>f.step=1);
   expect(issue(s,{type:'go',room:1})).toBeNull();
   expect(s.stats.blind).toBe(0);
   const events=advance(s,RULES.walkTime);
@@ -153,10 +154,10 @@ it('reads a walk-in immediately and remembers an identified group only at its ob
   Object.assign(g,{at:1,behaviour:'patrol',run:[1,2],due:0,direction:1}); s.groups = [g];
   observe(s);
   expect(s.rooms[1]!.memory.present).toBe(true);
-  expect(advance(s,RULES.step)).toContainEqual({type:'walkIn',room:2});
+  expect(advance(s,RULES.step+5)).toContainEqual({type:'walkIn',room:2});
   expect([s.rooms[2]!.memory.kind,s.hero.scoutUses]).toEqual([g.foes[0]!.kind,0]);
   s.rooms[1]!.scouted = true; // the destination is known as well as the group
   s.hero.at = 0; s.act = {type:'idle'}; delete g.engaged; g.notice=0; g.due = 0; observe(s);
-  expect(advance(s,RULES.step)).toEqual([{type:'alert',kind:'squatter'}]);
+  expect(advance(s,RULES.step+1)).toEqual([{type:'alert',kind:'squatter'}]);
   expect([s.rooms[2]!.memory.present,s.rooms[1]!.memory.kind]).toEqual([false,g.foes[0]!.kind]);
 });
