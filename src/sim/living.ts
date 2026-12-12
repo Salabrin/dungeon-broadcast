@@ -437,35 +437,46 @@ function practiseHunch(s:GameState) {
   s.hero.intuition = Math.min(RULES.hunchChance.length - 1, Math.floor(s.hero.hunches / RULES.hunchesPerSkill));
 }
 
-export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
-  const base = RULES.searchChance[room.mark];
-  const kind = room.searchRoll < base + s.hero.searchSkill * RULES.searchSkillBonus ? 'worth'
-    : room.searchRoll >= base + RULES.maxSearchSkill * RULES.searchSkillBonus ? 'empty' : null;
-  const count=containerCount(room);
-  const legacyRoll=kind && !(kind==='empty' && hiddenAt(s,room.id));
+function searchResult(s:GameState,room:Room):Room['hunch'] {
+  const base=RULES.searchChance[room.mark];
+  return room.searchRoll<base+s.hero.searchSkill*RULES.searchSkillBonus ? 'worth'
+    : room.searchRoll>=base+RULES.maxSearchSkill*RULES.searchSkillBonus ? 'empty' : null;
+}
+
+// Bare floors still get their original thought on clearance. Keep the
+// reserved main-stream draw here too, even if the entry was before a fight.
+export function clearThought(s:GameState,room:Room,events:GameEvent[]) {
+  if(!containerCount(room)) return roomThought(s,room,events);
+  const kind=searchResult(s,room);
+  if(kind && !(kind==='empty' && hiddenAt(s,room.id))) next(s.rng);
+}
+
+export function hunchResult(room:Room) {
+  const {face,containers}=room.containerChecks!;
+  return {type:'hunchRoll' as const,room:room.id,face,total:containers.length,
+    read:containers.filter(c=>face>=c.need).length};
+}
+
+export function roomThought(s:GameState,room:Room,events:GameEvent[]) {
+  if(room.containerChecks) return;
+  const kind=searchResult(s,room),count=containerCount(room);
   if(!count) {
-    if(legacyRoll && thought(s,room,kind!,events)) room.hunch=kind;
+    if(kind && !(kind==='empty' && hiddenAt(s,room.id)) && thought(s,room,kind,events)) room.hunch=kind;
     return;
   }
-  if(room.containerChecks) return;
-  // Reserve the old room roll so independent container checks cannot shift loot or combat.
-  if(legacyRoll) next(s.rng);
   const rng={s:(s.seed ^ Math.imul(room.id+1,0x9e3779b1))|0};
+  const face=int(rng,1,RULES.dieSides);
   const target=1+RULES.dieSides-Math.round(RULES.dieSides*RULES.hunchChance[s.hero.intuition]);
-  const indices=Array.from({length:count},(_,i)=>i).sort((a,b)=>
-    Math.abs(room.containerSteps[a]-s.hero.step)-Math.abs(room.containerSteps[b]-s.hero.step) || a-b);
-  const rolls=indices.map(index=>{
-    const face=int(rng,1,RULES.dieSides);
+  const containers=Array.from({length:count},(_,index)=>{
+    const need=target+int(rng,-RULES.hunchSpread,RULES.hunchSpread);
     const reward=index===room.id%count || (index===0 && room.pouchCache) || (index===Math.min(1,count-1) && !!room.searchDraught);
-    const mark:Room['hunch']=face<target ? null : reward ? kind : 'empty' as const;
-    return {index,face,mark};
+    const mark:Room['hunch']=face<need ? null : reward ? kind : 'empty' as const;
+    return {index,need,mark};
   });
-  room.containerChecks={at:s.time,rolls};
-  if(rolls.some(r=>r.face>=target)) practiseHunch(s);
-  const message=rolls.find(r=>r.mark==='worth') ?? rolls.find(r=>r.mark);
-  if(message?.mark && !room.hunchLogged) {
-    events.push({type:'hunch',room:room.id,thought:message.mark});room.hunchLogged=true;
-  }
+  room.containerChecks={at:s.time,step:s.hero.step,face,containers};
+  const result=hunchResult(room);
+  if(result.read) practiseHunch(s);
+  events.push(result);
 }
 
 export function arrive(s: GameState, room: Room, events: GameEvent[]) {
@@ -473,6 +484,11 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
   room.visited = true;
   observe(s);
   if (!firstVisit) return;
+  directionThought(s,room,events);
+  if(containerCount(room)) roomThought(s,room,events);
+}
+
+function directionThought(s:GameState,room:Room,events:GameEvent[]) {
   if (neighbours(s, room.id).length < 3) return;
   const gate = s.rooms.find(r => r.exit)!;
   const distances = new Map(explore(s, gate.id, Infinity).map(n => [n.id,n.distance]));

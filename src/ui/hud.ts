@@ -1,6 +1,6 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { exhaustionBadge } from './exhaustion';
-import { obstacleAt, RULES, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
+import { hunchResult, obstacleAt, RULES, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
 import { roomLabel, walls, living, TITLE, ui, toolName, searchText, logLine } from './strings';
 
@@ -24,6 +24,8 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
   side.querySelector('.name')!.append(tired.badge);
   const portrait = ($('portrait') as HTMLCanvasElement).getContext('2d')!;
   const lines: [string, string][] = [];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const rolling:Extract<GameEvent,{type:'hunchRoll'}>[]=[];
   let sideKey = '', gearKey = '';
 
   function meter(id: string, label: string, color: string): string {
@@ -71,18 +73,31 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     },
     log(events: GameEvent[]): void {
       let changed = false;
+      const s=host.state();
+      // Reveal the log result when the die lands, including on the first floor.
+      for(const e of events) if(e.type==='hunchRoll') rolling.push(e);
       for (const e of events) {
+        if(e.type==='hunchRoll') continue;
         const line = logLine(e, roomName);
         if (line) { lines.push(line); changed = true; }
+      }
+      while(rolling.length) {
+        const roll=rolling[0],checks=s.rooms[roll.room].containerChecks!;
+        if(!reduced.matches && s.time+s.carry-checks.at<RULES.dieTumble-1e-8) break;
+        lines.push(logLine(roll,roomName)!);
+        rolling.shift();
+        changed=true;
       }
       if (!changed) return;
       while (lines.length > 7) lines.shift();
       $('log').innerHTML = lines.map(([t, k]) => `<li class="${k}">${esc(t)}</li>`).join('');
     },
     clearLog(): void {
-      lines.length = 0;
+      lines.length = rolling.length = 0;
       lines.push([host.state().time > 0 ? ui.resumed : ui.opening(host.state().building?.direction), '']);
       $('log').innerHTML = `<li>${esc(lines[0]![0])}</li>`;
+      const s=host.state(),room=s.rooms[s.hero.at];
+      if(!s.time && room.containerChecks) this.log([hunchResult(room)]);
       sideKey = gearKey = '';
     },
   };

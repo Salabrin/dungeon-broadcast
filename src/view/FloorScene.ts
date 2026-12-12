@@ -1,3 +1,4 @@
+import { createHunch, rippleOrder } from '../ui/hunch';
 import { exhaustionBadge } from '../ui/exhaustion';
 import { createCrateLayer } from '../ui/gifts';
 import { Openings, breakthrough, fissure, fragments } from './cutStone';
@@ -76,6 +77,7 @@ export class FloorScene extends Phaser.Scene {
   private braceSides = new WeakMap<object,number>();
   private burst?: {x:number;y:number;start:number};
   private map = document.querySelector<HTMLElement>('#map')!;
+  private hunch=createHunch(this.map);
   private links!: Phaser.GameObjects.Graphics;
   private actors!: Phaser.GameObjects.Graphics;
   private art!: RoomArt;
@@ -375,6 +377,10 @@ export class FloorScene extends Phaser.Scene {
       this.art.draw(key,cx,cy,light*alpha,angle,4,this.ink(key==='shimmer'?'draught-'+room.id:'clue-'+room.id+'-'+key+'-'+cx),!this.reducedMotion.matches);
       if(key!=='shimmer') this.things.push({key:'clue-'+room.id+'-'+key+'-'+cx,room:room.id,x:cx,y:cy,w:12,h:12,name:line,order});
     };
+    const checks=room.containerChecks;
+    const age=checks?s.time+s.carry-checks.at:Infinity;
+    const ripple=checks && !this.reducedMotion.matches && age<RULES.dieTumble+RULES.dieVerdict+.45
+      ?rippleOrder(room,checks):[];
     for(let i=0;i<count;i++) {
       const key=containerTypes[(room.id+i)%containerTypes.length]!;
       const opened=room.openOrder?room.openOrder.includes(i):i<room.opened, cx=x+stepX(room.containerSteps[i]!,room);
@@ -382,24 +388,12 @@ export class FloorScene extends Phaser.Scene {
         name:names[key as keyof typeof names],order:{type:'search',room:room.id,container:i}});
       this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
       const shake=s.act.type==='search' && s.hero.at===room.id && i===s.act.container ? Math.sin(s.act.t*21) : 0;
-      const checks=room.containerChecks;
-      const rank=checks?.rolls.findIndex(r=>r.index===i) ?? -1;
-      const roll=checks?.rolls[rank];
       let hunch=searchHunch(room,i);
-      if(checks && roll && !opened) {
-        const elapsed=s.time+s.carry-checks.at-rank*RULES.dieTumble;
-        const hold=roll.mark?RULES.dieBright:RULES.dieDim;
-        if(elapsed<RULES.dieTumble+hold) {
-          hunch=null;
-          if(elapsed>=0) {
-            const air=elapsed<RULES.dieTumble && !this.reducedMotion.matches;
-            const phase=Math.min(1,elapsed/RULES.dieTumble);
-            const lift=air?Math.sin(Math.PI*phase)*20:0;
-            const opacity=Math.min(1,(RULES.dieTumble+hold-elapsed)/.22);
-            const tone=air?'air':roll.mark?'bright':'dim';
-            this.art.draw('die-'+tone+'-'+roll.face,cx,ground-48-lift,opacity,air?(phase-1)*280:0,7);
-          }
-        }
+      const rank=ripple.indexOf(i);
+      if(!opened && rank>=0) {
+        const t=(age-RULES.dieTumble-.25-rank*RULES.dieRipple)/.45;
+        if(t<0) hunch=null;
+        else if(t<1) this.actors.lineStyle(2,0x58d68d,1-t).strokeCircle(cx,ground-15,9+22*t);
       }
       this.art.draw(key+(opened?'-open':''),cx+2*shake,ground-15,light*(opened || hunch==='empty' ? .7 : 1),5*shake,4,this.ink('container-'+room.id+'-'+i),!this.reducedMotion.matches);
       if(!opened && hunch) {
@@ -668,6 +662,10 @@ export class FloorScene extends Phaser.Scene {
       this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - (exhausted(s) ? 58 : 74) * HERO_SCALE;
+    const room=s.rooms[h.at];
+    const age=room.containerChecks?s.time+s.carry-room.containerChecks.at:Infinity;
+    const head=this.project({x:p.x,y:top});
+    this.hunch(room,age,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0),this.project(p).y);
     this.tired.display(exhausted(s));
     if(exhausted(s)) {
       const pos=this.project({x:p.x,y:top-3});

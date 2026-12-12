@@ -63,21 +63,22 @@ it('walks to an idle visitor, allows retreat, re-engages across a clear threshol
   const copy=structuredClone(s);issue(copy,{type:'stop'});advance(copy,.1);expect(copy.act.type).toBe('fight');
   expect(g.notice).toBe(0);advance(s,2);expect(s.hero.at).toBe(0);expect(g.notice).toBe(1);expect(s.act.type).toBe('fight');
 });
-it('rolls on an independent stream, once per container in near order and awards at most one practice',()=>{
+it('rolls on an independent stream, once per room in index order and awards at most one practice',()=>{
   for(let skill=0;skill<4;skill++)for(let seed=1;seed<=30;seed++){
     const s=createGame(seed),r=s.rooms[1];r.mark='cluttered';s.hero.step=8;
     r.searchRoll=.63;r.pouchCache=false;r.searchDraught=null;s.hero.intuition=skill;
     const before=s.hero.hunches,rng=s.rng.s,copy=structuredClone(s),events:GameEvent[]=[];
     roomThought(s,r,events);roomThought(copy,copy.rooms[1],[]);expect(copy).toEqual(s);
     expect(s.rng.s).toBe(rng);const checks=r.containerChecks!;
-    expect(checks.rolls.map(d=>d.index)).toEqual([4,3,2,1,0]);
-    const target=[16,13,10,7][skill];expect(events.length).toBeLessThanOrEqual(1);
-    for(const d of checks.rolls){
-      expect(d.face).toBeGreaterThanOrEqual(1);expect(d.face).toBeLessThanOrEqual(20);
-      expect(d.mark).toBe(d.face>=target && d.index!==1?'empty':null);
+    expect(checks.containers.map(d=>d.index)).toEqual([0,1,2,3,4]);
+    const target=[16,13,10,7][skill];expect(events).toHaveLength(1);
+    for(const d of checks.containers){
+      expect(checks.face).toBeGreaterThanOrEqual(1);expect(checks.face).toBeLessThanOrEqual(20);
+      expect(Math.abs(d.need-target)).toBeLessThanOrEqual(4);
+      expect(d.mark).toBe(checks.face>=d.need && d.index!==1?'empty':null);
       expect(searchHunch(r,d.index)).toBe(d.mark);
     }
-    expect(s.hero.hunches-before).toBe(checks.rolls.some(d=>d.face>=target)?1:0);
+    expect(s.hero.hunches-before).toBe(checks.containers.some(d=>checks.face>=d.need)?1:0);
     r.openOrder=[0,2];expect(searchHunch(r,2)).toBeNull();
     const save=structuredClone(s);roomThought(s,r,events);expect(s).toEqual(save);
   }

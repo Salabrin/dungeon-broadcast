@@ -3,7 +3,7 @@ import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from '
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, clearThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
 import { BOSS, ITEMS } from './content';
@@ -44,7 +44,7 @@ export function startFloor(seed:number,rng:{s:number},{rooms,edges,groups,passag
   start.stoodAt |= 1<<state.hero.step;
   groups.forEach(g=>placeGroup(state,g));
   arrive(state, start, []);
-  roomThought(state, start, []);
+  clearThought(state, start, []);
   return state;
 }
 
@@ -80,7 +80,7 @@ export function searchHunch(room:Room,index?:number) {
   if(room.searched) return null;
   if(room.containerChecks) {
     const opened=room.openOrder ?? Array.from({length:room.opened},(_,i)=>i);
-    const remaining=room.containerChecks.rolls.filter(r=>!opened.includes(r.index));
+    const remaining=room.containerChecks.containers.filter(r=>!opened.includes(r.index));
     if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
@@ -888,7 +888,7 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, 
     events.push({ type: 'supplies', n: room.supplies });
     room.supplies = 0;
   }
-  roomThought(s, room, events);
+  clearThought(s, room, events);
   if (room.exit) {
     s.won = true;
     events.push({ type: 'win' });

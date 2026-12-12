@@ -138,6 +138,8 @@ export const campControl={
 
 const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : 'level ' + lo + ' to ' + hi);
 
+export const hunchVerdict=(read:number,total:number)=>read?read+' of '+total+' read':'Nothing stands out';
+
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
@@ -157,6 +159,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'coming': return ['The '+FOE[e.kind][0].toLowerCase()+' is coming for Mara!', 'bad'];
     case 'lost': return ['The '+FOE[e.kind][0].toLowerCase()+' lost her trail.', ''];
     case 'joined': return ['Another group joins the fight!', 'bad'];
+    case 'hunchRoll': return ['Hunch '+e.face+': '+(e.read?'read '+e.read+' of '+e.total:'nothing stands out'), e.read?'good':'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
     case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
     case 'drank': return ['Mara drinks the '+ITEM[e.item]+'.','good'];

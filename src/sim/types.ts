@@ -73,7 +73,10 @@ export interface Room {
   visited: boolean;
   readOnApproach?: boolean;
   hunchLogged?:boolean;
-  containerChecks?: {at:number; rolls:{index:number; face:number; mark:'worth'|'empty'|null}[]};
+  containerChecks?: {
+    at:number; step:number; face:number;
+    containers:{index:number; need:number; mark:'worth'|'empty'|null}[];
+  };
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
@@ -263,6 +266,7 @@ export type GameEvent =
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
   | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
+  | { type:'hunchRoll'; room:number; face:number; read:number; total:number }
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }
   | { type: 'toolBroke'; tool: string }

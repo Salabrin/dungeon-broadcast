@@ -93,7 +93,7 @@ describe('a living floor', () => {
     expect(replay()).toEqual(replay());
   });
 
-  it('resolves each room thought against actual searches across thirty seeds, silently missing rolls', () => {
+  it('resolves each room thought against actual searches across thirty seeds, logging both container outcomes', () => {
     let hits = 0, misses = 0, directions = 0;
     for (let seed = 1; seed <= 30; seed++) {
       const s = openDoorFloor(seed);
@@ -110,17 +110,18 @@ describe('a living floor', () => {
           arrive(s,room,once);
           expect(once).toEqual([]);
         }
-        events.length = 0;
-        roomThought(s,room,events);
+        if(!room.containerChecks) {events.length=0;roomThought(s,room,events);}
         if(room.containerChecks){
-          const rolls=room.containerChecks.rolls;
+          const {containers:rolls,face}=room.containerChecks;
+          expect(events.filter(e=>e.type==='hunchRoll')).toEqual([{type:'hunchRoll',room:room.id,
+            face,read:rolls.filter(c=>face>=c.need).length,total:rolls.length}]);
           const won=room.searchRoll<RULES.searchChance[room.mark]+s.hero.searchSkill*RULES.searchSkillBonus;
           for(const {index,mark} of rolls){
             const reward=index===room.id%rolls.length || index===0 && room.pouchCache || index===1 && !!room.searchDraught;
             if(mark==='worth') expect(reward && won).toBe(true);
             if(mark==='empty') expect(reward && room.searchRoll<RULES.searchChance[room.mark]+RULES.maxSearchSkill*RULES.searchSkillBonus).toBe(false);
           }
-          if(rolls.some(d=>d.mark)) hits++;else {misses++;expect(events).toEqual([]);}
+          if(rolls.some(d=>d.mark)) hits++;else misses++;
           s.hero.stamina=100;expect(issue(s,{type:'search',room:room.id})).toBeNull();
           expect(advance(s,6)).toContainEqual({type:'searched',room:room.id,found:won});
           continue;
