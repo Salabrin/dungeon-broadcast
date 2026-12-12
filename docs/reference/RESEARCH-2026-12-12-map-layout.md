@@ -68,6 +68,22 @@ Not counted, because nothing can count it before it is built: how many minutes a
 
 So question 1 has neither answer: the size, the shape and the number of rooms all change with the seed. Question 2 is neither as written: stairs follow every ladder rule and differ in where they connect and in that a fight can happen on them. Question 3 is the first answer for now, with features for some tall rooms later.
 
+## Reworked on his answers: a floor generator
+
+What follows replaces question 1, rule 4 and the A and B rows above. Planner's proposal; the lines marked (his) are his words.
+
+**What the seed changes.** No fixed number and no fixed layout (his). The building's proportions: long and low, deep with a shaft down it, a block, a warren of small rooms. Its outline, by leaving parts as solid rock. Where the start and the gate are: either end, or the top and the bottom of a deep one. The mix of room sizes. Which rooms join, and how. Today's fixed skeleton (a middle row, two detours, three dead ends) goes.
+
+**What every floor keeps.** A way from the start to the gate that needs no tool (his rule of 2026-12-08). The gate in a big room far from the start. Every room reachable, with dead ends that hold the best finds, some loops, some rubble and some sealed rooms, in today's proportions. Enemy levels that rise with the distance walked from the start (today they rise by column). A room count and a walk inside bounds. The same floor again from the same seed. The careful automated player finishes every seed.
+
+**Bounds the planner would set** (his to change): 18 to 32 rooms; a building 56 to 148 steps wide and 2.5 to 6 storeys deep; at least 72 steps from the start to the gate; a gate hall at least 16 steps wide.
+
+**Counted with a second sketch** (`makeVaried` in [layout.mjs](mocks/map-readability/layout.mjs), six of its floors on [board 20](mocks/map-readability/Layout.dc.html)), 30 seeds inside those bounds: 24 rooms on average (17 to 31), 282 steps of floor (200 to 356), 111 steps from the start to the gate (74 to 156), 11 doorways, 8 hatches, 5 stairs and 3 doorways up a wall a floor, a shaft on about half the floors. The sketch lays no guaranteed tool-free route and places no doors, rubble or enemies; those are the stage.
+
+**Stairs and ladders** (his): "Stairs do the exact thing that ladders do just connect in a different way. Also fights can happen on stairs. On ladder you can only take damage but not deal it." So stairs take every ladder rule (the climb costs steps, a lid or door can close them, sight as on a ladder) and join rooms side by side where a ladder joins a room to the one above. Read by the planner, for him to correct: the ladder rule holds for enemies too, so whoever is on a ladder cannot strike; caught on a ladder, she keeps climbing to the end she was heading for and fights from there. In the code today she strikes from a ladder like anywhere else.
+
+**Tall rooms** (his): "A tall room can just be a tall room." Wanted later for some rooms, not briefed: chandeliers to shoot down, enemies that hide in the shadows of the ceiling and drop, a hidden nook to build a ladder to or shoot.
+
 ## How it would be staged
 
-One stage if the builder can finish it in hours, otherwise two: sizes with doorways, hatches and doorways up a wall first, then stairs and shafts. Holes and the pickaxe mode follow as their own stage. The issues he found playing P1.6 are fixed in the same stage as the layout; they are not listed yet.
+The generator, the room sizes and the five ways between rooms are one stage, because boxes of different heights cannot be joined without them. The ladder and stairs fight rule goes with it. Holes and the pickaxe mode follow as their own stage. The issues he found playing P1.6 are fixed after the layout exists (his words); they are not listed yet.

@@ -140,3 +140,83 @@ if (process.argv[1] && process.argv[1].endsWith('layout.mjs')) {
       '| arch', avg('arch'), 'stairs', avg('stairs'), 'hatch', avg('hatch'), 'wall ladder', avg('wallLadder'), 'shafts', avg('shafts'), '| wide', avg('wide'), 'tall', avg('tall'), 'low', avg('low'), '| all connected', ms.every((m) => m.connected));
   }
 }
+
+// ---- a second sketch, after his answer of 2026-12-12: no fixed size, shape or room count ----
+// One generator; the seed picks the building's proportions, cuts solid rock out of its outline,
+// and puts the start and the gate far apart. Still a sketch to draw and count with.
+export function makeVaried(seed) {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const r = rng(seed * 104729 + attempt * 31 + 7);
+    const plan = pickW(r, [['long', 3], ['deep', 2], ['block', 3], ['warren', 2]]);
+    const BW = plan === 'long' ? 30 + Math.floor(r() * 9) : plan === 'deep' ? 14 + Math.floor(r() * 7) : 20 + Math.floor(r() * 9);
+    const BH = plan === 'long' ? 4 + Math.floor(r() * 3) : plan === 'deep' ? 9 + Math.floor(r() * 4) : 6 + Math.floor(r() * 3);
+    const small = plan === 'warren';
+    const bays = []; let used = 0, shafts = 0;
+    while (used < BW) {
+      let w = pickW(r, [[1, shafts < (plan === 'deep' ? 2 : 1) && used > 2 && bays[bays.length - 1] !== 1 ? (plan === 'deep' ? 4 : 2) : 0], [2, small ? 6 : 3], [3, small ? 5 : 3], [4, small ? 1.5 : 3], [5, small ? 0.5 : 2], [6, small ? 0.3 : 1.5]]);
+      if (BW - used - w === 1) w += 1;
+      if (used + w > BW) w = BW - used;
+      if (w === 1 && used + 1 === BW) { bays[bays.length - 1] += 1; used += 1; continue; }
+      if (w === 1) shafts++;
+      bays.push(w); used += w;
+    }
+    const rooms = []; let x = 0;
+    bays.forEach((w, bi) => {
+      const hs = w === 1 ? [BH] : stack(r, Math.min(w, 6), BH, 0);
+      let y = 0;
+      hs.forEach((h, si) => {
+        const edge = si === 0 || si === hs.length - 1;
+        const rock = w > 1 && hs.length > 1 && edge && r() < 0.28;
+        const parts = (h === 2 && w >= 4 && r() < (small ? 0.8 : 0.5)) ? (w === 6 ? pickW(r, [[[3, 3], 1], [[2, 4], 1], [[4, 2], 1]]) : r() < 0.5 ? [2, w - 2] : [w - 2, 2]) : [w];
+        let px = x;
+        for (const pw of parts) { if (!rock) rooms.push({ id: rooms.length, bay: bi, x: px, y, w: pw, h, shaft: w === 1 }); px += pw; }
+        y += h;
+      });
+      x += w;
+    });
+    const cand = [];
+    for (const a of rooms) for (const b of rooms) {
+      if (a.id >= b.id) continue;
+      const [lo, hi] = a.y <= b.y ? [a, b] : [b, a];
+      if (a.x + a.w === b.x || b.x + b.w === a.x) {
+        const d = hi.y - lo.y, wallX = a.x + a.w === b.x ? b.x : a.x;
+        if (hi.y + 1 > lo.y + lo.h) continue;
+        cand.push({ a: lo.id, b: hi.id, kind: d === 0 ? 'arch' : d === 1 ? 'stairs' : 'wall-ladder', x: wallX, y: hi.y, rise: d });
+      } else if (lo.y + lo.h === hi.y) {
+        const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w);
+        if (x1 - x0 < 1) continue;
+        cand.push({ a: lo.id, b: hi.id, kind: 'hatch', x: x0 + (x1 - x0 === 1 ? 0.5 : 0.5 + Math.floor(r() * (x1 - x0 - 0.5))), y: hi.y, rise: lo.h });
+      }
+    }
+    const pref = { arch: 0, stairs: 0.25, hatch: 0.45, 'wall-ladder': 0.5 };
+    const order = cand.map((c) => ({ c, k: r() + pref[c.kind] })).sort((p, q) => p.k - q.k).map((p) => p.c);
+    const root = rooms.map((q) => q.id); const find = (i) => root[i] === i ? i : (root[i] = find(root[i]));
+    const links = [];
+    for (const c of order) { const ra = find(c.a), rb = find(c.b); if (ra !== rb) { root[ra] = rb; c.open = true; links.push(c); } }
+    if (new Set(rooms.map((q) => find(q.id))).size !== 1) continue; // the rock cut a part off: try again
+    for (const c of order) if (!c.open && r() < (c.kind === 'arch' ? 0.45 : 0.2)) { c.open = true; links.push(c); }
+    // start: at the top of a deep building, else at one end; the gate is the big room farthest away
+    const plain = rooms.filter((q) => !q.shaft);
+    const entrance = plan === 'deep' ? plain.filter((q) => q.y + q.h === BH).sort((a, b) => a.x - b.x)[Math.floor(r() * 2)] ?? plain[0]
+      : plain.filter((q) => q.x === Math.min(...plain.map((p) => p.x))).sort((a, b) => Math.abs(a.y - BH / 2 + 1) - Math.abs(b.y - BH / 2 + 1))[0];
+    const hop = new Map([[entrance.id, 0]]); const todo = [entrance.id];
+    while (todo.length) { const c = todo.shift(); for (const l of links) if (l.a === c || l.b === c) { const o = l.a === c ? l.b : l.a; if (!hop.has(o)) { hop.set(o, hop.get(c) + 1); todo.push(o); } } }
+    const big = plain.filter((q) => q.w >= 4 && q.h >= 2 && q !== entrance);
+    const gate = (big.length ? big : plain).sort((a, b) => hop.get(b.id) - hop.get(a.id) || b.w * b.h - a.w * a.h)[0];
+    entrance.entrance = true; gate.gate = true;
+    if (r() < 0.5) { for (const q of rooms) q.x = BW - q.x - q.w; for (const l of links) l.x = BW - l.x; } // start on the right as often as the left
+    const f = { BW, BH, plan, bays, rooms, links, entrance, gate, connected: true };
+    const m = measure(f);
+    if (m.rooms < 16 || m.rooms > 34 || m.route < 72) { delete entrance.entrance; delete gate.gate; continue; } // the bounds a brief would set
+    return f;
+  }
+  throw Error('no floor for seed ' + seed);
+}
+
+if (process.argv[2] === 'varied') {
+  const ms = []; const plans = {};
+  for (let seed = 1; seed <= 30; seed++) { const f = makeVaried(seed), m = measure(f); ms.push({ ...m, w: f.BW * 4, h: f.BH / 2 }); plans[f.plan] = (plans[f.plan] || 0) + 1; }
+  const rangeOf = (k) => `${Math.min(...ms.map((m) => m[k]))} to ${Math.max(...ms.map((m) => m[k]))}`, avg = (k) => (ms.reduce((a, m) => a + m[k], 0) / ms.length).toFixed(1);
+  console.log('plans', JSON.stringify(plans));
+  for (const k of ['rooms', 'steps', 'route', 'w', 'h', 'arch', 'hatch', 'stairs', 'wallLadder', 'shafts', 'wide', 'tall', 'low']) console.log(k, avg(k), '|', rangeOf(k));
+}

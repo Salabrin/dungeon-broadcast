@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { floorScene } from './floor.mjs';
-import { makeFloor, measure, draw } from './layout.mjs';
+import { makeFloor, makeVaried, measure, draw } from './layout.mjs';
 import { readFileSync } from 'fs';
 import { doorVig, wallVig, slabVig, climbVig } from './look.mjs';
 const OUT = '/home/user/canvas-map/project/';
@@ -1351,27 +1351,23 @@ const layoutBoard = () => {
   const t0 = draw({ BW: 28, BH: 6, rooms: tr, links: tl, entrance: tr.find((q) => q.entrance), gate: tr.find((q) => q.gate) });
   const strip = (label, note, d) => `<div style="display: flex; flex-direction: column; gap: 6px"><div><b style="${H}; font-size: 17px">${label}</b> <span style="color: ${C.mute}">${note}</span></div>
 <svg role="img" aria-label="${label}" width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}" style="display: block; width: ${d.w}px; height: ${d.h}px; border-radius: 6px; border: 1px solid ${C.line}">${d.svg}</svg></div>`;
-  const one = (seed, BW, BH, U, V) => { const f = makeFloor(seed, BW, BH), m = measure(f); return { d: draw(f, U, V), m }; };
-  const say = (m) => `${m.rooms} rooms, ${m.steps} steps of floor, ${Math.round(m.route)} steps from the start to the gate. ${m.arch} archways, ${m.hatch} hatches, ${m.stairs} stairs, ${m.wallLadder} ${m.wallLadder === 1 ? 'doorway' : 'doorways'} up a wall${m.shafts ? ', ' + m.shafts + (m.shafts === 1 ? ' shaft' : ' shafts') : ''}.`;
-  const a = one(3, 28, 6, 46, 37), b = one(1, 28, 6, 46, 37), c = one(2, 28, 6, 46, 37), w = one(2, 40, 6, 34, 27);
+  const say = (f, m) => `${f.BW * 4} steps wide, ${f.BH / 2} storeys. ${m.rooms} rooms, ${Math.round(m.route)} steps from the start to the gate. ${m.arch} doorways, ${m.hatch} hatches, ${m.stairs} stairs, ${m.wallLadder} ${m.wallLadder === 1 ? 'doorway' : 'doorways'} up a wall${m.shafts ? ', ' + m.shafts + (m.shafts === 1 ? ' shaft' : ' shafts') : ''}.`;
+  const seeds = [7, 1, 4, 6, 5, 2].map((seed, i) => { const f = makeVaried(seed), m = measure(f); return strip(`Floor ${i + 1}`, say(f, m), draw(f, 34, 27)); });
   const sw = (col, name) => `<div><span style="display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: ${col}; vertical-align: -2px"></span> ${name}</div>`;
   return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 22px">
-${strip('Today', '32 rooms, every one 8 steps wide and one storey high. 256 steps of floor, 112 steps from the start to the gate, 23 doorways and 7 hatches. Seed 7 of the game.', t0)}
-${strip('A. The same building, rooms of different sizes', say(a.m) + ' Over 30 seeds: 23 rooms on average, 16 to 32.', a.d)}
-${strip('A. Another seed', say(b.m), b.d)}
-${strip('A. Another seed', say(c.m), c.d)}
-${strip('B. As many rooms as today, in a wider building', say(w.m) + ' Over 30 seeds: 34 rooms on average, 172 steps to the gate. Drawn smaller to fit the board.', w.d)}
+${strip('Today', 'Every floor: 112 steps wide, 3 storeys, 32 rooms of one size, the start on the left and the gate on the right, 112 steps apart. Seed 7 of the game, at this board’s scale.', draw({ BW: 28, BH: 6, rooms: tr, links: tl, entrance: tr.find((q) => q.entrance), gate: tr.find((q) => q.gate) }, 34, 27))}
+${seeds.join('\n')}
 <div style="display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 13px; color: ${C.mute}">
-${sw('#2f4640', 'Start')}${sw('#4a2f2f', 'Gate hall')}${sw('#473a3a', 'Tall: a storey and a half or two')}${sw('#3c3a48', 'Long: 16 to 24 steps')}${sw('#333a4b', 'Ordinary: 8 to 12 steps')}${sw('#2c3340', 'Low: half a storey')}${sw('#20262f', 'Shaft: one ladder, many storeys')}
+${sw('#2f4640', 'Start')}${sw('#4a2f2f', 'Gate hall')}${sw('#473a3a', 'Tall: a storey and a half or two')}${sw('#3c3a48', 'Long: 16 to 24 steps')}${sw('#333a4b', 'Ordinary: 8 to 12 steps')}${sw('#2c3340', 'Low: half a storey')}${sw('#20262f', 'Shaft: one ladder, many storeys')}${sw('#0d0f13', 'Solid rock')}
 ${sw('#8fa0c4', 'Doorway on one level (a door can stand in it)')}${sw('#f0b64a', 'Hatch with its ladder')}${sw('#5fd1c5', 'Stairs, or a doorway reached by a ladder up the wall')}
 </div>
 </div>`;
 };
-sizes.Layout = page('Layout.dc.html', '20. Rooms of different sizes: what a seed would build',
-  'For the new map layout. These are rule diagrams, not the look: the look is board 14b. Each strip is one whole floor laid out by a throwaway sketch on the grid of 14b, where a cell is 4 steps wide and half a storey high. It shows how many rooms fit, how they join and how far the gate is. The builder’s floors will differ in detail.', 1860,
+sizes.Layout = page('Layout.dc.html', '20. A floor generator: six floors from six seeds',
+  'After your answer of 2026-12-12: “I don’t want a fixed number or fixed layout. I want a system that generated levels so each run feels new and unique.” These are rule diagrams, not the look: the look is board 14b. One throwaway sketch laid out all six. The seed picks how wide and how deep the building is, cuts solid rock out of it, sizes the rooms, joins them, and puts the start and the gate far apart. Over 30 seeds: 17 to 31 rooms, buildings from 56 to 148 steps wide and 2.5 to 6 storeys deep, 74 to 156 steps from the start to the gate.', 2290,
   [layoutBoard()],
-  'Its world is one continuous grid, and a room is whatever space walls and doors enclose, at any size. The game names a room from its size and what stands in it (memory, not checked today). Here the grid is the same idea, coarser: every room is a box of whole cells, so walls, floors and doorways always line up.',
-  'A, the same building. A floor stays one screen wide and about as long to cross as today, and it reads as fewer, more different rooms. Big rooms then hold more than a small one does, so a floor still takes about as long. B keeps the room count and adds half again to every walk and to the panning. The other two questions on the cards are what stairs do that a ladder does not, and whether a tall room has one floor or a walkway part-way up.');
+  'Its world is one continuous grid, and a room is whatever space walls and doors enclose, at any size (memory, not checked today). Here the grid is the same idea, coarser: every room is a box of whole cells, 4 steps wide and half a storey high, so walls, floors and doorways always line up whatever the seed does.',
+  'What the generator varies: the building’s proportions (long and low, deep with a shaft, a block, a warren of small rooms), its outline, where the start and the gate are, the mix of room sizes, and how rooms join. What it always keeps: a way from the start to the gate that needs no tool, a gate hall far from the start, a room count and a walk inside set bounds, and a floor the careful automated player can finish. The sketch does the first list and only the bounds of the second; the real generator is the stage.');
 
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
@@ -1402,7 +1398,7 @@ const boards = {
   'Breaking2.dc.html': { x: 1600, y: 12200, w: 1520, h: 1430, title: '17b. Breaking through, drawn properly' },
   'Acting.dc.html': { x: 3200, y: 12200, w: 1520, h: 1500, title: '19. Acting on things in a room' },
   'Acting2.dc.html': { x: 0, y: 13800, w: 1520, h: 1500, title: '19b. Acting on things, with your comments applied' },
-  'Layout.dc.html': { x: 1600, y: 13800, w: 1520, h: 1860, title: '20. Rooms of different sizes' },
+  'Layout.dc.html': { x: 1600, y: 13800, w: 1520, h: 2290, title: '20. A floor generator: six floors' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);
