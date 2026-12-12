@@ -92,7 +92,7 @@ await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,fo
   const attacked=await open(s),sel=edgeSelector(a.id,b.id);
   await frameEdge(attacked,a.id,b.id,1.55);
   await attacked.click(sel);await frames(attacked);await attacked.click(choice('Close'));
-  await advance(attacked,1.1);await attacked.click('#breaches button');await frames(attacked);
+  await advance(attacked,2.6);await attacked.click('#breaches button');await frames(attacked);
   for(const [i,dt] of [1,3,4].entries()){
     await advance(attacked,dt);await snap(attacked,'splinters-'+(i+1));
     assert.equal(await attacked.$eval('#breaches strong',n=>n.textContent),'Door under attack');

@@ -345,7 +345,7 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
     spend(s,cost.stamina,events);
     const obstacle = obstacleAt(s,order.from,order.to);
     if (obstacle === 'wall' || obstacle === 'cracked') wallSpike(s,events,order.from,order.to);
-    if (obstacle) hearExcavation(s);
+    if (obstacle) hearExcavation(s,events);
     if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
     const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0,
       ...(order.method==='pickaxe' ? {toolId:usablePickaxe(s)!.id} : {})};
@@ -500,7 +500,7 @@ function enlist(s:GameState,g:Group,blind:boolean) {
   g.engaged=true;
   g.payout={gap:Math.max(...alive.map(f=>f.level))-s.hero.level,boss:alive.some(f=>f.kind===BOSS.kind),blind};
   delete g.blindEntry; delete g.returning;
-  resetChase(g);
+  resetChase(g); g.notice=1;
 }
 
 function leaveFight(s:GameState,ko=false) {
@@ -745,22 +745,23 @@ function fightRound(s: GameState, events: GameEvent[]): void {
   const {group,foe:target,index}=current ?? living.sort((a,b)=>
     lineDistance(s,a.group,a.foe)-lineDistance(s,b.group,b.foe))[0];
   act.target={home:group.home,index};
+  const slot=participants(s).flatMap(g=>g.foes.filter(f=>f.hp>0)).indexOf(target);
   const tired=exhausted(s);
-  const dmg=Math.max(1,Math.round(heroAtk(s)*swing(s)*(tired?.5:1)));
+  const dmg=Math.max(1,Math.round(heroAtk(s)*swing(s)*(tired ? .5 : 1)));
   if(!tired) spend(s,RULES.roundCost,events);
   target.hp=Math.max(0,target.hp-dmg);
   if(target.hp===0) {
     s.stats.kills++;
     const last=!group.foes.some(f=>f.hp>0);
     const xp=last?group.foes.reduce((n,f)=>n+f.xp,0):0;
-    events.push({type:'kill',kind:target.kind,dmg,xp,index});
+    events.push({type:'kill',kind:target.kind,dmg,xp,index:slot});
     if(last) {
       gainXp(s,xp,events);
       s.groups.splice(s.groups.indexOf(group),1);
       events.push({type:'fightWon',room:h.at,payout:group.payout});
       dropLoot(s,s.rooms[group.home],events,index,group.at===h.at?target.step:h.step);
     }
-  } else events.push({type:'hit',kind:target.kind,dmg,index});
+  } else events.push({type:'hit',kind:target.kind,dmg,index:slot});
   enemyStrike(s,events);
   if(h.hp>0 && !participants(s).length) {
     observe(s);

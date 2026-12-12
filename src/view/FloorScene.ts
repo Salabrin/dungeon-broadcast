@@ -81,6 +81,7 @@ export class FloorScene extends Phaser.Scene {
   private actors!: Phaser.GameObjects.Graphics;
   private art!: RoomArt;
   private tired=exhaustionBadge();
+  private fightPositions:{x:number;y:number}[]=[];
   private signs:HTMLElement[]=[];
   private plates:Phaser.GameObjects.Text[]=[];
   private plateCount=0;
@@ -497,6 +498,7 @@ export class FloorScene extends Phaser.Scene {
       g.lineStyle(2,C.accent,.9).strokeEllipse(roomX(goal)+stepX(s.act.targetStep ?? 4),groundY(goal)-1,17,6);
     }
     const heads=new Map<Group,{x:number;y:number}>();
+    this.fightPositions=[];
     const fighting=s.groups.filter(g=>g.engaged).flatMap(g=>g.foes.filter(f=>f.hp>0));
     for (const room of s.rooms) {
       if(!room.memory.present) continue;
@@ -517,6 +519,7 @@ export class FloorScene extends Phaser.Scene {
         const progress=fight?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
         const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
         const ground=Phaser.Math.Linear(floor,hero.y,progress);
+        if(fight) this.fightPositions[slot]={x,y:ground};
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(foe.kind)*1.15;
         const hover=this.ink('foe-'+room.id+'-'+i);
@@ -673,12 +676,12 @@ export class FloorScene extends Phaser.Scene {
   private react(s: GameState, e: GameEvent): void {
     const room = s.rooms[s.hero.at]!;
     const hero = this.heroPos(s);
-    const foeX = (i: number): number => roomX(room)+stepX(room.memory.foes[i]?.step ?? 4);
+    const foeX = (i: number): number => this.fightPositions[i]?.x ?? roomX(room)+stepX(room.memory.foes[i]?.step ?? 4);
     switch (e.type) {
       case 'hit':
       case 'kill':
-        this.flash.set('foe:' + e.index, 0.18);
-        this.float(foeX(e.index), groundY(room) - foeHeight(e.kind) * 1.15 - 16, String(e.dmg), C.text);
+        if(e.type==='hit') this.flash.set('foe:' + e.index, 0.18);
+        this.float(foeX(e.index), (this.fightPositions[e.index]?.y ?? groundY(room)) - foeHeight(e.kind) * 1.15 - 16, String(e.dmg), C.text);
         break;
       case 'hurt':
         this.flash.set('hero', 0.18);

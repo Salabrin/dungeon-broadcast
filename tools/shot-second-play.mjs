@@ -70,7 +70,8 @@ await capture('p16-second-play',13,{v:12,state:createGame(7)},async({open,folder
       if(!vertical)await shot(pg,'open-row-shut-next',z);
       await approach(pg);assert.equal((await read(pg)).hero.at,far);
       await shot(pg,vertical?'ladder-arrival':'door-arrival',z);
-      await step(pg,.4);assert.equal((await read(pg)).act.type,'fight');
+      await pg.evaluate(()=>{for(let i=0;i<100 && window.__game.state().act.type==='idle';i++) window.__game.advance(.1);});
+      await frames(pg);assert.equal((await read(pg)).act.type,'fight');
       await shot(pg,vertical?'ladder-engage':'door-engage',z);await pg.close();
     }
     for(const below of [false,true]){

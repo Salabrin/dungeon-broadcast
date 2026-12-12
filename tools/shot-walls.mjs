@@ -2,7 +2,7 @@ import {openDoorFloor} from './capture.mjs';
 import {selectRoom,edgeSelector,approach as reach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,check,issue,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,advance,check,issue,edgeStep,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 
 function checkpoints() {
@@ -117,7 +117,7 @@ export async function inspectWalls({open,folder,summary}) {
   const attacked=await p.evaluate(()=>window.__game.state());
   await p.close();
   attacked.hero.at=from;
-  attacked.groups=[hunter];hunter.foes=[{...hunter.foes[0],kind:'imp'}];
+  attacked.groups=[hunter];hunter.foes=[{...hunter.foes[0],kind:'imp',step:edgeStep(attacked.rooms[to],attacked.rooms[from])}];
   Object.assign(hunter,{at:to,home:to,behaviour:'hunt',hunting:true,trail:from,due:attacked.time});
   observe(attacked);
   const alert=await open(attacked);await wait(400);await step(alert,7);

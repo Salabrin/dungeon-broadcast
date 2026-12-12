@@ -83,7 +83,8 @@ await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summ
   const occ=openDoorFloor(7);occ.groups=[occ.groups[0]];Object.assign(occ.groups[0],{at:1,behaviour:'sit'});
   const f=await open(occ);await tapFloor(f,1,0);await advance(f,1.5);
   assert.equal((await state(f)).hero.at,1);assert.equal((await state(f)).act.type,'idle');await snap(f,folder,'08-threshold');
-  await advance(f,.4);
+  await f.evaluate(()=>{for(let i=0;i<100 && window.__game.state().act.type==='idle';i++) window.__game.advance(.1);});
+  await frames(f);
   assert.equal((await state(f)).act.type,'fight');await snap(f,folder,'09-fight');
   const gap=()=>f.$eval('[data-thing="foe-1-0"]',node=>{
     const b=node.getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect();

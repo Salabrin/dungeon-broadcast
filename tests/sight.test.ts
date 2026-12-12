@@ -156,7 +156,7 @@ it('reads a walk-in immediately and remembers an identified group only at its ob
   expect(advance(s,RULES.step)).toContainEqual({type:'walkIn',room:2});
   expect([s.rooms[2]!.memory.kind,s.hero.scoutUses]).toEqual([g.foes[0]!.kind,0]);
   s.rooms[1]!.scouted = true; // the destination is known as well as the group
-  s.hero.at = 0; s.act = {type:'idle'}; delete g.engaged; g.due = 0; observe(s);
+  s.hero.at = 0; s.act = {type:'idle'}; delete g.engaged; g.notice=0; g.due = 0; observe(s);
   expect(advance(s,RULES.step)).toEqual([{type:'alert',kind:'squatter'}]);
   expect([s.rooms[2]!.memory.present,s.rooms[1]!.memory.kind]).toEqual([false,g.foes[0]!.kind]);
 });

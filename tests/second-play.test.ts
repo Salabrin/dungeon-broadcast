@@ -57,7 +57,7 @@ it('walks to an idle visitor, allows retreat, re-engages across a clear threshol
   advance(s,.1);expect([g.foes[0].step,s.act.type]).toEqual([3,'fight']);
   s.hero.step=3;issue(s,{type:'go',room:0,step:8});advance(s,.1);expect(s.act.type).toBe('walk');
   const copy=structuredClone(s);issue(copy,{type:'stop'});advance(copy,.1);expect(copy.act.type).toBe('fight');
-  advance(s,2);expect(s.hero.at).toBe(0);expect(g.notice).toBe(0);expect(s.act.type).toBe('fight');
+  expect(g.notice).toBe(0);advance(s,2);expect(s.hero.at).toBe(0);expect(g.notice).toBe(1);expect(s.act.type).toBe('fight');
 });
 it('rolls on an independent stream, once per container in near order and awards at most one practice',()=>{
   for(let skill=0;skill<4;skill++)for(let seed=1;seed<=30;seed++){

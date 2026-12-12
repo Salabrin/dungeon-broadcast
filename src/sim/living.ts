@@ -53,9 +53,10 @@ function explore(s: GameState, start: number, limit: number, allowed = (_r: Room
   return queue;
 }
 
-export function hearExcavation(s: GameState) {
+export function hearExcavation(s: GameState,events:GameEvent[]=[]) {
   const heard = new Set(explore(s,s.hero.at,RULES.excavationNoiseRange,undefined,false,true).map(n=>n.id));
   for (const g of s.groups) if (g.behaviour === 'hunt' && heard.has(g.at)) {
+    if(!g.hunting) signal(g,'coming',events);
     g.hunting = true;
     track(s,g); delete g.returning; g.due=s.time+RULES.chaseStep;
     delete g.searchRoom;delete g.lostBehindDoor;
@@ -132,7 +133,7 @@ export function resetChase(g:Group) {
 function track(s:GameState,g:Group) {
   g.trail=s.hero.at;
   g.lastStep=Math.round(heroFoot(s));
-  if(s.hero.ladder) g.lastLadder={to:s.hero.ladder.to,rung:Math.round(s.hero.ladder.rung)};
+  if(s.hero.ladder) g.lastLadder={to:s.hero.ladder.to,rung:Math.max(1,Math.min(RULES.steps-1,Math.round(s.hero.ladder.rung)))};
   else delete g.lastLadder;
   delete g.searchRoom;
   delete g.lostBehindDoor;
@@ -155,7 +156,7 @@ function notice(s:GameState,g:Group,events:GameEvent[]) {
   // redirects an active chase. A closed door never supplies a new target.
   const near=!g.hunting && g.behaviour==='hunt' && g.due<=s.time+1e-8 &&
     explore(s,g.at,RULES.huntRange,undefined,false,true).some(n=>n.id===s.hero.at);
-  if(!g.hunting && distance>RULES.engage && (near || g.notice===1 && distance>RULES.engage)) {
+  if(!g.hunting && distance>RULES.engage && (near || g.notice===1)) {
     g.hunting=true; delete g.returning; delete g.lostAt;
     g.due=s.time+RULES.chaseStep;
     signal(g,'coming',events);
@@ -229,7 +230,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
       changed=true;
       if(foot(lead(g))!==target || dest===undefined || here.row!==s.rooms[dest].row) return;
     }
-    if(g.ladder && g.ladder.to!==dest) {
+    if(g.ladder && (g.ladder.to!==dest || last && g.at===goal && g.ladder.rung>last.rung)) {
       if(--g.ladder.rung<=0) delete g.ladder;
       changed=true; return;
     }
@@ -294,7 +295,11 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     }
     const dest=edge.a===g.at?edge.b:edge.a;
     if(Number.isFinite(inReach(s,g)) && s.hero.at!==dest) {delete layer.attack;continue;}
-    const rate=g.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
+    // Every group pressing this same face helps with the damage.
+    const attackers=s.groups.filter(other=>other===g || other.hunting && !other.engaged &&
+      other.at===g.at && foot(lead(other))===edgeStep(s.rooms[g.at],s.rooms[dest]) &&
+      explore(s,other.at,Infinity,r=>!r.sealed,true).find(n=>n.id===(other.searchRoom ?? other.trail))?.first===dest);
+    const rate=attackers.reduce((n,a)=>n+a.foes.filter(f=>f.hp>0).length,0)*RULES.breachDamagePerSecond;
     if(attack.started===s.time) continue;
     layer.hp=Math.max(0,(layer.hp ?? RULES.boardHp)-rate*RULES.step);
     attack.remaining=layer.hp/rate;
@@ -303,7 +308,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(edge.barricade) {
       delete edge.barricade;
       events.push({type:'barricadeBroken',room:g.at}); refreshDirections(s);
-      if(edge.door?.state==='shut' && !canOpen(g)) {
+      if(edge.door?.state==='shut' && !attackers.some(canOpen)) {
         edge.door.attack={...attack,remaining:edge.door.hp/rate};
         continue;
       }
