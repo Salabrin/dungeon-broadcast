@@ -1,10 +1,10 @@
 # Status
 
-Updated 2026-12-11. One screen. Replace lines; do not append history.
+Updated 2026-12-12. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through [fix round 4](stages/P1.6/FIX-4.md); waiting for him to play.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** P1.2 ([watchers](stages/P1.2/NOTE.md)) is replaced by P1.7. [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is built and [reviewed](stages/P1.6/REVIEW.md) on its branch through [fix round 4](stages/P1.6/FIX-4.md). He played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6, footer stamp `a565242 (2026-12-11 20:49 UTC)`, branch `stage/p1.6-doors-and-hatches`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
@@ -32,11 +32,12 @@ P1.6 at fix round 3: open a door and see who is inside (unpeeped, the fight star
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is briefed on his three picks and goes to the builder when P1.6's fix round 3 is in. Then locked doors, keys and Mara breaking a door down, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is briefed on his three picks; its prompt is with him. Whether it or the map layout is built next is on a card (2026-12-12). Then locked doors, keys and Mara breaking a door down, fights by reach, room sizes and holes with a pickaxe mode ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
+- What is built next (card of 2026-12-12), and his list of issues from playing P1.6.
 - The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
