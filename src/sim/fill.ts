@@ -1,6 +1,7 @@
 import {positionFixtures} from './positions';
 import { BOSS, FOES, ITEMS, foeAtk, foeHp, foeXp, type FoeDef } from './content';
-import {fillTables as tables} from './floorContent';
+import {defaults} from './floorData';
+import {width} from './geometry';
 import {choose,draw} from './weighted';
 import { next, type Rng } from './rng';
 import { RULES } from './rules';
@@ -22,14 +23,15 @@ export function emptyRoom(id:number,col:number,row:number,height:number,width:nu
 
 }
 
-export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:number[],gate:number) {
+export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:number[],gate:number,config=defaults) {
+  const tables=config.fill;
   const doors={s:rng.s ^ 0x444f4f52};
   const inhabitants:Foe[][]=rooms.map(()=>[]);
   // 6. Contents.
   const earlyItems=['cleaver','pot','vest'];
   const placed = new Set<string>(earlyItems);
   const lootFor = (level: number, bonus: number): string | null => {
-    const tier = Math.max(1, Math.min(4, Math.floor(level / RULES.levelsPerGearTier) + (level % RULES.levelsPerGearTier)*draw(rng,tables.tier) + bonus));
+    const tier = Math.max(1, Math.min(4, Math.floor(level / config.levelsPerGearTier) + (level % config.levelsPerGearTier)*draw(rng,tables.tier) + bonus));
     const options = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier === tier && !placed.has(i.id));
     const fallback = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier > 0 && i.tier <= tier && !placed.has(i.id));
     const choice = options.length ? choose(rng, options) : fallback.length ? choose(rng, fallback) : null;
@@ -40,7 +42,7 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   for (const room of rooms) {
     if (room.entrance || room.name==='shaft') continue;
     if (room.exit) {
-      room.level = Math.min(RULES.maxLevel, room.level + 1);
+      room.level = Math.min(config.maxLevel, room.level + 1);
       inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1)];
       continue;
     }
@@ -50,7 +52,7 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
       room.supplies = 2;
       continue;
     }
-    if (room.name==='store room') { room.supplies = RULES.campSupplies; continue; }
+    if (room.name==='store room') { room.supplies = config.campSupplies; continue; }
     const roll = draw(rng,tables.start,room);
     if (roll === 'find') {
       const item = lootFor(room.level, 0);
@@ -79,7 +81,11 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   (pickRooms.length ? choose(rng, pickRooms) : choose(rng, open)).loot.push('pickaxe');
 
   for (const room of rooms) room.mark = room.name==='shaft'?'bare':draw(rng,tables.mark);
-  rooms.forEach(positionFixtures);
+  for(const r of rooms) {
+    if(config.containerLimit!==RULES.containerLimit || config.containers[r.mark]!==RULES.containers[r.mark])
+      r.tunedContainers=Math.min(config.containerLimit,Math.floor(config.containers[r.mark]*width(r)/RULES.steps));
+    positionFixtures(r);
+  }
   // Keep layout and starting content independent of movement and search rolls.
   const groups: Group[] = [];
   for (const room of rooms) {

@@ -1,0 +1,57 @@
+import {expect,it} from 'vitest';
+import {defaults,type FloorData} from '../src/sim/floorData';
+import {generate,generateFloor} from '../src/sim/floorgen';
+import {apply,original,byId} from '../src/dev/tuning';
+import {descriptions} from '../src/dev/words';
+
+it('covers every number, weight word, dead end and neighbour rule in the generation inputs',()=>{
+  function visit(v:unknown,path:string) {
+    if(/^fill\.enemy\.\d+\.give$/.test(path)) return; // Enemy definitions belong to the next stage.
+    if(v && typeof v==='object') for(const [key,child] of Object.entries(v)) visit(child,path?path+'.'+key:key);
+    else if(typeof v==='number'||/\.(weight|deadEnd)$|^pairs\.\d+\.2$/.test(path)) expect(byId.has(path),path).toBe(true);
+  }
+  visit(defaults,'');
+  expect(byId.size).toBe(descriptions.length);
+  for(const d of descriptions) {
+    expect(d.label && d.group && d.help,d.id).toBeTruthy();
+    expect(apply({[d.id]:original(d.id)}).data).toBe(defaults);
+  }
+});
+
+it('observes a changed value at the actual generator read for every description',()=>{
+  const missing:string[]=[];
+  for(const d of descriptions) {
+    const before=original(d.id);
+    const after=d.choices?.find(v=>v!==before)??Number(((before as number)+(before===d.max?-d.step:d.step)).toFixed(3));
+    expect(after).not.toBe(before);
+    let seen=false;
+    // Install one getter, never on the real tables. This also probes combinations
+    // rejected by validation (e.g. two starts) without counting validator reads.
+    function probe(obj:any,[key,...rest]:string[]):any {
+      const copy=Array.isArray(obj)?obj.slice():{...obj};
+      if(rest.length) copy[key]=probe(obj[key],rest);
+      else Object.defineProperty(copy,key,{get(){seen=true;return after;}});
+      return copy;
+    }
+    const data:FloorData=probe(defaults,d.id.split('.'));
+    if(d.id.startsWith('weights.')) data.kinds=defaults.kinds.map(k=>k.name==='plain room'?{...k,weight:d.id.slice(8) as keyof typeof defaults.weights}:k);
+    for(let seed=1;seed<=200 && !seen;seed++) generate({s:seed},data);
+    if(!seen) missing.push(d.id);
+  }
+  expect(missing).toEqual([]);
+});
+
+it('keeps only differences, restores exact defaults and replays without leaking',()=>{
+  const base=generateFloor({s:7}), id='plans.0.weight';
+  const {changes,data}=apply({[id]:0,'floor.minRooms':20});
+  expect(changes).toEqual({[id]:0});
+  expect(generate({s:7},data)).not.toEqual(base);
+  expect(generate({s:7},data)).toEqual(generate({s:7},data));
+  expect(apply({...changes,[id]:original(id)}).data).toBe(defaults);
+  expect(generateFloor({s:7})).toEqual(base);
+});
+it('refuses invalid edits with the data check message',()=>{
+  expect(()=>apply({'floor.minRooms':35})).toThrow('floor.minRooms exceeds maxRooms');
+  expect(()=>apply({'kinds.2.min':3})).toThrow('kinds[2] cannot place store room');
+  expect(()=>apply(Object.fromEntries(defaults.plans.map((_,i)=>['plans.'+i+'.weight',0])))).toThrow('plans empty at level 1, depth 0, start room');
+});

@@ -5,7 +5,7 @@ import {climb,edgeStep,width} from './geometry';
 export {edgeStep} from './geometry';
 
 export function containerCount(r:Room) {
-  return Math.min(RULES.containerLimit,Math.floor(RULES.containers[r.mark]*width(r)/RULES.steps));
+  return r.tunedContainers ?? Math.min(RULES.containerLimit,Math.floor(RULES.containers[r.mark]*width(r)/RULES.steps));
 }
 
 export function positionFixtures(r:Room) {

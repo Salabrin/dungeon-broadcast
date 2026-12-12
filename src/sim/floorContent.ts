@@ -12,7 +12,7 @@ export const fillTables={
   mark:even(['bare','ordinary','cluttered'] as const),
   patrol:even([2,3,4]), draught:even(['health','tonic'] as const),
   loot:yes(RULES.draughtLootChance), search:yes(RULES.draughtSearchChance),
-  shut:yes(RULES.shutChance), hatch:[{give:true,weight:1}],
+  shut:yes(RULES.shutChance), hatch:yes(1),
   tier:even([0,1]),
 
 } as const;

@@ -1,12 +1,12 @@
 import {emptyRoom,fill} from './fill';
 import {bottom,distances,left,link,other,top,width} from './geometry';
-import {kinds,multiplier,packTables as tables,pairs,plans,type Kind,type Pair} from './plans';
+import {kinds,multiplier,pairs,type Kind,type Pair} from './plans';
 import {RULES} from './rules';
-import {choose,draw,value} from './weighted';
+import {choose,draw} from './weighted';
 import type {Rng} from './rng';
 import type {Room,Edge,Passage} from './types';
 
-const bounds=RULES.floor;
+import {defaults,type FloorData} from './floorData';
 export const fits=(r:Room,k:Kind)=>width(r)>=k.width[0]*RULES.cell && width(r)<=k.width[1]*RULES.cell &&
   r.height!>=k.height[0] && r.height!<=k.height[1];
 function shuffled<T>(rng:Rng,items:T[]) {
@@ -16,7 +16,7 @@ function shuffled<T>(rng:Rng,items:T[]) {
 
 // Grow unequal stacks. Reserve a fitting box at each end. In a deep
 // building keep wide upper boxes low so the farthest hall is at the bottom.
-function pack(rng:Rng) {
+function pack(rng:Rng,{plans,pack:tables}:FloorData) {
   const plan=draw(rng,plans), count=draw(rng,plan.stacks), depth=draw(rng,plan.depths);
   const deep=plan.name==='deep', mirror=draw(rng,tables.mirror);
   const shaft=draw(rng,plan.shaft)?choose(rng,Array.from({length:count-2},(_,i)=>i+1)):-1;
@@ -75,12 +75,16 @@ function hops(edges:Edge[],from=0) {
   return d;
 }
 const incident=(edges:Edge[],id:number)=>edges.filter(e=>other(e,id)>=0);
-function join(rng:Rng,rooms:Room[],sealed:Kind) {
+function join(rng:Rng,rooms:Room[],sealed:Kind,c:FloorData) {
+  const {pack:tables,kinds}=c;
   const candidates:Edge[]=[];
   for(const a of rooms) for(const b of rooms.slice(a.id+1)) {
     const e=link(a,b);
-    const ways=tables.ways.filter(w=>w.give===e.way);
-    if(ways.length) {e.way=draw(rng,ways); candidates.push(e);}
+    const ways=tables.ways.filter(w=>w.give===e.way && w.weight>0);
+    if(ways.length) {
+      const w=ways[0];
+      if(draw(rng,w.weight===1?ways:[w,{give:undefined,weight:1-w.weight}])) candidates.push(e);
+    }
   }
   const edges:Edge[]=[], rest:Edge[]=[];
   // Attach the reserved small boxes last. Never remove a cut vertex.
@@ -93,7 +97,7 @@ function join(rng:Rng,rooms:Room[],sealed:Kind) {
     if(hops(reduced).size!==rooms.length-reserved.length-1) continue;
     edges.push(choose(rng,incident(core,r.id)));
     core=reduced;reserved.push(r);
-    if(reserved.length===Math.max(sealed.min!,Math.round(rooms.length*RULES.sealedRooms/RULES.roomTarget))) break;
+    if(reserved.length===Math.max(sealed.min!,Math.round(rooms.length*c.sealedRooms/c.roomTarget))) break;
   }
   const components=rooms.map(r=>r.id);
   for(const e of shuffled(rng,core)) {
@@ -104,7 +108,7 @@ function join(rng:Rng,rooms:Room[],sealed:Kind) {
   }
   const spare:Edge[]=[];
   for(const e of rest) {
-    if(!draw(rng,tables.extra) || hops(edges,e.a).get(e.b)!>RULES.shortcutSaving) spare.push(e);
+    if(!draw(rng,tables.extra) || hops(edges,e.a).get(e.b)!>c.shortcutSaving) spare.push(e);
     else edges.push(e);
   }
   const routes=distances(rooms,edges);
@@ -123,7 +127,8 @@ function onRoute(edges:Edge[],path:number[]) {
 function loop(edges:Edge[],path:number[]) {
   return onRoute(edges,path).some(e=>hops(edges.filter(x=>x!==e)).has(path.at(-1)!));
 }
-function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:ReturnType<typeof distances>) {
+function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:ReturnType<typeof distances>,c:FloorData) {
+  const bounds=c.floor;
   const depths=hops(edges);
   for(const r of rooms) r.depth=depths.get(r.id)!;
   const ordered=rooms.slice().sort((a,b)=>steps[a.id].distance-steps[b.id].distance);
@@ -140,9 +145,13 @@ function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:R
     (counts.get(k.name)??0)<(k.max??Infinity) && (!k.deadEnd || incident(edges,r.id).length===1) &&
     (k.where==='start'?r.id===0:k.where==='farthest'?r===gate:k.where!=='detour'||!path.includes(r.id));
   const factor=(r:Room,k:Kind)=>incident(edges,r.id).reduce((m,e)=>m*multiplier(k.name,rooms[other(e,r.id)].name,rules),1);
-  for(const r of rooms.filter(r=>width(r)===4)) assign(r,data.find(k=>k.where==='shaft')!);
+  for(const r of rooms.filter(r=>width(r)===4)) {
+    const shaft=data.find(k=>k.where==='shaft')!;
+    if(!fits(r,shaft)) return 'no site for shaft';
+    assign(r,shaft);
+  }
   for(const k of data.filter(k=>k.min).sort((a,b)=>Number(!!b.deadEnd)-Number(!!a.deadEnd))) {
-    const need=k.name==='sealed room'?Math.max(k.min!,Math.round(rooms.length*RULES.sealedRooms/RULES.roomTarget)):k.min!;
+    const need=k.name==='sealed room'?Math.max(k.min!,Math.round(rooms.length*c.sealedRooms/c.roomTarget)):k.min!;
     for(let i=0;i<need;i++) {
       const sites=rooms.filter(r=>allowed(r,k) && factor(r,k)>0 && (k.deadEnd?r!==gate:true));
       if(!sites.length) {
@@ -156,34 +165,34 @@ function cast(rng:Rng,rooms:Room[],edges:Edge[],data:Kind[],rules:Pair[],steps:R
   let fallback=0;
   for(const r of ordered) if(!r.name) {
     const options=data.filter(k=>k.weight && allowed(r,k))
-      .map(k=>({give:k,weight:value(k.weight!)*factor(r,k)})).filter(e=>e.weight>0);
+      .map(k=>({give:k,weight:(typeof k.weight==='number'?k.weight:c.weights[k.weight!])*factor(r,k)})).filter(e=>e.weight>0);
     if(!options.length) fallback++;
     assign(r,options.length?draw(rng,options):data.find(k=>k.fallback)!);
   }
   return {path,gate,fallback};
 }
 
-function obstructions(rng:Rng,rooms:Room[],edges:Edge[],spare:Edge[],path:number[],rules:Pair[]) {
-  const scale=(n:number)=>Math.round(rooms.length*n/RULES.roomTarget);
+function obstructions(rng:Rng,rooms:Room[],edges:Edge[],spare:Edge[],path:number[],rules:Pair[],c:FloorData) {
+  const scale=(n:number)=>Math.round(rooms.length*n/c.roomTarget);
   const main=onRoute(edges,path);
   for(const r of rooms) if(r.sealed) incident(edges,r.id)[0].kind='wall';
   const eligible=shuffled(rng,edges.filter(e=>e.kind!=='wall' && !main.includes(e) && e.a && e.b));
-  for(const e of eligible.slice(0,scale(RULES.sealedRooms))) e.obstacle='rubble';
+  for(const e of eligible.slice(0,scale(c.sealedRooms))) e.obstacle='rubble';
   const passages:Passage[]=[], graph=edges.filter(e=>e.kind!=='wall');
-  for(const need of RULES.passageNeeds.slice(0,scale(RULES.passageNeeds.length))) {
+  for(const need of c.passageNeeds.slice(0,scale(c.passageNeeds.length))) {
     const sites=spare.filter(e=>[e.a,e.b].every(id=>!rooms[id].sealed && !rooms[id].exit &&
       !passages.some(p=>p.a===id || p.b===id)) && multiplier(rooms[e.a].name,rooms[e.b].name,rules) &&
-      hops(graph,e.a).get(e.b)!>RULES.shortcutSaving);
+      hops(graph,e.a).get(e.b)!>c.shortcutSaving);
     if(!sites.length) break;
     const viable=passages.length?[]:sites.filter(e=>sites.some(o=>other(o,e.a)<0 && other(o,e.b)<0 &&
-      hops([...graph,e],o.a).get(o.b)!>RULES.shortcutSaving));
+      hops([...graph,e],o.a).get(o.b)!>c.shortcutSaving));
     const e=choose(rng,viable.length?viable:sites);
     passages.push({a:e.a,b:e.b,need,found:false});graph.push(e);
   }
   return passages;
 }
 
-export function checkFloor(rooms:Room[],edges:Edge[],data=kinds,rules=pairs):string|undefined {
+export function checkFloor(rooms:Room[],edges:Edge[],data=kinds,rules=pairs,bounds=RULES.floor):string|undefined {
   if(rooms.length<bounds.minRooms || rooms.length>bounds.maxRooms) return 'room count';
   const w=Math.max(...rooms.map(r=>left(r)+width(r))), h=Math.max(...rooms.map(bottom))/RULES.cell;
   if(w<bounds.minWidth || w>bounds.maxWidth || h<bounds.minDepth || h>bounds.maxDepth) return 'bounds';
@@ -200,34 +209,46 @@ export function checkFloor(rooms:Room[],edges:Edge[],data=kinds,rules=pairs):str
   if(edges.some(e=>!multiplier(rooms[e.a].name,rooms[e.b].name,rules))) return 'forbidden pair';
 }
 
-function attempt(rng:Rng,data:Kind[],rules:Pair[]) {
-  const building=pack(rng), {rooms}=building;
+function attempt(rng:Rng,c:FloorData) {
+  const {kinds:data,pairs:rules,floor:bounds}=c;
+  const building=pack(rng,c), {rooms}=building;
   if(rooms.length<bounds.minRooms || rooms.length>bounds.maxRooms) return 'room count';
-  const {edges,spare}=join(rng,rooms,data.find(k=>k.name==='sealed room')!);
+  const {edges,spare}=join(rng,rooms,data.find(k=>k.name==='sealed room')!,c);
   const routes=distances(rooms,edges);
   if(routes.some(r=>!isFinite(r.distance))) return 'unreachable';
-  const castResult=cast(rng,rooms,edges,data,rules,routes);
+  const castResult=cast(rng,rooms,edges,data,rules,routes,c);
   if(typeof castResult==='string') return castResult;
   const {gate,path,fallback}=castResult;
   const steps=routes.map(r=>r.distance);
-  for(const r of rooms) r.level=Math.min(RULES.maxLevel,1+Math.floor(steps[r.id]/steps[gate.id]*RULES.gateDepth*RULES.levelPerDepth));
-  const passages=obstructions(rng,rooms,edges,spare,path,rules);
-  if(passages.length<Math.round(rooms.length*RULES.passageNeeds.length/RULES.roomTarget)) return 'too few shortcuts';
+  for(const r of rooms) r.level=Math.min(c.maxLevel,1+Math.floor(steps[r.id]/steps[gate.id]*c.gateDepth*c.levelPerDepth));
+  const passages=obstructions(rng,rooms,edges,spare,path,rules,c);
+  if(passages.length<Math.round(rooms.length*c.passageNeeds.length/c.roomTarget)) return 'too few shortcuts';
   if(!rooms.some(r=>!r.entrance && !r.sealed && r.name!=='shaft' && steps[r.id]<=steps[gate.id]/2)) return 'no early pickaxe';
-  const floor=fill(rng,rooms,edges,passages,steps,steps[gate.id]);
-  const error=checkFloor(rooms,edges,data,rules);
+  const floor=fill(rng,rooms,edges,passages,steps,steps[gate.id],c);
+  const error=checkFloor(rooms,edges,data,rules,bounds);
   return error ?? {...building,...floor,fallback,walk:steps[gate.id]};
 }
 
 export function generateFloor(rng:Rng,data=kinds,rules=pairs) {
+  return generate(rng,data===kinds && rules===pairs?defaults:{...defaults,kinds:data,pairs:rules});
+}
+
+export function generate(rng:Rng,c:FloorData) {
+  const bounds=c.floor;
   const seed=rng.s,rejected:string[]=[];
   for(let i=0;i<bounds.tries;i++) {
-    const result=attempt(rng,data,rules);
+    let result;
+    try { result=attempt(rng,c); }
+    catch(error) {
+      // A tuned table can have entries but none fitting this particular gap.
+      if(c===defaults || !(error instanceof Error) || error.message!=='No eligible entry') throw error;
+      result=error.message;
+    }
     if(typeof result!=='string') return {...result,rejected,emergency:false};
     rejected.push(result);
   }
-  console.error('Floor generation exhausted',seed,rejected);
-  const plain=attempt({s:1},kinds,pairs);
+  if(c===defaults) console.error('Floor generation exhausted',seed,rejected);
+  const plain=attempt({s:1},defaults);
   if(typeof plain==='string') throw Error(plain);
   for(const r of plain.rooms) if(!r.entrance && !r.exit && !r.sealed && r.name!=='store room' && width(r)>4)
     r.name=kinds.find(k=>k.fallback)!.name;

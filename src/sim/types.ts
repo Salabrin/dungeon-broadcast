@@ -62,6 +62,7 @@ export interface Sighting {
 export interface Room {
   height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
+  tunedContainers?:number;
   containerSteps: number[];
   campStep: number;
   gateStep: number;
