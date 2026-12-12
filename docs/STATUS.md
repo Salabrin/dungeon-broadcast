@@ -36,7 +36,6 @@ P1.7: stand in a long open line from an enemy and watch its eye fill; run and sh
 
 ## Waiting on the director
 
-- One card on the generator: a budget for a floor, or odds by room.
 - His list of issues from playing P1.6.
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.

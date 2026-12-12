@@ -98,7 +98,7 @@ Holes at any spot, the pickaxe mode, dropping and the daze, building a way down 
 7. Stairs can have a door at the top; a line of sight treats them as a ladder.
 8. The ladder rule holds for enemies too, and she climbs on to the end she was heading for.
 9. Enemy levels by steps walked at today's rate, so a short floor ends at a lower level than a long one.
-10. Group sizes and odds as today, so a floor with fewer rooms has fewer fights and less experience (about 13 groups against 19). A budget for the whole floor is proposed for the next stage. This is the number most likely to need a fix round.
+10. Group sizes and odds as today, so a floor with fewer rooms has fewer fights and less experience (about 13 groups against 19). His pick of 2026-12-12, "A budget for the whole floor", is built in the next stage, with what is in a room. This is the number most likely to need a fix round.
 11. Containers by width, with the cap of 10.
 12. No enemies start in a shaft.
 13. The opening line gives the gate's direction away, as it does today.
