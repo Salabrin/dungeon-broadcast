@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {frames,selectRoom} from './capture.mjs';
-const {createGame,grant,issue,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {threshold}=await tsImport('../src/sim/gifts.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 

@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames} from './capture.mjs';
-const {createGame,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const fixture=()=>{
   const s=openDoorFloor(7);s.groups=[];
   for(const r of s.rooms.slice(0,3)) Object.assign(r,{knowledge:'cleared',visited:true,mark:'ordinary',camp:r.id===0});
@@ -21,7 +22,7 @@ async function spot(p,id,step,dy=36) {
 async function tapFloor(p,id,step){
   const q=await spot(p,id,step);await p.mouse.click(q.x,q.y);await frames(p);
 }
-await capture('p15-room-steps',13,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
+await capture('p15-room-steps',14,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
   const s=fixture();
   s.gifts.crates.push({id:0,room:1,step:6,tier:'common',def:'pot',pending:false,opened:false});
   const p=await open(s);p.setDefaultTimeout(4000);

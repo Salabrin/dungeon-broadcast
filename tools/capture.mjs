@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {preview} from 'vite';
 import {tsImport} from 'tsx/esm/api';
+const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
+export const {fixedFloor}=await tsImport('../tests/fixed-floor.ts',import.meta.url);
 export const {openDoorFloor}=await tsImport('../tests/open-doors.ts',import.meta.url);
 import puppeteer from 'puppeteer-core';
 
@@ -54,7 +56,10 @@ export async function capture(stage, version, legacy, inspect) {
       const {v,state}=JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1'));
       return {version:v,rooms:state.rooms.length,time:state.time,cleared:state.stats.cleared};
     });
-    assert.deepEqual(summary.replacement,{version,rooms:32,time:0,cleared:0});
+    const fresh=await old.evaluate(()=>JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1')).state);
+    const expected=JSON.parse(JSON.stringify(createGame(fresh.seed)));
+    assert.deepEqual(summary.replacement,{version,rooms:expected.rooms.length,time:0,cleared:0});
+    assert.deepEqual(fresh,expected,'older save should restart on the full fresh floor');
     summary.stamp = (await old.$eval('#build',el=>el.textContent)).split(' · ')[0];
 
     async function clock(page) {

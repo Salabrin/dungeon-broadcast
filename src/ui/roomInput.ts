@@ -20,7 +20,7 @@ export function doorwayChoices(s:GameState,from:number,to:number) {
     order:{type:'edge',from,to,method} as Order});
   const board={label:names.build,symbol:'≡',order:{type:'edge',from,to,method:'build'} as Order};
   if(edge.door?.state==='shut') return [toggle('open'),{label:names.peep,symbol:'◉',order:{type:'scout',from,room:to} as Order},board];
-  if(s.rooms[to].knowledge==='unknown' && edge.kind!=='ladder') choices.push({label:names.go,symbol:'→',
+  if(s.rooms[to].knowledge==='unknown' && (edge.kind!=='ladder' || !!s.rooms[to].height)) choices.push({label:names.go,symbol:'→',
     order:{type:'go',through:from,room:to,step:edgeStep(s.rooms[to],s.rooms[from])}});
   if(s.rooms[to].memory.foes.some(f=>!readLevel(s,s.rooms[to],f))) choices.push({label:names.scout,symbol:'◉',order:{type:'scout',from,room:to}});
   if(edge.door?.state==='open') choices.push(toggle('close'));

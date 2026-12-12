@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,frameEdge,edgeSelector,approach,selectRoom} from './capture.mjs';
-const {createGame,observe,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {observe,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
 function fixture(kind,state='shut') {
   const s=createGame(7),e=s.edges.find(e=>e.kind===kind && e.door && e.a>=1);
   s.groups=[];
@@ -14,7 +15,7 @@ function fixture(kind,state='shut') {
 }
 const advance=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
 const choice=name=>'.door-choices:not([hidden]) [aria-label="'+name+'"]';
-await capture('p16-doors',13,{v:12,roomFix:1,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-doors',14,{v:12,roomFix:1,state:createGame(7)},async({open,folder,summary})=>{
   const snap=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const kind of ['door','ladder']) for(const zoom of [.62,1.55]) {
     const noun=kind==='door'?'door':'hatch';

@@ -1,9 +1,10 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom,approach} from './capture.mjs';
 
-const {createGame,grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const chip='#viewer-chip',card='#viewer-history';
 const bounds=(p,selector)=>p.$eval(selector,el=>el.getBoundingClientRect().toJSON());
@@ -16,7 +17,7 @@ function workshop() {
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',13,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',14,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());

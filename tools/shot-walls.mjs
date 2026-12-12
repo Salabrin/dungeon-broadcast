@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import {selectRoom,edgeSelector,approach as reach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,check,issue,edgeStep,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,check,issue,edgeStep,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 
 function checkpoints() {

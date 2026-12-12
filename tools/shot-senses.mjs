@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {selectRoom,approach,searchSelector} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,issue,check,firstFit,perception,reachable,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,check,firstFit,perception,reachable,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {equipBest,chooseCareful}=await tsImport('./botlib.ts',import.meta.url);
 
 // Find reproducible checkpoints by playing fresh floors through real orders.

@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,approach,frames,selectRoom} from './capture.mjs';
-const {createGame,edgeStep,grant,observe,issue,advance}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {edgeStep,grant,observe,issue,advance}=await tsImport('../src/sim/index.ts',import.meta.url);
 const wait=t=>new Promise(resolve=>setTimeout(resolve,t));
 const thing=id=>'[data-thing="'+id+'"]';
 function room() {
@@ -12,7 +13,7 @@ function room() {
   const item=grant(s,'pot');item.step=3;
   return s;
 }
-await capture('p15-fix-1',13,{v:11,state:room()},async({open,folder,summary,clock})=>{
+await capture('p15-fix-1',14,{v:11,state:room()},async({open,folder,summary,clock})=>{
   for(const touch of [false,true]) {
     async function page(s) {
       const p=await open(s);

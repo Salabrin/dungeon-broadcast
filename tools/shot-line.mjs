@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,edgeSelector,frames,frameEdge,selectRoom} from './capture.mjs';
-const {createGame,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const read=p=>p.evaluate(()=>window.__game.state());
 const step=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
 
@@ -19,7 +20,7 @@ function row(...places) {
   observe(s);return s;
 }
 
-await capture('p17-line',13,{v:12,state:createGame(7)},async({open,summary,folder})=>{
+await capture('p17-line',14,{v:12,state:createGame(7)},async({open,summary,folder})=>{
   const tent='[data-thing="camp-4"]';
   for(const z of [.62,1.55]) {
     const shot=async(p,name,sign)=>{

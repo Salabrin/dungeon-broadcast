@@ -115,7 +115,7 @@ export class FloorScene extends Phaser.Scene {
         if(!room) return null;
         const step=stepAt(at.x-roomX(room),room);
         if(room.knowledge!=='unknown') return {type:'go',room:room.id,step};
-        const near=state.edges.filter(e=>e.door?.state==='shut' && (e.a===room.id || e.b===room.id))
+        const near=state.edges.filter(e=>(e.door?.state==='shut' || !!room.height && e.kind!=='wall' && !e.obstacle && !e.barricade) && (e.a===room.id || e.b===room.id))
           .map(e=>e.a===room.id?e.b:e.a).filter(id=>state.rooms[id].knowledge!=='unknown' && route(state,state.hero.at,id))
           .sort((a,b)=>route(state,state.hero.at,a)!.length-route(state,state.hero.at,b)!.length)[0];
         return near===undefined?null:{type:'go',through:near,room:room.id,step};

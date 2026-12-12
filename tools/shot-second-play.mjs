@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,selectRoom,frameEdge,frames,approach,edgeSelector} from './capture.mjs';
-const {createGame,advance,issue,observe,edgeBetween,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,observe,edgeBetween,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const read=p=>p.evaluate(()=>window.__game.state());
 const step=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
 const choice=name=>'.door-choices:not([hidden]) [aria-label="'+name+'"]';
@@ -16,7 +17,7 @@ function diceRoom(){
   }
   throw Error('No seeded mixed container result');
 }
-await capture('p16-second-play',13,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-second-play',14,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name,z)=>p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
   const base=diceRoom();
   for(const z of [.62,1.55]){

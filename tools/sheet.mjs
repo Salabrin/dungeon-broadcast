@@ -33,8 +33,10 @@ await capture('p18-sheet',14,{v:13},async({open,folder,summary})=>{
       return {x:b.x+x0-8,y:b.y+y0-8,width:x1-x0+16,height:y1-y0+16,z};
     });
     assert.ok(rect.x>=box.x-1 && rect.y>=box.y-1 && rect.x+rect.width<=box.x+box.width+1 && rect.y+rect.height<=box.y+box.height+1);
-    images.push(await page.screenshot({clip:rect,path:folder+'/'+seed+'.png',encoding:'base64'}));
+    images.push(await page.screenshot({clip:rect,encoding:'base64'}));
+    writeFileSync(folder+'/'+seed+'.png',Buffer.from(images.at(-1),'base64'));
     if(seed===12) {
+      await page.goto('about:blank');
       await page.setViewport({width:3600,height:5500});
       await page.setContent('<style>body{margin:20px;background:#12171d;color:#edf1f2;font:24px system-ui}main{display:grid;grid-template-columns:1fr 1fr;gap:30px}img{display:block;margin-top:8px;max-width:100%}</style><main>'+
         images.map((img,i)=>'<section>Seed '+(i+1)+'<img src="data:image/png;base64,'+img+'"></section>').join('')+'</main>');

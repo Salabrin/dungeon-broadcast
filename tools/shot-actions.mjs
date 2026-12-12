@@ -1,9 +1,10 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
 import {inspectFixedActions} from './shot-fixed-actions.mjs';
 import {capture, selectRoom, frames, approach} from './capture.mjs';
-const {createGame,issue,grant,observe,edgeStep,isUpperHatch,atTop,route}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {issue,grant,observe,edgeStep,isUpperHatch,atTop,route}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 
 function storeroom() {
@@ -104,7 +105,7 @@ export async function playFloor(open,folder,summary) {
   await p.screenshot({path:folder+'/10-gatekeeper.png'});summary.clickFloor={seed:plan.seed,orders:plan.steps.length,gameSeconds:plan.end};await p.close();
 }
 const legacy=JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
-await capture('p08-actions',13,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-actions',14,legacy,async({open,folder,summary,clock})=>{
   const s=storeroom(),p=await open(s),snap=name=>p.screenshot({path:folder+'/'+name+'.png'});
   await wait(400);assert.equal(await p.$('.map-action,.edge-mark,.action-card'),null);await snap('01-room');
   await p.hover('[data-thing="edge-0-1"]');await frames(p);assert.match(await p.$eval('.thing-name',e=>e.textContent),/Rubble/);

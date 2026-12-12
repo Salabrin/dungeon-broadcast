@@ -4,6 +4,11 @@ import { play, type Policy } from './botlib';
 const seeds = Number(process.argv[2] ?? 20);
 for (const policy of ['hands', 'tool', 'builder', 'rush', 'careful', 'bold'] as Policy[]) {
   const runs = Array.from({ length: seeds }, (_, i) => play(i + 1, policy));
+  for(const r of runs) {
+    const f=r.floor;
+    console.log('floor',policy,r.seed,f.plan,'rooms',f.rooms,'width',f.width,'storeys',f.storeys,'walk',f.walk,
+      'groups',f.groups,'XP',f.xp,'level at gate',f.gateLevel??'-',r.won?'won':'unfinished','minutes',r.minutes,'KO',r.knockouts);
+  }
   const avg = (f: (r: (typeof runs)[number]) => number): string => (runs.reduce((n, r) => n + f(r), 0) / runs.length).toFixed(1);
   const total=(key:keyof typeof runs[number]['doors'])=>runs.reduce((sum,r)=>sum+r.doors[key],0);
   console.log(`doors ${policy}: patrol runs cut ${total('cutPatrols')} | doors broken ${total('broken')} | hatches broken ${total('hatches')} | chases lost at a shut door ${total('lostChases')} | peeps ${total('peeps')} / ${seeds} floors`);

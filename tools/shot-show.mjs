@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import {searchSelector,edgeSelector,frames} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,issue,observe,neighbours,readLevel,check}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,observe,neighbours,readLevel,check}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {FAMILY}=await tsImport('../src/sim/content.ts',import.meta.url);
 const {equipBest,chooseCareful}=await tsImport('./botlib.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));

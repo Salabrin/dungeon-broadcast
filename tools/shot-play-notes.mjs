@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,frameEdge,edgeSelector,approach,selectRoom} from './capture.mjs';
-const {createGame,grant,observe,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,observe,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const state=p=>p.evaluate(()=>window.__game.state());
 const advance=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
 async function frame(p,a,b,zoom){
@@ -14,7 +15,7 @@ function room(){
   const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=3;s.hero.supplies=3;
   Object.assign(s.rooms[1],{visited:true,knowledge:'cleared',camp:false});observe(s);return s;
 }
-await capture('p16-play-notes',13,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-play-notes',14,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   {
     const s=room(),items=['cleaver','cleaver','health','health'].map(def=>grant(s,def));

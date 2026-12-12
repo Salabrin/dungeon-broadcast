@@ -1,8 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture, frames} from './capture.mjs';
 
-const {createGame,advance} = await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance} = await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest} = await tsImport('./botlib.ts',import.meta.url);
 const wait = ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -29,7 +30,7 @@ function playedStates() {
 }
 const previous = createGame(7);
 delete previous.viewers;
-await capture('p10-viewers',13,{v:9,state:previous},async({open,folder,summary,clock})=>{
+await capture('p10-viewers',14,{v:9,state:previous},async({open,folder,summary,clock})=>{
   const states = playedStates();
   const shot = (p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const fresh = await open(createGame(1));

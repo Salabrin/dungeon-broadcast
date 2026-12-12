@@ -1,10 +1,11 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {inspectAwards} from './shot-gift-awards.mjs';
 import {capture,frames,selectRoom,approach} from './capture.mjs';
 
-const {createGame,grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {rewardGain}=await tsImport('../src/sim/gifts.ts',import.meta.url);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const state=p=>p.evaluate(()=>window.__game.state());
@@ -12,7 +13,7 @@ function crateState(count) {
   const s=createGame(4);s.time=95;s.viewers.count=s.viewers.peak=count;rewardGain(s,false);return s;
 }
 const old=openDoorFloor(5);delete old.gifts;
-await capture('p11-gifts',13,{v:10,state:old},async({open,folder,summary,clock})=>{
+await capture('p11-gifts',14,{v:10,state:old},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();
