@@ -17,7 +17,11 @@ export const knowsContents = (room: Room) =>
 
 export function roomView(room: Room) {
   if (room.knowledge === 'unknown') return {look:'dark', family:null, contents:null} as const;
-  const family = FAMILY[room.name as keyof typeof FAMILY] ?? room.name;
+  const family = FAMILY[room.name as keyof typeof FAMILY] ?? (room.height?({
+    'start room':'living','gate hall':'holding','store room':'stores','sealed room':'stores','plain room':'work',
+    closet:'stores','bunk room':'living',crawlspace:'work',kitchen:'fire',pantry:'stores',
+    'guard post':'holding','dining hall':'living','great hall':'holding',
+  } as Record<string,string>)[room.name] ?? 'work':room.name);
   if (!knowsContents(room)) return {look:'seen', family, contents:null} as const;
   const {mark, opened, searched, hunch, direction, draught, memory, camp} = room;
   return {look:room.inSight ? 'known' : 'remembered', family,

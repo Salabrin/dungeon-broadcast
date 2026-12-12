@@ -1,5 +1,5 @@
 import {isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
-import {failedLook,REFUSAL,roomThings as names} from './strings';
+import {roomLabel,failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
 export interface Thing extends Point {
@@ -61,6 +61,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(room===undefined) return;
     return {key,name:node.getAttribute('aria-label') ?? '',room,x:0,y:0,w:0,h:0,order:gift?{type:'openCrate',crate:id}:{type:'pickUp',item:id}};
   }
+  let floorPoint:Point|undefined;
   let message='',choiceName='';
   const fightingHere=(t:Thing)=>host.state().act.type==='fight' && host.state().hero.at===t.room &&
     t.to!==undefined && doorwayChoices(host.state(),t.room,t.to).some(c=>c.order.type==='edge' && !check(host.state(),c.order));
@@ -86,13 +87,13 @@ export function createRoomInput(map:HTMLElement,host:Host) {
   map.addEventListener('pointermove',e=>{
     if(!drag && (e.target as Element).closest('.door-choices')) return;
     const p=coords(e);
-    if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);if(k!==selected || refusedFloor){hide();selected=k;}}return;}
+    if(!drag){if(e.pointerType!=='touch'){const k=hit(e.target);floorPoint=k?undefined:p;if(k!==selected || refusedFloor){hide();selected=k;}}return;}
     if(drag.id!==e.pointerId) return;
     if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>6) {drag.moved=true;hide();door=undefined;}
     if(drag.moved) host.pan(p.x-drag.last.x,p.y-drag.last.y);
     drag.last=p;
   });
-  map.addEventListener('pointerleave',()=>{if(!drag && mouse) hide();});
+  map.addEventListener('pointerleave',()=>{if(!drag && mouse) {hide();floorPoint=undefined;}});
   map.addEventListener('pointercancel',()=>{drag=undefined;hide();});
   map.addEventListener('pointerup',e=>{
     if(!drag || drag.id!==e.pointerId) return;
@@ -151,6 +152,14 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         const artTop=t.labelTop===undefined?b.top:m.top+host.project({x:t.x,y:t.labelTop}).y;
         const top=Math.min(artTop,b.top,job?.key===t.key?count.getBoundingClientRect().top:Infinity);
         line.style.top=Math.max(2,top-m.top-line.offsetHeight-4)+'px';}
+    }
+    if(!t && floorPoint && !door && !drag && mouse) {
+      const order=host.floor(floorPoint);
+      if(order?.type==='go' && s.rooms[order.room].height && s.rooms[order.room].knowledge!=='unknown') {
+        line.hidden=false;line.textContent=roomLabel(s.rooms[order.room]);
+        line.style.left=Math.max(3,Math.min(map.clientWidth-line.offsetWidth-3,floorPoint.x-line.offsetWidth/2))+'px';
+        line.style.top=Math.max(2,floorPoint.y-line.offsetHeight-16)+'px';
+      }
     }
     if(refusedFloor && refusal){
       line.hidden=false;line.textContent=REFUSAL[refusal];

@@ -123,6 +123,10 @@ export class RoomArt {
       texture.refresh();
     }
   }
+  backdrop(key:string,x:number,y:number,w:number,h:number,alpha:number) {
+    this.draw(key,x,y,alpha);
+    this.images[this.used-1].setDisplaySize(w,h);
+  }
   begin(){this.used=0;}
   draw(key:string,x:number,y:number,alpha=1,angle=0,depth=1,hover=0,grow=true){
     const shape=shapes[key];

@@ -4,13 +4,13 @@ import type { Crate } from '../sim/gifts';
 import { giftText as T } from './strings';
 import { icon, showItemCard, tierInk } from './itemCard';
 
-import { stepX } from '../view/roomScale';
+import { stepX,roomWidth,roomHeight } from '../view/roomScale';
 import { tierLight } from './floorArt';
 import { crateArt, createGiftAwards } from './giftAwards';
 export const crateX=(s:GameState,id:number)=>{
   const c=s.gifts.crates[id]!;
   const index=s.gifts.crates.slice(0,id).filter(other=>other.room===c.room && other.step===c.step && !other.opened && !other.pending).length;
-  return {x:stepX(c.step ?? 4), rise:index*26};
+  return {x:stepX(c.step ?? 4,s.rooms[c.room]), rise:index*26};
 };
 export function createCrateLayer() {
   const layer=document.createElement('div');
@@ -24,11 +24,11 @@ export function createCrateLayer() {
     const onScreen=new Set(s.rooms.filter(r=>{
       if (!r.visited && r.id!==s.hero.at) return false;
       const p=project(r.id);
-      return p.x+115*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y+75*zoom>0 && p.y-75*zoom<layer.clientHeight;
+      return p.x+roomWidth(r)/2*zoom>0 && p.x-roomWidth(r)/2*zoom<layer.clientWidth && p.y+roomHeight(r)/2*zoom>0 && p.y-roomHeight(r)/2*zoom<layer.clientHeight;
     }).map(r=>r.id));
     function position(c:Crate) {
       const p=project(c.room), anchor=crateX(s,c.id);
-      return {x:p.x+(anchor.x-115)*zoom,y:p.y+(51-anchor.rise)*zoom};
+      return {x:p.x+(anchor.x-roomWidth(s.rooms[c.room])/2)*zoom,y:p.y+(roomHeight(s.rooms[c.room])/2-24-anchor.rise)*zoom};
     }
     awards.update(s,layer,position);
     for(const c of s.gifts.crates) {
@@ -46,7 +46,7 @@ export function createCrateLayer() {
         el.onanimationend=()=>el!.classList.remove('arriving','delivered');
       }
       const p=position(c);
-      el.style.setProperty('--ceiling',(141-crateX(s,c.id).rise)*zoom+'px');
+      el.style.setProperty('--ceiling',(roomHeight(s.rooms[c.room])-9-crateX(s,c.id).rise)*zoom+'px');
       el.style.left=p.x+'px';el.style.top=p.y+'px';
       el.style.width=36*zoom+'px';el.style.height=32*zoom+'px';
       if (!onScreen.has(c.room)) el.classList.remove('arriving');

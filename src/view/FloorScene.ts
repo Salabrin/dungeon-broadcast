@@ -3,7 +3,8 @@ import { createCrateLayer } from '../ui/gifts';
 import { Openings, breakthrough, fissure, fragments } from './cutStone';
 import { createViewerFlights } from '../ui/viewerFlights';
 import {createRoomInput,type Thing} from '../ui/roomInput';
-import {stepAt,stepX} from './roomScale';
+import {way,climb} from '../sim/geometry';
+import {stepAt,stepX,roomWidth,roomHeight} from './roomScale';
 import { RoomArt, containerTypes } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
@@ -32,14 +33,12 @@ const FONT = "'IBM Plex Sans', system-ui, sans-serif";
 const HERO_SCALE = 1.2;
 
 const roomX = (r: Room): number => r.col * (W + GAP);
-const roomY = (r: Room): number => r.row * (H + GAP);
-const groundY = (r: Room): number => roomY(r) + H - FLOOR;
+const roomY = (r: Room): number => (r.row+1)*(H+GAP)-GAP-roomHeight(r);
+const groundY = (r: Room): number => roomY(r) + roomHeight(r) - FLOOR;
 
-const worldW = RULES.cols * (W + GAP) - GAP, worldH = RULES.rows * (H + GAP) - GAP;
-const ladderWidth = 22;
-const ladderLeft = (r: Room): number => roomX(r) + stepX(r.wallSteps.vertical) - ladderWidth / 2;
-const doorLeft = (a: Room, b: Room): number => roomX(a.col < b.col ? a : b) + W;
-
+const ladderX=(a:Room,b:Room)=>roomX(a)+stepX(edgeStep(a,b),a);
+const doorLeft=(a:Room,b:Room)=>Math.max(roomX(a),roomX(b))-GAP;
+const slabBetween=(a:Room,b:Room)=>way(a,b)==='ladder';
 export class FloorScene extends Phaser.Scene {
   private edgeMarks = createMapEdges((a,b)=>{
     this.follow = false;
@@ -61,9 +60,9 @@ export class FloorScene extends Phaser.Scene {
     const up=a.row<b.row?a:b;
     const wall= !this.host.state().edges.some(e=>e.kind!=='wall' &&
       ((e.a===a.id && e.b===b.id)||(e.b===a.id && e.a===b.id)));
-    if(wall) return {x:(roomX(a)+roomX(b)+W)/2,y:(roomY(a)+roomY(b)+H)/2};
-    return a.row===b.row ? {x:doorLeft(a,b)+GAP/2,y:groundY(a)-24}
-      : {x:ladderLeft(up)+ladderWidth/2,y:roomY(up)+H+GAP/2};
+    if(wall && !a.height) return {x:(roomX(a)+roomX(b)+W)/2,y:(roomY(a)+roomY(b)+H)/2};
+    return !slabBetween(a,b) ? {x:doorLeft(a,b)+GAP/2,y:groundY(up)-24}
+      : {x:ladderX(up,up===a?b:a),y:groundY(up)+FLOOR+GAP/2};
   }
   private viewerFlights = createViewerFlights();
   private crates=createCrateLayer();
@@ -112,9 +111,9 @@ export class FloorScene extends Phaser.Scene {
         const at=this.cameras.main.getWorldPoint(p.x,p.y);
         const state=this.host.state();
         const room=state.rooms.find(r=>!r.sealed &&
-          at.x>=roomX(r) && at.x<=roomX(r)+W && at.y>=roomY(r) && at.y<=roomY(r)+H);
+          at.x>=roomX(r) && at.x<=roomX(r)+roomWidth(r) && at.y>=roomY(r) && at.y<=roomY(r)+roomHeight(r));
         if(!room) return null;
-        const step=stepAt(at.x-roomX(room));
+        const step=stepAt(at.x-roomX(room),room);
         if(room.knowledge!=='unknown') return {type:'go',room:room.id,step};
         const near=state.edges.filter(e=>e.door?.state==='shut' && (e.a===room.id || e.b===room.id))
           .map(e=>e.a===room.id?e.b:e.a).filter(id=>state.rooms[id].knowledge!=='unknown' && route(state,state.hero.at,id))
@@ -148,17 +147,22 @@ export class FloorScene extends Phaser.Scene {
     this.floorItems.reset(); this.crates.reset(); this.crates.prime(this.host.state());
     this.viewerFlights.reset();
     this.controls.reset();
+    if(this.cameras.main) this.fitCamera(true);
     this.follow = true;
   }
 
+  private get worldW(){return (this.host.state().building?.width ?? RULES.cols*8)*30.75-GAP;}
+  private get worldH(){return (this.host.state().building?.depth ?? RULES.rows*2)*83-GAP;}
   private fitCamera(initial = false): void {
+    const worldH=this.worldH;
     const cam = this.cameras.main;
     this.setMapZoom(initial ? cam.height / (worldH + 2 * MARGIN) : cam.zoom);
-    if (initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step), worldH / 2);
+    if (initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step,this.host.state().rooms[this.host.state().hero.at]), worldH / 2);
   }
 
   private setMapZoom(value: number): void {
     const cam = this.cameras.main;
+    const {worldW,worldH}=this;
     const fit = Math.min(cam.width / (worldW + 2 * MARGIN), cam.height / (worldH + 2 * MARGIN), 1.6);
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     this.map.style.setProperty('--map-zoom',String(cam.zoom));
@@ -172,7 +176,7 @@ export class FloorScene extends Phaser.Scene {
   /** Canvas coordinates for capture tools to click a known room in the current camera. */
   heroPoint(s:GameState){return this.project(this.heroPos(s));}
   roomPoint(room: Room): { x: number; y: number } {
-    return this.project({x:roomX(room)+W/2,y:roomY(room)+H/2});
+    return this.project({x:roomX(room)+roomWidth(room)/2,y:roomY(room)+roomHeight(room)/2});
   }
 
   override update(_time: number, deltaMs: number): void {
@@ -213,7 +217,7 @@ export class FloorScene extends Phaser.Scene {
     this.addEdges(s);
     // A solid seam has no mark at rest. Reveal the actual stone face under the pointer.
     for(const target of this.things) if(target.name===names.wall && this.ink(target.key)) {
-      const slab=s.rooms[target.room].row!==s.rooms[target.to!].row;
+      const slab=slabBetween(s.rooms[target.room],s.rooms[target.to!]);
       this.art.draw('stone-face',target.x,target.y,1,slab?90:0,3,this.ink(target.key),!this.reducedMotion.matches);
     }
     this.art.end();
@@ -228,7 +232,7 @@ export class FloorScene extends Phaser.Scene {
     });
     this.viewerFlights.update(events,dt,id => {
       const p = this.roomPoint(s.rooms[id]!);
-      return {x:p.x,y:p.y-H*zoom/2};
+      return {x:p.x,y:p.y-roomHeight(s.rooms[id])*zoom/2};
     },[...actors,...blocks]);
   }
 
@@ -242,16 +246,19 @@ export class FloorScene extends Phaser.Scene {
     for (const room of s.rooms) {
       const view=roomView(room);
       if (view.look==='dark' || room.sealed) continue;
-      const x=roomX(room), y=roomY(room), ground=groundY(room);
+      const x=roomX(room), y=roomY(room), ground=groundY(room), W=roomWidth(room), H=roomHeight(room);
       const grey=view.look==='seen', cleared=room.knowledge==='cleared';
       const light=(cleared ? 1 : grey ? .6 : .57)*(view.look==='remembered' ? .82 : 1);
       g.fillStyle(cleared ? 0x59657f : 0x3c4350).fillRect(x-3,y-3,W+6,H+6);
       g.fillStyle(grey ? 0x212121 : cleared ? C.lit : 0x12161d).fillRect(x,y,W,H);
-      this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
+      if(room.height) {
+        g.lineStyle(6,grey?0x393939:0x384152).strokeRect(x-5,y-5,W+10,H+10);
+        this.art.backdrop((grey?'fog-':'')+view.family,x+W/2,y+(H-FLOOR)/2,W,H-FLOOR,light);
+      } else this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
       g.fillStyle(grey ? 0x515151 : cleared ? 0x879ac3 : 0x455064).fillRect(x,ground,W,FLOOR);
       if(view.contents) {
         this.drawSearch(s,room,x,ground,light);
-        const cx=x+stepX(room.campStep);
+        const cx=x+stepX(room.campStep,room);
         if(room.camp) {
           const shared=room.containerSteps.slice(0,Math.max(1,containerCount(room))).includes(room.campStep);
           // On a searchable step the canopy rises behind the find. Both keep an exposed target.
@@ -262,7 +269,7 @@ export class FloorScene extends Phaser.Scene {
         }
       }
       if (room.exit) {
-        const cx=x+stepX(room.gateStep);
+        const cx=x+stepX(room.gateStep,room);
         this.art.draw(grey?'gate-grey':cleared?'gate-open':'gate',cx,ground-29,1,0,4,this.ink('gate-'+room.id),!this.reducedMotion.matches);
         this.things.push({key:'gate-'+room.id,room:room.id,x:cx,y:ground-29,w:36,h:58,name:names.gate,order:{type:'go',room:room.id,step:room.gateStep}});
       }
@@ -278,10 +285,10 @@ export class FloorScene extends Phaser.Scene {
     g.clear();
     this.openings.begin();
     for(const e of s.edges) {
-      const a=s.rooms[e.a]!, b=s.rooms[e.b]!, slab=a.row!==b.row;
+      const a=s.rooms[e.a]!, b=s.rooms[e.b]!, slab=slabBetween(a,b);
       const first=(slab ? a.row<b.row : a.col<b.col) ? a : b;
       const last=first===a ? b : a;
-      const x=slab ? ladderLeft(first)+ladderWidth/2 : roomX(first)+W+GAP/2;
+      const x=slab ? ladderX(first,last) : doorLeft(a,b)+GAP/2;
       const y=groundY(first);
       if(e.brokenThrough && !this.broken.has(e)) {
         if(knockedThrough) this.burst={x,y:y+(slab ? 12 : -33),start:now};
@@ -320,8 +327,8 @@ export class FloorScene extends Phaser.Scene {
       const a=s.rooms[job.order.from]!, b=s.rooms[job.order.to]!;
       const edge=s.edges.find(e=>(e.a===a.id && e.b===b.id)||(e.a===b.id && e.b===a.id));
       if(!edge || edge.kind==='wall'){
-        const slab=a.row!==b.row, first=a.row<b.row?a:b;
-        const x=slab ? ladderLeft(first)+ladderWidth/2 : doorLeft(a,b)+GAP/2;
+        const slab=slabBetween(a,b), first=a.row<b.row?a:b;
+        const x=slab ? ladderX(first,first===a?b:a) : doorLeft(a,b)+GAP/2;
         fissure(g,x,slab ? groundY(first)+13 : groundY(a)-37,slab,1+Math.min(2,Math.floor(3*job.t/job.duration)),now,!reduced);
       }
     }
@@ -336,6 +343,7 @@ export class FloorScene extends Phaser.Scene {
   }
 
   private drawSearch(s:GameState,room:Room,x:number,ground:number,light:number) {
+    const W=roomWidth(room),H=roomHeight(room);
     const hunch=searchHunch(room);
     const count=containerCount(room);
     const pulse=.76+.24*Math.sin(this.time.now/230);
@@ -345,7 +353,7 @@ export class FloorScene extends Phaser.Scene {
     };
     for(let i=0;i<count;i++) {
       const key=containerTypes[(room.id+i)%containerTypes.length]!;
-      const opened=room.openOrder?room.openOrder.includes(i):i<room.opened, cx=x+stepX(room.containerSteps[i]!);
+      const opened=room.openOrder?room.openOrder.includes(i):i<room.opened, cx=x+stepX(room.containerSteps[i]!,room);
       this.things.push({key:'container-'+room.id+'-'+i,room:room.id,x:cx,y:ground-15,w:25,h:29,
         name:names[key as keyof typeof names],order:{type:'search',room:room.id,container:i}});
       this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
@@ -375,7 +383,7 @@ export class FloorScene extends Phaser.Scene {
       }
     }
     if(!count) {
-      const cx=x+stepX(room.containerSteps[0]!);
+      const cx=x+stepX(room.containerSteps[0]!,room);
       if(!room.searched) this.art.draw('bare',cx,ground-5,light,0,3,this.ink('bare-'+room.id),!this.reducedMotion.matches);
       this.things.push({key:'bare-'+room.id,room:room.id,x:cx,y:ground-7,w:28,h:18,name:names.bare,order:{type:'search',room:room.id}});
       if(room.searched) this.art.draw('searched',cx,ground-9,light,0,4,this.ink('bare-'+room.id),!this.reducedMotion.matches);
@@ -385,7 +393,7 @@ export class FloorScene extends Phaser.Scene {
     const exitMark=(to:Room,key:string,line:string)=>{
       const dx=Math.sign(to.col-room.col),dy=Math.sign(to.row-room.row);
       const wall=key==='shimmer';
-      const cx=dx ? x+(dx>0?W-20:20) : ladderLeft(room)+ladderWidth/2;
+      const cx=dx ? x+(dx>0?W-20:20) : ladderX(room,to);
       const cy=dy ? roomY(room)+(dy>0?H-21:21) : wall ? roomY(room)+H/2 : ground-28;
       if(wall) this.things.push({key:'draught-'+room.id,room:room.id,x:cx,y:cy,w:28,h:28,name:cardText.draught,order:{type:'search',room:room.id}});
       addMark(key,cx,cy,line,wall ? (dy?90:0) : Math.atan2(dy,dx)*180/Math.PI,pulse,{type:'go',room:room.id,step:edgeStep(room,to)});
@@ -406,7 +414,7 @@ export class FloorScene extends Phaser.Scene {
     for(const a of s.rooms) {
       if(a.sealed || a.knowledge==='unknown') continue;
       for(const b of s.rooms) {
-        if(Math.abs(a.col-b.col)+Math.abs(a.row-b.row)!==1) continue;
+        if(!way(a,b)) continue;
         const key='edge-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);
         if(seen.has(key)) continue;
         const e=s.edges.find(e=>e.a===a.id && e.b===b.id || e.a===b.id && e.b===a.id);
@@ -415,8 +423,8 @@ export class FloorScene extends Phaser.Scene {
         if(b.id===s.hero.at || (!b.sealed && b.knowledge!=='unknown' && a.id!==s.hero.at &&
           (route(s,s.hero.at,b.id)?.length ?? Infinity)<(route(s,s.hero.at,a.id)?.length ?? Infinity))) continue;
         seen.add(key);
-        const slab=a.row!==b.row,upper=a.row<b.row?a:b;
-        const shaft=ladderLeft(upper)+ladderWidth/2;
+        const slab=slabBetween(a,b),upper=a.row<b.row?a:b;
+        const shaft=ladderX(upper,upper===a?b:a);
         const x=slab?shaft+(e?.door?.state==='open' && !obstacle && !e.barricade?-29:0):doorLeft(a,b)+GAP/2;
         const y=slab?groundY(upper)+(e?.door && !obstacle?(s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown'?24:0):12):groundY(a)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
         const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
@@ -424,6 +432,7 @@ export class FloorScene extends Phaser.Scene {
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
         if(slab && e?.kind==='ladder' && !obstacle) {
+          const H=roomHeight(upper===a?b:a);
           const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || knowsContents(upper===a?b:a) || y===groundY(upper)+24);
           this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+21:groundY(upper)-17,
             w:22,h:lowerKnown?H-40:12,...(a!==upper && e.door?.state==='shut'?{to:b.id}:{order:{type:'go' as const,through:a.id,room:b.id,step:edgeStep(b,a)}})});
@@ -448,7 +457,7 @@ export class FloorScene extends Phaser.Scene {
       progress=containers?a.t*containers/RULES.searchTime-r.opened:a.t/RULES.searchTime;
       if(target) return {key:target.key,p:{x:target.x,y:groundY(r)-96},progress:Phaser.Math.Clamp(progress,0,1)};
     } else if(a.type==='camp') {
-      return {key:'camp-'+r.id,p:{x:roomX(r)+stepX(s.hero.step),y:groundY(r)-96},progress:a.t/RULES.campTime};
+      return {key:'camp-'+r.id,p:{x:roomX(r)+stepX(s.hero.step,r),y:groundY(r)-96},progress:a.t/RULES.campTime};
     }
     else return null;
     return target?{key:target.key,p:{x:target.x,y:target.y-target.h/2-4},progress}:null;
@@ -458,20 +467,21 @@ export class FloorScene extends Phaser.Scene {
 
   private heroPos(s: GameState): { x: number; y: number } {
     const here = s.rooms[s.hero.at]!;
-    const base={x:roomX(here)+stepX(s.hero.step),y:groundY(here)};
+    const base={x:roomX(here)+stepX(s.hero.step,here),y:groundY(here)};
     if(s.hero.ladder) {
       const next=s.rooms[s.hero.ladder.to],r=s.hero.ladder.rung;
       const upward=next.row<here.row;
-      const progress=upward?r:RULES.steps-r;
+      const units=climb(here,next),progress=upward?r:units-r;
       // Her hands reach the lid while her feet are still in the room below.
-      const visual=progress<=RULES.steps-1?.48*progress/(RULES.steps-1):.48+.52*(progress-RULES.steps+1);
+      const below=1-86/(units*20.75);
+      const visual=here.height ? progress/units : progress<=units-1?below*progress/(units-1):below+(1-below)*(progress-units+1);
       const t=upward?visual:1-visual;
-      return {x:Phaser.Math.Linear(base.x,roomX(next)+stepX(edgeStep(next,here)),t),y:Phaser.Math.Linear(base.y,groundY(next),t)};
+      return {x:Phaser.Math.Linear(base.x,roomX(next)+stepX(edgeStep(next,here),next),t),y:Phaser.Math.Linear(base.y,groundY(next),t)};
     }
     const foot=s.hero.stride;
     if(!foot) return base;
     const next=foot.across===undefined?here:s.rooms[foot.across];
-    const end=roomX(next)+stepX(next===here?foot.to:edgeStep(next,here));
+    const end=roomX(next)+stepX(next===here?foot.to:edgeStep(next,here),next);
     return {x:Phaser.Math.Linear(base.x,end,foot.fraction),y:base.y};
   }
 
@@ -495,7 +505,7 @@ export class FloorScene extends Phaser.Scene {
     const hero=this.heroPos(s);
     if(s.act.type==='walk') {
       const goal=s.rooms[s.act.path.at(-1) ?? s.hero.at]!;
-      g.lineStyle(2,C.accent,.9).strokeEllipse(roomX(goal)+stepX(s.act.targetStep ?? 4),groundY(goal)-1,17,6);
+      g.lineStyle(2,C.accent,.9).strokeEllipse(roomX(goal)+stepX(s.act.targetStep ?? 4,goal),groundY(goal)-1,17,6);
     }
     const heads=new Map<Group,{x:number;y:number}>();
     this.fightPositions=[];
@@ -512,9 +522,9 @@ export class FloorScene extends Phaser.Scene {
           s.rooms[group.from].inSight && knowsContents(s.rooms[group.from])?s.rooms[group.from]:room;
         const k=group ? Math.min(1,(s.time-group.movedAt)/2) : 1;
         const ox=Phaser.Math.Linear(roomX(from),roomX(room),k);
-        const floor=group?.ladder?Phaser.Math.Linear(groundY(room),groundY(s.rooms[group.ladder.to]),group.ladder.rung/RULES.steps)
+        const floor=group?.ladder?Phaser.Math.Linear(groundY(room),groundY(s.rooms[group.ladder.to]),group.ladder.rung/climb(room,s.rooms[group.ladder.to]))
           :Phaser.Math.Linear(groundY(from),groundY(room),k);
-        const idle=ox+stepX(foe.step ?? RULES.steps/2)+i*9;
+        const idle=ox+stepX(foe.step ?? RULES.steps/2,room)+i*9;
         const slot=fighting.indexOf(foe), side=idle>=hero.x?1:-1;
         const progress=fight?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
         const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
@@ -529,7 +539,7 @@ export class FloorScene extends Phaser.Scene {
           if(group && !group.ladder) {
             const end=(dir:number)=>{
               const p=floorReach(s,room.id,foe,dir);
-              return roomX(s.rooms[p.room])+stepX(p.step);
+              return roomX(s.rooms[p.room])+stepX(p.step,s.rooms[p.room]);
             };
             const a=end(-1),b=end(1),y=groundY(room)-4;
             g.lineStyle(9,0x121720,.9).lineBetween(a,y,b,y);
@@ -633,7 +643,7 @@ export class FloorScene extends Phaser.Scene {
       const edge=!p || x<16 || x>w-16 || y<14 || y>h-14;
       if(edge) {
         if(lost) continue;
-        const dx=roomX(room)+stepX(lead(group).step ?? RULES.steps/2)-hero.x;
+        const dx=roomX(room)+stepX(lead(group).step ?? RULES.steps/2,room)-hero.x;
         const dy=groundY(room)-hero.y;
         if(Math.abs(dx)>=Math.abs(dy)) {
           x=dx<0?19:w-19;y=h/2;
@@ -676,7 +686,7 @@ export class FloorScene extends Phaser.Scene {
   private react(s: GameState, e: GameEvent): void {
     const room = s.rooms[s.hero.at]!;
     const hero = this.heroPos(s);
-    const foeX = (i: number): number => this.fightPositions[i]?.x ?? roomX(room)+stepX(room.memory.foes[i]?.step ?? 4);
+    const foeX = (i: number): number => this.fightPositions[i]?.x ?? roomX(room)+stepX(room.memory.foes[i]?.step ?? 4,room);
     switch (e.type) {
       case 'hit':
       case 'kill':

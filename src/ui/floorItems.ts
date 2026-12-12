@@ -1,6 +1,6 @@
 import { floorIcon, tierLight } from './floorArt';
 import { crateX } from './gifts';
-import { stepX } from '../view/roomScale';
+import { stepX,roomWidth,roomHeight } from '../view/roomScale';
 import { ITEMS, knowsContents, type GameEvent, type GameState, type Item, type Room } from '../sim';
 import { name } from './itemCard';
 import { senses } from './strings';
@@ -87,7 +87,7 @@ export function createFloorItems() {
       const room=s.rooms[id]!, center=project(room);
       const rows=new Map<number,Map<string,number>>();
       for(const i of pile) {
-        const x=stepX(i.step ?? 4);
+        const x=stepX(i.step ?? 4,room);
         const types=rows.get(x) ?? new Map<string,number>(), key=ITEMS[i.def]!.slot==='draught'?i.def+'/'+i.level:String(i.id);
         let row=types.get(key);
         if(row===undefined) {
@@ -118,9 +118,9 @@ export function createFloorItems() {
         node.dataset.count=count>1 ? String(count) : '';
         node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
         active.add(i.id);
-        const left=center.x+(rest.x-size/2-115)*zoom, bottom=center.y+(67-rest.row*(size+2))*zoom, width=size*zoom;
+        const left=center.x+(rest.x-size/2-roomWidth(room)/2)*zoom, bottom=center.y+(roomHeight(room)/2-8-rest.row*(size+2))*zoom, width=size*zoom;
         bounds.push({left,right:left+width,top:bottom-width,bottom});
-        node.style.setProperty('--ceiling',(bottom-center.y+74*zoom)+'px');
+        node.style.setProperty('--ceiling',(bottom-center.y+(roomHeight(room)/2-1)*zoom)+'px');
         node.style.left=left+'px';
         node.style.top=(bottom-width)+'px';
         node.style.width=node.style.height=width+'px';
@@ -149,10 +149,10 @@ export function createFloorItems() {
           if (e.type!=='noRoom' && (!item || item.place.type!=='floor' || !onScreen.has(item.place.room) || !screen.has(item.place.room))) continue;
           let dx=0, dy=0;
           if(e.type!=='noRoom' && item?.source && item.place.type==='floor') {
-            const p=project(s.rooms[item.place.room]!);
+            const room=s.rooms[item.place.room],p=project(room);
             const height=item.source.kind==='crate' ? 16+crateX(s,item.source.index).rise : item.source.kind==='foe' ? 27 : 16;
-            dy=p.y+(67-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
-            dx=p.x+(stepX(item.step ?? 4)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
+            dy=p.y+(roomHeight(room)/2-8-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
+            dx=p.x+(stepX(item.step ?? 4,room)-roomWidth(room)/2)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
           }
           node.style.setProperty('--from-y',dy+'px');
           node.style.setProperty('--from-x',dx+'px');
