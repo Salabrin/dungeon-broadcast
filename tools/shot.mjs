@@ -59,9 +59,15 @@ await capture('p08-pack-and-opening',14,legacy,async({open,folder,summary,clock}
     await opening.click('[aria-label="Open"]');
     await opening.waitForFunction(()=>window.__game.state().edges[0].door.state==='open');
   }
+  // Seed 4's rat now reaches Mara outside. A click during the fight
+  // is refused, and the room is only cleared when she actually walks in.
+  await opening.click('button[data-speed="1"]');
+  await opening.waitForFunction(()=>!window.__game.state().groups.some(g=>g.home===1 && g.foes.some(f=>f.hp>0)));
+  assert.equal(await opening.evaluate(()=>window.__game.state().hero.at),0);
   await selectRoom(opening,1);
   await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
   await opening.click('[data-thing="container-1-0"], [data-thing="bare-1"]');
+  await opening.click('button[data-speed="4"]');
   await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
   await opening.click('#openPack');
   await opening.waitForFunction(()=>window.__game.state().time>=60,{timeout:30000});

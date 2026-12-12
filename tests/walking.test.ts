@@ -41,12 +41,22 @@ function checkMove(s:GameState,a:Place,b:Place,limit:number,heroTick=false) {
 it('never jumps on a careful, bold or builder order or simulation tick across 30 floors',()=>{
   for(const policy of ['careful','bold','builder'] as const) for(let seed=1;seed<=30;seed++) {
     let last=hero(createGame(seed));
+    const enemies=new WeakMap<object,Place>();
     play(seed,policy,240,true,(s,seconds)=>{
       checkMove(s,last,hero(s),0);
       const events:GameEvent[]=[];
       for(let i=0;i<Math.round(seconds/RULES.step) && !s.won;i++) {
         const wasKO=s.act.type==='ko', speed=RULES.steps/RULES.walkTime/(s.hero.stamina<=0?2:1);
         const tick=advance(s,RULES.step);
+        const reset=tick.some(e=>e.type==='ko');
+        for(const g of s.groups) for(const f of g.foes) {
+          const before=enemies.get(f);
+          if(before && !reset && before.at===g.at && before.step===f.step &&
+              before.ladder?.to===g.ladder?.to && before.ladder?.rung===g.ladder?.rung) continue;
+          const after=position(g,f.step!);
+          if(before && !reset) checkMove(s,before,after,1);
+          enemies.set(f,after);
+        }
         const now=hero(s);
         if(wasKO && tick.some(e=>e.type==='wake')) {
           const camp=s.rooms[now.at];
@@ -101,4 +111,48 @@ it('alerts even two distant slimes without pulling Mara down the open hatch',()=
   advance(s,RULES.chaseStep+.05); // 0.75 swing + 0.5 chase, first tick at 1.3
   expect(s.groups.map(g=>g.ladder?.rung)).toEqual([1,1]);
   expect(hero(s)).toEqual(start);
+});
+
+
+it('keeps the last rung on an alerted opening from below, then completes the climb at walking pace',()=>{
+  const s=createGame(1),upper=s.rooms[4],lower=s.rooms[5];
+  const edge=edgeBetween(s,4,5)!;
+  edge.door!.state='shut';
+  s.hero.at=5;s.hero.step=edgeStep(lower,upper);
+  s.hero.ladder={to:4,rung:7,travelled:0};
+  const g=s.groups[0];s.groups=[g];
+  Object.assign(g,{at:4,home:4,behaviour:'sit',estimate:null});
+  g.foes=[{...g.foes[0],step:edgeStep(upper,lower),kind:'rat'}];
+  observe(s);
+  const atLid=hero(s);
+  expect(issue(s,{type:'edge',from:5,to:4,method:'open'})).toBeNull();
+  advance(s,.75);
+  expect(hero(s)).toEqual(atLid);
+  advance(s,.05);
+  expect(s.act.type).toBe('fight');
+  expect(hero(s)).toEqual(atLid);
+  advance(s,.3);
+  expect(s.hero.ladder?.rung).toBeCloseTo(7.8);
+  advance(s,.1);expect([s.hero.at,s.hero.ladder]).toEqual([4,undefined]);
+});
+
+it.each(['patrol','hunt'] as const)('walks each %s leg at one second per stride and sets off again on late arrival',behaviour=>{
+  const s=createGame(1),a=s.rooms[4],b=s.rooms[5];
+  s.hero.at=s.rooms.find(r=>r.sealed)!.id;
+  const e=edgeBetween(s,4,5)!;s.edges=[e];e.door!.state='open';
+  const g=s.groups[0];s.groups=[g];
+  Object.assign(g,{at:4,home:4,behaviour,run:[4,5],direction:1,due:1});
+  g.foes=[{...g.foes[0],step:4,kind:behaviour==='hunt'?'hound':'rat'}];
+  observe(s);
+  advance(s,1);
+  expect(g.due).toBe(1+(behaviour==='hunt'?8:10));
+  expect(g.stroll?.to).toBe(5);
+  advance(s,.9);expect(g.foes[0].step).toBe(4);
+  advance(s,.1);expect(g.foes[0].step).toBe(3);
+  advance(s,1);expect(g.foes[0].step).toBe(edgeStep(a,b));
+  advance(s,4);expect(g.ladder?.rung).toBe(4);
+  advance(s,4);expect([g.at,g.ladder,g.foes[0].step]).toEqual([5,undefined,edgeStep(b,a)]);
+  advance(s,4);expect(g.foes[0].step).toBe(6);
+  expect(g.stroll?.to).toBe(4);
+  expect(g.due).toBeCloseTo(15+(behaviour==='hunt'?8:10));
 });
