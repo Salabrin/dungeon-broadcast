@@ -21,7 +21,7 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
   s.groups=[g];
   const order={type:'search',room:2} as const;
   expect(issue(s,order)).toBeNull();
-  expect(advance(s,1.1)).toEqual([]);
+  expect(advance(s,1.1)).toEqual([{type:'alert',kind:'squatter'}]);
   expect(advance(s,.1)).toContainEqual({type:'loot',item:'pouch',id:2,container:0});
   expect(r.opened).toBe(1);
   expect(advance(s,1.2)).toContainEqual({type:'loot',item:'health',id:3,container:1});
@@ -70,7 +70,7 @@ it('identifies a stationary neighbour through an open line and remembers the las
   const s=openDoorFloor(2);openRubble(s);
   const g=s.groups[0]!;s.groups=[g];g.behaviour='sit';g.at=2;
   observe(s);expect(s.rooms[2]!.memory.present).toBe(true);
-  expect(advance(s,2)).toEqual([]);
+  expect(advance(s,2)).toEqual([{type:'alert',kind:'squatter'}]);
   g.at=1;observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
   g.estimate=[1,3];observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);
   s.rooms[1]!.scouted=true;observe(s);expect(s.rooms[1]!.memory.foes).toEqual(g.foes);

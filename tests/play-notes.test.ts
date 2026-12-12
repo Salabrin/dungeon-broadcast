@@ -131,6 +131,7 @@ it('quiet scouting is safe even on the notice roll', () => {
 
 it('rest fills both meters in about twelve seconds', () => {
   const s = openDoorFloor(1);
+  s.groups=[]; // Uninterrupted rest.
   s.hero.hp = 1;
   s.hero.stamina = 0;s.hero.step=s.rooms[s.hero.at].campStep;
   issue(s,{type:'rest',room:s.hero.at});

@@ -19,7 +19,16 @@ export interface Foe {
 export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
 export interface Group {
-  approachTime?:number;
+  notice?:number;
+  noticed?:boolean;
+  lostAt?:number;
+  returning?:boolean;
+  lastStep?:number;
+  lastLadder?:{to:number;rung:number};
+  ladder?:{to:number;rung:number};
+  engaged?:boolean;
+  retreating?:boolean;
+  payout?:{gap:number;boss:boolean;blind:boolean};
   blindEntry?: boolean;
   home: RoomId;
   at: RoomId;
@@ -100,7 +109,7 @@ export interface Passage {
   found: boolean;
 }
 
-export interface BarrierAttack { hunter:RoomId; from:RoomId; remaining:number }
+export interface BarrierAttack { started?:number; hunter:RoomId; from:RoomId; remaining:number }
 export interface Door { state:'open'|'shut'|'broken'; hp:number; attack?:BarrierAttack }
 
 export interface Edge {
@@ -129,7 +138,7 @@ export type Activity =
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; container?:number; t: number }
   | { type: 'camp'; t: number }
-  | { type: 'fight'; t: number; removal?: EdgeWork }
+  | { type: 'fight'; t: number; target?:{home:number;index:number}; joined?:boolean; removal?: EdgeWork }
   | { type: 'ko'; t: number };
 
 export type Place =
@@ -198,7 +207,7 @@ export interface GameState {
   hero: Hero;
   act: Activity;
   won: boolean;
-  stats: { lostChases?:number; peeps?:number; drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
+  stats: { notices?:number; reached?:number; joined?:number; brokenRests?:number; lostChases?:number; peeps?:number; drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
 }
 
 export type Order =
@@ -225,7 +234,10 @@ export type Refusal =
 
 export type GameEvent =
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
-  | { type: 'fightWon' | 'pickedUp'; room: RoomId }
+  | { type: 'fightWon'; room:RoomId; payout?:Group['payout'] }
+  | { type:'alert'|'coming'|'lost'; kind?:string }
+  | { type:'joined'; room:RoomId }
+  | { type: 'pickedUp'; room: RoomId }
   | { type: 'edgeOpened'; room: RoomId; wall?: boolean; gilded?:boolean }
   | {type:'doorStop'; room:RoomId}
   | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId; face?:'door'|'hatch' }

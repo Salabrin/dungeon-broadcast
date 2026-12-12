@@ -136,10 +136,10 @@ it('reads each foe on a seen entry without a notice draw, scout cost, or trainin
   const rng = s.rng.s, stamina = s.hero.stamina;
   expect(issue(s,{type:'go',room:1})).toBeNull();
   const events = advance(s,RULES.walkTime);
-  expect(events).toEqual([{type:'enter',room:1,foes:3,kind:'rat',blind:false},
+  expect(events).toEqual([{type:'alert',kind:'rat'},{type:'enter',room:1,foes:3,kind:'rat',blind:false},
     ...['rat','bat','warden'].map(kind=>expect.objectContaining({type:'viewers',kind,amount:1,reasons:['firstKind']}))]);
   expect([s.rng.s,s.hero.stamina,s.hero.scoutSkill,s.hero.scoutUses,s.stats.scouted,s.stats.blind])
-    .toEqual([rng,stamina-4*RULES.walkCost/RULES.steps,1,0,0,0]);
+    .toEqual([rng,stamina-5*RULES.walkCost/RULES.steps,1,0,0,0]);
   expect(r.memory.foes).toEqual(g.foes);
   const levels = r.memory.foes.map(f=>readLevel(s,r,f));
   expect(levels[0]).toEqual([4,4]);
@@ -156,7 +156,7 @@ it('reads a walk-in immediately and remembers an identified group only at its ob
   expect(advance(s,RULES.step)).toContainEqual({type:'walkIn',room:2});
   expect([s.rooms[2]!.memory.kind,s.hero.scoutUses]).toEqual([g.foes[0]!.kind,0]);
   s.rooms[1]!.scouted = true; // the destination is known as well as the group
-  s.hero.at = 0; s.act = {type:'idle'}; g.due = 0; observe(s);
-  expect(advance(s,RULES.step)).toEqual([]);
+  s.hero.at = 0; s.act = {type:'idle'}; delete g.engaged; g.due = 0; observe(s);
+  expect(advance(s,RULES.step)).toEqual([{type:'alert',kind:'squatter'}]);
   expect([s.rooms[2]!.memory.present,s.rooms[1]!.memory.kind]).toEqual([false,g.foes[0]!.kind]);
 });

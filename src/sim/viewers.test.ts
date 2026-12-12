@@ -135,6 +135,8 @@ describe('interrupted and saved fights', () => {
       const {s,g} = arena();
       const first = g.foes[0]!;
       g.foes = [first,{...first,kind:'bat'},{...first,kind:'bat'}];
+      // Keep the injured group beyond rat sight during recovery.
+      s.rooms[0].campStep=2;
       s.viewers.streak = 2;
       issue(s,{type:'go',room:1});
       expect(changes(advance(s,3)).map(c=>[c.kind,c.amount])).toEqual([['rat',2],['bat',2]]);
@@ -152,9 +154,11 @@ describe('interrupted and saved fights', () => {
       expect(changes(events).map(c=>c.amount)).toEqual([outcome === 'ko' ? -20 : outcome === 'retreat' ? -6 : -2]);
       expect(s.viewers.streak).toBe(0);
       expect(s.viewers.quietSteps).toBeLessThan(150);
-      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,12);
-      expect(issue(s,{type:'go',room:1})).toBeNull();
-      expect(changes(advance(s,3))).toHaveLength(0);
+      expect(issue(s,{type:'edge',from:0,to:1,method:'close'})).toBeNull();advance(s,4);
+      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,14);
+      expect(issue(s,{type:'edge',from:0,to:1,method:'open'})).toBeNull();advance(s,3.1);
+      expect(s.act.type).toBe('fight');
+      expect(changes(advance(s,1))).toHaveLength(0);
       const copy:GameState = JSON.parse(JSON.stringify(s));
       const pay = changes(advance(copy,8));
       expect(pay).toHaveLength(1);

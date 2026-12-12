@@ -1,4 +1,5 @@
-import { placeGroup } from './positions';
+import {foot,heroFoot,inReach,lead} from './sight';
+import { edgeStep,placeGroup } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
 import { ITEMS, BOSS, FOES, FAMILY } from './content';
@@ -8,7 +9,7 @@ import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './typ
 
 export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
-export const foesAt = (s: GameState, id: number) => groupAt(s, id)?.foes ?? [];
+export const foesAt = (s: GameState, id: number) => s.groups.filter(g=>g.at===id).flatMap(g=>g.foes);
 
 export const knowsContents = (room: Room) =>
   room.visited || !!room.readOnApproach || room.scouted || room.knowledge === 'cleared';
@@ -56,7 +57,7 @@ export function hearExcavation(s: GameState) {
   const heard = new Set(explore(s,s.hero.at,RULES.excavationNoiseRange,undefined,false,true).map(n=>n.id));
   for (const g of s.groups) if (g.behaviour === 'hunt' && heard.has(g.at)) {
     g.hunting = true;
-    g.trail = s.hero.at;
+    track(s,g); delete g.returning; g.due=s.time+RULES.chaseStep;
     delete g.searchRoom;delete g.lostBehindDoor;
   }
 }
@@ -97,12 +98,10 @@ function sightLines(s: GameState): Room[] {
 
 /** Refresh the visible occupants without advancing time or drawing a scouting roll. */
 export function readOccupants(s: GameState, room: Room, identify: boolean): void {
-  const group = groupAt(s, room.id);
-  if (group && identify && !group.estimate) {
-    group.estimate = readLevel(s, room, group.foes[0]!) ?? [0, 0];
-  }
-  const known = room.id === s.hero.at || knowsContents(room) ? group?.estimate : null;
-  const alive = known ? group!.foes.filter(f => f.hp > 0) : [];
+  const groups=s.groups.filter(g=>g.at===room.id && lead(g));
+  if(identify) for(const g of groups) g.estimate??=readLevel(s,room,lead(g)) ?? [0,0];
+  const known=room.id===s.hero.at || knowsContents(room) ? groups[0]?.estimate : null;
+  const alive=known ? groups.flatMap(g=>g.foes.filter(f=>f.hp>0)) : [];
   room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
     kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
   if (known) {
@@ -123,153 +122,201 @@ export function observe(s: GameState): void {
   }
 }
 
-export function moveGroups(s: GameState, events: GameEvent[]): Group | undefined {
-  let arrived: Group | undefined;
-  let changed = false;
-  let audible: Set<number> | undefined;
-  const rustled = new Set<number>();
-  function hearMove(group: Group, from: number, to: number) {
-    if (to === s.hero.at) return;
-    audible ??= new Set(hearing(s));
-    for (const id of [from,to]) {
-      if (audible.has(id) && !(group.estimate && knowsContents(s.rooms[id]!) && s.rooms[id]!.inSight) && !rustled.has(id)) {
-        events.push({type:'rustle', room:id});
-        rustled.add(id);
+export function resetChase(g:Group) {
+  g.hunting=false;
+  g.notice=0;
+  delete g.trail; delete g.lastStep; delete g.lastLadder;
+  delete g.searchRoom; delete g.lostBehindDoor; delete g.lostAt;
+}
+
+function track(s:GameState,g:Group) {
+  g.trail=s.hero.at;
+  g.lastStep=Math.round(heroFoot(s));
+  if(s.hero.ladder) g.lastLadder={to:s.hero.ladder.to,rung:Math.round(s.hero.ladder.rung)};
+  else delete g.lastLadder;
+  delete g.searchRoom;
+  delete g.lostBehindDoor;
+}
+
+function signal(g:Group,type:'alert'|'coming'|'lost',events:GameEvent[]) {
+  events.push({type,...(g.estimate?{kind:lead(g).kind}:{})});
+}
+
+function notice(s:GameState,g:Group,events:GameEvent[]) {
+  const distance=inReach(s,g);
+  const visible=Number.isFinite(distance);
+  const previous=g.notice ?? 0;
+  if(visible) {
+    if(!previous && !g.hunting && distance>RULES.engage) signal(g,'alert',events);
+    const rise=RULES.step/(RULES.noticeBase+distance*RULES.noticePerStep);
+    g.notice=distance<=RULES.engage || previous+rise>=1-1e-9 ? 1 : previous+rise;
+  } else if(previous) g.notice=Math.max(0,previous-RULES.step/RULES.noticeFall);
+  // Nearness starts a hunt on the old cadence. Only a live sighting
+  // redirects an active chase. A closed door never supplies a new target.
+  const near=!g.hunting && g.behaviour==='hunt' && g.due<=s.time+1e-8 &&
+    explore(s,g.at,RULES.huntRange,undefined,false,true).some(n=>n.id===s.hero.at);
+  if(!g.hunting && distance>RULES.engage && (near || g.notice===1 && distance>RULES.engage)) {
+    g.hunting=true; delete g.returning; delete g.lostAt;
+    g.due=s.time+RULES.chaseStep;
+    signal(g,'coming',events);
+    track(s,g);
+  }
+  if(g.hunting && visible) track(s,g);
+  if(g.hunting && !visible && !g.lostBehindDoor && g.trail!==undefined &&
+      g.at!==g.trail && !explore(s,g.at,RULES.giveUpRange,undefined,false,true).some(n=>n.id===g.trail) &&
+      explore(s,g.at,RULES.giveUpRange).some(n=>n.id===g.trail)) {
+    s.stats.lostChases=(s.stats.lostChases ?? 0)+1;
+    g.lostBehindDoor=true;
+  }
+  if((g.hunting || g.notice===1) && !g.noticed) {
+    g.noticed=true;
+    s.stats.notices=(s.stats.notices ?? 0)+1;
+  }
+  return distance;
+}
+
+export function moveGroups(s:GameState,events:GameEvent[]) {
+  const contacts:Group[]=[];
+  let changed=false;
+  const rustled=new Set<number>();
+  function cross(g:Group,to:number,patrol=false) {
+    const from=g.at;
+    if(to!==s.hero.at) {
+      const audible=hearing(s);
+      for(const id of [from,to]) if(audible.includes(id) && !(g.estimate && knowsContents(s.rooms[id]) &&
+          s.rooms[id].inSight) && !rustled.has(id)) {
+        events.push({type:'rustle',room:id}); rustled.add(id);
       }
     }
-  }
-  function cross(g:Group,dest:number) {
-    hearMove(g,g.at,dest);
-    g.from=g.at;
-    g.at=dest;
-    placeGroup(s,g);
-    g.movedAt=s.time;
+    g.from=from; g.at=to; g.movedAt=s.time;
+    delete g.ladder; delete g.blindEntry;
+    if(patrol) placeGroup(s,g);
+    else for(const f of g.foes) f.step=edgeStep(s.rooms[to],s.rooms[from]);
     changed=true;
-    if(dest===s.hero.at && s.act.type!=='ko') {
-      if(g.behaviour==='hunt') {
-        g.hunting=true;
-        g.trail=dest;
-        delete g.searchRoom;
-        delete g.lostBehindDoor;
-      }
-      arrived=g;
-    }
   }
-  const attacking=new Set<Group>();
-  for(const edge of s.edges) {
-    const layer=edge.barricade ?? edge.door;
-    const attack=layer?.attack;
-    if(!layer || !attack) continue;
-    const hunter=s.groups.find(g=>g.home===attack.hunter);
-    if(!hunter || !hunter.hunting || hunter.at!==attack.from || hunter.at===s.hero.at ||
-        !hunter.foes.some(f=>f.hp>0)) {
-      delete layer.attack;
-      continue;
-    }
-    const dest=edge.a===hunter.at?edge.b:edge.a;
-    if(hunter.due<=s.time+1e-8) {
-      const notices=explore(s,hunter.at,RULES.giveUpRange,undefined,false,true).some(n=>n.id===s.hero.at);
-      if(notices) {
-        hunter.trail=s.hero.at;
-        delete hunter.searchRoom;
-        delete hunter.lostBehindDoor;
+  // One room beyond the exact last step, never the incoming edge.
+  function giveUp(g:Group) {
+    signal(g,'lost',events);
+    resetChase(g); g.lostAt=s.time; g.returning=true;
+  }
+  function walk(g:Group,visible:boolean):void {
+    const here=s.rooms[g.at], center=RULES.steps/2;
+    const free=(r:Room)=>!r.sealed && (g.hunting || !groupAt(s,r.id));
+    const goal=g.searchRoom ?? g.trail ?? g.home;
+    const step=g.searchRoom===undefined ? g.lastStep ?? center : center;
+    const last=g.lastLadder;
+    const there=g.at===goal && foot(lead(g))===step && (last ?
+      g.ladder?.to===last.to && g.ladder.rung===last.rung : !g.ladder);
+    if(there && !visible) {
+      if(g.returning) {
+        delete g.returning; placeGroup(s,g); changed=true;
+        g.due=s.time+(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime);
+        return;
       }
-      const goal=hunter.searchRoom ?? hunter.trail;
-      const pass=(r:Room)=>!r.camp && !r.exit && !r.sealed && !groupAt(s,r.id);
-      const route=explore(s,hunter.at,Infinity,pass,true).find(n=>n.id===goal);
-      if(route && route.first!==dest) {delete layer.attack;continue;}
-      hunter.due=s.time+RULES.huntTime;
+      const ways=neighbours(s,g.at,false,true).filter(n=>n.room.id!==g.from && free(n.room));
+      if(g.searchRoom!==undefined || !ways.length) {giveUp(g);return;}
+      g.searchRoom=pick(s.rng,ways).room.id;
+      delete g.lastLadder;
+      return walk(g,false);
     }
-    attacking.add(hunter);
-    const rate=hunter.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
+    const dest=goal===g.at ? last?.to :
+      explore(s,g.at,Infinity,free,true,visible).find(n=>n.id===goal)?.first;
+    if(goal!==g.at && dest===undefined) {if(g.hunting) giveUp(g);return;}
+    const target=dest===undefined?step:edgeStep(here,s.rooms[dest]);
+    if(!g.ladder && foot(lead(g))!==target) {
+      for(const f of g.foes) f.step=foot(f)+Math.sign(target-foot(f));
+      changed=true;
+      if(foot(lead(g))!==target || dest===undefined || here.row!==s.rooms[dest].row) return;
+    }
+    if(g.ladder && g.ladder.to!==dest) {
+      if(--g.ladder.rung<=0) delete g.ladder;
+      changed=true; return;
+    }
+    if(dest===undefined) return;
+    const edge=edgeBetween(s,g.at,dest)!;
+    const shut=edge.door?.state==='shut';
+    const barrier=edge.barricade ?? (shut && !canOpen(g)?edge.door:undefined);
+    if(barrier) {
+      if(g.hunting && !barrier.attack) {
+        const rate=g.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
+        barrier.attack={started:s.time,hunter:g.home,from:g.at,remaining:(barrier.hp ?? RULES.boardHp)/rate};
+        events.push({type:'attackStart',room:g.at,...(!edge.barricade?{face:edge.kind==='ladder'?'hatch' as const:'door' as const}:{})});
+      }
+      return;
+    }
+    if(shut) edge.door!.state='open';
+    if(edge.kind==='ladder') {
+      g.ladder??={to:dest,rung:0}; changed=true;
+      if(++g.ladder.rung<RULES.steps) return;
+    }
+    cross(g,dest);
+  }
+  for(const g of s.groups) {
+    if(g.engaged || !lead(g) || s.act.type==='ko') continue;
+    if(g.retreating) {
+      if(s.act.type==='walk' && s.act.leavingFight) continue;
+      delete g.retreating;
+    }
+    const distance=notice(s,g,events);
+    if(distance<=RULES.engage) {contacts.push(g);continue;}
+    if(g.due>s.time+1e-8 || lead(g).kind===BOSS.kind || !g.hunting && !g.returning && g.behaviour==='sit') continue;
+    if(g.hunting || g.returning) {
+      g.due=s.time+RULES.chaseStep;
+      walk(g,Number.isFinite(distance) && g.hunting);
+    } else if(g.behaviour==='hunt') g.due=s.time+RULES.huntTime;
+    else if(g.behaviour==='patrol') {
+      g.due=s.time+RULES.patrolTime;
+      const index=g.run.indexOf(g.at);
+      if(index+g.direction>=g.run.length || index+g.direction<0) g.direction*=-1;
+      const dest=g.run[index+g.direction];
+      if(dest===undefined) continue;
+      const edge=edgeBetween(s,g.at,dest);
+      if(!edge || edge.kind==='wall' || edge.obstacle || edge.barricade || edge.door?.state==='shut' && !canOpen(g)) {
+        g.direction*=-1;
+        if((edge?.barricade || edge?.door?.state==='shut') && g.estimate && knowsContents(s.rooms[g.at]) && s.rooms[g.at].visible)
+          events.push({type:'patrolTurn',room:g.at,face:edge.barricade?undefined:edge.kind==='ladder'?'hatch':'door'});
+        continue;
+      }
+      if(groupAt(s,dest) || s.rooms[dest].sealed || s.rooms[dest].exit) continue;
+      if(edge.door?.state==='shut') edge.door.state='open';
+      cross(g,dest,true);
+    }
+    if(inReach(s,g)<=RULES.engage) contacts.push(g);
+  }
+  for(const edge of s.edges) {
+    const layer=edge.barricade ?? edge.door, attack=layer?.attack;
+    if(!layer || !attack) continue;
+    const g=s.groups.find(g=>g.home===attack.hunter);
+    if(!g?.hunting || g.at!==attack.from || contacts.includes(g) || g.engaged ||
+        g.trail===g.at && g.searchRoom===undefined && !g.lastLadder) {
+      delete layer.attack; continue;
+    }
+    const dest=edge.a===g.at?edge.b:edge.a;
+    if(Number.isFinite(inReach(s,g)) && s.hero.at!==dest) {delete layer.attack;continue;}
+    const rate=g.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
+    if(attack.started===s.time) continue;
     layer.hp=Math.max(0,(layer.hp ?? RULES.boardHp)-rate*RULES.step);
     attack.remaining=layer.hp/rate;
     if(layer.hp>1e-8) continue;
     delete layer.attack;
     if(edge.barricade) {
       delete edge.barricade;
-      events.push({type:'barricadeBroken',room:hunter.at});
-      refreshDirections(s);
-      if(edge.door?.state==='shut' && !canOpen(hunter)) {
+      events.push({type:'barricadeBroken',room:g.at}); refreshDirections(s);
+      if(edge.door?.state==='shut' && !canOpen(g)) {
         edge.door.attack={...attack,remaining:edge.door.hp/rate};
         continue;
       }
       if(edge.door?.state==='shut') edge.door.state='open';
-    } else if(edge.door) {
-      edge.door.state='broken';
-      edge.door.hp=0;
-    }
+    } else if(edge.door) {edge.door.state='broken';edge.door.hp=0;}
     changed=true;
-    if(!groupAt(s,dest) && !s.rooms[dest]!.camp) cross(hunter,dest);
-    hunter.due=s.time+RULES.huntTime;
+    if(edge.kind==='door') cross(g,dest);
+    g.due=s.time+RULES.chaseStep;
+    if(inReach(s,g)<=RULES.engage) contacts.push(g);
   }
-  for (const g of s.groups) {
-    if (attacking.has(g) || g.behaviour === 'sit' || g.due > s.time + 1e-8) continue;
-    g.due = s.time + (g.behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime);
-    if (g.at === s.hero.at) continue;
-    const pass = (r: Room) => !r.camp && !r.exit && !r.sealed && !groupAt(s, r.id);
-    let dest: number | undefined;
-    if (g.behaviour === 'patrol') {
-      const index = g.run.indexOf(g.at);
-      if (index + g.direction >= g.run.length || index + g.direction < 0) g.direction *= -1;
-      dest = g.run[index + g.direction];
-      const edge=dest===undefined?undefined:edgeBetween(s,g.at,dest);
-      if (dest !== undefined && (!neighbours(s,g.at).some(n => n.room.id === dest) ||
-          edge?.door?.state==='shut' && !canOpen(g))) {
-        g.direction *= -1;
-        if ((edge?.barricade || edge?.door?.state==='shut') && g.estimate && knowsContents(s.rooms[g.at]!) && s.rooms[g.at]!.visible) {
-          events.push({type:'patrolTurn',room:g.at,face:edge.barricade ? undefined : edge.kind === 'ladder' ? 'hatch' : 'door'});
-        }
-        continue;
-      }
-    } else {
-      const range=g.hunting?RULES.giveUpRange:RULES.huntRange;
-      const notices=explore(s,g.at,range,undefined,false,true).some(n=>n.id===s.hero.at);
-      if(notices) {
-        g.hunting=true;
-        g.trail=s.hero.at;
-        delete g.searchRoom;
-        delete g.lostBehindDoor;
-      } else if(g.hunting) {
-        if(!g.lostBehindDoor && explore(s,g.at,range).some(n=>n.id===s.hero.at)) {
-          s.stats.lostChases=(s.stats.lostChases ?? 0)+1;
-          g.lostBehindDoor=true;
-        }
-        if(g.at===g.trail && g.searchRoom===undefined) {
-          const exits=neighbours(s,g.at,false,true).filter(n=>n.room.id!==g.from && pass(n.room));
-          if(exits.length) g.searchRoom=pick(s.rng,exits).room.id;
-          else g.hunting=false;
-        } else if(g.at===g.searchRoom || g.trail===undefined) g.hunting=false;
-        if(!g.hunting) {
-          delete g.searchRoom;
-          delete g.trail;
-          delete g.lostBehindDoor;
-        }
-      }
-      const goal=g.hunting?(g.searchRoom ?? g.trail!):g.home;
-      if (goal !== g.at) dest = explore(s, g.at, Infinity, pass,true).find(n => n.id === goal)?.first;
-    }
-    if (dest === undefined || !pass(s.rooms[dest]!)) continue;
-    const edge=edgeBetween(s,g.at,dest)!;
-    const shut=edge.door?.state==='shut';
-    if(shut && g.behaviour==='hunt' && !g.hunting && !canOpen(g)) continue;
-    const barrier=edge.barricade ?? (shut && !canOpen(g)?edge.door:undefined);
-    if(barrier) {
-      if(g.hunting && !barrier.attack) {
-        const rate=g.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
-        if(rate>0) {
-          barrier.attack={hunter:g.home,from:g.at,remaining:(barrier.hp ?? RULES.boardHp)/rate};
-          events.push({type:'attackStart',room:g.at,...(!edge.barricade?{face:edge.kind==='ladder'?'hatch' as const:'door' as const}:{})});
-        }
-      }
-      continue;
-    }
-    if(shut) edge.door!.state='open';
-    cross(g,dest);
-  }
-  if (changed) observe(s);
-  return arrived;
+  if(changed) observe(s);
+  return contacts;
 }
+
 
 function thought(s: GameState, room: Room, kind: 'worth' | 'empty' | 'direction', events: GameEvent[]) {
   if (next(s.rng) >= RULES.hunchChance[s.hero.intuition]!) return false;

@@ -55,9 +55,11 @@ it('loses interrupted clearance and keeps tool wear for completion', () => {
   const neighbour = neighbours(s,edge.a)[0]!.room.id;
   const g = s.groups[0]!;
   s.groups = [g];
-  Object.assign(g,{at:neighbour,behaviour:'patrol',run:[neighbour,edge.a],direction:1,due:4});
+  Object.assign(g,{at:neighbour,behaviour:'patrol',run:[neighbour,edge.a],direction:1,due:1});
   expect(work(s,edge.b,'pickaxe')).toBeNull();
-  expect(advance(s,4)).toContainEqual({type:'walkIn',room:edge.a});
+  expect(advance(s,1)).toEqual([]);
+  expect(g.at).toBe(edge.a);
+  expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:edge.a});
   expect(s.act.type).toBe('fight');
   expect(tool.usesLeft).toBe(3);
   s.groups=[]; s.act={type:'idle'};
@@ -166,6 +168,7 @@ it('turns patrols away; a pursuing hunter announces and breaks through after exa
   expect([s.rooms[1]!.visible,hearing(s).includes(1),route(s,2,1)]).toEqual([false,false,null]);
   advance(s,.1);
   expect([g.at,g.direction]).toEqual([1,-1]);
+  g.foes[0].step=8;
   Object.assign(g,{behaviour:'hunt',hunting:true,trail:2,due:s.time});
   expect(advance(s,.1)).toContainEqual({type:'attackStart',room:1});
   expect(edge.barricade!.attack!.remaining).toBe(20);
@@ -231,7 +234,7 @@ it('sends nearby hunters to the excavation room only along open routes', () => {
   expect(s.groups.map(g=>g.trail)).toEqual([s.hero.at,undefined,undefined]);
   const hunter=s.groups[0]!;
   hunter.due=s.time;
-  advance(s,.1);
+  advance(s,1.6);
   expect(distances.get(hunter.at)).toBe(2);
 });
 

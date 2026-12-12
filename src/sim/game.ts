@@ -2,9 +2,10 @@ import { edgeStep, nextStride, placeGroup, walkDistance } from './positions';
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
+import { resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, roomThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
-import { ITEMS } from './content';
+import { inReach,lineDistance } from './sight';
+import { BOSS, ITEMS } from './content';
 import { generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
@@ -305,7 +306,7 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
   if(!workingInFight && d && !readyAtTop && (d.top!==undefined || s.hero.ladder || s.hero.stride || d.path.length || d.step!==s.hero.step) && !s.won) {
     const retreat=fighting(s);
     if(retreat) {
-      for(const f of foesAt(s,s.hero.at)) if(f.hp>0) f.hp=f.maxHp;
+      leaveFight(s);
       events.push({type:'retreat',room:s.hero.at}); onRetreat(s,events); releaseCrates(s);
     }
     const old=s.act.type==='walk'?s.act:undefined;
@@ -401,7 +402,8 @@ function look(s:GameState,id:RoomId,events:GameEvent[]) {
     arrive(s, room, events);
     s.act = { type: 'fight', t: 0 };
     events.push({ type: 'noticed', room: room.id });
-    enemyStrike(s, room, events);
+    enlist(s,groupAt(s,id)!,false);
+    enemyStrike(s,events);
     return;
   }
   s.act={type:'idle'};
@@ -487,45 +489,84 @@ function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[])
   return true;
 }
 
-function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[]) {
-  const alive=group.foes.filter(f=>f.hp>0);
-  if(blind) s.stats.blind++;
-  delete group.blindEntry;delete group.approachTime;
-  events.push({type:'enter',room:group.at,foes:alive.length,kind:alive[0].kind,blind});
-  s.act={type:'fight',t:0};
+function participants(s:GameState) {
+  return s.groups.filter(g=>g.engaged);
 }
 
-function approachHero(s:GameState,dt:number,events:GameEvent[]) {
-  const g=groupAt(s,s.hero.at);
-  if(!g || !g.foes.some(f=>f.hp>0) || fighting(s) || s.act.type==='ko' || s.act.type==='walk' && s.act.leavingFight) return;
+function enlist(s:GameState,g:Group,blind:boolean) {
   const alive=g.foes.filter(f=>f.hp>0);
-  const distance=(f:typeof alive[number])=>s.hero.step-(f.step ?? RULES.steps/2);
-  const near=()=>alive.some(f=>Math.abs(distance(f))<=RULES.engage);
-  if(!near()){
-    g.approachTime=(g.approachTime ?? 0)+dt;
-    const pace=RULES.walkTime/RULES.steps*(exhausted(s)?2:1);
-    if(g.approachTime+1e-9<pace) return;
-    g.approachTime-=pace;
-    for(const f of alive) f.step=(f.step ?? RULES.steps/2)+Math.sign(distance(f));
-    readOccupants(s,s.rooms[g.at],true);
+  if(g.hunting) s.stats.reached=(s.stats.reached ?? 0)+1;
+  if(!g.noticed) {g.noticed=true;s.stats.notices=(s.stats.notices ?? 0)+1;}
+  g.engaged=true;
+  g.payout={gap:Math.max(...alive.map(f=>f.level))-s.hero.level,boss:alive.some(f=>f.kind===BOSS.kind),blind};
+  delete g.blindEntry; delete g.returning;
+  resetChase(g);
+}
+
+function leaveFight(s:GameState,ko=false) {
+  for(const g of s.groups) {
+    if(!g.engaged && !ko) continue;
+    if(g.engaged) {
+      for(const f of g.foes) if(f.hp>0) f.hp=f.maxHp;
+      if(!ko) g.retreating=true;
+    }
+    if(g.engaged || g.hunting || g.returning) {
+      if(ko) {
+        g.at=g.from=g.home;
+        delete g.ladder; delete g.returning; delete g.retreating;
+        placeGroup(s,g);
+      } else g.returning=true;
+      g.due=s.time+(ko?(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime):RULES.chaseStep);
+    }
+    delete g.payout; delete g.engaged; resetChase(g);
   }
-  if(near()) startEngagement(s,g,!!g.blindEntry,events);
+  if(ko) {
+    delete s.swing;
+    for(const e of s.edges) {
+      if(e.barricade) delete e.barricade.attack;
+      if(e.door) delete e.door.attack;
+    }
+  }
+  observe(s);
+}
+
+function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[],incoming=false) {
+  if(group.engaged || s.act.type==='ko') return;
+  const alive=group.foes.filter(f=>f.hp>0);
+  if(!alive.length) return;
+  if(s.act.type==='fight') {
+    enlist(s,group,false);
+    if(!s.act.joined) {
+      s.act.joined=true;
+      s.stats.joined=(s.stats.joined ?? 0)+1;
+    }
+    events.push({type:'joined',room:s.hero.at});
+    return;
+  }
+  const interrupted=['scout','search','dig','camp','work'].includes(s.act.type);
+  const removal=s.act.type==='work' && s.act.order.method==='remove'?s.act:undefined;
+  if(s.act.type==='camp') s.hero.supplies+=RULES.campSupplies;
+  if(s.act.type==='rest') s.stats.brokenRests=(s.stats.brokenRests ?? 0)+1;
+  delete s.swing;
+  if(blind) s.stats.blind++;
+  enlist(s,group,blind);
+  if(incoming && !blind) events.push({type:'walkIn',room:s.hero.at});
+  else events.push({type:'enter',room:s.hero.at,foes:alive.length,kind:alive[0].kind,blind});
+  s.act={type:'fight',t:0,...(removal?{removal}:{}),target:{home:group.home,index:group.foes.indexOf(alive[0])}};
+  if(interrupted && incoming) enemyStrike(s,events);
 }
 
 function tick(s: GameState, dt: number, events: GameEvent[]): void {
-  const h = s.hero;
-  const arrival = moveGroups(s, events);
-  if (arrival) {
-    if(s.act.type==='camp') h.supplies+=RULES.campSupplies;
-    delete s.swing;
-    const interrupted = ['scout','search','dig','camp','work'].includes(s.act.type);
-    const removal = s.act.type === 'work' && s.act.order.method === 'remove' ? s.act : undefined;
-    s.act = removal ? {type:'fight',t:0,removal} : {type:'fight',t:0};
-    events.push({type:'walkIn', room:h.at});
-    if (interrupted) enemyStrike(s, s.rooms[h.at]!, events);
-    return;
+  const h=s.hero;
+  // Retain a P1.6 fight on reload, including its already recorded reading.
+  if(fighting(s) && !participants(s).length) {
+    const g=groupAt(s,h.at);
+    if(g) enlist(s,g,!!s.viewers.fight?.blind);
   }
-  approachHero(s,dt,events);
+  const before=s.act;
+  for(const g of moveGroups(s,events)) startEngagement(s,g,!!g.blindEntry,events,true);
+  if(before!==s.act) return;
+
   const act = s.act;
   switch (act.type) {
     case 'work':
@@ -552,7 +593,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           if(!below && !approachTop && (edge?.door?.state==='shut' || edge?.barricade)) {
             s.stoppedAtDoor=stride.room;
             events.push({type:'doorStop',room:stride.room});
-            s.act=groupAt(s,h.at) && act.leavingFight?{type:'fight',t:0}:{type:'idle'};
+            s.act={type:'idle'};
             break;
           }
         }
@@ -607,16 +648,14 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         const room=s.rooms[stride.room]!, group=groupAt(s,room.id);
         room.stoodAt |= 1<<h.step;
         if(stride.room!==h.at) {
-          const departed=groupAt(s,h.at);
-          if(departed){placeGroup(s,departed);delete departed.approachTime;}
-          act.via=h.at; act.path.shift(); h.at=room.id; act.leavingFight=false;
+          for(const departed of s.groups) if(departed.at===h.at) delete departed.blindEntry;
+          act.via=h.at; act.path.shift(); h.at=room.id;
           if(group && !group.estimate) group.blindEntry=true;
           arrive(s,room,events);
           if(!group && room.knowledge!=='cleared') clearRoom(s,room,events);
         }
-        if(!act.leavingFight && group?.foes.some(f=>f.hp>0 && Math.abs((f.step ?? RULES.steps/2)-h.step)<=RULES.engage)) {
-          startEngagement(s,group,!!group.blindEntry,events);
-        }
+        for(const other of s.groups) if(!other.engaged && !other.retreating && inReach(s,other)<=RULES.engage)
+          startEngagement(s,other,!!other.blindEntry,events);
       }
       return;
     }
@@ -677,7 +716,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       act.t = 0;
       fightRound(s, events);
       if (s.act.type === 'fight') observe(s);
-      if (act.removal && !groupAt(s,h.at) && h.hp > 0) s.act = act.removal;
+      if (act.removal && !fighting(s) && h.hp > 0) s.act = act.removal;
       return;
     }
     case 'ko': {
@@ -698,46 +737,62 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
 const swing = (s: GameState): number => 0.8 + next(s.rng) * 0.4;
 
 function fightRound(s: GameState, events: GameEvent[]): void {
-  const h = s.hero;
-  const room = s.rooms[h.at]!;
-  const index = foesAt(s, room.id).findIndex((f) => f.hp > 0);
-  const target = foesAt(s, room.id)[index]!;
-  const tired = exhausted(s);
-  const dmg = Math.max(1, Math.round(heroAtk(s) * swing(s) * (tired ? 0.5 : 1)));
-  if (!tired) spend(s, RULES.roundCost, events);
-  target.hp = Math.max(0, target.hp - dmg);
-  if (target.hp === 0) {
+  if(s.act.type!=='fight') return;
+  const h=s.hero, act=s.act;
+  const living=participants(s).flatMap(group=>group.foes.map((foe,index)=>({group,foe,index}))).filter(t=>t.foe.hp>0);
+  const current=living.find(t=>t.group.home===act.target?.home && t.index===act.target.index);
+  if(!living.length) return;
+  const {group,foe:target,index}=current ?? living.sort((a,b)=>
+    lineDistance(s,a.group,a.foe)-lineDistance(s,b.group,b.foe))[0];
+  act.target={home:group.home,index};
+  const tired=exhausted(s);
+  const dmg=Math.max(1,Math.round(heroAtk(s)*swing(s)*(tired?.5:1)));
+  if(!tired) spend(s,RULES.roundCost,events);
+  target.hp=Math.max(0,target.hp-dmg);
+  if(target.hp===0) {
     s.stats.kills++;
-    events.push({ type: 'kill', kind: target.kind, dmg, xp: target.xp, index });
-    gainXp(s, target.xp, events);
-  } else {
-    events.push({ type: 'hit', kind: target.kind, dmg, index });
-  }
-  enemyStrike(s, room, events);
-  if (h.hp > 0 && !foesAt(s, room.id).some((f) => f.hp > 0)) {
-    const defeated = groupAt(s, room.id)!;
-    s.groups.splice(s.groups.indexOf(defeated), 1);
+    const last=!group.foes.some(f=>f.hp>0);
+    const xp=last?group.foes.reduce((n,f)=>n+f.xp,0):0;
+    events.push({type:'kill',kind:target.kind,dmg,xp,index});
+    if(last) {
+      gainXp(s,xp,events);
+      s.groups.splice(s.groups.indexOf(group),1);
+      events.push({type:'fightWon',room:h.at,payout:group.payout});
+      dropLoot(s,s.rooms[group.home],events,index,group.at===h.at?target.step:h.step);
+    }
+  } else events.push({type:'hit',kind:target.kind,dmg,index});
+  enemyStrike(s,events);
+  if(h.hp>0 && !participants(s).length) {
     observe(s);
-    events.push({type:'fightWon', room:room.id});
-    clearRoom(s, room, events, false, index,target.step);
-    s.act = { type: 'idle' };
+    if(!groupAt(s,h.at)) clearRoom(s,s.rooms[h.at],events,false,index,target.step);
+    s.act={type:'idle'};
   }
 }
 
-function enemyStrike(s: GameState, room: Room, events: GameEvent[]): void {
-  const h = s.hero;
-  let taken = 0;
-  for (const foe of foesAt(s, room.id)) if (foe.hp > 0) taken += Math.max(1, Math.round((foe.atk - heroDef(s)) * swing(s)));
-  if (taken) {
-    h.hp = Math.max(0, h.hp - taken);
-    events.push({ type: 'hurt', dmg: taken });
+function enemyStrike(s: GameState, events: GameEvent[]): void {
+  const h=s.hero;
+  let taken=0;
+  for(const g of participants(s)) for(const foe of g.foes) if(foe.hp>0)
+    taken+=Math.max(1,Math.round((foe.atk-heroDef(s))*swing(s)));
+  if(taken) {
+    h.hp=Math.max(0,h.hp-taken);
+    events.push({type:'hurt',dmg:taken});
   }
-  if (h.hp === 0) {
-    for (const foe of foesAt(s, room.id)) if (foe.hp > 0) foe.hp = foe.maxHp;
+  if(h.hp===0) {
+    leaveFight(s,true);
     s.stats.knockouts++;
-    s.act = { type: 'ko', t: 0 };
-    events.push({ type: 'ko' });
+    s.act={type:'ko',t:0};
+    events.push({type:'ko'});
   }
+}
+
+function dropLoot(s:GameState,room:Room,events:GameEvent[],index?:number,step?:number) {
+  for(const def of room.loot) {
+    const item=grant(s,def,events);
+    item.step=step ?? s.hero.step;
+    item.source=index===undefined?{kind:'feet'}:{kind:'foe',index};
+  }
+  room.loot=[];
 }
 
 function gainXp(s: GameState, xp: number, events: GameEvent[]): void {
@@ -806,12 +861,9 @@ function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, 
   room.knowledge = 'cleared';
   s.stats.cleared++;
   events.push({ type: 'clear', room: room.id, empty });
-  for (const def of room.loot) {
-    const item = grant(s,def,events);
-    item.step=empty?s.hero.step:foeStep ?? RULES.steps/2;
-    item.source = empty ? {kind:'feet'} : {kind:'foe',index:foeIndex};
-  }
-  room.loot = [];
+  // An absent group retains its own drop until defeated, even if Mara
+  // visits its vacant home first.
+  if(!s.groups.some(g=>g.home===room.id)) dropLoot(s,room,events,empty?undefined:foeIndex,empty?s.hero.step:foeStep);
   refreshDirections(s);
   if (room.supplies) {
     s.hero.supplies += room.supplies;

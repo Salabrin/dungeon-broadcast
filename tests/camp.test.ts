@@ -44,7 +44,7 @@ it.each(['stop','walk','arrival'])('refunds exactly the crates on %s',kind=>{
   expect(check(s,camp)).toBe('committed');
   if(kind==='arrival'){
     const g=createGame(7).groups[0];Object.assign(g,{at:1,home:1,from:1,behaviour:'hunt',hunting:true,trail:0,due:0});
-    s.groups=[g];advance(s,.1);expect(s.act.type).toBe('fight');
+    g.foes.forEach(f=>f.step=0);s.groups=[g];advance(s,1.6);expect(s.act.type).toBe('fight');
   } else expect(issue(s,kind==='walk'?{type:'go',room:0,step:3}:{type:'stop'})).toBeNull();
   expect(s.hero.supplies).toBe(3);expect(s.hero.stamina).toBe(stamina);
 });

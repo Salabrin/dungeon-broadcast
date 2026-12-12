@@ -47,11 +47,13 @@ it('allows a prompt retreat from the threshold and remembers the foes across rel
   expect(s.act.type).toBe('fight');expect(s.stats.blind).toBe(0);
   expect(s.viewers.changes.filter(c=>c.reasons.includes('blind'))).toHaveLength(0);
 });
-it('puts a moving group into the fight on arrival regardless of step',()=>{
+it('waits for reach when a patrol arrives outside three steps',()=>{
   const s=openDoorFloor(4),g=s.groups[0]; s.groups=[g];
   s.hero.at=1;s.hero.step=0; s.rooms[1].camp=false;
   Object.assign(g,{at:0,from:0,behaviour:'patrol',run:[0,1],direction:1,due:0});observe(s);
-  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:1});
+  expect(advance(s,.1)).toEqual([{type:'alert',kind:'rat'}]);
+  expect([g.at,s.act.type]).toEqual([1,'idle']);
+  expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:1});
   expect(s.act.type).toBe('fight');expect(g.foes.every(f=>Number.isInteger(f.step))).toBe(true);
 });
 it('stores drops at their source after moving and reloading',()=>{
@@ -70,7 +72,7 @@ it('keeps a kill drop on the defeated enemy and an overflow on its crate through
   g.foes=[{...g.foes[0],step:4,hp:1,maxHp:1}];s.rooms[1].loot=['pot'];
   issue(s,{type:'go',room:1});advance(s,5);
   const drop=s.hero.items.find(i=>i.source?.kind==='foe')!;
-  expect([s.hero.step,drop.step]).toEqual([0,3]);
+  expect([s.hero.step,drop.step]).toEqual([1,4]);
   for(let n=0;n<36;n++) {
     const ring=grant(s,'ring');
     expect(issue(s,{type:'pickUp',item:ring.id})).toBeNull();runWalk(s);
@@ -80,7 +82,7 @@ it('keeps a kill drop on the defeated enemy and an overflow on its crate through
   s.gifts.crates.push({id,room:1,step:7,tier:'common',def:'ribbon',pending:false,opened:false});
   expect(issue(s,{type:'openCrate',crate:id})).toBeNull();advance(s,4);
   const copy=JSON.parse(JSON.stringify(s)) as GameState;
-  expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(3);
+  expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(4);
   expect(copy.hero.items.find(i=>i.source?.kind==='crate')?.step).toBe(7);
   expect(issue(copy,{type:'openCrate',crate:id})).toBe('outOfReach');
 });
@@ -135,7 +137,7 @@ it('a failed look learns nothing and can be repeated at once for six stamina',()
   expect(events.some(e=>e.type==='scouted')).toBe(true);
   expect([s.hero.scoutUses,s.hero.stamina,s.time]).toEqual([2,100-2*RULES.scoutCost,0]);
 });
-it('requires the tent for rest, ends it on walking and keeps a patrol outside camp',()=>{
+it('requires the tent for rest, ends it on walking and lets a patrol interrupt camp',()=>{
   const s=openDoorFloor(4),r=s.rooms[0],g=s.groups[0];s.groups=[];
   s.hero.hp=8;s.hero.stamina=10;advance(s,2);expect([s.hero.hp,s.hero.stamina]).toEqual([8,10]);
   expect(issue(s,{type:'rest',room:0})).toBeNull();runWalk(s);expect(s.act.type).toBe('rest');
@@ -144,8 +146,8 @@ it('requires the tent for rest, ends it on walking and keeps a patrol outside ca
   const hp=s.hero.hp;advance(s,1);expect(s.hero.hp).toBe(hp);
   issue(s,{type:'rest',room:0});runWalk(s);
   Object.assign(g,{at:1,from:1,behaviour:'patrol',run:[1,0],direction:1,due:0});s.groups=[g];
-  expect(advance(s,.1)).not.toContainEqual({type:'walkIn',room:0});
-  expect(g.at).toBe(1);expect(s.act.type).toBe('rest');
+  expect(advance(s,.1)).toContainEqual({type:'walkIn',room:0});
+  expect(g.at).toBe(0);expect(s.act.type).toBe('fight');
 });
 
 it('keeps resting through pack orders and only walks for a pickup away from the tent',()=>{

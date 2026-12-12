@@ -46,6 +46,7 @@ export const RULES = {
   step: 0.1, // seconds per simulation step
   steps: 8,
   engage: 3,
+  noticeBase: 6, noticePerStep: .5, noticeFall: 10, chaseStep: .5, lostSign: 1,
   walkTime: 3, // seconds to cross into the next room
   containers: { bare: 0, ordinary: 2, cluttered: 5 },
   searchTime: 6,

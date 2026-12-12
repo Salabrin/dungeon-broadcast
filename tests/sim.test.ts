@@ -105,7 +105,7 @@ describe('stamina and rest', () => {
 });
 
 describe('rewards', () => {
-  it('keeps the first kill through knockout, then pays the surviving foe and room win once', () => {
+  it('keeps the first kill through knockout, then pays the whole group and room win once', () => {
     const s=openDoorFloor(9), room=neighbours(s,s.hero.at)[0]!.room;
     const g=groupAt(s,room.id)!;
     s.groups=[g]; g.behaviour='sit';
@@ -117,7 +117,7 @@ describe('rewards', () => {
     const lost=advance(s,RULES.walkTime+RULES.roundTime);
     expect(s.act.type).toBe('ko'); expect(g.foes.map(f=>f.hp)).toEqual([0,8]);
     expect(lost.filter(e=>e.type==='kill').map(e=>e.kind)).toEqual(['rat']);
-    expect(s.hero.xp).toBe(4);
+    expect(s.hero.xp).toBe(0);
     expect(lost.filter(e=>e.type==='fightWon' || e.type==='loot')).toHaveLength(0);
     advance(s,RULES.koTime+1);
     issue(s,{type:'go',room:room.id});
@@ -138,14 +138,14 @@ describe('rewards', () => {
     groupAt(s,target.id)!.behaviour = 'sit';
     groupAt(s,target.id)!.foes = [{ kind: 'warden', level: 8, hp: 500, maxHp: 500, atk: 40, xp: 1 }];
     issue(s, { type: 'go', room: target.id });
-    advance(s, 30);
+    advance(s, 18);
     expect(s.stats.knockouts).toBe(1);
     expect(s.rooms[s.hero.at]!.camp).toBe(true);
     expect(foesAt(s,target.id)[0]!.hp).toBe(500);
     expect(target.knowledge).not.toBe('cleared');
     foesAt(s,target.id)[0]!.hp = 1;
     target.loot = ['pot'];
-    advance(s, 60);
+    advance(s, 5);
     issue(s, { type: 'go', room: target.id });
     advance(s, 30);
     expect(target.knowledge).toBe('cleared');

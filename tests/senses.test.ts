@@ -86,7 +86,7 @@ it.each([
     openRubble(s);
   observe(s);
   const before=structuredClone(s.rooms);
-  expect(advance(s,0.1)).toEqual(expected.map(room=>({type:'rustle',room})));
+  expect(advance(s,0.1)).toEqual([...(from<=2?[{type:'alert',kind:'squatter'}]:[]),...expected.map(room=>({type:'rustle',room}))]);
   for (const id of expected) expect(s.rooms[id]).toEqual(before[id]);
 });
 
@@ -108,7 +108,8 @@ it('keeps a hidden link out of all senses and routes until a search opens it for
   expect(b.visible).toBe(true);
   expect(hearing(s)).toContain(b.id);
   expect(route(s,a.id,b.id)).toEqual([b.id]);
-  advance(s,2);
+  advance(s,2);expect(hunter.hunting).toBe(true);
+  advance(s,8);
   expect(hunter.at).toBe(a.id);
   expect(s.act.type).toBe('fight');
 });

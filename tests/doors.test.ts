@@ -90,19 +90,25 @@ function pursuer(kind:string,count:number,edgeKind:'door'|'ladder'='door'){
   const group=createGame(7).groups[0];
   group.foes=Array.from({length:count},()=>({...group.foes[0],kind}));
   Object.assign(group,{at:b.id,home:b.id,from:b.id,behaviour:'hunt',hunting:true,trail:a.id,due:0});
+  group.foes.forEach(f=>f.step=edgeStep(b,a));
   s.groups=[group];return {...f,group};
 }
 it.each(['door','ladder'] as const)('hunter notice and excavation noise stop at the shut %s',kind=>{
   const {s,e,group}=pursuer('imp',1,kind);
   group.hunting=false;delete group.trail;
   hearExcavation(s);advance(s,.1);expect(group.hunting).toBe(false);expect(group.at).toBe(e.b);
-  e.door!.state='open';group.due=s.time;advance(s,.1);expect(group.at).toBe(e.a);
+  e.door!.state='open';group.due=s.time;advance(s,.1);
+  if(kind==='door') expect(s.act.type).toBe('fight');
+  else {
+    expect(group.hunting).toBe(true);
+    advance(s,2.5);expect([group.at,group.ladder?.rung,s.act.type]).toEqual([e.b,5,'fight']);
+  }
 });
-it('a hunter comes through a still-open leaf during a close',()=>{
+it('a hunter makes contact across a still-open leaf during a close',()=>{
   const {s,e,group,order}=pursuer('hound',1);
-  e.door!.state='open';group.due=.5;
+  e.door!.state='open';group.due=.5;group.foes[0].step=4;
   expect(order('close')).toBeNull();advance(s,.75);
-  expect([group.at,s.act.type,e.door!.state,s.swing]).toEqual([s.hero.at,'fight','open',undefined]);
+  expect([group.at,s.act.type,e.door!.state,s.swing]).toEqual([e.b,'fight','open',undefined]);
 });
 it('peeping uses the existing noticed roll and opens on contact',()=>{
   const {s,a,b,e}=pursuer('rat',1);
@@ -112,9 +118,9 @@ it('peeping uses the existing noticed roll and opens on contact',()=>{
 });
 it('patrol reverses while a pursuing imp opens and leaves the door open',()=>{
   const {s,a,b,e,group}=pursuer('rat',1);
-  Object.assign(group,{behaviour:'patrol',run:[b.id,a.id],direction:1});
+  Object.assign(group,{behaviour:'patrol',hunting:false,run:[b.id,a.id],direction:1});
   advance(s,.1);expect([group.at,group.direction]).toEqual([b.id,-1]);
-  group.behaviour='hunt';group.foes[0].kind='imp';group.due=s.time;advance(s,.1);
+  group.behaviour='hunt';group.hunting=true;group.foes[0].kind='imp';group.due=s.time;advance(s,.1);
   expect([group.at,e.door!.state]).toEqual([a.id,'open']);
 });
 it.each([1,2])('charges each of %i living attackers against boards then the leaf',count=>{
@@ -147,13 +153,17 @@ it.each([false,true])('searches one other exit from the last sighting; found=%s,
   s.edges=[[1,2],[2,3],[2,4],[3,5],[4,5]].map(([a,b])=>({a,b,kind:'door',door:{state:'shut',hp:10}}));
   for(const r of s.rooms) r.camp=r.exit=r.sealed=false;
   s.hero.at=5;
-  advance(s,.1);expect(group.at).toBe(2);
+  advance(s,1.6);expect(group.at).toBe(2);
   const copy=structuredClone(s);
-  advance(s,8);advance(copy,8);expect(s).toEqual(copy);
+  advance(s,4);advance(copy,4);expect(s).toEqual(copy);
   expect([3,4]).toContain(group.at);expect(group.searchRoom).toBe(group.at);
-  if(found) edgeBetween(s,group.at,5)!.door!.state='open';
-  advance(s,8);
-  if(found) {expect(group.at).toBe(5);expect(group.hunting).toBe(true);}
+  if(found) {
+    const link=edgeBetween(s,group.at,5)!; link.door!.state='open';
+    s.rooms[5].col=s.rooms[group.at].col+1;
+    for(const r of [s.rooms[3],s.rooms[4]]) if(r.id!==group.at) r.col=10;
+  }
+  advance(s,4.5);
+  if(found) {expect(group.at).toBe(5);expect(s.act.type).toBe('fight');}
   else {expect(group.hunting).toBe(false);advance(s,8);expect(group.at).toBe(1);}
 });
 
@@ -162,10 +172,11 @@ it('resumes the chase on entering the randomly chosen room if she is behind its 
   Object.assign(g,{at:2,home:1,from:1,trail:2,hunting:true,due:0,behaviour:'hunt'});
   s.edges=[[1,2],[2,3],[2,4]].map(([a,b])=>({a,b,kind:'door',door:{state:'shut',hp:10}}));
   for(const r of s.rooms) r.camp=r.sealed=r.exit=false;
-  const replay=structuredClone(s);replay.hero.at=5;advance(replay,.1);
+  const replay=structuredClone(s);replay.hero.at=5;advance(replay,1.6);
   s.hero.at=replay.groups[0].at;
-  advance(s,.1);
-  expect([g.at,g.trail,g.hunting,g.searchRoom,s.act.type]).toEqual([s.hero.at,s.hero.at,true,undefined,'fight']);
+  advance(s,1.7);
+  expect([g.at,g.trail,g.hunting,g.searchRoom]).toEqual([s.hero.at,s.hero.at,true,undefined]);
+  advance(s,.5);expect([g.engaged,s.act.type]).toEqual([true,'fight']);
 });
 
 it('remembers a real sighting while Mara closes two doors and moves out of the last known room',()=>{
@@ -177,18 +188,18 @@ it('remembers a real sighting while Mara closes two doors and moves out of the l
   s.groups=[hunter];hunter.foes=[{...hunter.foes[0],kind:'imp'}];
   Object.assign(hunter,{at:0,home:0,from:0,behaviour:'hunt',hunting:false,due:0});
   observe(s);advance(s,.1);
-  expect([hunter.at,hunter.trail]).toEqual([1,2]);
+  expect([hunter.at,hunter.trail,hunter.lastStep]).toEqual([0,2,0]);
   expect(issue(s,{type:'edge',from:2,to:1,method:'close'})).toBeNull();advance(s,.75);
   expect(issue(s,{type:'go',room:3,step:0})).toBeNull();advance(s,3.1);
   expect(s.hero.at).toBe(3);
   expect(issue(s,{type:'edge',from:3,to:2,method:'close'})).toBeNull();advance(s,.75);
   expect(edgeBetween(s,2,1)!.door!.state).toBe('shut');
-  advance(s,3.4);
+  advance(s,1.5);
   expect([hunter.at,hunter.trail,s.stats.lostChases]).toEqual([2,2,1]);
   expect(edgeBetween(s,2,1)!.door!.state).toBe('open');
-  const replay=structuredClone(s);advance(s,8);advance(replay,8);
+  const replay=structuredClone(s);advance(s,4);advance(replay,4);
   expect(s).toEqual(replay);expect([3,4]).toContain(hunter.at);
-  if(hunter.at===s.hero.at) expect([hunter.trail,s.act.type]).toEqual([3,'fight']);
+  if(hunter.at===s.hero.at) expect([hunter.engaged,s.act.type]).toEqual([true,'fight']);
   else {advance(s,24);expect([hunter.hunting,hunter.at]).toEqual([false,0]);}
 });
 
@@ -207,17 +218,17 @@ it('spends a crate on starting boards and shuts the open leaf only when they fin
 
 it('lets a hunter interrupt boarding through the still-open door',()=>{
   const {s,e,group,order}=pursuer('hound',1);
-  e.door!.state='open';group.due=.5;
+  e.door!.state='open';group.due=.5;group.foes[0].step=4;
   const crates=s.hero.supplies;
   expect(order('build')).toBeNull();
   advance(s,.6);
   expect([group.at,s.act.type,e.door!.state,e.barricade,s.hero.supplies])
-    .toEqual([s.hero.at,'fight','open',undefined,crates-RULES.barricadeCost]);
+    .toEqual([e.b,'fight','open',undefined,crates-RULES.barricadeCost]);
 });
 
 it.each(['door','hatch','barricade'] as const)('reports the actual %s when a visible patrol turns',barrier=>{
   const {s,a,b,e,group}=pursuer('rat',1,barrier==='hatch'?'ladder':'door');
-  Object.assign(group,{behaviour:'patrol',run:[b.id,a.id],direction:1,estimate:[1,1]});
+  Object.assign(group,{behaviour:'patrol',hunting:false,run:[b.id,a.id],direction:1,estimate:[1,1]});
   if(barrier==='barricade') e.barricade={};
   Object.assign(b,{visible:true,scouted:true,knowledge:'scouted'});
   const turn=advance(s,.1).find(event=>event.type==='patrolTurn');

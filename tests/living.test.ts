@@ -28,8 +28,9 @@ describe('a living floor', () => {
     expect(s.rooms.filter(r => r.sealed).every(r => !r.visible)).toBe(true);
   });
 
-  it('keeps patrols, sitters and occupied or forbidden rooms legal for ten minutes', () => {
+  it('keeps unalerted patrols, sitters and occupied rooms legal for ten minutes', () => {
     const s = openDoorFloor(7);
+    s.hero.at=s.rooms.find(r=>r.sealed)!.id;
     const moved = new Set<number>();
     for (let i = 0; i < 600; i++) {
       advance(s, 1);
@@ -55,7 +56,8 @@ describe('a living floor', () => {
     s.groups = [g];
     g.at = g.home = 8;
     s.hero.at = 6;
-    advance(s,8);
+    advance(s,8);expect(g.hunting).toBe(true);expect(g.at).toBe(8);
+    advance(s,2);
     expect(g.at).toBe(7);
     s.hero.at = 0;
     advance(s,592);
@@ -72,7 +74,7 @@ describe('a living floor', () => {
     s.hero.step=s.rooms[2].containerSteps[0];
     expect(issue(s,{type:'search',room:2})).toBeNull();
     const events = advance(s,1);
-    expect(events.map(e => e.type)).toEqual(['walkIn','hurt','viewers']);
+    expect(events.map(e => e.type)).toEqual(['alert','walkIn','hurt','viewers']);
     expect(s.rooms[2]!.searched).toBe(false);
     expect(s.hero.searchUses).toBe(0);
     expect(s.act.type).toBe('fight');

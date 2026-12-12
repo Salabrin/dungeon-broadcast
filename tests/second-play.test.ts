@@ -51,13 +51,13 @@ it('climbs to a shut lid in the lower room, peeps and opens there, then crosses'
   issue(s,{type:'edge',from:20,to:1,method:'open'});advance(s,.75);expect(atTop(s,1)).toBe(true);
   issue(s,{type:'go',through:20,room:1,step:8});until();expect([s.hero.at,s.hero.ladder]).toEqual([1,undefined]);
 });
-it('walks to an idle visitor, allows retreat, resets on departure and re-engages a stopped retreat',()=>{
+it('walks to an idle visitor, allows retreat, re-engages across a clear threshold and re-engages a stopped retreat',()=>{
   const s=cleared(),g=createGame(2).groups[0];s.groups=[g];g.at=g.from=1;g.behaviour='sit';g.foes.forEach(f=>f.step=4);
-  s.hero.at=1;s.hero.step=0;advance(s,.3);expect(g.foes[0].step).toBe(4);
+  s.hero.at=1;s.hero.step=0;advance(s,8.4);expect(g.foes[0].step).toBe(4);
   advance(s,.1);expect([g.foes[0].step,s.act.type]).toEqual([3,'fight']);
   s.hero.step=3;issue(s,{type:'go',room:0,step:8});advance(s,.1);expect(s.act.type).toBe('walk');
   const copy=structuredClone(s);issue(copy,{type:'stop'});advance(copy,.1);expect(copy.act.type).toBe('fight');
-  advance(s,2);expect(s.hero.at).toBe(0);expect(g.foes[0].step).toBe(4);
+  advance(s,2);expect(s.hero.at).toBe(0);expect(g.notice).toBe(0);expect(s.act.type).toBe('fight');
 });
 it('rolls on an independent stream, once per container in near order and awards at most one practice',()=>{
   for(let skill=0;skill<4;skill++)for(let seed=1;seed<=30;seed++){
@@ -87,7 +87,7 @@ it('shows the same enemy level from the doorway and inside without changing noti
   expect(room.memory.foes).toEqual(g.foes);expect(remote).not.toBeNull();expect(s.act.type).toBe('idle');
   s.hero.at=1;observe(s);expect(readLevel(s,room,g.foes[0])).toEqual(remote);expect(costs()).toEqual(before);
 });
-it('intercepts the ladder-to-far-door crossing and finds a hero waiting below a shut lid',()=>{
+it('intercepts the ladder-to-far-door crossing and loses sight beneath a shut lid',()=>{
   const s=cleared(),g=createGame(2).groups[0];g.at=g.from=1;g.behaviour='sit';g.foes.forEach(f=>f.step=4);
   s.groups=[g];s.hero.at=20;s.hero.step=8;
   expect(issue(s,{type:'go',through:1,room:0,step:8})).toBeNull();
@@ -101,5 +101,5 @@ it('intercepts the ladder-to-far-door crossing and finds a hero waiting below a 
   c.edges=c.edges.filter(e=>!(e.a===from && e.b===20 || e.b===from && e.a===20));
   c.edges.push({a:from,b:20,kind:'door'});
   Object.assign(hunter,{at:from,from,home:from,behaviour:'patrol',run:[from,20],direction:1,due:0});
-  c.groups=[hunter];advance(c,.1);expect([c.hero.at,c.act.type,hunter.at]).toEqual([20,'fight',20]);
+  c.groups=[hunter];advance(c,.1);expect([c.hero.at,c.act.type,hunter.at]).toEqual([20,'idle',20]);expect(hunter.notice ?? 0).toBe(0);
 });

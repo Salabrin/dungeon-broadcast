@@ -90,9 +90,10 @@ export function onRetreat(s: GameState, events: GameEvent[]) {
 }
 
 function startFight(s: GameState, events: GameEvent[], room: number, blind: boolean) {
-  const foes = foesAt(s, room).filter(f => f.hp > 0);
+  const participants=s.groups.filter(g=>g.engaged);
+  const foes = (participants.length ? participants.flatMap(g=>g.foes) : foesAt(s,room)).filter(f=>f.hp>0);
   if (!foes.length) return;
-  s.viewers.fight = {gap:Math.max(...foes.map(f => f.level)) - s.hero.level,
+  s.viewers.fight = participants[0]?.payout ?? {gap:Math.max(...foes.map(f => f.level)) - s.hero.level,
     boss:foes.some(f => f.kind === BOSS.kind), blind};
   for (const {kind} of foes) {
     if (s.viewers.kinds.includes(kind)) continue;
@@ -151,11 +152,15 @@ export function updateViewers(s: GameState, events: GameEvent[], first: number, 
   for (let i = first, end = events.length; i < end; i++) {
     const e = events[i]!;
     switch (e.type) {
-      case 'enter': case 'noticed': case 'walkIn':
+      case 'enter': case 'noticed': case 'walkIn': case 'joined':
         startFight(s, events, e.room, e.type === 'enter' && e.blind);
         if (e.type === 'noticed') change(s, events, e.room, V.spotted, ['spotted']);
         break;
-      case 'fightWon': wonFight(s, events, e.room); break;
+      case 'fightWon':
+        if(e.payout) v.fight=e.payout;
+        wonFight(s,events,e.room);
+        v.fight=s.groups.find(g=>g.engaged)?.payout ?? null;
+        break;
       case 'ko':
         if (s.stats.knockouts===1 && worn(s,'encoreRing') && v.count>V.entry)
           change(s,events,s.hero.at,0,['ko'],undefined,Infinity,['encoreRing']);
