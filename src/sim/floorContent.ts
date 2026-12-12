@@ -14,5 +14,5 @@ export const fillTables={
   loot:yes(RULES.draughtLootChance), search:yes(RULES.draughtSearchChance),
   shut:yes(RULES.shutChance), hatch:[{give:true,weight:1}],
   tier:even([0,1]),
-  span:even([0,1]), side:even([-1,1]),
+
 } as const;

@@ -57,6 +57,7 @@ export interface Sighting {
 }
 
 export interface Room {
+  height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
   containerSteps: number[];
   campStep: number;
@@ -113,6 +114,7 @@ export interface BarrierAttack { started?:number; hunter:RoomId; from:RoomId; re
 export interface Door { state:'open'|'shut'|'broken'; hp:number; attack?:BarrierAttack }
 
 export interface Edge {
+  way?:import('./geometry').Way;
   door?: Door;
   /** Display history. Absent on built passages and on saves from before P1.3. */
   brokenThrough?: true;

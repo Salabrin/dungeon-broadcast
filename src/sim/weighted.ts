@@ -8,7 +8,7 @@ export type Table<T> = readonly ({
 } & ({give:T} | {table:Table<T>}))[];
 
 export const value = (w:Weight) => typeof w==='number' ? w : RULES.weights[w];
-export const even = <T>(items:readonly T[]):Table<T> => items.map(give=>({give,weight:1}));
+export const even = <T>(items:readonly T[]) => items.map(give=>({give,weight:1}));
 export function draw<T>(rng:Rng, table:Table<T>, room?:Context):T {
   const eligible=table.filter(e=>value(e.weight)>0 && (!e.when || room && e.when(room)));
   const total=eligible.reduce((sum,e)=>sum+value(e.weight),0);
