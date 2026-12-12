@@ -151,14 +151,18 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'floorDrop': case 'rustle': case 'noRoom': return null;
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
     case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
-    case 'walkIn': return ['Movement at the door! Something has come into the room.', 'bad'];
+    case 'walkIn': return ['An enemy catches Mara.', 'bad'];
+    case 'alert': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' is starting to notice Mara.', 'gold'];
+    case 'coming': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' is coming for Mara!', 'bad'];
+    case 'lost': return [(e.kind?'The '+FOE[e.kind][0].toLowerCase():'Something')+' lost her trail.', ''];
+    case 'joined': return ['Another group joins the fight!', 'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
     case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
     case 'drank': return ['Mara drinks the '+ITEM[e.item]+'.','good'];
     case 'pouch': return ['Found a side pouch. Two more columns are open.','gold'];
     case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind, e.foes) + '.', e.blind ? 'bad' : ''];
     case 'hit': return ['Mara hits the ' + FOE[e.kind]![0].toLowerCase() + ' for ' + e.dmg + '.', ''];
-    case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + '). +' + e.xp + ' experience.', 'good'];
+    case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + ').' + (e.xp?' +' + e.xp + ' experience.':''), 'good'];
     case 'hurt': return ['Mara takes ' + e.dmg + ' damage.', 'bad'];
     case 'clear': return [e.empty ? 'The ' + roomName(e.room) + ' is empty. Cleared.' : 'The ' + roomName(e.room) + ' is cleared.', 'good'];
     case 'loot': return [foundName(e.item) + ' landed on the floor.', 'gold'];
@@ -235,6 +239,7 @@ export const walls = {
 };
 
 export const creatureCard = {
+  chasing:'!', lost:'?', sees:(n:number)=>'Sees '+n+' steps',
   unknown:'Something is here', seen:'Seen through the opening', scout:'Scout this room to identify it.',
   behaviour:{sit:'Guards its room.',patrol:'Patrols a route between rooms.',hunt:'Follows sight and noise.'},
   health:'Health',attack:'Attack',xp:'Experience',compare:'Against Mara',

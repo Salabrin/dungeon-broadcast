@@ -142,3 +142,13 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 #camp-reason{left:50%;transform:translateX(-50%);display:none;pointer-events:none}
 #camp-control:is(:hover,:focus-within) #camp-reason:not(:empty){display:block}
 @media(max-width:600px){#camp-reason{left:0;transform:none}}
+
+.notice-sign{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%);background:#10151cf5;border-radius:50%;width:28px;height:22px;text-align:center;color:#f7c462;box-shadow:0 1px 3px #0009}
+.notice-sign.at-edge{outline:1px solid currentColor}
+.notice-sign svg{margin-top:2px;fill:currentColor}
+.notice-sign path{fill:#222831;stroke:currentColor;stroke-width:2.2;stroke-dasharray:var(--seen) 100}
+.notice-sign svg{background:radial-gradient(ellipse 12px 7px at center,#646976 90%,transparent)}
+.notice-sign b{font:bold 19px/22px system-ui}
+.notice-sign:not([data-state=eye]){width:22px}
+.notice-sign:not([data-state=eye]) svg{display:none}
+.notice-sign[data-state=chase]{background:#ff8d7c;color:#211617}

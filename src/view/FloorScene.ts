@@ -7,7 +7,7 @@ import {stepAt,stepX} from './roomScale';
 import { RoomArt, containerTypes } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, groupAt, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -81,6 +81,7 @@ export class FloorScene extends Phaser.Scene {
   private actors!: Phaser.GameObjects.Graphics;
   private art!: RoomArt;
   private tired=exhaustionBadge();
+  private signs:HTMLElement[]=[];
   private plates:Phaser.GameObjects.Text[]=[];
   private plateCount=0;
   private occupied: {x:number; y:number; halfWidth:number; height:number; actor?:boolean}[] = [];
@@ -495,30 +496,47 @@ export class FloorScene extends Phaser.Scene {
       const goal=s.rooms[s.act.path.at(-1) ?? s.hero.at]!;
       g.lineStyle(2,C.accent,.9).strokeEllipse(roomX(goal)+stepX(s.act.targetStep ?? 4),groundY(goal)-1,17,6);
     }
+    const heads=new Map<Group,{x:number;y:number}>();
+    const fighting=s.groups.filter(g=>g.engaged).flatMap(g=>g.foes.filter(f=>f.hp>0));
     for (const room of s.rooms) {
       if(!room.memory.present) continue;
-      const group=room.inSight ? groupAt(s,room.id) : undefined;
-      const fight=room.id===s.hero.at && s.act.type==='fight';
-      const from=group && s.rooms[group.from]!.inSight && knowsContents(s.rooms[group.from]!) ? s.rooms[group.from]! : room;
-      const k=group ? Math.min(1,(s.time-group.movedAt)/2) : 1;
-      const ox=Phaser.Math.Linear(roomX(from),roomX(room),k);
-      const ground=Phaser.Math.Linear(groundY(from),groundY(room),k);
-      const foes=group?.foes ?? room.memory.foes;
-      foes.forEach((foe,i)=>{
+      const members=room.inSight?s.groups.filter(group=>group.at===room.id)
+        .flatMap(group=>group.foes.map(foe=>({foe,group}))) :
+        room.memory.foes.map(foe=>({foe,group:undefined}));
+      members.forEach(({foe,group},i)=>{
         if(foe.hp<=0) return;
+        const fight=!!group?.engaged;
+        const from=group && !fight && !group.hunting && !group.returning &&
+          s.rooms[group.from].inSight && knowsContents(s.rooms[group.from])?s.rooms[group.from]:room;
+        const k=group ? Math.min(1,(s.time-group.movedAt)/2) : 1;
+        const ox=Phaser.Math.Linear(roomX(from),roomX(room),k);
+        const floor=group?.ladder?Phaser.Math.Linear(groundY(room),groundY(s.rooms[group.ladder.to]),group.ladder.rung/RULES.steps)
+          :Phaser.Math.Linear(groundY(from),groundY(room),k);
         const idle=ox+stepX(foe.step ?? RULES.steps/2)+i*9;
-        const side=idle>=hero.x?1:-1;
-        const x=fight?Phaser.Math.Linear(idle,hero.x+side*(26+i*22),Math.min(1,(s.time-(this.fightStart ?? s.time))/.4)):idle;
+        const slot=fighting.indexOf(foe), side=idle>=hero.x?1:-1;
+        const progress=fight?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
+        const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
+        const ground=Phaser.Math.Linear(floor,hero.y,progress);
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(foe.kind)*1.15;
         const hover=this.ink('foe-'+room.id+'-'+i);
         const scale=1.15*(1+(this.reducedMotion.matches?0:hover*.1));
         const parts=foeParts(foe.kind);
         if(hover) {
+          if(group && !group.ladder) {
+            const end=(dir:number)=>{
+              const p=floorReach(s,room.id,foe,dir);
+              return roomX(s.rooms[p.room])+stepX(p.step);
+            };
+            const a=end(-1),b=end(1),y=groundY(room)-4;
+            g.lineStyle(9,0x121720,.9).lineBetween(a,y,b,y);
+            g.lineStyle(3,C.accent).lineBetween(a,y,b,y);
+            for(const edge of [a,b]) g.lineBetween(edge,y-8,edge,y+5);
+          }
           const ink=parts.map(p=>({...p,c:0xffe1a2}));
           for(let i=0;i<8;i++) this.parts(g,ink,x+1.5*Math.cos(i*Math.PI/4),ground+1.5*Math.sin(i*Math.PI/4),scale,alpha);
         }
-        this.parts(g,parts,x,ground,scale,alpha,fight && this.flash.has('foe:'+i));
+        this.parts(g,parts,x,ground,scale,alpha,fight && this.flash.has('foe:'+slot));
         if(fight) this.bar(g,x,ground-height-7,36,foe.hp/foe.maxHp,C.bad);
         const level=readLevel(s,room,foe);
         const label=level ? level[0]===level[1] ? String(level[0]) : level.join('–') : '?';
@@ -533,9 +551,11 @@ export class FloorScene extends Phaser.Scene {
         plate.setPosition(x,top).setColor(colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
-        this.things.unshift({key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:FOE[foe.kind]![0],order:{type:'go',room:room.id,step:foe.step ?? 4}});
+        if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
+        this.things.unshift({detail:cardText.sees(seesSteps(foe.kind)),labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:FOE[foe.kind]![0],order:{type:'go',room:room.id,step:foe.step ?? 4}});
       });
     }
+    this.drawNotice(s,heads);
     for(let i=this.plateCount;i<this.plates.length;i++) this.plates[i]!.setVisible(false);
     // The hero.
     const p = this.heroPos(s);
@@ -593,6 +613,54 @@ export class FloorScene extends Phaser.Scene {
     this.bar(g, p.x, top + 7, 46, h.stamina / staminaLimit(s), C.accent);
 
   }
+
+  // Screen-sized marks stay legible at either zoom. A remembered
+  // silhouette never anchors a live warning.
+  private drawNotice(s:GameState,heads:Map<Group,{x:number;y:number}>) {
+    const cam=this.cameras.main, w=cam.width, h=cam.height;
+    const used:{x:number;y:number}[]=[];
+    const hero=this.heroPos(s);
+    for(const group of s.groups) {
+      if(group.engaged) continue;
+      const lost=group.lostAt!==undefined && s.time-group.lostAt<RULES.lostSign;
+      if(!lost && !group.hunting && !group.notice) continue;
+      const room=s.rooms[group.at], head=heads.get(group);
+      const p=head && this.project(head);
+      let x=p?.x ?? 0,y=(p?.y ?? 0)-14;
+      const edge=!p || x<16 || x>w-16 || y<14 || y>h-14;
+      if(edge) {
+        if(lost) continue;
+        const dx=roomX(room)+stepX(lead(group).step ?? RULES.steps/2)-hero.x;
+        const dy=groundY(room)-hero.y;
+        if(Math.abs(dx)>=Math.abs(dy)) {
+          x=dx<0?19:w-19;y=h/2;
+        } else {x=w/2;y=dy<0?17:h-17;}
+      }
+      while(used.some(a=>Math.abs(x-a.x)<30 && Math.abs(y-a.y)<24)) {
+        if(edge && x!==w/2) y+=26;
+        else x+=32;
+      }
+      let mark=this.signs[used.length];
+      if(!mark) {
+        mark=document.createElement('div');
+        mark.className='notice-sign';
+        mark.innerHTML='<svg width="26" height="18" viewBox="0 0 26 18"><path d="M2 9Q13 -5 24 9Q13 23 2 9Z" pathLength="100"/><circle cx="13" cy="9" r="3"/></svg><b></b>';
+        this.map.append(mark);this.signs.push(mark);
+      }
+      const state=lost?'lost':group.hunting?'chase':'eye';
+      if(mark.dataset.state!==state) {
+        mark.dataset.state=state;
+        mark.lastElementChild!.textContent=lost?cardText.lost:group.hunting?cardText.chasing:'';
+      }
+      mark.hidden=false;
+      mark.classList.toggle('at-edge',edge);
+      mark.style.setProperty('--seen',String(100*(group.notice ?? 0)));
+      mark.style.left=x+'px';mark.style.top=y+'px';
+      used.push({x,y});
+    }
+    for(let i=used.length;i<this.signs.length;i++) this.signs[i].hidden=true;
+  }
+
 
   // ---------- feedback ----------
 
