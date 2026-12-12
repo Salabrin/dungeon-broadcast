@@ -19,3 +19,9 @@ Reviewed 2026-12-12 at `a09304b` on `stage/p1.7-line-of-sight`, against the [bri
 ## Verdict
 
 Not built yet: three tests are red. [FIX-1](FIX-1.md) is two changes to the automated players and no change to the game. Playable now on the play link.
+
+## Fix round 1, reviewed (2026-12-12, at `87a28b8`)
+
+Two commits: the automated players and one test's time allowance (`1c13654`), then the note and bot report. No file of the game changed. Checked here: build clean, footer `87a28b8 (2026-12-12 14:28 UTC)`; 275 of 275 tests; `bot 30` line for line the builder's "After" block. Careful, bold, hands, tool and builder finish 30 of 30; rush 2 of 30, unchanged. Careful ends on 135.6 viewers, bold on 194.1. No captures, as the fix note said: nothing drawn changed. Published to the play link.
+
+**Verdict: built.** Not played by Gilad yet. Finding 4 above is still for his eye.

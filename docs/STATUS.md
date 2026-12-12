@@ -4,9 +4,9 @@ Updated 2026-12-12. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, came back the same day and is [reviewed](stages/P1.7/REVIEW.md): playable, three tests red because the automated players loop at a rest ([FIX-1](stages/P1.7/FIX-1.md) is with the builder).
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is built and [reviewed](stages/P1.7/REVIEW.md) with its fix round 1 (275 of 275 tests, every careful floor finished); not played by him yet.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.7, footer stamp `a09304b (2026-12-12 10:37 UTC)`, branch `stage/p1.7-line-of-sight`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.7, footer stamp `87a28b8 (2026-12-12 14:28 UTC)`, branch `stage/p1.7-line-of-sight`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
@@ -32,7 +32,7 @@ P1.7: stand in a long open line from an enemy and watch its eye fill; run and sh
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- P1.7 fix round 1 (bots only), then his play. Then [P1.8](stages/P1.8/NOTE.md), the floor generator (reworked on the [generation research](reference/RESEARCH-2026-12-12-generation.md); the prompt waits for P1.7's fix round), then what is in a room, holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- His play of P1.7. [P1.8](stages/P1.8/NOTE.md), the floor generator (reworked on the [generation research](reference/RESEARCH-2026-12-12-generation.md); prompt given 2026-12-12, branch cut from P1.7 at `87a28b8`), then what is in a room, holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
