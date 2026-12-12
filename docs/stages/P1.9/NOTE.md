@@ -6,7 +6,7 @@ Builder: Codex. Branch `stage/p1.9-workbench`, cut from `stage/p1.8-floor-genera
 
 His ask (his): "I need a proper tool to evaluate and tune map generation. I need a way to see the full generated map, and be able to zoom in and out, and I need a properly ui/ux'd dev menu for tuning the various values... Same goes for tools to view and tune enemy types and properties, equipment types and properties, character starting and additional stats, etc. Let's just make a good dev menu here for me."
 
-This stage is the floor half. Enemies, equipment, the character, every other rule and a run of the automated players are the next stage, unless his card of 2026-12-12 says to build them together; the planner will say before the prompt goes out.
+This stage is the floor half, by his pick of 2026-12-12, "Two stages, the floor first". Enemies, equipment, the character, every other rule and a run of the automated players are the next stage.
 
 **No play rule changes in this stage.** With no tuning set applied the game, the tests and the automated players behave exactly as on the branch's starting commit.
 

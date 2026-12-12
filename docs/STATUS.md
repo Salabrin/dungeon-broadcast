@@ -37,7 +37,7 @@ The play link is as he played it on 2026-12-12; fix round 2 is not in it yet. Un
 ## Waiting on the director
 
 - His list of issues from playing P1.6.
-- Two cards of 2026-12-12: how the hunch roll is shown ([mock](reference/RESEARCH-2026-12-12-hunch-roll.md)) and how the workbench is staged ([mock](reference/RESEARCH-2026-12-12-dev-workbench.md)).
+- A card of 2026-12-12: how the hunch roll is shown ([mock](reference/RESEARCH-2026-12-12-hunch-roll.md)).
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
