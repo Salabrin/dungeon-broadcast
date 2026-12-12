@@ -203,3 +203,25 @@ it('counts both groups attacking a shared barricade without issuing a second war
   expect(advance(s,1.1).filter(e=>e.type==='attackStart')).toHaveLength(1);
   expect(s.edges[0].barricade?.hp).toBeCloseTo(18);
 });
+
+it.each(['retreat','ko'])('keeps a paid win through %s, reload and a rematch with the survivors',outcome=>{
+  const {s}=arena();
+  advance(s,1.4);
+  if(outcome==='ko') s.hero.hp=1;
+  const paid=advance(s,1.5);
+  expect(paid.filter(e=>e.type==='loot').map(e=>e.item)).toEqual(['ring']);
+  expect(s.hero.xp).toBe(3);
+  if(outcome==='ko') expect(s.act.type).toBe('ko');
+  else expect(issue(s,{type:'go',room:0})).toBeNull();
+  const saved:typeof s=JSON.parse(JSON.stringify(s));
+  advance(saved,outcome==='ko'?RULES.koTime+.2:4);
+  expect(saved.hero.at).toBe(0);
+  expect(saved.groups).toHaveLength(1);
+  expect(saved.groups[0].foes[0].hp).toBe(0);
+  expect(issue(saved,{type:'go',room:1,step:6})).toBeNull();
+  const rematch=advance(saved,9);
+  expect(rematch.filter(e=>e.type==='loot').map(e=>e.item)).toEqual(['pot']);
+  expect(saved.hero.xp).toBe(9);
+  expect(saved.viewers.changes.filter(c=>c.reasons.includes('win'))).toHaveLength(2);
+  expect(saved.groups).toHaveLength(0);
+});
