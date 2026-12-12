@@ -32,7 +32,7 @@ P1.7: stand in a long open line from an enemy and watch its eye fill; run and sh
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- P1.7 fix round 1 (bots only), then his play. Then the new map layout from a floor generator (his words of 2026-12-12; [proposal](reference/RESEARCH-2026-12-12-map-layout.md), not briefed), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- P1.7 fix round 1 (bots only), then his play. Then [P1.8](stages/P1.8/NOTE.md), the floor generator (his words of 2026-12-12; briefed, prompt not given yet), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director

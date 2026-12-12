@@ -76,7 +76,7 @@ What follows replaces question 1, rule 4 and the A and B rows above. Planner's p
 
 **What every floor keeps.** A way from the start to the gate that needs no tool (his rule of 2026-12-08). The gate in a big room far from the start. Every room reachable, with dead ends that hold the best finds, some loops, some rubble and some sealed rooms, in today's proportions. Enemy levels that rise with the distance walked from the start (today they rise by column). A room count and a walk inside bounds. The same floor again from the same seed. The careful automated player finishes every seed.
 
-**Bounds the planner would set** (his to change): 18 to 32 rooms; a building 56 to 148 steps wide and 2.5 to 6 storeys deep; at least 72 steps from the start to the gate; a gate hall at least 16 steps wide.
+**Bounds the planner would set** (his to change): 20 to 34 rooms; a building 64 to 160 steps wide and 2.5 to 6 storeys deep; at least 72 steps from the start to the gate; a gate hall at least 16 steps wide. (First written as 18 to 32 rooms; raised in the [brief](../stages/P1.8/NOTE.md) so a floor keeps closer to today's number of fights.)
 
 **Counted with a second sketch** (`makeVaried` in [layout.mjs](mocks/map-readability/layout.mjs), six of its floors on [board 20](mocks/map-readability/Layout.dc.html)), 30 seeds inside those bounds: 24 rooms on average (17 to 31), 282 steps of floor (200 to 356), 111 steps from the start to the gate (74 to 156), 11 doorways, 8 hatches, 5 stairs and 3 doorways up a wall a floor, a shaft on about half the floors. The sketch lays no guaranteed tool-free route and places no doors, rubble or enemies; those are the stage.
 
