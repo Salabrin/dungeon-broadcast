@@ -140,7 +140,7 @@ export type Activity =
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; container?:number; t: number }
   | { type: 'camp'; t: number }
-  | { type: 'fight'; t: number; target?:{home:number;index:number}; joined?:boolean; removal?: EdgeWork }
+  | { type: 'fight'; t: number; backDown?:boolean; target?:{home:number;index:number}; joined?:boolean; removal?: EdgeWork }
   | { type: 'ko'; t: number };
 
 export type Place =

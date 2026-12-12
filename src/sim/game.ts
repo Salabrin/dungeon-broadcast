@@ -539,6 +539,30 @@ function leaveFight(s:GameState,ko=false) {
   observe(s);
 }
 
+function onLadder(s:GameState,actor:GameState['hero']|Group) {
+  return !!actor.ladder && edgeBetween(s,actor.at,actor.ladder.to)?.way!=='stairs';
+}
+
+// Contact does not freeze Mara on a rung. Keep the travel direction,
+// fractional charge and round clock independently, including across reload.
+function finishClimb(s:GameState,back:boolean,dt:number,events:GameEvent[]) {
+  const h=s.hero,l=h.ladder!;
+  const a=s.rooms[h.at],b=s.rooms[l.to],total=climb(a,b);
+  const e=edgeBetween(s,h.at,l.to);
+  if(e?.door?.state==='shut' || e?.barricade) back=true;
+  const left=back?l.rung:total-l.rung;
+  const d=Math.min(left,dt*RULES.steps/RULES.walkTime/(exhausted(s)?2:1));
+  l.rung+=back?-d:d;
+  l.travelled+=d;
+  if(l.travelled>=1-1e-9) {walkCost(s,1,events);l.travelled=Math.max(0,l.travelled-1);}
+  if(left-d>1e-9) return;
+  if(l.travelled>1e-9) walkCost(s,l.travelled,events);
+  delete h.ladder;
+  if(back) return;
+  h.at=b.id;h.step=edgeStep(b,a);b.stoodAt|=1<<h.step;
+  arrive(s,b,events);
+}
+
 function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[],incoming=false) {
   if(group.engaged || s.act.type==='ko') return;
   const alive=group.foes.filter(f=>f.hp>0);
@@ -561,7 +585,8 @@ function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[
   enlist(s,group,blind);
   if(incoming && !blind) events.push({type:'walkIn',room:s.hero.at});
   else events.push({type:'enter',room:s.hero.at,foes:alive.length,kind:alive[0].kind,blind});
-  s.act={type:'fight',t:0,...(removal?{removal}:{}),target:{home:group.home,index:group.foes.indexOf(alive[0])}};
+  const backDown=s.hero.ladder && s.act.type==='walk' && s.act.path[0]!==s.hero.ladder.to;
+  s.act={type:'fight',t:0,...(backDown?{backDown:true}:{}),...(removal?{removal}:{}),target:{home:group.home,index:group.foes.indexOf(alive[0])}};
   if(interrupted && incoming) enemyStrike(s,events);
 }
 
@@ -719,6 +744,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       return;
     }
     case 'fight': {
+      if(onLadder(s,h)) finishClimb(s,!!act.backDown,dt,events);
       if (act.removal && stepWork(s,act.removal,dt,events)) delete act.removal;
       act.t += dt;
       if (act.t < RULES.roundTime) return;
@@ -748,6 +774,7 @@ const swing = (s: GameState): number => 0.8 + next(s.rng) * 0.4;
 function fightRound(s: GameState, events: GameEvent[]): void {
   if(s.act.type!=='fight') return;
   const h=s.hero, act=s.act;
+  if(onLadder(s,h)) {enemyStrike(s,events);return;}
   const living=participants(s).flatMap(group=>group.foes.map((foe,index)=>({group,foe,index}))).filter(t=>t.foe.hp>0);
   const current=living.find(t=>t.group.home===act.target?.home && t.index===act.target.index);
   if(!living.length) return;
@@ -782,7 +809,8 @@ function fightRound(s: GameState, events: GameEvent[]): void {
 function enemyStrike(s: GameState, events: GameEvent[]): void {
   const h=s.hero;
   let taken=0;
-  for(const g of participants(s)) for(const foe of g.foes) if(foe.hp>0)
+  for(const g of participants(s)) if(!onLadder(s,g)) for(const foe of g.foes)
+    if(foe.hp>0 && (!onLadder(s,h) || lineDistance(s,g,foe)<=RULES.engage))
     taken+=Math.max(1,Math.round((foe.atk-heroDef(s))*swing(s)));
   if(taken) {
     h.hp=Math.max(0,h.hp-taken);

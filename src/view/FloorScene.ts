@@ -574,7 +574,7 @@ export class FloorScene extends Phaser.Scene {
           if(way(room,other)==='stairs') idle=Phaser.Math.Linear(idle,doorLeft(room,other)+GAP/2,t);
         }
         const slot=fighting.indexOf(foe), side=idle>=hero.x?1:-1;
-        const progress=fight?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
+        const progress=fight && !group?.ladder && !s.hero.ladder?Math.min(1,(s.time-(this.fightStart ?? s.time))/.4):0;
         const x=Phaser.Math.Linear(idle,hero.x+side*(38+Math.max(0,slot)*44),progress);
         const ground=Phaser.Math.Linear(floor,hero.y,progress);
         if(fight) this.fightPositions[slot]={x,y:ground};

@@ -59,3 +59,33 @@ it('lets a pursuer break a shut stair door',()=>{
   Object.assign(g,{hunting:true,trail:0,due:0});
   advance(s,10.2);expect(e.door!.state).toBe('broken');
 });
+
+it('trades strikes on stairs',()=>{
+  const {s,g}=pair('stairs');s.groups=[g];
+  s.hero.ladder={to:1,rung:2,travelled:0};
+  const events=advance(s,1.7).map(e=>e.type);
+  expect(events).toContain('hurt');expect(events).toContain('hit');
+  expect(s.hero.ladder?.rung).toBe(2);
+});
+it('takes a blow on the ladder without swinging, then finishes climbing and fights',()=>{
+  const {s,g}=pair('ladder');s.groups=[g];s.hero.stamina=0;
+  s.hero.ladder={to:1,rung:9,travelled:0};
+  const events=advance(s,1.7).map(e=>e.type);
+  expect(events).toContain('hurt');expect(events).not.toContain('hit');
+  expect(g.foes[0].hp).toBe(100);
+  expect(s.hero.ladder!.rung).toBeGreaterThan(9);
+  const copy=structuredClone(s);
+  expect(advance(copy,1.6).map(e=>e.type)).toContain('hit');
+  expect([copy.hero.at,copy.hero.ladder]).toEqual([1,undefined]);
+  expect(issue(s,{type:'go',room:1})).toBeNull();
+  expect(s.act.type).toBe('walk');
+});
+it('strikes from the head of a ladder while a climbing enemy cannot retaliate',()=>{
+  const {s,g,a,b}=pair('ladder');
+  s.hero.at=1;s.hero.step=edgeStep(b,a);
+  g.at=0;g.foes[0].step=edgeStep(a,b);g.ladder={to:1,rung:10};
+  s.groups=[g];const hp=s.hero.hp;
+  const events=advance(s,1.7).map(e=>e.type);
+  expect(events).toContain('hit');expect(events).not.toContain('hurt');
+  expect(s.hero.hp).toBe(hp);
+});
