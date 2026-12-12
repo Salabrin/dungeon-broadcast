@@ -4,7 +4,7 @@ Fun question: when the building has a new size, shape and route every run, and i
 
 Builder: Codex. Branch `stage/p1.8-floor-generator`, cut from `stage/p1.7-line-of-sight` once its fix round 1 is in. Lines marked (his) are Gilad's words; every other rule and number is the planner's, listed under "Assumed" below and in DECISIONS. Build them as written and say in the report where one felt wrong. Background, references and counts: [layout proposal](../../reference/RESEARCH-2026-12-12-map-layout.md) and [generation research](../../reference/RESEARCH-2026-12-12-generation.md) (read "A system for this game" in the second). The target for variety is [board 20](../../reference/mocks/map-readability/Layout.dc.html). Two throwaway sketches stand behind the counts: [layout.mjs](../../reference/mocks/map-readability/layout.mjs) (`makeVaried`, packing and joining) and [cast.mjs](../../reference/mocks/map-readability/cast.mjs) (casting room kinds by rules). They are pictures to aim at, not code to port: neither has a guaranteed route, doors, rubble or enemies. The look stays that of board 14b and P1.3.
 
-**Reworked 2026-12-12** on his message about the generator (quoted in item 3) and the research. The order of passes in item 3 follows the planner's recommended answer to a card that is still open; the prompt for this stage is not given until he has answered.
+**Reworked 2026-12-12** on his message about the generator (quoted in item 3) and the research. The order of passes in item 3 is his pick of 2026-12-12, "Pack the building, then cast rooms".
 
 This is a large stage. Build it in the order under "Order of work" and commit at each step.
 
@@ -91,7 +91,7 @@ Holes at any spot, the pickaxe mode, dropping and the daze, building a way down 
 
 1. The bounds: 20 to 34 rooms, the building's width and depth, 72 steps to the gate. Floors now differ in length, from about two thirds of today's to a little longer.
 2. The four plans, and that the start is at an end or the top, never in the middle.
-3. The order of passes: pack, join, cast, fill, check (an open card; the recommended answer).
+3. The order of passes inside his pick "Pack the building, then cast rooms": pack, join, cast, fill, check.
 4. The seventeen room kinds, their sizes, weights and counts, and the nine pair rules. They are stand-ins to prove the tables work; which kinds the game has is the director's to say, and he has not been asked yet. Counted on the sketch (200 floors): a gate hall 2 cells high always has a box, one 3 high would not on 1 floor in 10; 1 floor in 7 packs fewer than two small dead ends, which is why the join pass must leave them. Where the two store rooms may sit is reasoned, not counted.
 5. "Connecting" means joined by an opening; a wall between two `never` kinds is allowed.
 6. Five weight words with numbers behind them; a failed floor is made again and the player never sees it.
