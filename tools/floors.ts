@@ -1,7 +1,14 @@
-import {generateFloor} from '../src/sim/floorgen';
+import {readFileSync} from 'node:fs';
+import {decode} from '../src/dev/exchange';
+import {apply} from '../src/dev/tuning';
+import {generate} from '../src/sim/floorgen';
 import {measure,report} from '../src/dev/measure';
 
-const count=Number(process.argv[2]??200);
+const args=process.argv.slice(2),index=args.indexOf('--set');
+const file=index<0?undefined:args.splice(index,2)[1];
+if(index>=0&&!file) throw Error('Use --set path or --set - for stdin');
+const {data}=apply(file?decode(readFileSync(file==='-'?0:file,'utf8')).changes:{});
+const count=Number(args[0]??200);
 if(!Number.isInteger(count) || count<1) throw Error('Use a positive number of seeds');
-const floors=Array.from({length:count},(_,i)=>generateFloor({s:i+1}));
+const floors=Array.from({length:count},(_,i)=>generate({s:i+1},data));
 console.log(report(measure(floors)));

@@ -16,14 +16,17 @@ function replace(o:any,[key,...rest]:string[],v:Setting):any {
   copy[key]=rest.length?replace(o[key],rest,v):v;
   return copy;
 }
+export function valid(d:typeof descriptions[number],v:Setting) {
+  return d.choices?d.choices.includes(v):typeof v==='number' && Number.isFinite(v) && v>=d.min && v<=d.max &&
+    Math.abs(v/d.step-Math.round(v/d.step))<=1e-6;
+}
 export function apply(input:Changes) {
   const changes:Changes={};
   let data:FloorData=defaults;
   for(const [id,v] of Object.entries(input)) {
     const d=byId.get(id);
     if(!d) throw Error(unknown+' '+id);
-    if(d.choices?!d.choices.includes(v):typeof v!=='number'|| !Number.isFinite(v)||v<d.min||v>d.max||
-      Math.abs(v/d.step-Math.round(v/d.step))>1e-6) throw Error(id+' · '+invalid);
+    if(!valid(d,v)) throw Error(id+' · '+invalid);
     if(v===original(id)) continue;
     changes[id]=v;
     data=replace(data,id.split('.'),v);

@@ -84,3 +84,10 @@
 .metric .diff{color:var(--accent)}
 .metric i{position:relative;display:block;margin:4px 0;width:92%;height:6px;background:linear-gradient(90deg,#66cabb var(--now),#354358 var(--now))}
 .metric i:before{content:'';position:absolute;left:var(--base);top:-2px;height:10px;width:2px;background:#ffbf4d}
+
+#sets select{width:100%}
+#exchange{border:1px solid #48546b;border-radius:10px;background:#1b2330;color:inherit;width:min(500px,94vw)}
+#exchange::backdrop{background:#06090dbb}
+#exchange p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;color:#ffce70}
+#exchange textarea,#exchange input{width:100%}
+#exchange textarea{height:180px;font:13px Consolas,monospace!important}

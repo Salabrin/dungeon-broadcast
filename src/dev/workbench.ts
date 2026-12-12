@@ -1,3 +1,4 @@
+import {library} from './sets';
 import {census} from './census';
 import './workbench.css';
 import {viewer} from './viewer';
@@ -26,12 +27,14 @@ export function mount(seed:number,pause:(open:boolean)=>void) {
     const view=viewer(get('viewer'));
     const recount=census(get('tabs'),get('tuning'),get('census'));
     const load=panel(get('tuning'),({data,changes})=>{
+      sets.save(changes);
       get('changed').textContent=Object.keys(changes).length+' '+t.changed;
       view.show(readySeed?view.seed():seed,data);
       readySeed=true;recount(data);
     });
+    const sets=library(get('sets'),get('transfer'),load);
     get('reset').onclick=()=>load({});
-    load({});
+    load(sets.current().changes);
   }
   dialog.onkeydown=e=>e.stopPropagation();
   dialog.onclose=()=>{

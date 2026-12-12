@@ -86,3 +86,16 @@ it('prints the workbench default measurements verbatim from the floors command',
   const cli=execFileSync(process.execPath,['--import','tsx','tools/floors.ts'],{encoding:'utf8'});
   expect(cli.trimEnd()).toBe(report(figures));
 });
+
+it('exchanges sparse sets with the CLI and names all malformed lines',async()=>{
+  const {encode,decode}=await import('../src/dev/exchange');
+  const {execFileSync}=await import('node:child_process');
+  const {measure,report}=await import('../src/dev/measure');
+  const set={name:'A "wide" plan',changes:{'plans.0.weight':0,'kinds.6.weight':'very rare','kinds.3.deadEnd':false}};
+  const text=encode(set,'abc');
+  expect(decode(text)).toEqual(set);
+  expect(()=>decode(text+'\nwrong\nfloor.tries = -1')).toThrow(/Line 6.*wrong\nLine 7.*tries/);
+  const cli=execFileSync(process.execPath,['--import','tsx','tools/floors.ts','7','--set','-'],{input:text,encoding:'utf8'});
+  const {data}=apply(set.changes);
+  expect(cli.trimEnd()).toBe(report(measure(Array.from({length:7},(_,i)=>generate({s:i+1},data)))));
+});

@@ -112,3 +112,11 @@ export const measures={
   sample:['Plan','Width','Storeys','Rooms','Gate walk','Groups','XP','Tries'],
   summary:['Mean tries','Rebuilt','Emergency','Forced fallback','All boxes','Fallback share']
 };
+
+export const sets={
+  copy:'Copy changes',paste:'Paste changes',create:'Create set',duplicate:'Duplicate',rename:'Rename',remove:'Delete',
+  close:'Close',name:'Set name',scratch:'Experiment',copyName:'copy',removeAsk:'Delete this set?',ok:'Save',
+  manual:'Select and copy the text if clipboard access is blocked.',copied:'Copied to clipboard.',
+  format:'Floor tuning',line:'Line',storage:'Storage unavailable. Copy changes before leaving.',bad:'Cannot read this set.',
+  reading:'Paste the build line, name and changes.',duplicateLine:'Repeated value'
+};
