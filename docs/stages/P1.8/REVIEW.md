@@ -22,3 +22,11 @@ Branch `stage/p1.8-floor-generator`, on top of P1.7 at `87a28b8`. The builder's 
 ## Verdict
 
 Not built yet: three tests are red, from the planner's level rule. Playable now on the play link; some floors are much too hard past their middle until [FIX-1](FIX-1.md) is in.
+
+## Fix round 1, reviewed (2026-12-12, at `ac2f88b`)
+
+One commit of code (`81f7524`): enemy levels by the share of the walk to the gate with `gateDepth` 11, a touch on a ladder passing through the exhaustion badge, two more census lines. Then the note and bot report. Checked here: build clean, footer `ac2f88b (2026-12-12 19:34 UTC)`; 310 of 310 tests; `bot 30` line for line the builder's "After" block and the planner's own trial; the P1.8 capture suite passes with the ladder tap made by a real touch. No full capture run, as the fix note said. Published to the play link.
+
+Every policy but rush finishes 30 of 30. Careful: 12.3 minutes a floor, no knock-outs, at the gate at level 3 to 5 against a level 6 gatekeeper. Rush finishes 1 of 30. For Gilad's eye: with no knock-outs at all it may now be too gentle; the stage that sets what a floor is worth settles that. Finding 6 above still stands.
+
+**Verdict: built.** Not played by Gilad yet.
