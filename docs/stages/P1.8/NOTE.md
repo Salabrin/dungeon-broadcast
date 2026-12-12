@@ -109,6 +109,14 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
+### Step 1 on the P1.7 floor
+
+Against `87a28b8`, all 200 initial states including RNG matched byte for byte. 277/277 tests. Old `floorgen.ts` lines and odds moved to floorContent, rules and the shared even draw:
+
+- 24 names without replacement, 52 span and 58 side even. 112 tier rounds odd half-levels up half the time, 115 even unused item at tier or below if exhausted.
+- 134–139 find/supplies/group 12/12/76, group only next to start. 141–144 even eligible foe, solo at level one else one/two even, 0.65 share in pairs. 145 bonus find 1/2, 149 supplies 1/5.
+- 161 pickaxe site, 163 marks, 173 patrol length 2–4, 180 next stop, 186 pouch site and 237 passage even. 167 and 188 uniform search ticket, pouch restricted to success. 190–191 draught on floor 24%, search 30%, health/tonic even. 196 shut 50%, hatch shut, patrol route opened afterwards.
+
 Built: not yet
 Results:
 Known wrong:
