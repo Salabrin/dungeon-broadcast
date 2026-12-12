@@ -160,3 +160,46 @@ it('closes every usable camp face, including the upper hatch, before resting',()
   expect(s.act.type).toBe('rest');
   for(const to of [1,2]) expect(edgeBetween(s,0,to)?.door?.state).toBe('shut');
 });
+it.each(['work','search','rest','fight'] as const)('keeps noticing while occupied with %s',activity=>{
+  const {s,g}=row('squatter');
+  s.hero.step=s.rooms[0].campStep=4;
+  if(activity==='work') {
+    s.hero.step=8;
+    expect(issue(s,{type:'edge',from:0,to:1,method:'close'})).toBeNull();
+  } else if(activity==='fight') {
+    const intruder=structuredClone(g);intruder.at=intruder.home=0;
+    s.groups.push(intruder);
+  } else {
+    s.rooms[0].containerSteps.fill(4);
+    expect(issue(s,{type:activity,room:0})).toBeNull();
+  }
+  advance(s,.5);
+  expect(s.act.type).toBe(activity);
+  expect(g.notice).toBeCloseTo(.5/(activity==='work'?8:10));
+});
+
+it('holds a travelling group’s loot through an empty clear, reload and eventual win',()=>{
+  const {s,g}=row();
+  s.rooms[1].knowledge='scouted';s.rooms[1].loot=['pot'];
+  g.at=2;g.foes[0].hp=1;
+  expect(issue(s,{type:'go',room:1})).toBeNull();
+  const walk=advance(s,3);
+  expect(walk.some(e=>e.type==='clear')).toBe(true);
+  expect(walk.some(e=>e.type==='loot')).toBe(false);
+  const saved=JSON.parse(JSON.stringify(s));
+  const events=advance(saved,20);
+  expect(events.filter(e=>e.type==='loot').map(e=>e.item)).toEqual(['pot']);
+  expect(saved.rooms[1].loot).toEqual([]);
+  expect(saved.hero.items.find((i:{def:string})=>i.def==='pot').place.room).toBe(1);
+  expect(advance(saved,20).some(e=>e.type==='loot' || e.type==='fightWon')).toBe(false);
+});
+
+it('counts both groups attacking a shared barricade without issuing a second warning',()=>{
+  const {s,g}=row('rat');
+  s.edges[0].barricade={hp:20};
+  Object.assign(g,{hunting:true,trail:0,lastStep:4,due:0});
+  g.foes[0].step=0;
+  const second=structuredClone(g);second.home=2;s.groups.push(second);
+  expect(advance(s,1.1).filter(e=>e.type==='attackStart')).toHaveLength(1);
+  expect(s.edges[0].barricade?.hp).toBeCloseTo(18);
+});
