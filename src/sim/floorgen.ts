@@ -233,4 +233,3 @@ export function generateFloor(rng:Rng,data=kinds,rules=pairs) {
     r.name=kinds.find(k=>k.fallback)!.name;
   return {...plain,rejected,emergency:true};
 }
-

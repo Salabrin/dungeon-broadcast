@@ -36,12 +36,13 @@ await capture('p18-sheet',14,{v:13},async({open,folder,summary})=>{
     images.push(await page.screenshot({clip:rect,encoding:'base64'}));
     writeFileSync(folder+'/'+seed+'.png',Buffer.from(images.at(-1),'base64'));
     if(seed===12) {
-      await page.goto('about:blank');
-      await page.setViewport({width:3600,height:5500});
-      await page.setContent('<style>body{margin:20px;background:#12171d;color:#edf1f2;font:24px system-ui}main{display:grid;grid-template-columns:1fr 1fr;gap:30px}img{display:block;margin-top:8px;max-width:100%}</style><main>'+
+      const sheet=await page.browser().newPage();
+      await sheet.setViewport({width:3600,height:5500});
+      await sheet.setContent('<style>body{margin:20px;background:#12171d;color:#edf1f2;font:24px system-ui}main{display:grid;grid-template-columns:1fr 1fr;gap:30px}img{display:block;margin-top:8px;max-width:100%}</style><main>'+
         images.map((img,i)=>'<section>Seed '+(i+1)+'<img src="data:image/png;base64,'+img+'"></section>').join('')+'</main>');
-      await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())));
-      writeFileSync('artifacts/floors.png',await (await page.$('main')).screenshot());
+      await sheet.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())));
+      writeFileSync('artifacts/floors.png',await (await sheet.$('main')).screenshot());
+      await sheet.close();
     }
     await page.close();
   }

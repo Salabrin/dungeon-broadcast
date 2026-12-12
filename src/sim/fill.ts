@@ -123,4 +123,3 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   }
   return { rooms, edges, groups, passages };
 }
-
