@@ -18,6 +18,7 @@ import { foeHeight, foeParts, heroParts, type Part } from './looks';
 export interface SceneHost {
   state(): GameState;
   display?():GameState;
+  fitAll?():boolean;
   order(order: Order): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -149,8 +150,8 @@ export class FloorScene extends Phaser.Scene {
     this.floorItems.reset(); this.crates.reset(); this.crates.prime(this.host.state());
     this.viewerFlights.reset();
     this.controls.reset();
+    this.follow=true;
     if(this.cameras.main) this.fitCamera(true);
-    this.follow = true;
   }
 
   private get worldW(){return (this.host.state().building?.width ?? RULES.cols*8)*30.75-GAP;}
@@ -159,7 +160,9 @@ export class FloorScene extends Phaser.Scene {
     const worldH=this.worldH;
     const cam = this.cameras.main;
     this.setMapZoom(initial ? cam.height / (worldH + 2 * MARGIN) : cam.zoom);
-    if (initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step,this.host.state().rooms[this.host.state().hero.at]), worldH / 2);
+    if(initial && this.host.fitAll?.()) {
+      this.follow=false;this.setMapZoom(0);cam.centerOn(this.worldW/2,worldH/2);
+    } else if (initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step,this.host.state().rooms[this.host.state().hero.at]), worldH / 2);
   }
 
   private setMapZoom(value: number): void {

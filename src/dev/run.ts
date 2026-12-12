@@ -25,8 +25,13 @@ export function store(run:Run|undefined,state:GameState) {
   } catch { /* A storage-disabled tab can still play in memory. */ }
 }
 export function display(state:GameState):GameState {
-  return {...state,rooms:state.rooms.map(r=>({...r,knowledge:r.knowledge==='unknown'?'scouted':r.knowledge,
-    scouted:true,inSight:true,wallKnown:true,visible:true}))};
+  return {...state,rooms:state.rooms.map(r=>{
+    const foes=state.groups.filter(g=>g.at===r.id).flatMap(g=>g.foes.filter(f=>f.hp>0));
+    const first=foes[0];
+    return {...r,knowledge:r.knowledge==='unknown'?'scouted':r.knowledge,
+      memory:{foes,present:!!first,kind:first?.kind??'',count:foes.length,lo:first?.level??0,hi:first?.level??0},
+      scouted:true,inSight:true,wallKnown:true,visible:true};
+  })};
 }
 export function footer(run:Run|undefined,leave:()=>void) {
   document.querySelector('.wb-leave')?.remove();

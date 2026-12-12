@@ -13,10 +13,14 @@ const colors:Record<string,string>={
 const x=(r:Room)=>left(r)+width(r)/2, y=(r:Room)=>(top(r)+bottom(r))/2;
 const wayColor=['#cdd7e7','#57dfcb','#ffd16e','#8bb9ff','#c092ff','#ff7474','#d39665','#fa8ddb','#d5abff'];
 export const legend=t.legend.map((label,i)=>'<span style="--ink:'+wayColor[i]+'">'+label+'</span>').join('');
-function joint(a:Room,b:Room,e?:Edge) {
+function landing(a:Room,b:Room) {
   const horizontal=top(a)===bottom(b)||bottom(a)===top(b);
   const cx=horizontal?Math.max(left(a),left(b))+2:Math.max(left(a),left(b));
   const cy=horizontal?Math.max(top(a),top(b)):Math.min(bottom(a),bottom(b))-1.25;
+  return {cx,cy};
+}
+function joint(a:Room,b:Room,e?:Edge) {
+  const {cx,cy}=landing(a,b);
   const idx=['door','stairs','ladder','wall ladder','shaft'].indexOf(way(a,b)!);
   const ink=wayColor[!e?7:e.obstacle?6:e.kind==='wall'?8:idx];
   const glyph=!e?'M-.8 0H-.3M.3 0H.8':e.obstacle?'M-.7 .6L0-.6L.7 .6Z':e.kind==='wall'?'M-.6-.6L.6 .6M.6-.6L-.6 .6':
@@ -34,6 +38,12 @@ export function drawing(f:Floor,layers:boolean[],selected=-1) {
   const [names,levels,enemies,loot,walk,distance]=layers;
   const routes=walk||distance?distances(f.rooms,f.edges):[];
   const path=routes[f.rooms.find(r=>r.exit)?.id??-1]?.path??[];
+  const walkPoints=path.flatMap((id,i)=>{
+    const r=f.rooms[id],center=x(r)+','+y(r);
+    if(!i) return [center];
+    const {cx,cy}=landing(f.rooms[path[i-1]],r);
+    return [cx+','+cy,center];
+  });
   const boxes=f.rooms.map(r=>{
     const fill=levels?`hsl(${204-22*r.level} 46% 31%)`:names?colors[r.name]??'#39465e':'#344158';
     return `<rect data-room="${r.id}" x="${left(r)+.14}" y="${top(r)+.14}" width="${width(r)-.28}" height="${bottom(r)-top(r)-.28}"
@@ -50,7 +60,7 @@ export function drawing(f:Floor,layers:boolean[],selected=-1) {
       lines.map((l,i)=>`<text y="${(i-(lines.length-1)/2)*size*1.14}">${l}</text>`).join('')+'</g>';
   }).join('');
   return boxes+'<g pointer-events="none">'+
-    (walk?'<polyline points="'+path.map(id=>x(f.rooms[id])+','+y(f.rooms[id])).join(' ')+'" stroke="#ffce56" stroke-width=".52" fill="none"/>':'')+
+    (walk?'<polyline points="'+walkPoints.join(' ')+'" stroke="#ffce56" stroke-width=".52" fill="none"/>':'')+
     f.edges.map(e=>joint(f.rooms[e.a],f.rooms[e.b],e)).join('')+
     f.passages.map(p=>joint(f.rooms[p.a],f.rooms[p.b])).join('')+
     '<g text-anchor="middle" dominant-baseline="central" fill="white" stroke="#162130" stroke-width=".16" paint-order="stroke">'+labels+'</g></g>';
@@ -65,8 +75,9 @@ export function inspect(f:Floor,trace:Trace,id:number,pass=3) {
   });
   for(const p of f.passages) if([p.a,p.b].includes(id)) joins.push('#'+(p.a===id?p.b:p.a)+' · '+t.hidden);
   const contents=[...foes(f,id),...finds(r),r.supplies+' '+t.supplies,containerCount(r)+' '+t.containers];
-  if(pass<2) return '#'+id+' · '+width(r)+' '+t.steps+' × '+r.height!/2+' '+t.storeys+(pass?' · '+joins.join(', '):'');
-  return `<div><b>#${id} · ${r.name}</b><br>${width(r)} ${t.steps} × ${r.height!/2} ${t.storeys} · ${t.level} ${r.level}
+  const unit=r.height===2?t.storey:t.storeys;
+  if(pass<2) return '#'+id+' · '+width(r)+' '+t.steps+' × '+r.height!/2+' '+unit+(pass?' · '+joins.join(', '):'');
+  return `<div><b>#${id} · ${r.name}</b><br>${width(r)} ${t.steps} × ${r.height!/2} ${unit} · ${t.level} ${r.level}
     ${pass===3?'<br><strong>'+t.holds+'</strong> '+contents.join(', '):''}</div><div><b>${t.joins}</b><br>${joins.join('<br>')}</div>
     <div><b>${t.why} · ${why?t.source[why.source]:t.none}</b><br>${why?.options?.map(o=>
       (o.name===r.name?'✓ ':'')+o.name+' '+Number(o.weight.toFixed(4))+o.neighbours.map(n=>' ('+n.name+' #'+n.id+' ×'+n.factor+')').join('')).join(' · ')??''}</div>`;

@@ -69,6 +69,7 @@ const pack = createPack({state:()=>state,order:o=>{
 
 const scene = new FloorScene({
   order: mapOrder,
+  fitAll:()=>!!run?.reveal,
   display:()=>run?.reveal?bench!.display(state):state,
   state: () => state,
   selected: () => selected,

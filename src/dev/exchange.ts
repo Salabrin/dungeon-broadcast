@@ -26,4 +26,3 @@ export function decode(raw:string):Preset {
   try {return {name,changes:apply(changes).changes};}
   catch(e) {throw Error((e as Error).message+'\n'+lines.map((l,i)=>t.line+' '+(i+3)+' · '+l).join('\n'));}
 }
-

@@ -107,6 +107,7 @@ it('plays the chosen seed and tables, revealing only a view copy',async()=>{
   expect(state.building!.plan).not.toBe(createGame(7).building!.plan);
   const before=structuredClone(state);
   expect(display(state).rooms.every(r=>r.inSight)).toBe(true);
+  expect(display(state).rooms.filter(r=>r.memory.present)).toHaveLength(state.groups.length);
   expect(state).toEqual(before);
   expect(state.rooms.some(r=>!r.inSight)).toBe(true);
 });

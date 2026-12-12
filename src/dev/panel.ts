@@ -40,25 +40,26 @@ export function panel(host:HTMLElement,changed:(result:ReturnType<typeof apply>)
     const reset=field.querySelector('button')!,error=field.querySelector('span')!,was=field.querySelector('em')!;
     const controls=field.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select');
     const base=original(d.id);
-    function refresh() {
+    function refresh(source?:HTMLInputElement|HTMLSelectElement) {
       const dirty=d.id in changes;
       field.classList.toggle('dirty',dirty);
       reset.hidden=!dirty;was.textContent=dirty?' ● '+t.was+' '+base:'';
       error.textContent='';
-      for(const input of controls) input.value=String(changes[d.id]??base);
+      for(const input of controls) if(input!==source) input.value=String(changes[d.id]??base);
     }
-    function edit(v:Setting) {
+    function edit(v:Setting,source?:HTMLInputElement|HTMLSelectElement) {
       try {
         const result=apply({...changes,[d.id]:v});
-        changes=result.changes;refresh();count();changed(result);
+        changes=result.changes;refresh(source);count();changed(result);
       } catch(e) {
+        if(source?.type==='range') controls[1].value=String(v);
         error.textContent=(e as Error).message;
         reset.hidden=false;
       }
     }
     reset.onclick=()=>edit(base);
     controls.forEach(input=>{
-      input.oninput=()=>edit(d.choices?.find(v=>String(v)===input.value)??(input.value===''?NaN:Number(input.value)));
+      input.oninput=()=>edit(d.choices?.find(v=>String(v)===input.value)??(input.value===''?NaN:Number(input.value)),input);
       input.onkeydown=e=>{
         if(e.key==='Escape' && error.textContent) {e.preventDefault();refresh();}
       };

@@ -15,7 +15,7 @@ export function measure(floors:Floor[]) {
   const xp=(f:Floor)=>sum(groups(f).flatMap(g=>g.foes.map(x=>x.xp)));
   const rejects=floors.flatMap(f=>f.rejected);
   const percent=(n:number,d=count)=>(100*n/d).toFixed(2)+'%';
-  
+
   const summary:Record<string,string|number>={
     tries:avg(f=>f.rejected.length+Number(!f.emergency)),rebuilt:floors.filter(f=>f.rejected.length).length,
     emergency:floors.filter(f=>f.emergency).length,fallback:total(f=>f.fallback),boxes:total(f=>f.rooms.length),
@@ -56,7 +56,7 @@ export function measure(floors:Floor[]) {
     const found=(f:Floor)=>sum(f.rooms.map(r=>r.loot.filter(x=>x===id).length));
     if(total(found)) row(id,found);
   }
-  
+
   const first=floors.slice(0,30).map(f=>[f.plan,f.width,f.depth/2,f.rooms.length,f.walk,groups(f).length,xp(f),1+f.rejected.length]);
   return {count,summary,reasons,sections,first};
 }

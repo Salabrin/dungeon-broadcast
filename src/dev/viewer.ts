@@ -58,6 +58,7 @@ export function viewer(root:HTMLElement) {
     get('key').hidden=!visible[3];
     const snapshot={...floor,...trace.passes![pass]};
     svg.innerHTML=drawing(snapshot,visible,selected);
+    get('inspection').scrollTop=0;
     get('inspection').innerHTML=inspect(snapshot,trace,selected,pass);
     get('inspection').classList.toggle('chosen',selected>=0);
   }

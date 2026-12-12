@@ -2,15 +2,14 @@ import {type Kind} from './plans';
 import {defaults} from './floorData';
 import {FOES,ITEMS} from './content';
 import {value,type Table} from './weighted';
-import {RULES} from './rules';
 
-function checkTable(label:string,t:Table<unknown>,data:Kind[]) {
+function checkTable(label:string,t:Table<unknown>,data:Kind[],c:typeof defaults) {
   t.forEach((e,i)=>{
     if(!(value(e.weight)>=0)) throw Error(label+'['+i+'] weight');
-    if('table' in e) checkTable(label+'['+i+']',e.table,data);
+    if('table' in e) checkTable(label+'['+i+']',e.table,data,c);
   });
   if(t.some(e=>!e.when && value(e.weight)>0)) return;
-  for(let level=1;level<=RULES.maxLevel;level++) for(let depth=0;depth<RULES.floor.maxRooms;depth++) for(const k of data) {
+  for(let level=1;level<=c.maxLevel;level++) for(let depth=0;depth<c.floor.maxRooms;depth++) for(const k of data) {
     if(!t.some(e=>value(e.weight)>0 && (!e.when || e.when({level,depth,name:k.name}))))
       throw Error(label+' empty at level '+level+', depth '+depth+', '+k.name);
   }
@@ -26,9 +25,9 @@ export function checkFloorData(c=defaults,extra:Record<string,Table<unknown>>={}
   });
   for(const e of fillTables.enemy) if(!FOES.includes(e.give)) throw Error('enemy '+e.give.kind);
   for(const e of fillTables.draught) if(!ITEMS[e.give]) throw Error('draught '+e.give);
-  for(const [name,t] of Object.entries({...fillTables,...packTables,plans,...extra})) checkTable(name,t,data);
+  for(const [name,t] of Object.entries({...fillTables,...packTables,plans,...extra})) checkTable(name,t,data,c);
   for(const {give:p} of plans) for(const [name,t] of Object.entries(p))
-    if(typeof t!=='string') checkTable(p.name+'.'+name,t,data);
+    if(typeof t!=='string') checkTable(p.name+'.'+name,t,data,c);
   data.forEach((k,i)=>{
     const contains=(v:number,[lo,hi]:number[])=>lo<=v && v<=hi;
     if(!plans.some(({give:p})=>
