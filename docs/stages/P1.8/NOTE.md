@@ -260,3 +260,28 @@ The test-only `tests/fixed-floor.ts` keeps the weighted P1.7 layout and original
 - Knockout and waking remain resets. The tests check the camp wake separately from walking. The bots stand their ground while an alerted group is on its way.
 
 **For play review.** Waiting at the top of a long ladder feels very safe. A climbing enemy can take hits without answering, and the approach leaves time to wait. Figures can still overlap at the head of the ladder. The close-up of the open hatch still shows the old Open hatch hover text under the stationary pointer. I left those rules and the lower fight count alone. The dice and workbench notes are outside FIX-2. Director acceptance is pending.
+
+## Fix round 3
+
+[FIX-3](FIX-3.md) implements way A from [the mock](../../reference/mocks/hunch-roll/index.html). The game footer reads **Prototype build 114e24d (2026-12-12 22:42 UTC)**.
+
+Mara rolls one d20 on first entry to a room with containers, including the starting room. The room's stream draws the face first and a shift from −4 to +4 for each container in index order. Each read still depends on its own number. A successful room gives one practice even if its only read has no definite mark. Practice advances intuition every five successes. Bare rooms and direction hunches keep their old rules. Saves are now version 15. Opening an older save starts a fresh floor.
+
+The die tumbles for 0.5 seconds above Mara. On landing the green tick and count or red cross and “Nothing stands out” stay beside it for 1.2 seconds. The log reports the roll either way. Read containers ring in order at intervals of 0.08 seconds. With reduced motion the face, verdict and marks appear together and there is no ripple.
+
+### Checks
+
+- `npm test` passed **326/326 in 25 files**. The new tests covered the room stream, seed replay, entry from different steps, thresholds including ties, actual marks, opened containers, practice, first entry, bare rooms and frequency. The old per-container roll test in `tests/second-play.test.ts` now checks the shared face and shifts. The actual-search test in `tests/living.test.ts` now expects a log event on a missed container roll too.
+- On 30 generated floors there were 2,551 containers in 497 rooms. At skills 0 to 3 Mara read **656 (25.72%), 1,049 (41.12%), 1,446 (56.68%) and 1,849 (72.48%)**. All four were within three percentage points of the brief.
+- [Both complete bot runs](BOT.md#fix-round-3) matched line by line except for hunch counts. All five non-rush policies stayed at 30/30, rush at 9/30. Careful took 13.0 minutes with zero knockouts both times. Its floors reaching intuition 1, 2 and 3 went from **30, 14, 2** to **26, 8, 1**. The planner counted **27, 15, 4** on an earlier build. The change to five practices still leaves the upper levels rarer in these runs. I left the specified numbers alone.
+- `npm run build` passed. `npm run shot` passed 20/20 suites on each renderer, 443 pictures each, both clocks at 1.00x and zero console errors. I reviewed the two sets on contact sheets and checked the new scenes at larger sizes. The RTX 3080 had zero warnings. SwiftShader logged 80 WebGL ReadPixels warnings, four per suite. A blank WebGL canvas in the same Chrome reproduced the four warnings without loading the game. I left the console checks intact.
+- In `p16-second-play` the old bright and dim individual dice were replaced by the room verdict. The fixed mixed room still has a glint, a cobweb and an unread container. The `p08-show` checkpoint finder reads the new stored check. All captures and the sheet use the new save version.
+- `p18-hunch` uses careful checkpoints just before entering rooms 22 on seed 3 and 15 on seed 1. I clicked or tapped into the room at 0.62 and 1.55 on desktop and on an emulated 390 by 844 phone. The first phone capture setup aimed at the previous room's centre and left the next floor off screen at 1.55. Framing the shared doorway exposed the real tap target. Each renderer has 32 new pictures covering a 16 reading seven of ten, an 11 reading none of seven, the tumble, the ripple, lasting marks and reduced motion. Local folders under `artifacts/shots/` are `p18-hunch-2026-12-12T22-52-36-669Z` on the default renderer and `p18-hunch-2026-12-12T22-55-47-888Z` on software.
+
+### Assumed by the builder
+
+- First entry includes occupied rooms before clearance. The direction hunch runs first as before. The old draw on the main random stream stays at clearance so a fight or loot roll cannot shift.
+- Use the entry step for ripple order, breaking equal distances by container index. Start the ripple a quarter second into the verdict and let each ring fade over 0.45 seconds, following way A. The last ring in a ten-read room finishes 1.92 seconds after entry. Reveal the log line with the verdict.
+- The die and plate stay at screen size. Put the plate on the left if the right side is tight, and use space below Mara if there is too little headroom.
+
+**For play review.** The plates stayed inside the map and clear of Mara in the captures. At the near end of the ten-container room Mara and the dropped shovel crowd the first barrel and its cobweb. At 1.55 on the phone most of the long room is off screen, so part of the ripple is out of view. The plate can switch sides as the camera centres on Mara. Director acceptance is pending.
