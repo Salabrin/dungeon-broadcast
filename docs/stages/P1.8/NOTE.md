@@ -109,15 +109,105 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
+**Careful fell from 30/30 to 28/30.** Both failures hit 240 minutes. On seed 14, level 4 Mara kept losing to the level 8 gatekeeper (335 knockouts). On seed 24 she kept returning at level 3 to two level 7 wardens in room 11 (349 knockouts). She never entered the gate hall there. See [all runs and paired floor figures](BOT.md).
+
+### Builder results
+
+Implemented on `stage/p1.8-floor-generator` from `87a28b8`, with main `b51a9e3` merged into the stage. The game footer reads **Prototype build 02c380d (2026-12-12 14:52 UTC)**. Later commits cover captures, evidence, tests and whitespace. The candidate does not meet the green build bar.
+
 ### Step 1 on the P1.7 floor
 
-Against `87a28b8`, all 200 initial states including RNG matched byte for byte. 277/277 tests. Old `floorgen.ts` lines and odds moved to floorContent, rules and the shared even draw:
+At `37228ac`, before replacing the old floor, the full 30-seed bot output matched `87a28b8` exactly and all 200 initial states including RNG matched byte for byte. 277/277 tests. Old `floorgen.ts` lines and odds moved to floorContent, rules and the shared even draw:
 
 - 24 names without replacement, 52 span and 58 side even. 112 tier rounds odd half-levels up half the time, 115 even unused item at tier or below if exhausted.
 - 134–139 find/supplies/group 12/12/76, group only next to start. 141–144 even eligible foe, solo at level one else one/two even, 0.65 share in pairs. 145 bonus find 1/2, 149 supplies 1/5.
-- 161 pickaxe site, 163 marks, 173 patrol length 2–4, 180 next stop, 186 pouch site and 237 passage even. 167 and 188 uniform search ticket, pouch restricted to success. 190–191 draught on floor 24%, search 30%, health/tonic even. 196 shut 50%, hatch shut, patrol route opened afterwards.
+- 161 pickaxe site, 163 bare/ordinary/cluttered, 173 patrol length 2–4, 180 next stop, 186 pouch site and 237 passage even. 167 and 188 uniform search ticket, pouch restricted to success. 190–191 draught on floor 24%, search 30%, health/tonic even. 196 shut 50%, hatch shut, patrol route opened afterwards.
 
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+### Generator and play
+
+The [census](FLOORS.md) covers seeds 1 to 200. All 200 repeated exactly and met the floor rules. All four plans occurred in the first 30, with 30 different sets of boxes. Mean tries were 1.09. Eighteen floors (9%) needed another try. Nine lacked a store room site, three lacked a sealed room site, four lacked shortcuts and two had a short gate walk. No emergency floor and no forced fallback in 5,193 boxes. The table picked plain room normally 1,961 times.
+
+| Mean per floor, seeds 1 to 200 | P1.7 | P1.8 | Change |
+|---|---:|---:|---:|
+| Rooms | 32 | 25.96 | -6.04 |
+| Groups excluding boss | 19.34 | 14.79 | -4.55 |
+| XP excluding boss | 699.48 | 636.36 | -63.12 |
+| Finds | 23.28 | 20.06 | -3.22 |
+| Supplies | 19.88 | 16.16 | -3.72 |
+
+The combat gap is smaller than the estimate of about 13 groups and 480 XP. There are fewer early fights to level on, and the same XP is worth little if the enemies offering it are already too strong. I left the levels, odds and policy priorities alone.
+
+| Policy | Finished before / after | Knockouts per floor before / after |
+|---|---:|---:|
+| Careful | 30 / 28 | 0.3 / 26.7 |
+| Hands | 30 / 29 | 0.3 / 16.2 |
+| Tool | 30 / 29 | 0.3 / 15.7 |
+| Builder | 30 / 29 | 0.4 / 13.0 |
+| Rush | 2 / 0 | 221.9 / 302.7 |
+| Bold | 30 / 29 | 0.6 / 18.7 |
+
+Seed 24 also stopped hands, tool, builder and bold. Seed 6 makes the problem with assumptions 1, 9 and 10 particularly clear. The building is only 92 steps wide but the gate walk is 237 steps. Even at level 2 Mara repeatedly faced a pair of level 6 hounds. Careful eventually finished with 102 knockouts in 140.4 minutes. Counting every climb and detour at the old rate while keeping one group per room can make the main route a series of losing retries. I would look at where experience is reachable before each jump in level when the floor budget is designed.
+
+### First thirty floors
+
+The walk counts steps from start room centre to gate hall centre.
+
+| Seed | Plan | Steps wide | Storeys | Rooms | Walk to gate |
+|---:|---|---:|---:|---:|---:|
+| 1 | block | 88 | 4 | 24 | 154 |
+| 2 | block | 80 | 3.5 | 26 | 93 |
+| 3 | block | 88 | 4 | 25 | 90 |
+| 4 | warren | 88 | 3 | 22 | 121 |
+| 5 | block | 104 | 3.5 | 27 | 170 |
+| 6 | block | 92 | 4 | 21 | 237 |
+| 7 | long | 112 | 3 | 25 | 130 |
+| 8 | long | 136 | 2.5 | 25 | 179 |
+| 9 | long | 152 | 2.5 | 27 | 178 |
+| 10 | warren | 100 | 3.5 | 25 | 164 |
+| 11 | block | 88 | 4 | 25 | 126 |
+| 12 | deep | 64 | 5.5 | 27 | 145 |
+| 13 | block | 88 | 3.5 | 22 | 121 |
+| 14 | deep | 64 | 5.5 | 26 | 121 |
+| 15 | long | 124 | 2.5 | 31 | 144 |
+| 16 | block | 96 | 4.5 | 31 | 131 |
+| 17 | block | 84 | 4 | 24 | 103 |
+| 18 | deep | 76 | 5.5 | 27 | 98 |
+| 19 | long | 124 | 2.5 | 24 | 137 |
+| 20 | warren | 120 | 3.5 | 23 | 150 |
+| 21 | long | 124 | 3 | 26 | 180 |
+| 22 | block | 84 | 3.5 | 25 | 122 |
+| 23 | long | 120 | 3 | 25 | 153 |
+| 24 | deep | 80 | 5 | 24 | 172 |
+| 25 | block | 96 | 4 | 25 | 167 |
+| 26 | block | 96 | 4 | 25 | 157 |
+| 27 | deep | 64 | 5 | 24 | 118 |
+| 28 | warren | 96 | 3 | 26 | 150 |
+| 29 | long | 108 | 2.5 | 24 | 123 |
+| 30 | warren | 96 | 3 | 29 | 104 |
+
+### Checks and known problems
+
+- Typecheck and `npm run build` passed. Vitest passed 307/310 tests in 20 fully passing files out of 23. All 35 new tests passed, including 10,000 weighted draws, data faults, a new kind supplied only by a test, each crossing in both directions, sight, door actions, ladder combat, ranges and containers. The final expanded distance and hidden-pair checks passed on rerun (9/9 generator and data tests).
+- The extra `npm run docs:check` passed on the tracked LF files from a Git export. On this Windows checkout CRLF makes the unchanged DECISIONS file 12,296 bytes, eight over its cap. The main branch blob is 12,245 bytes. STATUS and DECISIONS match main.
+- The three original progress tests first fail on seed 6. `tests/sim.test.ts:171` expects careful below 45 minutes. `tests/senses.test.ts:160` expects a win without searching within 45. `tests/walls.test.ts:216` expects hands to finish without a pick or knocking through a wall within 60. No test skipped, no limit or assertion relaxed. These loops stop at the first failure. The separate bot run exercised every seed and policy.
+- `npm run shot` completed 18/18 suites per renderer at 1.00x. The default run used the 17 older suites plus the new suite separately. SwiftShader ran all 18 together. I reviewed contact sheets for all 403 images on each renderer, plus selected full captures. Each set includes 40 P1.8 pictures covering desktop and phone at 0.62 and 1.55 and the two whole-floor fits. No console errors. The default renderer had no warnings. SwiftShader logged 72 GPU stall due to ReadPixels warnings, four per suite. A blank WebGL control with no game also produced four. This renderer warning remains open.
+- On the default renderer I ran the first minute of seed 3 at 1x, including the stair door, a fight, search, pack and return to camp. One kill and no knockout. On fresh seed 19, 50 browser orders with the clock advanced between them reached the floor-cleared screen in 445.2 game seconds. The old click route ran separately on its fixed layout. Old saves were replaced by a fresh v14 floor. On deep seed 12 the full v14 state after five seconds matched across browser reload.
+- `npm run sheet` writes `artifacts/floors.png` from the running build with all rooms revealed for inspection. Against board 20, compare the low stretch of seed 9 with the vertical run of 12 and short rooms of 4. The silhouettes differ clearly. Many plain rooms repeat the same props, low rooms squeeze them, and steps sometimes cross them. At phone fit the long floor is tiny. At 1.55 on phone the exhaustion badge can intercept the middle of the ladder. Tapping exposed rungs worked. The two figures also overlap at the head of a climb.
+- The new capture uses prepared states on generated floors, then mouse clicks or touch for the action. During setup I moved sheet assembly to a separate page, picked a seed with a wall ladder and used the exposed rungs for the phone tap. Phone checks used browser emulation.
+
+### Older suites using fixed layouts
+
+The test-only `tests/fixed-floor.ts` keeps the weighted P1.7 layout and original seeds for checks tied to numbered rooms, old routes, timings and exact fingerprints. It runs the current simulation. The direct and indirect users through `open-doors` and the cleared rubble fixtures are listed below. Fresh bot and natural-play checks use the new generator.
+
+- Vitest in `src/sim` covers gifts and viewers. In `tests` the suites are action-points, bot-pack, camp, doors, line-of-sight, living, pack, play-notes, room-steps, second-play, senses, show, sight, sim, stop and walls.
+- Browser fixtures in `tools` cover `shot.mjs` (pack and opening) and the shot modules actions, fixed-actions (through its parent), cut-open, doors, fix-room, gift-awards, gifts, line, on-the-floor, play-notes, room-steps, second-play, senses, show, sight, slots, viewers and walls.
+
+## Assumed by the builder
+
+- Four plans start equally likely. Their tables choose stack counts, depths, dimensions and shaft odds. The packer reserves suitable ends and some two-cell-high boxes, varies rock above and below the stacks and mirrors the building. Deep plans split the broad stack above the bottom hall. The opening names the actual side or says below for a deep plan.
+- Connect the core with a random spanning tree, leave small leaves for the sealed rooms and add spare connections including a loop along the route. A shared side, rise or shared slab determines the eligible way. With the current dimensions these cases are exclusive, so the way table has one eligible entry per pair. Shafts take precedence at their ports. Pair multipliers multiply across assigned neighbours. Forbidden pairs apply to generated openings including hidden passages and cracked walls. Digging new openings is outside this stage.
+- The shortest walk tracks each arrival step and counts horizontal travel plus four steps per cell of rise. Use the route before rubble and leave that route clear. A shaft has a common foot so going between two upper exits can require going down and back up. Store and sealed room distance limits use room hops. Round scaled counts against 32 rooms and keep at least two sealed rooms. Keep cleaver, pot and vest within three rooms and the pickaxe in the first half by steps. After 50 failed attempts log an error and use the checked seed 1 layout with optional kinds made plain.
+- One old room of range is eight steps. Sight 2 becomes 16, with another 8 per point of sight on gear. Hearing and hunch each add 2 to sight, giving 32 at base. Hunter range 2 becomes 16, give-up distance 4 becomes 32 and digging noise 3 becomes 24. Keep the existing obstruction rules and lost-chase check. A step costs 3/8 second and 4/8 stamina. Ordinary containers use width divided by four, cluttered rounds five per eight down and caps at ten. Shafts are bare.
+- Raised side doors use hatch interactions. An interrupted climb continues to the intended landing unless ordered away. Bot navigation can cross a known open exit into darkness when the next room is beyond sight. Rush ranks progress along the direction named at the start.
+
+**Verdict pending.** The planner has the candidate for review. Gilad has not played or accepted it. Compare crossing a guarded stair with climbing to a guarded landing and judge whether finding the route feels different across plans.
