@@ -152,6 +152,25 @@ export function secureRest(s:GameState,here:Room) {
   issue(s,{type:'rest',room:here.id});
 }
 
+// Search cleared rooms in breadth-first order, allowing boards only for planning.
+// The first board on the shortest path is reachable by a normal remove order.
+function boardToCamp(s:GameState) {
+  const seen=new Set([s.hero.at]);
+  const queue:{id:number; board?:EdgeOrder}[]=[{id:s.hero.at}];
+  for(const {id,board} of queue) {
+    if(s.rooms[id].camp) return board;
+    for(const {room,edge} of neighbours(s,id,false,true)) {
+      if(room.knowledge!=='cleared' || seen.has(room.id)) continue;
+      seen.add(room.id);
+      queue.push({id:room.id,board:board ?? (edge.barricade
+        ? {type:'edge',from:id,to:room.id,method:'remove'} : undefined)});
+    }
+  }
+}
+
+// Keep the builder from rebuilding a board between removing it and reaching camp.
+const returningToCamp=new WeakSet<GameState>();
+
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
@@ -161,7 +180,19 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
   const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
-  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) {secureRest(s,here);return;}
+  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * (s.act.type==='rest' ? 0.95 : 0.8))) {secureRest(s,here);return;}
+  if (here.camp || !low) returningToCamp.delete(s);
+  else if (!route(s,h.at,nearestCamp.id)) {
+    const board=boardToCamp(s);
+    if (board) {
+      if (!issue(s,board)) returningToCamp.add(s);
+      else if (h.supplies >= RULES.campSupplies) tryCamp(s,here);
+      return;
+    }
+  } else if (returningToCamp.has(s)) {
+    issue(s,{type:'go',room:nearestCamp.id});
+    return;
+  }
   if (policy === 'builder' && shapeFloor(s,policy)) return;
   if (low) {
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && tryCamp(s,here)) {

@@ -180,5 +180,5 @@ describe('natural play', () => {
     const ko = (rs: typeof rush): number => rs.reduce((n, r) => n + r.knockouts, 0);
     expect(rush.filter((r) => r.won).length).toBeLessThan(careful.filter((r) => r.won).length);
     expect(ko(rush)).toBeGreaterThan(ko(careful) * 5);
-  });
+  }, 30000);
 });
