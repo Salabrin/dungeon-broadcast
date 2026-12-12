@@ -22,7 +22,7 @@ And then: "I gave an example and I'm open to alternative approaches, just statin
 
 - `src/sim/floorgen.ts` builds one fixed skeleton. What goes in a room is a roll written into the code: under 0.12 a find, under 0.24 supplies, otherwise a group of enemies; then "half the time a find", "one time in five a supply crate". A room is bare, ordinary or cluttered by an even three-way pick.
 - The only random helpers are `pick` (every entry equally likely), `chance` and `int`. There are no weights, no table format and no rules between rooms.
-- Enemy kinds are filtered by level and picked evenly. First gear, the pickaxe and the camp store are placed by hand-written lines after the rolls.
+- Enemy kinds are filtered by level and picked evenly. First gear, the pickaxe and the two store rooms are placed by hand-written lines after the rolls.
 - To change any of this today means editing the generator's code, and nothing reports what a change did except the bots.
 
 ## How named games do it

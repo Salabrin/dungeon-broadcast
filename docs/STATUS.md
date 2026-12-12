@@ -32,13 +32,12 @@ P1.7: stand in a long open line from an enemy and watch its eye fill; run and sh
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- P1.7 fix round 1 (bots only), then his play. Then [P1.8](stages/P1.8/NOTE.md), the floor generator (his words of 2026-12-12; briefed, prompt not given yet), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
-- After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
+- P1.7 fix round 1 (bots only), then his play. Then [P1.8](stages/P1.8/NOTE.md), the floor generator (reworked on the [generation research](reference/RESEARCH-2026-12-12-generation.md); the prompt waits for his two cards), then what is in a room, holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
+- Two cards on the generator: how the map is built; a budget for a floor or odds by room.
 - His list of issues from playing P1.6.
-- The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
