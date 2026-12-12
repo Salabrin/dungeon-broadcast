@@ -12,7 +12,7 @@ function add(id:string,label:string,help:string,max=100,min=0,step=1,unit='weigh
   descriptions.push({id,label,group,help,min,max,step,unit,row,choices});
 }
 const plansHelp=['Wide and low','Narrow, many storeys','A compact building','Many small rooms'];
-d.plans.forEach(({give:p},i)=>add('plans.'+i+'.weight',p.name+' building',plansHelp[i]+'. Relative chance of this plan.'));
+d.plans.forEach(({give:p},i)=>add('plans.'+i+'.weight',p.name+' building',plansHelp[i]+'. Relative chance of this plan.',20));
 for(const [key,label,max,unit] of [
   ['minRooms','Fewest rooms',50,'rooms'],['maxRooms','Most rooms',60,'rooms'],
   ['minWidth','Narrowest floor',160,'steps'],['maxWidth','Widest floor',200,'steps'],
@@ -91,8 +91,14 @@ export const words={
   source:{cast:'Weighted cast',count:'Required by count',shaft:'Reserved shaft',fallback:'Fallback'},
   inspect:'Select a room for its contents, connections and casting weights. Drag to move · wheel or pinch to zoom.',
   steps:'steps',storeys:'storeys',level:'Level',containers:'containers',supplies:'supplies',rooms:'rooms',
-  walk:'steps to gate',tries:'tries',emergency:'Emergency floor',joins:'Connects to',why:'Why this room',holds:'Contents',
+  walk:'steps to gate',attempt:'try',tries:'tries',emergency:'Emergency floor',joins:'Connects to',why:'Why this room',holds:'Contents',
   hidden:'hidden',sealed:'sealed',shut:'shut',rubble:'rubble',fit:'Fit',pouch:'pouch',none:'None',
   find:'F',supply:'S',container:'C',key:'F finds · S supplies · C containers',
 };
 
+
+export const ui={
+  dev:'Dev',title:'Floor workbench',back:'Back to game',reset:'Reset all',was:'was',changed:'changed',resetOne:'Reset',
+  search:'Find a value, room or rule…',defaults:"The game’s defaults",none:'No matching values',
+  edit:'Changes make a new set automatically.',tune:'Tune',yes:'Yes',no:'No'
+};

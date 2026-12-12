@@ -32,7 +32,7 @@ export function viewer(root:HTMLElement) {
     const f=floor;
     selected=-1;
     get('facts').textContent=[f.emergency?t.emergency:f.plan,f.width+' '+t.steps+' × '+f.depth/2+' '+t.storeys,
-      f.rooms.length+' '+t.rooms,f.walk+' '+t.walk,(f.rejected.length+Number(!f.emergency))+' '+t.tries,...f.rejected].join(' · ');
+      f.rooms.length+' '+t.rooms,f.walk+' '+t.walk,(f.rejected.length+Number(!f.emergency))+' '+(f.rejected.length===0?t.attempt:t.tries),...f.rejected].join(' · ');
     paint();cam.fit(f.width,f.depth*4);
   }
   return {show};

@@ -1,3 +1,5 @@
+declare const __WORKBENCH__:boolean;
+let workbenchOpen=false;
 import * as Phaser from 'phaser';
 import { observe,RULES,advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
@@ -65,7 +67,7 @@ const scene = new FloorScene({
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
-    if (opening.active()) return [];
+    if (workbenchOpen || opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
     for(const e of events) if(e.type==='crateOpened') {
@@ -145,6 +147,7 @@ async function start(): Promise<void> {
   });
 }
 void start();
+if(__WORKBENCH__) void import('./dev/workbench').then(({mount})=>mount(state.seed,open=>{workbenchOpen=open;}));
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.
 if (location.hash === '#debug') {

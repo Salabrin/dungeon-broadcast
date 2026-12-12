@@ -1,0 +1,41 @@
+import './workbench.css';
+import {viewer} from './viewer';
+import {panel} from './panel';
+import {ui as t} from './words';
+
+export function mount(seed:number,pause:(open:boolean)=>void) {
+  const dev=document.createElement('button');
+  dev.id='dev';dev.textContent=t.dev;
+  document.querySelector('.app>footer')!.append(dev);
+  const dialog=document.createElement('dialog');
+  dialog.id='workbench';
+  dialog.innerHTML=`<div class="wb-row wb-head"><h1>${t.title}</h1><span id="changed"></span>
+    <button id="reset">${t.reset}</button><div id="transfer"></div><span class="spacer"></span>
+    <div id="play"></div><button id="back">${t.back}</button></div>
+    <div class="wb-body"><div id="viewer"></div><div id="rail"><div id="tuning"></div></div></div>`;
+  document.body.append(dialog);
+  const get=(id:string)=>dialog.querySelector<HTMLElement>('#'+id)!;
+  let ready=false;
+  function open() {
+    if(dialog.open) return;
+    dialog.showModal();pause(true);
+    if(ready) return;
+    ready=true;
+    const view=viewer(get('viewer'));
+    const load=panel(get('tuning'),({data,changes})=>{
+      get('changed').textContent=Object.keys(changes).length+' '+t.changed;
+      view.show(seed,data);
+    });
+    get('reset').onclick=()=>load({});
+    load({});
+  }
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclose=()=>{
+    pause(false);
+    if(location.hash==='#dev') history.replaceState(null,'',location.pathname+location.search);
+  };
+  get('back').onclick=()=>dialog.close();
+  dev.onclick=open;
+  window.addEventListener('hashchange',()=>{if(location.hash==='#dev') open();});
+  if(location.hash==='#dev') open();
+}
