@@ -15,7 +15,7 @@ Open a door onto an enemy and watch it come to you; open a hatch from above; wat
 
 ## Known wrong
 
-- P1.8 ([review](stages/P1.8/REVIEW.md)): the hunch die also rolls on walking into a fight; intuition levels come slower than before (5 a level; 4 holds the old pace); waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
+- P1.8 ([review](stages/P1.8/REVIEW.md)): the hunch roll is by room, not yet by sight and range ([FIX-4](stages/P1.8/FIX-4.md), with the builder); intuition levels come slower than before until then; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
 - P1.5, P1.4 and P1.3, carried: see their reviews in `stages/`.
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small.
@@ -37,7 +37,6 @@ Open a door onto an enemy and watch it come to you; open a hatch from above; wat
 ## Waiting on the director
 
 - His list of issues from playing P1.6.
-- A card of 2026-12-13: when the hunch roll happens.
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
