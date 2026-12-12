@@ -37,5 +37,12 @@ Standing at both doorways and the middle of every empty room (783 places), doors
 ## Asked as cards
 
 - How far enemies see along a clear line. **Answered 2026-12-11, 2:00 AM (his): "By kind, up to four rooms"**, the middle row of the table above: slime 0, rat 8, armour 8, squatter 16, warden 16, imp 24, bat 24, hound 32 steps. The other options were "By kind, shorter" and "Everyone as far as she sees".
-- Whether enemies see her while she rests at a camp. Open.
-- What a second group does when it reaches her in a fight. Open.
+- Whether enemies see her while she rests at a camp. **Answered (his): "Seen like anywhere else"**; the other option was "Camps stay out of bounds".
+- What a second group does when it reaches her in a fight. **Answered (his): "It joins the fight"**; the planner had recommended "It waits its turn".
+
+Briefed as [P1.7](../stages/P1.7/NOTE.md).
+
+## Corrections and a later count
+
+- The table above let one group hide her from the group behind it, which is not a rule. Without that, the row he picked reads 45% of places in someone's sight and 12% in two groups' sight, not 43% and 6%.
+- Estimated on today's automated play with the picked reach and the proposed notice times, enemies not yet reacting: about 2.2 notices a floor for the careful player and 1.2 for the bold one, against about 18 fights a floor; about 1 of them while resting at a camp (17.5 rests a floor, careful); two groups filling at the same moment did not happen in 60 floors.
