@@ -30,3 +30,25 @@ One commit of code (`81f7524`): enemy levels by the share of the walk to the gat
 Every policy but rush finishes 30 of 30. Careful: 12.3 minutes a floor, no knock-outs, at the gate at level 3 to 5 against a level 6 gatekeeper. Rush finishes 1 of 30. For Gilad's eye: with no knock-outs at all it may now be too gentle; the stage that sets what a floor is worth settles that. Finding 6 above still stands.
 
 **Verdict: built.** Not played by Gilad yet.
+
+## Fix rounds 2 and 3, reviewed together (2026-12-13, at `5cd1169`)
+
+Round 2 ([FIX-2](FIX-2.md), code in `1f72dfa` and `1953c74`) and round 3 ([FIX-3](FIX-3.md), code in `114e24d`), from his [play notes](PLAY-1.md) and his pick "A. One die over Mara". Checked here: build clean, footer `5cd1169 (2026-12-12 22:58 UTC)`; `SHOT_SOFTWARE=1 npm run shot` 20 of 20 suites, 443 pictures, no errors; 326 of 326 tests; `npm run bot 30` identical, line for line, to the builder's "After FIX-3" block. Published to the play link.
+
+What the pictures and the code show:
+
+- **Nobody appears without walking.** Opening a door or hatch onto enemies leaves Mara where she stands; every living enemy inside shows "!" and walks to her (`opened-onto-slime`, `reached-at-door`, `opened-from-above`). A noticed peep no longer pulls her in; the enemy gets the first blow when it reaches her.
+- **Enemies walk the building.** One route-finder for her and for them; a patrol is drawn on the stairs and on the ladder under a hatch (`patrol-stairs`, `patrol-hatch`). A property test checks every enemy on 30 floors for ten minutes.
+- **No warning from an enemy she cannot see** (`unseen-no-eye`, `unseen-no-chase-mark`).
+- **One hunch roll.** A die over her head, then a green tick with "7 of 10 read" or a red cross with "Nothing stands out", then rings on the containers she read; a log line either way. Containers read at skills 0 to 3: 25.7, 41.1, 56.7 and 72.5%, as intended.
+
+Numbers: every policy but rush finishes 30 of 30. Careful takes 13.0 minutes a floor (12.3 before round 2) with no knock-outs. Rush finishes 9 of 30 (1 before): enemies that must walk to her give a runner more room.
+
+Two faults, both the planner's:
+
+1. **When the roll happens.** FIX-3 said "when Mara first enters a room". Before, the hunch came when a room was cleared: on entry if empty, after the fight if not. The planner wrote "enters" without checking the code, so the die now also tumbles as she walks into a fight. Put to Gilad as a card.
+2. **The pace of intuition.** With 5 hunches a level, 26, 8 and 1 of 30 careful floors reach levels 1, 2 and 3, against 30, 14 and 2 before this round. The planner's count of 27, 15 and 4 was taken before round 2 changed how floors play out. Counted at this tip: with 4 a level it is 28, 22 and 9, which is the pace intuition had before the dice came in (29, 20 and 9, P1.6 review). The planner will ask for 4 with the answer to the card.
+
+For Gilad's eye, from the builder: waiting at the head of a long ladder is very safe, since a climber can be struck and cannot strike back; figures overlap at the head of a ladder; on a phone at the near zoom part of the ripple is off screen; the first container can be crowded by Mara and a dropped item.
+
+**Verdict: built.** Played by Gilad once before these rounds; not accepted.
