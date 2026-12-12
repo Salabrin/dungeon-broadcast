@@ -39,6 +39,10 @@ it('satisfies the floor contract including actual steps, fit, placement and open
       }
     }
     for(const item of ['cleaver','pot','vest']) expect(rooms.some(r=>r.depth<=3 && r.loot.includes(item))).toBe(true);
+    for(const p of f.passages) {
+      expect(way(rooms[p.a],rooms[p.b])).toBeTruthy();
+      expect(multiplier(rooms[p.a].name,rooms[p.b].name,pairs)).toBeGreaterThan(0);
+    }
     for(const e of edges) {
       expect(e.way).toBeTruthy();
       expect(e.way).toBe(way(rooms[e.a],rooms[e.b]));

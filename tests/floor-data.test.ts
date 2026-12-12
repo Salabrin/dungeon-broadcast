@@ -11,7 +11,7 @@ function checkTable(label:string,t:Table<unknown>,data:Kind[]) {
     if(!(value(e.weight)>=0)) throw Error(label+'['+i+'] weight');
     if('table' in e) checkTable(label+'['+i+']',e.table,data);
   });
-  for(let level=1;level<=RULES.maxLevel;level++) for(const depth of [0,1,2,3,34]) for(const k of data) {
+  for(let level=1;level<=RULES.maxLevel;level++) for(let depth=0;depth<RULES.floor.maxRooms;depth++) for(const k of data) {
     if(!t.some(e=>value(e.weight)>0 && (!e.when || e.when({level,depth,name:k.name}))))
       throw Error(label+' empty at level '+level+', depth '+depth+', '+k.name);
   }
@@ -48,4 +48,4 @@ it('points to a kind with no suitable size',()=>expect(()=>checkData([...kinds,
 it('detects a required kind that cannot be placed on the sample',()=>expect(()=>checkData([...kinds,
   {name:'vault',width:[2,3],height:[1,2],min:1,away:33}])).toThrow('cannot place vault'));
 it('points to a jointly empty table',()=>expect(()=>checkData(kinds,pairs,
-  {dry:[{weight:0,give:1},{weight:1,give:2,when:r=>r.level>1}]})).toThrow('dry empty'));
+  {dry:[{weight:0,give:1},{weight:1,give:2,when:r=>r.level>1 || r.depth!==17}]})).toThrow('dry empty at level 1, depth 17'));
