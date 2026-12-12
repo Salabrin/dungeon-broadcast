@@ -205,7 +205,8 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     const goal=g.searchRoom ?? g.trail ?? g.home;
     const step=g.searchRoom===undefined ? g.lastStep ?? center : center;
     const last=g.lastLadder;
-    const there=g.at===goal && foot(lead(g))===step && (last ?
+    const opposite=last && last.to===g.at && g.ladder?.to===goal && g.ladder.rung===RULES.steps-last.rung;
+    const there=opposite || g.at===goal && foot(lead(g))===step && (last ?
       g.ladder?.to===last.to && g.ladder.rung===last.rung : !g.ladder);
     if(there && !visible) {
       if(g.returning) {

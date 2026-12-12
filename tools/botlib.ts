@@ -9,6 +9,7 @@ import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obs
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
 export interface Result {
+  sight:{notices:number;reached:number;joined:number;brokenRests:number};
   doors:{lostChases:number; cutPatrols:number; broken:number; hatches:number; peeps:number};
   gifts:{tiers:number[]; surges:number; spikes:number};
   viewers: {end:number; peak:number; gains:number; losses:number};
@@ -142,6 +143,15 @@ function tryCamp(s:GameState,here:Room) {
   return step!==undefined && issue(s,{type:'go',room:here.id,step})===null;
 }
 
+// Close one operable face per decision. Travelling to its handle and
+// climbing back from a hatch are ordinary orders with their usual costs.
+export function secureRest(s:GameState,here:Room) {
+  for(const {room,edge} of neighbours(s,here.id)) {
+    if(edge.door?.state==='open' && !issue(s,{type:'edge',from:here.id,to:room.id,method:'close'})) return;
+  }
+  issue(s,{type:'rest',room:here.id});
+}
+
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
@@ -151,7 +161,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
   const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
   const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
-  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) {issue(s,{type:'rest',room:here.id});return;}
+  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * 0.8)) {secureRest(s,here);return;}
   if (policy === 'builder' && shapeFloor(s,policy)) return;
   if (low) {
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && tryCamp(s,here)) {
@@ -219,7 +229,7 @@ function chooseRush(s: GameState): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
   const here = s.rooms[s.hero.at]!;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,'rush',s.hero.at,s.stoppedAtDoor)) return;
-  if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {issue(s,{type:'rest',room:here.id});return;}
+  if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {secureRest(s,here);return;}
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));
   const frontier=shutFrontiers(s).sort((a,b)=>s.rooms[b[1]].col-s.rooms[a[1]].col)[0];
   if(frontier && targets.every(r=>r.col<s.rooms[frontier[1]].col)) {
@@ -263,6 +273,7 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
   }
   if (s.won) openLocalCrates(s);
   return {
+    sight:{notices:s.stats.notices ?? 0,reached:s.stats.reached ?? 0,joined:s.stats.joined ?? 0,brokenRests:s.stats.brokenRests ?? 0},
     doors:{lostChases:s.stats.lostChases ?? 0,cutPatrols,broken:s.edges.filter(e=>e.kind==='door' && e.door?.state==='broken').length,
       hatches:s.edges.filter(e=>e.kind==='ladder' && e.door?.state==='broken').length,peeps:s.stats.peeps ?? 0},
     gifts:{tiers:giftTiers.map(t=>s.gifts.crates.filter(c=>c.tier===t).length),surges:s.gifts.surges,spikes:s.gifts.wallSpikes.length},

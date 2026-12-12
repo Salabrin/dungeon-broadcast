@@ -510,7 +510,7 @@ function leaveFight(s:GameState,ko=false) {
       for(const f of g.foes) if(f.hp>0) f.hp=f.maxHp;
       if(!ko) g.retreating=true;
     }
-    if(g.engaged || g.hunting || g.returning) {
+    if(g.engaged || g.hunting || g.returning || g.retreating) {
       if(ko) {
         g.at=g.from=g.home;
         delete g.ladder; delete g.returning; delete g.retreating;
