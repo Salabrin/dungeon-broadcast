@@ -8,7 +8,7 @@ const canvas='#map canvas';
 const zoom=p=>p.$eval('#map',el=>+el.style.getPropertyValue('--map-zoom'));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 
-async function frame(p,id,z,selector) {
+export async function frame(p,id,z,selector) {
   const box=await (await p.$(canvas)).boundingBox();
   const x=box.x+box.width/2,y=box.y+box.height/2;
   const clear=await p.evaluate(({box})=>{
@@ -56,7 +56,7 @@ function crossing(mode,fight) {
   observe(s);
   return {s,a,b,e};
 }
-await capture('p18-generator',14,{v:13,state:createGame(1)},async({open,summary,folder})=>{
+await capture('p18-generator',15,{v:13,state:createGame(1)},async({open,summary,folder})=>{
   const shot=async(p,name)=>{await frames(p);await p.screenshot({path:folder+'/'+name+'.png'});};
   summary.cases=[];
   for(const phone of [false,true]) for(const z of [.62,1.55]) {
@@ -155,7 +155,7 @@ await capture('p18-generator',14,{v:13,state:createGame(1)},async({open,summary,
   }
 });
 
-await capture('p18-walking',14,{v:13,state:createGame(1)},async({open,summary,folder})=>{
+await capture('p18-walking',15,{v:13,state:createGame(1)},async({open,summary,folder})=>{
   summary.cases=[];
   for(const z of [.62,1.55]) {
     const snap=async(p,name)=>{

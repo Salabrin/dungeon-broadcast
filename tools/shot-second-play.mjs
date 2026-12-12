@@ -12,12 +12,12 @@ function diceRoom(){
     edgeBetween(s,0,1).door.state='open';Object.assign(r,{mark:'cluttered',searchRoll:0});
     observe(s);
     const trial=structuredClone(s);issue(trial,{type:'go',room:1,step:0});advance(trial,.1);
-    const rolls=trial.rooms[1].containerChecks?.rolls;
+    const rolls=trial.rooms[1].containerChecks?.containers;
     if(rolls && ['worth','empty',null].every(mark=>rolls.some(r=>r.mark===mark))) return s;
   }
   throw Error('No seeded mixed container result');
 }
-await capture('p16-second-play',14,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-second-play',15,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name,z)=>p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
   const base=diceRoom();
   for(const z of [.62,1.55]){
@@ -26,20 +26,20 @@ await capture('p16-second-play',14,{v:12,state:createGame(7)},async({open,folder
       if(reduced) await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
       await frameEdge(p,0,1,z);await selectRoom(p,1,0);await step(p,.1);
       const r=(await read(p)).rooms[1], checks=r.containerChecks;
-      assert.deepEqual(checks.rolls.map(d=>d.index),[0,1,2,3,4]);
-      const moments=[
-        [.24,reduced?'reduced-still':'dice-air'],
-        ...['worth','empty',null].map(mark=>[checks.rolls.findIndex(x=>x.mark===mark)*RULES.dieTumble+.62,
-          mark===null?'dice-dim':'dice-bright-'+mark]),[4,'marks']
-      ].sort((a,b)=>a[0]-b[0]);
-      let elapsed=0;
-      for(const [t,name] of moments){
-        await step(p,t-elapsed);elapsed=t;
-        if(!reduced || name==='reduced-still') await shot(p,name,z);
-      }
+      assert.deepEqual(checks.containers.map(d=>d.index),[0,1,2,3,4]);
+      const hits=checks.containers.filter(c=>checks.face>=c.need);
+      assert.ok(hits.length>0 && hits.length<5);
+      await step(p,.24);
+      await shot(p,reduced?'reduced-still':'dice-air',z);
+      assert.equal(await p.$eval('.hunch-roll',el=>el.dataset.state),reduced?'pass':'air');
+      await step(p,RULES.dieTumble-.24+.1);
+      assert.equal(await p.$eval('.hunch-roll text',el=>el.textContent),String(checks.face));
+      if(!reduced) await shot(p,'dice-pass',z);
+      await step(p,RULES.dieVerdict+.5);
+      if(!reduced) await shot(p,'marks',z);
       const marks=await p.$$eval('[data-thing^="clue-1-glint"],[data-thing^="clue-1-web"]',els=>els.map(e=>e.ariaLabel));
-      assert.equal(marks.length,checks.rolls.filter(r=>r.mark).length);
-      summary.dice={seed:base.seed,rolls:checks.rolls};await p.close();
+      assert.equal(marks.length,checks.containers.filter(r=>r.mark).length);
+      summary.dice={seed:base.seed,...checks};await p.close();
     }
     const p=await open(createGame(7));
     await frameEdge(p,0,1,z);await p.click(edgeSelector(0,1));await approach(p);
