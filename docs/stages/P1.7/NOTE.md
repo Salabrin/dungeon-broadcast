@@ -42,7 +42,42 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+**Careful fell from 30/30 to 17/30.** All 13 stalled floors repeated open, close, rest. See [both complete runs, counts and causes](BOT.md). No policy or balance change to rescue them.
+
+## Built
+
+Candidate on `stage/p1.7-line-of-sight` from P1.6 `a565242`, with seven hunches per skill. The checks below keep it short of the project's built gate. Tested footer on the fresh opening floor was `Prototype build a5b6f26 (2026-12-12 10:15 UTC) · floor seed 7 · progress is kept in this browser only`. Later commits add tests and evidence only.
+
+1. Floor steps and aligned ladder rungs across clear openings. All five blockers cut the line. Other enemies do not.
+2. First survivor sets the listed reach, with three-step immediate contact for every kind. The gatekeeper stays.
+3. Notice rises in 6 s plus 0.5 s per step during other activities and drains in 10 s. Fight, retreat and knockout reset it.
+4. Sitters, patrols and hunters pursue every 0.5 s and update the trail on sight. The old same-room approach is gone. Nearness still starts hunts.
+5. Last sighting, one seeded search, then home and patrol resumption. Openers and breakers handle barriers with the existing attack warning.
+6. Joined fights keep the target and round clock, then choose nearest. Each survivor attacks and each defeated group pays viewers, loot and XP once.
+7. Camps admit pursuit, searches and patrols. A catch interrupts rest without a free hit. Tents stand. Knockout sends chasers home.
+8. Opening onto a group still starts contact at the threshold.
+9. Filling eye, chase and lost signs, anonymous edge warnings, identified reach on hover and knowledge-aware log lines.
+10. Bots close usable camp doors and hatches before resting. Four new counts in [BOT](BOT.md).
+
+## Assumed by the builder
+
+- Adjacent steps 8 and 0 coincide. Measure from the nearest living member using the first survivor's reach. Count fractional hero movement, the enemy's approach to an aligned shaft and clear successive rungs. Store the last sighting at the nearest step or interior rung.
+- Keep the old patrol runs, nearness cadence and noise. Floor generation still excludes the entrance from new patrol runs. Camp status never blocks a run, including a run through the entrance. Search to the centre of one adjacent room excluding the incoming edge. No choice means home. Use pursuit pace through search and return. Returners wait for a free route or an obstruction they cannot open. Attackers at the same face combine damage.
+- Begin on the first living member. Resolve distance ties in stored order. Across a threshold keep the simulated positions and draw combatants together at Mara. Opening during a fight keeps the existing fight. Interrupting work keeps the old hit. A retreating party cannot immediately recatch Mara during her exit walk.
+- P1.6 healed survivors, leaving the dead down, and chose the nearest camp through cleared rooms ignoring shut doors, falling back to the entrance. Kept both. P1.6 paid XP per kill and kept loot on rooms. Now sum XP at the group's last death and reserve its home item list even when the empty room clears first. Drop at the last foe's step in Mara's room, otherwise at her feet. Supplies, hunches and room clears stay with rooms. Record each group's audience difficulty at engagement. Only the opening group gets a blind entry.
+- One sign per group above its first survivor, constant screen size. Show the eye on partial notice, log the first rise, show ! through pursuit and search, and show ? for one game second on visible give-up. A recorded identification suffices even with an unreadable level. Use the existing name strip for hover. Count distinct groups at full notice, hunt or contact, repeat reaches, first join per fight and interruptions of actual rest.
+- Updated fixtures for superseded same-room movement, camp immunity, position, timing and reward assumptions. Kept the natural progress requirements. The close order uses normal movement costs and the old decision interval.
+
+## Results
+
+- `npm test` passed 271/275, including 33/33 in the new file. Typecheck and production build passed. [BOT](BOT.md) includes every output line. The two new payment rematches check retreat and knockout followed by reload.
+- `npm run shot` covered 17/17 suites on each renderer across attempts. Inspected sheets for 363 PNGs each, 726 total, including 24 new per renderer. Used controlled saves and time advancement with real clicks, hover and taps at 0.62 and 1.55, including 390 × 844. Both also completed fresh seed 9 in 61 clicked orders and 513.2 game seconds. Selected clocks read 1.00×. No console errors. Default RTX 3080 had zero warnings. Software warnings below.
+- Fresh seed 7 at 1× through the buttons for 60.1 seconds. Open right, withdraw, rest with the door open, return to the barracks and search. The squatter caught Mara around 14 s with full health. A patrol interrupted search. One knockout and two broken rests by a minute. Try shutting the door before resting on a second run. Judge whether the warning gave enough time to choose.
+
+## Known wrong
+
+- Three progress checks fail on seed 2, at `tests/sim.test.ts:169` (careful), `tests/senses.test.ts:160` (no search) and `tests/walls.test.ts:215` (hands). Builder also strands itself behind its boards on seed 9. The rush comparison at `tests/sim.test.ts:177` exceeded 5 s even alone. A separate replay of the same 12 seeds gave careful 9 wins and 6 knockouts, rush 1 and 620. The timeout remains a failure.
+- SwiftShader issued 68 “GPU stall due to ReadPixels” warnings. Chrome produced the same four on a blank WebGL canvas with no game loaded. No suppression added. Separate default attempts missed the gift fill phase and measured a 0.99× slot clock. Both passed unchanged on repeat. An earlier wall fixture needed its attacker placed at the boards.
+- The eye made the first catch understandable. The second interruption after waking felt harsh. At 0.62 the one-second ? was easy to miss. Two rats crowded their level labels on the same step and Mara covered much of the tent. The phone at 1.55 needed panning between the warning and camp. No timing or gameplay adjustment made.
+
+Verdict: director play and acceptance pending.
