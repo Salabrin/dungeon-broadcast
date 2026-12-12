@@ -16,7 +16,7 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; roomFix?:number; state: GameState }) : null;
-    if (saved?.v!==13 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    if (saved?.v!==14 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
     if(!saved.roomFix) resumeRoomSave(saved.state);
     if((saved.roomFix ?? 0)<2 && saved.state.act.type==='camp') {
       saved.state.hero.stamina+=RULES.campCost;
@@ -26,7 +26,7 @@ function load(): GameState | null {
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 13, roomFix:2, state })); } catch { /* storage can be missing; the game still runs */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 14, roomFix:2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {

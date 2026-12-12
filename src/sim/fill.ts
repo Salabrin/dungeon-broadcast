@@ -1,3 +1,4 @@
+import {positionFixtures} from './positions';
 import { BOSS, FOES, ITEMS, foeAtk, foeHp, foeXp, type FoeDef } from './content';
 import {fillTables as tables} from './floorContent';
 import {choose,draw} from './weighted';
@@ -78,6 +79,7 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   (pickRooms.length ? choose(rng, pickRooms) : choose(rng, open)).loot.push('pickaxe');
 
   for (const room of rooms) room.mark = room.name==='shaft'?'bare':draw(rng,tables.mark);
+  rooms.forEach(positionFixtures);
   // Keep layout and starting content independent of movement and search rolls.
   const groups: Group[] = [];
   for (const room of rooms) {

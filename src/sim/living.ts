@@ -1,5 +1,6 @@
 import {foot,heroFoot,inReach,lead} from './sight';
-import { edgeStep,placeGroup } from './positions';
+import {center,climb,left,other} from './geometry';
+import { containerCount,edgeStep,placeGroup } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
 import { ITEMS, BOSS, FOES, FAMILY } from './content';
@@ -38,23 +39,32 @@ export function neighbours(s: GameState, id: RoomId, throughWalls = false, throu
   return out;
 }
 
-function explore(s: GameState, start: number, limit: number, allowed = (_r: Room) => true, throughBarricades = false, stopAtDoors=false) {
-  const queue = [{id:start, distance:0, first:start}];
-  const seen = new Set([start]);
-  for (const {id, distance, first} of queue) {
-    if (distance >= limit) continue;
-    for (const {room,edge} of neighbours(s, id, false, throughBarricades)) {
-      if(stopAtDoors && edge.door?.state==='shut') continue;
-      if (seen.has(room.id) || !allowed(room)) continue;
-      seen.add(room.id);
-      queue.push({id:room.id, distance:distance + 1, first:distance ? first : room.id});
+// Room senses still flood across the same openings. Charge the separation
+// of floors on a vertical run, and of centres on a horizontal run.
+export function separation(a:Room,b:Room) {
+  if(!climb(a,b)) return Math.abs(left(a)+center(a)-left(b)-center(b));
+  return climb(a,b)+(a.height && a.col!==b.col?
+    Math.abs(edgeStep(a,b)-center(a))+Math.abs(edgeStep(b,a)-center(b)):0);
+}
+export function explore(s:GameState,start:number,limit:number,allowed=(_r:Room)=>true,throughBarricades=false,stopAtDoors=false) {
+  const queue=[{id:start,distance:0,first:start}], seen=new Set<number>(), found=[];
+  while(queue.length) {
+    queue.sort((a,b)=>a.distance-b.distance);
+    const node=queue.shift()!,{id,distance,first}=node;
+    if(seen.has(id)) continue;
+    found.push(node);seen.add(id);
+    if(distance>=limit) continue;
+    for(const {room,edge} of neighbours(s,id,false,throughBarricades)) {
+      if(stopAtDoors && edge.door?.state==='shut' || seen.has(room.id) || !allowed(room)) continue;
+      const d=distance+separation(s.rooms[id],room);
+      if(d<=limit) queue.push({id:room.id,distance:d,first:id===start?room.id:first});
     }
   }
-  return queue;
+  return found;
 }
 
 export function hearExcavation(s: GameState,events:GameEvent[]=[]) {
-  const heard = new Set(explore(s,s.hero.at,RULES.excavationNoiseRange,undefined,false,true).map(n=>n.id));
+  const heard = new Set(explore(s,s.hero.at,(RULES.excavationNoiseRange)*RULES.steps,undefined,false,true).map(n=>n.id));
   for (const g of s.groups) if (g.behaviour === 'hunt' && heard.has(g.at)) {
     if(!g.hunting) signal(g,'coming',events);
     g.hunting = true;
@@ -63,7 +73,7 @@ export function hearExcavation(s: GameState,events:GameEvent[]=[]) {
   }
 }
 
-export const hearing = (s: GameState) => explore(s, s.hero.at, perception(s) + RULES.hearingBonus).map(n => n.id);
+export const hearing = (s: GameState) => explore(s, s.hero.at, (perception(s) + RULES.hearingBonus)*RULES.steps).map(n => n.id);
 export const hiddenAt = (s: GameState, room: RoomId) => s.passages.find(p => !p.found && (p.a === room || p.b === room));
 
 const openers=new Set([...FOES,BOSS].filter(f=>f.opensDoors).map(f=>f.kind));
@@ -82,18 +92,21 @@ export function readLevel(s: GameState, room: Room, foe: Foe): [number, number] 
 function sightLines(s: GameState): Room[] {
   const origin = s.rooms[s.hero.at]!;
   const rooms = [origin];
-  const range = perception(s);
-  for (const [dx, dy] of [[1,0], [-1,0], [0,1], [0,-1]] as const) {
-    let current = origin;
-    for (let step = 0; step < range; step++) {
-      const opening = neighbours(s, current.id).find(({room, edge}) =>
-        edge.door?.state!=='shut' && edge.kind === (dx ? 'door' : 'ladder') &&
-        room.col === current.col + dx && room.row === current.row + dy);
-      if (!opening) break;
-      current = opening.room;
-      rooms.push(current);
+  const range=perception(s)*RULES.steps;
+  function follow(current:Room,dir:number,vertical:boolean,remaining:number,landing?:number) {
+    for(const e of s.edges) {
+      const id=other(e,current.id);
+      if(id<0 || e.kind==='wall' || e.obstacle || e.barricade || e.door?.state==='shut') continue;
+      const n=s.rooms[id];
+      if(vertical!==!!climb(current,n) || Math.sign(vertical?n.row-current.row:n.col-current.col)!==dir ||
+        landing!==undefined && edgeStep(current,n)!==landing) continue;
+      const cost=separation(current,n);
+      if(cost>remaining || rooms.includes(n)) continue;
+      rooms.push(n);
+      follow(n,dir,vertical,remaining-cost,vertical?edgeStep(n,current):undefined);
     }
   }
+  for(const dir of [-1,1]) {follow(origin,dir,false,range);follow(origin,dir,true,range);}
   return rooms;
 }
 
@@ -133,7 +146,7 @@ export function resetChase(g:Group) {
 function track(s:GameState,g:Group) {
   g.trail=s.hero.at;
   g.lastStep=Math.round(heroFoot(s));
-  if(s.hero.ladder) g.lastLadder={to:s.hero.ladder.to,rung:Math.max(1,Math.min(RULES.steps-1,Math.round(s.hero.ladder.rung)))};
+  if(s.hero.ladder) g.lastLadder={to:s.hero.ladder.to,rung:Math.max(1,Math.min(climb(s.rooms[s.hero.at],s.rooms[s.hero.ladder.to])-1,Math.round(s.hero.ladder.rung)))};
   else delete g.lastLadder;
   delete g.searchRoom;
   delete g.lostBehindDoor;
@@ -155,7 +168,7 @@ function notice(s:GameState,g:Group,events:GameEvent[]) {
   // Nearness starts a hunt on the old cadence. Only a live sighting
   // redirects an active chase. A closed door never supplies a new target.
   const near=!g.hunting && g.behaviour==='hunt' && g.due<=s.time+1e-8 &&
-    explore(s,g.at,RULES.huntRange,undefined,false,true).some(n=>n.id===s.hero.at);
+    explore(s,g.at,(RULES.huntRange)*RULES.steps,undefined,false,true).some(n=>n.id===s.hero.at);
   if(!g.hunting && distance>RULES.engage && (near || g.notice===1)) {
     g.hunting=true; delete g.returning; delete g.lostAt;
     g.due=s.time+RULES.chaseStep;
@@ -164,8 +177,8 @@ function notice(s:GameState,g:Group,events:GameEvent[]) {
   }
   if(g.hunting && visible) track(s,g);
   if(g.hunting && !visible && !g.lostBehindDoor && g.trail!==undefined &&
-      g.at!==g.trail && !explore(s,g.at,RULES.giveUpRange,undefined,false,true).some(n=>n.id===g.trail) &&
-      explore(s,g.at,RULES.giveUpRange).some(n=>n.id===g.trail)) {
+      g.at!==g.trail && !explore(s,g.at,(RULES.giveUpRange)*RULES.steps,undefined,false,true).some(n=>n.id===g.trail) &&
+      explore(s,g.at,(RULES.giveUpRange)*RULES.steps).some(n=>n.id===g.trail)) {
     s.stats.lostChases=(s.stats.lostChases ?? 0)+1;
     g.lostBehindDoor=true;
   }
@@ -201,12 +214,12 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     resetChase(g); g.lostAt=s.time; g.returning=true;
   }
   function walk(g:Group,visible:boolean):void {
-    const here=s.rooms[g.at], center=RULES.steps/2;
+    const here=s.rooms[g.at];
     const free=(r:Room)=>!r.sealed && (g.hunting || !groupAt(s,r.id));
     const goal=g.searchRoom ?? g.trail ?? g.home;
-    const step=g.searchRoom===undefined ? g.lastStep ?? center : center;
+    const step=g.searchRoom===undefined ? g.lastStep ?? center(s.rooms[goal]) : center(s.rooms[goal]);
     const last=g.lastLadder;
-    const opposite=last && last.to===g.at && g.ladder?.to===goal && g.ladder.rung===RULES.steps-last.rung;
+    const opposite=last && last.to===g.at && g.ladder?.to===goal && g.ladder.rung===climb(here,s.rooms[goal])-last.rung;
     const there=opposite || g.at===goal && foot(lead(g))===step && (last ?
       g.ladder?.to===last.to && g.ladder.rung===last.rung : !g.ladder);
     if(there && !visible) {
@@ -249,7 +262,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(shut) edge.door!.state='open';
     if(edge.kind==='ladder') {
       g.ladder??={to:dest,rung:0}; changed=true;
-      if(++g.ladder.rung<RULES.steps) return;
+      if(++g.ladder.rung<climb(here,s.rooms[dest])) return;
     }
     cross(g,dest);
   }
@@ -341,7 +354,7 @@ export function roomThought(s: GameState, room: Room, events: GameEvent[]) {
   const base = RULES.searchChance[room.mark];
   const kind = room.searchRoll < base + s.hero.searchSkill * RULES.searchSkillBonus ? 'worth'
     : room.searchRoll >= base + RULES.maxSearchSkill * RULES.searchSkillBonus ? 'empty' : null;
-  const count=RULES.containers[room.mark];
+  const count=containerCount(room);
   const legacyRoll=kind && !(kind==='empty' && hiddenAt(s,room.id));
   if(!count) {
     if(legacyRoll && thought(s,room,kind!,events)) room.hunch=kind;
@@ -376,7 +389,7 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
   if (neighbours(s, room.id).length < 3) return;
   const gate = s.rooms.find(r => r.exit)!;
   const distances = new Map(explore(s, gate.id, Infinity).map(n => [n.id,n.distance]));
-  const range = perception(s) + RULES.hunchRangeBonus;
+  const range = (perception(s) + RULES.hunchRangeBonus)*RULES.steps;
   const candidates = [];
   for (const n of explore(s, room.id, range)) {
     if (!n.distance || distances.get(n.first)! < distances.get(room.id)!) continue;

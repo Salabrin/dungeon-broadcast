@@ -1,4 +1,5 @@
-import {createGame, observe} from '../src/sim';
+import {fixedFloor as createGame} from './fixed-floor';
+import { observe} from '../src/sim';
 
 // Pre-door room, sight and combat fixtures exercise a clear approach.
 export function openDoorFloor(seed:number) {

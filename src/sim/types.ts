@@ -193,6 +193,7 @@ export interface Hero {
 }
 
 export interface GameState {
+  building?:{plan:string; width:number; depth:number; walk:number; direction:'left'|'right'|'below'};
   stoppedAtDoor?: RoomId;
   swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; end:number};
   gifts: import('./gifts').Gifts;

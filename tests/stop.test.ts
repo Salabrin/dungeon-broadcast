@@ -1,5 +1,6 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import { describe, expect, it } from 'vitest';
-import { edgeStep, advance, check, createGame, grant, issue, RULES, type GameState, type Order } from '../src/sim';
+import { edgeStep, advance, check,  grant, issue, RULES, type GameState, type Order } from '../src/sim';
 
 function floor() {
   const s=createGame(7);

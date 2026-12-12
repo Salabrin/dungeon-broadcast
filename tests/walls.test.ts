@@ -1,5 +1,6 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import { expect, it } from 'vitest';
-import { edgeStep, advance, createGame, edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
+import { edgeStep, advance,  edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
   type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 

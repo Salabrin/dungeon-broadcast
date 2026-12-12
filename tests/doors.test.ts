@@ -1,12 +1,13 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import priorDraws from './fixtures/p16-door-draws.json';
 import {staysAtPeep,doorwayChoices} from '../src/ui/roomInput';
 import {logLine} from '../src/ui/strings';
 import fingerprints from './fixtures/p16-main-floors.json';
-import {generateFloor} from '../src/sim/floorgen';
+import {generateFloor} from './fixed-floor';
 import {BOSS,FOES} from '../src/sim/content';
-import {advance,check,createGame,edgeBetween,edgeStep,hearExcavation,hearing,issue,observe,RULES} from '../src/sim';
+import {advance,check,edgeBetween,edgeStep,hearExcavation,hearing,issue,observe,RULES} from '../src/sim';
 
 it('opens all patrol-route leaves, keeps off-route hatches shut and preserves the original door draws and 30 main floors',()=>{
   expect(RULES.doorTime).toBe(.75);

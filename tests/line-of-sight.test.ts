@@ -1,5 +1,6 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import {expect,it} from 'vitest';
-import {advance,createGame,edgeBetween,floorReach,inReach,issue,lineDistance,observe,RULES,seesSteps,type Group} from '../src/sim';
+import {advance,edgeBetween,floorReach,inReach,issue,lineDistance,observe,RULES,seesSteps,type Group} from '../src/sim';
 import {secureRest} from '../tools/botlib';
 
 function row(kind='squatter',at=1) {

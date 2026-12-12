@@ -1,4 +1,5 @@
-import { edgeStep, nextStride, placeGroup, walkDistance } from './positions';
+import {center,climb,width,link} from './geometry';
+import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from './positions';
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
@@ -17,14 +18,21 @@ import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room
  */
 export function createGame(seed: number): GameState {
   const rng = { s: seed | 0 };
-  const { rooms, edges, groups, passages } = generateFloor(rng);
+  const floor=generateFloor(rng);
+  const state=startFloor(seed,rng,floor);
+  state.building={plan:floor.plan,width:floor.width,depth:floor.depth,walk:floor.walk,
+    direction:floor.plan==='deep'?'below':floor.rooms[0].col===0?'right':'left'};
+  return state;
+}
+
+export function startFloor(seed:number,rng:{s:number},{rooms,edges,groups,passages}:Pick<GameState,'rooms'|'edges'|'groups'|'passages'>) {
   const start = rooms.find((r) => r.entrance)!;
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
     gifts:createGifts(seed), viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
-      step: RULES.steps/2, level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
+      step: center(start), level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
       items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
       supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
       intuition: 0, hunches: 0, searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
@@ -66,7 +74,7 @@ export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 export const searchChance = (s: GameState, room: Room): number =>
   RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
-export const containerCount = (room: Room) => RULES.containers[room.mark];
+
 const searchSteps = (room: Room) => Math.max(1, containerCount(room));
 export function searchHunch(room:Room,index?:number) {
   if(room.searched) return null;
@@ -134,7 +142,7 @@ type Destination = {path:RoomId[]; step:number; after:After; top?:RoomId};
 function destination(s:GameState,o:Order):Destination|null {
   let room=s.hero.at, step=s.hero.step, after:After=null, top:number|undefined;
   if(o.type==='go') {
-    room=o.room; step=o.step ?? RULES.steps/2;
+    room=o.room; step=o.step ?? center(s.rooms[room]);
     if(o.hatch!==undefined && isUpperHatch(s,room,o.hatch)) top=o.hatch;
     if(o.through!==undefined) {
       if(s.hero.at===o.room) return {path:[],step,after};
@@ -178,7 +186,7 @@ export function isUpperHatch(s:GameState,from:number,to:number) {
   return e?.kind==='ladder' && !e.obstacle && s.rooms[to].row<s.rooms[from].row;
 }
 export function atTop(s:GameState,to:number) {
-  return s.hero.ladder?.to===to && Math.abs(s.hero.ladder.rung-(RULES.steps-1))<1e-8;
+  return s.hero.ladder?.to===to && Math.abs(s.hero.ladder.rung-(climb(s.rooms[s.hero.at],s.rooms[to])-1))<1e-8;
 }
 
 export function nextContainer(r:Room,step:number,opened=r.openOrder ?? Array.from({length:r.opened},(_,i)=>i)) {
@@ -221,7 +229,7 @@ export function check(s: GameState, order: Order): Refusal | null {
     if(r.knowledge==='unknown' && !(order.type==='dig' && r.wallKnown) && entrance===undefined) return 'unknownRoom';
     if(order.type==='go') {
       if(r.sealed) return 'sealed';
-      if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>RULES.steps)) return 'noRoute';
+      if(order.step!==undefined && (!Number.isInteger(order.step) || order.step<0 || order.step>width(r))) return 'noRoute';
       if(fighting(s) && (r.id===s.hero.at || r.knowledge!=='cleared')) return 'fightFirst';
       if(!s.hero.stride && !s.hero.ladder && order.hatch===undefined && s.act.type==='idle' && r.id===s.hero.at && (order.step===undefined || order.step===s.hero.step)) return 'alreadyThere';
     } else if(order.type==='search') {
@@ -265,7 +273,8 @@ export function check(s: GameState, order: Order): Refusal | null {
   const d=destination(s,order);
   if(!d) return order.type==='openCrate'?'outOfReach':'noRoute';
   const path=d.top===undefined?d.path:[...d.path,d.top];
-  const travel=(walkDistance(s,path,d.step)-(d.top===undefined?0:1))*RULES.walkCost/RULES.steps;
+  const goal=d.top===undefined?d.step:edgeStep(s.rooms[d.top],s.rooms[d.path.at(-1)??s.hero.at]);
+  const travel=(walkDistance(s,path,goal)-(d.top===undefined?0:1))*RULES.walkCost/RULES.steps;
   if(order.type==='search') {
     const r=s.rooms[order.room]!;
     const left=r.searched?1:1-r.opened/searchSteps(r);
@@ -606,7 +615,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           const ladder=h.ladder, onward=act.path[0]===ladder.to;
           const edge=edgeBetween(s,h.at,ladder.to);
           const stopBelow=onward && isUpperHatch(s,h.at,ladder.to) && (act.top===ladder.to && act.path.length===1 || edge?.door?.state==='shut' || edge?.barricade);
-          const remaining=onward?RULES.steps-(stopBelow?1:0)-ladder.rung:ladder.rung;
+          const remaining=onward?climb(s.rooms[h.at],s.rooms[ladder.to])-(stopBelow?1:0)-ladder.rung:ladder.rung;
           const distance=Math.min(act.t/rungTime,remaining,1-ladder.travelled);
           ladder.rung+=onward?distance:-distance;
           act.t=Math.max(0,act.t-distance*rungTime);
@@ -622,7 +631,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           }
           delete h.ladder;
           if(!onward) continue;
-          stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:RULES.steps};
+          stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:climb(s.rooms[h.at],s.rooms[ladder.to])};
         } else {
           if(!h.stride && stride?.units===1) {
             if(act.t<=1e-9) break;
@@ -838,7 +847,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
       passage.found = true;
       const a = s.rooms[passage.a]!, b = s.rooms[passage.b]!;
       a.draught = b.draught = false;
-      s.edges.push({a:a.id,b:b.id,kind:a.row === b.row ? 'door' : 'ladder',passage:true,door:{state:'open',hp:RULES.doorHp}});
+      s.edges.push({...link(a,b),passage:true,door:{state:'open',hp:RULES.doorHp}});
       refreshDirections(s);
       events.push({type:'passage',room:room.id});
       observe(s);

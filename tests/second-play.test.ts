@@ -1,5 +1,6 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import {expect,it} from 'vitest';
-import {advance,atTop,check,createGame,edgeBetween,issue,observe,readLevel,roomThought,searchHunch} from '../src/sim';
+import {advance,atTop,check,edgeBetween,issue,observe,readLevel,roomThought,searchHunch} from '../src/sim';
 import type {GameEvent} from '../src/sim';
 
 it.each([false,true])('opening onto the seed 7 squatter commits contact at the swing end, peep %s',peep=>{

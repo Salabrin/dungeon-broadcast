@@ -1,3 +1,4 @@
+import {link,way} from './geometry';
 import { methodsFor, type ObstacleKind } from './content';
 import { usablePickaxe } from './pack';
 import { RULES } from './rules';
@@ -10,7 +11,7 @@ export function edgeBetween(s: GameState, a: number, b: number) {
 export function solidWall(s: GameState, a: number, b: number) {
   const near = s.rooms[a], far = s.rooms[b];
   return !!near && !!far && !near.exit && !far.exit && !near.sealed && !far.sealed &&
-    Math.abs(near.col - far.col) + Math.abs(near.row - far.row) === 1 && !edgeBetween(s,a,b);
+    !!way(near,far) && !edgeBetween(s,a,b);
 }
 
 export function obstacleAt(s: GameState, a: number, b: number): ObstacleKind | undefined {
@@ -83,7 +84,7 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], tool
       events.push({type:'dug',room:o.to});
     } else if (edge) delete edge.obstacle;
     else {
-      const opened: Edge = {a:o.from,b:o.to,brokenThrough:true,kind:s.rooms[o.from]!.row === s.rooms[o.to]!.row ? 'door' : 'ladder'};
+      const opened: Edge = {...link(s.rooms[o.from],s.rooms[o.to]),brokenThrough:true};
       const passage = s.passages.find(p => (p.a === o.from && p.b === o.to) || (p.b === o.from && p.a === o.to));
       if (passage) {
         passage.found = opened.passage = true;

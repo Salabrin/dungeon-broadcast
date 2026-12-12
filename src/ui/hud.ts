@@ -81,7 +81,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     },
     clearLog(): void {
       lines.length = 0;
-      lines.push([host.state().time > 0 ? ui.resumed : ui.opening, '']);
+      lines.push([host.state().time > 0 ? ui.resumed : ui.opening(host.state().building?.direction), '']);
       $('log').innerHTML = `<li>${esc(lines[0]![0])}</li>`;
       sideKey = gearKey = '';
     },

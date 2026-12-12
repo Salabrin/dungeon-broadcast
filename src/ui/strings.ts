@@ -21,6 +21,7 @@ const familyName: Record<string,string> = {
 export function roomLabel(room: Room) {
   const view=roomView(room);
   if (view.look==='dark') return ui.unknownRoom;
+  if(room.height) return room.name[0].toUpperCase()+room.name.slice(1);
   if (view.look==='seen') return familyName[view.family] ?? ROOM[view.family] ?? ui.unknownRoom;
   return ROOM[room.name] ?? ui.room;
 }
@@ -64,7 +65,7 @@ export const ui = {
   campFacts: 'Cleared. There is a camp here: Mara recovers health and stamina while she waits in it.',
   clearFacts: 'Cleared. No camp, so Mara does not recover here.',
   resumed: 'Expedition resumed.',
-  opening: 'Mara steps out of the lift into the Undercroft. The gate down is somewhere far to the right.',
+  opening: (d='right')=>'Mara steps out of the lift into the Undercroft. The gate down is somewhere '+(d==='below'?'below':'to the '+d)+'.',
   digCost: 'Digging takes ' + RULES.digTime + ' seconds and ' + RULES.digCost + ' stamina.',
   scoutCost: 'Scout (' + RULES.scoutCost + ' stamina)', makeCamp: 'Make camp (' + RULES.campSupplies + ' supplies)',
   bonus: (atk?: number, def?: number) => atk ? 'attack +' + atk : 'armour +' + (def ?? 0),
