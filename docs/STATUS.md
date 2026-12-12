@@ -32,12 +32,13 @@ P1.6 at fix round 3: open a door and see who is inside (unpeeped, the fight star
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is briefed on his three picks; its prompt is with him (his pick of 2026-12-12: it is built next). Then the new map layout (room sizes, stairs, shafts; the planner is preparing its questions), holes with a pickaxe mode, locks and keys, fights by reach ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is briefed on his three picks; its prompt is with him (his pick of 2026-12-12: it is built next). Then the new map layout (room sizes, stairs, shafts; not briefed), holes with a pickaxe mode, locks and keys, fights by reach ([proposal](reference/RESEARCH-2026-12-09-movement-combat.md), [notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 - After that: bigger rooms and a second tool. See [ROADMAP](ROADMAP.md).
 
 ## Waiting on the director
 
 - His list of issues from playing P1.6.
+- Three cards for the map layout ([proposal](reference/RESEARCH-2026-12-12-map-layout.md)): floor size, stairs, tall rooms.
 - The planner's rules and numbers for P1.6 under "Assumed".
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
