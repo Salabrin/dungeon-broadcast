@@ -221,3 +221,42 @@ The test-only `tests/fixed-floor.ts` keeps the weighted P1.7 layout and original
 - The [200-floor census](FLOORS.md) now counts gate walks and rooms at each level, including the gate hall at its final level. The walk averaged 145.78 steps (74 to 243). There were 1.09 tries per floor, 18 rebuilds and no forced fallback or emergency floor. The mean was 14.87 groups and 481.85 XP excluding the boss, against 19.34 groups and 699.48 XP on P1.7. The 30 bot seeds alone averaged 452.13 XP. The fight gap remains as requested.
 - The map exhaustion badge now passes pointer input through on devices with a coarse pointer. The separate HUD badge is unchanged. In Chrome phone emulation at 390 by 844 and zoom 1.55 the old build missed the rungs with a real midpoint tap. The same tap now delivered a trusted touch to the ladder with the badge visible. Mara climbed and took damage. Only `p18-generator` ran, on the default renderer. I reviewed its 40 pictures, including the phone fight at full size. Clock 1.00x, zero warnings and zero errors.
 - The visual limitations in [review finding 6](REVIEW.md) remain apart from the tap. Figures can overlap at a ladder head, props repeat or crowd low rooms and stairs, and a long floor is small at phone fit. Director acceptance is pending.
+
+## Fix round 2
+
+[FIX-2](FIX-2.md) addresses movement and warnings from [the first play](PLAY-1.md). The footer on both renderers reads **Prototype build 1f72dfa (2026-12-12 21:49 UTC)**.
+
+- Mara stays on her step or rung when the door swings or a peep is noticed. All living groups inside notice her immediately. A blind opening counts once at the swing and follows the group into the payout. A noticed peep gives the enemy the first blow at contact, subject to the ladder rule.
+- All walkers share `pathTo` in the simulation. Patrols and roaming hunters take one second per step or rung. The view interpolates only the last stride. A remembered enemy outside sight gets no mark and no notice, chase or loss line. The existing rustle remains.
+- [Both complete bot runs](BOT.md#fix-round-2) cover seeds 1 to 30. All five non-rush policies finished every floor. Careful took 13.0 minutes on average, up from 12.3, still with zero knockouts. Reached chases went from 0.6 to 8.9 per floor for careful because approaches after openings now count. Rush finished 9 floors, up from 1. It still timed out on 21. No other number changed.
+- `npm test` passed 316/316 in 24 files. The 30-floor hidden shortcuts case exceeded its five-second timeout during concurrent captures. It passed alone and in the full run once Chrome finished, without a timeout or assertion change. The two movement properties first reproduced a jump on a noticed peep and a patrol hopping rooms. The first measures orders and every simulation tick for careful, bold and builder on all 30 seeds, including live enemies. The second checks every enemy for ten minutes on each of 30 floors with Mara isolated, including the actual landing on all five kinds of way. Four focused cases cover two alerted slimes, opening from the last rung below, patrol cadence and hunter cadence.
+- `npm run build` passed. `npm run shot` passed all 19 suites on the RTX 3080 and SwiftShader after the targeted retries below. Both clocks read 1.00x. There were no console errors. SwiftShader logged four WebGL ReadPixels warnings per suite, 76 total. The default renderer logged none. I reviewed both sets of 415 screenshots on contact sheets and looked closer at the new scenes. The phone tap reached the ladder on both renderers.
+
+### Older tests changed with these rules
+
+| File | Cases and reason |
+|---|---|
+| `src/sim/viewers.test.ts` | The interrupted fight retries after retreat, low retreat and knockout now wait for the approach after reopening. |
+| `tests/doors.test.ts` | The noticed peep opens the door and keeps Mara outside until the first hit. |
+| `tests/play-notes.test.ts` | The spotted scout trains and may retreat. The first blow and fight viewer event now follow the approach. |
+| `tests/second-play.test.ts` | Seed 7 with and without a peep separates the swing and contact. The ladder to far door interception waits for the hunter below the closed lid. |
+| `tests/line-of-sight.test.ts` | Seeded search, return and resumed patrol now check silent loss and walked departure. The far chaser stays silent even when remembered. |
+| `tests/living.test.ts` | Search interruption with an immediate blow and unpaid reward starts the walker on its approach. |
+| `tests/room-steps.test.ts` | Patrol arrival outside three steps and the tent interruption each wait for the actual approach. |
+| `tests/senses.test.ts` | The six unidentified movement cases (2 to 3, 3 to 4, 4 to 5, 5 to 6, 1 to 2 and stationary 3 to 4) put moving groups one stride from crossing. |
+| `tests/show.test.ts` | The container payout across a walk-in, retreat and save uses an approaching group. |
+| `tests/sight.test.ts` | Mid-crossing identification and walk-in memory at the observed destination use walked timings. |
+| `tests/walls.test.ts` | Rubble from either side with hands and pickaxe waits for traversal. Interrupted clearance and tool wear include the visible alert. |
+
+### Pictures and play checks
+
+- In `p16-second-play`, `seed7-door-open` precedes the updated `seed7-door-contact`. The retreat picture `seed7-squatter-from-entrance` follows that contact. In `p17-line`, `edge-eye` and `edge-coming` became `unseen-no-eye` and `unseen-no-chase-mark`. The latter verifies an active chase with neither a sign nor a log warning.
+- In `p08-senses` a rat interrupted the pickup walk. The checkpoint for `09-drop-mid-hop` and `10-floor-card` now checks that the round trip can finish before using the same real pickup clicks. In `p08-pack-and-opening` a room click during combat was refused and a late search could be interrupted. Its opening minute now waits for the rat outside and uses normal speed for entering and ordering the search. The pack pictures and assertions are unchanged.
+- New `p18-walking` pictures at 0.62 and 1.55 zoom use real clicks on prepared seed 1 scenes. Compare `opened-onto-slime` with `reached-at-door`, then check `opened-from-above`, `patrol-stairs` and `patrol-hatch`. Local capture folders under `artifacts/shots/` are `p18-walking-2026-12-12T21-56-54-552Z` and `p17-line-2026-12-12T21-55-51-225Z` on the default renderer, `p18-walking-2026-12-12T21-59-47-997Z` and `p17-line-2026-12-12T21-58-03-269Z` on software.
+
+### Assumed by the builder
+
+- On its timer an idle roaming hunter picks a seeded passable, unoccupied neighbour outside camps, sealed rooms and the gate. The old timer checked nearness without a separate roaming destination. The gatekeeper can approach its threshold but keeps the P1.7 restriction against leaving the hall. A retreat across an open doorway may take Mara back into the same cleared room where she stands.
+- Knockout and waking remain resets. The tests check the camp wake separately from walking. The bots stand their ground while an alerted group is on its way.
+
+**For play review.** Waiting at the top of a long ladder feels very safe. A climbing enemy can take hits without answering, and the approach leaves time to wait. Figures can still overlap at the head of the ladder. The close-up of the open hatch still shows the old Open hatch hover text under the stationary pointer. I left those rules and the lower fight count alone. The dice and workbench notes are outside FIX-2. Director acceptance is pending.
