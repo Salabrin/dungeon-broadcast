@@ -1,5 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { floorScene } from './floor.mjs';
+import { makeFloor, makeVaried, measure, draw } from './layout.mjs';
+import { readFileSync } from 'fs';
 import { doorVig, wallVig, slabVig, climbVig } from './look.mjs';
 const OUT = '/home/user/canvas-map/project/';
 const C = { bg:'#101319', panel:'#171c26', line:'#2d3644', room:'#263143', dim:'#181e2a', edge:'#3a4760', strip:'#4b5d82', gold:'#f0b64a', text:'#e9ecf2', mute:'#a9b2c2', teal:'#5fd1c5', green:'#74d39a', red:'#ee8573', amber:'#f2a651', wood:'#7a5a34', woodL:'#b08a52', ink:'#0c0e12' };
@@ -1341,6 +1343,32 @@ sizes.Breaking2 = page('Breaking2.dc.html', '17b. Breaking through, drawn proper
   'A duplicant digs at a tile with its own animation, the tile crumbles away when done, and what it was made of drops as debris on the floor below. There is no countdown; the work is seen on the tile. (From memory.)',
   'A for the work and B’s burst for the finish, on walls and floors alike, as in the third row. The crowd’s predictive jump from your note lands on the first blow and the reveal lands on the burst. A hole made this way stays ragged and keeps its pile, so it never looks like a built doorway. A pickaxe makes fewer, heavier blows than bare hands, so the tool is seen as well as counted.');
 
+// ---- 20: rooms of different sizes, as a seed would lay them out (a rules diagram, not the look) ----
+const layoutBoard = () => {
+  const today = JSON.parse(readFileSync(new URL('./today7.json', import.meta.url)));
+  const tr = today.rooms.map((q) => ({ id: q.id, x: q.col * 2, y: (2 - q.row) * 2, w: 2, h: 2, entrance: q.entrance, gate: q.exit }));
+  const tl = today.edges.filter((e) => e.kind !== 'wall').map((e) => { const A = tr[e.a], B = tr[e.b]; const [lo, hi] = A.y <= B.y ? [A, B] : [B, A]; return e.kind === 'door' ? { a: lo.id, b: hi.id, kind: 'arch', x: Math.max(A.x, B.x), y: A.y, rise: 0 } : { a: lo.id, b: hi.id, kind: 'hatch', x: lo.x + 1.5, y: hi.y, rise: 2 }; });
+  const t0 = draw({ BW: 28, BH: 6, rooms: tr, links: tl, entrance: tr.find((q) => q.entrance), gate: tr.find((q) => q.gate) });
+  const strip = (label, note, d) => `<div style="display: flex; flex-direction: column; gap: 6px"><div><b style="${H}; font-size: 17px">${label}</b> <span style="color: ${C.mute}">${note}</span></div>
+<svg role="img" aria-label="${label}" width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}" style="display: block; width: ${d.w}px; height: ${d.h}px; border-radius: 6px; border: 1px solid ${C.line}">${d.svg}</svg></div>`;
+  const say = (f, m) => `${f.BW * 4} steps wide, ${f.BH / 2} storeys. ${m.rooms} rooms, ${Math.round(m.route)} steps from the start to the gate. ${m.arch} doorways, ${m.hatch} hatches, ${m.stairs} stairs, ${m.wallLadder} ${m.wallLadder === 1 ? 'doorway' : 'doorways'} up a wall${m.shafts ? ', ' + m.shafts + (m.shafts === 1 ? ' shaft' : ' shafts') : ''}.`;
+  const seeds = [7, 1, 4, 6, 5, 2].map((seed, i) => { const f = makeVaried(seed), m = measure(f); return strip(`Floor ${i + 1}`, say(f, m), draw(f, 34, 27)); });
+  const sw = (col, name) => `<div><span style="display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: ${col}; vertical-align: -2px"></span> ${name}</div>`;
+  return `<div style="width: 1428px; display: flex; flex-direction: column; gap: 22px">
+${strip('Today', 'Every floor: 112 steps wide, 3 storeys, 32 rooms of one size, the start on the left and the gate on the right, 112 steps apart. Seed 7 of the game, at this board’s scale.', draw({ BW: 28, BH: 6, rooms: tr, links: tl, entrance: tr.find((q) => q.entrance), gate: tr.find((q) => q.gate) }, 34, 27))}
+${seeds.join('\n')}
+<div style="display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 13px; color: ${C.mute}">
+${sw('#2f4640', 'Start')}${sw('#4a2f2f', 'Gate hall')}${sw('#473a3a', 'Tall: a storey and a half or two')}${sw('#3c3a48', 'Long: 16 to 24 steps')}${sw('#333a4b', 'Ordinary: 8 to 12 steps')}${sw('#2c3340', 'Low: half a storey')}${sw('#20262f', 'Shaft: one ladder, many storeys')}${sw('#0d0f13', 'Solid rock')}
+${sw('#8fa0c4', 'Doorway on one level (a door can stand in it)')}${sw('#f0b64a', 'Hatch with its ladder')}${sw('#5fd1c5', 'Stairs, or a doorway reached by a ladder up the wall')}
+</div>
+</div>`;
+};
+sizes.Layout = page('Layout.dc.html', '20. A floor generator: six floors from six seeds',
+  'After your answer of 2026-12-12: “I don’t want a fixed number or fixed layout. I want a system that generated levels so each run feels new and unique.” These are rule diagrams, not the look: the look is board 14b. One throwaway sketch laid out all six. The seed picks how wide and how deep the building is, cuts solid rock out of it, sizes the rooms, joins them, and puts the start and the gate far apart. Over 30 seeds: 17 to 31 rooms, buildings from 56 to 148 steps wide and 2.5 to 6 storeys deep, 74 to 156 steps from the start to the gate.', 2290,
+  [layoutBoard()],
+  'Its world is one continuous grid, and a room is whatever space walls and doors enclose, at any size (memory, not checked today). Here the grid is the same idea, coarser: every room is a box of whole cells, 4 steps wide and half a storey high, so walls, floors and doorways always line up whatever the seed does.',
+  'What the generator varies: the building’s proportions (long and low, deep with a shaft, a block, a warren of small rooms), its outline, where the start and the gate are, the mix of room sizes, and how rooms join. What it always keeps: a way from the start to the gate that needs no tool, a gate hall far from the start, a room count and a walk inside set bounds, and a floor the careful automated player can finish. The sketch does the first list and only the bounds of the second; the real generator is the stage.');
+
 const boards = {
   'Main.dc.html': { x: 0, y: 0, w: 1520, h: 1250, title: '1. Enemy level above the enemy' },
   'Slots.dc.html': { x: 1600, y: 0, w: 1520, h: 1340, title: '2. Gear slots shaped like the gear' },
@@ -1370,6 +1398,7 @@ const boards = {
   'Breaking2.dc.html': { x: 1600, y: 12200, w: 1520, h: 1430, title: '17b. Breaking through, drawn properly' },
   'Acting.dc.html': { x: 3200, y: 12200, w: 1520, h: 1500, title: '19. Acting on things in a room' },
   'Acting2.dc.html': { x: 0, y: 13800, w: 1520, h: 1500, title: '19b. Acting on things, with your comments applied' },
+  'Layout.dc.html': { x: 1600, y: 13800, w: 1520, h: 2290, title: '20. A floor generator: six floors' },
 };
 writeFileSync(OUT + 'canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: '2026-12-08T19:45:00Z' }, title: 'Map readability and gear slots: options', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards), notes: { head: { x: 0, y: -300, text: 'Showing it, not writing it: options', kind: 'title1', maxW: 4720 } }, designSystems: [] }));
 console.log(sizes);

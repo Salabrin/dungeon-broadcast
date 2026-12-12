@@ -65,6 +65,40 @@ Findings, none blocking play:
 
 Still open from before: a barricade she walks away from costs its crate; the "blit feedback loop" warning the builder saw on one renderer path, cause unproven.
 
+## Fix round 3, reviewed
+
+Reviewed 2026-12-11 at `296b1f7`, against [FIX-3](FIX-3.md) and his second [play notes](PLAY-2.md). Footer stamp of the published build: `296b1f7 (2026-12-11 07:19 UTC)`.
+
+- `npm run build` clean. `npm run shot` here, in software rendering: 16 of 16 suites pass, 339 pictures, 64 readback notices and nothing else. `npm test`: 241 of 242 in 17 files; the red one is as the builder reported (finding 1). `npm run bot 30` run here matches the builder's "after" table line for line. The rules diff was read, the 38 new pictures were read, and each note was replayed by the planner's own script.
+- All six notes are in.
+  1. Seed 7, the first door: opening it shows the squatter and puts her on its threshold in a fight, counted blind. Peeped first, the same door opens into a fight that is not blind. Rooms along an open line are read and remembered.
+  2. Arriving by ladder or through an open doorway, the enemies walk to her and the fight starts with no further tap.
+  3. A peep down or up through a hatch shows the ladder of the room beyond, dim, with the lid still shut.
+  4. The same walk with the order repeated every 0.1, 0.2, 0.3 or 0.5 s ends on the same step at the same time for the same stamina as one order.
+  5. Each container rolls its own twenty-sided die. On seed 3 a room of five reads 10, 18, 20, 4, 10 at 16 or more: a glint, a cobweb and three misses. A bright die turns into its mark, a dim one fades.
+  6. A tap on a hatch above takes her to the top rung, where the choices open and she opens, peeps and boards.
+- Items 7 to 9: a stopped camp costs no crates and no stamina; the automated players step clear of an opening to camp; the camp question is clear of the side panel.
+- Bots, against `511cb7c`. Every careful policy still finishes 30 of 30; rush 3 of 30 (4 before). Paid looks fall from about 24 a floor to 11 to 13. Blind entries: bold 14.9 to 7.3 a floor, rush 12.7 to 6.1, the rest near 0. Bold ends on 215.2 viewers against 267.2, with 5 surges in 30 floors against 19 and no Epic crate; careful ends on 147.7 against 142.3. The gap between bold and careful play, open since P1.1, is about half what it was.
+
+Findings, none blocking play:
+
+1. **One test is red, rightly.** It asks a careful floor for more than 10 paid looks and more than 8 minutes. Free sight through open doors makes both numbers out of date. The builder left it red and said so. [FIX-4](FIX-4.md) item 1 changes what the test asks.
+2. **Intuition grows about twice as fast.** Hunches a floor went from 8.3 to 10.0 to 18.2 to 20.1. The planner's rule "practice counts once a room" was meant to hold the pace and does not, since with a check on each container most rooms have one pass. FIX-4 item 2.
+3. **The camp question now covers the viewer count.** FIX-4 item 3.
+4. For Gilad's eye: the builder found the dice busy when a new one starts while a dim one still shows beside it, and the number hard to read at the far zoom, where the colour carries it.
+
+Still open from before: a barricade she walks away from costs its crate; the "blit feedback loop" warning on one renderer path, cause unproven.
+
+## Fix round 4, reviewed
+
+Reviewed 2026-12-11 at `8fdc13d`, against [FIX-4](FIX-4.md). Footer stamp of the published build: `8fdc13d (2026-12-11 18:58 UTC)`.
+
+- `npm run build` clean. `npm test`: 242 of 242 in 17 files. `npm run bot 30` run here matches the builder's "after" table line for line; only the hunch lines moved. The two capture suites this round touches were run here in software rendering and pass (81 pictures). The full run was not repeated: the change is one test, one number and the place of one popover.
+- The test now asks what FIX-4 said and every careful floor meets it (7.9 to 15.5 minutes, 0 to 1 blind entries, 6 to 16 paid looks). The camp question opens under the viewer chip and covers neither the chip nor the side panel, by mouse, key and phone.
+- **The planner's number for intuition is wrong.** FIX-4 set `hunchesPerSkill` to 9 without counting it. Counted now on 30 careful floors: before round 3 (4 a level) 29, 20 and 9 floors reached levels 1, 2 and 3, after a median of 13, 20 and 25 rooms. With 9 it is 28, 7 and 0 floors. With 7 it is 30, 22 and 5 floors after 13, 22 and 28 rooms, the closest to the old pace; 6 is too fast (30, 26, 18). The number should be 7. Not blocking: it changes how soon hunches get likelier, nothing else.
+- The builder's note: a save from round 3 keeps its stored intuition until the next hunch recounts it. Fresh floors are right.
+- **Corrected at `a565242`** (reviewed 2026-12-11, footer `a565242 (2026-12-11 20:49 UTC)`, published): `hunchesPerSkill` is 7. Build clean, 242 of 242 tests, and the bot run here differs from the round 4 table in exactly the seven lines the builder names (the six hunch averages, 10.5 to 14.5-15.9 before and 11.2 to 15.6-16.9 now, and rush seed 2's hunch count). The builder counts 30, 22 and 5 floors reaching levels 1, 2 and 3, the same as the planner. Nothing visible changed, so no pictures were taken.
+
 ## Verdict
 
-Built, fix rounds 1 and 2 in. Waiting for Gilad to play.
+Built, fix rounds 1 to 4 in. Waiting for Gilad to play.
