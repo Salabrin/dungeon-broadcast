@@ -1,5 +1,6 @@
 import {generateFloor} from '../src/sim/floorgen';
 import {kinds,packTables,pairs} from '../src/sim/plans';
+import {RULES} from '../src/sim/rules';
 import {FOES,ITEMS} from '../src/sim/content';
 
 const count=Number(process.argv[2]??200);
@@ -35,6 +36,10 @@ row('Finds at opening',f=>sum(f.rooms.map(r=>r.loot.length)));
 row('Supplies',f=>sum(f.rooms.map(r=>r.supplies)));
 row('Rubble',f=>f.edges.filter(e=>e.obstacle).length);
 row('Hidden passages',f=>f.passages.length);
+heading('Gate walk and rooms by level, including the gate hall');
+row('Walk to gate (steps)',f=>f.walk);
+for(let level=1;level<=RULES.maxLevel;level++)
+  row('Level '+level,f=>f.rooms.filter(r=>r.level===level).length);
 heading('Room kinds, including natural plain rolls');
 for(const k of kinds) row(k.name,f=>f.rooms.filter(r=>r.name===k.name).length);
 heading('Joined pairs across openings, counted once');

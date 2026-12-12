@@ -210,7 +210,7 @@ function attempt(rng:Rng,data:Kind[],rules:Pair[]) {
   if(typeof castResult==='string') return castResult;
   const {gate,path,fallback}=castResult;
   const steps=routes.map(r=>r.distance);
-  for(const r of rooms) r.level=Math.min(RULES.maxLevel,1+Math.floor(steps[r.id]/RULES.steps*RULES.levelPerDepth));
+  for(const r of rooms) r.level=Math.min(RULES.maxLevel,1+Math.floor(steps[r.id]/steps[gate.id]*RULES.gateDepth*RULES.levelPerDepth));
   const passages=obstructions(rng,rooms,edges,spare,path,rules);
   if(passages.length<Math.round(rooms.length*RULES.passageNeeds.length/RULES.roomTarget)) return 'too few shortcuts';
   if(!rooms.some(r=>!r.entrance && !r.sealed && r.name!=='shaft' && steps[r.id]<=steps[gate.id]/2)) return 'no early pickaxe';

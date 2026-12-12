@@ -39,6 +39,7 @@ aside{min-height:0;background:var(--panel);border-left:1px solid var(--line);pad
 .exhaustion-badge svg{width:100%;height:100%}
 .name .exhaustion-badge{margin-left:6px}
 .map-badge{position:absolute;transform:translate(-50%,-100%);z-index:6}
+@media (any-pointer:coarse){.map-badge{pointer-events:none}}
 h2.name{margin:0;font-family:var(--display);font-size:22px}
 .sub{color:var(--mute);font-size:13px}
 .power{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}

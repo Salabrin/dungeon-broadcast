@@ -63,7 +63,6 @@ await capture('p18-generator',14,{v:13,state:createGame(1)},async({open,summary,
     const click=async(p,sel)=>{
       const point=await p.$eval(sel,el=>{
         const b=el.getBoundingClientRect();
-        // A touch near the exhaustion badge can snap to its tooltip.
         for(const offset of el.dataset.thing?.endsWith('rungs')?[.2,.8,.5]:[.5,.25,.75,.12,.88]) {
           const x=b.x+b.width/2,y=b.y+b.height*offset;
           if(el.contains(document.elementFromPoint(x,y))) return [x,y];
@@ -104,7 +103,22 @@ await capture('p18-generator',14,{v:13,state:createGame(1)},async({open,summary,
       const name=(fight?'fight-':'')+mode.replace(' ','-');
       summary.cases.push(name+suffix);
       const p=await start(s,a.id,sel);
-      await click(p,sel);
+      if(phone && z===1.55 && mode==='ladder' && fight) {
+        const point=await p.$eval(sel,el=>{
+          const b=el.getBoundingClientRect();
+          const badge=document.querySelector('.map-badge:not([hidden])');
+          if(!badge) return;
+          document.addEventListener('pointerdown',e=>{
+            window.ladderTap={touch:e.isTrusted && e.pointerType==='touch',rungs:el.contains(e.target)};
+          },{once:true,capture:true});
+          return [b.x+b.width/2,b.y+b.height/2];
+        });
+        assert.ok(point,'exhaustion badge visible');
+        await p.touchscreen.tap(...point);
+        await frames(p);
+        summary.ladderTap=await p.evaluate(()=>window.ladderTap);
+        assert.deepEqual(summary.ladderTap,{touch:true,rungs:true});
+      } else await click(p,sel);
       if(fight) {
         assert.equal((await read(p)).act.type,'walk');
         await p.evaluate(()=>{

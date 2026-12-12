@@ -82,6 +82,7 @@ export const RULES = {
 
   scoutsPerSkill: 4,
   maxScoutSkill: 3,
+  gateDepth: 11,
   levelPerDepth: 0.45,
   maxLevel: 8,
 } as const;
