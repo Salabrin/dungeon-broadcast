@@ -56,7 +56,7 @@ export function drawing(f:Floor,layers:boolean[],selected=-1) {
     '<g text-anchor="middle" dominant-baseline="central" fill="white" stroke="#162130" stroke-width=".16" paint-order="stroke">'+labels+'</g></g>';
 }
 
-export function inspect(f:Floor,trace:Trace,id:number) {
+export function inspect(f:Floor,trace:Trace,id:number,pass=3) {
   const r=f.rooms[id],why=trace.why[id];
   if(!r) return t.inspect;
   const joins=f.edges.filter(e=>other(e,id)>=0).map(e=>{
@@ -65,8 +65,9 @@ export function inspect(f:Floor,trace:Trace,id:number) {
   });
   for(const p of f.passages) if([p.a,p.b].includes(id)) joins.push('#'+(p.a===id?p.b:p.a)+' · '+t.hidden);
   const contents=[...foes(f,id),...finds(r),r.supplies+' '+t.supplies,containerCount(r)+' '+t.containers];
+  if(pass<2) return '#'+id+' · '+width(r)+' '+t.steps+' × '+r.height!/2+' '+t.storeys+(pass?' · '+joins.join(', '):'');
   return `<div><b>#${id} · ${r.name}</b><br>${width(r)} ${t.steps} × ${r.height!/2} ${t.storeys} · ${t.level} ${r.level}
-    <br><strong>${t.holds}</strong> ${contents.join(', ')}</div><div><b>${t.joins}</b><br>${joins.join('<br>')}</div>
+    ${pass===3?'<br><strong>'+t.holds+'</strong> '+contents.join(', '):''}</div><div><b>${t.joins}</b><br>${joins.join('<br>')}</div>
     <div><b>${t.why} · ${why?t.source[why.source]:t.none}</b><br>${why?.options?.map(o=>
       (o.name===r.name?'✓ ':'')+o.name+' '+Number(o.weight.toFixed(4))+o.neighbours.map(n=>' ('+n.name+' #'+n.id+' ×'+n.factor+')').join('')).join(' · ')??''}</div>`;
 }

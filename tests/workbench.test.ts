@@ -65,3 +65,16 @@ it('records cast-time neighbours and required placements without changing draws'
   for(const r of f.rooms) if(trace.why[r.id].source==='cast')
     expect(trace.why[r.id].options?.find(o=>o.name===r.name)?.weight).toBeGreaterThan(0);
 });
+
+it('takes detached pass snapshots only on request, retaining the winning attempt',()=>{
+  const trace:import('../src/sim/floorgen').Trace={why:{},passes:[]};
+  const f=generate({s:10},defaults,trace);
+  expect(f).toEqual(generateFloor({s:10}));
+  const [packed,joined,cast]=trace.passes!;
+  expect(trace.passes).toHaveLength(3);
+  expect(packed.edges).toHaveLength(0);
+  expect(joined.edges.length).toBeGreaterThan(0);
+  expect(joined.rooms.some(r=>r.name)).toBe(false);
+  expect(cast.rooms.every(r=>r.name && !r.loot.length)).toBe(true);
+  expect(f.rooms.some(r=>r.loot.length)).toBe(true);
+});

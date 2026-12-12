@@ -21,10 +21,12 @@ export function mount(seed:number,pause:(open:boolean)=>void) {
     dialog.showModal();pause(true);
     if(ready) return;
     ready=true;
+    let readySeed=false;
     const view=viewer(get('viewer'));
     const load=panel(get('tuning'),({data,changes})=>{
       get('changed').textContent=Object.keys(changes).length+' '+t.changed;
-      view.show(seed,data);
+      view.show(readySeed?view.seed():seed,data);
+      readySeed=true;
     });
     get('reset').onclick=()=>load({});
     load({});

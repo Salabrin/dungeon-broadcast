@@ -102,3 +102,5 @@ export const ui={
   search:'Find a value, room or rule…',defaults:"The game’s defaults",none:'No matching values',
   edit:'Changes make a new set automatically.',tune:'Tune',yes:'Yes',no:'No'
 };
+
+export const nav={seed:'Seed',random:'Random',many:'12 floors',one:'One floor',passes:['Packed','Joined','Cast','Filled']};

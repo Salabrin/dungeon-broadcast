@@ -128,6 +128,7 @@ function loop(edges:Edge[],path:number[]) {
   return onRoute(edges,path).some(e=>hops(edges.filter(x=>x!==e)).has(path.at(-1)!));
 }
 export interface Trace {
+  passes?:{rooms:Room[];edges:Edge[];passages:Passage[]}[];
   why:Record<number,{source:'count'|'shaft'|'cast'|'fallback';options?:{
     name:string;weight:number; neighbours:{name:string;id:number;factor:number}[]
   }[]}>;
@@ -224,13 +225,15 @@ export function checkFloor(rooms:Room[],edges:Edge[],data=kinds,rules=pairs,boun
 }
 
 function attempt(rng:Rng,c:FloorData,trace?:Trace) {
-  if(trace) trace.why={};
+  if(trace) {trace.why={};if(trace.passes) trace.passes.length=0;}
   const {kinds:data,pairs:rules,floor:bounds}=c;
   const building=pack(rng,c), {rooms}=building;
   if(rooms.length<bounds.minRooms || rooms.length>bounds.maxRooms) return 'room count';
+  trace?.passes?.push(structuredClone({rooms,edges:[],passages:[]}));
   const {edges,spare}=join(rng,rooms,data.find(k=>k.name==='sealed room')!,c);
   const routes=distances(rooms,edges);
   if(routes.some(r=>!isFinite(r.distance))) return 'unreachable';
+  trace?.passes?.push(structuredClone({rooms,edges,passages:[]}));
   const castResult=cast(rng,rooms,edges,data,rules,routes,c,trace);
   if(typeof castResult==='string') return castResult;
   const {gate,path,fallback}=castResult;
@@ -239,6 +242,7 @@ function attempt(rng:Rng,c:FloorData,trace?:Trace) {
   const passages=obstructions(rng,rooms,edges,spare,path,rules,c);
   if(passages.length<Math.round(rooms.length*c.passageNeeds.length/c.roomTarget)) return 'too few shortcuts';
   if(!rooms.some(r=>!r.entrance && !r.sealed && r.name!=='shaft' && steps[r.id]<=steps[gate.id]/2)) return 'no early pickaxe';
+  trace?.passes?.push(structuredClone({rooms,edges,passages}));
   const floor=fill(rng,rooms,edges,passages,steps,steps[gate.id],c);
   const error=checkFloor(rooms,edges,data,rules,bounds);
   return error ?? {...building,...floor,fallback,walk:steps[gate.id]};
