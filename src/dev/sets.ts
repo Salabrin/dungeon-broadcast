@@ -1,6 +1,6 @@
 import {replaceEnemy} from './enemyWeights';
 import {checkCatalog,gameCatalog,type Catalog} from '../sim/catalog';
-import {removeRecord,changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
+import {different,removeRecord,changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
 import type {Sheet} from './navigation';
 import {apply,original,type Changes} from './tuning';
 import type {Setting} from './words';
@@ -155,6 +155,12 @@ export function library(storage:StoragePort) {
     },
     save(f=current()){if(preview(f))update({...f,changes:f.draft});},
     discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
+    importType(name:string,preset:Preset & {catalog?:Catalog}){
+      const c=preset.catalog;
+      if(!c||!different(c,book.saved))return create(name,preset.changes);
+      const f=read({...preset,name},next++,preset.changes,c);
+      publish({...book,types:[...book.types,f],active:f.id,saved:c,draft:c});
+    },
     create,saveAs(name:string){create(name,current().draft,true);},
     rename(f:FloorType,name:string){if(f.id&&name!==f.name) update({...f,name});},
     remove(f:FloorType){if(f.id)commit({...book,types:book.types.filter(x=>x.id!==f.id),active:f.id===book.active?0:book.active});},

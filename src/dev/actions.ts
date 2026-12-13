@@ -72,8 +72,9 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
   }
   button('saveAs').onclick=()=>{const s=currentSheet();if(editable(s))duplicate(s);else named(t.saveAs);};
   function copy(){
-    const f=book.current(),raw=encode(saved(f),__BUILD__);
-    dialog(w.copy,`${preview(f)?`<p>${t.copyHint}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
+    const f=book.current(),raw=encode(saved(f),__BUILD__,book.content);
+    const pending=preview(f)||book.pending.length>0;
+    dialog(w.copy,`${pending?`<p>${t.copyHint} ${book.pending.length?'Content drafts stay here.':''}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
       preview(f)?t.saveFirst:undefined,()=>{change(()=>book.save());queueMicrotask(copy);});
     const area=box.querySelector('textarea')!,feedback=get('feedback');
     area.value=raw;area.select();feedback.textContent=w.manual;
@@ -81,15 +82,15 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       area.select();
       navigator.clipboard?.writeText(area.value).then(()=>feedback.textContent=w.copied,()=>feedback.textContent=w.manual);
     }
-    if(preview(f)){
+    if(pending){
       const b=document.createElement('button');b.type='button';b.textContent=t.copySaved;
       b.onclick=write;box.querySelector('.wb-row')!.append(b);
     }else write();
   }
   button('copy').onclick=copy;
-  button('paste').onclick=()=>dialog(w.paste,`<textarea aria-label="${w.paste}" placeholder="${w.reading}"></textarea>`,w.create,()=>{
+  button('paste').onclick=()=>dialog(w.paste,`<p>A catalog replaces shared saved content and its drafts across all floor types if different. Undo restores them. Older floor-only text keeps the library.</p><textarea aria-label="${w.paste}" placeholder="${w.reading}"></textarea>`,w.create,()=>{
     const f=decode(box.querySelector('textarea')!.value);
-    change(()=>book.create(unique(f.name),f.changes));hide();
+    change(()=>book.importType(unique(f.name),f));hide();
   });
   function manage(s:Sheet,action:string){
     if(action===w.duplicate)return duplicate(s,false);

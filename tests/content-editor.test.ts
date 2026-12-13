@@ -193,3 +193,28 @@ it('refuses a single-record save that would invalidate another draft',()=>{
   book.saveThing(ref(4,'mara'));book.saveThing(ladle);
   expect(book.content.items.ladle.slot).toBe('head');
 });
+import {encode} from '../src/dev/exchange';
+it('exchanges saved values by id, copies in full, deletions and draw order with CLI data',()=>{
+  const {book}=setup();
+  const foe=book.duplicate(ref(2,'rat'),'Tiny #1'),gear=book.duplicate(cleaver,'Moon');
+  book.editThing(ref(4,'mara'),{weapon:gear.key});book.saveThing(ref(4,'mara'));
+  book.deleteThing(ref(2,'squatter'),'rat');
+  book.editThing(cleaver,{atk:19});book.saveThing(cleaver);book.editThing(cleaver,{atk:26});
+  book.edit('enemy.'+foe.key+'.weight',15);book.save();
+  const raw=encode(book.current(),'test',book.content);
+  expect(raw).toContain('catalog.items.cleaver.atk = 19');
+  expect(raw).toContain('catalog.foes.squatter = null');
+  expect(raw).toContain('enemy.'+foe.key+'.weight = 15');
+  const target=setup().book;
+  target.importType('Imported',decode(raw));
+  expect(target.content).toEqual(book.content);
+  expect(target.content.items.cleaver.atk).toBe(19);
+  const a=apply(book.current().changes,book.content).data,b=apply(target.current().changes,target.live).data;
+  for(let seed=1;seed<=200;seed++)expect(JSON.stringify(generate({s:seed},b))).toBe(JSON.stringify(generate({s:seed},a)));
+  for(const bad of [raw.replace('catalog v1','catalog v2'),raw+'\ncatalog.items.__proto__.atk = 9',
+    raw+'\ncatalog.foes.rat.hp = 0',raw+'\ncatalog.items.missing.tier = 4',raw+'\ncatalog.items.cleaver.atk = 5']){
+    expect(()=>target.importType('Bad',decode(bad))).toThrow();
+    expect(target.content).toEqual(book.content);
+  }
+  target.undo();expect(target.content).toEqual(gameCatalog);
+},20000);

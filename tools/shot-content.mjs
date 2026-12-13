@@ -93,6 +93,11 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await reload();await click('#dev');await openSheet(2,'rat');await ready();
     assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
     await click('#save');await type(num('reach'),10);await ready();
+    await click('#copy');const rawText=await value('#exchange textarea');
+    assert.match(rawText,/catalog v1/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
+    assert.match(rawText,/catalog.items.custom1 = .*"atk":19/);
+    assert.doesNotMatch(rawText,/rat.reach/);
+    await shot('text',null);await p.keyboard.press('Escape');await frames(p);
     await p.$eval('#play',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
     await click('#play');
     await new Promise(r=>setTimeout(r,380));
@@ -124,6 +129,9 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal((await state()).catalog,undefined);
     await openSheet(3,'Star');assert.equal(await value(num('atk')),'28');
     await openSheet(2,'rat');assert.equal(await value(num('hp')),'2');
+    await click('#paste');await p.type('#exchange textarea',rawText);await click('#exchange .primary');
+    await ready();await openSheet(3,'Star');assert.equal(await value(num('atk')),'19');
+    await openSheet(2,'rat');assert.equal(await value(num('hp')),'1.25');
     summary.sizes.push({width,height,attack:heroAtk(worn)});await p.close();
   }
 });

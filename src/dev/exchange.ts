@@ -1,17 +1,25 @@
 import {label} from './controls';
 import {wireId,editorId} from './mix';
-import {apply,accepts,byId,type Changes} from './tuning';
+import {contentLines,importCatalog} from './catalogText';
+import type {Catalog} from '../sim/catalog';
+import {enemyKey} from './enemyWeights';
+import {apply,accepts,description,type Changes} from './tuning';
 import {sets as t} from './words';
 
 export interface Preset {name:string; changes:Changes}
-export function encode(set:Preset,stamp:string) {
-  return [t.format+' · '+stamp,JSON.stringify(set.name),
-    ...Object.entries(apply(set.changes).changes).map(([k,v])=>wireId(k)+' = '+JSON.stringify(v)+'  # '+label(byId.get(k)!))].join('\n');
+export function encode(set:Preset,stamp:string,c?:Catalog) {
+  return [t.format+' · '+stamp+(c?' · catalog v1':''),JSON.stringify(set.name),
+    ...(c?contentLines(c):[]),
+    ...Object.entries(apply(set.changes,c).changes).map(([k,v])=>
+      (enemyKey(k)?k:wireId(k))+' = '+JSON.stringify(v)+'  # '+label(description(k,c)!))].join('\n');
 }
-export function decode(raw:string):Preset {
+export function decode(raw:string):Preset & {catalog?:Catalog} {
   const [stamp,title,...lines]=raw.trim().split(/\r?\n/),errors:string[]=[],changes:Changes={};
   const bad=(i:number,line:string)=>errors.push(t.line+' '+i+' · '+line);
   if(!stamp.startsWith(t.format+' · ')) bad(1,stamp);
+  const version=/ · catalog v(\S+)$/.exec(stamp)?.[1];
+  if(version&&version!=='1')throw Error('Unknown catalog version '+version);
+  const content=new Map<string,unknown>();
   let name='';
   try {name=JSON.parse(title);} catch { /* reported below */ }
   if(typeof name!=='string'||!name.trim()) bad(2,title??'');
@@ -19,12 +27,19 @@ export function decode(raw:string):Preset {
     const eq=line.indexOf('='),id=editorId(line.slice(0,eq).trim());
     if(eq<1||id in changes) return bad(i+3,line);
     try {
+      if(id.startsWith('catalog.')){
+        if(!version||content.has(id))return bad(i+3,line);
+        content.set(id,JSON.parse(line.slice(eq+1)));return;
+      }
       const v=JSON.parse(line.slice(eq+1).split(/\s+#/)[0]);
-      if(!accepts(id,v)) return bad(i+3,line);
+      if(!enemyKey(id)&&!accepts(id,v)) return bad(i+3,line);
       changes[id]=v;
     } catch {bad(i+3,line);}
   });
   if(errors.length) throw Error(errors.join('\n'));
-  try {return {name,changes:apply(changes).changes};}
+  try {
+    const catalog=version?importCatalog(content):undefined;
+    return {name,changes:apply(changes,catalog).changes,...(catalog?{catalog}:{})};
+  }
   catch(e) {throw Error((e as Error).message+'\n'+lines.map((l,i)=>t.line+' '+(i+3)+' · '+l).join('\n'));}
 }
