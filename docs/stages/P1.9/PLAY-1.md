@@ -22,4 +22,4 @@ Notes 2 and 3 were in the planner's first mock; the builder copied it faithfully
 
 ## What happens with them
 
-A new working mock and a research note come first; he comments on the mock; the brief follows his answers. Nothing is briefed from these notes yet.
+The [research note](../../reference/RESEARCH-2026-12-13-workbench-controls.md) and a [second working mock](https://claude.ai/artifact/3wzYnsy155ikGdgbPxHKPV) (source in `docs/reference/mocks/dev-workbench-2/`) were made the same day. He comments on the mock; the brief follows his answers. Nothing is briefed from these notes yet.

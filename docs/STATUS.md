@@ -15,7 +15,7 @@ Press Dev beside the build stamp: seed 12, press a room, raise Deep building to 
 
 ## Known wrong
 
-- P1.9: tiny room names at Fit; no top stop on zoom; table names in messages.
+- P1.9: his four notes; tiny names at Fit; the Dev button is hard to find.
 - P1.8 ([review](stages/P1.8/REVIEW.md)): on a phone the "Open door" label touches the die; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
 - P1.5, P1.4 and P1.3, carried: see their reviews in `stages/`.
@@ -33,7 +33,7 @@ Press Dev beside the build stamp: seed 12, press a room, raise Deep building to 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- His play of P1.7, P1.8 and P1.9 on the play link. Then the workbench's tables, what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- His comments on the [second workbench mock](https://claude.ai/artifact/3wzYnsy155ikGdgbPxHKPV) ([his notes](stages/P1.9/PLAY-1.md)); then one stage for the new layout and the tables. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
