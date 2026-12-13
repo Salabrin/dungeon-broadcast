@@ -52,3 +52,18 @@ Two faults, both the planner's:
 For Gilad's eye, from the builder: waiting at the head of a long ladder is very safe, since a climber can be struck and cannot strike back; figures overlap at the head of a ladder; on a phone at the near zoom part of the ripple is off screen; the first container can be crowded by Mara and a dropped item.
 
 **Verdict: built.** Played by Gilad once before these rounds; not accepted.
+
+## Fix round 4, reviewed (2026-12-13, at `42eca70`)
+
+[FIX-4](FIX-4.md) in his words: the roll is for what is visible and in range, whatever the fight, and one roll and one die for everything that comes into range within about a second. One commit of code (`3499bd1`), then pictures and the note.
+
+Checked here: build clean, footer `42eca70 (2026-12-13 07:55 UTC)`; full capture run on the software renderer, 20 of 20 suites, 481 pictures, 0 errors; 393 of 393 tests, 25 files; `bot 30` line for line the builder's "After at `3499bd1`" block. Save version 16. Read by eye: the doorway, fight, long hall and second-die pictures at desktop size.
+
+- **Built as written.** A container is judged when it is on her line of sight and within 16 steps (`scanHunches`, on every step, rung, opening and change of gear), through an open door or hatch, fight or not. Everything that arrives within `RULES.hunchWindow` (1 s) shares one d20, one plate ("4 of 4 read") and one log line; what arrives while a die is showing waits for the next die. Each container keeps the number it had in round 3, so which die sees it does not change what it takes to read it.
+- **Seen in the pictures:** from a doorway she reads four containers in a dark room she has not entered, and their marks show there; a die rolls and reads during a fight with a slime; in a long hall the near containers get one die and the far ones a second as she walks.
+- **Numbers (the builder's count on careful, 30 floors; not recounted here):** 18.1 dice a floor and 3.85 containers a die (14 at most), against the planner's trial of 16.4 and 4.3; 248 of 543 dice read something. Floors reaching intuition 1, 2, 3: 30, 23, 11 (round 3: 26, 8, 1; before any die: 29, 20, 9). Time, finishes and knock-outs are unchanged for every policy.
+- **The builder's choices:** things arriving together are taken in room then container order; a container already in a batch stays in it if a door shuts before the roll; with reduced motion the verdict and marks appear together when the window closes.
+- **For his eye:** on a phone at the far zoom the "Open door" label touches the die's lower edge; a slime can stand over a container's glint; on a phone at the near zoom far marks fall outside the screen. The planner's four readings in FIX-4 (a 1 s window with the die tumbling for it, one die at a time, 16 steps, practice once a batch and 4 a level) are still his to overrule.
+- **Not on the play link by itself.** The play link shows P1.9, which was cut before this round. A trial merge here has one conflict, the save line in `src/main.ts`. The P1.9 conversation merges this branch; the merged build is published after its checks.
+
+Verdict: built. Played by Gilad once, before rounds 2 to 4; not accepted.
