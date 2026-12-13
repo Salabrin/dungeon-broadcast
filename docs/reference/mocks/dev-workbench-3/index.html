@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench mock, round three</title>
+<meta name="claude:search" content="Third working mock of the developer workbench for a dungeon game, laid out like a game editor: a library on the left to browse, search, create, duplicate, rename and delete floor types, room kinds, enemies and equipment; the floor in the middle; an inspector on the right with a control for each kind of value; undo, a list of changes and an export.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{ /* one screen: categories on top, the floor always on the left, the editor for one category on the right; one dark world, same as the game */
+  --bg:#0e1116;--panel:#161a22;--raise:#1d222c;--line:#2a3140;--ink:#e9ecf2;--mute:#a3acbd;--dim:#6d7687;
+  --accent:#f2b84b;--good:#58d68d;--bad:#ff8d7c;
+  --display:'Chakra Petch','Trebuchet MS',sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;min-height:30px}
+button:hover{border-color:#4a5672}
+button[aria-pressed=true],button[aria-selected=true]{background:#2a2416;border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:relative}
+h1{font:700 17px/1 var(--display);margin:0;letter-spacing:.02em}
+h1 small{font:500 12px var(--body);color:var(--dim);margin-left:6px}
+nav{display:flex;gap:2px;flex-wrap:wrap;align-self:flex-end}
+nav button{border-radius:6px 6px 0 0;border-bottom-color:transparent;background:none;border-color:transparent;color:var(--mute);padding:6px 11px 8px;display:flex;gap:6px;align-items:center}
+nav button[aria-selected=true]{background:var(--bg);border-color:var(--line);border-bottom-color:var(--bg);color:var(--ink);margin-bottom:-1px}
+nav .n{font:500 11px var(--mono);color:#16110a;background:var(--accent);border-radius:99px;padding:0 6px}
+.spacer{flex:1}
+.tools{display:flex;gap:8px;align-items:center}
+#changed.on{border-color:var(--accent);color:var(--accent)}
+#changes{position:absolute;right:14px;top:46px;z-index:5;width:min(520px,calc(100vw - 28px));max-height:60vh;overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:none;box-shadow:0 12px 30px #0008}
+#changes.on{display:block}
+#changes li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+#changes ul{list-style:none;margin:8px 0;padding:0}
+#changes code{font:12px var(--mono);color:var(--accent)}
+#changes textarea{width:100%;height:110px;background:#0f1218;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px var(--mono);padding:6px;display:none}
+.note{padding:6px 14px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line);background:#12151b}
+.note b{color:var(--ink);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 492px}
+
+#left{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bar label,.lab{color:var(--mute);font-size:12.5px}
+.seg{display:inline-flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+input[type=number],input[type=text],select{background:#0f1218;border:1px solid var(--line);border-radius:5px;padding:4px 6px;min-height:30px}
+input[type=number]{width:64px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--accent)}
+#seed{width:84px}
+#stage{flex:1;min-height:240px;position:relative;overflow:hidden;background:#0a0c10}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+#map .room{cursor:pointer}#map .room:hover>rect:first-of-type{stroke:#8c97ad}
+#zoom{position:absolute;right:10px;top:10px;display:flex;gap:4px;align-items:center}
+#zoom span{font:500 12px var(--mono);color:var(--mute);min-width:44px;text-align:right}
+#key{position:absolute;left:10px;bottom:10px;max-width:min(430px,calc(100% - 20px));background:#12151bee;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--mute)}
+#key h3{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:6px 0 3px}#key h3:first-of-type{margin-top:0}
+#key .k{display:flex;flex-wrap:wrap;gap:3px 12px}#key .k span{display:inline-flex;gap:5px;align-items:center;color:var(--ink)}
+#keybtn{position:absolute;left:10px;bottom:10px}
+#strip{border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:96px;overflow:auto;background:var(--panel)}
+.chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--raise);border-radius:99px;padding:2px 10px 2px 8px;min-height:26px;font-size:12.5px;color:var(--ink)}
+span.chip{color:var(--mute);background:none}
+button.chip:hover{border-color:var(--accent)}
+#sheet{flex:1;overflow:auto;display:none;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:12px;align-content:start}
+#sheet button{padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+#sheet svg{width:100%;height:120px;background:#0a0c10;border-radius:4px}
+.alert{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#2b1513;border:1px solid var(--bad);color:var(--bad);padding:12px 16px;border-radius:8px;max-width:440px;display:none}
+#side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+#panel{flex:1;overflow:auto;min-height:0;padding:12px 14px 40px;display:flex;flex-direction:column;gap:12px}
+#panel h2{font:700 15px var(--display);margin:0;display:flex;gap:8px;align-items:center}
+#panel h3{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:6px 0 -4px}
+#panel p{margin:0;color:var(--mute);font-size:13px;max-width:62ch}
+.back{align-self:flex-start;color:var(--accent);border-color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.card.sel{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.tile{display:flex;gap:7px;align-items:center;text-align:left;padding:6px 8px;min-height:40px;line-height:1.15;position:relative}
+.tile small{display:block;color:var(--dim);font:11px var(--mono)}
+.tile.ch::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid #20252f}
+.f:first-of-type{border-top:0}
+.f{align-items:start}.fl{font-weight:500;padding-top:4px}.fl small{display:block;color:var(--dim);font-weight:400;font-size:12px;line-height:1.3}
+.fb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.fo{grid-column:2;color:var(--mute);font-size:12.5px}.fo b,.chg{color:var(--accent);font-weight:500}
+.f.ch .fl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}
+.was{grid-column:2;color:var(--accent);font-size:12.5px;display:flex;gap:8px;align-items:center}
+.undo{border:0;background:none;padding:0 4px;min-height:22px;color:var(--accent);font-size:15px}
+.sl{display:flex;gap:8px;align-items:center;flex:1;min-width:200px}.sl input[type=range]{flex:1;min-width:90px}
+.unit{color:var(--dim);font-size:12.5px}
+.st{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.st button{border:0;border-radius:0;min-width:30px;font-size:16px;line-height:1;padding:0}
+.st output{min-width:54px;text-align:center;font:500 13px var(--mono);padding:0 6px}
+.sw{display:inline-flex;gap:8px;align-items:center;border-radius:99px;padding:3px 12px 3px 4px}
+.sw i{width:30px;height:18px;border-radius:99px;background:#39414f;position:relative;transition:background .15s}
+.sw i::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw[aria-checked=true] i{background:var(--accent)}.sw[aria-checked=true] i::after{left:14px}
+.dualw{display:flex;gap:8px;align-items:center;flex:1;min-width:240px}
+.dual{position:relative;flex:1;height:28px;min-width:100px}
+.dual .trk{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:linear-gradient(90deg,#39414f var(--lo),var(--accent) var(--lo),var(--accent) var(--hi),#39414f var(--hi))}
+.dual input{position:absolute;left:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none;height:28px}
+.dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;margin-top:6px;border-radius:50%;background:var(--ink);border:2px solid var(--bg);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid var(--bg);cursor:grab}
+.share{display:grid;grid-template-columns:minmax(96px,auto) minmax(80px,1fr) 58px 96px;gap:4px 10px;align-items:center;width:100%}
+.share .nm{display:flex;gap:6px;align-items:center}.share .pc{font:500 13px var(--mono)}.share .pc small{color:var(--dim);font:11px var(--body);display:block}
+.share input[type=number]{width:58px}
+.cols5{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:flex-end}.col .st button{min-width:24px}.col .st output{min-width:24px;padding:0 2px}.f.full .fb{grid-column:1/-1}.f.full .fo,.f.full .was{grid-column:1/-1}.slot{color:var(--dim);font-size:12px;margin-left:6px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.col .stack{display:flex;flex-direction:column-reverse;gap:2px;height:74px;justify-content:flex-start}
+.col .stack i{width:22px;height:11px;border:1px solid var(--mute);border-radius:2px}
+.paint{display:inline-grid;gap:2px}.paint button{width:24px;height:24px;min-height:0;padding:0;border-radius:3px}.paint button[aria-pressed=true]{background:var(--accent)}
+.pips{display:inline-flex;gap:3px}.pips i{width:8px;height:8px;border-radius:50%;border:1px solid var(--mute)}.pips i.on{background:var(--ink);border-color:var(--ink)}
+.meter{display:inline-block;width:90px;height:6px;border-radius:3px;background:#232936;position:relative}.meter b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#7f8db0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:600 11.5px var(--body);color:var(--dim);text-align:left;padding:4px 6px;white-space:nowrap}
+td{padding:3px 6px;border-top:1px solid #20252f;white-space:nowrap}
+td.chg input,td.chg select{border-color:var(--accent);color:var(--accent)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mini{display:inline-block;width:70px;height:8px;background:#232936;border-radius:2px;position:relative;vertical-align:middle;margin-right:6px}
+.mini b{position:absolute;left:0;top:0;bottom:0;background:#7f8db0;border-radius:2px}.mini u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--accent)}
+.why{display:grid;grid-template-columns:110px 1fr 170px;gap:2px 8px;align-items:center;font-size:12.5px;color:var(--mute)}
+.why i{display:block;height:7px;background:#3a4357;border-radius:2px}.why .pick{color:var(--accent)}.why .pick+i{background:var(--accent)}
+.sketch{border:1px dashed #4a5672;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.sketch>small{color:var(--dim)}
+details>summary{cursor:pointer;color:var(--mute);font-size:13px}
+@media (max-width:1100px){main{grid-template-columns:1fr;overflow:auto}#lib{border-right:0;border-bottom:1px solid var(--line);max-height:46vh}#side{border-left:0;border-top:1px solid var(--line);min-height:560px}body{height:auto;min-height:100%}#stage{height:52vh;flex:none}.f{grid-template-columns:1fr}.fo,.was{grid-column:1}}
+@media (prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}
+
+/* the library on the left: every kind of thing in the game, to browse and to make more of */
+#lib{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+#lib .bar{padding:8px 10px;gap:6px}
+#q{flex:1;min-width:0;width:100%}
+#tree{flex:1;overflow:auto;min-height:0;padding:0 0 12px}
+.libhint{padding:8px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px;line-height:1.4}
+.sec{display:flex;align-items:center;gap:6px;padding:6px 6px 4px 10px;color:var(--mute);font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;position:sticky;top:0;background:var(--panel);z-index:1}
+.sec button{min-height:22px;padding:0 6px;font:inherit;letter-spacing:0;text-transform:none}.sec .fold{border:0;background:none;color:var(--mute);padding:0 2px;letter-spacing:.06em;text-transform:uppercase;font:600 11px var(--body)}
+.sec .cnt{color:var(--dim);font-weight:400}
+.row{display:grid;grid-template-columns:18px minmax(0,1fr) auto 24px;gap:7px;align-items:center;padding:3px 4px 3px 14px;cursor:pointer;border-left:2px solid transparent;min-height:34px}
+.row:hover{background:#1b202a}.row[aria-selected=true]{background:#2a2416;border-left-color:var(--accent)}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}.row .nm small{display:block;color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.row .more{border:0;background:none;min-height:24px;padding:0 4px;color:var(--dim);font-size:16px;line-height:1}.row:hover .more,.row .more:focus-visible{color:var(--ink)}
+.row.del .nm{text-decoration:line-through;color:var(--dim)}.row.del{cursor:default}
+.tag{font:500 10.5px var(--mono);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.tag.new{color:#0d1a12;background:var(--good)}.tag.chg{color:#16110a;background:var(--accent)}.tag.gone{color:var(--bad);border:1px solid var(--bad)}.tag.warn{color:var(--accent);border:1px solid var(--accent)}.tag.play{color:var(--mute);border:1px solid var(--line)}
+.empty{padding:10px 14px;color:var(--dim);font-size:12.5px}
+#menu{position:fixed;z-index:20;min-width:210px;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 12px 30px #000a;display:none}
+#menu button{display:flex;width:100%;justify-content:space-between;gap:18px;border:0;background:none;border-radius:5px;text-align:left;padding:5px 10px}
+#menu button:hover:not(:disabled){background:#2a3140}#menu button:disabled{color:var(--dim);cursor:default}#menu kbd{font:11px var(--mono);color:var(--dim)}#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+/* the middle: tabs for what is on show */
+#views{padding:0 12px;gap:0 2px;align-items:flex-end;border-bottom:1px solid var(--line);background:var(--panel)}
+#views button[role=tab]{border-radius:6px 6px 0 0;border-color:transparent;background:none;color:var(--mute);padding:7px 12px 8px;margin-top:6px}
+#views button[role=tab][aria-selected=true]{background:var(--bg);border-color:var(--line);border-bottom-color:var(--bg);color:var(--ink);margin-bottom:-1px}
+#views .pvw{display:flex;gap:6px;align-items:center;padding:6px 0}
+#doc{flex:1;overflow:auto;display:none;padding:12px 14px 40px;flex-direction:column;gap:12px}
+#doc>*{flex:none}#doc td input[type=number]{width:56px}#doc td select{padding:4px 2px}#doc td,#doc th{padding-left:5px;padding-right:5px}
+#doc h2{font:700 15px var(--display);margin:0}#doc p{margin:0;color:var(--mute);font-size:13px;max-width:80ch}
+th[data-sort]{cursor:pointer}th[data-sort]:hover{color:var(--ink)}th[aria-sort]{color:var(--accent)}
+tr.pick td{background:#2a2416}tr.gone td{color:var(--dim);text-decoration:line-through}
+/* the inspector on the right */
+.ih{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ih .big{width:28px;height:28px;color:var(--accent)}
+.ih input.name{flex:1;min-width:140px;font:700 16px var(--display);background:none;border-color:transparent;padding:3px 6px}
+.ih input.name:hover,.ih input.name:focus{border-color:var(--line);background:#0f1218}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{display:inline-flex;gap:5px;align-items:center}
+.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+.warnbox{border:1px solid var(--accent);border-radius:8px;padding:8px 10px;color:var(--accent);font-size:13px;display:flex;gap:8px}
+.tog{display:flex;flex-wrap:wrap;gap:6px}.tog button{display:inline-flex;gap:5px;align-items:center;border-radius:99px;min-height:26px;padding:2px 10px 2px 8px;font-size:12.5px;color:var(--dim);text-decoration:line-through}
+.tog button[aria-pressed=true]{color:var(--ink);text-decoration:none;background:var(--raise);border-color:#4a5672}
+.tog button:disabled{opacity:1;border-style:dashed;cursor:default}
+.icons{display:flex;flex-wrap:wrap;gap:4px}.icons button{min-height:28px;width:28px;padding:0;display:grid;place-items:center}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0;width:min(720px,calc(100vw - 24px));box-shadow:0 20px 60px #000c}
+dialog::backdrop{background:#0009}
+dialog h2{font:700 16px var(--display);margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog .body{padding:14px 16px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+dialog .foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+dialog .what button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin-bottom:4px}
+dialog .from{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+dialog .from button{display:flex;gap:8px;align-items:center;width:100%;border:0;border-radius:0;background:none;text-align:left;min-height:30px}
+dialog .from button[aria-pressed=true]{background:#2a2416;color:var(--accent)}
+dialog label{display:block;color:var(--mute);font-size:12.5px;margin:10px 0 4px}dialog label:first-child{margin-top:0}
+dialog input[type=text],dialog input[type=search]{width:100%}
+dialog .desc{color:var(--mute);font-size:13px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+dialog textarea{width:100%;height:300px;background:#0f1218;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px var(--mono);padding:8px}
+.primary{background:#2a2416;border-color:var(--accent);color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:none;gap:12px;align-items:center;z-index:30;box-shadow:0 12px 30px #000a}
+#toast button{min-height:26px;color:var(--accent);border-color:var(--accent)}
+@media (max-width:640px){dialog .body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Workbench <small>mock, round three</small></h1>
+  <span class="seg" role="group" aria-label="History"><button id="undo" title="Ctrl+Z">&#8630; Undo</button><button id="redo" title="Ctrl+Shift+Z">Redo &#8631;</button></span>
+  <span class="spacer"></span>
+  <div class="tools"><span class="unit" id="saved">Kept in this browser as you go</span><button id="changed" aria-expanded="false">Nothing changed</button><button id="export">Export</button><button id="resetAll">Revert all</button></div>
+  <div id="changes"></div>
+</header>
+<div class="note"><b>A mock to judge the layout, not the tool.</b> Laid out like a game editor: the library on the left, the floor in the middle, the selected thing on the right. Things you make here live in this page only. Floors come from the planner's sketch generator, and what a room holds is made up so the links can be tried.</div>
+<main id="main">
+  <aside id="lib" aria-label="Library">
+    <div class="bar"><input type="search" id="q" placeholder="Find…   ( / )" aria-label="Find in the library"><button id="new" class="primary">+ New</button></div>
+    <div class="bar" style="padding-top:0;border-bottom:1px solid var(--line)"><button id="onlych" aria-pressed="false" style="min-height:26px;padding:2px 10px;font-size:12.5px">Changed only</button><span class="unit" id="libcount"></span></div>
+    <div id="tree" role="listbox" aria-label="Everything in the game"></div>
+    <div class="libhint">Right-click a row for its actions. Del deletes, F2 renames, Ctrl D duplicates, Ctrl Z undoes.</div>
+  </aside>
+  <section id="left">
+    <div class="bar" id="views"><span role="tablist" aria-label="In the middle" style="display:flex;gap:2px" id="vtabs"></span><span class="spacer"></span><span class="pvw"><label for="pv">Floor type on show</label><select id="pv"></select></span></div>
+    <div class="bar" id="floorbar">
+      <label for="seed">Seed</label>
+      <button id="prev" aria-label="Previous seed">&#9664;</button><input type="number" id="seed" value="7" min="1"><button id="next" aria-label="Next seed">&#9654;</button>
+      <button id="rand">Random</button>
+      <span class="lab">Show</span>
+      <span class="seg" role="group" aria-label="Show on the floor"><button data-layer="names" aria-pressed="true">Names</button><button data-layer="things" aria-pressed="true">Things</button><button data-layer="foes" aria-pressed="true">Enemies</button><button data-layer="route" aria-pressed="false">Walk to the gate</button></span>
+    </div>
+    <div id="stage">
+      <svg id="map" role="img" aria-label="The whole floor, cut open from the side"></svg>
+      <div id="zoom"><span id="zl">100%</span><button id="zo" aria-label="Zoom out">&minus;</button><button id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+      <div id="key"></div>
+      <div class="alert" id="alert"></div>
+    </div>
+    <div id="sheet"></div>
+    <div id="strip"></div>
+    <div id="doc"></div>
+  </section>
+  <aside id="side" aria-label="Inspector"><div id="panel"></div></aside>
+</main>
+<div id="menu" role="menu"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const DEF = {
+  plan:{long:3,deep:2,block:3,warren:2}, rooms:{min:16,max:34}, route:72, rock:.28, split:.5, extraArch:.45, extraOther:.2,
+  words:{common:10,uncommon:4,rare:1.5,'very rare':.4},
+  kinds:{
+    'plain room':{size:[2,7,1,4],weight:'common',fam:'plain'}, 'store room':{size:[2,3,1,2],weight:'common',fam:'stores'},
+    'bunk room':{size:[3,5,2,2],weight:'common',fam:'living'}, 'workshop':{size:[3,4,2,2],weight:'uncommon',fam:'works'},
+    'kitchen':{size:[2,4,2,2],weight:'uncommon',max:2,fam:'living'}, 'pantry':{size:[2,2,1,2],weight:'uncommon',max:2,fam:'living'},
+    'dining hall':{size:[4,6,2,3],weight:'uncommon',max:1,fam:'living'}, 'great hall':{size:[4,6,3,4],weight:'uncommon',max:1,fam:'living'},
+    'crawlspace':{size:[3,6,1,1],weight:'common',fam:'works'}, 'cells':{size:[2,3,2,2],weight:'uncommon',max:3,fam:'holding'},
+    'guard post':{size:[2,3,2,2],weight:'uncommon',max:2,fam:'holding'}, 'armoury':{size:[2,3,2,2],weight:'rare',max:1,where:{minHops:4},fam:'stores'},
+    'shrine':{size:[2,3,2,4],weight:'rare',max:1,where:{deadEnd:true},fam:'shrine'},
+    'vault':{size:[2,3,1,2],weight:'very rare',max:1,where:{deadEnd:true,minHops:5},fam:'stores'},
+    'cistern':{size:[3,4,3,4],weight:'uncommon',max:1,fam:'works'},
+    'camp store':{size:[2,4,2,2],weight:'common',min:1,max:1,where:{minHops:3,maxHops:9},fam:'stores'},
+    'shaft':{size:[1,1,4,99],weight:'common',fam:'shaft'},
+  },
+  pairs:[['kitchen','dining hall',6],['pantry','kitchen',6],['guard post','armoury',4],['guard post','cells',3],
+    ['bunk room','bunk room',.3],['store room','store room',.3],['crawlspace','crawlspace',.2],['cells','shrine',.2],
+    ['cells','dining hall','never'],['armoury','entrance','never'],['vault','entrance','never'],['vault','gate hall','never'],
+    ['great hall','dining hall','never'],['shrine','kitchen','never'],['kitchen','kitchen','never']],
+  foeBase:{hp:[12,7],atk:[2,1.5],xp:[10,6]},
+  foes:[
+    {kind:'rat',behaviour:'patrol',minLevel:1,maxLevel:2,hp:.8,atk:.8,reach:8,opensDoors:false,difficulty:1},
+    {kind:'squatter',behaviour:'sit',minLevel:1,maxLevel:3,hp:1,atk:1,reach:16,opensDoors:true,difficulty:1},
+    {kind:'bat',behaviour:'patrol',minLevel:2,maxLevel:4,hp:.7,atk:1.2,reach:24,opensDoors:false,difficulty:2},
+    {kind:'slime',behaviour:'sit',minLevel:2,maxLevel:5,hp:1.5,atk:.7,reach:0,opensDoors:false,difficulty:2},
+    {kind:'armour',behaviour:'sit',minLevel:3,maxLevel:6,hp:1.4,atk:1,reach:8,opensDoors:true,difficulty:3},
+    {kind:'imp',behaviour:'hunt',minLevel:4,maxLevel:7,hp:.9,atk:1.3,reach:24,opensDoors:true,difficulty:4},
+    {kind:'hound',behaviour:'hunt',minLevel:5,maxLevel:8,hp:1.1,atk:1.2,reach:32,opensDoors:false,difficulty:4},
+    {kind:'warden',behaviour:'sit',minLevel:6,maxLevel:8,hp:1.6,atk:1.1,reach:16,opensDoors:true,difficulty:5},
+    {kind:'gatekeeper',behaviour:'sit',minLevel:6,maxLevel:6,hp:2.4,atk:1.15,reach:0,opensDoors:true,difficulty:5},
+  ],
+  items:[
+    ['ladle','weapon',0,1,0,1,'[[0,0],[1,0],[1,1]]'],['cleaver','weapon',1,3,0,1,'[[0,0],[1,0],[1,1]]'],['shovel','weapon',2,5,0,1,'[[0,0],[1,0],[1,1],[1,2]]'],
+    ['fireaxe','weapon',3,7,0,2,'[[0,0],[1,0],[0,1],[0,2]]'],['halberd','weapon',4,10,0,2,'[[0,0],[1,0],[0,1],[0,2],[0,3]]'],
+    ['pot','head',1,0,1,0,'[[0,0],[1,0],[0,1]]'],['lampcap','head',2,0,2,0,'[[0,0],[1,0],[2,0],[1,1]]'],['colander','head',3,0,3,0,'[[0,0],[1,0],[2,0],[0,1],[2,1]]'],
+    ['vest','body',1,0,1,0,'[[0,0],[2,0],[0,1],[1,1],[2,1]]'],['apron','body',2,0,2,0,'[[0,0],[1,0],[0,1],[1,1],[1,2]]'],['plate','body',3,0,3,0,'[[0,0],[2,0],[0,1],[1,1],[2,1]]'],
+    ['boilersuit','body',4,0,4,0,'[[0,0],[1,0],[2,0],[0,1],[2,1]]'],['gloves','hands',1,0,1,0,'[[0,0],[1,0]]'],['mitts','hands',2,0,2,0,'[[0,0],[1,0],[1,1]]'],
+    ['gauntlets','hands',3,0,3,0,'[[0,0],[1,0],[0,1],[1,1]]'],['shield','shield',1,0,2,0,'[[0,0],[1,0],[0,1],[1,1],[0,2]]'],['trousers','legs',2,0,1,0,'[[0,0],[1,0],[0,1],[1,1]]'],
+    ['boots','feet',1,0,1,0,'[[0,0],[0,1],[1,1]]'],['belt','belt',1,0,1,0,'[[0,0],[1,0],[2,0]]'],['ring','ring',2,0,0,0,'[[0,0]]'],['pendant','neck',2,0,0,0,'[[0,0],[0,1]]'],
+    ['pickaxe','tool',0,0,0,0,'[[0,0],[1,0],[2,0],[1,1]]'],
+  ].map(([id,slot,tier,atk,def,hands,shape])=>({id,slot,tier,atk,def,hands,shape})),
+  hero:{hp:[30,8],stamina:[100,5],xp:40,startSupplies:2,hunch:[25,40,55,70]},
+};
+const clone=(o)=>JSON.parse(JSON.stringify(o));
+// ---------- round three: the tables become libraries of named things that can be made, copied, renamed and deleted ----------
+const SLOTS=['weapon','head','body','hands','shield','legs','feet','belt','ring','neck','tool'];
+const HOLD={armoury:{weapon:6,shield:3,body:2,hands:1},kitchen:{weapon:2,head:3,hands:1},'bunk room':{body:2,legs:2,feet:2,belt:1,ring:.5},workshop:{tool:4,hands:2,weapon:1},
+  'store room':{tool:1,feet:1,belt:1,body:1},'guard post':{weapon:3,head:2,shield:2},shrine:{ring:3,neck:3},vault:{ring:2,neck:2,weapon:2,body:2},cells:{legs:1,belt:1}};
+for(const k of Object.keys(DEF.kinds)){const a=DEF.kinds[k];a.name=k;a.icon=k;a.look=k;a.min??=0;a.max??=null;a.where={deadEnd:false,minHops:0,maxHops:99,...(a.where||{})};
+  a.holds={};for(const s of SLOTS)a.holds[s]=HOLD[k]?(HOLD[k][s]||0):1;}
+DEF.pairs=Object.fromEntries(DEF.pairs.map(([a,b,v])=>[a+'+'+b,v]));
+DEF.items=Object.fromEntries(DEF.items.map((it)=>[it.id,{name:it.id,slot:it.slot,tier:it.tier,atk:it.atk,def:it.def,hands:it.hands,shape:it.shape,look:it.id}]));
+DEF.foes=Object.fromEntries(DEF.foes.map((f)=>[f.kind,{name:f.kind,behaviour:f.behaviour,minLevel:f.minLevel,maxLevel:f.maxLevel,hp:f.hp,atk:f.atk,reach:f.reach,opensDoors:f.opensDoors,look:f.kind,...(f.kind==='gatekeeper'?{boss:true}:{})}]));
+DEF.floors={standard:{name:'Standard floor',plan:DEF.plan,rooms:DEF.rooms,route:DEF.route,rock:DEF.rock,split:DEF.split,extraArch:DEF.extraArch,extraOther:DEF.extraOther,
+  contents:{find:.22,supplies:.18,foe:.55,group2:.3,boxes:[0,0,1,2,3,3,4]},levels:[1,6],kindsOff:{},foesOff:{}}};
+DEF.inPlay='standard';
+for(const k of['plan','rooms','route','rock','split','extraArch','extraOther'])delete DEF[k];
+let P=clone(DEF);
+const get=(o,path)=>path.split('/').reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,path,v)=>{const ks=path.split('/');const last=ks.pop();const t=ks.reduce((a,k)=>(a[k]??={}),o);if(v===undefined)delete t[last];else t[last]=v;};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const COLL=['floors','kinds','foes','items'];
+const changedAt=(path)=>{const s=path.split('/');if(COLL.includes(s[0])&&!(s[1] in DEF[s[0]]))return false;return !same(get(P,path),get(DEF,path));};
+
+// ---------- the sketch generator (planner's sketch: pack boxes, join them, cast kinds) ----------
+const rng=(seed)=>{let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};};
+const pickW=(r,list)=>{const total=list.reduce((a,[,w])=>a+w,0);if(total<=0)return list[0][0];let x=r()*total;for(const[v,w]of list){if((x-=w)<0)return v;}return list[list.length-1][0];};
+const heightsFor=(w)=>w===2?[[2,6],[1,1]]:w===3?[[2,5],[4,1],[1,.6]]:[[2,4],[3,3],[1,2],[4,1]];
+function stack(r,w,BH){for(let t=0;t<200;t++){const hs=[];let sum=0;while(sum<BH){const h=pickW(r,heightsFor(w));hs.push(h);sum+=h;}if(sum===BH&&!hs.some((h,i)=>h===1&&hs[i+1]===1))return hs;}return Array(BH/2|0).fill(2).concat(BH%2?[1]:[]);}
+const STEP=4,CLIMB=4;
+function measure(f){
+  const nodes=[{room:f.entrance.id,x:f.entrance.x+.5,up:0}];
+  f.links.forEach((l)=>{const A=f.rooms[l.a],B=f.rooms[l.b];nodes.push({room:A.id,x:l.x,up:l.kind==='hatch'?A.h:l.rise,l},{room:B.id,x:l.x,up:0,l});});
+  nodes.push({room:f.gate.id,x:f.gate.x+f.gate.w/2,up:0});
+  const dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1);dist[0]=0;const done=new Set();
+  for(;;){let u=-1;nodes.forEach((n,i)=>{if(!done.has(i)&&(u<0||dist[i]<dist[u]))u=i;});if(u<0||dist[u]===Infinity)break;done.add(u);
+    nodes.forEach((n,i)=>{if(done.has(i))return;let c=Infinity;if(n.room===nodes[u].room)c=Math.abs(n.x-nodes[u].x)*STEP+(n.up+nodes[u].up)*CLIMB;if(n.l&&n.l===nodes[u].l)c=0;if(dist[u]+c<dist[i]){dist[i]=dist[u]+c;prev[i]=u;}});}
+  const path=new Set(),pathLinks=new Set();for(let i=nodes.length-1;i>=0;i=prev[i]){path.add(nodes[i].room);if(nodes[i].l)pathLinks.add(nodes[i].l);}
+  return{rooms:f.rooms.length,route:dist[nodes.length-1],path,pathLinks};
+}
+function pack(seed,p){
+  const total=Object.values(p.plan).reduce((a,b)=>a+b,0);if(total<=0)throw Error('Every building plan has weight 0, so there is nothing to pick.');
+  for(let attempt=0;attempt<200;attempt++){
+    const r=rng(seed*104729+attempt*31+7);
+    const plan=pickW(r,Object.entries(p.plan));
+    const BW=plan==='long'?30+Math.floor(r()*9):plan==='deep'?14+Math.floor(r()*7):20+Math.floor(r()*9);
+    const BH=plan==='long'?4+Math.floor(r()*3):plan==='deep'?9+Math.floor(r()*4):6+Math.floor(r()*3);
+    const small=plan==='warren';const bays=[];let used=0,shafts=0;
+    while(used<BW){let w=pickW(r,[[1,shafts<(plan==='deep'?2:1)&&used>2&&bays[bays.length-1]!==1?(plan==='deep'?4:2):0],[2,small?6:3],[3,small?5:3],[4,small?1.5:3],[5,small?.5:2],[6,small?.3:1.5]]);
+      if(BW-used-w===1)w+=1;if(used+w>BW)w=BW-used;if(w===1&&used+1===BW){bays[bays.length-1]+=1;used+=1;continue;}if(w===1)shafts++;bays.push(w);used+=w;}
+    const rooms=[];let x=0;
+    bays.forEach((w,bi)=>{const hs=w===1?[BH]:stack(r,Math.min(w,6),BH);let y=0;
+      hs.forEach((h,si)=>{const edge=si===0||si===hs.length-1;const rock=w>1&&hs.length>1&&edge&&r()<p.rock;
+        const cut=small?Math.min(1,p.split*1.6):p.split;
+        const parts=(h===2&&w>=4&&r()<cut)?(w===6?pickW(r,[[[3,3],1],[[2,4],1],[[4,2],1]]):r()<.5?[2,w-2]:[w-2,2]):[w];
+        let px=x;for(const pw of parts){if(!rock)rooms.push({id:rooms.length,x:px,y,w:pw,h,shaft:w===1});px+=pw;}y+=h;});x+=w;});
+    const cand=[];
+    for(const a of rooms)for(const b of rooms){if(a.id>=b.id)continue;const[lo,hi]=a.y<=b.y?[a,b]:[b,a];
+      if(a.x+a.w===b.x||b.x+b.w===a.x){const d=hi.y-lo.y,wallX=a.x+a.w===b.x?b.x:a.x;if(hi.y+1>lo.y+lo.h)continue;cand.push({a:lo.id,b:hi.id,kind:d===0?'arch':d===1?'stairs':'wall-ladder',x:wallX,y:hi.y,rise:d});}
+      else if(lo.y+lo.h===hi.y){const x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);if(x1-x0<1)continue;cand.push({a:lo.id,b:hi.id,kind:'hatch',x:x0+(x1-x0===1?.5:.5+Math.floor(r()*(x1-x0-.5))),y:hi.y,rise:lo.h});}}
+    const pref={arch:0,stairs:.25,hatch:.45,'wall-ladder':.5};
+    const order=cand.map((c)=>({c,k:r()+pref[c.kind]})).sort((a,b)=>a.k-b.k).map((q)=>q.c);
+    const root=rooms.map((q)=>q.id);const find=(i)=>root[i]===i?i:(root[i]=find(root[i]));const links=[];
+    for(const c of order){const ra=find(c.a),rb=find(c.b);if(ra!==rb){root[ra]=rb;c.open=true;links.push(c);}}
+    if(new Set(rooms.map((q)=>find(q.id))).size!==1)continue;
+    for(const c of order)if(!c.open&&r()<(c.kind==='arch'?p.extraArch:p.extraOther)){c.open=true;c.extra=true;links.push(c);}
+    const plain=rooms.filter((q)=>!q.shaft);if(plain.length<3)continue;
+    const entrance=plan==='deep'?(plain.filter((q)=>q.y+q.h===BH).sort((a,b)=>a.x-b.x)[Math.floor(r()*2)]??plain[0])
+      :plain.filter((q)=>q.x===Math.min(...plain.map((z)=>z.x))).sort((a,b)=>Math.abs(a.y-BH/2+1)-Math.abs(b.y-BH/2+1))[0];
+    const hop=hops(rooms,links,entrance.id);
+    const big=plain.filter((q)=>q.w>=4&&q.h>=2&&q!==entrance);
+    const gate=(big.length?big:plain.filter((q)=>q!==entrance)).sort((a,b)=>hop.get(b.id)-hop.get(a.id)||b.w*b.h-a.w*a.h)[0];
+    if(r()<.5){for(const q of rooms)q.x=BW-q.x-q.w;for(const l of links)l.x=BW-l.x;}
+    const f={BW,BH,plan,rooms,links,entrance,gate,packs:attempt+1};const m=measure(f);
+    if(m.rooms<p.rooms.min||m.rooms>p.rooms.max||m.route<p.route)continue;
+    f.m=m;f.hop=hop;return f;
+  }
+  throw Error('No building fits these bounds in 200 tries. Loosen the room counts or the shortest walk to the gate.');
+}
+function hops(rooms,links,from){const hop=new Map([[from,0]]);const todo=[from];while(todo.length){const c=todo.shift();for(const l of links)if(l.a===c||l.b===c){const o=l.a===c?l.b:l.a;if(!hop.has(o)){hop.set(o,hop.get(c)+1);todo.push(o);}}}return hop;}
+function cast(f,seed,p,stats){
+  const K=p.kinds,W=p.words;
+  const pair=(a,b)=>{for(const[x,y,v]of p.pairs)if((x===a&&y===b)||(x===b&&y===a))return v;return 1;};
+  const fits=(k,q)=>{const[w0,w1,h0,h1]=K[k].size;return q.w>=w0&&q.w<=w1&&q.h>=h0&&q.h<=h1;};
+  for(let attempt=0;attempt<6;attempt++){
+    const r=rng(seed*15485863+attempt*97+3);
+    const near=new Map(f.rooms.map((q)=>[q.id,[]]));for(const l of f.links){near.get(l.a).push(l.b);near.get(l.b).push(l.a);}
+    const hop=f.hop;const kind=new Map([[f.entrance.id,'entrance'],[f.gate.id,'gate hall']]);const count={};const why=new Map();
+    const okSpot=(k,q)=>{const w=K[k].where||{};return fits(k,q)&&(!w.deadEnd||near.get(q.id).length===1)&&(w.minHops??0)<=hop.get(q.id)&&hop.get(q.id)<=(w.maxHops??99);};
+    const weigh=(k,q)=>{let w=W[K[k].weight],note='';for(const o of near.get(q.id)){const ok=kind.get(o);if(!ok)continue;const v=pair(k,ok);if(v==='never')return[0,'never beside '+ok];if(v!==1){w*=v;note+=(note?', ':'')+'×'+v+' beside '+ok;}}return[w,note];};
+    const put=(k,q)=>{kind.set(q.id,k);count[k]=(count[k]||0)+1;};let fail=null;
+    for(const k of Object.keys(K))for(let i=count[k]||0;i<(K[k].min||0);i++){const spots=f.rooms.filter((q)=>!kind.has(q.id)&&okSpot(k,q)&&weigh(k,q)[0]>0);if(!spots.length){fail='no spot for '+k;break;}const q=pickW(r,spots.map((s)=>[s,1]));put(k,q);why.set(q.id,{must:true});}
+    if(!fail)for(const q of[...f.rooms].sort((a,b)=>hop.get(a.id)-hop.get(b.id)||a.id-b.id)){if(kind.has(q.id))continue;
+      const all=Object.keys(K).filter((k)=>okSpot(k,q)&&(count[k]||0)<(K[k].max??99)).map((k)=>[k,...weigh(k,q)]);const options=all.filter(([,w])=>w>0);
+      if(!options.length){if(fits('plain room',q)&&weigh('plain room',q)[0]>0){put('plain room',q);stats.fallback++;why.set(q.id,{fallback:true});continue;}fail=`nothing fits a ${q.w} by ${q.h} box`;break;}
+      const k=pickW(r,options.map(([n,w])=>[n,w]));put(k,q);why.set(q.id,{options:all,pick:k});}
+    if(!fail)for(const l of f.links)if(pair(kind.get(l.a),kind.get(l.b))==='never'){fail='a never-pair ended up joined';break;}
+    if(fail){stats.recasts++;stats.why[fail]=(stats.why[fail]||0)+1;continue;}
+    return{kind,count,why,casts:attempt+1};
+  }
+  return null;
+}
+function generate(seed,p,stats={recasts:0,repacks:0,fallback:0,why:{}}){
+  for(let k=0;k<12;k++){const f=pack(seed+1000*k,p);const c=cast(f,seed,p,stats);if(c){f.c=c;f.repacks=k;return f;}stats.repacks++;}
+  throw Error('No cast held on 12 buildings in a row. The room kinds and neighbour rules cannot be met: '+Object.keys(stats.why).join('; ')+'.');
+}
+
+// ---------- what a room holds (a stand-in rule, only so the mock has things to show and open) ----------
+function fill(f,seed,p){
+  const r=rng(seed*7919+11);const maxHop=Math.max(1,...f.hop.values());const[lo,hi]=p.levels;const items=Object.entries(p.items),foes=Object.entries(p.foes);const boss=foes.find(([,x])=>x.boss);
+  f.hold=new Map();f.tot={boxes:0,finds:0,supplies:0,groups:0};
+  for(const q of f.rooms){const k=f.c.kind.get(q.id);const h={boxes:0,finds:[],supplies:0,foe:null,level:lo+Math.round(f.hop.get(q.id)/maxHop*(hi-lo))};
+    f.hold.set(q.id,h);if(q.shaft)continue;
+    h.boxes=k==='crawlspace'?1:(p.contents.boxes[Math.min(6,q.w)]||0);
+    const a=r(),b=r(),c=r(),d=r(),e=r(),g=r();
+    if(k==='camp store')h.supplies=2;else if(a<p.contents.supplies)h.supplies=1;
+    const n=(k==='armoury'||k==='vault')?2:(b<p.contents.find?1:0);
+    for(let i=0;i<n;i++){const w=p.kinds[k]?.holds;const slots=SLOTS.map((s)=>[s,w?+w[s]||0:1]);if(!slots.some(([,x])=>x>0))break;
+      const slot=pickW(()=>i?g:c,slots);const cap=Math.min(4,Math.floor(h.level*.8));const opts=items.filter(([,it])=>it.slot===slot&&it.tier<=cap);
+      if(opts.length)h.finds.push(opts[Math.floor((i?c:g)*opts.length)][0]);}
+    if(k==='gate hall'){if(boss){h.foe={kind:boss[0],n:1};h.level=hi;}}
+    else if(k!=='entrance'&&d<p.contents.foe){const opts=foes.filter(([,x])=>!x.boss&&x.minLevel<=h.level&&h.level<=x.maxLevel);
+      if(opts.length)h.foe={kind:opts[Math.floor(e*opts.length)][0],n:g<p.contents.group2?2:1};}
+    f.tot.boxes+=h.boxes;f.tot.finds+=h.finds.length;f.tot.supplies+=h.supplies;if(h.foe)f.tot.groups++;}
+  return f;
+}
+// what the generator reads for one floor type: its own numbers, the room kinds and enemies it allows, and the shared tables
+function eff(src,key){const ft=src.floors[key]||Object.values(src.floors)[0];const kinds={};for(const[k,v]of Object.entries(src.kinds))if(!ft.kindsOff[k]||k==='plain room'||k==='shaft')kinds[k]=v;
+  const live=new Set([...Object.keys(kinds),'entrance','gate hall']);const pairs=Object.entries(src.pairs).map(([k,v])=>[...k.split('+'),v]).filter(([a,b])=>live.has(a)&&live.has(b));
+  const foes={};for(const[k,v]of Object.entries(src.foes))if(!ft.foesOff[k]||v.boss)foes[k]=v;
+  return{plan:ft.plan,rooms:ft.rooms,route:ft.route,rock:ft.rock,split:ft.split,extraArch:ft.extraArch,extraOther:ft.extraOther,contents:ft.contents,levels:ft.levels,words:src.words,kinds,pairs,foes,items:src.items};}
+let pv='standard';const EP=()=>eff(P,P.floors[pv]?pv:(pv=Object.keys(P.floors)[0]));
+const make=(seed,p,stats)=>fill(generate(seed,p,stats),seed,p);
+
+// ---------- icons: one small drawing for each thing, used on the floor, in the key and in the editor ----------
+const IC={
+  plain:'<rect x="3" y="4" width="10" height="9"/>',
+  'store room':'<path d="M5 3h6c1.5 3 1.5 7 0 10H5C3.5 10 3.5 6 5 3zM4 6.5h8M4 9.5h8"/>',
+  'bunk room':'<path d="M2 12V5M2 9h12v3M14 9c0-1.500-1-2-2.500-2H6v2M2 7h2.500"/>',
+  workshop:'<path d="M4 4h7v3H4zM7 7v6"/>',
+  kitchen:'<path d="M3 7h10v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM2 7h12M6 4.500v-1.500M10 4.500v-1.500"/>',
+  pantry:'<path d="M5.500 3h5v2c1.500 1 1.500 2 1.500 3v5h-8V8c0-1 0-2 1.500-3z"/>',
+  'dining hall':'<path d="M2 6h12M4 6v7M12 6v7"/>',
+  'great hall':'<path d="M2 13h12M2 5h12M4.500 5v8M8 5v8M11.500 5v8M3 5l5-2.500L13 5"/>',
+  crawlspace:'<rect x="2" y="7" width="12" height="4"/>',
+  cells:'<path d="M3 3h10v10H3zM5.500 3v10M8 3v10M10.500 3v10"/>',
+  'guard post':'<path d="M4 13V6h8v7M3 6V3h2v1.500h2V3h2v1.500h2V3h2v3"/>',
+  armoury:'<path d="M3 13l9-9M13 3l-1 1M4 4l9 9M3 3l1 1"/>',
+  shrine:'<path d="M8 6.500v6.500M6 13h4M8 2.500c1 1 1 2 0 3-1-1-1-2 0-3z"/>',
+  vault:'<path d="M4 7h8v6H4zM6 7V5a2 2 0 0 1 4 0v2"/>',
+  cistern:'<path d="M8 2.500c2 3 4 4.800 4 7a4 4 0 0 1-8 0c0-2.200 2-4 4-7z"/>',
+  'camp store':'<path d="M2 13L8 3l6 10zM8 13V9"/>',
+  shaft:'<path d="M5 2v12M11 2v12M5 5h6M5 8h6M5 11h6"/>',
+  entrance:'<path d="M2 8h8M7 5l3 3-3 3M13 3v10"/>',
+  'gate hall':'<path d="M3 13V7a5 5 0 0 1 10 0v6M6.300 13V8M9.700 13V8"/>',
+  arch:'<path d="M5 13V6a3 3 0 0 1 6 0v7"/>',
+  stairs:'<path d="M2 13h3v-3h3V7h3V4h3"/>',
+  hatch:'<path d="M2 3.500h12M6 3.500V13M10 3.500V13M6 7h4M6 10h4"/>',
+  'wall-ladder':'<path d="M3 2v12M7 4v10M11 4v10M7 7h4M7 10h4"/>',
+  box:'<path d="M3 5h10v8H3zM3 5l10 8M13 5L3 13"/>',
+  supplies:'<path d="M6 3h4l-1 2c2.500 1.500 3.500 3.500 3.500 5.500 0 2-1.500 2.500-4.500 2.500S3.500 12.500 3.500 10.500C3.500 8.500 4.500 6.500 7 5z"/>',
+  weapon:'<path d="M3 13l1.500-1.500M4.500 11.500L12 4l1-1v2l-7.500 7.500zM4 9.500l2.500 2.500"/>',
+  head:'<path d="M3 11V8a5 5 0 0 1 10 0v3zM8 3v8"/>',
+  body:'<path d="M5 3l3 2 3-2 2 2-1.500 2v6h-7V7L3 5z"/>',
+  hands:'<path d="M5 13V7a3 3 0 0 1 6 0v6zM5 9.500L3.500 8"/>',
+  shield:'<path d="M8 2.500l5 1.500v4c0 3-2 4.800-5 5.500-3-.700-5-2.500-5-5.500V4z"/>',
+  legs:'<path d="M4 3h8l1 10H9.500L8 6.500 6.500 13H3z"/>',
+  feet:'<path d="M5 3h4v6l4 2v2H5z"/>',
+  belt:'<path d="M2 6.500h12v3H2zM6.500 5.500h3v5h-3z"/>',
+  ring:'<circle cx="8" cy="9.500" r="3.500"/><path d="M6.500 4.500L8 3l1.500 1.500L8 6z"/>',
+  neck:'<path d="M4 3c0 4 1.500 6 4 7 2.500-1 4-3 4-7"/><circle cx="8" cy="12" r="1.500"/>',
+  tool:'<path d="M4 13l7-7M6 4c3-1 5 0 7 3"/>',
+  foe:'<path d="M4 6L2.500 3 5 4.500a4.500 4.500 0 0 1 6 0L13.500 3 12 6c.700 3-1 6.500-4 6.500S3.300 9 4 6z"/><path d="M6.300 8.200h.010M9.700 8.200h.010"/>',
+  long:'<rect x="1" y="6" width="14" height="4"/>',deep:'<rect x="5" y="1" width="6" height="14"/>',block:'<rect x="3" y="3" width="10" height="10"/>',
+  warren:'<path d="M2 2h12v12H2zM2 6h12M2 10h12M6 2v12M10 2v12"/>',
+};
+const kindIcon=(k)=>{const i=(P.kinds[k]||DEF.kinds[k])?.icon||k;return IC[i]?i:'plain';};
+const ic=(n)=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${IC[n]||IC.plain}</svg>`;
+const icAt=(n,x,y,size,color,sw=1.4)=>`<g transform="translate(${x} ${y}) scale(${size/16})" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.plain}</g>`;
+const WAY={arch:'Doorway',stairs:'Stairs',hatch:'Hatch and ladder','wall-ladder':'Wall ladder'};
+
+// ---------- drawing the floor ----------
+const U=46,V=37;let view={pass:2,route:false,names:true,things:true,foes:true},cur=null,sel=null;
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kindName=(k)=>k==='entrance'?'start room':(P.kinds[k]||DEF.kinds[k])?.name||k;
+const itemOf=(i)=>P.items[i]||DEF.items[i]||{name:i,slot:'tool'};const foeOf=(i)=>P.foes[i]||DEF.foes[i]||{name:i};
+const foeText=(h)=>h.foe?`${h.foe.n>1?h.foe.n+' ':''}${foeOf(h.foe.kind).name}${h.foe.n>1?'s':''}, level ${h.level}`:'';
+function tip(f,q){const k=f.c.kind.get(q.id),h=f.hold.get(q.id);if(q.shaft)return'shaft';const parts=[];
+  if(h.foe)parts.push(foeText(h));for(const i of h.finds)parts.push(itemOf(i).name);if(h.supplies)parts.push(h.supplies>1?h.supplies+' crates of supplies':'supplies');if(h.boxes)parts.push(h.boxes+(h.boxes>1?' containers':' container'));
+  return kindName(k)+(parts.length?': '+parts.join(', '):': empty');}
+function drawFloor(f,opt=view,small=false){
+  const Hh=f.BH*V,Y=(y)=>Hh-y*V;let s='';
+  const INK='#e9ecf2',MUTE='#8b94a8',GOLD='#f2b84b';
+  for(const q of f.rooms){const k=f.c.kind.get(q.id),h=f.hold.get(q.id);const x=q.x*U+2,y=Y(q.y+q.h)+2,w=q.w*U-4,hh=q.h*V-4;
+    const on=opt.route&&f.m.path.has(q.id),se=!small&&sel===q.id;
+    s+=`<g class="room" data-id="${q.id}" tabindex="0">${small?'':`<title>${esc(tip(f,q))}</title>`}<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" fill="${q.shaft?'#11151b':'#1b2029'}" stroke="${se?GOLD:on?'#a8803a':'#343c4d'}" stroke-width="${se?2.500:1}"/>`;
+    if(q.shaft){const lx=x+w/2;s+=`<path d="M${lx-5} ${y+4}V${y+hh-4}M${lx+5} ${y+4}V${y+hh-4}" stroke="${MUTE}" stroke-width="1.500"/>`;for(let ry=y+9;ry<y+hh-6;ry+=8)s+=`<path d="M${lx-5} ${ry}h10" stroke="${MUTE}" stroke-width="1.200"/>`;}
+    else if(opt.pass===2){
+      if(small)s+=icAt(kindIcon(k),x+w/2-9,y+hh/2-9,18,MUTE);
+      else if(opt.far){s+=icAt(kindIcon(k),x+4,y+4,16,INK,1.300);let ix,by;if(hh>=50){ix=x+4;by=y+hh-19;}else{ix=x+25;by=y+5;}const end=x+w-3;
+        if(opt.foes&&h.foe&&ix+15<=end){s+=icAt('foe',ix,by,15,INK,1.500);ix+=16;if(ix+13<=end){s+=`<text x="${ix}" y="${by+12}" fill="${INK}" font-size="12" font-weight="600" font-family="IBM Plex Mono,monospace">${h.level}</text>`;ix+=13;}}
+        if(opt.things)for(const i of h.finds)if(ix+16<=end){s+=`<circle cx="${ix+8}" cy="${by+7.500}" r="9.500" fill="#2a2416" stroke="${GOLD}"/>`+icAt(itemOf(i).slot,ix+1,by+.500,14,GOLD,1.600);ix+=21;}}
+      else{s+=icAt(kindIcon(k),x+4,y+4,12,INK);
+        if(opt.names){let name=kindName(k);const room=w-24;if(name.length*5.400>room)name=name.split(' ')[0];if(name.length*5.400>room)name='';
+          if(name)s+=`<text x="${x+19}" y="${y+14}" fill="${INK}" font-size="10" font-family="IBM Plex Sans,sans-serif" font-weight="600">${esc(name)}</text>`;}
+        let ix=x+4;const by=y+hh-15,end=x+w-4;const count=(n)=>{if(n>1&&ix+12<=end){s+=`<text x="${ix}" y="${by+9.500}" fill="${MUTE}" font-size="9" font-family="IBM Plex Mono,monospace">×${n}</text>`;ix+=13;}};
+        if(opt.foes&&h.foe&&ix+11<=end){s+=icAt('foe',ix,by,11,INK,1.600);ix+=12;const t=(h.foe.n>1?h.foe.n+'×':'')+'L'+h.level;if(ix+t.length*5.400<=end){s+=`<text x="${ix}" y="${by+9.500}" fill="${INK}" font-size="9" font-family="IBM Plex Mono,monospace">${t}</text>`;ix+=t.length*5.400+5;}}
+        if(opt.things){for(const i of h.finds)if(ix+12<=end){s+=`<circle cx="${ix+5.500}" cy="${by+5.500}" r="7.500" fill="#2a2416" stroke="${GOLD}" stroke-width=".800"/>`+icAt(itemOf(i).slot,ix,by,11,GOLD,1.600);ix+=17;}
+          if(h.supplies&&ix+11<=end){s+=icAt('supplies',ix,by,11,INK);ix+=12;count(h.supplies);}
+          if(h.boxes&&ix+11<=end){s+=icAt('box',ix,by,11,MUTE);ix+=12;count(h.boxes);}}}}
+    s+='</g>';}
+  if(opt.pass>=1)for(const l of f.links){const x=l.x*U,fy=Y(l.y),on=opt.route&&f.m.pathLinks.has(l);const cy=l.kind==='hatch'?fy:fy-11,r=small?9:7;
+    s+=`<g><title>${WAY[l.kind]}</title><rect x="${x-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="3" fill="#0a0c10" stroke="${on?GOLD:'#566078'}" stroke-width="${on?1.600:1}"/>${icAt(l.kind,x-r+2,cy-r+2,2*r-4,on?GOLD:INK,1.700)}</g>`;}
+  return{svg:s,w:f.BW*U,h:Hh};
+}
+const map=document.getElementById('map');let vb={x:0,y:0,w:100,h:100},world={w:100,h:100};
+const $=(id)=>document.getElementById(id);const seedEl=$('seed');
+const applyVB=()=>{map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const r=map.getBoundingClientRect();if(!r.width)return;const k=r.width/vb.w;$('zl').textContent=Math.round(100*k)+'%';const far=k<.900;if(far!==view.far){view.far=far;if(cur)map.innerHTML=drawFloor(cur).svg;key();}};
+function fit(){const r=map.getBoundingClientRect();if(!r.width||!r.height)return;const kh=keyOpen?$('key').offsetHeight+24:50,pad=30,availH=Math.max(140,r.height-kh),a=r.width/availH;let w=world.w+pad*2,h=world.h+pad*2;if(w/h<a)w=h*a;else h=w/a;vb={x:-(w-world.w)/2,y:-(h-world.h)/2,w,h:w*r.height/r.width};applyVB();}
+function zoomAt(k,cx,cy){const r=map.getBoundingClientRect();const px=vb.x+(cx-r.left)/r.width*vb.w,py=vb.y+(cy-r.top)/r.height*vb.h;const w=Math.min(world.w*4,Math.max(220,vb.w*k));k=w/vb.w;vb={x:px-(px-vb.x)*k,y:py-(py-vb.y)*k,w,h:vb.h*k};applyVB();}
+map.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(e.deltaY>0?1.150:1/1.150,e.clientX,e.clientY);},{passive:false});
+const ptrs=new Map();let moved=0,pinch=0;
+map.addEventListener('pointerdown',(e)=>{ptrs.set(e.pointerId,e);moved=0;map.setPointerCapture(e.pointerId);map.classList.add('drag');});
+map.addEventListener('pointermove',(e)=>{const p=ptrs.get(e.pointerId);if(!p)return;const r=map.getBoundingClientRect();
+  if(ptrs.size===2){ptrs.set(e.pointerId,e);const[a,b]=[...ptrs.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zoomAt(pinch/d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);pinch=d;moved=9;return;}
+  vb.x-=(e.clientX-p.clientX)/r.width*vb.w;vb.y-=(e.clientY-p.clientY)/r.height*vb.h;moved+=Math.abs(e.clientX-p.clientX)+Math.abs(e.clientY-p.clientY);ptrs.set(e.pointerId,e);applyVB();});
+map.addEventListener('pointerup',(e)=>{const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);pinch=0;map.classList.remove('drag');if(was&&moved<5){const g=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.room');if(g)pickRoom(+g.dataset.id);}});
+map.addEventListener('pointercancel',(e)=>{ptrs.delete(e.pointerId);pinch=0;});
+map.addEventListener('keydown',(e)=>{if(e.key==='Enter'&&e.target.closest('.room'))pickRoom(+e.target.closest('.room').dataset.id);});
+$('zi').onclick=()=>{const r=map.getBoundingClientRect();zoomAt(1/1.300,r.left+r.width/2,r.top+r.height/2);};
+$('zo').onclick=()=>{const r=map.getBoundingClientRect();zoomAt(1.300,r.left+r.width/2,r.top+r.height/2);};
+$('fit').onclick=fit;
+let keyOpen=true;
+function key(){const row=(n,t)=>`<span>${ic(n)}${t}</span>`;if(!keyOpen){$('key').innerHTML='<button data-key="1">Key</button>';$('key').style.padding='0';$('key').style.border='0';return;}$('key').style.padding='';$('key').style.border='';
+  $('key').innerHTML=`<button data-key="1" style="float:right;min-height:22px;padding:0 8px;margin-left:8px">Hide</button><h3>Ways between rooms</h3><div class="k">${Object.entries(WAY).map(([k,t])=>row(k,t)).join('')}</div>
+  <h3>In a room</h3><div class="k">${row('foe','Enemies, with their level')}${row('supplies','Supplies')}${row('box','Containers')}<span><svg class="ic" viewBox="-3 -3 22 22" style="color:var(--accent)"><circle cx="8" cy="8" r="10" fill="#2a2416" stroke-width="1"/>${IC.weapon}</svg>A find, drawn as what it is</span></div>
+  <h3>Finds</h3><div class="k">${SLOTS.map((s)=>row(s,s)).join('')}</div>${view.far?'<div style="margin-top:6px;color:var(--dim)">Zoom in for names, supplies and containers. The number beside an enemy is its level.</div>':''}`;}
+$('key').onclick=(e)=>{if(e.target.closest('[data-key]')){keyOpen=!keyOpen;key();fit();}};
+function strip(){if(!cur){$('strip').innerHTML='';return;}const t=cur.tot;let h=`<span class="lab">On this floor</span><span class="chip">${ic('foe')}${t.groups} enemy groups</span><span class="chip">${ic('supplies')}${t.supplies} supplies</span><span class="chip">${ic('box')}${t.boxes} containers</span><span class="lab">${t.finds} finds:</span>`;
+  for(const q of cur.rooms)for(const i of cur.hold.get(q.id).finds)h+=`<button class="chip" style="color:var(--accent)" data-find="${q.id}:${i}" title="In the ${esc(kindName(cur.c.kind.get(q.id)))}">${ic(itemOf(i).slot)}${esc(itemOf(i).name)}</button>`;
+  $('strip').innerHTML=h;}
+$('strip').onclick=(e)=>{const b=e.target.closest('[data-find]');if(!b)return;const[room,item]=b.dataset.find.split(':');sel=+room;redraw();go('item:'+item+':room');};
+function redraw(){if(cur)map.innerHTML=drawFloor(cur).svg;}
+function show(refit){
+  const alert=$('alert');
+  try{cur=make(+seedEl.value||1,EP());alert.style.display='none';}
+  catch(err){cur=null;map.innerHTML='';alert.textContent=err.message;alert.style.display='block';strip();return;}
+  const d=drawFloor(cur);map.innerHTML=d.svg;const size=!same([d.w,d.h],[world.w,world.h]);world={w:d.w,h:d.h};if(refit||size)fit();
+  if(sel!=null&&sel>=cur.rooms.length)sel=null;strip();
+  if(cv==='twelve')sheet();
+}
+function sheet(){const el=$('sheet');let h='';const s0=+seedEl.value||1,ep=EP();
+  for(let s=s0;s<s0+12;s++){try{const f=make(s,ep);const d=drawFloor(f,{pass:2},true);h+=`<button data-seed="${s}"><svg viewBox="-10 -10 ${d.w+20} ${d.h+20}" preserveAspectRatio="xMidYMid meet">${d.svg}</svg><span>Seed ${s} · ${f.plan} · ${f.rooms.length} rooms · ${f.tot.finds} find${f.tot.finds===1?"":"s"} · ${f.tot.groups} enemy groups</span></button>`;}catch(e){h+=`<button disabled>Seed ${s}: no floor</button>`;}}
+  el.innerHTML=h;}
+$('sheet').onclick=(e)=>{const b=e.target.closest('button[data-seed]');if(!b)return;seedEl.value=b.dataset.seed;setView('floor');};
+const newSeed=(v)=>{seedEl.value=v;sel=null;show(true);render();};
+$('prev').onclick=()=>newSeed(Math.max(1,(+seedEl.value||1)-1));$('next').onclick=()=>newSeed((+seedEl.value||1)+1);
+$('rand').onclick=()=>newSeed(1+Math.floor(Math.random()*9999));seedEl.onchange=()=>newSeed(+seedEl.value||1);
+document.querySelectorAll('[data-layer]').forEach((b)=>b.onclick=()=>{const k=b.dataset.layer;view[k]=!view[k];b.setAttribute('aria-pressed',view[k]);redraw();});
+// ---------- controls: one for each kind of value ----------
+const pct=(v)=>Math.round(v*100);
+const cellsOf=(v)=>typeof v==='string'&&v.startsWith('[[')?JSON.parse(v).length+' cells':null;
+const fmt=(v)=>cellsOf(v)?cellsOf(v):v===null||v===undefined?'any':typeof v==='boolean'?(v?'yes':'no'):Array.isArray(v)?v.join(', '):String(v);
+// one field: label, the control, what it was, and what 200 floors say
+function F(o){const paths=o.paths||[o.p];const ch=paths.some(changedAt);const was=o.was??paths.map((p)=>{const d=get(DEF,p);return o.pc?pct(d)+'%':fmt(d);}).join(' to ');
+  return `<div class="f${ch?' ch':''}${o.full?' full':''}"><div class="fl">${o.label}${o.help?`<small>${o.help}</small>`:''}</div><div class="fb">${o.body}</div>${ch?`<div class="was">was ${esc(was)}<button class="undo" data-undo="${esc(paths.join('|'))}" aria-label="Reset ${esc(o.label)}">&#8634; reset</button></div>`:''}${o.out?`<div class="fo" data-out="${esc(o.out)}">${out(o.out)}</div>`:''}</div>`;}
+const idOf=(p)=>'c-'+p.replace(/[^a-z0-9]+/gi,'-');
+const slider=(p,o)=>{const v=get(P,p),k=o.pc?100:1;return `<span class="sl"><input type="range" data-p="${p}" ${o.pc?'data-pc="1"':''} min="${o.min*k}" max="${o.max*k}" step="${o.step*k}" value="${v*k}" aria-label="${esc(o.label)}"><input type="number" id="${idOf(p)}" data-p="${p}" ${o.pc?'data-pc="1"':''} min="${o.min*k}" max="${o.max*k}" step="${o.step*k}" value="${+(v*k).toFixed(2)}" aria-label="${esc(o.label)}"><span class="unit" data-near="${p}">${o.pc?'% '+oneIn(v):o.unit||''}</span></span>`;};
+const oneIn=(v)=>v<=0?'· never':v>=1?'· always':'· about 1 in '+(1/v<10?(1/v).toFixed(1).replace('.0',''):Math.round(1/v));
+const num=(p,o={})=>`<input type="number" id="${idOf(p)}" data-p="${p}" step="${o.step||1}" min="${o.min??0}" ${o.max!=null?`max="${o.max}"`:''} value="${get(P,p)}" aria-label="${esc(o.label||p)}">`;
+function dual(pa,pb,o){const a=get(P,pa),b=Math.min(get(P,pb),o.max),sp=o.max-o.min;const at=(p,side,v)=>`data-p="${p}" data-dual="${side}" min="${o.min}" max="${o.max}" step="${o.step||1}" value="${v}"`;
+  return `<span class="dualw"><input type="number" id="${idOf(pa)}" ${at(pa,'lo',a)} aria-label="${esc(o.label)}, lowest"><span class="dual" style="--lo:${(a-o.min)/sp*100}%;--hi:${(b-o.min)/sp*100}%"><span class="trk"></span><input type="range" ${at(pa,'lo',a)} aria-label="${esc(o.label)}, lowest"><input type="range" ${at(pb,'hi',b)} aria-label="${esc(o.label)}, highest"></span><input type="number" id="${idOf(pb)}" ${at(pb,'hi',b)} aria-label="${esc(o.label)}, highest"><span class="unit">${o.unit||''}</span></span>`;}
+const stepper=(p,o={})=>{const v=get(P,p);return `<span class="st"><button data-step="-${o.step||1}" data-p="${p}" data-min="${o.min??0}" data-max="${o.max??99}" ${o.any?'data-any="1"':''} aria-label="Less">&minus;</button><output>${v===null?'any':v}${o.unit&&v!==null?' '+o.unit:''}</output><button data-step="${o.step||1}" data-p="${p}" data-min="${o.min??0}" data-max="${o.max??99}" ${o.any?'data-any="1"':''} aria-label="More">+</button></span>`;};
+const seg=(p,opts)=>{const v=get(P,p);return `<span class="seg" role="group">${opts.map(([val,lab])=>`<button data-p="${p}" data-v='${JSON.stringify(val)}' aria-pressed="${same(v,val)}">${lab}</button>`).join('')}</span>`;};
+const sw=(p)=>{const v=!!get(P,p);return `<button class="sw" role="switch" aria-checked="${v}" data-toggle="${p}"><i></i>${v?'Yes':'No'}</button>`;};
+function share(rows,o={}){const tot=rows.reduce((a,r)=>a+(+get(P,r.p)||0),0);
+  return `<div class="share" data-share="1">${rows.map((r)=>{const v=+get(P,r.p)||0;return `<span class="nm">${r.icon?ic(r.icon):''}${r.go?`<button class="chip" data-go="${r.go}">${esc(r.label)}</button>`:esc(r.label)}</span><input type="range" data-p="${r.p}" min="0" max="${o.max||10}" step="${o.step||.5}" value="${v}" aria-label="${esc(r.label)}, weight"><input type="number" id="${idOf(r.p)}" data-p="${r.p}" min="0" max="${o.max||10}" step="${o.step||.5}" value="${v}" aria-label="${esc(r.label)}, weight"><span class="pc" data-pcof="${r.p}">${sharePc(v,tot)}</span>`;}).join('')}</div>`;}
+const sharePc=(v,tot)=>tot>0&&v>0?`${Math.round(100*v/tot)}%<small>about 1 in ${(tot/v)<10?(tot/v).toFixed(1).replace('.0',''):Math.round(tot/v)}</small>`:`0%<small>never</small>`;
+function paint(p){const cells=JSON.parse(get(P,p));let h=`<span class="paint" style="grid-template-columns:repeat(4,24px)" role="group" aria-label="Shape in the pack">`;
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++)h+=`<button data-cell="${x},${y}" data-p="${p}" aria-pressed="${cells.some((c)=>c[0]===x&&c[1]===y)}" aria-label="Cell ${x+1}, ${y+1}"></button>`;return h+'</span>';}
+const pips=(n,max)=>`<span class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const meter=(v,max)=>`<span class="meter"><b style="width:${max?Math.min(100,100*v/max):0}%"></b></span>`;
+function lines(series,w=250,h=92){const all=series.flatMap((s)=>s.v),max=Math.max(...all,1),n=series[0].v.length;const X=(i)=>26+i*(w-36)/(n-1),Y=(v)=>h-16-v/max*(h-26);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(series.map((x)=>x.name).join(' and '))} by level">`;
+  for(const g of[0,.5,1])s+=`<path d="M26 ${Y(max*g)}H${w-8}" stroke="#262c38"/><text x="22" y="${Y(max*g)+3}" fill="#6d7687" font-size="9" text-anchor="end" font-family="IBM Plex Mono,monospace">${Math.round(max*g)}</text>`;
+  series[0].x.forEach((l,i)=>{s+=`<text x="${X(i)}" y="${h-4}" fill="#6d7687" font-size="9" text-anchor="middle" font-family="IBM Plex Mono,monospace">${l}</text>`;});
+  series.forEach((sr,k)=>{const col=k?'#8b94a8':'#f2b84b';s+=`<path d="${sr.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${col}" stroke-width="${k?1.500:2}" ${k?'stroke-dasharray="4 3"':''}/><circle cx="${X(n-1)}" cy="${Y(sr.v[n-1])}" r="3" fill="${col}"/>`;});
+  return s+`</svg><span class="unit">${series.map((sr,k)=>`<span style="color:${k?'#a3acbd':'var(--accent)'}">${k?'- - ':'— '}${esc(sr.name)}</span>`).join(' &nbsp; ')}; level along the bottom</span>`;}
+
+// what 200 floors say, shown beside the value that drives it
+const was=(now,old,dg=0,unit='')=>`${now.toFixed(dg)}${unit}`+(now.toFixed(dg)!==old.toFixed(dg)?` <b>was ${old.toFixed(dg)}${unit}</b>`:'');
+function out(key){if(!C||!base)return'Counting 200 floors…';const[k,a]=key.split(':');
+  if(k==='plans')return'Over 200 floors: '+Object.keys(EP().plan).map((n)=>`${n} ${was(C.plans[n],base.plans[n],0,'%')}`).join(', ')+'. A plan that misses the limits below is thrown again, so this differs from the chance.';
+  if(k==='rooms')return`Over 200 floors: ${C.roomsMin} to ${C.roomsMax} rooms, ${was(C.rooms,base.rooms,1)} on average.`;
+  if(k==='route')return`Over 200 floors: ${was(C.route,base.route,0)} steps on average, ${Math.round(C.routeMin)} at the least.`;
+  if(k==='ways')return'A floor has '+Object.entries(WAY).map(([n,t])=>`${was(C.ways[n],base.ways[n],1)} ${t.toLowerCase()}s`).join(', ').replace('hatch and ladders','hatches')+'.';
+  if(k==='find')return`A floor has ${was(C.finds,base.finds,1)} finds.`;if(k==='supplies')return`A floor has ${was(C.supplies,base.supplies,1)} crates of supplies.`;
+  if(k==='foe')return`A floor has ${was(C.groups,base.groups,1)} enemy groups.`;if(k==='boxes')return`A floor has ${was(C.boxes,base.boxes,0)} containers.`;
+  if(k==='kind'){const n=C.kinds[a],o=base.kinds[a]||n;return n?`On ${was(n.on,o.on,0,'%')} of floors, ${was(n.avg,o.avg,2)} a floor.`:'';}
+  if(k==='kindpc'){const n=C.kinds[a];return n?Math.round(n.on)+'%':'';}
+  return'';}
+function refreshOuts(){document.querySelectorAll('[data-out]').forEach((el)=>{el.innerHTML=out(el.dataset.out);});}
+
+function tHero(){const H=P.hero,ls=[1,2,3,4,5,6,7,8];let tot=0;
+  return `<h2>Character</h2><p>What Mara starts with and what each level adds.</p>
+  ${F({label:'Health',paths:['hero/hp'],was:DEF.hero.hp[0]+' plus '+DEF.hero.hp[1]+' a level',body:num('hero/hp/0',{label:'Health at the start'})+`<span class="lab">plus</span>`+num('hero/hp/1',{label:'Health for each level'})+`<span class="lab">a level</span>`})}
+  ${F({label:'Stamina',paths:['hero/stamina'],was:DEF.hero.stamina[0]+' plus '+DEF.hero.stamina[1]+' a level',body:num('hero/stamina/0',{step:5,label:'Stamina at the start'})+`<span class="lab">plus</span>`+num('hero/stamina/1',{label:'Stamina for each level'})+`<span class="lab">a level</span>`})}
+  ${F({label:'Experience for a level',help:'Times the level.',p:'hero/xp',body:slider('hero/xp',{min:10,max:120,step:5,unit:'points',label:'Experience for a level'})})}
+  ${F({label:'Supplies at the start',p:'hero/startSupplies',body:stepper('hero/startSupplies',{min:0,max:6,unit:'crates'})})}
+  <h3>Chance to read a container, by intuition</h3>
+  ${H.hunch.map((v,i)=>F({label:'Intuition '+i,paths:['hero/hunch'],was:DEF.hero.hunch[i]+'%',body:`<span class="sl"><input type="range" data-p="hero/hunch/${i}" min="0" max="100" step="5" value="${v}" aria-label="Chance at intuition ${i}"><input type="number" id="${idOf('hero/hunch/'+i)}" data-p="hero/hunch/${i}" min="0" max="100" step="5" value="${v}" aria-label="Chance at intuition ${i}"><span class="unit">% · needs ${21-Math.round(v/5)} or more on the die</span></span>`})).join('')}
+  <div>${lines([{name:'Health',x:ls,v:ls.map((l)=>lvl(H.hp,l))},{name:'Stamina',x:ls,v:ls.map((l)=>H.stamina[0]+H.stamina[1]*(l-1))}])}</div>
+  <div class="tablewrap"><table><thead><tr><th class="num">Level</th><th class="num">Health</th><th class="num">Stamina</th><th class="num">Experience to next</th><th class="num">Total to reach</th></tr></thead><tbody>${ls.map((l)=>{const r=`<tr><td class="num">${l}</td><td class="num">${lvl(H.hp,l)}</td><td class="num">${H.stamina[0]+H.stamina[1]*(l-1)}</td><td class="num">${H.xp*l}</td><td class="num">${tot}</td></tr>`;tot+=H.xp*l;return r;}).join('')}</tbody></table></div>`;}
+function tCensus(){const c=C,b=base;if(!c||!b)return'<p>Counting 200 floors…</p>';
+  const d=(now,old,dg)=>Math.abs(now-old)<Math.pow(10,-dg)/2?'<td class="num" style="color:var(--dim)">same</td>':`<td class="num chg">${now>old?'+':''}${(now-old).toFixed(dg)}</td>`;
+  const row=(n,now,old,dg=1)=>`<tr><td>${n}</td><td class="num">${now.toFixed(dg)}</td><td class="num" style="color:var(--dim)">${old.toFixed(dg)}</td>${d(now,old,dg)}</tr>`;
+  let h=`<h2>Census of ${esc(P.floors[pv].name)}</h2><p>Seeds 1 to 200 with your values, beside the same seeds with the defaults. It recounts after every change.</p>`;
+  if(c.ok<c.n)h+=`<p style="color:var(--bad)">${c.n-c.ok} of ${c.n} seeds gave no floor at all.</p>`;
+  h+=`<div class="tablewrap"><table><thead><tr><th>A floor</th><th class="num">Now</th><th class="num">Default</th><th class="num">Change</th></tr></thead><tbody>${row('Rooms',c.rooms,b.rooms)}${row('Steps to the gate',c.route,b.route,0)}${row('Enemy groups',c.groups,b.groups)}${row('Finds',c.finds,b.finds)}${row('Supplies',c.supplies,b.supplies)}${row('Containers',c.boxes,b.boxes,0)}
+  ${Object.entries(WAY).map(([n,t])=>row(t+'s',c.ways[n],b.ways[n])).join('')}${row('Buildings packed again, in 200',c.st.repacks,b.st.repacks,0)}${row('Casts thrown away, in 200',c.st.recasts,b.st.recasts,0)}</tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Room kind</th><th>On % of floors</th><th class="num">A floor</th><th class="num">Default</th><th class="num">Change</th></tr></thead><tbody>`;
+  for(const k of Object.keys(c.kinds)){const a=c.kinds[k],o=b.kinds[k]||a;h+=`<tr><td><button class="chip" data-go="kind:${esc(k)}">${ic(kindIcon(k))}${esc(kindName(k))}</button></td><td><span class="mini"><b style="width:${a.on}%"></b><u style="left:${Math.min(98,o.on)}%"></u></span><span style="font:12px var(--mono)">${Math.round(a.on)}%</span></td><td class="num">${a.avg.toFixed(2)}</td><td class="num" style="color:var(--dim)">${o.avg.toFixed(2)}</td>${d(a.avg,o.avg,2)}</tr>`;}
+  return h+'</tbody></table></div><p>The amber tick on a bar is the default.</p>';}
+// ---------- the library: every sort of thing, what state it is in, and the actions on it ----------
+const TYPES={floor:{coll:'floors',one:'Floor type',many:'Floor types',say:'The shape, size and contents of a whole floor, and which room kinds and enemies it allows.'},
+  kind:{coll:'kinds',one:'Room kind',many:'Room kinds',say:'A sort of room: its size, how often it turns up, where, beside what, and what it holds.'},
+  foe:{coll:'foes',one:'Enemy',many:'Enemies',say:'A sort of enemy: how it behaves, at which levels it appears, its health, attack and sight.'},
+  item:{coll:'items',one:'Equipment',many:'Equipment',say:'A piece of equipment: its slot, tier, attack, defence, hands and its shape in the pack.'}};
+const RULES={hero:['Character','body','Mara: her start and what a level adds'],foeBase:['Enemy base line','foe','The line every enemy is measured against'],words:['Rarity words','plain','What "common" and "rare" weigh']};
+let selT={t:'floor',k:'standard'},back=null,cv='floor',tableT='item',C=null,base=null,query='',onlyCh=false,fold={},sortBy={},dragging=false;
+const HIST={undo:[],redo:[]};
+const ent=(t,k)=>P[TYPES[t].coll][k]||DEF[TYPES[t].coll][k];
+const nm=(t,k)=>ent(t,k)?.name||kindName(k);
+const pairKeys=(k)=>[...new Set([...Object.keys(P.pairs),...Object.keys(DEF.pairs)])].filter((x)=>x.split('+').includes(k));
+const pairsOf=(k)=>Object.entries(P.pairs).filter(([x])=>x.split('+').includes(k)).map(([x,v])=>{const[a,b]=x.split('+');return[x,a===k?b:a,v];}).filter(([,o])=>o in P.kinds||o==='entrance'||o==='gate hall');
+function status(t,k){const c=TYPES[t].coll;if(!(k in DEF[c]))return'new';if(!(k in P[c]))return'gone';if(!same(P[c][k],DEF[c][k]))return'chg';
+  if(t==='kind'&&pairKeys(k).some((x)=>!same(P.pairs[x],DEF.pairs[x])))return'chg';return'';}
+const topPlan=(ft)=>Object.entries(ft.plan).sort((a,b)=>b[1]-a[1])[0][0];
+const icOf=(t,k)=>t==='floor'?topPlan(ent(t,k)):t==='kind'?kindIcon(k):t==='foe'?'foe':ent(t,k).slot;
+const BEH={sit:'stays put',patrol:'patrols',hunt:'hunts'};
+function sub(t,k){const e=ent(t,k);if(t==='floor')return`${e.rooms.min} to ${e.rooms.max} rooms, levels ${e.levels[0]} to ${e.levels[1]}`;
+  if(t==='kind'){const n=C&&P.floors[pv]&&!P.floors[pv].kindsOff[k]?C.kinds[k]:null;return e.weight+(n?` · on ${Math.round(n.on)}% of floors`:'');}
+  if(t==='foe')return e.boss?'keeps the gate':`level ${e.minLevel} to ${e.maxLevel} · ${BEH[e.behaviour]}`;
+  return`${e.slot} · tier ${e.tier}`;}
+const hay=(t,k)=>{const e=ent(t,k);return[e.name,TYPES[t].one,TYPES[t].many,e.slot,e.behaviour&&BEH[e.behaviour],e.weight,e.fam,t==='item'?'tier '+e.tier:''].filter(Boolean).join(' ').toLowerCase();};
+function locked(t,k){if(t==='floor'&&Object.keys(P.floors).length<2)return'The game needs at least one floor type.';
+  if(t==='kind'&&k==='plain room')return'The plain room stays: it is what a box becomes when nothing else fits.';if(t==='kind'&&k==='shaft')return'The shaft stays: the building itself places shafts.';
+  if(t==='foe'&&ent(t,k).boss)return'The gatekeeper stays: the gate needs its keeper.';return'';}
+function warns(t,k){const w=[],e=ent(t,k);if(!e)return w;
+  if(t==='floor'){const foes=Object.entries(P.foes).filter(([x,f])=>!f.boss&&!e.foesOff[x]);for(let l=e.levels[0];l<=e.levels[1];l++)if(!foes.some(([,f])=>f.minLevel<=l&&l<=f.maxLevel))w.push(`No enemy can appear at level ${l} on this floor.`);
+    if(k===pv&&C&&C.ok<C.n)w.push(`${C.n-C.ok} of ${C.n} seeds give no floor at all.`);}
+  if(t==='kind'&&C&&P.floors[pv]&&!P.floors[pv].kindsOff[k]&&C.kinds[k]&&C.kinds[k].on===0)w.push(`Never turns up on ${P.floors[pv].name}: no box fits it, or its rules shut it out.`);
+  if(t==='foe'&&!e.boss&&!Object.values(P.floors).some((f)=>!f.foesOff[k]&&e.minLevel<=f.levels[1]&&f.levels[0]<=e.maxLevel))w.push('Appears on no floor type: its levels are outside every floor, or every floor leaves it out.');
+  if(t==='item'&&!Object.values(P.kinds).some((x)=>x.holds[e.slot]>0))w.push(`No room kind holds a ${e.slot}, so it is never found.`);
+  return w;}
+function lib(){const ql=query.trim().toLowerCase();let h='',shown=0;
+  for(const t of Object.keys(TYPES)){const T=TYPES[t],c=T.coll;const keys=[...Object.keys(P[c]),...Object.keys(DEF[c]).filter((k)=>!(k in P[c]))];
+    const rows=keys.filter((k)=>(!onlyCh||status(t,k))&&(!ql||hay(t,k).includes(ql)));if((ql||onlyCh)&&!rows.length)continue;const open=!fold[t]||!!ql;
+    h+=`<div class="sec"><button class="fold" data-fold="${t}" aria-expanded="${open}">${open?'&#9662;':'&#9656;'} ${T.many}</button><span class="cnt">${Object.keys(P[c]).length}</span><span class="spacer"></span><button data-table="${t}" title="All ${T.many.toLowerCase()} side by side in the middle">Table</button><button data-new="${t}" title="New ${T.one.toLowerCase()}" aria-label="New ${T.one.toLowerCase()}">+</button></div>`;
+    if(open)for(const k of rows){shown++;const st=status(t,k),e=ent(t,k),on=selT.t===t&&selT.k===k;
+      const tag=st==='gone'?'<span class="tag gone">deleted</span>':st==='new'?'<span class="tag new">new</span>':st==='chg'?'<span class="tag chg">changed</span>':t==='floor'&&P.inPlay===k?'<span class="tag play">in play</span>':'';
+      const wn=st!=='gone'&&warns(t,k).length?`<span class="tag warn" title="${esc(warns(t,k).join(' '))}">!</span>`:'';
+      h+=`<div class="row${st==='gone'?' del':''}" role="option" tabindex="0" aria-selected="${on}" data-row="${t}:${esc(k)}">${ic(icOf(t,k))}<span class="nm">${esc(e.name)}<small>${esc(sub(t,k))}</small></span><span>${wn} ${tag}</span>${st==='gone'?`<button class="more" data-act="restore:${t}:${esc(k)}" title="Restore" aria-label="Restore ${esc(e.name)}">&#8634;</button>`:`<button class="more" data-menu="${t}:${esc(k)}" aria-label="Actions for ${esc(e.name)}" aria-haspopup="menu">&#8943;</button>`}</div>`;}}
+  const rules=Object.entries(RULES).filter(([k,[n,,s]])=>(!ql||(n+' '+s+' rules').toLowerCase().includes(ql))&&(!onlyCh||changedIn([k+'/']).length));
+  if(rules.length){h+=`<div class="sec"><button class="fold" data-fold="rule" aria-expanded="${!fold.rule}">${fold.rule?'&#9656;':'&#9662;'} Rules for everything</button><span class="cnt">${rules.length}</span></div>`;
+    if(!fold.rule||ql)for(const[k,[n,i,s]]of rules){shown++;h+=`<div class="row" role="option" tabindex="0" aria-selected="${selT.t==='rule'&&selT.k===k}" data-row="rule:${k}">${ic(i)}<span class="nm">${n}<small>${s}</small></span><span>${changedIn([k+'/']).length?'<span class="tag chg">changed</span>':''}</span><span></span></div>`;}}
+  $('tree').innerHTML=h||`<div class="empty">Nothing matches. <button data-clearq="1">Clear the search</button></div>`;$('libcount').textContent=(ql||onlyCh)?shown+' shown':'';}
+const walk=(o,p,out)=>{if(o!==null&&typeof o==='object'&&(!Array.isArray(o)||o.some((x)=>x!==null&&typeof x==='object'))){for(const k of Object.keys(o))walk(o[k],p?p+'/'+k:k,out);}else out.add(p);return out;};
+const changedIn=(prefixes)=>[...walk(DEF,'',walk(P,'',new Set()))].filter((p)=>prefixes.some((x)=>p===x||p.startsWith(x))&&changedAt(p));
+const FW={'rooms/min':'fewest rooms','rooms/max':'most rooms',route:'shortest walk to the gate',rock:'solid rock',split:'long room cut in two',extraArch:'extra doorways',extraOther:'extra stairs and ladders','contents/find':'a find in a room','contents/supplies':'supplies in a room','contents/foe':'enemies in a room','contents/group2':'a group of two','contents/boxes':'containers by room width',levels:'enemy levels',name:'name'};
+function nameOf(p){const s=p.split('/');const r=s.slice(2).join('/');
+  if(s[0]==='floors')return`${nm('floor',s[1])} › ${s[2]==='plan'?'chance of a '+s[3]+' building':s[2]==='kindsOff'?kindName(s[3]):s[2]==='foesOff'?foeOf(s[3]).name:FW[r]||r.replace(/\//g,' › ')}`;
+  if(s[0]==='kinds')return`${nm('kind',s[1])} › ${s.slice(2).join(' › ').replace('where › deadEnd','only at a dead end').replace('where › minHops','rooms from the start').replace('weight','how often')}`;
+  if(s[0]==='items')return`${nm('item',s[1])} › ${({atk:'attack',def:'defence',look:'drawn as'})[s[2]]||s[2]}`;if(s[0]==='foes')return`${nm('foe',s[1])} › ${({minLevel:'from level',maxLevel:'to level',hp:'health',atk:'attack',reach:'sight',opensDoors:'opens doors',look:'drawn as'})[s[2]]||s[2]}`;
+  if(s[0]==='pairs'){const[a,b]=s[1].split('+');return`${kindName(a)} beside ${kindName(b)}`;}if(s[0]==='words')return`How much "${s[1]}" weighs`;if(s[0]==='foeBase')return`Enemy base line › ${s[1]}`;if(s[0]==='hero')return`Character › ${s.slice(1).join(' › ')}`;if(s[0]==='inPlay')return'Floor type in play';return p;}
+function fv(p,v){const s=p.split('/');if(s[2]==='kindsOff'||s[2]==='foesOff')return v?'left out':'allowed';if(s[0]==='pairs')return v===undefined?'no rule':v==='never'?'never':'×'+v;if(s[0]==='inPlay')return nm('floor',v);return fmt(v);}
+function diff(){const L=[];const skip=new Set();
+  for(const t of Object.keys(TYPES)){const c=TYPES[t].coll;for(const k of Object.keys(P[c]))if(!(k in DEF[c])){L.push({s:'new',t,k});skip.add(c+'/'+k);}for(const k of Object.keys(DEF[c]))if(!(k in P[c])){L.push({s:'gone',t,k});skip.add(c+'/'+k);}}
+  const liveKind=(k)=>k==='entrance'||k==='gate hall'||(k in P.kinds&&k in DEF.kinds);
+  for(const p of walk(DEF,'',walk(P,'',new Set()))){const s=p.split('/');if(skip.has(s[0]+'/'+s[1]))continue;if(s[0]==='pairs'&&!s[1].split('+').every(liveKind))continue;if(!same(get(P,p),get(DEF,p)))L.push({s:'chg',p});}
+  return L;}
+// ---------- actions: every one can be undone ----------
+function mark(){HIST.undo.push(JSON.stringify(P));if(HIST.undo.length>80)HIST.undo.shift();HIST.redo=[];}
+function fixSel(){if(TYPES[selT.t]){const c=TYPES[selT.t].coll;if(!(selT.k in P[c])&&!(selT.k in DEF[c])&&!(selT.t==='kind'&&(selT.k==='entrance'||selT.k==='gate hall')))selT={t:selT.t,k:Object.keys(P[c])[0]};}if(!P.floors[pv])pv=P.floors[P.inPlay]?P.inPlay:Object.keys(P.floors)[0];}
+function undo(){if(!HIST.undo.length)return;HIST.redo.push(JSON.stringify(P));P=JSON.parse(HIST.undo.pop());fixSel();commit(true);}
+function redo(){if(!HIST.redo.length)return;HIST.undo.push(JSON.stringify(P));P=JSON.parse(HIST.redo.pop());fixSel();commit(true);}
+let ttimer=0;function toast(text,undoable){const el=$('toast');el.innerHTML=`<span>${esc(text)}</span>${undoable?'<button data-act="undo">Undo</button>':''}`;el.style.display='flex';clearTimeout(ttimer);ttimer=setTimeout(()=>{el.style.display='none';},6000);}
+function slug(name,c){const b=name.toLowerCase().replace(/[^a-z0-9 ]+/g,'').replace(/\s+/g,' ').trim()||'thing';let k=b,i=2;while(k in P[c]||k in DEF[c]||k==='entrance'||k==='gate hall')k=b+' '+i++;return k;}
+function create(t,name,from){mark();const c=TYPES[t].coll,k=slug(name,c),e=clone(ent(t,from));e.name=name;delete e.boss;
+  if(t==='kind')for(const[pk,v]of Object.entries(P.pairs)){const[a,b]=pk.split('+');if(a===from&&b!==from)P.pairs[k+'+'+b]=v;else if(b===from&&a!==from)P.pairs[a+'+'+k]=v;}
+  P[c][k]=e;selT={t,k};back=null;if(t==='floor')pv=k;commit(true);return k;}
+function dup(t,k){const base=nm(t,k);let n=base+' copy',i=2;const names=new Set(Object.values(P[TYPES[t].coll]).map((e)=>e.name));while(names.has(n))n=base+' copy '+i++;create(t,n,k);toast(`Made ${n}. Rename it at the top right.`,true);requestAnimationFrame(()=>{const el=document.querySelector('#panel input.name');if(el){el.focus();el.select();}});}
+function del(t,k){const why=locked(t,k);if(why){toast(why);return;}mark();const c=TYPES[t].coll,name=nm(t,k),keys=Object.keys(P[c]),at=keys.indexOf(k);const isNew=!(k in DEF[c]);delete P[c][k];
+  if(t==='kind'&&isNew)for(const x of Object.keys(P.pairs))if(x.split('+').includes(k))delete P.pairs[x];
+  if(t==='floor'&&P.inPlay===k)P.inPlay=Object.keys(P.floors)[0];
+  if(selT.t===t&&selT.k===k&&isNew){const rest=Object.keys(P[c]);selT={t,k:rest[Math.min(at,rest.length-1)]};}
+  fixSel();commit(true);toast(isNew?`Deleted ${name}.`:`Deleted ${name}. It stays in the list, crossed out, until you export.`,true);}
+function restore(t,k){mark();const c=TYPES[t].coll,o={};for(const x of Object.keys(DEF[c]))if(x===k)o[x]=clone(DEF[c][x]);else if(x in P[c])o[x]=P[c][x];for(const x of Object.keys(P[c]))if(!(x in o))o[x]=P[c][x];P[c]=o;commit(true);}
+function revert(t,k){mark();P[TYPES[t].coll][k]=clone(DEF[TYPES[t].coll][k]);if(t==='kind')for(const x of pairKeys(k)){if(x in DEF.pairs)P.pairs[x]=DEF.pairs[x];else delete P.pairs[x];}commit(true);toast(`${nm(t,k)} is back to its default.`,true);}
+// the menu on a library row (also on a right click)
+let menuFor=null;
+function openMenu(t,k,x,y){menuFor={t,k};const st=status(t,k),lk=locked(t,k),m=$('menu');
+  m.innerHTML=`<button role="menuitem" data-m="open">Open</button>${t==='floor'?`<button role="menuitem" data-m="play" ${P.inPlay===k?'disabled':''}>Use in play</button>`:''}<hr><button role="menuitem" data-m="dup">Duplicate<kbd>Ctrl D</kbd></button><button role="menuitem" data-m="rename">Rename<kbd>F2</kbd></button><button role="menuitem" data-m="revert" ${st==='chg'?'':'disabled'}>Revert to default</button><hr><button role="menuitem" data-m="del" ${lk?`disabled title="${esc(lk)}"`:''}>Delete<kbd>Del</kbd></button>`;
+  m.style.display='block';const r=m.getBoundingClientRect();m.style.left=Math.max(4,Math.min(x,innerWidth-r.width-6))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-r.height-6))+'px';m.querySelector('button').focus();}
+const closeMenu=()=>{$('menu').style.display='none';menuFor=null;};
+function rename(t,k){go(t+':'+k);requestAnimationFrame(()=>{const el=document.querySelector('#panel input.name');if(el){el.focus();el.select();}});}
+// the "make something new" window: what, its name, and what it starts as a copy of
+let nd=null;const dlg=$('dlg');
+function ndFrom(){const c=TYPES[nd.t].coll,ql=nd.q.toLowerCase();return Object.keys(P[c]).filter((k)=>!ql||hay(nd.t,k).includes(ql)).map((k)=>`<button data-ndfrom="${esc(k)}" aria-pressed="${k===nd.from}">${ic(icOf(nd.t,k))}<span>${esc(nm(nd.t,k))} <span class="unit">${esc(sub(nd.t,k))}</span></span></button>`).join('')||'<div class="empty">Nothing matches.</div>';}
+function ndDesc(){const T=TYPES[nd.t],f=nm(nd.t,nd.from);const look=nd.t==='floor'?'':nd.t==='kind'?` It is furnished and drawn like the ${f} until it has a look of its own.`:` It is drawn as the ${f} until it has a drawing of its own.`;return`${T.say} It starts with every value of <b>${esc(f)}</b>, and you change what should differ.${look}`;}
+function openNew(t,from){const c=TYPES[t].coll;nd={t,from:from&&from in P[c]?from:(selT.t===t&&selT.k in P[c]?selT.k:Object.keys(P[c])[0]),q:'',name:'',touched:false};drawNew();dlg.showModal();$('ndname').focus();$('ndname').select();}
+function drawNew(){if(!nd.touched)nd.name='New '+TYPES[nd.t].one.toLowerCase();
+  dlg.innerHTML=`<h2>Make something new</h2><div class="body"><div class="what"><label>What</label>${Object.keys(TYPES).map((t)=>`<button data-ndt="${t}" aria-pressed="${t===nd.t}">${ic(t==='floor'?'block':t==='kind'?'bunk room':t==='foe'?'foe':'weapon')}${TYPES[t].one}</button>`).join('')}</div>
+  <div><label for="ndname">Name</label><input type="text" id="ndname" value="${esc(nd.name)}" maxlength="40"><label for="ndq">Starts as a copy of</label><input type="search" id="ndq" placeholder="Find…" value="${esc(nd.q)}"><div class="from" id="ndlist" style="margin-top:6px">${ndFrom()}</div><div class="desc" id="nddesc">${ndDesc()}</div></div></div>
+  <div class="foot"><span class="unit" style="margin-right:auto">Enter creates it. Everything here can be undone.</span><button data-nd="cancel">Cancel</button><button class="primary" data-nd="create">Create</button></div>`;}
+dlg.addEventListener('input',(e)=>{if(!nd)return;if(e.target.id==='ndname'){nd.name=e.target.value;nd.touched=true;}if(e.target.id==='ndq'){nd.q=e.target.value;$('ndlist').innerHTML=ndFrom();}});
+dlg.addEventListener('keydown',(e)=>{if(nd&&e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();finishNew();}});
+dlg.addEventListener('close',()=>{nd=null;});
+function finishNew(){const name=nd.name.trim()||('New '+TYPES[nd.t].one.toLowerCase());const{t,from}=nd;dlg.close();create(t,name,from);toast(`Made ${name}, a copy of ${nm(t,from)}.`,true);}
+function openExport(){const L=diff();const n={new:L.filter((x)=>x.s==='new').length,gone:L.filter((x)=>x.s==='gone').length,chg:L.filter((x)=>x.s==='chg').length};
+  dlg.innerHTML=`<h2>Export</h2><div class="body" style="grid-template-columns:1fr"><div><p style="margin:0 0 8px;color:var(--mute)">This is the one file the game would read for its floors, rooms, enemies and equipment: ${n.new} new, ${n.gone} deleted, ${n.chg} values changed against today's defaults. Handing it to the builder, or committing it, makes it the default for everyone.</p><textarea readonly id="exout" aria-label="The content file">${esc(JSON.stringify(P,null,1))}</textarea></div></div>
+  <div class="foot"><span class="unit" style="margin-right:auto">The built tool saves this as a file. The mock only copies it.</span><button data-nd="cancel">Close</button><button class="primary" data-ex="copy">Copy</button></div>`;dlg.showModal();}
+// ---------- the inspector: the selected thing, with a control for each kind of value ----------
+function head(t,k){const st=status(t,k),e=ent(t,k),lk=locked(t,k),w=warns(t,k);
+  return `<div class="ih"><svg class="ic big" viewBox="0 0 16 16" aria-hidden="true">${IC[icOf(t,k)]||IC.plain}</svg><input class="name" type="text" value="${esc(e.name)}" data-rename="${t}:${esc(k)}" aria-label="Name" maxlength="40" title="Rename"><span class="tag play">${TYPES[t].one}</span>${st==='new'?'<span class="tag new">new</span>':st==='chg'?'<span class="tag chg">changed</span>':''}${t==='floor'&&P.inPlay===k?'<span class="tag play">in play</span>':''}</div>
+  <div class="acts"><button data-act="dup:${t}:${esc(k)}">Duplicate</button><button data-act="revert:${t}:${esc(k)}" ${st==='chg'?'':'disabled'}>Revert to default</button>${t==='floor'?`<button data-act="play:${t}:${esc(k)}" ${P.inPlay===k?'disabled':''}>Use in play</button>`:''}<button class="danger" data-act="del:${t}:${esc(k)}" ${lk?`disabled title="${esc(lk)}"`:''}>Delete</button></div>
+  ${w.map((x)=>`<div class="warnbox"><b>!</b><span>${esc(x)}</span></div>`).join('')}`;}
+const looks=(t,k)=>status(t,k)!=='new'?'':F({label:t==='kind'?'Furnished like':'Drawn as',help:'Until it has a look of its own.',p:TYPES[t].coll+'/'+k+'/look',body:`<select data-p="${TYPES[t].coll}/${esc(k)}/look" aria-label="Stand-in look">${Object.keys(DEF[TYPES[t].coll]).map((x)=>`<option value="${esc(x)}"${x===ent(t,k).look?' selected':''}>${esc(DEF[TYPES[t].coll][x].name)}</option>`).join('')}</select>`});
+function floorForm(k){const b='floors/'+k+'/',e=P.floors[k],D=DEF.floors[k]||e,w=[2,3,4,5,6];const o=(x)=>k===pv?x:undefined;
+  const kinds=Object.keys(P.kinds),foes=Object.keys(P.foes);
+  return `<p>${P.inPlay===k?'The game has one floor today, and it is built from this type.':'Not in play. The game has one floor today; press Use in play to build it from this type. A run with more than one floor comes later.'}</p>
+  <h3>Building</h3>
+  ${F({label:'Shape',help:'Weights against each other. Raising one lowers the rest.',paths:Object.keys(e.plan).map((n)=>b+'plan/'+n),was:Object.entries(D.plan).map(([n,v])=>n+' '+v).join(', '),out:o('plans'),full:1,body:share([['long','Long, wide and low'],['deep','Deep, many storeys'],['block','Block'],['warren','Warren, small rooms']].map(([n,l])=>({p:b+'plan/'+n,label:l,icon:n})))})}
+  ${F({label:'Rooms on a floor',help:'A building outside these is thrown again.',paths:[b+'rooms/min',b+'rooms/max'],out:o('rooms'),body:dual(b+'rooms/min',b+'rooms/max',{min:8,max:50,label:'Rooms on a floor',unit:'rooms'})})}
+  ${F({label:'Shortest walk to the gate',p:b+'route',out:o('route'),body:slider(b+'route',{min:20,max:160,step:4,unit:'steps',label:'Shortest walk to the gate'})})}
+  ${F({label:'Solid rock',help:'In place of a room at the top or bottom of a stack.',p:b+'rock',pc:1,body:slider(b+'rock',{min:0,max:.600,step:.020,pc:1,label:'Solid rock'})})}
+  ${F({label:'Long room cut in two',p:b+'split',pc:1,body:slider(b+'split',{min:0,max:1,step:.050,pc:1,label:'Long room cut in two'})})}
+  <h3>Ways between rooms</h3>
+  ${F({label:'Extra doorways',help:'On the same level.',p:b+'extraArch',pc:1,out:o('ways'),body:slider(b+'extraArch',{min:0,max:1,step:.050,pc:1,label:'Extra doorways'})})}
+  ${F({label:'Extra stairs and ladders',help:'A second way up or down.',p:b+'extraOther',pc:1,body:slider(b+'extraOther',{min:0,max:1,step:.050,pc:1,label:'Extra stairs and ladders'})})}
+  <h3>How much it holds</h3>
+  ${F({label:'A find in a room',p:b+'contents/find',pc:1,out:o('find'),body:slider(b+'contents/find',{min:0,max:1,step:.020,pc:1,label:'A find in a room'})})}
+  ${F({label:'Supplies in a room',p:b+'contents/supplies',pc:1,out:o('supplies'),body:slider(b+'contents/supplies',{min:0,max:1,step:.020,pc:1,label:'Supplies in a room'})})}
+  ${F({label:'Enemies in a room',p:b+'contents/foe',pc:1,out:o('foe'),body:slider(b+'contents/foe',{min:0,max:1,step:.050,pc:1,label:'Enemies in a room'})})}
+  ${F({label:'A group of two',help:'Among rooms with enemies.',p:b+'contents/group2',pc:1,body:slider(b+'contents/group2',{min:0,max:1,step:.050,pc:1,label:'A group of two'})})}
+  ${F({label:'Containers by room width',help:'One column for each width.',p:b+'contents/boxes',out:o('boxes'),full:1,body:`<span class="cols5">${w.map((n)=>`<span class="col"><span class="stack">${Array.from({length:e.contents.boxes[n]},()=>'<i></i>').join('')}</span>${stepper(b+'contents/boxes/'+n,{min:0,max:6})}<span>${n*4} steps</span></span>`).join('')}</span>`})}
+  <h3>Who and what may appear</h3>
+  ${F({label:'Enemy levels',help:'Level rises with the distance from the start.',paths:[b+'levels/0',b+'levels/1'],body:dual(b+'levels/0',b+'levels/1',{min:1,max:8,label:'Enemy levels',unit:'level'})})}
+  ${F({label:'Enemies',help:'Press one to leave it out of this floor.',paths:foes.map((x)=>b+'foesOff/'+x),was:'all allowed',full:1,body:`<span class="tog">${foes.map((x)=>{const f=P.foes[x];return`<button data-off="${b}foesOff/${esc(x)}" aria-pressed="${!e.foesOff[x]||!!f.boss}" ${f.boss?'disabled title="Always here: the gate needs its keeper."':''}>${ic('foe')}${esc(f.name)}</button>`;}).join('')}</span>`})}
+  ${F({label:'Room kinds',help:'Press one to leave it out of this floor. Dashed ones are always here.',paths:kinds.map((x)=>b+'kindsOff/'+x),was:'all allowed',full:1,body:`<span class="tog">${kinds.map((x)=>{const lk=x==='plain room'||x==='shaft';return`<button data-off="${b}kindsOff/${esc(x)}" aria-pressed="${!e.kindsOff[x]||lk}" ${lk?'disabled title="Always here: the building needs it."':''}>${ic(kindIcon(x))}${esc(kindName(x))}</button>`;}).join('')}</span>`})}`;}
+function roomCard(){if(sel==null||!cur)return'';const q=cur.rooms[sel],k=cur.c.kind.get(sel),h=cur.hold.get(sel),w=cur.c.why.get(sel);
+  const joined=cur.links.filter((l)=>l.a===sel||l.b===sel).map((l)=>{const o=l.a===sel?l.b:l.a;return `<button class="chip" data-go="room:${o}" title="${WAY[l.kind]}">${ic(l.kind)}${esc(kindName(cur.c.kind.get(o)))}</button>`;}).join('');
+  let holds=h.finds.map((i)=>`<button class="chip" style="color:var(--accent)" data-go="item:${esc(i)}:room">${ic(itemOf(i).slot)}${esc(itemOf(i).name)}</button>`).join('');
+  if(h.supplies)holds+=`<span class="chip">${ic('supplies')}${h.supplies>1?h.supplies+' crates of supplies':'supplies'}</span>`;if(h.boxes)holds+=`<span class="chip">${ic('box')}${h.boxes} container${h.boxes>1?'s':''}</span>`;
+  const foe=h.foe?`<button class="chip" data-go="foe:${esc(h.foe.kind)}:room">${ic('foe')}${esc(foeText(h))}</button>`:'<span class="unit">nobody</span>';
+  let why='';if(k==='entrance'||k==='gate hall')why='Fixed: the start and the gate hall are placed before any other room.';else if(w?.must)why='Placed first, because every floor must have this kind.';else if(w?.fallback)why='No kind fitted this box, so it became a plain room.';
+  else if(w?.options){const top=Math.max(...w.options.map((o)=>o[1]),.010),sum=w.options.reduce((a,o)=>a+o[1],0);why='<div class="why">'+[...w.options].sort((a,b)=>b[1]-a[1]).map(([n,x,note])=>`<span class="${n===w.pick?'pick':''}">${esc(kindName(n))}</span><i style="width:${Math.max(1,100*x/top)}%"></i><span>${x?Math.round(100*x/sum)+'%':'0'}${note?' · '+esc(note):''}</span>`).join('')+'</div>';}
+  return `<div class="card sel"><h2>${ic(kindIcon(k))}This room: ${esc(kindName(k))}</h2><p>${q.w*4} steps wide, ${q.h/2} ${q.h===2?'storey':'storeys'} high, ${cur.hop.get(sel)} rooms from the start${q.shaft?'':', enemies at level '+h.level}.</p>
+    <div class="chips"><span class="lab">Holds</span>${holds||'<span class="unit">nothing</span>'}</div><div class="chips"><span class="lab">Lives here</span>${foe}</div><div class="chips"><span class="lab">Leads to</span>${joined}</div>
+    <details><summary>Why it became this kind</summary>${why}</details></div>`;}
+const KICONS=['plain','store room','bunk room','workshop','kitchen','pantry','dining hall','great hall','crawlspace','cells','guard post','armoury','shrine','vault','cistern','camp store'];
+function kindForm(k){const a=P.kinds[k],D=DEF.kinds[k]||a,b='kinds/'+k+'/',words=Object.keys(P.words);
+  const rules=pairsOf(k).map(([key,o,v])=>{const opts=[['never','Never'],[.3,'Rarely'],[1,'No rule'],[3,'Liked'],[6,'Loved']];if(!opts.some(([x])=>same(x,v)))opts.push([v,'×'+v]);
+    return F({label:`<button class="chip" data-go="kind:${esc(o)}">${ic(kindIcon(o))}${esc(kindName(o))}</button>`,help:'joined by an opening',p:'pairs/'+key,was:fv('pairs/'+key,DEF.pairs[key]),body:seg('pairs/'+key,opts)+`<span class="unit">${v==='never'?'':'×'+v+' to its chance'}</span>`});}).join('');
+  const others=['entrance','gate hall',...Object.keys(P.kinds)].filter((o)=>o!==k&&!pairsOf(k).some(([,x])=>x===o));
+  const hold=SLOTS.filter((s)=>a.holds[s]>0||D.holds[s]>0).map((s)=>({p:b+'holds/'+s,label:s,icon:s}));const rest=SLOTS.filter((s)=>!hold.some((r)=>r.label===s));
+  const items=Object.entries(P.items).filter(([,it])=>a.holds[it.slot]>0).slice(0,14).map(([i,it])=>`<button class="chip" data-go="item:${esc(i)}:kind">${ic(it.slot)}${esc(it.name)}</button>`).join('');
+  return `${status('kind',k)==='new'?F({label:'Icon',help:'On the floor and in the lists.',p:b+'icon',body:`<span class="icons">${KICONS.map((i)=>`<button data-p="${b}icon" data-v='${JSON.stringify(i)}' aria-pressed="${a.icon===i}" aria-label="${i}">${ic(i)}</button>`).join('')}</span>`}):''}${looks('kind',k)}
+  ${F({label:'How often',help:'Among the kinds that fit a box.',p:b+'weight',out:P.floors[pv].kindsOff[k]?undefined:'kind:'+k,body:seg(b+'weight',words.map((w)=>[w,w]))})}
+  ${k==='shaft'?'':F({label:'Width',paths:[b+'size/0',b+'size/1'],was:D.size[0]*4+' to '+D.size[1]*4+' steps',body:dual(b+'size/0',b+'size/1',{min:1,max:7,label:'Width',unit:`cells · ${a.size[0]*4} to ${a.size[1]*4} steps`})})}
+  ${k==='shaft'?'':F({label:'Height',paths:[b+'size/2',b+'size/3'],was:D.size[2]/2+' to '+D.size[3]/2+' storeys',body:dual(b+'size/2',b+'size/3',{min:1,max:4,label:'Height',unit:`half storeys · ${a.size[2]/2} to ${a.size[3]/2} storeys`})})}
+  ${F({label:'On one floor',paths:[b+'min',b+'max'],was:D.min+' to '+fmt(D.max),body:`<span class="lab">at least</span>${stepper(b+'min',{min:0,max:5})}<span class="lab">at most</span>${stepper(b+'max',{min:1,max:9,any:1})}`})}
+  ${F({label:'Only at a dead end',p:b+'where/deadEnd',body:sw(b+'where/deadEnd')})}
+  ${F({label:'Distance from the start',p:b+'where/minHops',body:`<span class="lab">at least</span>${stepper(b+'where/minHops',{min:0,max:12,unit:'rooms'})}`})}
+  <h3>Neighbours</h3>${rules||'<p>No rule names this kind.</p>'}
+  <div class="chips"><span class="lab">Add a rule with</span><select data-addpair="${esc(k)}" aria-label="Add a neighbour rule"><option value="">choose a kind…</option>${others.map((o)=>`<option value="${esc(o)}">${esc(kindName(o))}</option>`).join('')}</select></div>
+  <h3>What it holds</h3><div class="sketch"><small>Not in the game yet. It comes with the stage "what is in a room"; shown here so the way from a room to its equipment can be tried.</small>
+  ${hold.length?F({label:'Finds',help:'Which sort of thing turns up here.',paths:hold.map((r)=>r.p),was:hold.map((r)=>r.label+' '+get(DEF,r.p)).join(', '),full:1,body:share(hold,{max:8})}):''}
+  ${rest.length?`<div class="chips"><span class="lab">Add</span>${rest.map((s)=>`<button class="chip" data-add="${b}holds/${s}">${ic(s)}${s}</button>`).join('')}</div>`:''}
+  ${items?`<div class="chips"><span class="lab">So it can hold</span>${items}</div>`:''}</div>`;}
+function whereFound(test,label){if(!cur)return'';const rooms=cur.rooms.filter((q)=>test(cur.hold.get(q.id)));return `<div class="chips"><span class="lab">${label}</span>${rooms.length?rooms.map((q)=>`<button class="chip" data-go="room:${q.id}">${ic(kindIcon(cur.c.kind.get(q.id)))}${esc(kindName(cur.c.kind.get(q.id)))}</button>`).join(''):'<span class="unit">nowhere on this floor</span>'}</div>`;}
+function itemForm(k){const it=P.items[k],b='items/'+k+'/';const all=Object.values(P.items),peers=all.filter((x)=>x.slot===it.slot);const maxA=Math.max(...all.map((x)=>x.atk),1),maxD=Math.max(...all.map((x)=>x.def),1);
+  const kinds=Object.keys(P.kinds).filter((x)=>P.kinds[x].holds[it.slot]>0&&(HOLD[x]||!(x in DEF.kinds)));
+  return `${looks('item',k)}
+  ${F({label:'Slot',help:'One of '+peers.length+' for this slot.',p:b+'slot',body:`<select data-p="${b}slot" aria-label="Slot">${SLOTS.map((s)=>`<option${s===it.slot?' selected':''}>${s}</option>`).join('')}</select>`})}
+  ${F({label:'Tier',help:'How deep it starts to turn up.',p:b+'tier',body:stepper(b+'tier',{min:0,max:4})+pips(it.tier,4)})}
+  ${F({label:'Attack',p:b+'atk',body:stepper(b+'atk',{min:0,max:20})+meter(it.atk,maxA)+`<span class="unit">best is ${maxA}</span>`})}
+  ${F({label:'Defence',p:b+'def',body:stepper(b+'def',{min:0,max:10})+meter(it.def,maxD)+`<span class="unit">best is ${maxD}</span>`})}
+  ${F({label:'Hands',p:b+'hands',body:seg(b+'hands',[[0,'None'],[1,'One'],[2,'Two']])})}
+  ${F({label:'Shape in the pack',help:'Press a cell to add or remove it.',p:b+'shape',was:'the default shape',body:paint(b+'shape')+`<span class="unit">${JSON.parse(it.shape).length} cells</span>`})}
+  ${whereFound((h)=>h.finds.includes(k),'On this floor in')}
+  <div class="chips"><span class="lab">Favoured by</span>${kinds.length?kinds.map((x)=>`<button class="chip" data-go="kind:${esc(x)}">${ic(kindIcon(x))}${esc(kindName(x))}</button>`).join(''):'<span class="unit">no kind in particular</span>'}</div>`;}
+const lvl=(b,l)=>b[0]+b[1]*l;
+function foeForm(k){const f=P.foes[k],b='foes/'+k+'/';const ls=[];for(let l=f.minLevel;l<=Math.max(f.minLevel+1,f.maxLevel);l++)ls.push(l);
+  const on=Object.keys(P.floors).filter((x)=>!P.floors[x].foesOff[k]&&f.minLevel<=P.floors[x].levels[1]&&P.floors[x].levels[0]<=f.maxLevel);
+  return `${looks('foe',k)}
+  ${F({label:'Behaviour',help:'One of the three the game knows.',p:b+'behaviour',body:seg(b+'behaviour',[['sit','Stays put'],['patrol','Patrols'],['hunt','Hunts']])})}
+  ${f.boss?'':F({label:'Levels',help:'Where on the floor it can turn up.',paths:[b+'minLevel',b+'maxLevel'],body:dual(b+'minLevel',b+'maxLevel',{min:1,max:8,label:'Levels',unit:'level'})})}
+  ${F({label:'Health',help:'Times the base line.',p:b+'hp',body:slider(b+'hp',{min:.400,max:2.600,step:.050,unit:'× · '+Math.round(lvl(P.foeBase.hp,f.minLevel)*f.hp)+' at level '+f.minLevel,label:'Health'})})}
+  ${F({label:'Attack',help:'Times the base line.',p:b+'atk',body:slider(b+'atk',{min:.400,max:2.600,step:.050,unit:'× · '+(lvl(P.foeBase.atk,f.minLevel)*f.atk).toFixed(1)+' at level '+f.minLevel,label:'Attack'})})}
+  ${F({label:'Sees her from',p:b+'reach',body:stepper(b+'reach',{min:0,max:40,step:4,unit:'steps'})+meter(f.reach,40)})}
+  ${F({label:'Opens doors',p:b+'opensDoors',body:sw(b+'opensDoors')})}
+  <div>${lines([{name:f.name+' health',x:ls,v:ls.map((l)=>lvl(P.foeBase.hp,l)*f.hp)},{name:'Mara\'s health at that level',x:ls,v:ls.map((l)=>lvl(P.hero.hp,l))}])}</div>
+  <div class="chips"><span class="lab">Appears on</span>${f.boss?'<span class="unit">every floor, at the gate</span>':on.length?on.map((x)=>`<button class="chip" data-go="floor:${esc(x)}">${ic(icOf('floor',x))}${esc(P.floors[x].name)}</button>`).join(''):'<span class="unit">no floor type</span>'}</div>
+  ${whereFound((h)=>h.foe&&h.foe.kind===k,'On this floor in')}
+  <div class="chips"><span class="lab">Measured against</span><button class="chip" data-go="rule:foeBase">${ic('foe')}Enemy base line</button></div>`;}
+const FORM={floor:floorForm,kind:kindForm,foe:foeForm,item:itemForm};
+const RFORM={hero:()=>tHero(),
+  foeBase:()=>`<h2>${ic('foe')}Enemy base line</h2><p>An enemy's number is this line at its level, times its own multiplier.</p>${[['hp','Health'],['atk','Attack'],['xp','Experience']].map(([k,n])=>F({label:n,paths:['foeBase/'+k],was:DEF.foeBase[k][0]+' plus '+DEF.foeBase[k][1]+' a level',body:num('foeBase/'+k+'/0',{step:.500,label:n+' at level 0'})+`<span class="lab">at level 0, plus</span>`+num('foeBase/'+k+'/1',{step:.500,label:n+' for each level'})+`<span class="lab">a level</span>`})).join('')}`,
+  words:()=>`<h2>Rarity words</h2><p>A room kind is common, uncommon, rare or very rare. These say what the words weigh.</p>${F({label:'The four words',help:'A common kind is picked this many times as often.',paths:Object.keys(P.words).map((w)=>'words/'+w),was:Object.entries(DEF.words).map(([n,v])=>n+' '+v).join(', '),full:1,body:share(Object.keys(P.words).map((w)=>({p:'words/'+w,label:w})),{max:20,step:.1})})}`};
+function insp(){const{t,k}=selT;let h=back&&sel!=null&&cur?`<button class="back" data-go="back">&#8592; Back to this room: ${esc(kindName(cur.c.kind.get(sel)))}</button>`:'';
+  if(t==='rule')return h+RFORM[k]();
+  if(t==='kind'&&sel!=null&&cur&&cur.c.kind.get(sel)===k)h+=roomCard();
+  if(t==='kind'&&(k==='entrance'||k==='gate hall'))return h+`<div class="card"><h2>${ic(kindIcon(k))}${esc(kindName(k))}</h2><p>Fixed: every floor has one, placed before any other room. It has no settings of its own yet.</p></div>`;
+  if(status(t,k)==='gone')return h+`<div class="card"><h2>${ic(icOf(t,k))}${esc(nm(t,k))}</h2><p>Deleted. It is gone from every floor here, and stays in the list, crossed out, until you export.</p><div class="acts"><button class="primary" data-act="restore:${t}:${esc(k)}">Restore</button></div></div>`;
+  return h+head(t,k)+FORM[t](k);}
+// ---------- the middle: the floor, twelve floors, a table of one sort of thing, or the census ----------
+function cell(path,v,d,o={}){const ch=d!==undefined&&!same(v,d);if(o.sel)return `<td class="${ch?'chg':''}"><select data-p="${esc(path)}" aria-label="${o.label||''}">${o.sel.map((x)=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></td>`;
+  return `<td class="${ch?'chg':''}"><input type="number" data-p="${esc(path)}" value="${v}" step="${o.step||1}" min="${o.min??0}" aria-label="${o.label||''}"></td>`;}
+const shapeMini=(shape)=>{const cells=JSON.parse(shape);const w=Math.max(...cells.map((c)=>c[0]))+1,hh=Math.max(...cells.map((c)=>c[1]))+1;let g='';for(let y=0;y<hh;y++)for(let x=0;x<w;x++)g+=`<i style="width:7px;height:7px;background:${cells.some((c)=>c[0]===x&&c[1]===y)?'#7f8db0':'transparent'}"></i>`;return `<span style="display:inline-grid;gap:1px;grid-template-columns:repeat(${w},7px);vertical-align:middle">${g}</span>`;};
+const td=(s,c='')=>`<td class="${c}">${s}</td>`;const edit=(c,f,label,o={})=>[label,(k,e)=>e[f],(k,e,d)=>cell(`${c}/${k}/${f}`,e[f],d?d[f]:undefined,{...o,label:e.name+' '+label.toLowerCase()})];
+const COLS={
+  item:[edit('items','slot','Slot',{sel:SLOTS}),edit('items','tier','Tier'),edit('items','atk','Attack'),edit('items','def','Defence'),edit('items','hands','Hands'),['Shape in the pack',(k,e)=>JSON.parse(e.shape).length,(k,e)=>td(shapeMini(e.shape))]],
+  foe:[edit('foes','behaviour','Behaviour',{sel:['sit','patrol','hunt']}),edit('foes','minLevel','From level',{min:1}),edit('foes','maxLevel','To level',{min:1}),edit('foes','hp','Health ×',{step:.050}),edit('foes','atk','Attack ×',{step:.050}),edit('foes','reach','Sight, steps',{step:4}),['Opens doors',(k,e)=>+e.opensDoors,(k,e)=>td(e.opensDoors?'yes':'no')]],
+  kind:[['How often',(k,e)=>-P.words[e.weight],(k,e)=>td(e.weight)],['Width, steps',(k,e)=>e.size[0],(k,e)=>td(k==='shaft'?'4':e.size[0]*4+' to '+e.size[1]*4)],['Height, storeys',(k,e)=>e.size[2],(k,e)=>td(k==='shaft'?'2 or more':e.size[2]/2+' to '+e.size[3]/2)],['At most',(k,e)=>e.max??99,(k,e)=>td(e.max??'any')],
+    ['On % of floors',(k)=>C?.kinds[k]?.on??-1,(k)=>{const a=C?.kinds[k];return td(a?`<span class="mini"><b style="width:${a.on}%"></b></span><span style="font:12px var(--mono)">${Math.round(a.on)}%</span>`:'<span class="unit">left out</span>');}],['A floor',(k)=>C?.kinds[k]?.avg??-1,(k)=>td(C?.kinds[k]?C.kinds[k].avg.toFixed(2):'','num')]],
+  floor:[['Mostly',(k,e)=>topPlan(e),(k,e)=>td(ic(topPlan(e))+topPlan(e))],['Rooms',(k,e)=>e.rooms.min,(k,e)=>td(e.rooms.min+' to '+e.rooms.max)],['Walk to the gate',(k,e)=>e.route,(k,e)=>td(e.route+' steps')],['A find in a room',(k,e)=>e.contents.find,(k,e)=>td(pct(e.contents.find)+'%')],['Enemies in a room',(k,e)=>e.contents.foe,(k,e)=>td(pct(e.contents.foe)+'%')],['Enemy levels',(k,e)=>e.levels[0],(k,e)=>td(e.levels[0]+' to '+e.levels[1])]]};
+function tTable(){const t=tableT,T=TYPES[t],c=T.coll,cols=COLS[t],sb=sortBy[t];const keys=Object.keys(P[c]);
+  if(sb){const f=sb.i<0?(k)=>P[c][k].name.toLowerCase():(k)=>cols[sb.i][1](k,P[c][k]);keys.sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*sb.d;});}
+  const th=(l,i)=>`<th data-sort="${i}" ${sb&&sb.i===i?`aria-sort="${sb.d>0?'ascending':'descending'}"`:''} title="Sort">${l}${sb&&sb.i===i?(sb.d>0?' &#9650;':' &#9660;'):''}</th>`;
+  let h=`<div class="chips"><span class="seg" role="group" aria-label="Which table">${Object.keys(TYPES).map((x)=>`<button data-table="${x}" aria-pressed="${x===t}">${TYPES[x].many}</button>`).join('')}</span><span class="spacer"></span><button class="primary" data-new="${t}">+ New ${T.one.toLowerCase()}</button></div>
+  <p>Every ${T.one.toLowerCase()} side by side. Press a heading to sort, a name to open it on the right.${t==='kind'?' The last two columns count '+esc(P.floors[pv].name)+' over 200 floors.':''}</p>
+  <div class="tablewrap"><table><thead><tr>${th('Name',-1)}<th>State</th>${cols.map((x,i)=>th(x[0],i)).join('')}<th></th></tr></thead><tbody>`;
+  for(const k of keys){const e=P[c][k],d=DEF[c][k],st=status(t,k),lk=locked(t,k);
+    h+=`<tr class="${selT.t===t&&selT.k===k?'pick':''}"><td><button class="chip" data-go="${t}:${esc(k)}">${ic(icOf(t,k))}${esc(e.name)}</button></td><td>${st==='new'?'<span class="tag new">new</span>':st==='chg'?'<span class="tag chg">changed</span>':'<span class="unit">default</span>'}</td>${cols.map((x)=>x[2](k,e,d)).join('')}<td><button class="undo" data-act="dup:${t}:${esc(k)}" title="Duplicate" aria-label="Duplicate ${esc(e.name)}">&#10697;</button><button class="undo" data-act="del:${t}:${esc(k)}" ${lk?`disabled title="${esc(lk)}"`:'title="Delete"'} aria-label="Delete ${esc(e.name)}">&#10005;</button></td></tr>`;}
+  for(const k of Object.keys(DEF[c]).filter((x)=>!(x in P[c])))h+=`<tr class="gone"><td>${esc(DEF[c][k].name)}</td><td style="text-decoration:none"><span class="tag gone">deleted</span></td><td colspan="${cols.length}"></td><td style="text-decoration:none"><button class="undo" data-act="restore:${t}:${esc(k)}">&#8634; restore</button></td></tr>`;
+  return h+'</tbody></table></div>';}
+function setView(v){cv=v;const f=v==='floor',tw=v==='twelve',d=v==='table'||v==='census';$('floorbar').style.display=f||tw?'':'none';$('stage').style.display=f?'':'none';$('strip').style.display=f?'':'none';$('sheet').style.display=tw?'grid':'none';$('doc').style.display=d?'flex':'none';
+  if(f||tw)show(true);render();if(d)$('doc').scrollTop=0;}
+function views(){$('vtabs').innerHTML=[['floor','Floor'],['twelve','12 floors'],['table','Table'],['census','Census']].map(([v,n])=>`<button role="tab" data-view="${v}" aria-selected="${cv===v}">${n}</button>`).join('');
+  $('pv').innerHTML=Object.keys(P.floors).map((k)=>`<option value="${esc(k)}"${k===pv?' selected':''}>${esc(P.floors[k].name)}${P.inPlay===k?' (in play)':''}</option>`).join('');
+  $('undo').disabled=!HIST.undo.length;$('redo').disabled=!HIST.redo.length;$('onlych').setAttribute('aria-pressed',onlyCh);}
+let libFocus=false;
+const sig=(el)=>{const d=el.dataset;return[el.tagName,el.type,d.p,d.dual,d.step,d.v,d.toggle,d.off,d.cell,d.rename].join('|');};
+function render(){const p=$('panel'),top=p.scrollTop;const fa=document.activeElement,fs=fa&&fa.closest?.('#panel,#doc')?sig(fa):null;p.innerHTML=insp();p.scrollTop=top;lib();views();header();
+  if(cv==='table'||cv==='census'){const d=$('doc'),t2=d.scrollTop;d.innerHTML=cv==='table'?tTable():tCensus();d.scrollTop=t2;}
+  if(libFocus){libFocus=false;document.querySelector('#tree .row[aria-selected=true]')?.focus();}
+  else if(fs&&!document.activeElement?.closest?.('#panel,#doc'))[...document.querySelectorAll('#panel input,#panel button,#panel select,#doc input,#doc button,#doc select')].find((x)=>sig(x)===fs)?.focus({preventScroll:true});
+  if(cv==='floor'&&cur)requestAnimationFrame(()=>{if(map.getBoundingClientRect().width)applyVB();});}
+function header(){const L=diff();const el=$('changed');el.textContent=L.length?L.length+(L.length>1?' changes':' change'):'Nothing changed';el.classList.toggle('on',L.length>0);
+  const li=(x)=>x.s==='new'?`<li><span><span class="tag new">new</span> ${TYPES[x.t].one}: ${esc(nm(x.t,x.k))}</span><button class="undo" data-act="del:${x.t}:${esc(x.k)}">&#10005; delete</button></li>`
+    :x.s==='gone'?`<li><span><span class="tag gone">deleted</span> ${TYPES[x.t].one}: ${esc(nm(x.t,x.k))}</span><button class="undo" data-act="restore:${x.t}:${esc(x.k)}">&#8634; restore</button></li>`
+    :`<li><span>${esc(nameOf(x.p))}<br><code>${esc(fv(x.p,get(DEF,x.p)))} → ${esc(fv(x.p,get(P,x.p)))}</code></span><button class="undo" data-undo="${esc(x.p)}">&#8634; reset</button></li>`;
+  $('changes').innerHTML=L.length?`<b>Changed against today's defaults</b><ul>${L.map(li).join('')}</ul><button data-act="export">Export…</button>`:'Nothing differs from the defaults.';
+  try{localStorage.setItem('workbench-mock-v3',JSON.stringify({P,pv}));}catch(e){}}
+$('changed').onclick=()=>{const on=$('changes').classList.toggle('on');$('changed').setAttribute('aria-expanded',on);};
+function pickRoom(id){sel=id;selT={t:'kind',k:cur.c.kind.get(id)};back=null;redraw();render();$('panel').scrollTop=0;}
+function setPv(k){if(!P.floors[k]||k===pv)return;pv=k;sel=null;C=null;if(cv==='floor'||cv==='twelve')show(true);else{try{cur=make(+seedEl.value||1,EP());}catch(e){cur=null;}}recount(true);}
+function go(spec){const[t,a,b]=spec.split(':');
+  if(t==='room'){if(cv!=='floor')setView('floor');pickRoom(+a);return;}
+  if(t==='back'){selT={t:'kind',k:cur.c.kind.get(sel)};back=null;}
+  else{if(t==='kind'&&sel!=null&&cur&&cur.c.kind.get(sel)!==a){sel=null;redraw();}
+    back=(t==='item'||t==='foe')&&b==='room'&&sel!=null;selT={t,k:a};if(t==='floor')setPv(a);if(TYPES[t]&&cv==='table')tableT=t;}
+  render();$('panel').scrollTop=0;}
+let timer=0;
+function live(){clearTimeout(timer);timer=setTimeout(()=>{show();recount();header();},70);}
+function commit(refit){show(refit);recount();render();}
+const editing=()=>{const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('#panel,#doc');};
+document.body.addEventListener('input',(e)=>{const t=e.target;if(t.id==='q'){query=t.value;lib();return;}if(!t.dataset?.p||t.tagName==='SELECT'||!t.closest('#panel,#doc'))return;let v=+t.value;if(t.value===''||Number.isNaN(v))return;
+  if(!dragging){mark();dragging=true;}
+  const dw=t.closest('.dualw');
+  if(dw){const side=t.dataset.dual,lo=dw.querySelector('input[type=range][data-dual=lo]'),hi=dw.querySelector('input[type=range][data-dual=hi]');const other=+(side==='lo'?hi:lo).value;
+    if(side==='lo'&&v>other)v=other;if(side==='hi'&&v<other)v=other;dw.querySelectorAll(`input[data-dual=${side}]`).forEach((x)=>{if(x!==t||+x.value!==v)x.value=v;});
+    const d=dw.querySelector('.dual'),mn=+lo.min,sp=+lo.max-mn;d.style.setProperty('--'+side,(v-mn)/sp*100+'%');}
+  if(t.dataset.pc)v=v/100;set(P,t.dataset.p,v);
+  const sl=t.closest('.sl');if(sl){sl.querySelectorAll('input').forEach((x)=>{if(x!==t)x.value=t.value;});const near=sl.querySelector('[data-near]');if(near&&t.dataset.pc)near.textContent='% '+oneIn(v);}
+  const sh=t.closest('[data-share]');if(sh){sh.querySelectorAll(`input[data-p="${CSS.escape(t.dataset.p)}"]`).forEach((x)=>{if(x!==t)x.value=t.value;});const ins=[...sh.querySelectorAll('input[type=number]')];const tot=ins.reduce((a,x)=>a+(+x.value||0),0);ins.forEach((x)=>{sh.querySelector(`[data-pcof="${CSS.escape(x.dataset.p)}"]`).innerHTML=sharePc(+x.value||0,tot);});}
+  live();});
+document.body.addEventListener('change',(e)=>{const t=e.target;
+  if(t.id==='pv'){setPv(t.value);render();return;}
+  if(t.dataset?.rename){const[ty,k]=t.dataset.rename.split(':');const v=t.value.trim();if(v&&v!==ent(ty,k).name){mark();P[TYPES[ty].coll][k].name=v;commit();}else t.value=ent(ty,k).name;return;}
+  if(t.dataset?.addpair){if(!t.value)return;mark();P.pairs[t.dataset.addpair+'+'+t.value]=3;commit();return;}
+  if(!t.dataset?.p||!t.closest('#panel,#doc'))return;if(t.tagName==='SELECT'){mark();set(P,t.dataset.p,t.value);}dragging=false;clearTimeout(timer);commit();});
+const act=(spec)=>{const[a,t,k]=spec.split(':');if(a==='undo'){undo();$('toast').style.display='none';}else if(a==='export')openExport();else if(a==='dup')dup(t,k);else if(a==='del')del(t,k);else if(a==='restore')restore(t,k);else if(a==='revert')revert(t,k);else if(a==='play'){mark();P.inPlay=k;commit();toast(`The game's floor is now built from ${nm('floor',k)}.`,true);}};
+document.body.addEventListener('click',(e)=>{
+  if(menuFor&&!e.target.closest('#menu')){closeMenu();}
+  const th=e.target.closest('th[data-sort]');if(th){const i=+th.dataset.sort,sb=sortBy[tableT];sortBy[tableT]=sb&&sb.i===i?(sb.d>0?{i,d:-1}:null):{i,d:1};render();return;}
+  const t=e.target.closest('button');
+  if(!t){const row=e.target.closest('.row[data-row]');if(row){libFocus=true;go(row.dataset.row);}return;}
+  if(t.dataset.m){const{t:ty,k}=menuFor;const m=t.dataset.m;closeMenu();if(m==='open')go(ty+':'+k);else if(m==='rename')rename(ty,k);else act(m+':'+ty+':'+k);return;}
+  if(t.dataset.menu){const[ty,k]=t.dataset.menu.split(':');const r=t.getBoundingClientRect();e.stopPropagation();openMenu(ty,k,r.left,r.bottom+2);return;}
+  if(t.dataset.fold){fold[t.dataset.fold]=!fold[t.dataset.fold];lib();return;}
+  if(t.dataset.table){tableT=t.dataset.table;setView('table');return;}
+  if(t.dataset.new){openNew(t.dataset.new);return;}
+  if(t.dataset.view){setView(t.dataset.view);return;}
+  if(t.dataset.act){act(t.dataset.act);return;}
+  if(t.dataset.ndt){nd.t=t.dataset.ndt;nd.from=Object.keys(P[TYPES[nd.t].coll])[0];nd.q='';drawNew();$('ndname').focus();$('ndname').select();return;}
+  if(t.dataset.ndfrom){nd.from=t.dataset.ndfrom;$('ndlist').innerHTML=ndFrom();$('nddesc').innerHTML=ndDesc();return;}
+  if(t.dataset.nd){if(t.dataset.nd==='create')finishNew();else dlg.close();return;}
+  if(t.dataset.ex){const out=$('exout');if(t.dataset.ex==='copy'){navigator.clipboard?.writeText(out.value).then(()=>{t.textContent='Copied';},()=>{out.focus();out.select();});}return;}
+  if(t.dataset.clearq){query='';$('q').value='';onlyCh=false;render();return;}
+  if(t.dataset.off){mark();const p=t.dataset.off;set(P,p,get(P,p)?undefined:true);commit();return;}
+  if(t.dataset.go){go(t.dataset.go);return;}
+  if(t.dataset.undo){mark();for(const p of t.dataset.undo.split('|')){const d=get(DEF,p);set(P,p,d===undefined?undefined:clone(d));}commit();return;}
+  if(t.dataset.v!==undefined&&t.dataset.p){mark();set(P,t.dataset.p,JSON.parse(t.dataset.v));commit();return;}
+  if(t.dataset.step){mark();const p=t.dataset.p,mn=+t.dataset.min,mx=+t.dataset.max,st=+t.dataset.step;let v=get(P,p);
+    if(v===null)v=st<0?mx:null;else{v=Math.round((v+st)*100)/100;if(v>mx)v=t.dataset.any?null:mx;if(v<mn)v=mn;}set(P,p,v);commit();return;}
+  if(t.dataset.toggle){mark();set(P,t.dataset.toggle,!get(P,t.dataset.toggle));commit();return;}
+  if(t.dataset.add){mark();set(P,t.dataset.add,1);commit();return;}
+  if(t.dataset.cell){mark();const[x,y]=t.dataset.cell.split(',').map(Number);let cells=JSON.parse(get(P,t.dataset.p));const i=cells.findIndex((c)=>c[0]===x&&c[1]===y);if(i>=0){if(cells.length>1)cells.splice(i,1);}else cells.push([x,y]);
+    cells.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);set(P,t.dataset.p,JSON.stringify(cells));commit();return;}});
+$('tree').addEventListener('contextmenu',(e)=>{const row=e.target.closest('.row[data-row]');if(!row||row.classList.contains('del'))return;const[ty,k]=row.dataset.row.split(':');if(!TYPES[ty])return;e.preventDefault();openMenu(ty,k,e.clientX,e.clientY);});
+document.addEventListener('keydown',(e)=>{const a=document.activeElement,typing=a&&(/TEXTAREA|SELECT/.test(a.tagName)||(a.tagName==='INPUT'&&a.type!=='range'));
+  if(e.key==='Escape'&&menuFor){closeMenu();return;}
+  if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
+  if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return;}
+  if(e.key==='/'&&!typing&&!dlg.open){e.preventDefault();$('q').focus();return;}
+  const row=a?.closest?.('.row[data-row]');if(!row||a!==row)return;const[ty,k]=row.dataset.row.split(':');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const rows=[...document.querySelectorAll('#tree .row')];rows[rows.indexOf(row)+(e.key==='ArrowDown'?1:-1)]?.focus();return;}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();libFocus=true;go(row.dataset.row);return;}
+  if(!TYPES[ty]||row.classList.contains('del'))return;
+  if(e.key==='Delete'){e.preventDefault();libFocus=true;del(ty,k);}else if(e.key==='F2'){e.preventDefault();rename(ty,k);}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();dup(ty,k);}});
+$('undo').onclick=undo;$('redo').onclick=redo;$('new').onclick=()=>openNew(TYPES[selT.t]?selT.t:'foe');$('export').onclick=openExport;
+$('onlych').onclick=()=>{onlyCh=!onlyCh;render();};
+$('resetAll').onclick=()=>{if(same(P,DEF))return;mark();P=clone(DEF);fixSel();commit(true);toast('Everything is back to today\'s defaults.',true);};
+// ---------- census ----------
+function census(p,n=200){const st={recasts:0,repacks:0,fallback:0,why:{}};const per={};let rooms=0,route=0,ok=0,routes=[],roomsMin=99,roomsMax=0;const kinds=Object.keys(p.kinds);
+  const plans=Object.fromEntries(Object.keys(p.plan).map((k)=>[k,0])),ways=Object.fromEntries(Object.keys(WAY).map((k)=>[k,0]));let boxes=0,finds=0,supplies=0,groups=0;
+  for(let s=1;s<=n;s++){let f;try{f=make(s,p,st);}catch(e){continue;}ok++;rooms+=f.rooms.length;route+=f.m.route;routes.push(f.m.route);roomsMin=Math.min(roomsMin,f.rooms.length);roomsMax=Math.max(roomsMax,f.rooms.length);
+    plans[f.plan]++;for(const l of f.links)ways[l.kind]++;boxes+=f.tot.boxes;finds+=f.tot.finds;supplies+=f.tot.supplies;groups+=f.tot.groups;for(const k of kinds)(per[k]||=[]).push(f.c.count[k]||0);}
+  const m=Math.max(1,ok);for(const k in plans)plans[k]=100*plans[k]/m;for(const k in ways)ways[k]/=m;
+  return{n,ok,rooms:rooms/m,roomsMin,roomsMax,route:route/m,routeMin:routes.length?Math.min(...routes):0,st,plans,ways,boxes:boxes/m,finds:finds/m,supplies:supplies/m,groups:groups/m,
+    kinds:Object.fromEntries(kinds.map((k)=>[k,{on:100*(per[k]||[]).filter((x)=>x>0).length/m,avg:(per[k]||[]).reduce((a,b)=>a+b,0)/m}]))};}
+let ctimer=0,baseKey='';
+function recount(now){clearTimeout(ctimer);ctimer=setTimeout(()=>{C=census(EP());const inDef=pv in DEF.floors,key=pv+(inDef?'':JSON.stringify(P.floors[pv]));
+  if(key!==baseKey||!base){base=census(inDef?eff(DEF,pv):eff({...DEF,floors:{[pv]:P.floors[pv]}},pv));baseKey=key;}
+  if(editing()){refreshOuts();lib();}else render();},now?10:260);}
+
+// ---------- start ----------
+try{const s=JSON.parse(localStorage.getItem('workbench-mock-v3')||'null');if(s&&s.P&&s.P.floors&&s.P.kinds&&s.P.foes&&s.P.items&&s.P.pairs&&s.P.hero){P=s.P;if(P.floors[s.pv])pv=s.pv;}}catch(e){}
+fixSel();if(!P.floors[selT.k])selT={t:'floor',k:pv};
+if(same(P,DEF))for(let s=1;s<80;s++){try{const f=make(s,EP());if(f.plan==='block'&&f.tot.finds>=4){seedEl.value=s;break;}}catch(e){}}
+key();show(true);render();recount(true);
+addEventListener('resize',()=>{if(cur&&cv==='floor')fit();});
+</script>
+</body>
+</html>
