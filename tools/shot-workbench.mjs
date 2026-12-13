@@ -115,6 +115,10 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.equal(tuned.version,16);
     assert.deepEqual(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(tuned.state));
     assert.equal(await save(),raw);
+    // Leaving after reload restores 1x. Pause in the same click so pagehide
+    // cannot save a frame of normal play before the old-version check.
+    if(width===1440) await page.evaluate(()=>document.addEventListener('click',
+      ()=>window.__game.setSpeed(0),{once:true}));
     await click('.wb-leave');
     assert.equal(await save(),raw);
     assert.doesNotMatch(await text('#build'),/tuned/);
