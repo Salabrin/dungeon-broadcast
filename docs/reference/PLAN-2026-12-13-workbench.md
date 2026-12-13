@@ -2,6 +2,8 @@
 
 Asked by Gilad: "For the references I want visual references, let's do an interactive mock and plan this out properly before hooking it up and executing". This is the text of the plan. The version he reads, with pictures of the real tools beside our mock, is the page [Workbench plan](https://claude.ai/artifact/LM2KSg4Sz1WjfRoxbtm1ix) (source and pictures in the project files under `mocks/workbench-plan/`; the pictures are other projects' and are not copied into this repository). The mock to press is [Workbench mock, round two](https://claude.ai/artifact/3wzYnsy155ikGdgbPxHKPV), source in [mocks/dev-workbench-2](mocks/dev-workbench-2/index.html). His notes are in [PLAY-1](../stages/P1.9/PLAY-1.md); the control for each kind of value and the written sources are in the [research note](RESEARCH-2026-12-13-workbench-controls.md).
 
+> **Second pass, same day.** He answered the first pass: "This is a step in the right direction but I want more references from actual game editors rather than data editor to improve the overall DX. I also don't see any ways to create new types (room,enemies,floors,etc.), save/delete types, browse, etc." The section [Second pass](#second-pass-a-game-editors-layout-and-making-deleting-and-saving-types) at the end replaces "The screen" and "Hooking it up" below. The picture page was rewritten in place; the mock to press is now [round three](https://claude.ai/artifact/YWdkDyeZ6pn26CzRdvUjWC), source in [mocks/dev-workbench-3](mocks/dev-workbench-3/index.html).
+
 ## Pictures used, and what is taken from each
 
 | Picture | From | Taken |
@@ -43,3 +45,48 @@ Left out unless he asks: the rest of the rules, and running the automated player
 3. Two builds, not the one the planner named earlier the same day.
 4. One stand-in drawing per room kind and per equipment slot, one face for every enemy, until there is art.
 5. "What a kind holds" waits for its own stage.
+
+## Second pass: a game editor's layout, and making, deleting and saving types
+
+How the planner read him: "types" are named things of four sorts (floor types, room kinds, enemies, equipment); "save" means what he makes is not lost and can become part of the game.
+
+### Pictures used (all from the editors' own manuals)
+
+| Picture | From | Taken |
+|---|---|---|
+| The 2D workspace; Create New Node; the GridMap palette | [Godot docs](https://github.com/godotengine/godot-docs) (`getting_started/introduction`, `getting_started/step_by_step/nodes_and_scenes.rst`, `tutorials/3d/using_gridmaps.rst`) | Three panes: things, the world, the selected thing. A create window with search and a description. Thumbnails in the library are left for when there is art. |
+| The editor's numbered panes; the menu on an asset | [Defold manual](https://github.com/defold/doc/blob/master/docs/en/manuals/editor.md) | The same three panes; New, Copy, Rename, Delete on a right-click with their keys; a Changed Files pane with Revert. |
+| The Project view with templates | [Tiled manual](https://github.com/mapeditor/tiled/blob/master/docs/manual/using-templates.rst) | One place that holds everything. Its templates stay linked to their instances; ours are plain copies for now. |
+| The Objects table, its row menu, Add Record | [OpenMW-CS manual](https://gitlab.com/OpenMW/openmw-docs/-/blob/master/docs/source/manuals/openmw-cs/tour.rst) | Every record shows its state ("Base", "Modified", "Deleted", "Added"); Clone, Revert and Delete on the row; a deleted record is marked, not gone. |
+
+Named from memory, no picture: Unity and Unreal (the same three panes), the Warcraft III object editor (a custom unit is a copy of a standard one).
+
+### The screen
+
+- Left, the library: floor types, room kinds, enemies, equipment, and three rules for everything (character, enemy base line, rarity words). Search, "Changed only", folding sections, + New, a menu on every row (also right-click; Del, F2, Ctrl D).
+- Middle: the floor, or twelve floors, or a table of one sort of thing, or the census. "Floor type on show" picks which type is generated.
+- Right, the inspector: the selected thing, its name editable, Duplicate, Revert to default, Delete, then the controls of the first pass. A pressed room shows above the settings of its kind.
+- Top: Undo, Redo, the list of changes (new things, deleted things, changed values, each with its own way back), Export.
+- Warnings where a hole appears (no enemy at a level of a floor; a kind that never turns up), on the thing and on its row.
+
+### Making, deleting, saving
+
+- A new type is a copy of an existing one with a new name: its numbers, one of the three behaviours, where it may appear, and a look borrowed from an existing thing. A new behaviour, a new sort of prop and real art stay builds.
+- A floor type is everything that was on the Building, Ways and Contents tabs as one named thing, plus the enemies and room kinds it allows and its enemy levels. One is "in play" today; runs through several floors come with P3.
+- Deleting removes a thing he made and crosses out a thing the game ships with, restorable until export. Not deletable: plain room, shaft, start room, gate hall, gatekeeper.
+- Saving: kept in the browser as he goes, with undo; Export gives one content file, which can be imported elsewhere; committing that file makes it the default. For that the game must read floors, enemies and equipment from the file and no longer from code.
+
+### Builds (recommended; replaces the two above)
+
+- **A, the editor's frame.** Library, floor, inspector, the controls, search, undo, the list of changes, warnings, a Dev button he can find. Floor types can be made, copied, renamed and deleted, since the tool already holds every floor value. Room kinds, enemies and equipment are browsable and read only. No play rule moves; tests, census and bot identical.
+- **B, enemies, equipment, character.** Their tables move out of code into the content file; then edit, new, duplicate, rename, delete, "drawn as", tables, export and import, and a tuned run that plays them. With the untouched file, tests, census and bot identical.
+- **C, room kinds he can make.** New, duplicate, delete, with a look borrowed from an existing kind. Recommended to fold into "what is in a room".
+
+### For Gilad to decide
+
+1. Library, floor, inspector in place of the tabs (recommended).
+2. A new thing is a copy, not a linked variant (recommended for now).
+3. Deleting marks, and five things cannot be deleted (recommended).
+4. Save means browser, then one exported file, then a commit (recommended; a direct Save is possible only if he runs the game on his own machine).
+5. Three builds, room kinds riding on "what is in a room"; the alternative is A, then a game stage, then B.
+6. Still open from the first pass: room settings are kind settings; stand-in drawings; "what a kind holds" waits.
