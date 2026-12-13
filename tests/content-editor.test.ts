@@ -87,3 +87,20 @@ it('uses every enemy line in generation, reading and pursuit',()=>{
   }
   throw Error('No rat on 200 floors');
 });
+
+import {maxHp,maxStamina,xpNeed} from '../src/sim/rules';
+it('measures the complete Mara and enemy base sheets at levels 1 and 3',()=>{
+  const {book}=setup();
+  const mara=ref(4,'mara'),enemy=ref(5,'enemy');
+  const a={hp:43,hpStep:10,stamina:75,staminaStep:7,xp:15,xpStep:41,supplies:15,weapon:'cleaver'};
+  const b={hp:20,hpStep:6,atk:4,atkStep:2.5,xp:25,xpStep:7,groupShare:.5};
+  expect(fields(book.live,mara).map(f=>f.key)).toEqual(Object.keys(a));
+  expect(fields(book.live,enemy).map(f=>f.key)).toEqual(Object.keys(b));
+  book.editThing(mara,a);book.editThing(enemy,b);
+  const c=book.live;
+  expect([1,3].map(l=>[maxHp(l,c),maxStamina(l,c),xpNeed(l,c)])).toEqual([[53,75,56],[73,89,138]]);
+  const s=start(1,{name:'Lines',changes:{},catalog:c,reveal:false});
+  expect(s.hero.supplies).toBe(15);expect(heroAtk(s)).toBe(9);
+  expect([1,3].map(l=>makeFoe(c.foes[1],l,c.enemy.groupShare,c))).toMatchObject([{hp:13,atk:6.5,xp:16},{hp:19,atk:11.5,xp:23}]);
+  book.saveThing(mara);expect(book.pending.map(s=>s.key)).toEqual(['enemy']);
+});

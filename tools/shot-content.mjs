@@ -55,6 +55,14 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await click('[data-where="5"]');
     await click('#inspection [data-item="custom1"]');
     assert.match(await text('#editing'),/Star/);
+    for(const [category,name,initial,edited] of [[4,'mara',38,58],[5,'base',19,57]]){
+      await openSheet(category);await ready();await shot(name);
+      assert.equal(await text('.stats strong'),String(initial));
+      await type(num('hp'),50);await ready();
+      assert.equal(await text('.growth td'),String(edited));
+      await shot(name+'-draft');await click('#discard');await ready();
+      assert.equal(await text('.stats strong'),String(initial));
+    }
     await openSheet(2,'rat');await ready();
     await shot('enemy');
     await type(num('hp'),1.25);await ready();

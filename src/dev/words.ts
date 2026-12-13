@@ -138,7 +138,7 @@ export const editor={
   unsaved:'unsaved',problem:'problem',problems:'problems',compare:['Compared with the game','Compared with saved'],
   game:'Game',savedValue:'Saved',preview:'Preview',reset:'Reset to game',browse:'Browser',new:'New',use:'Use here',
   only:'From the game\'s code. Editable in a later build.',sheet:"Read only · from the game's code",filter:'Find here',all:'All rooms',
-  totals:['Rooms','Enemy groups','Finds','Supplies','Containers'],categories:['Floor types','Room types','Enemies','Equipment','Mara'],
+  totals:['Rooms','Enemy groups','Finds','Supplies','Containers'],categories:['Floor types','Room types','Enemies','Equipment','Mara','Enemy base lines'],
   empty:'Empty',noRoom:'No matching rooms',nearest:'Nearest the start',open:'Open',allValues:'Floor settings',onSeed:'On this seed',
   copyHint:'Preview has unsaved edits. Copy uses saved values only.',saveFirst:'Save first',copySaved:'Copy saved',
   lost:'That name is already used.',name:'Enter a name.',refused:'Refused',limit:'Check the limits for this floor type.',

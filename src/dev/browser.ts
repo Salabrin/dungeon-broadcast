@@ -38,9 +38,9 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         cards.append(card);
       }
     }else{
-      const keys=[[],kinds.map(k=>k.name),[...book.live.foes,book.live.boss].map(f=>f.kind),Object.keys(book.live.items),[t.hero]][category];
+      const keys=[[],kinds.map(k=>k.name),[...book.live.foes,book.live.boss].map(f=>f.kind),Object.keys(book.live.items),['mara'],['enemy']][category];
       for(const key of keys){
-        const name=category===3||category===2?title(book.live,ref(category,key)):key;
+        const name=category>=2?title(book.live,ref(category,key)):key;
         if(!match(name))continue;
         const b=document.createElement('button');
         if(category===1)b.innerHTML=icon(key);

@@ -220,3 +220,8 @@
 #workbench .levels input::-webkit-slider-thumb{pointer-events:auto}
 #workbench .levels input::-moz-range-thumb{pointer-events:auto}
 #workbench .thingFields button[role=switch][aria-checked=true]{color:#15212b;background:#97d6bf}
+
+#workbench .growth{width:100%;font-size:13px;text-align:right;border-collapse:collapse}
+#workbench .growth :is(th,td){padding:4px;border-bottom:1px solid var(--edge)}
+#workbench .growth .picked{background:#33291d;color:var(--gold)}
+#workbench .thingFields select{max-width:100%}

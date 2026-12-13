@@ -4,11 +4,31 @@ import {enemyById,type Catalog} from '../sim/catalog';
 import type {Sheet} from './navigation';
 import {editor as t} from './words';
 
-export interface Field {key:string;label:string;value:number|string|boolean;lo:number;hi:number;step:number;options?:string[]}
+export interface Field {key:string;label:string;value:number|string|boolean;lo:number;hi:number;step:number;options?:string[];slider?:boolean}
 export function fields(c:Catalog,s:Sheet){
   const rows:Field[]=[];
   function add(key:string,label:string,value:Field['value'],lo=0,hi=10000,step=1,options?:string[]){
-    rows.push({key,label,value,lo,hi,step,options});
+    rows.push({key,label,value,lo,hi,step,options,slider:s.category===2&&step<1||key==='groupShare'});
+  }
+  if(s.category===4||s.category===5){
+    const mara=s.category===4,b=mara?c.mara:c.enemy;
+    const step=mara?1:.1;
+    add('hp','Health base',b.hp,0,10000,step);
+    add('hpStep','Health / level',b.hpStep,0,10000,step);
+    if(mara){
+      add('stamina','Stamina at level 1',c.mara.stamina,1);
+      add('staminaStep','Stamina / level',c.mara.staminaStep);
+    }else{
+      add('atk','Attack base',c.enemy.atk,0,10000,step);
+      add('atkStep','Attack / level',c.enemy.atkStep,0,10000,step);
+    }
+    add('xp','Experience base',b.xp,0,10000,step);
+    add('xpStep','Experience / level',b.xpStep,0,10000,step);
+    if(mara){
+      add('supplies','Starting supplies',c.mara.supplies);
+      add('weapon','Starting weapon',c.mara.weapon,0,0,1,Object.keys(c.items).filter(k=>c.items[k].slot==='weapon'));
+    }else add('groupShare','Group share',c.enemy.groupShare,.01,1,.01);
+    return rows;
   }
   if(s.category===2){
     const f=enemyById(s.key,c)!;
