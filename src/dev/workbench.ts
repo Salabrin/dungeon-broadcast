@@ -57,7 +57,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   }catch {/* Session storage is optional. */}
   const view=viewer(select,navigate);
   const list=outline(select,navigate);
-  const tally=census();
+  const tally=census(book,()=>menu.render());
   const issues=new Map<number,Map<string,string>>();
   const errors=()=>{
     if(!issues.has(loc.owner))issues.set(loc.owner,new Map());
@@ -65,7 +65,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   };
   const openSheet=(sheet:Sheet)=>navigate({sheet});
   const form=panel(book,change,errors,openSheet,select);
-  const menu=actions(book,change,navigate,issues,openSheet);
+  const menu=actions(book,change,navigate,issues,openSheet,tally.missing);
   let data=apply(book.current().draft).data,lastDraft=book.current().draft;
   const past:Place[]=[],future:Place[]=[];
   function remember(){view.remember();}
@@ -167,7 +167,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   document.addEventListener('keydown',ev=>{
     if(!dialog.open)return;
     ev.stopPropagation();
-    if(get<HTMLDialogElement>('exchange').open)return;
+    if(dialog.querySelector('dialog[open]'))return;
     const k=ev.key.toLowerCase();
     if(k==='escape'){
       ev.preventDefault();

@@ -1,14 +1,18 @@
 import {expect,it} from 'vitest';
 import {defaults,type FloorData} from '../src/sim/floorData';
 import {generate,generateFloor} from '../src/sim/floorgen';
-import {apply,original,byId} from '../src/dev/tuning';
+import {editorId,wireId,word} from '../src/dev/mix';
+import {apply,original,byId,accepts} from '../src/dev/tuning';
 import {descriptions} from '../src/dev/words';
 
 it('covers every number, weight word, dead end and neighbour rule in the generation inputs',()=>{
   function visit(v:unknown,path:string) {
     if(/^fill\.enemy\.\d+\.give$/.test(path)) return; // Enemy definitions belong to the next stage.
     if(v && typeof v==='object') for(const [key,child] of Object.entries(v)) visit(child,path?path+'.'+key:key);
-    else if(typeof v==='number'||/\.(weight|deadEnd)$|^pairs\.\d+\.2$/.test(path)) expect(byId.has(path),path).toBe(true);
+    else if(typeof v==='number'||/\.(weight|deadEnd)$|^pairs\.\d+\.2$/.test(path)) {
+      if(path.startsWith('weights.'))expect(accepts(path,v as number),path).toBe(true);
+      else expect(byId.has(editorId(path)),path).toBe(true);
+    }
   }
   visit(defaults,'');
   expect(byId.size).toBe(descriptions.length);
@@ -20,7 +24,9 @@ it('covers every number, weight word, dead end and neighbour rule in the generat
 
 it('observes a changed value at the actual generator read for every description',()=>{
   const missing:string[]=[];
-  for(const d of descriptions) {
+  // Probe the five legacy word inputs as well as every numeric editor control.
+  const legacy=Object.keys(defaults.weights).map(w=>({id:'weights.'+w,choices:undefined,max:50,step:.1}));
+  for(const d of [...descriptions,...legacy]) {
     const before=original(d.id);
     const after=d.choices?.find(v=>v!==before)??Number(((before as number)+(before===d.max?-d.step:d.step)).toFixed(3));
     expect(after).not.toBe(before);
@@ -33,7 +39,11 @@ it('observes a changed value at the actual generator read for every description'
       else Object.defineProperty(copy,key,{get(){seen=true;return after;}});
       return copy;
     }
-    const data:FloorData=probe(defaults,d.id.split('.'));
+    const data:FloorData=probe(defaults,wireId(d.id).split('.'));
+    if(d.id.startsWith('mix.')&&d.id.endsWith('.weight')){
+      expect(typeof before).toBe('number');
+      expect(word(after)).toBe(false);
+    }
     if(d.id.startsWith('weights.')) data.kinds=defaults.kinds.map(k=>k.name==='plain room'?{...k,weight:d.id.slice(8) as keyof typeof defaults.weights}:k);
     for(let seed=1;seed<=200 && !seen;seed++) generate({s:seed},data);
     if(!seen) missing.push(d.id);
@@ -93,7 +103,8 @@ it('exchanges sparse sets with the CLI and names all malformed lines',async()=>{
   const {measure,report}=await import('../src/dev/measure');
   const set={name:'A "wide" plan',changes:{'plans.0.weight':0,'kinds.6.weight':'very rare','kinds.3.deadEnd':false}};
   const text=encode(set,'abc');
-  expect(decode(text)).toEqual(set);
+  expect(decode(text)).toEqual({name:set.name,changes:{'plans.0.weight':0,'mix.closet.weight':.4,'kinds.3.deadEnd':false}});
+  expect(text).toContain('kinds.6.weight = 0.4  #');
   expect(()=>decode(text+'\nwrong\nfloor.tries = -1')).toThrow(/Line 6.*wrong\nLine 7.*tries/);
   const cli=execFileSync(process.execPath,['--import','tsx','tools/floors.ts','7','--set','-'],{input:text,encoding:'utf8'});
   const {data}=apply(set.changes);

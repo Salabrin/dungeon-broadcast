@@ -1,3 +1,4 @@
+import {editorId,wireId,word,resolveMix} from './mix';
 import {defaults,type FloorData} from '../sim/floorData';
 import {checkFloorData} from '../sim/checkFloorData';
 import {generate} from '../sim/floorgen';
@@ -6,7 +7,8 @@ import {descriptions,invalid,noFloor,unknown,type Setting} from './words';
 export type Changes=Record<string,Setting>;
 export const byId=new Map(descriptions.map(d=>[d.id,d]));
 export function original(id:string):Setting {
-  const v=id.split('.').reduce((o,k)=>o[k],defaults as any);
+  const v=wireId(id).split('.').reduce((o,k)=>o[k],defaults as any);
+  if(editorId(id).startsWith('mix.')&&word(v))return defaults.weights[v];
   return v==='never' && id.startsWith('pairs.')?0:v;
 }
 // Copy only the path being changed. Tables keep their predicates and references
@@ -20,16 +22,26 @@ export function valid(d:typeof descriptions[number],v:Setting) {
   return d.choices?d.choices.includes(v):typeof v==='number' && Number.isFinite(v) && v>=d.min && v<=d.max &&
     Math.abs(v/d.step-Math.round(v/d.step))<=1e-6;
 }
+// Word entries are import-only and never become controls or saved overrides.
+export function accepts(id:string,v:Setting){
+  if(id.startsWith('weights.')&&word(id.slice(8)))
+    return typeof v==='number'&&v>=0&&v<=50&&Math.abs(v*10-Math.round(v*10))<=1e-6;
+  const d=byId.get(editorId(id));
+  return !!d&&(valid(d,v)||(d.id.startsWith('mix.')&&d.id.endsWith('.weight')&&word(v)));
+}
 export function apply(input:Changes) {
+  for(const [id,v] of Object.entries(input)){
+    if(!accepts(id,v)){
+      if(!byId.has(editorId(id))&&!id.startsWith('weights.'))throw Error(unknown+' '+id);
+      throw Error(id+' · '+invalid);
+    }
+  }
   const changes:Changes={};
   let data:FloorData=defaults;
-  for(const [id,v] of Object.entries(input)) {
-    const d=byId.get(id);
-    if(!d) throw Error(unknown+' '+id);
-    if(!valid(d,v)) throw Error(id+' · '+invalid);
+  for(const [id,v] of Object.entries(resolveMix(input))) {
     if(v===original(id)) continue;
     changes[id]=v;
-    data=replace(data,id.split('.'),v);
+    data=replace(data,wireId(id).split('.'),v);
   }
   if(data!==defaults) {
     checkFloorData(data);

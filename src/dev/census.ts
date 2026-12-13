@@ -1,3 +1,5 @@
+import type {Library} from './sets';
+import {mix,mixId,gameWeight} from './mix';
 import {defaults,type FloorData} from '../sim/floorData';
 import {generate} from '../sim/floorgen';
 import {measure} from './measure';
@@ -25,7 +27,7 @@ function comparison(base:Figures,current:Figures,stat:number) {
   base.sections.forEach(({title,rows},i)=>{
     html+='<h3>'+title+' · '+t.stats[stat]+'</h3>';
     const other=current.sections[i].rows;
-    for(const name of Object.keys({...rows,...other})) html+=line(ITEM[name]??name,rows[name]?.[stat]??0,other[name]?.[stat]??0);
+    for(const name of Object.keys({...rows,...other})) html+=line(ITEM[name]??name.replace(' (never)',' (×0)'),rows[name]?.[stat]??0,other[name]?.[stat]??0);
   });
   html+='<h3>'+t.first+'</h3>';
   current.first.forEach((row,i)=>{
@@ -37,7 +39,14 @@ function comparison(base:Figures,current:Figures,stat:number) {
 }
 
 export type Metrics={plans:string[];rooms:Figures['sections'][number]['rows']};
-export function census(){
+export function census(book:Library,notify:()=>void){
+  const missed=new WeakMap<Changes,string[]>();
+  function record(draft:Changes,figures:Figures){
+    const missing=[...mix.keys()].filter(name=>
+      Number(draft[mixId(name)]??gameWeight(name))>0&&figures.sections[2].rows[name][4]===0);
+    missed.set(draft,missing);
+    if(missing.length)notify();
+  }
   const host=get('census'),status=get('progress');
   host.innerHTML=`<div class="wb-row"><select id="compare" aria-label="${t.title}">${e.compare.map(v=>`<option>${v}</option>`).join('')}</select>
     <select id="stat" aria-label="${t.stats[1]}">${t.stats.map(v=>`<option>${v}</option>`).join('')}</select></div>
@@ -56,17 +65,23 @@ export function census(){
     const config=last!,against=compare.selectedIndex?saved:{};
     const key=JSON.stringify(against);
     get('baseLabel').textContent=compare.selectedIndex?e.savedValue:e.game;
-    function count(data:FloorData,done:(f:Figures)=>void){
+    function count(data:FloorData,done:(f:Figures)=>void,background=false){
       const floors:ReturnType<typeof generate>[]=[];
       function batch(){
         const end=performance.now()+8;
         do {floors.push(generate({s:floors.length+1},data));}while(floors.length<200&&performance.now()<end);
-        status.textContent=(base?t.current:get('baseLabel').textContent)+' · '+floors.length+'/200';
+        if(!background)status.textContent=(base?t.current:get('baseLabel').textContent)+' · '+floors.length+'/200';
         if(floors.length<200)timer=window.setTimeout(batch,0);
         else done(measure(floors));
       }
-      status.textContent=e.recount+' · 0/200';
+      if(!background)status.textContent=e.recount+' · 0/200';
       timer=window.setTimeout(batch,90);
+    }
+    // Keep the global status count accurate for other saved or recovered drafts.
+    // A new active recount cancels the background queue via the same timer.
+    function remaining(){
+      const next=book.types.find(f=>!missed.has(f.draft));
+      if(next)count(apply(next.draft).data,figures=>{record(next.draft,figures);remaining();},true);
     }
     function ready(figures:Figures){
       current=figures;status.textContent='200/200';
@@ -74,7 +89,7 @@ export function census(){
         const n=figures.plans[give.name]??0;
         return n/2+'%';
       })};
-      metrics(values);render();
+      metrics(values);render();record(book.current().draft,figures);remaining();
     }
     function compareTo(figures:Figures){
       base=figures;
@@ -86,10 +101,14 @@ export function census(){
     if(cached)compareTo(cached);else count(apply(against).data,compareTo);
   }
   compare.onchange=start;stat.onchange=render;
-  return {update(data:FloorData,changes:Changes,show:(m?:Metrics)=>void){
+  return {missing:(draft:Changes)=>missed.get(draft)??[],update(data:FloorData,changes:Changes,show:(m?:Metrics)=>void){
     metrics=show;
     const recount=data!==last||!!compare.selectedIndex&&saved!==changes;
     last=data;saved=changes;
-    if(recount)start();else show(values);
+    if(recount)start();
+    else{
+      show(values);
+      if(current&&!missed.has(book.current().draft))record(book.current().draft,current);
+    }
   }};
 }

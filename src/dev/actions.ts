@@ -1,3 +1,4 @@
+import {mixId} from './mix';
 import {differences,preview,saved,uniqueName,type FloorType,type Library} from './sets';
 import {encode,decode} from './exchange';
 import {label,reason} from './controls';
@@ -9,7 +10,7 @@ import {browser} from './browser';
 
 declare const __BUILD__:string;
 export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Partial<Place>)=>void,
-  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void){
+  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[]){
   const status=get('status'),drawer=get('drawer'),box=get<HTMLDialogElement>('exchange');
   let trigger:HTMLElement|undefined;
   function hide(){
@@ -83,7 +84,8 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const pending=book.types.filter(preview);
     const changes=book.types.flatMap(f=>Object.keys(f.draft).map(id=>({f,id})));
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
-    const count=problems.length+Number(!!book.problem);
+    const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,id:mixId(name)})));
+    const count=problems.length+absent.length+Number(!!book.problem);
     button('changed').textContent=`${pending.length} ${t.unsaved} · ${changes.length} ${ui.changed} · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!pending.length||!!count);
     if(!drawer.hidden){
@@ -104,7 +106,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       }
       const d=id?byId.get(id):undefined;
       add(f.name+(d?' · '+label(d):''),()=>{
-        navigate({owner:f.id,selected:undefined,sheet:undefined,filter:d?d.label:'',total:-1,query:''});
+        navigate({owner:f.id,selected:undefined,sheet:undefined,filter:d?.id.startsWith('mix.')?d.row:d?.label??'',total:-1,query:''});
         if(d) get('groups').querySelector(`[data-id="${d.id}"]`)?.scrollIntoView({block:'center'});
       });
       return {line,add};
@@ -115,6 +117,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       line.append(msg);
       add(t.dismiss,()=>{issues.get(f.id)?.delete(id);render();});
     }
+    for(const {f,id} of absent)row(f,id).line.append(t.missingRoom);
     heading(t.draft,pending.length);
     for(const f of pending){
       const {line,add}=row(f);

@@ -1,8 +1,11 @@
+import {defaults} from '../sim/floorData';
+import {mix,mixId,gameWeight} from './mix';
+import {icon} from './icons';
 import {controls,reason,related,weightGroup,label} from './controls';
-import {get,input,pressed,esc} from './frame';
+import {get,input,button,esc} from './frame';
 import {original} from './tuning';
 import type {Library} from './sets';
-import {descriptions,editor as t,ui,type Setting} from './words';
+import {descriptions,mixGroup,editor as t,ui,type Setting} from './words';
 import {inspect,type Floor} from './diagram';
 import type {Trace} from '../sim/floorgen';
 import type {Place,Sheet} from './navigation';
@@ -35,7 +38,6 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     const slider=field.querySelector<HTMLInputElement>('[type=range]');
     const reset=field.querySelector<HTMLButtonElement>('.reset')!;
     const message=field.querySelector<HTMLElement>('[role=alert]')!;
-    const choices=field.querySelectorAll<HTMLButtonElement>('[data-choice]');
     const toggle=field.querySelector<HTMLButtonElement>('[role=switch]');
     const note=field.querySelector('em')!;
     const share=field.querySelector<HTMLElement>('.share');
@@ -52,7 +54,10 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       if(number&&number.value!==String(value))number.value=String(value);
       if(slider)slider.value=String(value);
       if(toggle){toggle.setAttribute('aria-checked',String(value));toggle.textContent=value?ui.yes:ui.no;}
-      choices.forEach(b=>pressed(b,b.dataset.choice===value));
+      if(weight==='mix'){
+        row.classList.toggle('off',value===0);
+        row.querySelector<HTMLButtonElement>('.takeOut')!.hidden=value===0;
+      }
       if(share){
         const pct=Number(value)*100/(totals.get(weight)||1);
         share.textContent=Number(pct.toFixed(1))+'%';
@@ -66,6 +71,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       },true);
     }
     reset.onclick=()=>edit(base);
+    if(weight==='mix')row.querySelector<HTMLButtonElement>('.takeOut')!.onclick=()=>edit(0);
     if(number){
       number.onchange=()=>edit(number.valueAsNumber);
       number.onkeydown=ev=>{if(ev.key==='Enter')number.blur();if(ev.key==='Escape')number.value=String(val(d.id));};
@@ -77,7 +83,6 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       slider.oninput=()=>edit(slider.valueAsNumber,gesture);
     }
     if(toggle)toggle.onclick=()=>edit(!val(d.id));
-    choices.forEach(b=>b.onclick=()=>edit(b.dataset.choice!));
     field.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach(b=>b.onclick=()=>edit(Number(val(d.id))+Number(b.dataset.delta)));
     return {d,field,row,weight,refresh,match:[label(d),d.help,d.group,d.unit,row.querySelector('.setting-title')!.textContent].join(' ').toLowerCase()};
   });
@@ -87,25 +92,65 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     const min=Math.min(+a.min,+b.min),max=Math.max(+a.max,+b.max);
     a.min=b.min=String(min);a.max=b.max=String(max);
   });
+  const add=get<HTMLDialogElement>('addDialog'),search=input('roomSearch');
+  button('addRoom').onclick=()=>{search.value='';options();add.showModal();search.focus();};
+  button('cancelAdd').onclick=()=>add.close();
+  search.oninput=options;
+  function options(){
+    const list=get('roomOptions');
+    list.replaceChildren();
+    for(const name of mix.keys()){
+      const id=mixId(name);
+      if(val(id)!==0||!name.includes(search.value.trim().toLowerCase()))continue;
+      const b=document.createElement('button');
+      b.innerHTML=`${icon(name)}${name} · ${gameWeight(name)}`;
+      b.onclick=()=>{
+        add.close();
+        place.filter='';
+        change(()=>{book.edit(id,gameWeight(name));errors().delete(id);});
+        const row=fields.find(x=>x.d.id===id)!.row;
+        row.closest('details')!.open=true;
+        row.scrollIntoView({block:'center'});
+        row.querySelector('input')!.focus({preventScroll:true});
+      };
+      list.append(b);
+    }
+    if(!list.childElementCount)list.textContent=t.emptyList;
+  }
+  function always(floor:Floor){
+    get('always').innerHTML=`<h3>${t.always}</h3>`+defaults.kinds.map((k,i)=>{
+      if(k.weight!==undefined)return '';
+      const count=floor.rooms.filter(r=>r.name===k.name).length;
+      const lo=val('kinds.'+i+'.min'),hi=val('kinds.'+i+'.max');
+      const rule=k.where==='shaft'?t.shaft:lo===hi?lo:lo+'–'+hi;
+      return `<div class="wb-row">${icon(k.name)}${k.name}<span class="spacer"></span>${rule}<small>· ${count} ${t.onMap}</small></div>`;
+    }).join('');
+  }
   function filterRows(){
     const q=place.filter.trim().toLowerCase(),room=context();
     const visible=new Set<HTMLElement>();
     for(const r of fields)if((!room||related(r.d,room))&&r.match.includes(q))visible.add(r.row);
     for(const f of fields)f.row.hidden=!visible.has(f.row);
-    sections.forEach((s,i)=>{
+    sections.forEach(s=>{
       s.hidden=!s.querySelector('.setting:not([hidden])');
-      s.open=!!q||(fold[foldKey(s)]??(!!room||i===0));
+      s.open=!!q||(fold[foldKey(s)]??(!!room||s.dataset.group===mixGroup));
     });
+    get('mixTools').hidden=!!room;
+    get('always').hidden=!!room||!!q&&!mixGroup.toLowerCase().includes(q);
+    get('offTitle').hidden=!get('mixList').querySelector('.off:not([hidden])');
     get('none').hidden=!!visible.size||!!place.sheet;
   }
   filter.oninput=()=>{place.filter=filter.value;filterRows();groups.scrollTop=0;};
   function metrics(current?:Metrics){
     for(const {row,d} of fields){
       const plan=/^plans\.(\d+)\.weight$/.exec(d.id);
-      const kind=d.row&&d.id.endsWith('width.0')?d.row:undefined;
+      const kind=d.group===mixGroup&&d.id.endsWith('.weight')?d.row:
+        d.row&&!mix.has(d.row)&&d.id.endsWith('width.0')?d.row:undefined;
       if(!plan&&!kind)continue;
       const counts=kind&&current?.rooms[kind];
-      row.querySelector('output')!.textContent=!current?'':plan?current.plans[+plan[1]]+' '+t.share:
+      const absent=kind&&counts&&parseFloat(String(counts[0]))===0&&Number(val(d.id))>0&&d.group===mixGroup;
+      row.classList.toggle('absent',!!absent);
+      row.querySelector('output')!.textContent=!current?(kind?t.recount+'…':''):plan?current.plans[+plan[1]]+' '+t.share:
         counts?counts[0]+' '+t.share+' · '+counts[1]+' '+t.per:'';
     }
   }
@@ -129,7 +174,10 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     const totals=new Map<string,number>();
     for(const r of fields)if(r.weight)totals.set(r.weight,(totals.get(r.weight)??0)+Number(val(r.d.id)));
     for(const r of fields)r.refresh(totals);
+    always(floor);
     if(!field)filterRows();
+    get('offTitle').hidden=!get('mixList').querySelector('.off:not([hidden])');
+    button('addRoom').disabled=!get('mixList').querySelector('.off');
     sections.forEach(s=>{
       const n=s.querySelectorAll('.setting:not([hidden]) .dirty').length;
       s.querySelector('small')!.textContent=n?' ● '+n:'';

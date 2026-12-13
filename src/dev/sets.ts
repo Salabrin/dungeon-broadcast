@@ -18,16 +18,16 @@ export function uniqueName(types:FloorType[],name:string){
   while(types.some(f=>f.name===value))value=name+' '+i++;
   return value;
 }
-const key='floor-workbench-v2';
+const key='floor-workbench-v3';
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 
-// One atomic write. Only recovery contains unsaved edits. P1.9's library stays intact.
+// One atomic write. Only recovery contains unsaved edits. Earlier stores stay intact.
 export function library(storage:StoragePort) {
   let book:Book={types:[standard()],active:0},problem='',next=1;
   try {
-    const data=JSON.parse(storage.getItem(key)??'null');
+    const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v2')??'null');
     if(data) {
-      const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,data.recovery[s.id]));
+      const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,data.recovery?.[s.id]));
       if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||
         new Set(types.map(f=>f.id)).size!==types.length) throw Error();
       book={types,active:types.some(f=>f.id===data.active)?data.active:0};

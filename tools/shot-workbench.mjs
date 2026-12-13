@@ -27,7 +27,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
   for(const [width,height] of [[1440,900],[1280,720],[820,700],[390,844]]) {
     const page=await open(createGame(12));
     await page.setViewport({width,height});
-    const keyboard=width===1280||width===390;
+    const keyboard=width===390;
     const key=async(k,...mods)=>{
       for(const m of mods)await page.keyboard.down(m);
       await page.keyboard.press(k);
@@ -41,10 +41,10 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     };
     const text=s=>page.$eval(s,e=>e.textContent);
     const value=s=>page.$eval(s,e=>e.value);
-    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v2')));
+    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v3')));
     const save=()=>page.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
     await page.evaluate(()=>{
-      localStorage.removeItem('floor-workbench-v2');localStorage.removeItem('floor-editor-sections');
+      localStorage.removeItem('floor-workbench-v2');localStorage.removeItem('floor-workbench-v3');localStorage.removeItem('floor-editor-sections');
       localStorage.setItem('floor-workbench-v1',JSON.stringify({index:0,sets:[{name:'Legacy',changes:{'plans.1.weight':2}}]}));
     });
     const raw=await save();
@@ -93,11 +93,14 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     if(keyboard)await key('Backquote');else await click('#dev');
     await page.waitForSelector(room(0));
     assert.equal(await text('#changed'),'0 unsaved · 1 changed · 0 problems');
-    assert.equal(await count('#sections [data-id]'),341);
+    assert.equal(await count('#sections [data-id]'),336);
     await census(game,game);
     assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
     assert.equal(await count('#diagram .roomMark'),f.rooms.length);
     assert.equal(await count('#legend .roomIcon'),defaults.kinds.length);
+    assert.equal(await count('.mixRow'),12);
+    assert.equal(await count('#always .wb-row'),5);
+    assert.equal(await count('[data-group="Room frequency"],[data-choice]'),0);
     await shot('01-open');
     await key('Escape');assert.equal(await count('#workbench[open]'),1);
     await key('b');assert.equal(await count('.typeCard'),2);
@@ -171,12 +174,14 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     const bunk=()=>selection(10,'bunk room · 2 of 3');
     await click(keyboard?pick(10):room(10));await bunk();await shot('08-selected');
     if(width<1280){await shot('08-identity','#rail');await shot('08-tree','#outline');}
-    const freq='[data-id="kinds.7.weight"]';
-    await click(freq+' [data-choice=uncommon]');await selection(9,'bunk room · 1 of 1');
+    const freq='[data-id="mix.bunk room.weight"]';
+    const enter=async(s,v)=>{await type(s+number,v);await key('Enter');};
+    assert.equal(await count('.mixRow:not([hidden])'),1);
+    await enter(freq,'4');await selection(9,'bunk room · 1 of 1');
     assert.match(await text('#message'),/moved/);await shot('08-moved');
-    await shot('08-choice','#rail');
+    await shot('08-number','#rail');
     await key('z','Control');await bunk();
-    await click(freq+' [data-choice=rare]');await selection(null);
+    await enter(freq,'1.5');await selection(null);
     assert.match(await text('#message'),/cleared/);await shot('08-cleared');
     await click('#undo');await bunk();
     await click('#browser');await click(choose(3,4));await click(submit);
@@ -185,6 +190,34 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await shot('08-undo');await key('ArrowLeft','Alt');await bunk();await key('ArrowRight','Alt');await bunk();
     await click('#browser');assert.equal(await count('.typeCard'),3);await key('Escape');
     await click('#owner');
+    const kitchen='[data-mix="kitchen"]',mixWeight='[data-id="mix.kitchen.weight"]';
+    const max='[data-id="mix.kitchen.max"]';
+    await page.$eval('#always',e=>e.scrollIntoView({block:'end'}));await shot('08-always','#rail');
+    await type('#filter','kitchen');
+    await enter(mixWeight,'6');await ready();
+    const kitchenFigures=figures(apply({'kinds.10.weight':6}).data).sections[2].rows.kitchen;
+    assert.equal(await text(kitchen+' output'),kitchenFigures[0]+' of floors · '+kitchenFigures[1]+' per floor');
+    assert.equal(await text(mixWeight+' .share'),'8.1%');
+    await shot('08-mix-changed','#rail');
+    await click('#save');await click('#copy');
+    assert.match(await value('#exchange textarea'),/kinds\.10\.weight = 6  # kitchen/);
+    await key('Escape');await click('#undo');
+    await click(kitchen+' .takeOut');await ready();
+    assert.equal(await value(mixWeight+number),'0');
+    assert.equal(await count('#offTitle:not([hidden])'),1);await shot('08-removed','#rail');
+    await click('#undo');assert.equal(await value(mixWeight+number),'6');await click('#redo');
+    await click('#addRoom');await type('#roomSearch','kit');assert.equal(await count('#roomOptions button'),1);
+    await shot('08-add','#rail');await click('#roomOptions button');await ready();
+    assert.equal(await value(mixWeight+number),'4');assert.deepEqual((await stored()).recovery,{});
+    await shot('08-restored','#rail');
+    await click('#undo');assert.equal(await value(mixWeight+number),'0');
+    await click('#redo');assert.equal(await value(mixWeight+number),'4');
+    await type('#filter','kitchen');await click(max+' [data-delta="-1"]');await click(max+' [data-delta="-1"]');
+    await ready();assert.equal(await value(max+number),'0');
+    assert.match(await text('#changed'),/1 problem$/);
+    await click('#changed');assert.match(await text('#status'),/never turns up on 200 seeds/);await shot('08-absent','#rail');
+    await click('#status .wb-row button');await click('#discard');await ready();
+    assert.match(await text('#changed'),/0 problems$/);
     await type('#filter','Dead end');
     const toggle='[data-id="kinds.3.deadEnd"]';
     await click(toggle+' button[role=switch]');assert.equal(await count(toggle+'.dirty'),1);
@@ -217,7 +250,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await page.waitForFunction(()=>window.__game&&document.querySelector('#map canvas'));
     await page.evaluate(()=>location.hash='dev');await page.waitForSelector('#workbench[open]');
     await page.evaluate(()=>location.hash='debug');
-    assert.equal(await value('#seed'),'13');await click('#prev');
+    assert.equal(await value('#seed'),'13');await click('#prev');await type('#filter','deep building');
     assert.match(await text('#state'),/Preview/);assert.equal(await value(plan+number),'2');
     await click('#discard');assert.equal(await value(plan+number),'1');
     await key('z','Control');await key('s','Control');
@@ -303,7 +336,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.equal(await value(plan+number),'2');
     assert.equal(await text('#editing'),'Standard floor');
     await click('#saveAs');await named('Deep study');
-    await click('#owner');await click(plan+' .reset');
+    await click('#owner');await type('#filter','deep building');await click(plan+' .reset');
     await click('#save');await focus(plan+number);await key('ArrowUp');await key('Enter');
     await click(pick(0));await selection(0,'start room · 1 of 1');
     assert.equal(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(JSON.parse(raw).state));

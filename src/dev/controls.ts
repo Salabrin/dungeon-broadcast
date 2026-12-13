@@ -1,4 +1,6 @@
-import {descriptions,kindsGroup,pairsGroup,editor as t,ui,invalid,noFloor,type Description} from './words';
+import {icon} from './icons';
+import {mix} from './mix';
+import {descriptions,mixGroup,kindsGroup,pairsGroup,editor as t,ui,invalid,noFloor,type Description} from './words';
 
 export function label(d:Description){return [d.row||d.group,d.label].join(' · ');}
 const pairs=[
@@ -11,7 +13,7 @@ function pair(d:Description){
   if(d.id.endsWith('.min'))return [d.id,d.id.slice(0,-3)+'max',t.count];
 }
 export function weightGroup(d:Description){
-  if(d.id.startsWith('weights.'))return 'words';
+  if(d.group===mixGroup)return d.id.endsWith('.weight')?'mix':'';
   if(!d.id.endsWith('.weight')||d.choices)return '';
   return d.id.split('.').slice(0,-2).join('.');
 }
@@ -24,7 +26,7 @@ export function sections(){
     if(!groups.has(group))groups.set(group,[]);
     const range=pair(d);
     const other=range&&descriptions.find(x=>x.id===range[1]);
-    const fields=other?[d,other]:[d];
+    const fields=group===mixGroup?descriptions.filter(x=>x.group===group&&x.row===d.row):other?[d,other]:[d];
     const title=other?range![2]:d.label;
     groups.get(group)!.push({title,fields});
     fields.forEach(f=>used.add(f.id));
@@ -49,24 +51,44 @@ function control(d:Description,dual=false){
   const choices=d.choices;
   if(choices){
     if(typeof choices[0]==='boolean')return `<button type="button" role="switch" aria-label="${label(d)}"></button>`;
-    return `<div class="choices">${choices.map(c=>`<button data-choice="${c}">${c}</button>`).join('')}</div>`;
   }
   const weight=weightGroup(d);
   if(weight||d.step<1||dual)return `${numeric(d,'range')}${numeric(d,'number')}${weight?`<span class="share" title="${t.raw}"></span>`:''}`;
   return `<button data-delta="-1" aria-label="− ${label(d)}">−</button>${numeric(d,'number')}<button data-delta="1" aria-label="+ ${label(d)}">+</button>`;
 }
+function field(d:Description,dual=false){
+  return `<div class="field" data-id="${d.id}"><div class="controls">${control(d,dual)}</div>
+    <div class="field-info"><em></em><button class="reset" hidden>↶ ${ui.resetOne}</button><span role="alert"></span></div>
+  </div>`;
+}
+function mixRow([d,...limits]:Description[]){
+  const name=d.row!;
+  return `<div class="setting mixRow" data-mix="${name}">
+    <div class="setting-title">${icon(name)}${name}</div><output class="observed"></output>
+    <button class="takeOut" title="${t.removeRoom}" aria-label="${t.removeRoom} · ${name}">×</button>
+    ${mix.get(name)!.fallback?`<small class="mixNote">${t.fallback}</small>`:''}
+    ${field(d)}
+    ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field(x)}</div>`).join('')}
+  </div>`;
+}
 export function controls(){
-  return [...sections()].map(([name,rows])=>`<details data-group="${name}"><summary>${name}<small></small></summary>
-    ${rows.map(({title,fields})=>{
+  return [...sections()].map(([name,rows])=>{
+    const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
+    if(name===mixGroup)return start+`<div id="mixList">
+      <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>
+      ${rows.map(r=>mixRow(r.fields)).join('')}
+      <h3 id="offTitle">${t.off}</h3>
+      <div id="always"></div>
+    </div></details>`;
+    return start+rows.map(({title,fields})=>{
       const d=fields[0],dual=fields.length>1;
       const titleText=(d.row?d.row+' · ':'')+title;
       return `<div class="setting${dual?' dual':''}" title="${d.help}">
         <div class="setting-title">${titleText} <small>${d.unit}</small></div>
-        ${fields.map(x=>`<div class="field" data-id="${x.id}"><div class="controls">${control(x,dual)}</div>
-          <div class="field-info"><em></em><button class="reset" hidden>↶ ${ui.resetOne}</button><span role="alert"></span></div>
-        </div>`).join('')}<output class="observed"></output></div>`;
-    }).join('')}</details>`).join('');
+        ${fields.map(x=>field(x,dual)).join('')}<output class="observed"></output></div>`;
+    }).join('')+'</details>';
+  }).join('');
 }
 export function related(d:Description,name:string){
-  return d.group===kindsGroup?d.row===name:d.group===pairsGroup&&d.row!.split(' + ').includes(name);
+  return d.group===kindsGroup||d.group===mixGroup?d.row===name:d.group===pairsGroup&&d.row!.split(' + ').includes(name);
 }

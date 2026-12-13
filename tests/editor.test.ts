@@ -14,7 +14,7 @@ it('migrates, recovers, saves, discards and undoes floor type edits and library 
   let book=library(storage);
   assert.deepEqual(saved(book.current()),old);
   book.edit(id,3);
-  assert.deepEqual(JSON.parse(data.get('floor-workbench-v2')!).saved[1].changes,old.changes);
+  assert.deepEqual(JSON.parse(data.get('floor-workbench-v3')!).saved[1].changes,old.changes);
   book=library(storage);
   assert.equal(preview(book.current()),true);
   assert.equal(book.current().draft[id],3);
@@ -55,7 +55,7 @@ it('keeps or moves the selected type and explains a cleared selection',()=>{
 
 it('places every setting in exactly one section',()=>{
   const ids=[...sections().values()].flatMap(rows=>rows.flatMap(r=>r.fields.map(x=>x.id)));
-  assert.equal(ids.length,341);
+  assert.equal(ids.length,336);
   assert.deepEqual(ids.sort(),descriptions.map(d=>d.id).sort());
 });
 

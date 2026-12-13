@@ -39,7 +39,12 @@ export const frame=`
   </div>
 </div>
 <div id="drawer" hidden></div><div id="status" hidden></div>
-<dialog id="exchange"></dialog>`;
+<dialog id="exchange"></dialog>
+<dialog id="addDialog" aria-label="${e.addRoom}">
+  <h2>${e.addRoom}</h2><p>${e.addHint}</p>
+  <input type="search" id="roomSearch" aria-label="${e.filter}" placeholder="${e.filter}">
+  <div id="roomOptions"></div><button id="cancelAdd">${e.close}</button>
+</dialog>`;
 
 export function get<T extends HTMLElement=HTMLElement>(id:string){return document.getElementById(id) as T;}
 export const button=(id:string)=>get<HTMLButtonElement>(id);

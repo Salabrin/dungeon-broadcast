@@ -154,3 +154,29 @@
   #workbench:has(#saveRow[hidden]) #drawer{max-height:36vh}
   #workbench:has(#saveRow[hidden]) #rail{height:62vh}
 }
+#workbench #mixList{display:flex;flex-direction:column}
+#workbench #mixTools{margin:0 0 8px}
+#workbench #mixTools small{flex:1 1 150px}
+#workbench #mixTools button{font-size:12px}
+#workbench #offTitle{order:1}
+#workbench .mixRow.off{order:2;border-left:2px solid var(--muted);padding-left:8px}
+#workbench #always{order:3}
+#workbench #always .wb-row{padding:7px 0;border-top:1px solid var(--edge);font-size:13px}
+#workbench .mixRow{grid-template-columns:auto 1fr auto;gap:4px 6px;padding:9px 0}
+#workbench .mixRow .setting-title{font-weight:600}
+#workbench .mixRow .observed{grid-column:2;font-size:12px;line-height:16px}
+#workbench .mixRow.absent .observed{color:#ffa594}
+#workbench .mixRow .takeOut{font-size:16px;padding:0 6px;min-height:24px;background:none;color:var(--muted)}
+#workbench .mixRow .takeOut:hover{color:#ffa594}
+#workbench .mixRow>.field,#workbench .mixNote,#workbench .mixLimit{grid-column:1/-1}
+#workbench .mixRow .controls{gap:8px}
+#workbench .mixRow .share{width:20%}
+#workbench .mixLimit{display:flex;align-items:baseline;justify-content:flex-end;gap:8px}
+#workbench .mixLimit button{min-height:25px;padding:2px 8px}
+#workbench .mixLimit input[type=number]{width:50px;padding:2px 5px}
+#workbench #addDialog{width:min(400px,94vw);padding:16px;border:1px solid #43516a;color:var(--text);border-radius:8px;background:#181f2b}
+#workbench #addDialog::backdrop{background:#03060bbe}
+#workbench #addDialog p{margin:8px 0;color:var(--muted)}
+#workbench #roomSearch{width:100%}
+#workbench #roomOptions{display:grid;gap:6px;max-height:48vh;overflow:auto;margin:10px 0}
+#workbench #roomOptions button{text-align:left}

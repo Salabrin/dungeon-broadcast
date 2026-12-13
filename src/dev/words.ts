@@ -1,3 +1,4 @@
+import {mix,mixId} from './mix';
 import {defaults as d} from '../sim/floorData';
 
 export type Setting=number|string|boolean;
@@ -6,7 +7,7 @@ export interface Description {
   min:number; max:number; step:number; choices?:Setting[]; row?:string;
 }
 export const descriptions:Description[]=[];
-export const kindsGroup='Room types',pairsGroup='Neighbour rules';
+export const mixGroup='Room mix',kindsGroup='Room types',pairsGroup='Neighbour rules';
 let group='Building';
 function add(id:string,label:string,help:string,max=100,min=0,step=1,unit='weight',row?:string,choices?:Setting[]) {
   descriptions.push({id,label,group,help,min,max,step,unit,row,choices});
@@ -20,6 +21,12 @@ for(const [key,label,max,unit] of [
   ['minWalk','Shortest walk to gate',400,'steps'],['tries','Attempts',100,'tries']
 ] as const) add('floor.'+key,label,key==='tries'?'Limit before the emergency floor.':'Reject a building outside this limit.',max,1,1,unit);
 
+group=mixGroup;
+for(const [name,k] of mix){
+  add(mixId(name),'Weight','Relative weight among rooms that fit.',50,0,.1,'',name);
+  if(k.min!==undefined)add(mixId(name,'min'),'At least','Minimum per floor.',34,1,1,'rooms',name);
+  if(k.max!==undefined)add(mixId(name,'max'),'At most','Maximum per floor.',34,0,1,'rooms',name);
+}
 group='Ways between rooms';
 add('roomTarget','Reference floor size','Scales rubble, hidden passages and sealed rooms.',60,16,1,'rooms');
 add('sealedRooms','Sealed rooms and rubble','Target of each per reference floor.',8,0,1,'sites');
@@ -27,16 +34,12 @@ add('shortcutSaving','Shortcut threshold','A hidden way must bypass more than th
 d.passageNeeds.forEach((_,i)=>add('passageNeeds.'+i,'Hidden passage '+(i+1),'Perception needed to discover it.',10,0,1,'perception'));
 d.pack.ways.forEach(({give},i)=>add('pack.ways.'+i+'.weight',give,'Chance to keep a matching connection as a candidate.',1,0,.05,'chance'));
 
-group='Room frequency';
-for(const word in d.weights) add('weights.'+word,word,'Relative weight of room types using this word.',50,0,.1);
-
 group=kindsGroup;
 d.kinds.forEach((k,i)=>{
   const base='kinds.'+i+'.';
   for(const axis of ['width','height'] as const) for(const j of [0,1])
     add(base+axis+'.'+j,(j?'Max ':'Min ')+axis,'Allowed '+axis+' for '+k.name+'.',axis==='width'?6:12,1,1,axis==='width'?'cells (4 steps)':'half-storeys',k.name);
-  if(k.weight!==undefined) add(base+'weight','Frequency','Weight word for the random cast.',4,0,1,'',k.name,Object.keys(d.weights));
-  for(const key of ['min','max','away'] as const) if(k[key]!==undefined)
+  for(const key of ['min','max','away'] as const) if(k[key]!==undefined&&(key==='away'||k.weight===undefined))
     add(base+key,{min:'At least',max:'At most',away:'From start'}[key],key==='away'?'Fewest joins from the entrance.':'Count required or allowed on a floor.',34,key==='min'?1:0,1,key==='away'?'joins':'rooms',k.name);
   if(k.deadEnd!==undefined) add(base+'deadEnd','Dead end','Require exactly one opening.',1,0,1,'',k.name,[false,true]);
 });
@@ -124,6 +127,10 @@ export const sets={
 export const play={start:'Play this floor',reveal:'Reveal floor',tuned:'tuned',leave:'Leave tuned run'};
 
 export const editor={
+  addRoom:'Add room type…',removeRoom:'Remove from mix',off:'Not on this floor type',always:'Always placed',
+  fallback:'Fills what nothing else fits, even at zero weight',missingRoom:'never turns up on 200 seeds',
+  addHint:'Choose a room to restore its game weight.',shaft:'Where packed',onMap:'on this seed',
+  mixHelp:'Bar = share of weights. Figures from 200 seeds.',weightValue:'Weight',
   viewing:'Viewing',editing:'Editing',floor:'Floor type',room:'This room',on:'on',of:'of',frame:'Frame room',
   removed:'No longer on this floor. Selection cleared.',moved:'Selection moved to another',missing:'Floor type deleted. Showing Standard floor.',
   back:'Back',forward:'Forward',undo:'Undo',redo:'Redo',save:'Save',saveAs:'Save as new',discard:'Throw away edits',

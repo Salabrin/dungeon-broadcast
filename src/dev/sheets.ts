@@ -1,3 +1,4 @@
+import {gameWeight} from './mix';
 import {BOSS,FOES,ITEMS} from '../sim/content';
 import {makeFoe} from '../sim/fill';
 import {bonus,statKeys} from '../sim/pack';
@@ -20,9 +21,9 @@ export function sheet(host:HTMLElement,s:Sheet,close:()=>void){
   let stats='';
   if(kind){
     stats=stat(t.width,kind.width.join(' – '))+stat(t.height,kind.height.join(' – '))+
-      stat(t.count,(kind.min??0)+' – '+(kind.max??'∞'))+stat(t.distance,kind.away??0)+stat(t.frequency,kind.weight??t.fixed)+
+      stat(t.count,(kind.min??0)+' – '+(kind.max??'∞'))+stat(t.distance,kind.away??0)+stat(t.frequency,kind.weight===undefined?t.fixed:gameWeight(kind.name))+
       stat(t.deadEnd,kind.deadEnd?ui.yes:ui.no);
-    for(const [a,b,w] of pairs)if(a===key||b===key)stats+=stat(a===key?b:a,w==='never'?w:'×'+w);
+    for(const [a,b,w] of pairs)if(a===key||b===key)stats+=stat(a===key?b:a,'×'+(w==='never'?0:w));
   }else if(foe){
     for(const [title,share] of [[t.base,1],[t.group,RULES.groupShare]] as const){
       const f=makeFoe(foe,level,share);
