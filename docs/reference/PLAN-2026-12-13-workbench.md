@@ -90,3 +90,36 @@ Named from memory, no picture: Unity and Unreal (the same three panes), the Warc
 4. Save means browser, then one exported file, then a commit (recommended; a direct Save is possible only if he runs the game on his own machine).
 5. Three builds, room kinds riding on "what is in a room"; the alternative is A, then a game stage, then B.
 6. Still open from the first pass: room settings are kind settings; stand-in drawings; "what a kind holds" waits.
+
+## Third pass (2026-12-13, after his 2:28 PM notes)
+
+His six notes are in [PLAY-1](../stages/P1.9/PLAY-1.md). The [fourth mock](https://claude.ai/artifact/3gZsrfDn4V3KbgMzL4p2bW) (`docs/reference/mocks/dev-workbench-4/`) and the same picture page answer them.
+
+### The screen now
+
+- **A hierarchy:** dungeon map, floor map, room map. Press a floor or a room once to select it, twice to go in. A path above the map and an arrow on the left go back. Ways out of a room can be pressed to walk to the next room.
+- **Left, the outline:** only what is inside the place on show. Dungeon: Mara and the floors. Floor: its floor type and its rooms. Room: its room kind, what stands in it, its ways out.
+- **The Browser:** a drawer for every archetype, by category (floor types, room kinds, enemies, equipment, loot tables, rules), as cards or a table, with search, New, and a menu on every card.
+- **Right, the inspector:** the selected thing, with Save, Save as new and Throw away edits.
+- **Loot tables:** a named list with a weight for each piece and for nothing, shown as shares, with trial picks and the list of what uses it. Floor types (plain containers), containers in a room kind, and enemies (drops) each point at one. Adding equipment opens a window with search and filters by slot and tier.
+- **Room map:** the room cut open from the side; containers, an enemy spot and supplies stand along the floor and can be dragged, added and removed. It edits the room kind's layout. A thing can be limited to rooms of a least width.
+- **Character sheets:** for an enemy and for Mara, the numbers at one level first, then drops, tuning and the curve by level.
+
+### Saving
+
+Save keeps the archetype in its category and everything that uses it follows. Save as new keeps what is on show as a variant, puts the original back, and offers to point the place he came from at the variant. Export, which hands content to the game, is separate.
+
+### Builds, revised (the planner's estimates)
+
+1. **A, the frame:** floor map, outline, Browser, inspector, Save and Save as new, undo, on floor types (the values the tool already holds). Everything else read only. A Dev button he can find. No play rule moves.
+2. **B, content out of code:** enemies, equipment and Mara move into one content file; then sheets, tables, New, Save as new, Delete, Export.
+3. **Game stage "what is in a room":** loot tables, room layouts and the room map become real here; enemy drops are a new play rule and belong here. Its cards go to him first.
+4. **Later:** a dungeon of several floors (roadmap, phase 3). Until then the dungeon map is a planner.
+
+### Put to him
+
+1. An edit made in a room changes the room kind for every floor, once saved (recommended; no per-room overrides).
+2. Loot tables against "A budget for the whole floor", which he picked: the table says what a container may hold, the budget how many hold something. To settle on the cards of "what is in a room".
+3. Enemies drop one pick from a loot table when they fall: a new play rule that needs his yes as a rule.
+4. Mara is not an archetype (one of her; no Save as new).
+5. Order: A, B, then the game stage; B and the game stage can swap.
