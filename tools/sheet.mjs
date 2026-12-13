@@ -4,7 +4,7 @@ import {tsImport} from 'tsx/esm/api';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p18-sheet',15,{v:13},async({open,folder,summary})=>{
+await capture('p18-sheet',16,{v:13},async({open,folder,summary})=>{
   const images=[];
   for(let seed=1;seed<=12;seed++) {
     const s=createGame(seed);

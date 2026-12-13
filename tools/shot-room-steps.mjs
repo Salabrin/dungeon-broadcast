@@ -22,7 +22,7 @@ async function spot(p,id,step,dy=36) {
 async function tapFloor(p,id,step){
   const q=await spot(p,id,step);await p.mouse.click(q.x,q.y);await frames(p);
 }
-await capture('p15-room-steps',15,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
+await capture('p15-room-steps',16,{v:11,state:fixture()},async({open,folder,summary,clock})=>{
   const s=fixture();
   s.gifts.crates.push({id:0,room:1,step:6,tier:'common',def:'pot',pending:false,opened:false});
   const p=await open(s);p.setDefaultTimeout(4000);

@@ -1,4 +1,5 @@
 import {createGame,type GameState} from '../sim';
+import {SAVE_VERSION} from '../saveVersion';
 import {apply} from './tuning';
 import type {Preset} from './exchange';
 import {play} from './words';
@@ -13,14 +14,18 @@ export function restore():{run:Run;state:GameState}|undefined {
     const raw=sessionStorage.getItem(key);
     if(!raw) return;
     const saved=JSON.parse(raw);
-    if(saved.version!==15||!saved.state?.rooms||!saved.run) return;
+    if(saved.version!==SAVE_VERSION) {
+      sessionStorage.removeItem(key);
+      return;
+    }
+    if(!saved.state?.gifts||!saved.state.viewers||!Array.isArray(saved.state.rooms)||!saved.run) return;
     apply(saved.run.changes);
     return saved;
   } catch {return;}
 }
 export function store(run:Run|undefined,state:GameState) {
   try {
-    if(run) sessionStorage.setItem(key,JSON.stringify({run,state,version:15}));
+    if(run) sessionStorage.setItem(key,JSON.stringify({run,state,version:SAVE_VERSION}));
     else sessionStorage.removeItem(key);
   } catch { /* A storage-disabled tab can still play in memory. */ }
 }

@@ -15,7 +15,7 @@ function fixture(kind,state='shut') {
 }
 const advance=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
 const choice=name=>'.door-choices:not([hidden]) [aria-label="'+name+'"]';
-await capture('p16-doors',15,{v:12,roomFix:1,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-doors',16,{v:12,roomFix:1,state:createGame(7)},async({open,folder,summary})=>{
   const snap=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const kind of ['door','ladder']) for(const zoom of [.62,1.55]) {
     const noun=kind==='door'?'door':'hatch';

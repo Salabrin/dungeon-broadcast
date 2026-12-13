@@ -74,10 +74,7 @@ export interface Room {
   visited: boolean;
   readOnApproach?: boolean;
   hunchLogged?:boolean;
-  containerChecks?: {
-    at:number; step:number; face:number;
-    containers:{index:number; need:number; mark:'worth'|'empty'|null}[];
-  };
+  containerChecks?: {index:number; face:number; need:number; mark:'worth'|'empty'|null; at:number; rank:number}[];
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
@@ -199,7 +196,17 @@ export interface Hero {
   foundSparePickaxe: boolean;
 }
 
+export type HunchSpot={room:RoomId;index:number};
+export type HunchResult={type:'hunchRoll';face:number;read:number;total:number};
+export interface HunchBatch {
+  at:number;
+  spots:HunchSpot[];
+  result?:HunchResult;
+  waiting:HunchSpot[];
+}
+
 export interface GameState {
+  hunchBatch?:HunchBatch;
   building?:{plan:string; width:number; depth:number; walk:number; direction:'left'|'right'|'below'};
   stoppedAtDoor?: RoomId;
   swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; end:number};
@@ -267,7 +274,7 @@ export type GameEvent =
   | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
   | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
-  | { type:'hunchRoll'; room:number; face:number; read:number; total:number }
+  | HunchResult
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }
   | { type: 'toolBroke'; tool: string }

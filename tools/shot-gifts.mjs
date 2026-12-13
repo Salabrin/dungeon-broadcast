@@ -13,7 +13,7 @@ function crateState(count) {
   const s=createGame(4);s.time=95;s.viewers.count=s.viewers.peak=count;rewardGain(s,false);return s;
 }
 const old=openDoorFloor(5);delete old.gifts;
-await capture('p11-gifts',15,{v:10,state:old},async({open,folder,summary,clock})=>{
+await capture('p11-gifts',16,{v:10,state:old},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();

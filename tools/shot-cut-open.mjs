@@ -12,7 +12,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const state=()=>{const s=openDoorFloor(7);s.groups=[];return s;};
 function known(s){for(const r of s.rooms)if(!r.sealed)r.knowledge='cleared';}
 
-await capture('p13-cut-open',15,legacy,async({open,folder,summary,clock})=>{
+await capture('p13-cut-open',16,legacy,async({open,folder,summary,clock})=>{
   const snap=(p,name,clip)=>p.screenshot({path:folder+'/'+name+'.png',clip});
   const s=state();known(s);
   const door=s.edges.find(e=>e.kind==='door' && !e.obstacle && e.a>=3 && e.b===e.a+1);

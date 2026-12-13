@@ -6,7 +6,7 @@ const {generate}=await tsImport('../src/sim/floorgen.ts',import.meta.url);
 const {defaults}=await tsImport('../src/sim/floorData.ts',import.meta.url);
 const {apply}=await tsImport('../src/dev/tuning.ts',import.meta.url);
 
-await capture('p19-workbench',15,{v:14,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   const trace={why:{}},f=generate({s:12},defaults,trace);
   assert.equal(f.plan,'deep');
   const cast=f.rooms.find(r=>trace.why[r.id].options?.some(o=>o.neighbours.length))??
@@ -111,10 +111,25 @@ await capture('p19-workbench',15,{v:14,state:createGame(1)},async({open,folder,s
     assert.equal(await save(),raw);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForSelector('.wb-leave');
+    const tuned=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('dungeon-broadcast-tuned-v1')));
+    assert.equal(tuned.version,16);
+    assert.deepEqual(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(tuned.state));
     assert.equal(await save(),raw);
     await click('.wb-leave');
     assert.equal(await save(),raw);
     assert.doesNotMatch(await text('#build'),/tuned/);
+    // A pre-batch tuned run must not resume or displace the normal save.
+    if(width===1440) {
+      await page.evaluate(saved=>sessionStorage.setItem('dungeon-broadcast-tuned-v1',
+        JSON.stringify({...saved,version:15})),tuned);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.__game && document.querySelector('#map canvas'));
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('dungeon-broadcast-tuned-v1')),null);
+      assert.equal(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(JSON.parse(raw).state));
+      assert.equal(await save(),raw);
+      assert.doesNotMatch(await text('#build'),/tuned/);
+      summary.oldTunedRejected=true;
+    }
     summary.sizes.push({width,height,saveUnchanged:true});
     await page.close();
   }
