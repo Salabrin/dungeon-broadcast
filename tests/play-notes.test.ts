@@ -161,7 +161,7 @@ describe('searching a cleared room', () => {
       const early = advance(s, 5.9);
       expect(s.rooms[id]!.opened).toBe(4);
       expect(s.hero.stamina).toBeCloseTo(maxStamina(1)-4*8/5);
-      expect(early.map(e=>e.type)).toEqual(outcome === 'miss' ? [] : [outcome === 'supplies' ? 'supplies' : 'loot']);
+      expect(early.map(e=>e.type)).toEqual(outcome === 'miss' ? ['hunchRoll'] : ['hunchRoll',outcome === 'supplies' ? 'supplies' : 'loot']);
       expect(s.rooms[id]!.searched).toBe(false);
       s = JSON.parse(JSON.stringify(s));
       const events = advance(s, 0.1);

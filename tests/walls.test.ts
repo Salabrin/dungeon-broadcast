@@ -62,7 +62,7 @@ it('loses interrupted clearance and keeps tool wear for completion', () => {
   g.foes.forEach(f=>f.step=7);g.stroll={to:edge.a,next:.1};g.due=10.1;
   observe(s);
   expect(work(s,edge.b,'pickaxe')).toBeNull();
-  expect(advance(s,1)).toEqual([{type:'alert',kind:'rat'}]);
+  expect(advance(s,1)).toEqual([{type:'alert',kind:'rat'},{type:'hunchRoll',face:2,read:0,total:9}]);
   expect(g.at).toBe(edge.a);
   expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:edge.a});
   expect(s.act.type).toBe('fight');
@@ -214,14 +214,12 @@ it('places one multi-room pocket and two long-detour rubble edges off the entran
   }
 });
 
-it('finishes all 30 seeds with no pickaxe and after spending crates and tools at the first opportunity', () => {
-  for(let seed=1;seed<=30;seed++){
-    const hands=play(seed,'hands',60);
-    expect([hands.won,hands.pick,hands.knocks],String(seed)).toEqual([true,0,0]);
-    const builder=play(seed,'builder',120);
-    expect(builder.won,String(seed)).toBe(true);
-    expect(builder.barricades).toBeGreaterThan(0);
-  }
+it.each(Array.from({length:30},(_,i)=>i+1))('finishes seed %i with no pickaxe and after spending crates and tools at the first opportunity', seed => {
+  const hands=play(seed,'hands',60);
+  expect([hands.won,hands.pick,hands.knocks],String(seed)).toEqual([true,0,0]);
+  const builder=play(seed,'builder',120);
+  expect(builder.won,String(seed)).toBe(true);
+  expect(builder.barricades).toBeGreaterThan(0);
 },30000);
 
 it('sends nearby hunters to the excavation room only along open routes', () => {

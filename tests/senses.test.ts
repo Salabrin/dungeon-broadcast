@@ -131,7 +131,8 @@ it('retains a draught through reload, opens from either side and never repays lo
     expect(s).toEqual(beforeRetry);
     expect(s.passages[1]!.found).toBe(false);
     expect(issue(s,{type:'wear',item:grant(s,'lampcap').id})).toBeNull();
-    expect(search(s)).toEqual([{type:'passage',room:room.id},
+    expect(search(s)).toEqual([...(side==='b'?[{type:'hunchRoll',face:5,read:0,total:2}]:[]),
+      {type:'passage',room:room.id},
       expect.objectContaining({type:'viewers',room:room.id,reasons:['passage'],amount:3})]);
     expect([s.hero.nextItem-1,s.hero.supplies,s.hero.searchUses]).toEqual(paid);
     expect(s.rooms[room.id]!.draught).toBe(false);
@@ -141,24 +142,22 @@ it('retains a draught through reload, opens from either side and never repays lo
   for(const side of ['a','b'] as const) expect(run(side)).toEqual(run(side));
 });
 
-it('gives 30 floors two real shortcuts, truthful hunches and a playable gate with both doors hidden', () => {
-  for(let seed=1;seed<=30;seed++) {
-    const s=openDoorFloor(seed);
-    for(const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
-    expect(s.passages.map(p=>p.need)).toEqual([2,3]);
-    for(const p of s.passages) {
-      const [a,b]=[s.rooms[p.a]!,s.rooms[p.b]!];
-      expect(a.exit||b.exit||a.sealed||b.sealed||p.found).toBe(false);
-      expect(Math.abs(a.row-b.row)+Math.abs(a.col-b.col)).toBe(1);
-      expect(route(s,a.id,b.id)!.length-1).toBeGreaterThanOrEqual(3);
-      for(const room of [a,b]) {
-        room.searchRoll=1; s.rng.s=7;
-        const events:GameEvent[]=[];
-        roomThought(s,room,events);
-        expect(room.hunch).not.toBe('empty');
-      }
+it.each(Array.from({length:30},(_,i)=>i+1))('gives seed %i two real shortcuts, truthful hunches and a playable gate with both doors hidden', seed => {
+  const s=openDoorFloor(seed);
+  for(const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
+  expect(s.passages.map(p=>p.need)).toEqual([2,3]);
+  for(const p of s.passages) {
+    const [a,b]=[s.rooms[p.a]!,s.rooms[p.b]!];
+    expect(a.exit||b.exit||a.sealed||b.sealed||p.found).toBe(false);
+    expect(Math.abs(a.row-b.row)+Math.abs(a.col-b.col)).toBe(1);
+    expect(route(s,a.id,b.id)!.length-1).toBeGreaterThanOrEqual(3);
+    for(const room of [a,b]) {
+      room.searchRoll=1; s.rng.s=7;
+      const events:GameEvent[]=[];
+      roomThought(s,room,events);
+      expect(room.hunch).not.toBe('empty');
     }
-    const result=play(seed,'careful',45,false);
-    expect([result.won,result.passages], 'seed '+seed).toEqual([true,0]);
   }
+  const result=play(seed,'careful',45,false);
+  expect([result.won,result.passages], 'seed '+seed).toEqual([true,0]);
 });

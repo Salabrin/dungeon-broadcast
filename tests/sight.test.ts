@@ -137,7 +137,7 @@ it('reads each foe on a seen entry without a notice draw, scout cost, or trainin
   const rng = s.rng.s, stamina = s.hero.stamina;
   expect(issue(s,{type:'go',room:1})).toBeNull();
   const events = advance(s,RULES.walkTime);
-  expect(events).toEqual([{type:'alert',kind:'rat'},{type:'enter',room:1,foes:3,kind:'rat',blind:false},
+  expect(events).toEqual([{type:'alert',kind:'rat'},{type:'hunchRoll',face:17,read:8,total:9},{type:'enter',room:1,foes:3,kind:'rat',blind:false},
     ...['rat','bat','warden'].map(kind=>expect.objectContaining({type:'viewers',kind,amount:1,reasons:['firstKind']}))]);
   expect([s.rng.s,s.hero.stamina,s.hero.scoutSkill,s.hero.scoutUses,s.stats.scouted,s.stats.blind])
     .toEqual([rng,stamina-5*RULES.walkCost/RULES.steps,1,0,0,0]);

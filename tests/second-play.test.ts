@@ -1,6 +1,6 @@
 import {fixedFloor as createGame} from './fixed-floor';
 import {expect,it} from 'vitest';
-import {advance,atTop,check,edgeBetween,issue,observe,readLevel,roomThought,searchHunch} from '../src/sim';
+import {advance,atTop,check,edgeBetween,issue,observe,readLevel,scanHunches,advanceHunches,searchHunch} from '../src/sim';
 import type {GameEvent} from '../src/sim';
 
 it.each([false,true])('opening onto the seed 7 squatter alerts at the swing end and fights on contact, peep %s',peep=>{
@@ -63,24 +63,26 @@ it('walks to an idle visitor, allows retreat, re-engages across a clear threshol
   const copy=structuredClone(s);issue(copy,{type:'stop'});advance(copy,.1);expect(copy.act.type).toBe('fight');
   expect(g.notice).toBe(0);advance(s,2);expect(s.hero.at).toBe(0);expect(g.notice).toBe(1);expect(s.act.type).toBe('fight');
 });
-it('rolls on an independent stream, once per room in index order and awards at most one practice',()=>{
+it('rolls on an independent stream, once per batch in index order and awards at most one practice',()=>{
   for(let skill=0;skill<4;skill++)for(let seed=1;seed<=30;seed++){
     const s=createGame(seed),r=s.rooms[1];r.mark='cluttered';s.hero.step=8;
     r.searchRoll=.63;r.pouchCache=false;r.searchDraught=null;s.hero.intuition=skill;
+    s.hero.at=r.id;s.edges=[];delete s.hunchBatch;
     const before=s.hero.hunches,rng=s.rng.s,copy=structuredClone(s),events:GameEvent[]=[];
-    roomThought(s,r,events);roomThought(copy,copy.rooms[1],[]);expect(copy).toEqual(s);
+    scanHunches(s);scanHunches(copy);
+    advanceHunches(s,1,events);advanceHunches(copy,1,[]);expect(copy).toEqual(s);
     expect(s.rng.s).toBe(rng);const checks=r.containerChecks!;
-    expect(checks.containers.map(d=>d.index)).toEqual([0,1,2,3,4]);
+    expect(checks.map(d=>d.index)).toEqual([0,1,2,3,4]);
     const target=[16,13,10,7][skill];expect(events).toHaveLength(1);
-    for(const d of checks.containers){
-      expect(checks.face).toBeGreaterThanOrEqual(1);expect(checks.face).toBeLessThanOrEqual(20);
+    for(const d of checks){
+      expect(d.face).toBeGreaterThanOrEqual(1);expect(d.face).toBeLessThanOrEqual(20);
       expect(Math.abs(d.need-target)).toBeLessThanOrEqual(4);
-      expect(d.mark).toBe(checks.face>=d.need && d.index!==1?'empty':null);
+      expect(d.mark).toBe(d.face>=d.need && d.index!==1?'empty':null);
       expect(searchHunch(r,d.index)).toBe(d.mark);
     }
-    expect(s.hero.hunches-before).toBe(checks.containers.some(d=>checks.face>=d.need)?1:0);
+    expect(s.hero.hunches-before).toBe(checks.some(d=>d.face>=d.need)?1:0);
     r.openOrder=[0,2];expect(searchHunch(r,2)).toBeNull();
-    const save=structuredClone(s);roomThought(s,r,events);expect(s).toEqual(save);
+    const save=structuredClone(s);scanHunches(s);advanceHunches(s,2,events);expect(s).toEqual(save);expect(events).toHaveLength(1);
   }
 });
 

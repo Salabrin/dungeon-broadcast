@@ -1,12 +1,12 @@
-import {foot,heroFoot,inReach,lead} from './sight';
-import {center,climb,left,other} from './geometry';
+import {distanceToHero,foot,heroFoot,inReach,lead} from './sight';
+import {bottom,center,climb,left,other} from './geometry';
 import { containerCount,edgeStep } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
 import { ITEMS, BOSS, FOES, FAMILY } from './content';
 import { int, next, pick } from './rng';
 import { RULES } from './rules';
-import type { Edge, Foe, GameEvent, GameState, Group, Room, RoomId } from './types';
+import type { Edge, Foe, GameEvent, GameState, Group, HunchSpot, Room, RoomId } from './types';
 
 export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
@@ -150,7 +150,7 @@ export function readOccupants(s: GameState, room: Room, identify: boolean): void
   }
 }
 
-export function observe(s: GameState): void {
+export function observe(s: GameState,now=s.time+s.carry): void {
   for (const room of s.rooms) { room.visible = false; room.inSight = false; }
   for (const room of sightLines(s)) {
     room.visible = room.inSight = true;
@@ -160,6 +160,7 @@ export function observe(s: GameState): void {
 
     readOccupants(s, room, true);
   }
+  scanHunches(s,now);
 }
 
 export function resetChase(g:Group) {
@@ -451,32 +452,80 @@ export function clearThought(s:GameState,room:Room,events:GameEvent[]) {
   if(kind && !(kind==='empty' && hiddenAt(s,room.id))) next(s.rng);
 }
 
-export function hunchResult(room:Room) {
-  const {face,containers}=room.containerChecks!;
-  return {type:'hunchRoll' as const,room:room.id,face,total:containers.length,
-    read:containers.filter(c=>face>=c.need).length};
+export function roomThought(s:GameState,room:Room,events:GameEvent[]) {
+  if(containerCount(room)) return;
+  const kind=searchResult(s,room);
+  if(kind && !(kind==='empty' && hiddenAt(s,room.id)) && thought(s,room,kind,events)) room.hunch=kind;
 }
 
-export function roomThought(s:GameState,room:Room,events:GameEvent[]) {
-  if(room.containerChecks) return;
-  const kind=searchResult(s,room),count=containerCount(room);
-  if(!count) {
-    if(kind && !(kind==='empty' && hiddenAt(s,room.id)) && thought(s,room,kind,events)) room.hunch=kind;
-    return;
+// Sight changes on a step, a rung, an opening or a change of gear. Room
+// visibility is centre-based, so it cannot gate a spot near a threshold.
+export function scanHunches(s:GameState,now=s.time+s.carry) {
+  const h=s.hero,here=s.rooms[h.at],range=perception(s)*RULES.steps;
+  const vertical=h.ladder || s.edges.some(e=>e.kind==='ladder' && other(e,h.at)>=0 &&
+    edgeStep(here,s.rooms[other(e,h.at)])===heroFoot(s));
+  for(const r of s.rooms) {
+    if(r.sealed || (r.row!==here.row && (!vertical || !h.ladder && climb(here,r)>range))) continue;
+    const count=containerCount(r);
+    if(!count || r.containerChecks?.length===count) continue;
+    for(let index=0;index<count;index++) {
+      if(r.containerChecks?.some(c=>c.index===index)) continue;
+      const batch=s.hunchBatch;
+      if(batch && (batch.spots.some(c=>c.room===r.id && c.index===index) ||
+          batch.waiting.some(c=>c.room===r.id && c.index===index))) continue;
+      if(!(distanceToHero(s,r,r.containerSteps[index])<=range+1e-9)) continue;
+      const spot={room:r.id,index};
+      if(!batch) s.hunchBatch={at:now,spots:[spot],waiting:[]};
+      else if(!batch.result && now<=batch.at+RULES.hunchWindow+1e-9) batch.spots.push(spot);
+      else batch.waiting.push(spot);
+    }
   }
-  const rng={s:(s.seed ^ Math.imul(room.id+1,0x9e3779b1))|0};
-  const face=int(rng,1,RULES.dieSides);
-  const target=1+RULES.dieSides-Math.round(RULES.dieSides*RULES.hunchChance[s.hero.intuition]);
-  const containers=Array.from({length:count},(_,index)=>{
-    const need=target+int(rng,-RULES.hunchSpread,RULES.hunchSpread);
-    const reward=index===room.id%count || (index===0 && room.pouchCache) || (index===Math.min(1,count-1) && !!room.searchDraught);
-    const mark:Room['hunch']=face<need ? null : reward ? kind : 'empty' as const;
-    return {index,need,mark};
-  });
-  room.containerChecks={at:s.time,step:s.hero.step,face,containers};
-  const result=hunchResult(room);
-  if(result.read) practiseHunch(s);
-  events.push(result);
+}
+
+// Preserve FIX-3's fixed shift for a given container. Skip the former
+// room face and advance to this index, independent of which batch sees it.
+function hunchShift(seed:number,{room,index}:HunchSpot) {
+  const rng={s:(seed ^ Math.imul(room+1,0x9e3779b1))|0};
+  for(let i=0;i<=index;i++) next(rng);
+  return int(rng,-RULES.hunchSpread,RULES.hunchSpread);
+}
+
+export function advanceHunches(s:GameState,now:number,events:GameEvent[]) {
+  const batch=s.hunchBatch;
+  if(!batch) return;
+  const at=batch.at+RULES.hunchWindow;
+  if(now<at-1e-9) return;
+  if(!batch.result) {
+    const first=batch.spots[0];
+    const rng={s:s.seed ^ Math.imul(first.room+1,0x9e3779b1) ^ Math.imul(first.index+1,0x85ebca6b)};
+    const face=int(rng,1,RULES.dieSides);
+    const target=1+RULES.dieSides-Math.round(RULES.dieSides*RULES.hunchChance[s.hero.intuition]);
+    const reads=[];
+    for(const spot of batch.spots) {
+      const {index}=spot,r=s.rooms[spot.room],count=containerCount(r);
+      const need=target+hunchShift(s.seed,spot);
+      const reward=index===r.id%count || (index===0 && r.pouchCache) || (index===Math.min(1,count-1) && !!r.searchDraught);
+      const mark:Room['hunch']=face<need ? null : reward ? searchResult(s,r) : 'empty' as const;
+      const check={index,face,need,mark,at,rank:-1};
+      (r.containerChecks??=[]).push(check);
+      if(face>=need) {
+        const step=r.containerSteps[index],d=distanceToHero(s,r,step);
+        // A door may have shut again. Keep the admitted spot in the ripple.
+        const here=s.rooms[s.hero.at];
+        const fallback=Math.abs(left(r)+step-left(here)-heroFoot(s))+Math.abs(bottom(r)-bottom(here));
+        reads.push({check,distance:Number.isFinite(d)?d:fallback});
+      }
+    }
+    reads.sort((a,b)=>a.distance-b.distance).forEach(({check},i)=>check.rank=i);
+    batch.result={type:'hunchRoll',face,read:reads.length,total:batch.spots.length};
+    if(reads.length) practiseHunch(s);
+    events.push(batch.result);
+  }
+  const end=at+RULES.dieVerdict;
+  if(now>=end-1e-9) {
+    if(batch.waiting.length) s.hunchBatch={at:end,spots:batch.waiting,waiting:[]};
+    else delete s.hunchBatch;
+  }
 }
 
 export function arrive(s: GameState, room: Room, events: GameEvent[]) {
@@ -485,7 +534,6 @@ export function arrive(s: GameState, room: Room, events: GameEvent[]) {
   observe(s);
   if (!firstVisit) return;
   directionThought(s,room,events);
-  if(containerCount(room)) roomThought(s,room,events);
 }
 
 function directionThought(s:GameState,room:Room,events:GameEvent[]) {

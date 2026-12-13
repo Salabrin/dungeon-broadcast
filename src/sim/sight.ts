@@ -38,10 +38,14 @@ export function floorReach(s:GameState,at:number,foe:Foe,dir:number) {
 // The observer may look towards a climb from the floor. The target has
 // to be on its line. Through successive hatches the landings must coincide.
 export function lineDistance(s:GameState,g:Group,f=lead(g)) {
-  const a=s.rooms[g.at], b=s.rooms[s.hero.at], h=s.hero;
-  if(!f || a.sealed || b.sealed) return Infinity;
-  const x=foot(f),y=heroFoot(s);
-  if(!g.ladder && !h.ladder && a.row===b.row) {
+  return f ? distanceToHero(s,s.rooms[g.at],foot(f),g.ladder) : Infinity;
+}
+
+// A container and a foe on the same floor step have the same sight line.
+export function distanceToHero(s:GameState,a:Room,x:number,ladder?:Group['ladder']) {
+  const h=s.hero,b=s.rooms[h.at],y=heroFoot(s);
+  if(a.sealed || b.sealed) return Infinity;
+  if(!ladder && !h.ladder && a.row===b.row) {
     const dir=Math.sign(b.col-a.col);
     let distance=0, step=x;
     for(let r=a;r!==b;) {
@@ -58,10 +62,10 @@ export function lineDistance(s:GameState,g:Group,f=lead(g)) {
     if(!clear(e) || e?.kind!=='ladder' || s.rooms[l.to].sealed) return NaN;
     return bottom(r)+Math.sign(s.rooms[l.to].row-r.row)*l.rung;
   };
-  const gap=Math.abs(height(a,g.ladder)-height(b,h.ladder));
+  const gap=Math.abs(height(a,ladder)-height(b,h.ladder));
   if(!Number.isFinite(gap)) return Infinity;
   const dir=Math.sign(b.row-a.row);
-  const start=g.ladder?edgeStep(a,s.rooms[g.ladder.to]):undefined;
+  const start=ladder?edgeStep(a,s.rooms[ladder.to]):undefined;
   function aligned(r:Room,landing?:number):number {
     if(r===b) return landing===y ? 0 : Infinity;
     if(!dir) return Infinity;

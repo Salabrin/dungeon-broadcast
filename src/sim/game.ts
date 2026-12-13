@@ -3,7 +3,7 @@ import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from '
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
 import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obstacles';
-import { alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, clearThought } from './living';
+import { advanceHunches,scanHunches,alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, clearThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
 import { BOSS, ITEMS } from './content';
@@ -80,7 +80,7 @@ export function searchHunch(room:Room,index?:number) {
   if(room.searched) return null;
   if(room.containerChecks) {
     const opened=room.openOrder ?? Array.from({length:room.opened},(_,i)=>i);
-    const remaining=room.containerChecks.containers.filter(r=>!opened.includes(r.index));
+    const remaining=room.containerChecks.filter(r=>!opened.includes(r.index));
     if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
@@ -432,13 +432,17 @@ export function advance(s: GameState, seconds: number): GameEvent[] {
     const first = events.length;
     finishSwing(s,s.time,events);
     const inFight = fighting(s), walking=s.act.type==='walk';
+    const climbing=!!s.hero.ladder;
     tick(s, RULES.step, events);
+    if(climbing || s.hero.ladder) scanHunches(s);
+    advanceHunches(s,s.time,events);
     updateViewers(s, events, first, inFight, walking);
     if (!fighting(s) && (inFight || s.act.type==='ko')) releaseCrates(s);
   }
   s.carry=bank;
   const first=events.length;
   finishSwing(s,s.time+s.carry,events);
+  advanceHunches(s,s.time+s.carry,events);
   if(events.length>first) updateViewers(s,events,first,false,false,false);
   return events;
 }
@@ -453,7 +457,7 @@ function finishSwing(s:GameState,now:number,events:GameEvent[]) {
     edge.door.state=swing.method==='open'?'open':'shut';
     delete edge.door.attack;
     if(opened && group) alertRoom(s,swing.to,swing.blind || !group.estimate?'blind':'read');
-    observe(s);
+    observe(s,swing.end);
   }
   delete s.swing;
   if(s.act.type==='work') s.act={type:'idle'};
@@ -635,7 +639,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
             break;
           }
           delete h.ladder;
-          if(!onward) continue;
+          if(!onward) {scanHunches(s);continue;}
           stride={room:ladder.to,step:edgeStep(s.rooms[ladder.to],s.rooms[h.at]),units:climb(s.rooms[h.at],s.rooms[ladder.to])};
         } else {
           if(!h.stride && stride?.units===1) {
@@ -654,7 +658,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
             if(remaining-distance>1e-8) break;
             walkCost(s,Math.round(foot.travelled*1e9)/1e9,events);
             delete h.stride;
-            if(!onward) continue;
+            if(!onward) {scanHunches(s);continue;}
           }
           if(!stride){begin(s,act.after,events);break;}
         }
@@ -667,7 +671,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           if(group && !group.estimate) group.blindEntry=true;
           arrive(s,room,events);
           if(!group && room.knowledge!=='cleared') clearRoom(s,room,events);
-        }
+        } else scanHunches(s);
         for(const other of s.groups) if(!other.engaged && !other.retreating && inReach(s,other)<=RULES.engage)
           startEngagement(s,other,!!other.blindEntry,events);
       }

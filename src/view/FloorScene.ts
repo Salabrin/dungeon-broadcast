@@ -1,4 +1,4 @@
-import { createHunch, rippleOrder } from '../ui/hunch';
+import { createHunch } from '../ui/hunch';
 import { exhaustionBadge } from '../ui/exhaustion';
 import { createCrateLayer } from '../ui/gifts';
 import { Openings, breakthrough, fissure, fragments } from './cutStone';
@@ -245,7 +245,10 @@ export class FloorScene extends Phaser.Scene {
     this.art.begin();
     for (const room of s.rooms) {
       const view=roomView(room);
-      if (view.look==='dark' || room.sealed) continue;
+      if(room.sealed) continue;
+      // A line can reach the first containers before the room centre.
+      if(!view.contents && room.containerChecks) this.drawSearch(s,room,roomX(room),groundY(room),.6,true);
+      if(view.look==='dark') continue;
       const x=roomX(room), y=roomY(room), ground=groundY(room), W=roomWidth(room), H=roomHeight(room);
       const grey=view.look==='seen', cleared=room.knowledge==='cleared';
       const light=(cleared ? 1 : grey ? .6 : .57)*(view.look==='remembered' ? .82 : 1);
@@ -368,7 +371,7 @@ export class FloorScene extends Phaser.Scene {
     }
   }
 
-  private drawSearch(s:GameState,room:Room,x:number,ground:number,light:number) {
+  private drawSearch(s:GameState,room:Room,x:number,ground:number,light:number,spotsOnly=false) {
     const W=roomWidth(room),H=roomHeight(room);
     const hunch=searchHunch(room);
     const count=containerCount(room);
@@ -377,11 +380,9 @@ export class FloorScene extends Phaser.Scene {
       this.art.draw(key,cx,cy,light*alpha,angle,4,this.ink(key==='shimmer'?'draught-'+room.id:'clue-'+room.id+'-'+key+'-'+cx),!this.reducedMotion.matches);
       if(key!=='shimmer') this.things.push({key:'clue-'+room.id+'-'+key+'-'+cx,room:room.id,x:cx,y:cy,w:12,h:12,name:line,order});
     };
-    const checks=room.containerChecks;
-    const age=checks?s.time+s.carry-checks.at:Infinity;
-    const ripple=checks && !this.reducedMotion.matches && age<RULES.dieTumble+RULES.dieVerdict+.45
-      ?rippleOrder(room,checks):[];
     for(let i=0;i<count;i++) {
+      const check=room.containerChecks?.find(c=>c.index===i);
+      if(spotsOnly && !check) continue;
       const key=containerTypes[(room.id+i)%containerTypes.length]!;
       const opened=room.openOrder?room.openOrder.includes(i):i<room.opened, cx=x+stepX(room.containerSteps[i]!,room);
       this.things.push({key:'container-'+room.id+'-'+i,room:room.id,x:cx,y:ground-15,w:25,h:29,
@@ -389,9 +390,8 @@ export class FloorScene extends Phaser.Scene {
       this.occupied.push({x:cx,y:ground,halfWidth:16,height:31});
       const shake=s.act.type==='search' && s.hero.at===room.id && i===s.act.container ? Math.sin(s.act.t*21) : 0;
       let hunch=searchHunch(room,i);
-      const rank=ripple.indexOf(i);
-      if(!opened && rank>=0) {
-        const t=(age-RULES.dieTumble-.25-rank*RULES.dieRipple)/.45;
+      if(!opened && check && check.rank>=0 && !this.reducedMotion.matches) {
+        const t=(s.time+s.carry-check.at-.25-check.rank*RULES.dieRipple)/.45;
         if(t<0) hunch=null;
         else if(t<1) this.actors.lineStyle(2,0x58d68d,1-t).strokeCircle(cx,ground-15,9+22*t);
       }
@@ -400,6 +400,7 @@ export class FloorScene extends Phaser.Scene {
         addMark(hunch==='worth'?'glint':'web',cx,ground-31,living.thought[hunch],0,hunch==='worth'?pulse:1,{type:'search',room:room.id,container:i});
       }
     }
+    if(spotsOnly) return;
     if(!count) {
       const cx=x+stepX(room.containerSteps[0]!,room);
       if(!room.searched) this.art.draw('bare',cx,ground-5,light,0,3,this.ink('bare-'+room.id),!this.reducedMotion.matches);
@@ -662,10 +663,8 @@ export class FloorScene extends Phaser.Scene {
       this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - (exhausted(s) ? 58 : 74) * HERO_SCALE;
-    const room=s.rooms[h.at];
-    const age=room.containerChecks?s.time+s.carry-room.containerChecks.at:Infinity;
     const head=this.project({x:p.x,y:top});
-    this.hunch(room,age,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0),this.project(p).y);
+    this.hunch(s.hunchBatch,s.time+s.carry,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0),this.project(p).y);
     this.tired.display(exhausted(s));
     if(exhausted(s)) {
       const pos=this.project({x:p.x,y:top-3});

@@ -1,7 +1,7 @@
 import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { describe, expect, it } from 'vitest';
-import { grant, advance, arrive, check, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
+import { grant, advance, advanceHunches, containerCount, arrive, check, issue, neighbours, observe, perception, roomThought, RULES, type GameEvent } from '../src/sim';
 
 describe('a living floor', () => {
   it('holds a frozen sighting outside perception and remembers a scouted group at its next position', () => {
@@ -75,7 +75,7 @@ describe('a living floor', () => {
     g.foes.forEach(f=>f.step=5);g.stroll={to:2,next:1};
     expect(issue(s,{type:'search',room:2})).toBeNull();
     const events = advance(s,1);
-    expect(events.map(e => e.type)).toEqual(['alert','walkIn','hurt','viewers']);
+    expect(events.map(e => e.type)).toEqual(['alert','walkIn','hurt','hunchRoll','viewers']);
     expect(s.rooms[2]!.searched).toBe(false);
     expect(s.hero.searchUses).toBe(0);
     expect(s.act.type).toBe('fight');
@@ -102,6 +102,8 @@ describe('a living floor', () => {
         s.hero.at = room.id;room.containerSteps.fill(s.hero.step);
         room.knowledge = 'cleared';
         const events: GameEvent[] = [];
+        // Isolate this search from batches left by the previous room fixture.
+        delete s.hunchBatch;delete room.containerChecks;
         arrive(s, room, events);
         if (room.direction !== null) {
           directions++;
@@ -110,11 +112,14 @@ describe('a living floor', () => {
           arrive(s,room,once);
           expect(once).toEqual([]);
         }
-        if(!room.containerChecks) {events.length=0;roomThought(s,room,events);}
-        if(room.containerChecks){
-          const {containers:rolls,face}=room.containerChecks;
-          expect(events.filter(e=>e.type==='hunchRoll')).toEqual([{type:'hunchRoll',room:room.id,
-            face,read:rolls.filter(c=>face>=c.need).length,total:rolls.length}]);
+        events.length=0;
+        if(containerCount(room)){
+          const spots=s.hunchBatch!.spots;
+          advanceHunches(s,s.time+RULES.hunchWindow,events);
+          const rolls=room.containerChecks!,face=rolls[0].face;
+          expect(rolls).toHaveLength(containerCount(room));
+          const batch=spots.map(p=>s.rooms[p.room].containerChecks!.find(c=>c.index===p.index)!);
+          expect(events).toEqual([{type:'hunchRoll',face,read:batch.filter(c=>face>=c.need).length,total:batch.length}]);
           const won=room.searchRoll<RULES.searchChance[room.mark]+s.hero.searchSkill*RULES.searchSkillBonus;
           for(const {index,mark} of rolls){
             const reward=index===room.id%rolls.length || index===0 && room.pouchCache || index===1 && !!room.searchDraught;
@@ -126,6 +131,7 @@ describe('a living floor', () => {
           expect(advance(s,6)).toContainEqual({type:'searched',room:room.id,found:won});
           continue;
         }
+        roomThought(s,room,events);
         if (!room.hunch) { misses++; expect(events).toEqual([]); continue; }
         hits++;
         if (room.hunch === 'empty') s.hero.searchSkill = RULES.maxSearchSkill;
