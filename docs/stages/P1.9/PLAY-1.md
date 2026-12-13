@@ -1,0 +1,25 @@
+# P1.9 play notes 1 (Gilad, 2026-12-13, on the build `a388e4b`)
+
+His words, in full:
+
+> * Code numbers for find doesn't help me at all, we need a better way to show that in the overview
+> * The color coding is confusing, let's just do icons in the map key
+> * A long list of drop down filled with text boxes is bad DX, let's split it up into tabs by category and do some more research and thinking on the right UI component for each param
+> * Tapping a room in the overview should open the room settings and should allow me to further tap into an equipment type and edit that equipment type
+> * Should we do the next chunk before doing more work on this so we have the full feature set?
+
+Before that, the same day: "How do I open the dev menu?" The Dev button at the end of the footer line was too small to find.
+
+## How the planner read them
+
+1. The Finds layer writes "1F 0S 3C" on a room. Show what a room holds in a way that reads at a glance.
+2. The key shows coloured squares while the map draws icons, and rooms take colours from layers. Put the map's own icons in the key and stop making colour carry meaning by itself.
+3. The folding list of number boxes goes. Categories become tabs, and each kind of value gets a control that fits it. Research first.
+4. Pressing a room opens that room's settings (its kind), and from there a thing it holds can be opened and edited. That needs the equipment table in the tool.
+5. Read "the next chunk" as the second half of the workbench (enemies, equipment, character). Recommended to him: one mock with every category, then one build of the redesign and the tables together, then "what is in a room".
+
+Notes 2 and 3 were in the planner's first mock; the builder copied it faithfully.
+
+## What happens with them
+
+A new working mock and a research note come first; he comments on the mock; the brief follows his answers. Nothing is briefed from these notes yet.
