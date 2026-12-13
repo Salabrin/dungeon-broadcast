@@ -167,3 +167,4 @@ await import('./shot-line.mjs');
 await import('./shot-generator.mjs');
 await import('./shot-hunch.mjs');
 await import('./shot-workbench.mjs');
+await import('./shot-content.mjs');

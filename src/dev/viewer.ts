@@ -1,7 +1,8 @@
 import {generate,type Trace} from '../sim/floorgen';
 import {defaults,type FloorData} from '../sim/floorData';
 import {distances} from '../sim/geometry';
-import {camera,drawing,legend,type Floor} from './diagram';
+import {title} from './libraryContent';
+import {finds,camera,drawing,legend,type Floor} from './diagram';
 import {button,get,pressed} from './frame';
 import {nav,words as t,editor as e} from './words';
 import {resolveRoom,type Place} from './navigation';
@@ -52,8 +53,15 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
       for(let i=0;i<12;i++){
         const n=(seed-1+i)%2147483647+1,f=generate({s:n},data);
         const b=document.createElement('button');
-        b.innerHTML=`<svg viewBox="-1 -1 ${f.width+2} ${f.depth*4+2}">${drawing(f,[true])}</svg>
+        b.innerHTML=`<svg viewBox="-1 -1 ${f.width+2} ${f.depth*4+2}">${drawing(f,[true],-1,[],data.catalog)}</svg>
           <span>${nav.seed} ${n} · ${f.plan} · ${f.rooms.length} ${t.rooms}</span>`;
+        const s=place.sheet;
+        if(s&&data.catalog&&(s.category===2||s.category===3)){
+          const count=s.category===2?f.groups.reduce((n,g)=>n+g.foes.filter(x=>x.kind===s.key).length,0):
+            f.rooms.filter(r=>finds(r).includes(s.key)).length;
+          const note=document.createElement('small');
+          note.textContent=title(data.catalog,s)+' × '+count;b.querySelector('span')!.append(note);
+        }
         b.onclick=()=>navigate({view:0,seed:n,camera:undefined});g.append(b);
       }
       return;

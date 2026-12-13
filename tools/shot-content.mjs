@@ -66,6 +66,11 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
       await shot(i===2?'enemies':'items',null);
     }
     await click('#closeDrawer');
+    await click('[data-tab="1"]');
+    assert.equal(await p.$$eval('#gallery small',els=>els.length),12);
+    assert.equal(await text('#gallery small'),'Star × 1');
+    await shot('star-gallery','#gallery');
+    await click('[data-tab="0"]');
     await click('[data-where="5"]');
     await click('#inspection [data-item="custom1"]');
     assert.match(await text('#editing'),/Star/);
@@ -82,6 +87,9 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
       await p.type('#libraryQuery',q);await frames(p);
       await click('[data-action="'+a+'"]');
     };
+    await click('#browser');await click('[data-category="3"]');await p.type('#libraryQuery','ladle');
+    await click('[data-action="Delete"]');assert.match(await text('#exchange'),/Mara · starting weapon/);
+    await shot('weapon-use',null);await click('#exchange button[type=button]');await click('#closeDrawer');
     await action('rat','Duplicate');await type('#exchange input','Tiny');
     assert.match(await text('#message'),/every floor type at weight 1/);
     await shot('new-enemy','.top');

@@ -74,8 +74,8 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
   function copy(){
     const f=book.current(),raw=encode(saved(f),__BUILD__,book.content);
     const pending=preview(f)||book.pending.length>0;
-    dialog(w.copy,`${pending?`<p>${t.copyHint} ${book.pending.length?'Content drafts stay here.':''}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
-      preview(f)?t.saveFirst:undefined,()=>{change(()=>book.save());queueMicrotask(copy);});
+    dialog(w.copy,`${pending?`<p>${t.copyHint} ${book.pending.length?'Content drafts stay here. Save each on its own sheet.':''}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
+      preview(f)?t.saveFirst+(book.pending.length?' · floor only':''):undefined,()=>{change(()=>book.save());queueMicrotask(copy);});
     const area=box.querySelector('textarea')!,feedback=get('feedback');
     area.value=raw;area.select();feedback.textContent=w.manual;
     function write(){
@@ -117,11 +117,13 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     }
     if(!uses.length){change(()=>book.deleteThing(s));return;}
     const options=records(c).filter(r=>r.category===s.category&&r.key!==s.key&&r.key!==c.boss.kind&&
-      (enemy||c.items[r.key].slot===c.items[s.key].slot||!weapon&&c.items[r.key].tier>0));
+      (enemy||c.items[r.key].slot==='weapon'&&book.content.items[r.key].slot==='weapon'));
+    const choice=enemy||weapon?`<label>Replace with <select>${options.map(r=>'<option value="'+r.key+'">'+esc(title(c,r))+'</option>').join('')}</select></label>`:
+      '<p>Replace with a new draw from the remaining finds.</p>';
     dialog(w.remove+' '+name,`<ul>${uses.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
-      <label>Replace with <select>${options.map(r=>'<option value="'+r.key+'">'+esc(title(c,r))+'</option>').join('')}</select></label>
+      ${choice}
       <p>Rooms draw again on this seed. ${enemy?'The replacement keeps its weight, or returns to 1 if disabled.':'Finds are drawn by tier.'}</p>`,
-      w.remove,()=>{change(()=>book.deleteThing(s,box.querySelector('select')!.value));hide();});
+      w.remove,()=>{change(()=>book.deleteThing(s,box.querySelector('select')?.value));hide();});
   }
   const browse=browser(book,named,navigate,openSheet,manage);
   function render(){

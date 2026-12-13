@@ -9,7 +9,7 @@ import type {Cell} from '../sim/content';
 import {floorIcon} from '../ui/floorArt';
 import {esc} from './frame';
 import {fields,type Field} from './contentFields';
-import {changed,title} from './libraryContent';
+import {changed,title,canCopy} from './libraryContent';
 import type {Library} from './sets';
 import type {Sheet} from './navigation';
 import type {Metrics} from './census';
@@ -59,8 +59,9 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
     const progression=lines?`<p>Base + gain × level. ${mara?'Stamina gains start at level 2.':'Pairs share health and experience.'}</p>
       <table class="growth"><thead><tr><th>Level</th>${headings.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
       <tbody>${Array.from({length:max},(_,i)=>`<tr class="${level===i+1?'picked':''}"><th>${i+1}</th>${numbers(i+1).map(n=>'<td>'+n+'</td>').join('')}</tr>`).join('')}</tbody></table>`:'';
-    const stats=lines?numbers(level).map((n,i)=>stat(headings[i],n)).join(''):foe?[[t.base,1],[t.group,c.enemy.groupShare] as const].map(([label,share])=>{
-      const f=makeFoe(foe,level,Number(share),c);
+    const cases=[[t.base,1],[t.group,c.enemy.groupShare]] as const;
+    const stats=lines?numbers(level).map((n,i)=>stat(headings[i],n)).join(''):foe?cases.map(([label,share])=>{
+      const f=makeFoe(foe,level,share,c);
       return '<h3>'+label+'</h3>'+stat(t.hp,f.hp)+stat(t.atk,f.atk)+stat(t.xp,f.xp);
     }).join(''):stat(t.slot,item.slot)+stat(item.giftTier?'Gift tier':t.tier,item.giftTier??item.tier)+stat(t.cells,item.shape.length)+
       (item.uses?stat(t.uses,item.uses+level):'')+(item.restore?stat(t.restore,item.restore==='hp'?t.hp:t.stamina):'')+
@@ -79,6 +80,7 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       return control(f,dirty.includes(f.key),c);
     }).join('');
     const markup=`<div class="thingHead">${art?'<div class="portrait">'+art+'</div>':''}<h2>${esc(title(c,s))}</h2><button data-close>${t.close}</button></div>
+      ${item&&!canCopy(c,s)?'<small>Fixed find · no gear tier for a copy</small>':''}
       <div class="wb-row">${lines||foe?'Level':'Merge level'} <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
       <div class="stats">${stats}</div>
       <div id="sheetError" role="alert">${shapeError?'':esc(problem)}</div>

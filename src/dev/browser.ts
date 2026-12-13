@@ -3,10 +3,9 @@ import {drawEnemy} from './portraits';
 import {enemyById} from '../sim/catalog';
 import {floorIcon} from '../ui/floorArt';
 import {RULES} from '../sim/rules';
-import {changed} from './libraryContent';
 import {kinds} from '../sim/plans';
 import {icon} from './icons';
-import {canCopy,title,ref} from './libraryContent';
+import {canCopy,title,ref,changed} from './libraryContent';
 import {preview,type Library,type FloorType} from './sets';
 import type {Place,Sheet} from './navigation';
 import {button,get,input,esc,pressed} from './frame';
@@ -87,7 +86,7 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         cards.append(card);
       }
     }else{
-      const keys=[[],kinds.map(k=>k.name),[],[],['mara'],['enemy']][category];
+      const keys=category===1?kinds.map(k=>k.name):[category===4?'mara':'enemy'];
       for(const key of keys){
         const name=category>=2?title(book.live,ref(category,key)):key;
         if(!match(name))continue;
