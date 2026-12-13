@@ -87,7 +87,8 @@ await capture('p18-hunch',16,{v:15,state:createGame(1)},async({open,folder,summa
       const mid=.25+2.5*RULES.dieRipple;
       await step(mid);
       if(sample===hall && !reduced) {
-        assert.equal((await marks()).length,3);
+        const midMarks=await marks();
+        assert.deepEqual(midMarks.map(key=>key.split('-')[2]),['web','glint','web']);
         await snap('ripple');
       }
       await step(RULES.dieVerdict-mid-.01);assert.ok(await p.$(die));
