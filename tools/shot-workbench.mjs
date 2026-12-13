@@ -95,10 +95,14 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.equal(await text('#changed'),'0 unsaved · 1 changed · 0 problems');
     assert.equal(await count('#sections [data-id]'),341);
     await census(game,game);
+    assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
+    assert.equal(await count('#diagram .roomMark'),f.rooms.length);
+    assert.equal(await count('#legend .roomIcon'),defaults.kinds.length);
     await shot('01-open');
     await key('Escape');assert.equal(await count('#workbench[open]'),1);
     await key('b');assert.equal(await count('.typeCard'),2);
     assert.equal(await count('.typeCard:first-child button:disabled'),2);
+    assert.match(await text('.typeCard:nth-child(2)'),/Different from the game/);
     await click(choose(2,1));
     assert.equal(await value(plan+number),'2');
     await click('#past');await click('#next');await click('#prev');
@@ -131,7 +135,12 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     }
     for(let i=0;i<6;i++) {
       const sel='[data-layer="'+i+'"]';
-      await click(sel);await shot('04-layer-'+i);await click(sel);
+      await click(sel);
+      if(i===1||i===5){
+        const numbers=await page.$$eval('#diagram text',els=>els.filter(e=>/^L\d|\d′/.test(e.textContent)).length);
+        assert.equal(numbers,f.rooms.length);
+      }
+      await shot('04-layer-'+i);await click(sel);
     }
     await focus('[data-layer="5"]');await key('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'diagram');await key('ArrowRight');await click('#fit');
     for(const [id,source] of [[cast.id,'Weighted cast'],[0,'Required by count']]){
@@ -148,6 +157,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     for(let i=0;i<5;i++){
       await click('[data-total="'+i+'"]');
       assert.equal(await count('#tree button'),await count('#diagram .match'));
+      if(i===1)await shot('07-total');
     }
     await click('#floorType');await key('/');await page.keyboard.type('bunk room');
     assert.equal(await count('#tree button:not([hidden])'),3);
@@ -192,6 +202,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
     assert.equal(await value(low+number),'20');
     assert.deepEqual((await stored()).recovery,{});
+    assert.match(await text('#changed'),/1 problem$/);
     await shot('09-error','#rail');await click('#changed');await shot('09-problem');
     await click('#status .wb-row button:first-child');
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
@@ -201,11 +212,12 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await page.waitForSelector(plan+'.dirty');
     assert.match(await text('#state'),/Preview/);
     assert.deepEqual((await stored()).saved[2].changes,{});
-    await ready();await shot('10-weight-unsaved','#rail');
+    await ready();await shot('10-weight-unsaved','#rail');await click('#next');
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__game&&document.querySelector('#map canvas'));
     await page.evaluate(()=>location.hash='dev');await page.waitForSelector('#workbench[open]');
     await page.evaluate(()=>location.hash='debug');
+    assert.equal(await value('#seed'),'13');await click('#prev');
     assert.match(await text('#state'),/Preview/);assert.equal(await value(plan+number),'2');
     await click('#discard');assert.equal(await value(plan+number),'1');
     await key('z','Control');await key('s','Control');
@@ -243,8 +255,12 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await shot('11-long-name','#outline');await click('#undo');
     const category=i=>'[data-category="'+i+'"]';
     const stats=()=>page.$$eval('.stats strong',els=>els.map(e=>e.textContent));
+    await click('#browser');
     for(const i of [1,2,3,4]){
-      await click('#browser');await click(category(i));await click('#cards button:first-child');
+      await click(category(i));await click('#cards button:first-child');
+      assert.equal(await text('#editing'),"Read only · from the game's code");
+      assert.equal(await count('#saveRow[hidden]'),1);
+      assert.equal(await count('#drawer:not([hidden])'),1);
       assert.match(await text('#inspection'),/From the game's code. Editable in a later build./);
       if(i===2){
         await focus('#sheetLevel');await key('End');
@@ -252,6 +268,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
           const f=makeFoe(FOES[0],2,k);return [f.hp,f.atk,f.xp].map(String);
         });
         assert.deepEqual((await stats()).slice(0,6),expected);await shot('11-enemy','#rail');
+        await click('#cards button:nth-child(2)');assert.equal(await text('#inspection h2'),FOES[1].kind);
       }
       if(i===3){
         await focus('#sheetLevel');await key('End');
@@ -263,8 +280,10 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
         assert.equal((await stats())[0],String(maxHp(RULES.maxLevel)));await shot('11-mara','#rail');
       }
       await click('#past');
+      assert.equal(await count('#saveRow[hidden]'),0);
+      assert.equal(await count('#drawer:not([hidden])'),1);
     }
-    await click('#browser');await click(category(0));await click(choose(1,1));
+    await click(category(0));await click(choose(1,1));
     await click(pick(5));await click('#crumb');await click('#fit');
     for(const attr of ['foe','item']){
       await click('#inspection [data-'+attr+']');await page.waitForSelector('#sheetLevel');

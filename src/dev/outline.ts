@@ -5,11 +5,7 @@ import {button,get,input,pressed} from './frame';
 import type {Place} from './navigation';
 import {editor as t,words} from './words';
 
-const icons:Record<string,string>={
-  'start room':'↦','gate hall':'♜','sealed room':'⊠','store room':'▤',shaft:'⇳','bunk room':'▥',closet:'▯',
-  kitchen:'♨',workshop:'⚒','dining hall':'♧','great hall':'♛',pantry:'≣',cells:'▥','guard post':'♜',cistern:'◉',crawlspace:'▬'
-};
-export const icon=(name:string)=>icons[name]??'□';
+import {icon} from './icons';
 
 export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>void){
   get('outline').innerHTML=`<button id="floorType"></button>

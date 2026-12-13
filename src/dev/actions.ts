@@ -84,9 +84,14 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const changes=book.types.flatMap(f=>Object.keys(f.draft).map(id=>({f,id})));
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
     const count=problems.length+Number(!!book.problem);
-    button('changed').textContent=`${pending.length} ${t.unsaved} · ${changes.length} ${ui.changed} · ${count} ${t.problems}`;
+    button('changed').textContent=`${pending.length} ${t.unsaved} · ${changes.length} ${ui.changed} · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!pending.length||!!count);
-    if(!drawer.hidden)browse.render();
+    if(!drawer.hidden){
+      const focused=drawer.contains(document.activeElement)?document.activeElement:null;
+      const index=Array.from(get('cards').querySelectorAll('button')).findIndex(b=>b===focused);
+      browse.render();
+      if(index>=0)get('cards').querySelectorAll('button')[index]?.focus({preventScroll:true});
+    }
     if(status.hidden)return;
     status.replaceChildren();
     function heading(title:string,n:number){
@@ -104,7 +109,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       });
       return {line,add};
     }
-    heading(t.problems,count);if(book.problem)status.append(book.problem);
+    heading(count===1?t.problem:t.problems,count);if(book.problem)status.append(book.problem);
     for(const {f,id,msg} of problems){
       const {line,add}=row(f,id);
       line.append(msg);

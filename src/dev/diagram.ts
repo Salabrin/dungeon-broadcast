@@ -2,22 +2,19 @@ import {left,top,width,bottom,distances,other,way} from '../sim/geometry';
 import {containerCount} from '../sim/positions';
 import type {generate,Trace} from '../sim/floorgen';
 import type {Edge,Room} from '../sim/types';
+import {art,icon} from './icons';
+import {kinds} from '../sim/plans';
 import {ITEM} from '../ui/strings';
 import type {Position} from './navigation';
 import {editor as e,words as t} from './words';
 
 export type Floor=ReturnType<typeof generate>;
-const colors:Record<string,string>={
-  'start room':'#146b64','gate hall':'#93404a','sealed room':'#634481','store room':'#2e5983',
-  shaft:'#293448','bunk room':'#735632',closet:'#735632',kitchen:'#286052',workshop:'#286052',
-  'dining hall':'#826038','great hall':'#826038',pantry:'#315e87',cells:'#653c5e','guard post':'#653c5e',cistern:'#306276'
-};
 const x=(r:Room)=>left(r)+width(r)/2, y=(r:Room)=>(top(r)+bottom(r))/2;
 const wayColor=['#cdd7e7','#57dfcb','#ffd16e','#8bb9ff','#c092ff','#ff7474','#d39665','#fa8ddb','#d5abff'];
 const glyph=(idx:number)=>idx===7?'M-.8 0H-.3M.3 0H.8':idx===6?'M-.7 .6L0-.6L.7 .6Z':idx===8?'M-.6-.6L.6 .6M.6-.6L-.6 .6':
     ['M-1 0H1','M-1 .6H-.3V0H.3V-.6H1','M-.5-1V1M.5-1V1M-.5 0H.5M-.5 .6H.5',
       'M-1 0H1M0-1V1M-.45-.6H.45M-.45 .6H.45','M-1 0H1M-.4-.4L0 0L-.4 .4'][idx];
-export const legend=t.legend.map((label,i)=>`<span><svg viewBox="-1.4 -1.4 2.8 2.8" width="18" height="18">${i===5?'<circle r=".5" fill="#ff7474"/>':`<path d="${glyph(i)}" fill="none" stroke="${wayColor[i]}" stroke-width=".28"/>`}</svg> ${label}</span>`).join('')+`<span>◆ ${t.supplies}</span><span>▣ ${t.containers}</span>`;
+export const legend=kinds.map(k=>`<span>${icon(k.name)}${k.name}</span>`).join('')+'<hr>'+t.legend.map((label,i)=>`<span><svg viewBox="-1.4 -1.4 2.8 2.8" width="18" height="18">${i===5?'<circle r=".5" fill="#ff7474"/>':`<path d="${glyph(i)}" fill="none" stroke="${wayColor[i]}" stroke-width=".28"/>`}</svg> ${label}</span>`).join('')+`<span>◆ ${t.supplies}</span><span>▣ ${t.containers}</span>`;
 function landing(a:Room,b:Room) {
   const horizontal=top(a)===bottom(b)||bottom(a)===top(b);
   const cx=horizontal?Math.max(left(a),left(b))+2:Math.max(left(a),left(b));
@@ -48,19 +45,24 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
     return [cx+','+cy,center];
   });
   const boxes=f.rooms.map(r=>{
-    const fill=levels?`hsl(${204-22*r.level} 46% 31%)`:names?colors[r.name]??'#39465e':'#344158';
+    const fill=levels?`hsl(${204-22*r.level} 46% 31%)`:distance?`hsl(209 38% ${Math.max(17,42-routes[r.id].distance/8)}%)`:'#2a384c';
     return `<rect data-room="${r.id}" ${selected===r.id?'data-selected="true"':''} class="${highlight.includes(r.id)?'match':''}" x="${left(r)+.14}" y="${top(r)+.14}" width="${width(r)-.28}" height="${bottom(r)-top(r)-.28}"
-      fill="${fill}" stroke="${selected===r.id?'#ffcb58':r.sealed?'#d5abff':'#66748b'}" stroke-width="${selected===r.id?.38:.09}"/>`;
+      fill="${fill}" stroke="${selected===r.id?'#ffcb58':'#66748b'}" stroke-width="${selected===r.id?.38:.09}"/>`;
   }).join('');
   const labels=f.rooms.map(r=>{
     const stats=[levels?'L'+r.level:'',distance?routes[r.id].distance+'′':''].filter(Boolean);
     const counts=loot?[...finds(r).map(k=>ITEM[k]),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
-    const lines=[names?r.name:'',stats.join(' · '),...(enemies?foes(f,r.id):[]),counts].filter(Boolean);
+    const lines=[stats.join(' · '),...(enemies?foes(f,r.id):[]),counts].filter(Boolean);
     const shaft=width(r)===4;
-    const w=shaft?bottom(r)-top(r):width(r), h=shaft?4:bottom(r)-top(r);
-    const size=Math.min(1.58,(w-1.6)/(.57*Math.max(...lines.map(l=>l.length),1)),(h-.65)/(lines.length*1.15));
-    return `<g transform="translate(${x(r)} ${y(r)}) rotate(${shaft?-90:0})" font-size="${size}">`+
-      lines.map((l,i)=>`<text y="${(i-(lines.length-1)/2)*size*1.14}">${l}</text>`).join('')+'</g>';
+    const w=(shaft?bottom(r)-top(r):width(r))-1.5,h=(shaft?4:bottom(r)-top(r))-.6;
+    const head=names?Math.min(3.1,h/(1+lines.length*.65),w):0;
+    const size=Math.min(1.6,w/(.57*Math.max(...lines.map(l=>l.length),1)),(h-head)/(lines.length*1.15));
+    const nameSize=Math.min(1.55,w/(.57*r.name.length),h/2.5);
+    const block=head+size*lines.length*1.15;
+    const label=names&&!lines.length?`<text class="roomName" data-size="${nameSize}" font-size="${nameSize}" y="${Math.min(head*.44,h*.30)}">${r.name}</text>`:'';
+    const drawing=names?`<g class="roomMark" color="#e6effc" transform="translate(0 ${(head-block)/2}) scale(${head/20}) rotate(${shaft?90:0}) translate(-10 -10)">${art(r.name)}</g>`:'';
+    return `<g transform="translate(${x(r)} ${y(r)}) rotate(${shaft?-90:0})" font-size="${size}">${drawing}${label}`+
+      lines.map((l,i)=>`<text y="${head-block/2+(i+.5)*size*1.15}">${l}</text>`).join('')+'</g>';
   }).join('');
   return boxes+'<g pointer-events="none">'+
     (walk?'<polyline points="'+walkPoints.join(' ')+'" stroke="#ffce56" stroke-width=".52" fill="none"/>':'')+
@@ -92,6 +94,11 @@ export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=
   const paint=()=>{
     const a=svg.clientWidth/scale,b=svg.clientHeight/scale;
     svg.setAttribute('viewBox',[cx-a/2,cy-b/2,a,b].join(' '));
+    svg.querySelectorAll<SVGTextElement>('.roomName').forEach(label=>{
+      const visible=Number(label.dataset.size)*scale>=10;
+      label.style.display=visible?'inline':'none';
+      label.previousElementSibling!.setAttribute('style',visible?'translate:0 -0.78px;scale:.68':'');
+    });
     const box=svg.querySelector('[data-selected]')?.getBoundingClientRect();
     if(box){
       const bounds=svg.getBoundingClientRect();

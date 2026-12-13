@@ -31,7 +31,7 @@ export const frame=`
     <div id="identity">
       <div><b>${e.viewing}</b> <span id="viewing"></span></div>
       <div><b>${e.editing}</b> <strong id="editing"></strong></div>
-      <div class="wb-row"><button id="save" class="primary" title="Ctrl S">${e.save}</button>
+      <div id="saveRow" class="wb-row"><button id="save" class="primary" title="Ctrl S">${e.save}</button>
         <button id="saveAs">${e.saveAs}…</button><button id="discard">${e.discard}</button></div>
       <div id="state"></div>
     </div>

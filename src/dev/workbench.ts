@@ -47,6 +47,8 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   let loc:Place={owner:book.current().id,seed,pass:3,view:0,layers:[true,false,false,false,false,false],query:'',total:-1,filter:''};
   const key='floor-editor-location';
   try {
+    const kept=Number(sessionStorage.getItem('floor-editor-seed'));
+    if(Number.isInteger(kept)&&kept>=1&&kept<=2147483647)loc.seed=kept;
     const previous=JSON.parse(sessionStorage.getItem(key)??'null');
     sessionStorage.removeItem(key);
     if(sessionStorage.getItem('dungeon-broadcast-tuned-v1')&&previous&&book.types.some(f=>f.id===previous.owner)){
@@ -92,16 +94,18 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     loc=target;issues.clear();render();
   }
   function navigate(patch:Partial<Place>,frameRoom=false){
-    remember();history.visit(loc);
+    remember();if(!patch.sheet||!loc.sheet)history.visit(loc);
     loc={...loc,...patch};
-    book.use(loc.owner);menu.hide();
+    book.use(loc.owner);
+    if(!patch.sheet)menu.hide();
     render(frameRoom);get('groups').scrollTop=0;
+    if(patch.sheet&&window.innerWidth<1280)get('rail').scrollIntoView({block:'start'});
   }
   function travel(back=true){
     remember();const target=history.travel(loc,back);if(!target)return;
     const absent=!book.types.some(f=>f.id===target.owner);
     loc=target;if(absent)loc.owner=0;
-    book.use(loc.owner);menu.hide();render();
+    book.use(loc.owner);render();get('groups').scrollTop=0;
     if(absent)get('message').textContent=t.missing+' '+get('message').textContent;
   }
   function select(id:number){
@@ -124,10 +128,12 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     get('message').textContent=message||book.problem;
     get('owner').textContent=f.name;
     input('seed').value=String(loc.seed);
+    try{sessionStorage.setItem('floor-editor-seed',String(loc.seed));}catch{/* Keep the seed in memory. */}
     button('crumb').hidden=!r;get('crumb').textContent=name;
     get('viewing').textContent=[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
     get('viewing').dataset.room=r?String(r.id):'';
-    get('editing').textContent=f.name;
+    get('editing').textContent=loc.sheet?t.sheet:f.name;
+    get('saveRow').hidden=get('state').hidden=!!loc.sheet;
     get('state').textContent=[preview(f)?t.draft:book.problem||t.saved,Object.keys(f.draft).length?t.different:t.same].join(' · ');
     button('save').disabled=button('discard').disabled=!preview(f);
     button('past').disabled=!history.canBack;button('future').disabled=!history.canForward;
@@ -169,7 +175,8 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     } else if(ev.altKey&&['arrowleft','arrowright'].includes(k)){
       ev.preventDefault();travel(k==='arrowleft');
     } else if(ev.ctrlKey&&k==='s'){
-      ev.preventDefault();if(typing(ev.target))(ev.target as HTMLElement).blur();button('save').click();
+      ev.preventDefault();if(loc.sheet)return;
+      if(typing(ev.target))(ev.target as HTMLElement).blur();button('save').click();
     } else if(ev.ctrlKey&&k==='z'){
       ev.preventDefault();undo(!ev.shiftKey);
     } else if(!typing(ev.target)&&!ev.ctrlKey&&!ev.altKey){

@@ -1,7 +1,7 @@
 import {kinds} from '../sim/plans';
 import {ITEMS} from '../sim/content';
 import {ITEM} from '../ui/strings';
-import {icon} from './outline';
+import {icon} from './icons';
 import {enemies} from './sheets';
 import {preview,type Library,type FloorType} from './sets';
 import type {Place,Sheet} from './navigation';
@@ -30,7 +30,7 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
       for(const f of book.types.filter(f=>match(f.name))){
         const card=document.createElement('div');card.className='typeCard';
         card.classList.toggle('active',book.current()===f);
-        card.innerHTML=`<b>${esc(f.name)}</b><small>${preview(f)?t.draft:book.problem||t.saved}</small>`;
+        card.innerHTML=`<b>${esc(f.name)}</b><small>${preview(f)?t.draft:book.problem||t.saved}${Object.keys(f.draft).length?' · '+t.different:''}</small>`;
         for(const action of [t.use,w.duplicate,w.rename,w.remove]){
           const b=document.createElement('button');b.textContent=action;
           b.disabled=!f.id&&(action===w.rename||action===w.remove);
@@ -45,7 +45,8 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         const name=category===3?ITEM[key]:key;
         if(!match(name))continue;
         const b=document.createElement('button');
-        b.textContent=(category===1?icon(key)+' ':'')+name;
+        if(category===1)b.innerHTML=icon(key);
+        b.append(name);
         b.onclick=()=>open({category,key,level:category===3?0:1});cards.append(b);
       }
     }

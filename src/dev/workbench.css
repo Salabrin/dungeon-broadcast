@@ -145,3 +145,12 @@
   #workbench #gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   #workbench #status{right:0}
 }
+#workbench .roomIcon{display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;flex:none}
+#workbench .roomName{display:none}
+#workbench .legend{max-height:calc(100% - 48px);overflow:auto;gap:9px 16px}
+#workbench .legend hr{width:100%;margin:0;border:0;border-top:1px solid var(--edge)}
+#workbench .legend span{min-width:112px}
+@media(max-width:1279px){
+  #workbench:has(#saveRow[hidden]) #drawer{max-height:36vh}
+  #workbench:has(#saveRow[hidden]) #rail{height:62vh}
+}
