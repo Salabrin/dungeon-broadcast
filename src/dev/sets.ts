@@ -1,69 +1,81 @@
-import {encode,decode,type Preset} from './exchange';
-import {apply,type Changes} from './tuning';
-import {sets as t,ui} from './words';
+import {apply,original,type Changes} from './tuning';
+import type {Setting} from './words';
+import {ui,sets} from './words';
+import type {Preset} from './exchange';
 
-declare const __BUILD__:string;
-const key='floor-workbench-v1';
-export function library(host:HTMLElement,transfer:HTMLElement,load:(c:Changes)=>void) {
-  host.innerHTML=`<select aria-label="${t.name}"></select><button>${t.duplicate}</button>
-    <button>${t.rename}</button><button>${t.remove}</button><small></small>`;
-  transfer.innerHTML=`<button>${t.copy}</button><button>${t.paste}</button>`;
-  const [copy,paste]=transfer.querySelectorAll('button');
-  const select=host.querySelector('select')!,[duplicate,rename,remove]=host.querySelectorAll('button'),status=host.querySelector('small')!;
-  const all:Preset[]=[{name:ui.defaults,changes:{}}];
-  let index=0;
+export interface FloorType extends Preset {id:number; draft:Changes}
+export interface Book {types:FloorType[];active:number}
+const standard=():FloorType=>({name:ui.defaults,id:0,changes:{},draft:{}});
+const read=(s:Preset,id:number,draft=s.changes):FloorType=>({
+  id,name:id?String(s.name):ui.defaults,changes:apply(s.changes).changes,draft:apply(draft).changes
+});
+export const differences=(f:FloorType)=>[...new Set([...Object.keys(f.changes),...Object.keys(f.draft)])]
+  .filter(k=>f.changes[k]!==f.draft[k]);
+export const preview=(f:FloorType)=>differences(f).length>0;
+export const saved=(f:FloorType):Preset=>({name:f.name,changes:{...f.changes}});
+const key='floor-workbench-v2';
+type StoragePort=Pick<Storage,'getItem'|'setItem'>;
+
+// One atomic write. Only recovery contains unsaved edits. P1.9's library stays intact.
+export function library(storage:StoragePort) {
+  let book:Book={types:[standard()],active:0},problem='',next=1;
   try {
-    const saved=JSON.parse(localStorage.getItem(key)??'null');
-    if(saved) {
-      for(const set of saved.sets) all.push({name:String(set.name),changes:apply(set.changes).changes});
-      if(Number.isInteger(saved.index)&&all[saved.index]) index=saved.index;
+    const data=JSON.parse(storage.getItem(key)??'null');
+    if(data) {
+      const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,data.recovery[s.id]));
+      if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||
+        new Set(types.map(f=>f.id)).size!==types.length) throw Error();
+      book={types,active:types.some(f=>f.id===data.active)?data.active:0};
+    } else {
+      const old=JSON.parse(storage.getItem('floor-workbench-v1')??'null');
+      if(old) {
+        const types=[standard(),...old.sets.map((s:Preset,i:number)=>read(s,i+1))];
+        book={types,active:types[old.index]?.id??0};
+      }
     }
-  } catch {status.textContent=t.bad;}
-  const current=()=>all[index];
-  function refresh() {
-    select.replaceChildren(...all.map((s,i)=>new Option(s.name,String(i))));
-    select.selectedIndex=index;
-    rename.disabled=remove.disabled=!index;
-    try {localStorage.setItem(key,JSON.stringify({sets:all.slice(1),index}));}
-    catch {status.textContent=t.storage;}
+    next=1+Math.max(...book.types.map(f=>f.id));
+  } catch {problem=sets.bad;}
+  function persist() {
+    if(problem===sets.bad) return;
+    try {
+      storage.setItem(key,JSON.stringify({active:book.active,
+        saved:book.types.map(({id,name,changes})=>({id,name,changes})),
+        recovery:Object.fromEntries(book.types.filter(preview).map(f=>[f.id,f.draft]))}));
+      problem='';
+    } catch {problem=sets.storage;}
   }
-  function save(changes:Changes) {
-    if(!index && Object.keys(changes).length) index=all.push({name:t.scratch+' '+all.length,changes})-1;
-    else if(index) current().changes=changes;
-    refresh();
+  const past:Book[]=[],future:Book[]=[];
+  const current=()=>book.types.find(f=>f.id===book.active)!;
+  function commit(after:Book) {
+    past.push(book);if(past.length>100) past.shift();
+    future.length=0;book=after;persist();
   }
-  const box=document.createElement('dialog');
-  box.id='exchange';host.closest('dialog')!.append(box);
-  function form(title:string,text:string,action:string,ok?:(text:string)=>void,short=false) {
-    box.innerHTML=`<h2>${title}</h2>${short?'<input maxlength="60">':'<textarea spellcheck="false"></textarea>'}
-      <p></p><div class="wb-row"><button>${t.close}</button>${ok?'<button>'+action+'</button>':''}</div>`;
-    const input=box.querySelector('input,textarea') as HTMLInputElement|HTMLTextAreaElement;
-    input.value=text;
-    const [cancel,submit]=box.querySelectorAll('button');
-    cancel.onclick=()=>box.close();
-    if(ok) submit.onclick=()=>{
-      try {ok(input.value.trim());box.close();}
-      catch(e) {box.querySelector('p')!.textContent=(e as Error).message;}
-    };
-    box.showModal();input.select();
-    return box.querySelector('p')!;
+  function update(f:FloorType) {
+    commit({...book,types:book.types.map(x=>x.id===f.id?f:x)});
   }
-  function add(set:Preset) {index=all.push(set)-1;load(set.changes);}
-  duplicate.onclick=()=>add({name:current().name+' '+t.copyName,changes:{...current().changes}});
-  rename.onclick=()=>form(t.name,current().name,t.ok,name=>{
-    if(!name) throw Error(t.name);
-    current().name=name;refresh();
-  },true);
-  remove.onclick=()=>{
-    const msg=form(t.removeAsk,current().name,t.remove,()=>{all.splice(index,1);index=0;load({});},true);
-    msg.previousElementSibling!.setAttribute('readonly','');
+  function create(name:string,changes:Changes,restore=false) {
+    const f=read({name,changes},next++);
+    const types=book.types.map(x=>restore&&x.id===book.active?{...x,draft:x.changes}:x);
+    commit({types:[...types,f],active:f.id});
+  }
+  function travel(from:Book[],to:Book[]) {
+    const target=from.pop();if(!target) return;
+    to.push(book);book=target;persist();
+  }
+  return {
+    current,get types(){return book.types;},get problem(){return problem;},
+    use(id:number){if(book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},
+    edit(id:string,value:Setting){
+      const f=current(),draft=apply({...f.draft,[id]:value}).changes;
+      if((f.draft[id]??original(id))!==value) update({...f,draft});
+    },
+    save(f=current()){if(preview(f))update({...f,changes:f.draft});},
+    discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
+    create,saveAs(name:string){create(name,current().draft,true);},
+    rename(f:FloorType,name:string){if(f.id&&name!==f.name) update({...f,name});},
+    remove(f:FloorType){if(f.id)commit({types:book.types.filter(x=>x.id!==f.id),active:f.id===book.active?0:book.active});},
+    undo:()=>travel(past,future),redo:()=>travel(future,past),
+    get canUndo(){return !!past.length;},get canRedo(){return !!future.length;}
   };
-  select.onchange=()=>{index=select.selectedIndex;load(current().changes);};
-  copy.onclick=()=>{
-    const text=encode(current(),__BUILD__),msg=form(t.copy,text,'');
-    msg.textContent=t.manual;
-    navigator.clipboard?.writeText(text).then(()=>msg.textContent=t.copied,()=>msg.textContent=t.manual);
-  };
-  paste.onclick=()=>{form(t.paste,'',t.create,text=>add(decode(text))).textContent=t.reading;};
-  return {current,save};
 }
+export type Library=ReturnType<typeof library>;

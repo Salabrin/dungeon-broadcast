@@ -6,7 +6,7 @@ export interface Description {
   min:number; max:number; step:number; choices?:Setting[]; row?:string;
 }
 export const descriptions:Description[]=[];
-export const kindsGroup='Room kinds',pairsGroup='Neighbour rules';
+export const kindsGroup='Room types',pairsGroup='Neighbour rules';
 let group='Building';
 function add(id:string,label:string,help:string,max=100,min=0,step=1,unit='weight',row?:string,choices?:Setting[]) {
   descriptions.push({id,label,group,help,min,max,step,unit,row,choices});
@@ -27,8 +27,8 @@ add('shortcutSaving','Shortcut threshold','A hidden way must bypass more than th
 d.passageNeeds.forEach((_,i)=>add('passageNeeds.'+i,'Hidden passage '+(i+1),'Perception needed to discover it.',10,0,1,'perception'));
 d.pack.ways.forEach(({give},i)=>add('pack.ways.'+i+'.weight',give,'Chance to keep a matching connection as a candidate.',1,0,.05,'chance'));
 
-group='Weight words';
-for(const word in d.weights) add('weights.'+word,word,'Relative weight of room kinds using this word.',50,0,.1);
+group='Room frequency';
+for(const word in d.weights) add('weights.'+word,word,'Relative weight of room types using this word.',50,0,.1);
 
 group=kindsGroup;
 d.kinds.forEach((k,i)=>{
@@ -50,7 +50,7 @@ const outcomes:Record<string,[string,number,number,string]>={
 };
 const labels:Record<string,string>={
   shaft:'Include shaft',mirror:'Mirror floor',top:'Rock above stack',extra:'Extra opening',
-  start:'Room starts with',enemy:'Group kind',bonusFind:'Bonus find',bonusSupplies:'Bonus supplies',
+  start:'Room starts with',enemy:'Group enemy',bonusFind:'Bonus find',bonusSupplies:'Bonus supplies',
   mark:'Room clutter',draught:'Draught type',loot:'Loose draught',search:'Hidden draught',shut:'Shut door',hatch:'Shut hatch'
 };
 function table(prefix:string,key:string,entries:readonly {give:unknown;weight:number}[]) {
@@ -62,10 +62,10 @@ function table(prefix:string,key:string,entries:readonly {give:unknown;weight:nu
     add(base+'weight',label+(outcome?' weight':''),'Relative chance among eligible '+(outcome?.[0]??labels[key]).toLowerCase()+' entries.',100,0,typeof give==='boolean'?.01:1);
   });
 }
-group='Packing';
+group='Building layout';
 for(const [key,entries] of Object.entries(d.pack)) if(key!=='ways') table('pack.',key,entries);
 d.plans.forEach(({give:p},i)=>{
-  group='Plan · '+p.name;
+  group='Layout · '+p.name;
   for(const [key,entries] of Object.entries(p)) if(typeof entries!=='string') table('plans.'+i+'.give.',key,entries);
 });
 group='Room contents';
@@ -86,39 +86,63 @@ export const noFloor='No valid building within the attempt limit';
 
 
 export const words={
-  layers:['Room kinds','Levels','Enemies','Finds','Gate walk','Distance'],
+  layers:['Room types','Levels','Enemies','Finds','Gate walk','Distance'],
   legend:['Door','Stairs','Hatch & ladder','Wall ladder','Shaft','Shut','Rubble','Hidden','Sealed'],
   source:{cast:'Weighted cast',count:'Required by count',shaft:'Reserved shaft',fallback:'Fallback'},
   inspect:'Select a room for its contents, connections and casting weights. Drag to move · wheel or pinch to zoom.',
   steps:'steps',storey:'storey',storeys:'storeys',level:'Level',containers:'containers',supplies:'supplies',rooms:'rooms',
   walk:'steps to gate',attempt:'try',tries:'tries',emergency:'Emergency floor',joins:'Connects to',why:'Why this room',holds:'Contents',
   hidden:'hidden',sealed:'sealed',shut:'shut',rubble:'rubble',fit:'Fit',pouch:'pouch',none:'None',
-  find:'F',supply:'S',container:'C',key:'F finds · S supplies · C containers',
+  key:'Key',find:'Find',supply:'Supply',container:'Container',
 };
 
 
 export const ui={
-  dev:'Dev',title:'Floor workbench',back:'Back to game',reset:'Reset all',was:'was',changed:'changed',resetOne:'Reset',
-  search:'Find a value, room or rule…',defaults:"The game’s defaults",none:'No matching values',
-  edit:'Changes make a new set automatically.',tune:'Tune',yes:'Yes',no:'No'
+  dev:'Dev',title:'Floor workbench',back:'Back to the game',reset:'Reset all',was:'was',changed:'changed',resetOne:'Reset',
+  search:'Find a value, room or rule…',defaults:'Standard floor',none:'No matching values',
+  tune:'Tune',yes:'Yes',no:'No'
 };
 
-export const nav={seed:'Seed',random:'Random',many:'12 floors',one:'One floor',passes:['Packed','Joined','Cast','Filled']};
+export const nav={seed:'Seed',random:'Random',many:'12 seeds',one:'Map',passes:['Packed','Joined','Cast','Filled']};
 
 export const measures={
   title:'Census',defaults:'Default',current:'Current',delta:'Change',overview:'Generation · seeds 1–200',
-  kinds:'Room kinds · share of floors',bars:'Gold tick marks the default',first:'First 30 floors',
+  kinds:'Room types · share of floors',bars:'Gold tick marks the comparison',first:'First 30 floors',
   stats:['Floors with ≥1','Mean','Minimum','Maximum','Total'],
   sample:['Plan','Width','Storeys','Rooms','Gate walk','Groups','XP','Tries'],
   summary:['Mean tries','Rebuilt','Emergency','Forced fallback','All boxes','Fallback share']
 };
 
 export const sets={
-  copy:'Copy changes',paste:'Paste changes',create:'Create set',duplicate:'Duplicate',rename:'Rename',remove:'Delete',
-  close:'Close',name:'Set name',scratch:'Experiment',copyName:'copy',removeAsk:'Delete this set?',ok:'Save',
+  copy:'Copy changes',paste:'Paste changes',create:'Create floor type',duplicate:'Duplicate',rename:'Rename',remove:'Delete',
+  close:'Close',name:'Floor type name',copyName:'copy',removeAsk:'Delete this floor type?',ok:'Save',
   manual:'Select and copy the text if clipboard access is blocked.',copied:'Copied to clipboard.',
-  format:'Floor tuning',line:'Line',storage:'Storage unavailable. Copy changes before leaving.',bad:'Cannot read this set.',
+  format:'Floor tuning',line:'Line',storage:'Storage unavailable. Copy changes before leaving.',bad:'Cannot read floor types. Storage left unchanged.',
   reading:'Paste the build line, name and changes.',duplicateLine:'Repeated value'
 };
 
 export const play={start:'Play this floor',reveal:'Reveal floor',tuned:'tuned',leave:'Leave tuned run'};
+
+export const editor={
+  viewing:'Viewing',editing:'Editing',floor:'Floor type',room:'This room',on:'on',of:'of',frame:'Frame room',
+  removed:'No longer on this floor. Selection cleared.',moved:'Selection moved to another',missing:'Floor type deleted. Showing Standard floor.',
+  back:'Back',forward:'Forward',undo:'Undo',redo:'Redo',save:'Save',saveAs:'Save as new',discard:'Throw away edits',
+  saved:'Saved in this browser',draft:'Preview',different:'Different from the game',same:'Same as the game',
+  unsaved:'unsaved',problems:'problems',compare:['Compared with the game','Compared with saved'],
+  game:'Game',savedValue:'Saved',preview:'Preview',reset:'Reset to game',browse:'Browser',new:'New',use:'Use here',
+  only:'From the game’s code. Editable in a later build.',sheet:'Read only',filter:'Find here',all:'All rooms',
+  totals:['Rooms','Enemy groups','Finds','Supplies','Containers'],categories:['Floor types','Room types','Enemies','Equipment','Mara'],
+  empty:'Empty',noRoom:'No matching rooms',nearest:'Nearest the start',open:'Open',allValues:'Floor settings',onSeed:'On this seed',
+  copyHint:'Preview has unsaved edits. Copy uses saved values only.',saveFirst:'Save first',copySaved:'Copy saved',
+  lost:'That name is already used.',name:'Enter a name.',refused:'Refused',limit:'Check the limits for this floor type.',
+  range:'The minimum cannot exceed the maximum.',fit:'This room type fits no building.',weight:'At least one eligible weight must be positive.',
+  raw:'Share of weights before placement rules',share:'of floors',per:'per floor',recount:'Counting',levels:'Levels',
+  hero:'Mara',hp:'Health',atk:'Attack',xp:'Experience',stamina:'Stamina',next:'Next level',reach:'Reach',difficulty:'Difficulty',
+  doors:'Opens doors',def:'Defence',sight:'Sight',slot:'Slot',tier:'Tier',uses:'Uses',hands:'Hands',cells:'Pack cells',
+  behaviour:'Movement',group:'In a pair',base:'Alone',choice:'Select a level',restore:'Restores',count:'Room count',
+  health:'Health',tonic:'Stamina',added:'Created',yes:'Yes',no:'No',gameFloor:'Game floor',branches:'Floor types',
+  findHint:'Opening loot and hidden finds',dismiss:'Dismiss',width:'Width',height:'Height',depth:'Depth',distance:'From start',
+  min:'Minimum',max:'Maximum',show:'Show',go:'Go to',title:'Workbench',nav:'Navigation',close:'Close',nextSeed:'Next seed',
+  prevSeed:'Previous seed',zoomIn:'Zoom in',zoomOut:'Zoom out',key:'Key',emptyList:'No matches',names:'Names'
+};
+
