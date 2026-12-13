@@ -123,3 +123,51 @@ Save keeps the archetype in its category and everything that uses it follows. Sa
 3. Enemies drop one pick from a loot table when they fall: a new play rule that needs his yes as a rule.
 4. Mara is not an archetype (one of her; no Save as new).
 5. Order: A, B, then the game stage; B and the game stage can swap.
+
+## Fourth pass (2026-12-13, after his 3:11 PM ask for a thorough review)
+
+His words are in [PLAY-1](../stages/P1.9/PLAY-1.md); the sources and quotes are in the [review note](RESEARCH-2026-12-13-workbench-review.md). The [fifth mock](https://claude.ai/artifact/BQEkXzHyZupt3kYwDVaSL7) (`docs/reference/mocks/dev-workbench-5/`) carries the changes. This pass replaces the third where they differ. Not approved; nothing briefed from it.
+
+### Five rules the mock now follows
+
+1. **One shape everywhere.** A place lists what is in it, and each of those is built from a saved type. Dungeon lists floors, a floor lists rooms, a room lists what stands in it.
+2. **The parent owns the mix.** A floor type has a room mix: the room types it is cast from and a weight for each. A room type has no rarity of its own.
+3. **The floor says how many, tables say which.** A floor type has budgets for finds, enemy groups and supplies. A loot table answers which piece and an enemy table which enemy. No table lists "nothing". An enemy keeps its own chance to drop.
+4. **One way to open anything.** Press twice on the map, in the outline or in the Browser. From the Browser a room type or floor type opens as a sample, with no seed.
+5. **One save, no exceptions.** One Save at the top of the inspector, named for the type it saves. Mara, the dungeon and the neighbour rules save the same way. One status button lists problems, what is unsaved and what differs from the game.
+
+### Also changed
+
+- Enemy tables are a sixth saved type, on the same form as loot tables. A floor type names one; an enemy spot can name its own.
+- The inspector shows "This room" (facts, not editable) above "Its type, shared by every ...". Controls that change a shared type say so.
+- History arrows in the inspector (and Alt with the arrow keys). "Used by" on every type, shown before a delete. "Use here" on Browser cards when the open thing takes that type.
+- The dungeon page ends in "The run at a glance": rooms, enemy levels and budgets per floor.
+- Removed: the note banner, the bottom strip, the hint under the outline, the open map key (now a button). The seed sits in the path. Sections fold and stay folded.
+- Words: floor type, room type, enemy, enemy table, equipment, loot table, container, enemy spot. "Kind", "archetype", "preview" and the rarity words are off the screen.
+
+### The hierarchy
+
+Dungeon (order of floors, who goes in) holds floors. A floor is built from a floor type (building, room mix, budgets, enemy levels, its loot table, its enemy table). The mix names room types (size and place, neighbours, a layout of spots). A container draws from the floor's loot table or its own; a loot table weighs equipment. An enemy spot draws from the floor's enemy table or its own; an enemy table weighs enemies; an enemy has a sheet, levels and a chance to drop from a loot table. A supplies spot is filled by the floor's budget. Mara has a sheet.
+
+### Still weak (the planner's own list)
+
+- Designer: no "play from here" in the mock (the built workbench plays a tuned run; starting in a chosen room is not designed); difficulty is not estimated; a room layout is one line along the floor; no one-off rooms; an enemy has two gates (its level range and the table).
+- Builder: deleting something in use needs a defined fallback in the game; ids must not change on rename; one versioned content file checked on load, never written into a running game; derived numbers come from the game's code; a 200-floor recount may need to run in the background on the real generator.
+- UX: pressing twice is learned, not seen; the floor type page is long and has no filter; contrast, target sizes, keyboard-only and screen reader passes were not measured; no multi-select; a phone only stacks the panes.
+
+### Builds, revised
+
+1. **A, the frame on what exists:** path, outline, map, inspector, Browser, the one Save, the status button, history, Used by, undo, a Dev button he can find. Floor types can be made and copied. The room mix moves onto the floor type: today `src/sim/plans.ts` keeps a rarity word on each room kind and `RULES.weights` turns it into a number, so this is a move of data and the census must be identical. Enemies, equipment and Mara are shown, not editable.
+2. **B, content out of code:** enemies, equipment and Mara into one content file; then their sheets, with make, copy, rename, delete and export.
+3. **Game stage "what is in a room":** room layouts, loot tables, enemy tables, the three budgets and enemy drops. Each changes play and needs his yes as a rule. Today `fillTables.start` decides finds, supplies and enemies room by room; his pick "A budget for the whole floor" replaces that here.
+4. **Later:** several floors in one run (roadmap, phase 3).
+
+### Put to him (replaces the third pass's list)
+
+1. The floor type owns the room mix (recommended).
+2. Budgets say how many and no table lists "nothing" (recommended; departs from the Creation Kit and Minecraft, follows his budget pick and Dead Cells).
+3. Enemy tables, keeping an enemy's own level range as a gate for now (recommended).
+4. Enemies drop from a loot table with a chance set on the enemy; the chance is the planner's addition (recommended, as a rule of "what is in a room").
+5. Mara, the dungeon and the neighbour rules save like everything else (recommended; reverses item 4 of the third pass).
+6. The words.
+7. No per-room exceptions; a one-off is a new room type (recommended for now).
