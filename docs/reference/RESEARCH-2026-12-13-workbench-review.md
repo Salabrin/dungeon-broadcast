@@ -27,7 +27,7 @@ Source material for the fourth pass of the [workbench plan](PLAN-2026-12-13-work
 - **Minecraft, loot tables** (minecraft.wiki/w/Loot_tables): "Specifies the number of rolls on the pool." "One loot entry is chosen per roll as a weighted random selection from all loot entries in the pool." An empty entry "Drops nothing." A table entry "Drops the loot from another loot table."
 - **Caves of Qud, populations** (wiki.cavesofqud.com/wiki/Modding:Populations): tables with `pickone` and `pickeach`, a `Weight`, a `Number` and a `Chance` on entries, and tables that point at other tables (from its examples).
 
-**The point that matters for us.** The standard tools put the chance of nothing inside the table. The fifth mock does not: the floor's budget says how many containers hold something and the table only says which piece. That follows his own pick "A budget for the whole floor" and Dead Cells' counts set by the level. It is put to him as a choice.
+**The point that matters for us.** The standard tools put the chance of nothing inside the table. The fifth mock does not: the floor's budget says how many containers hold something and the table only says which piece. That follows his own pick "A budget for the whole floor". (Corrected after the builder's review: Dead Cells sets its monster count from the length of its combat tiles and keeps its loot recipe secret, so it is a precedent for enemy counts only, not for finds.) It is put to him as a choice.
 
 ## Guidelines
 

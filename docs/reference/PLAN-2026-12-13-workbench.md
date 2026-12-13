@@ -165,9 +165,40 @@ Dungeon (order of floors, who goes in) holds floors. A floor is built from a flo
 ### Put to him (replaces the third pass's list)
 
 1. The floor type owns the room mix (recommended).
-2. Budgets say how many and no table lists "nothing" (recommended; departs from the Creation Kit and Minecraft, follows his budget pick and Dead Cells).
+2. Budgets say how many and no table lists "nothing" (recommended; departs from the Creation Kit and Minecraft, follows his budget pick. Corrected after the builder's review: Dead Cells is no precedent for finds, see the fifth pass).
 3. Enemy tables, keeping an enemy's own level range as a gate for now (recommended).
 4. Enemies drop from a loot table with a chance set on the enemy; the chance is the planner's addition (recommended, as a rule of "what is in a room").
 5. Mara, the dungeon and the neighbour rules save like everything else (recommended; reverses item 4 of the third pass).
 6. The words.
 7. No per-room exceptions; a one-off is a new room type (recommended for now).
+
+## Fifth pass (2026-12-13, after the builder's independent review)
+
+Gilad asked for a design review from the builder ([brief](../stages/P1.9/DESIGN-REVIEW.md)). The [report](../stages/P1.9/DESIGN-REVIEW-CODEX.md) came back at 5:41 PM. The planner reproduced its experiments in the mock and fetched six of its sources; all held. It keeps the design (outline, map, inspector, separate Browser, all seven choices with conditions) and asks for a smaller first build. Not approved; nothing briefed from it.
+
+### A correction to the fourth pass
+
+The planner cited Dead Cells for "the floor says how many". The article sets the number of monsters from the length of the combat tiles and says the loot recipe "is kept secret". It is a precedent for enemy counts by floor size only. The rule for finds rests on Gilad's budget pick alone.
+
+### Rules adopted from the review (tool behaviour, for the brief of the first build)
+
+1. **Viewing and editing are always named.** Two lines that stay in sight when the inspector scrolls: where he is (floor, seed, room) and what an edit will change (the type, who uses it, its Save). After undo, delete, regeneration or history the selection is resolved again; the inspector never shows a thing the map does not.
+2. **One owner for each edit.** Save as new can save the copy and its new link together. A neighbour rule is one record, reachable from both rooms, and one change is one unsaved thing. Export writes the saved set, never the draft; the three states are named Preview, Saved here, Different from shipped.
+3. **Delete shows what depends on it.** Every reference is indexed, fixed content included. Deleting something in use offers a replacement or cancel; nothing falls back silently on "the first table". Unused things delete at once with undo.
+4. **Totals explain themselves.** Pressing a total shows requested, guaranteed, eligible, filled and skipped, by reason, for the seed on show. A budget below what is guaranteed is flagged. Numbers outside their range are refused at the field.
+5. **Odds are shown as they apply.** A table shows the chance at the chosen level after level gates. "Was" names what it compares with (saved or shipped) and uses the same seeds; a new type is compared with the type it was copied from.
+6. **Words:** "12 seeds", "Filled containers", "Chance at this level", "Saved in this browser", "Test floor"; "Room type" everywhere.
+
+Known faults of the fifth mock, left as they are: the inspector can stay on another thing after delete and undo; Export shows the draft; "Used by" on a loot table misses the gate hall's container; a weight above its maximum can be typed; Mara has 30 health at level 1 (the game gives 38); a second enemy spot can be added that the sketch never fills.
+
+### Builds, as the builder cuts them (the planner agrees)
+
+1. **A1, the frame on today's loop:** a Dev button he can find; path, outline, map and inspector with the two lines above; today's seed, passes, trace, key, gallery, census, presets and "Play this floor" kept, with a way back to the same selection; every control the tool has today reachable; the automatic save replaced by a draft and an explicit Save; linked sheets shown, not editable. No play rule moves; census and bot identical.
+2. **A2, the room mix on the floor type**, proven by itself: weights by stable id per floor type, old presets still load, exact floors per seed, identical census for seeds 1 to 200 and identical bot output against the stage before the change.
+3. **B, content out of code:** first load the unchanged definitions through a versioned catalog and prove the same parity; then one complete route (room, equipment, edit, saved copy, tuned play); then general make and delete.
+4. **Game stage "what is in a room":** the rules first, on cards to Gilad, then the controls.
+
+### His to decide, added by the review (none blocks A1)
+
+- For A2: do the count limits of a room type (at most two kitchens) move onto the floor type with the weight?
+- For the game stage: when a floor cannot meet its budget, is it accepted short or built again; which rewards count toward the budget (the guaranteed early gear, sealed and store rooms); may equipment repeat on a floor; do supplies keep their own budget; can a room hold more than one enemy group; do enemies drop per kill or per group, and is that on top of the floor's finds or taken from them.
