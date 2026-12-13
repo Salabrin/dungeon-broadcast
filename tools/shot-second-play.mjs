@@ -9,15 +9,17 @@ const choice=name=>'.door-choices:not([hidden]) [aria-label="'+name+'"]';
 function diceRoom(){
   for(let seed=1;seed<300;seed++){
     const s=createGame(seed),r=s.rooms[1];s.groups=[];s.hero.step=8;s.time=10;
+    delete s.hunchBatch;
+    for(const room of s.rooms) room.mark='bare';
     edgeBetween(s,0,1).door.state='open';Object.assign(r,{mark:'cluttered',searchRoll:0});
     observe(s);
-    const trial=structuredClone(s);issue(trial,{type:'go',room:1,step:0});advance(trial,.1);
-    const rolls=trial.rooms[1].containerChecks?.containers;
+    const trial=structuredClone(s);issue(trial,{type:'go',room:1,step:0});advance(trial,RULES.hunchWindow);
+    const rolls=trial.rooms[1].containerChecks;
     if(rolls && ['worth','empty',null].every(mark=>rolls.some(r=>r.mark===mark))) return s;
   }
   throw Error('No seeded mixed container result');
 }
-await capture('p16-second-play',15,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-second-play',16,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name,z)=>p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
   const base=diceRoom();
   for(const z of [.62,1.55]){
@@ -25,21 +27,23 @@ await capture('p16-second-play',15,{v:12,state:createGame(7)},async({open,folder
       const p=await open(base);
       if(reduced) await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
       await frameEdge(p,0,1,z);await selectRoom(p,1,0);await step(p,.1);
-      const r=(await read(p)).rooms[1], checks=r.containerChecks;
-      assert.deepEqual(checks.containers.map(d=>d.index),[0,1,2,3,4]);
-      const hits=checks.containers.filter(c=>checks.face>=c.need);
-      assert.ok(hits.length>0 && hits.length<5);
       await step(p,.24);
-      await shot(p,reduced?'reduced-still':'dice-air',z);
-      assert.equal(await p.$eval('.hunch-roll',el=>el.dataset.state),reduced?'pass':'air');
-      await step(p,RULES.dieTumble-.24+.1);
-      assert.equal(await p.$eval('.hunch-roll text',el=>el.textContent),String(checks.face));
+      assert.equal(await p.$eval('.hunch-roll',el=>el.hidden?'hidden':el.dataset.state),reduced?'hidden':'air');
+      if(!reduced) await shot(p,'dice-air',z);
+      await step(p,RULES.hunchWindow-.34);
+      const checks=(await read(p)).rooms[1].containerChecks;
+      assert.deepEqual(checks.map(d=>d.index),[0,1,2,3,4]);
+      const hits=checks.filter(c=>c.face>=c.need);
+      assert.ok(hits.length>0 && hits.length<5);
+      assert.equal(await p.$eval('.hunch-roll',el=>el.dataset.state),'pass');
+      assert.equal(await p.$eval('.hunch-roll text',el=>el.textContent),String(checks[0].face));
+      if(reduced) await shot(p,'reduced-still',z);
       if(!reduced) await shot(p,'dice-pass',z);
       await step(p,RULES.dieVerdict+.5);
       if(!reduced) await shot(p,'marks',z);
       const marks=await p.$$eval('[data-thing^="clue-1-glint"],[data-thing^="clue-1-web"]',els=>els.map(e=>e.ariaLabel));
-      assert.equal(marks.length,checks.containers.filter(r=>r.mark).length);
-      summary.dice={seed:base.seed,...checks};await p.close();
+      assert.equal(marks.length,checks.filter(r=>r.mark).length);
+      summary.dice={seed:base.seed,checks};await p.close();
     }
     const p=await open(createGame(7));
     await frameEdge(p,0,1,z);await p.click(edgeSelector(0,1));await approach(p);

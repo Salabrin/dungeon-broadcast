@@ -13,7 +13,7 @@ function room() {
   const item=grant(s,'pot');item.step=3;
   return s;
 }
-await capture('p15-fix-1',15,{v:11,state:room()},async({open,folder,summary,clock})=>{
+await capture('p15-fix-1',16,{v:11,state:room()},async({open,folder,summary,clock})=>{
   for(const touch of [false,true]) {
     async function page(s) {
       const p=await open(s);
