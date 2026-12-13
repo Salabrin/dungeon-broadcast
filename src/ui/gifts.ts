@@ -70,7 +70,7 @@ export function createOpening() {
     dialog.innerHTML=`<div class="gift-stage"><header>${T.tiers[c.tier]} · ${T.contents}</header>
       <div class="gift-theatre"><div class="gift-rays"></div><div class="big-crate">${crateArt}</div>
       <div class="card-back" aria-hidden="true">✦</div></div>
-      <article class="gift-card"><div class="prize-glyph">${icon(item)}</div><div class="item-card"></div>
+      <article class="gift-card"><div class="prize-glyph">${icon(item,s.catalog)}</div><div class="item-card"></div>
       <p>${item.place.type==='floor'?T.floor:T.pack}</p></article>
       <button type="button"></button></div>`;
     const card=dialog.querySelector<HTMLElement>('.item-card')!;

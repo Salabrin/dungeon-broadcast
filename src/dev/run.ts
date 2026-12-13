@@ -1,13 +1,16 @@
+import {gameCatalog,snapshot,type Catalog} from '../sim/catalog';
 import {createGame,type GameState} from '../sim';
 import {SAVE_VERSION} from '../saveVersion';
 import {apply} from './tuning';
 import type {Preset} from './exchange';
 import {play,editor} from './words';
 
-export interface Run extends Preset {reveal:boolean;unsaved?:boolean}
+export interface Run extends Preset {catalog?:Catalog;reveal:boolean;unsaved?:boolean}
 const key='dungeon-broadcast-tuned-v1';
 export function start(seed:number,run:Run) {
-  return createGame(seed,apply(run.changes).data);
+  const state=createGame(seed,{...apply(run.changes).data,catalog:run.catalog??gameCatalog});
+  run.catalog=state.catalog;
+  return state;
 }
 export function restore():{run:Run;state:GameState}|undefined {
   try {
@@ -20,12 +23,14 @@ export function restore():{run:Run;state:GameState}|undefined {
     }
     if(!saved.state?.gifts||!saved.state.viewers||!Array.isArray(saved.state.rooms)||!saved.run) return;
     apply(saved.run.changes);
+    saved.state.catalog=snapshot(saved.state.catalog??gameCatalog);
+    saved.run.catalog=saved.state.catalog;
     return saved;
   } catch {return;}
 }
 export function store(run:Run|undefined,state:GameState) {
   try {
-    if(run) sessionStorage.setItem(key,JSON.stringify({run,state,version:SAVE_VERSION}));
+    if(run) sessionStorage.setItem(key,JSON.stringify({run:{...run,catalog:undefined},state,version:SAVE_VERSION}));
     else sessionStorage.removeItem(key);
   } catch { /* A storage-disabled tab can still play in memory. */ }
 }

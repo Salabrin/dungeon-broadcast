@@ -18,7 +18,7 @@ export function createViewerFlights() {
   const flights: {room:number; age:number; node:SVGGElement}[] = [];
 
   function reset() { flights.length = 0; ink.replaceChildren(); }
-  function update(events:GameEvent[], dt:number, roof:(id:number)=>Point, occupied:MapBox[]) {
+  function update(events:GameEvent[], dt:number, roof:(id:number)=>Point, occupied:MapBox[],catalog?:import('../sim/catalog').Catalog) {
     for (const e of events) {
       if (e.type !== 'viewers' || (!e.big && !e.marks?.length && !e.reasons.includes('wallSpike'))) continue;
       const node = document.createElementNS(ns,'g');
@@ -31,7 +31,7 @@ export function createViewerFlights() {
       const eye = node.querySelector('svg')!;
       eye.setAttribute('x',String(-w/2+5)); eye.setAttribute('y','-7');
       for(const [i,def] of (e.marks??[]).entries()) {
-        node.insertAdjacentHTML('beforeend',markIcon(def));
+        node.insertAdjacentHTML('beforeend',markIcon(def,catalog));
         const svg=node.lastElementChild!;
         svg.setAttribute('x',String(w/2-markWidth+i*15-3)); svg.setAttribute('y','-7');
       }

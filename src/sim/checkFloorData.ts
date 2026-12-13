@@ -1,6 +1,6 @@
 import {type Kind} from './plans';
-import {defaults} from './floorData';
-import {FOES,ITEMS} from './content';
+import {defaults,type FloorData} from './floorData';
+import {catalogOf} from './catalog';
 import {value,type Table} from './weighted';
 
 function checkTable(label:string,t:Table<unknown>,data:Kind[],c:typeof defaults) {
@@ -14,7 +14,7 @@ function checkTable(label:string,t:Table<unknown>,data:Kind[],c:typeof defaults)
       throw Error(label+' empty at level '+level+', depth '+depth+', '+k.name);
   }
 }
-export function checkFloorData(c=defaults,extra:Record<string,Table<unknown>>={}) {
+export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<unknown>>={}) {
   const {kinds:data,pairs:rules,plans,pack:packTables,fill:fillTables,floor}=c;
   for(const [lo,hi] of [['minRooms','maxRooms'],['minWidth','maxWidth'],['minDepth','maxDepth']] as const)
     if(floor[lo]>floor[hi]) throw Error('floor.'+lo+' exceeds '+hi);
@@ -23,8 +23,10 @@ export function checkFloorData(c=defaults,extra:Record<string,Table<unknown>>={}
   rules.forEach(([a,b],i)=>{
     for(const name of [a,b]) if(!data.some(k=>k.name===name)) throw Error('pairs['+i+'] unknown '+name);
   });
-  for(const e of fillTables.enemy) if(!FOES.includes(e.give)) throw Error('enemy '+e.give.kind);
-  for(const e of fillTables.draught) if(!ITEMS[e.give]) throw Error('draught '+e.give);
+  const {items,foes,boss}=catalogOf(c);
+  if(c.maxLevel<boss.minLevel)throw Error('Gatekeeper minimum exceeds highest enemy level');
+  for(const e of fillTables.enemy) if(!foes.some(f=>f.kind===e.give.kind)) throw Error('enemy '+e.give.kind);
+  for(const e of fillTables.draught) if(items[e.give]?.slot!=='draught') throw Error('draught '+e.give);
   for(const [name,t] of Object.entries({...fillTables,...packTables,plans,...extra})) checkTable(name,t,data,c);
   for(const {give:p} of plans) for(const [name,t] of Object.entries(p))
     if(typeof t!=='string') checkTable(p.name+'.'+name,t,data,c);

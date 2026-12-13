@@ -206,6 +206,8 @@ export interface HunchBatch {
 }
 
 export interface GameState {
+  /** Absent from normal saves. A tuned run owns an immutable snapshot. */
+  catalog?:import('./catalog').Catalog;
   hunchBatch?:HunchBatch;
   building?:{plan:string; width:number; depth:number; walk:number; direction:'left'|'right'|'below'};
   stoppedAtDoor?: RoomId;

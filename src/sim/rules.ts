@@ -88,6 +88,12 @@ export const RULES = {
   maxLevel: 8,
 } as const;
 
-export const maxHp = (level: number): number => 30 + 8 * level;
-export const maxStamina = (level: number): number => 100 + 5 * (level - 1);
-export const xpNeed = (level: number): number => 40 * level;
+export const maraDefaults={
+  hp:30,hpStep:8,stamina:100,staminaStep:5,xp:0,xpStep:40,
+  supplies:RULES.startSupplies as number,weapon:'ladle'
+};
+type Source={mara:typeof maraDefaults};
+export const maxHp = (level:number,{mara:m}=builtin) => m.hp + m.hpStep * level;
+export const maxStamina = (level:number,{mara:m}=builtin) => m.stamina + m.staminaStep * (level - 1);
+export const xpNeed = (level:number,{mara:m}=builtin) => m.xp + m.xpStep * level;
+const builtin:Source={mara:maraDefaults};

@@ -6,7 +6,9 @@ import { edgeBetween, obstacleAt, checkEdge, edgeCost, finishEdge } from './obst
 import { advanceHunches,scanHunches,alertRoom,pathTo,resetChase,readOccupants, knowsContents, hearExcavation, arrive, foesAt, groupAt, moveGroups, refreshDirections, hiddenAt, perception, neighbours, observe, clearThought } from './living';
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
-import { BOSS, ITEMS } from './content';
+import {catalogOf,snapshot,gameCatalog,type Catalog} from './catalog';
+import {withCatalog} from './floorData';
+import {checkFloorData} from './checkFloorData';
 import type {FloorData} from './floorData';
 import { generate,generateFloor } from './floorgen';
 import { int, next, pick } from './rng';
@@ -19,23 +21,28 @@ import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room
  */
 export function createGame(seed: number, data?:FloorData): GameState {
   const rng = { s: seed | 0 };
+  if(data?.catalog){
+    data=withCatalog(data,snapshot(data.catalog));
+    checkFloorData(data);
+  }
   const floor=data?generate(rng,data):generateFloor(rng);
-  const state=startFloor(seed,rng,floor);
+  const state=startFloor(seed,rng,floor,data?.catalog);
   state.building={plan:floor.plan,width:floor.width,depth:floor.depth,walk:floor.walk,
     direction:floor.plan==='deep'?'below':floor.rooms[0].col===0?'right':'left'};
   return state;
 }
 
-export function startFloor(seed:number,rng:{s:number},{rooms,edges,groups,passages}:Pick<GameState,'rooms'|'edges'|'groups'|'passages'>) {
+export function startFloor(seed:number,rng:{s:number},{rooms,edges,groups,passages}:Pick<GameState,'rooms'|'edges'|'groups'|'passages'>,catalog?:Catalog) {
+  const {mara}=catalog??gameCatalog;
   const start = rooms.find((r) => r.entrance)!;
   start.knowledge = 'cleared';
   start.camp = true;
   const state: GameState = {
-    gifts:createGifts(seed), viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
+    ...(catalog?{catalog}:{}),gifts:createGifts(seed), viewers: createViewers(), seed, rng, time: 0, carry: 0, rooms, edges, groups, passages,
     hero: {
-      step: center(start), level: 1, xp: 0, hp: maxHp(1), stamina: maxStamina(1), at: start.id,
-      items: [{id:1, def:'ladle',level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
-      supplies: RULES.startSupplies, scoutSkill: 0, scoutUses: 0,
+      step: center(start), level: 1, xp: 0, hp: maxHp(1,catalog), stamina: maxStamina(1,catalog), at: start.id,
+      items: [{id:1, def:mara.weapon,level:0,count:1,usesLeft:0,turn:0,place:{type:'body',slot:'weapon'}}], nextItem:2, pouch:false,
+      supplies: mara.supplies, scoutSkill: 0, scoutUses: 0,
       intuition: 0, hunches: 0, searchSkill: 0, searchUses: 0, foundSparePickaxe: false,
     },
     act: { type: 'idle' },
@@ -68,7 +75,7 @@ export function resumeRoomSave(s:GameState) {
 
 export const heroAtk = (s: GameState): number => 4 + 2 * s.hero.level + gearStat(s,'atk');
 export const heroDef = (s: GameState): number => gearStat(s,'def');
-export const heroPower = (s: GameState): number => heroAtk(s) * 3 + heroDef(s) * 4 + maxHp(s.hero.level);
+export const heroPower = (s: GameState): number => heroAtk(s) * 3 + heroDef(s) * 4 + maxHp(s.hero.level,s.catalog);
 export const exhausted = (s: GameState): boolean => s.hero.stamina <= 0;
 export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 
@@ -488,7 +495,7 @@ function enlist(s:GameState,g:Group,blind:boolean) {
   if(g.hunting) s.stats.reached=(s.stats.reached ?? 0)+1;
   if(!g.noticed) {g.noticed=true;s.stats.notices=(s.stats.notices ?? 0)+1;}
   g.engaged=true;
-  g.payout={gap:Math.max(...alive.map(f=>f.level))-s.hero.level,boss:alive.some(f=>f.kind===BOSS.kind),blind};
+  g.payout={gap:Math.max(...alive.map(f=>f.level))-s.hero.level,boss:alive.some(f=>f.kind===catalogOf(s).boss.kind),blind};
   delete g.blindEntry; delete g.returning; delete g.stroll;
   resetChase(g); g.notice=1;
 }
@@ -597,7 +604,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       const room = s.rooms[h.at]!;
       if (room.camp) {
         h.stamina = Math.min(staminaLimit(s), h.stamina + RULES.campStaminaPerSec * dt);
-        h.hp = Math.min(maxHp(h.level), h.hp + maxHp(h.level) * RULES.campHealPerSec * dt);
+        h.hp = Math.min(maxHp(h.level,s.catalog), h.hp + maxHp(h.level,s.catalog) * RULES.campHealPerSec * dt);
       }
       return;
     }
@@ -744,7 +751,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
       if (act.t < RULES.koTime) return;
       h.at = nearestCamp(s, h.at); h.step=s.rooms[h.at]!.campStep;s.rooms[h.at].stoodAt |= 1<<h.step;
       observe(s);
-      h.hp = Math.ceil(maxHp(h.level) * RULES.wakeHp);
+      h.hp = Math.ceil(maxHp(h.level,s.catalog) * RULES.wakeHp);
       h.stamina = Math.max(h.stamina, Math.ceil(staminaLimit(s) * RULES.wakeStamina));
       events.push({ type: 'wake', room: h.at });
       delete h.ladder;delete h.stride;
@@ -821,10 +828,10 @@ function dropLoot(s:GameState,room:Room,events:GameEvent[],index?:number,step?:n
 function gainXp(s: GameState, xp: number, events: GameEvent[]): void {
   const h = s.hero;
   h.xp += xp;
-  while (h.xp >= xpNeed(h.level)) {
-    h.xp -= xpNeed(h.level);
+  while (h.xp >= xpNeed(h.level,s.catalog)) {
+    h.xp -= xpNeed(h.level,s.catalog);
     h.level++;
-    h.hp = Math.min(maxHp(h.level), h.hp + 8);
+    h.hp = Math.min(maxHp(h.level,s.catalog), h.hp + catalogOf(s).mara.hpStep);
     events.push({ type: 'levelup', level: h.level });
   }
 }
@@ -842,8 +849,11 @@ function openFinds(s: GameState, room: Room, index: number, steps: number, event
   const roll = next(s.rng);
   if (roll < RULES.searchGearShare) {
     const tier = Math.ceil(room.level / RULES.levelsPerGearTier);
-    const options = Object.values(ITEMS).filter(i => !i.giftTier && i.slot !== 'tool' && i.tier === tier);
-    giveItem(s, pick(s.rng, options).id, events);
+    const gear=Object.values(catalogOf(s).items).filter(i=>!i.giftTier&&i.slot!=='tool'&&i.tier>0);
+    const exact=gear.filter(i=>i.tier===tier);
+    // Only authored catalogs can lack a tier. Use the same fallback as opening finds.
+    const options=exact.length?exact:gear.filter(i=>i.tier<tier);
+    if(options.length)giveItem(s,pick(s.rng,options).id,events);
   } else if (roll < RULES.searchGearShare + RULES.sparePickaxeShare && !s.hero.foundSparePickaxe) {
     giveItem(s, 'pickaxe', events);
     s.hero.foundSparePickaxe = true;

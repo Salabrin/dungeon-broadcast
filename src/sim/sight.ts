@@ -1,11 +1,10 @@
 import {bottom,climb,edgeStep,left,other,width} from './geometry';
-import {BOSS, FOES} from './content';
+import {enemyById,type Catalog} from './catalog';
 import {edgeBetween} from './obstacles';
 import {RULES} from './rules';
 import type {Edge, Foe, GameState, Group, Room} from './types';
 
-const reach = new Map([...FOES,BOSS].map(f=>[f.kind,f.reach]));
-export const seesSteps=(kind:string)=>reach.get(kind) ?? 0;
+export const seesSteps=(kind:string,c?:Catalog)=>enemyById(kind,c)?.reach??0;
 export const lead=(g:Group)=>g.foes.find(f=>f.hp>0)!;
 export const foot=(f:Foe)=>f.step ?? RULES.steps/2;
 export const heroFoot=(s:GameState)=>s.hero.step+(s.hero.stride ?
@@ -23,7 +22,7 @@ function nextRoom(s:GameState,r:Room,dx:number) {
 
 // Step zero and step eight on opposite sides of an open door coincide.
 export function floorReach(s:GameState,at:number,foe:Foe,dir:number) {
-  let r=s.rooms[at], left=seesSteps(foe.kind), step=foot(foe);
+  let r=s.rooms[at], left=seesSteps(foe.kind,s.catalog), step=foot(foe);
   while(left>0) {
     const across=dir>0?width(r)-step:step;
     if(left<=across) return {room:r.id,step:step+dir*left};
@@ -90,7 +89,7 @@ export function distanceToHero(s:GameState,a:Room,x:number,ladder?:Group['ladder
 export function inReach(s:GameState,g:Group) {
   const a=s.rooms[g.at], b=s.rooms[s.hero.at], first=lead(g);
   if(!first) return Infinity;
-  const limit=Math.max(RULES.engage,seesSteps(first.kind));
+  const limit=Math.max(RULES.engage,seesSteps(first.kind,s.catalog));
   if(!g.ladder && !s.hero.ladder && (climb(a,b)>limit ||
     Math.max(left(a)-left(b)-width(b),left(b)-left(a)-width(a))>limit)) return Infinity;
   if(g.ladder || s.hero.ladder) {

@@ -1,3 +1,4 @@
+import {enemyById,gameCatalog} from '../sim/catalog';
 /** Every word the player reads. Kept in one table so the game can be translated later. */
 import type { ViewerChange, ViewerReason } from '../sim/viewers';
 import { roomView, type Room, RULES, type GameState, type GameEvent, type Refusal } from '../sim';
@@ -43,10 +44,12 @@ const shortItems: Record<string,string> = {
   crowdCleaver:'Cleaver', dareBuckle:'Buckle', encoreRing:'Encore', headlineHalberd:'Halberd', gildedPick:'Gilded pick',
   pouch:'Pouch', lampcap:'Lamp cap', fireaxe:'Axe', pot:'Helm', boilersuit:'Suit', health:'Heal', tonic:'Tonic',
 };
-export const shortName = (id: string) => shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
+export const itemName=(id:string,c=gameCatalog)=>c.items[id]?.name??ITEM[id]??id;
+export const markup=(s:string)=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export const shortName = (id: string,c=gameCatalog) => c.items[id]?.name??shortItems[id] ?? id[0]!.toUpperCase()+id.slice(1);
 export const senses = {stack:(first:string,count:number)=>first+' · '+count+' items in pile', rustle:'Rustle', draught:'Draught', noRoom:'No room', retry:'Search the draught'};
-export const toolName = (uses: number, id = 'pickaxe'): string => (ITEM[id] ?? id) + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
-export const foundName = (id: string): string => id === 'pickaxe' ? toolName(RULES.pickaxeUses) : ITEM[id]!;
+export const toolName = (uses: number, id = 'pickaxe',c=gameCatalog): string => itemName(id,c) + ' (' + uses + (uses === 1 ? ' use left)' : ' uses left)');
+export const foundName = (id: string,c=gameCatalog): string => id === 'pickaxe' ? toolName(c.items[id].uses!,id,c) : itemName(id,c);
 export const ui = {
   openingDoor:'Opening',closingDoor:'Closing',
   health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
@@ -96,7 +99,11 @@ export const FOE: Record<string, [string, string]> = {
   slime: ['Drain slime', 'Drain slimes'], armour: ['Rattling armour', 'Rattling armours'], imp: ['Steam imp', 'Steam imps'],
   hound: ['Furnace hound', 'Furnace hounds'], warden: ['Vault warden', 'Vault wardens'], gatekeeper: ['Gatekeeper', 'Gatekeepers'],
 };
-export const foes = (kind: string, n: number): string => (n === 1 ? 'a ' + FOE[kind]![0].toLowerCase() : n + ' ' + FOE[kind]![1].toLowerCase());
+export function foeName(id:string,c=gameCatalog,plural=false){
+  const name=enemyById(id,c)?.name;
+  return name?name+(plural?'s':''):FOE[id]?.[plural?1:0]??id;
+}
+export const foes = (kind:string,n:number,c=gameCatalog) => (n===1?'a ':n+' ')+foeName(kind,c,n!==1).toLowerCase();
 
 export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Main hand', shield:'Off hand', neck:'Neck', legs:'Legs', feet:'Feet', belt:'Belt', ring1:'Ring', ring2:'Ring', draught:'Draught', tool:'Tool' };
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
@@ -141,7 +148,7 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 export const hunchVerdict=(read:number,total:number)=>read?read+' of '+total+' read':'Nothing stands out';
 
 /** One log line per event. Returns null for events that are shown some other way. */
-export function logLine(e: GameEvent, roomName: (id: number) => string): [string, '' | 'good' | 'bad' | 'gold'] | null {
+export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCatalog): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
     case 'viewers': case 'fightWon': case 'pickedUp': case 'crateOpened': return null;
     case 'doorStop': return null;
@@ -155,29 +162,29 @@ export function logLine(e: GameEvent, roomName: (id: number) => string): [string
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];
     case 'draught': return ['Mara feels a draught. More Perception may reveal its source.','gold'];
     case 'walkIn': return ['An enemy catches Mara.', 'bad'];
-    case 'alert': return ['The '+FOE[e.kind][0].toLowerCase()+' is starting to notice Mara.', 'gold'];
-    case 'coming': return ['The '+FOE[e.kind][0].toLowerCase()+' is coming for Mara!', 'bad'];
-    case 'lost': return ['The '+FOE[e.kind][0].toLowerCase()+' lost her trail.', ''];
+    case 'alert': return ['The '+foeName(e.kind,c).toLowerCase()+' is starting to notice Mara.', 'gold'];
+    case 'coming': return ['The '+foeName(e.kind,c).toLowerCase()+' is coming for Mara!', 'bad'];
+    case 'lost': return ['The '+foeName(e.kind,c).toLowerCase()+' lost her trail.', ''];
     case 'joined': return ['Another group joins the fight!', 'bad'];
     case 'hunchRoll': return ['Hunch '+e.face+': '+(e.read?'read '+e.read+' of '+e.total:'nothing stands out'), e.read?'good':'bad'];
     case 'hunch': return [roomName(e.room) + ' · ' + living.thought[e.thought], 'gold'];
-    case 'left': return ['No room. '+ITEM[e.item]+' is on the floor here.', 'gold'];
-    case 'drank': return ['Mara drinks the '+ITEM[e.item]+'.','good'];
+    case 'left': return ['No room. '+itemName(e.item,c)+' is on the floor here.', 'gold'];
+    case 'drank': return ['Mara drinks the '+itemName(e.item,c)+'.','good'];
     case 'pouch': return ['Found a side pouch. Two more columns are open.','gold'];
-    case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind, e.foes) + '.', e.blind ? 'bad' : ''];
-    case 'hit': return ['Mara hits the ' + FOE[e.kind]![0].toLowerCase() + ' for ' + e.dmg + '.', ''];
-    case 'kill': return ['Mara drops the ' + FOE[e.kind]![0].toLowerCase() + ' (' + e.dmg + ').' + (e.xp?' +' + e.xp + ' experience.':''), 'good'];
+    case 'enter': return [(e.blind ? 'Mara walks in blind: ' : 'Mara enters the ' + roomName(e.room) + ': ') + foes(e.kind,e.foes,c) + '.', e.blind ? 'bad' : ''];
+    case 'hit': return ['Mara hits the ' + foeName(e.kind,c).toLowerCase() + ' for ' + e.dmg + '.', ''];
+    case 'kill': return ['Mara drops the ' + foeName(e.kind,c).toLowerCase() + ' (' + e.dmg + ').' + (e.xp?' +' + e.xp + ' experience.':''), 'good'];
     case 'hurt': return ['Mara takes ' + e.dmg + ' damage.', 'bad'];
     case 'clear': return [e.empty ? 'The ' + roomName(e.room) + ' is empty. Cleared.' : 'The ' + roomName(e.room) + ' is cleared.', 'good'];
-    case 'loot': return [foundName(e.item) + ' landed on the floor.', 'gold'];
+    case 'loot': return [foundName(e.item,c) + ' landed on the floor.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
-    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind, e.foes) : 'quiet, nothing moving') + '.', ''];
+    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind,e.foes,c) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
     case 'lookFailed': return [failedLook, ''];
     case 'noticed': return ['Spotted at the door! The enemies will strike first when they reach Mara.', 'bad'];
-    case 'toolBroke': return [(ITEM[e.tool] ?? e.tool)+' broke on its last use.', 'bad'];
+    case 'toolBroke': return [(itemName(e.tool,c) ?? e.tool)+' broke on its last use.', 'bad'];
     case 'scoutSkill': return ['Mara is getting better at scouting. Level guesses narrow.', 'gold'];
     case 'digStart': return ['Mara starts on the cracked wall.', ''];
     case 'dug': return ['The wall gives way. There is a room behind it.', 'gold'];
@@ -299,9 +306,9 @@ const viewerReasons: Record<ViewerReason,string> = {
   search:'Search turned up a find', ko:'Knocked out', retreat:'Retreated', lowRetreat:'Retreated under 25% health',
   quiet:'Quiet stretch', wallSpike:'Something stirs beyond the wall',
 };
-export function viewerReason(c: ViewerChange) {
+export function viewerReason(c: ViewerChange,catalog=gameCatalog) {
   const reason = c.reasons.map(r=>viewerReasons[r]).join(' · ');
-  const name = c.kind && FOE[c.kind]?.[0];
+  const name = c.kind && foeName(c.kind,catalog);
   return name ? reason + ' · ' + name : reason;
 }
 

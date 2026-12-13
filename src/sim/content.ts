@@ -18,6 +18,8 @@ export const giftTiers = ['common','uncommon','rare','epic','legendary'] as cons
 export type GiftTier = typeof giftTiers[number];
 
 export interface ItemDef {
+  name?:string;
+  art?:string;
   id: string;
   slot: Slot | 'tool' | 'draught' | 'pouch';
   shape: Cell[];
@@ -75,6 +77,8 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
 );
 
 export interface FoeDef {
+  name?:string;
+  art?:string;
   behaviour: 'sit' | 'patrol' | 'hunt';
   kind: string;
   reach:number;
@@ -98,9 +102,10 @@ export const FOES: FoeDef[] = [
 ];
 export const BOSS: FoeDef = { kind: 'gatekeeper', reach:0, opensDoors:true, difficulty: 5, behaviour: 'sit', minLevel: 1, maxLevel: 99, hp: 2.4, atk: 1.15 };
 
-export const foeHp = (level: number): number => 12 + 7 * level;
-export const foeAtk = (level: number): number => 2 + 1.5 * level;
-export const foeXp = (level: number): number => 10 + 6 * level;
+export const enemyDefaults={hp:12,hpStep:7,atk:2,atkStep:1.5,xp:10,xpStep:6,groupShare:RULES.groupShare as number};
+export const foeHp = (level:number,b=enemyDefaults) => b.hp+b.hpStep*level;
+export const foeAtk = (level:number,b=enemyDefaults) => b.atk+b.atkStep*level;
+export const foeXp = (level:number,b=enemyDefaults) => b.xp+b.xpStep*level;
 
 /** Room name ids, drawn without repeats until the pool runs out. */
 export const ROOM_NAMES = [

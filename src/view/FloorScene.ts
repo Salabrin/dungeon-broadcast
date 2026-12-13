@@ -1,3 +1,4 @@
+import {enemyById} from '../sim/catalog';
 import { createHunch } from '../ui/hunch';
 import { exhaustionBadge } from '../ui/exhaustion';
 import { createCrateLayer } from '../ui/gifts';
@@ -11,7 +12,7 @@ import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
 import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
-import { roomThings as names, FOE, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
+import { roomThings as names, foeName, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
@@ -237,7 +238,7 @@ export class FloorScene extends Phaser.Scene {
     this.viewerFlights.update(events,dt,id => {
       const p = this.roomPoint(s.rooms[id]!);
       return {x:p.x,y:p.y-roomHeight(s.rooms[id])*zoom/2};
-    },[...actors,...blocks]);
+    },[...actors,...blocks],s.catalog);
   }
 
   // ---------- rooms ----------
@@ -581,10 +582,10 @@ export class FloorScene extends Phaser.Scene {
         const x=point.x+i*9,ground=point.y;
         if(fight) this.fightPositions[slot]={x,y:ground};
         const alpha=room.inSight ? 1 : .53;
-        const height=foeHeight(foe.kind)*1.15;
+        const height=foeHeight(enemyById(foe.kind,s.catalog)?.art??foe.kind)*1.15;
         const hover=this.ink('foe-'+room.id+'-'+i);
         const scale=1.15*(1+(this.reducedMotion.matches?0:hover*.1));
-        const parts=foeParts(foe.kind);
+        const parts=foeParts(enemyById(foe.kind,s.catalog)?.art??foe.kind);
         if(hover) {
           if(group && !group.ladder) {
             const end=(dir:number)=>{
@@ -615,7 +616,7 @@ export class FloorScene extends Phaser.Scene {
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
-        this.things.unshift({detail:cardText.sees(seesSteps(foe.kind)),labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:FOE[foe.kind]![0],order:{type:'go',room:room.id,step:foe.step ?? 4}});
+        this.things.unshift({detail:cardText.sees(seesSteps(foe.kind,s.catalog)),labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:foeName(foe.kind,s.catalog),order:{type:'go',room:room.id,step:foe.step ?? 4}});
       });
     }
     this.drawNotice(s,heads);
@@ -629,10 +630,10 @@ export class FloorScene extends Phaser.Scene {
       g.save();
       g.translateCanvas(p.x - 20, p.y - 10);
       g.rotateCanvas(-Math.PI / 2);
-      this.parts(g, heroParts(outfit(s)), 0, 0, HERO_SCALE, 0.75);
+      this.parts(g, heroParts(outfit(s),s.catalog), 0, 0, HERO_SCALE, 0.75);
       g.restore();
     } else if(h.ladder && way(s.rooms[h.at],s.rooms[h.ladder.to])!=='stairs') {
-      this.parts(g,heroParts(outfit(s)),p.x,p.y,HERO_SCALE,1,hit);
+      this.parts(g,heroParts(outfit(s),s.catalog),p.x,p.y,HERO_SCALE,1,hit);
       for(const [dx,dy] of [[-9,-38],[9,-48]]) {
         g.lineStyle(4,0x876344).lineBetween(p.x+dx*.55,p.y-31,p.x+dx,p.y+dy);
         g.fillStyle(0xe3b68f).fillCircle(p.x+dx,p.y+dy,2.5);
@@ -641,12 +642,12 @@ export class FloorScene extends Phaser.Scene {
       const x=p.x+15;
       g.fillStyle(0x55607a).fillRoundedRect(x-7,p.y-8,21,7,3);
       g.fillStyle(0x785c47).fillRoundedRect(x+10,p.y-5,9,5,2);
-      this.parts(g,heroParts(outfit(s)).slice(1),x,p.y+10,HERO_SCALE);
+      this.parts(g,heroParts(outfit(s),s.catalog).slice(1),x,p.y+10,HERO_SCALE);
     } else if(exhausted(s)) {
       const walking=s.act.type==='walk', moving=!this.reducedMotion.matches;
       const phase=moving ? (s.time+s.carry)%1.35/1.35 : 0;
       const drag=walking ? Math.sin(phase*Math.PI*2) : 0;
-      const parts=heroParts(outfit(s));
+      const parts=heroParts(outfit(s),s.catalog);
       // Rotate the assembled torso about the hips. Hands, headgear and tool
       // share the same transform, including the ends of long weapon shafts.
       const legs:Part[]=[{t:'rect',x:-6+drag*2,y:-14,w:7,h:14,c:0x55607a},
@@ -664,7 +665,7 @@ export class FloorScene extends Phaser.Scene {
       }
       if(!walking) g.fillStyle(0xd8e3e2,.52*(1-phase)).fillEllipse(p.x+23+phase*17,p.y-39-phase*5,5+phase*10,3+phase*6);
     } else {
-      this.parts(g, heroParts(outfit(s)), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
+      this.parts(g, heroParts(outfit(s),s.catalog), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - (exhausted(s) ? 58 : 74) * HERO_SCALE;
     const head=this.project({x:p.x,y:top});
@@ -732,7 +733,7 @@ export class FloorScene extends Phaser.Scene {
       case 'hit':
       case 'kill':
         if(e.type==='hit') this.flash.set('foe:' + e.index, 0.18);
-        this.float(foeX(e.index), (this.fightPositions[e.index]?.y ?? groundY(room)) - foeHeight(e.kind) * 1.15 - 16, String(e.dmg), C.text);
+        this.float(foeX(e.index), (this.fightPositions[e.index]?.y ?? groundY(room)) - foeHeight(enemyById(e.kind,s.catalog)?.art??e.kind) * 1.15 - 16, String(e.dmg), C.text);
         break;
       case 'hurt':
         this.flash.set('hero', 0.18);

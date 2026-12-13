@@ -23,6 +23,7 @@ function load(): GameState | null {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; roomFix?:number; state: GameState }) : null;
     if (saved?.v!==SAVE_VERSION || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    delete saved.state.catalog;
     if(!saved.roomFix) resumeRoomSave(saved.state);
     if((saved.roomFix ?? 0)<2 && saved.state.act.type==='camp') {
       saved.state.hero.stamina+=RULES.campCost;

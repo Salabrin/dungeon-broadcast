@@ -3,7 +3,8 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import { giftTiers, ITEMS } from '../src/sim/content';
+import {catalogOf} from '../src/sim/catalog';
+import { giftTiers } from '../src/sim/content';
 import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
@@ -40,7 +41,7 @@ function improvesOutfit(s:GameState,item:GameState['hero']['items'][number]) {
   const change=changeIfWorn(s,item);
   if (!change) return false;
   const d=change.delta;
-  return (!!ITEMS[item.def]!.giftTier && !change.removed.length) || d.atk*3+d.def*2+d.sight+d.stamina/10>0;
+  return (!!catalogOf(s).items[item.def]!.giftTier && !change.removed.length) || d.atk*3+d.def*2+d.sight+d.stamina/10>0;
 }
 // This is the automated player's memory, scoped to its current visit.
 const droppedForSpace=new WeakMap<GameState,{room:number; ids:Set<number>}>();
@@ -55,13 +56,13 @@ export function equipBest(s: GameState, allowPickaxe = true): void {
   }
   const here = knownFloorItems(s,s.hero.at);
   for (const item of [...carried(s),...here]) {
-    if (!allowPickaxe && ITEMS[item.def]!.slot === 'tool') continue;
+    if (!allowPickaxe && catalogOf(s).items[item.def]!.slot === 'tool') continue;
     if (item.place.type==='floor') {
       if(visit.ids.has(item.id)) continue;
-      if (ITEMS[item.def]!.giftTier && improvesOutfit(s,item)) {
+      if (catalogOf(s).items[item.def]!.giftTier && improvesOutfit(s,item)) {
         issue(s,{type:'wear',item:item.id});continue;
       }
-      const score=(i:typeof item)=>i.def==='pouch' || ITEMS[i.def]!.slot==='tool' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i) ? bonus(i,headline(i)!) : 0;
+      const score=(i:typeof item)=>i.def==='pouch' || catalogOf(s).items[i.def]!.slot==='tool' && i.usesLeft ? 100 : i.def==='health' ? 8 : headline(i,s.catalog) ? bonus(i,headline(i,s.catalog)!,s.catalog) : 0;
       if (!firstFit(s,item)) {
         const worst=carried(s).sort((a,b)=>score(a)-score(b))[0];
         if (!worst || score(worst)>=score(item)) continue;
@@ -85,7 +86,7 @@ function winnable(s: GameState, room: Room, level: number): boolean {
   const foeHp = (12 + 7 * level) * (room.memory.count > 1 ? 1.3 : 1) * 1.2;
   const rounds = Math.ceil(foeHp / heroAtk(s));
   const perRound = Math.max(1, 2 + 1.5 * level - heroDef(s)) * room.memory.count;
-  return rounds * perRound * 0.8 < maxHp(s.hero.level) * 0.9;
+  return rounds * perRound * 0.8 < maxHp(s.hero.level,s.catalog) * 0.9;
 }
 
 // Cost of walking around, independent of whether each intervening fight is cleared.
@@ -184,9 +185,9 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const here = s.rooms[h.at]!;
   const camps = s.rooms.filter((r) => knowsContents(r) && r.camp);
   const nearestCamp = camps.sort((a, b) => dist(s, a.id) - dist(s, b.id))[0]!;
-  const low = h.hp < maxHp(h.level) * 0.6 || h.stamina < 30;
-  const full = h.hp >= maxHp(h.level) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
-  if (here.camp && !full && (low || h.hp < maxHp(h.level) * 0.95 || h.stamina < staminaLimit(s) * (s.act.type==='rest' ? 0.95 : 0.8))) {secureRest(s,here);return;}
+  const low = h.hp < maxHp(h.level,s.catalog) * 0.6 || h.stamina < 30;
+  const full = h.hp >= maxHp(h.level,s.catalog) - 0.5 && h.stamina >= staminaLimit(s) - 0.5;
+  if (here.camp && !full && (low || h.hp < maxHp(h.level,s.catalog) * 0.95 || h.stamina < staminaLimit(s) * (s.act.type==='rest' ? 0.95 : 0.8))) {secureRest(s,here);return;}
   if (here.camp || !low) returningToCamp.delete(s);
   else if (!route(s,h.at,nearestCamp.id)) {
     const board=boardToCamp(s);
@@ -267,7 +268,7 @@ function chooseRush(s: GameState): void {
   const here = s.rooms[s.hero.at]!;
   if(s.groups.some(g=>g.opening && g.hunting)) return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,'rush',s.hero.at,s.stoppedAtDoor)) return;
-  if (here.camp && s.hero.hp < maxHp(s.hero.level) * 0.5) {secureRest(s,here);return;}
+  if (here.camp && s.hero.hp < maxHp(s.hero.level,s.catalog) * 0.5) {secureRest(s,here);return;}
   const targets = s.rooms.filter((r) => (r.knowledge === 'detected' || r.knowledge === 'scouted') && !r.sealed && !check(s, { type: 'go', room: r.id }));
   const forward=(r:Room)=>s.building?.direction==='below'?r.row:s.building?.direction==='left'?-r.col:r.col;
   const frontier=frontiers(s).sort((a,b)=>forward(s.rooms[b[1]])-forward(s.rooms[a[1]]))[0];
@@ -292,7 +293,7 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
   }).length;
   let hand=0, pick=0, knocks=0, barricades=0;
   while (!s.won && s.time < maxMinutes * 60) {
-    if (policy!=='rush' && s.hero.hp<maxHp(s.hero.level)*0.4) {
+    if (policy!=='rush' && s.hero.hp<maxHp(s.hero.level,s.catalog)*0.4) {
       const drink=s.hero.items.find(i=>i.def==='health' && !check(s,{type:'drink',item:i.id}));
       if (drink) issue(s,{type:'drink',item:drink.id});
     }

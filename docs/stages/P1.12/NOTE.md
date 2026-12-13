@@ -68,7 +68,30 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+### Part one
+
+Branched at P1.11 `6cca88b` and merged main `f988840` for the docs. Kept the two completed stage notes where main had placeholders. The shared version 1 catalog contains the eight ordinary enemies, gatekeeper, 35 equipment entries, enemy base lines and Mara. Simulation, generation, reporting, automated play and rendering read the corresponding definitions. Catalog order controls draws. A normal save still uses version 16 and carries no catalog. A tuned state owns a deep-frozen snapshot, including across reloads and New floor.
+
+## Results
+
+### Part one
+
+- Recorded P1.11 before editing. `npm test` rose from 414/414 to 450/450 with 36 catalog cases. Production build passed. With `VITE_WORKBENCH=0` the bundle had no workbench markers, Dev button or backquote route.
+- `npm run bot 30` matched all 215 lines byte for byte. Hands, tool, builder and rush finished 30, 30, 30 and 9 of 30 in 11.8, 14.4, 27.3 and 171.3 minutes respectively. Careful and bold both finished 30/30 with 126.3 and 163.6 end viewers. `npm run floors` matched all 161 lines. Mean tries 1.09. Rebuilt 18/200. Emergency floors 0. Forced fallback 0/5193 boxes (0.00%).
+- Seeds 1–200 matched 200/200 SHA-256 hashes of the entire floor and final random state, contents and rejected attempts included. Checked all 200 initial normal game states against an archive of `6cca88b`. Also compared every floor in a cloned catalog against the game for all 200 floors.
+- Chrome resumed a 24,440-byte P1.11 normal save after 7.3 simulated seconds. A changed rat, ladle and Mara survived two tuned reloads and later changes to the source. The original save matched byte for byte through Leave. The ordinary game used its own numbers.
+- Full `npm run shot` passed 21/21. Repeated the first seven suites after tightening emergency catalog handling. All 21 on the 20:38 UTC build gave 677 captures including 196 workbench images, zero warnings or errors, 1× clock, unchanged saves at all four widths. Reviewed representative captures. Logs, paired lines, hashes and capture index stay uncommitted in `artifacts/b/`.
+
+## Assumed by the builder
+
+- Keep the existing ids, generation order, save version and immutable game definitions. A missing catalog in an older tuned session means the original game catalog. Optional display names and source drawing ids travel with copies.
+- The pack limit for one shape is the unexpanded 6×6 grid, with edge connectivity. A tier with only guaranteed opening pieces has no other gear to draw. Search previously assumed an exact tier existed. For an empty authored tier it uses the existing lower-tier fallback and grants no gear if none qualifies. Emergency geometry uses the original settings and resolves content against the running catalog.
+- The level formulas retain their original origins. Health and XP use the level, stamina uses level minus one. Level-up healing uses Mara's health increment. Gatekeeper bounds constrain the exit level, which still respects the floor cap.
+
+## Known wrong
+
+Part two pending. No change to the shared play link or acceptance.
+
 Verdict: not played yet

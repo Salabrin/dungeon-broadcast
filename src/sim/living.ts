@@ -3,7 +3,8 @@ import {bottom,center,climb,left,other} from './geometry';
 import { containerCount,edgeStep } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
-import { ITEMS, BOSS, FOES, FAMILY } from './content';
+import {catalogOf,enemyById} from './catalog';
+import { FAMILY } from './content';
 import { int, next, pick } from './rng';
 import { RULES } from './rules';
 import type { Edge, Foe, GameEvent, GameState, Group, HunchSpot, Room, RoomId } from './types';
@@ -102,12 +103,10 @@ export function hearExcavation(s: GameState,events:GameEvent[]=[]) {
 export const hearing = (s: GameState) => explore(s, s.hero.at, (perception(s) + RULES.hearingBonus)*RULES.steps).map(n => n.id);
 export const hiddenAt = (s: GameState, room: RoomId) => s.passages.find(p => !p.found && (p.a === room || p.b === room));
 
-const openers=new Set([...FOES,BOSS].filter(f=>f.opensDoors).map(f=>f.kind));
-const canOpen=(g:Group)=>g.foes.some(f=>f.hp>0 && openers.has(f.kind));
-const difficulty = new Map([...FOES,BOSS].map(f => [f.kind,f.difficulty]));
+const canOpen=(s:GameState,g:Group)=>g.foes.some(f=>f.hp>0&&enemyById(f.kind,s.catalog)?.opensDoors);
 export function readLevel(s: GameState, room: Room, foe: Foe): [number, number] | null {
   const skill = room.scouted || room.visited || room.readOnApproach ? s.hero.scoutSkill : 0;
-  const margin = perception(s) + skill - difficulty.get(foe.kind)!;
+  const margin = perception(s) + skill - enemyById(foe.kind,s.catalog)!.difficulty;
   if (margin < 0) return null;
   if (margin >= 2) return [foe.level, foe.level];
   const width = Math.max(1, RULES.maxScoutSkill - skill);
@@ -298,8 +297,8 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(dest===undefined) return;
     const edge=edgeBetween(s,g.at,dest)!;
     const shut=edge.door?.state==='shut';
-    if(!g.hunting && (edge.barricade || shut && !canOpen(g))) return;
-    const barrier=edge.barricade ?? (shut && !canOpen(g)?edge.door:undefined);
+    if(!g.hunting && (edge.barricade || shut && !canOpen(s,g))) return;
+    const barrier=edge.barricade ?? (shut && !canOpen(s,g)?edge.door:undefined);
     if(barrier) {
       if(g.hunting && !barrier.attack) {
         const rate=g.foes.filter(f=>f.hp>0).length*RULES.breachDamagePerSecond;
@@ -311,7 +310,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(shut) {edge.door!.state='open';changed=true;}
     // The keeper can approach the threshold on an alert but cannot leave
     // the hall. If Mara has gone, walk back from the last rung too.
-    if(lead(g).kind===BOSS.kind && (g.ladder?.rung ?? 0)>=climb(here,s.rooms[dest])-1) {
+    if(lead(g).kind===catalogOf(s).boss.kind && (g.ladder?.rung ?? 0)>=climb(here,s.rooms[dest])-1) {
       giveUp(g);return;
     }
     if(edge.kind==='ladder') {
@@ -323,7 +322,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
 
   function blocked(g:Group,to:number) {
     const e=edgeBetween(s,g.at,to),r=s.rooms[to];
-    return !e || e.kind==='wall' || !!e.obstacle || !!e.barricade || e.door?.state==='shut' && !canOpen(g)
+    return !e || e.kind==='wall' || !!e.obstacle || !!e.barricade || e.door?.state==='shut' && !canOpen(s,g)
       || !!groupAt(s,to) || r.sealed || r.exit;
   }
 
@@ -338,7 +337,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
       if(dest===undefined) return;
       if(blocked(g,dest)) {
         const edge=edgeBetween(s,g.at,dest);
-        if(!edge || edge.kind==='wall' || edge.obstacle || edge.barricade || edge.door?.state==='shut' && !canOpen(g)) {
+        if(!edge || edge.kind==='wall' || edge.obstacle || edge.barricade || edge.door?.state==='shut' && !canOpen(s,g)) {
           g.direction*=-1;
           if((edge?.barricade || edge?.door?.state==='shut') && g.estimate && knowsContents(s.rooms[g.at]) && s.rooms[g.at].visible)
             events.push({type:'patrolTurn',room:g.at,face:edge.barricade?undefined:edge.kind==='ladder'?'hatch':'door'});
@@ -369,7 +368,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     }
     const distance=notice(s,g,events);
     if(distance<=RULES.engage) {contacts.push(g);continue;}
-    if(lead(g).kind===BOSS.kind && !g.opening && !g.returning) continue;
+    if(lead(g).kind===catalogOf(s).boss.kind && !g.opening && !g.returning) continue;
     if(g.hunting || g.returning) {
       if(g.due>s.time+1e-8) continue;
       g.due=s.time+RULES.chaseStep;
@@ -409,7 +408,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(edge.barricade) {
       delete edge.barricade;
       events.push({type:'barricadeBroken',room:g.at}); refreshDirections(s);
-      if(edge.door?.state==='shut' && !attackers.some(canOpen)) {
+      if(edge.door?.state==='shut' && !attackers.some(g=>canOpen(s,g))) {
         edge.door.attack={...attack,remaining:edge.door.hp/rate};
         continue;
       }
@@ -545,7 +544,7 @@ function directionThought(s:GameState,room:Room,events:GameEvent[]) {
   for (const n of explore(s, room.id, range)) {
     if (!n.distance || distances.get(n.first)! < distances.get(room.id)!) continue;
     const target = s.rooms[n.id]!;
-    const score = target.loot.includes('pickaxe') ? 3 : target.loot.some(id => ITEMS[id]!.slot !== 'draught') ? 2 :
+    const score = target.loot.includes('pickaxe') ? 3 : target.loot.some(id => catalogOf(s).items[id]!.slot !== 'draught') ? 2 :
       n.distance < range && neighbours(s, n.id, true).some(p => p.edge.kind === 'wall') ? 1 : 0;
     if (score) candidates.push({...n,score});
   }
@@ -565,9 +564,8 @@ export function refreshDirections(s:GameState) {
     if(!goal) continue;
     const target=s.rooms[goal.room]!;
     const remains=goal.wall ? neighbours(s,target.id,true).some(n=>n.edge.kind==='wall') :
-      target.loot.some(id=>ITEMS[id]!.slot!=='draught');
+      target.loot.some(id=>catalogOf(s).items[id]!.slot!=='draught');
     room.direction=remains ? explore(s,room.id,Infinity).find(n=>n.id===target.id)?.first ?? null : null;
     if(!remains) delete room.directionTarget;
   }
 }
-

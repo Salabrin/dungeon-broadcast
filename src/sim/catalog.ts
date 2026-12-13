@@ -1,0 +1,118 @@
+import {BOSS,FOES,ITEMS,enemyDefaults,slots,type FoeDef,type ItemDef,type Cell} from './content';
+import {RULES,maraDefaults} from './rules';
+
+// Object insertion order is draw order. Numeric keys would reorder on JSON round trips.
+export interface Catalog {
+  version:1;
+  items:Record<string,ItemDef>;
+  foes:FoeDef[];
+  boss:FoeDef;
+  enemy:typeof enemyDefaults;
+  mara:typeof maraDefaults;
+}
+
+function freeze<T>(value:T):T {
+  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+    for(const child of Object.values(value))freeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+const required=['pouch','pickaxe','health','tonic','cleaver','pot','vest',...Object.keys(ITEMS).filter(k=>ITEMS[k].giftTier)];
+export function protection(id:string){
+  if(id===BOSS.kind)return 'The exit needs the gatekeeper.';
+  if(ITEMS[id]?.giftTier)return 'The gift rules need this piece.';
+  if(required.includes(id))return 'The game places this piece by id.';
+  return '';
+}
+
+function number(key:string,v:number,min=0,max=10000,integer=true){
+  if(!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isInteger(v)))throw Error(key+' outside '+min+'–'+max);
+}
+function identity(id:string,def:ItemDef|FoeDef,original:boolean,art:boolean){
+  if(typeof id!=='string'||!/^[a-zA-Z][\w-]*$/.test(id)||id in Object.prototype)throw Error('Invalid id '+id);
+  if((!original||def.name!==undefined)&&(typeof def.name!=='string'||!def.name.trim()||def.name.length>60||/[<>\u0000-\u001f]/.test(def.name)))
+    throw Error(id+' needs a name of 1–60 characters without angle brackets');
+  if(!original&&!def.art||def.art!==undefined&&!art)throw Error(id+' has no source drawing');
+}
+
+export function checkShape(shape:Cell[]){
+  if(!Array.isArray(shape)||!shape.length)throw Error('Shape cannot be empty');
+  const cells=new Set<string>();
+  for(const cell of shape){
+    if(!Array.isArray(cell)||cell.length!==2||!cell.every(Number.isInteger)||
+       cell[0]<0||cell[1]<0||cell[0]>=RULES.packWidth||cell[1]>=RULES.packHeight)
+      throw Error('Shape must fit the pack');
+    if(cells.has(String(cell)))throw Error('Repeated shape cell');
+    cells.add(String(cell));
+  }
+  function visit(x:number,y:number){
+    if(!cells.delete(x+','+y))return;
+    visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1);
+  }
+  visit(...shape[0]);
+  if(cells.size)throw Error('Shape must stay connected along edges');
+}
+
+export function checkCatalog(c:Catalog){
+  if(c?.version!==1)throw Error('Unknown catalog version');
+  if(!c.items||Array.isArray(c.items)||!Array.isArray(c.foes)||!c.mara||!c.enemy)throw Error('Incomplete catalog');
+  for(const id of required)if(!Object.hasOwn(c.items,id))throw Error(id+' · '+protection(id));
+  if(c.boss?.kind!==BOSS.kind)throw Error(protection(BOSS.kind));
+  if(typeof c.mara.weapon!=='string'||c.items[c.mara.weapon]?.slot!=='weapon')throw Error('Mara needs a starting weapon');
+  for(const [id,item] of Object.entries(c.items)){
+    if(item.id!==id)throw Error('Mismatched equipment id '+id);
+    const base=ITEMS[id];
+    identity(id,item,!!base,!!item.art&&Object.hasOwn(ITEMS,item.art));
+    if(![...slots,'draught','tool','pouch'].includes(item.slot))throw Error(id+' unknown slot');
+    const special=(s:string)=>['draught','tool','pouch'].includes(s);
+    if((special(item.slot)||base&&special(base.slot))&&base?.slot!==item.slot)throw Error(id+' needs its original slot');
+    if(item.restore!==base?.restore||item.giftTier!==base?.giftTier)throw Error(id+' invalid draught or gift');
+    checkShape(item.shape);
+    number(id+' tier',item.tier,0,item.giftTier||special(item.slot)?0:4);
+    if(item.slot==='weapon')number(id+' hands',item.hands!,1,2);
+    if(item.slot==='tool')number(id+' uses',item.uses!,1);
+    for(const k of ['atk','def','sight','stamina'] as const)if(item[k]!==undefined)number(id+' '+k,item[k]!);
+  }
+  const ids=new Set<string>();
+  for(const f of [c.boss,...c.foes]){
+    const id=f.kind;
+    identity(id,f,id===BOSS.kind||FOES.some(x=>x.kind===id),!!f.art&&[...FOES,BOSS].some(x=>x.kind===f.art));
+    if(ids.has(id)||Object.hasOwn(c.items,id))throw Error('Duplicate id '+id);
+    ids.add(id);
+    if(!['sit','patrol','hunt'].includes(f.behaviour)||typeof f.opensDoors!=='boolean')throw Error(id+' invalid behaviour or door rule');
+    number(id+' minimum level',f.minLevel,1,RULES.maxLevel);
+    number(id+' maximum level',f.maxLevel,f.minLevel,f===c.boss?99:RULES.maxLevel);
+    number(id+' health',f.hp,.01,100,false);
+    number(id+' attack',f.atk,0,100,false);
+    number(id+' reach',f.reach);
+    number(id+' difficulty',f.difficulty);
+  }
+  for(let level=1;level<=RULES.maxLevel;level++)
+    if(!c.foes.some(f=>f.minLevel<=level&&f.maxLevel>=level))throw Error('No enemy at level '+level);
+  for(const [key,v] of Object.entries(maraDefaults))
+    if(typeof v==='number')number('Mara '+key,c.mara[key as keyof Catalog['mara']] as number);
+  if(!c.mara.xp&&!c.mara.xpStep||!c.mara.stamina||!c.mara.hp&&!c.mara.hpStep)throw Error('Mara needs positive health, stamina and experience to level');
+  for(const key of Object.keys(enemyDefaults) as (keyof Catalog['enemy'])[])
+    number('Enemy '+key,c.enemy[key],key==='groupShare'?.01:0,key==='groupShare'?1:10000,false);
+}
+
+export function emptyTiers(c:Catalog){
+  return [1,2,3,4].filter(tier=>!Object.values(c.items).some(i=>i.tier===tier&&!['cleaver','pot','vest'].includes(i.id)));
+}
+export function snapshot(c:Catalog){
+  checkCatalog(c);
+  return freeze(structuredClone(c));
+}
+export const gameCatalog:Catalog=freeze({version:1,items:ITEMS,foes:FOES,boss:BOSS,enemy:enemyDefaults,mara:maraDefaults});
+checkCatalog(gameCatalog);
+export const catalogOf=(s:{catalog?:Catalog})=>s.catalog??gameCatalog;
+// Only immutable snapshots can share an index. Drafts must never cache stale values.
+const index=new WeakMap<Catalog,Map<string,FoeDef>>();
+export function enemyById(id:string,c=gameCatalog){
+  if(!Object.isFrozen(c))return c.boss.kind===id?c.boss:c.foes.find(f=>f.kind===id);
+  let lookup=index.get(c);
+  if(!lookup)index.set(c,lookup=new Map([...c.foes,c.boss].map(f=>[f.kind,f])));
+  return lookup.get(id);
+}

@@ -72,7 +72,7 @@ export function census(book:Library,notify:()=>void){
         do {floors.push(generate({s:floors.length+1},data));}while(floors.length<200&&performance.now()<end);
         if(!background)status.textContent=(base?t.current:get('baseLabel').textContent)+' · '+floors.length+'/200';
         if(floors.length<200)timer=window.setTimeout(batch,0);
-        else done(measure(floors));
+        else done(measure(floors,data.catalog));
       }
       if(!background)status.textContent=e.recount+' · 0/200';
       timer=window.setTimeout(batch,90);

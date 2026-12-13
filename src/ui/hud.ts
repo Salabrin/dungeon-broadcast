@@ -38,9 +38,9 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
   function refreshSide(s: GameState): void {
     const h = s.hero;
     tired.display(exhausted(s));
-    setMeter('hp', h.hp, maxHp(h.level));
+    setMeter('hp', h.hp, maxHp(h.level,s.catalog));
     setMeter('st', h.stamina, staminaLimit(s));
-    setMeter('xp', h.xp, xpNeed(h.level));
+    setMeter('xp', h.xp, xpNeed(h.level,s.catalog));
     const work = s.act.type === 'work' ? s.act : null;
     const doing = { work:s.swing ? (s.swing.method==='open'?ui.openingDoor:ui.closingDoor) : work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)!=='rubble')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, rest:ui.rest, idle:ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
     const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, toolsInPack(s).map(t => t.usesLeft).join(), Object.values(outfit(s)).join(), doing, fighting(s)].join('|');
@@ -54,12 +54,12 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
       `<li><span class="k">${ui.scout}</span><span>${ui.scoutingSkill(h.scoutSkill)}</span></li>` +
       `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${RULES.maxSearchSkill}</span></li>` +
       `<li><span class="k">${living.intuition}</span><span>${h.intuition} / 3</span></li>` +
-      (toolsInPack(s).length ? toolsInPack(s).map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft,t.def))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
+      (toolsInPack(s).length ? toolsInPack(s).map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft,t.def,s.catalog))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
     const g = Object.values(outfit(s)).join();
     if (g !== gearKey) {
       gearKey = g;
       portrait.clearRect(0, 0, 184, 236);
-      drawParts2d(portrait, heroParts(outfit(s)), 84, 222, 2.5);
+      drawParts2d(portrait, heroParts(outfit(s),s.catalog), 84, 222, 2.5);
     }
   }
   return {
@@ -72,7 +72,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     log(events: GameEvent[]): void {
       let changed = false;
       for (const e of events) {
-        const line = logLine(e, roomName);
+        const line = logLine(e, roomName,host.state().catalog);
         if (line) { lines.push(line); changed = true; }
       }
       if (!changed) return;

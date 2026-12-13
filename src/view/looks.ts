@@ -43,7 +43,8 @@ const WEAPON: Record<string, Part[]> = {
   halberd: [rect(12, -74, 3, 54, WOOD), rect(14, -75, 11, 17, STEEL, 2), rect(12, -82, 3, 8, STEEL)],
 };
 
-export function heroParts(gear: Record<Slot, string | null>): Part[] {
+export function heroParts(gear: Record<Slot, string | null>,c?:import('../sim/catalog').Catalog): Part[] {
+  if(c)gear=Object.fromEntries(Object.entries(gear).map(([slot,id])=>[slot,id&&c.items[id].art||id])) as typeof gear;
   return [
     rect(-6, -12, 12, 12, 0x55607a),
     ...(BODY[gear.body ?? ''] ?? BODY['']!),

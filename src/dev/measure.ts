@@ -1,11 +1,11 @@
 import type {generateFloor} from '../sim/floorgen';
 import {kinds,packTables,pairs} from '../sim/plans';
 import {RULES} from '../sim/rules';
-import {FOES,ITEMS} from '../sim/content';
+import {gameCatalog} from '../sim/catalog';
 
 
 type Floor=ReturnType<typeof generateFloor>;
-export function measure(floors:Floor[]) {
+export function measure(floors:Floor[],{items:ITEMS,foes:FOES}=gameCatalog) {
   const count=floors.length;
   const sections:{title:string;rows:Record<string,(string|number)[]>}[]=[];
   const sum=(a:number[])=>a.reduce((x,y)=>x+y,0);

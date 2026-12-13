@@ -1,15 +1,16 @@
 import {positionFixtures} from './positions';
-import { BOSS, FOES, ITEMS, foeAtk, foeHp, foeXp, type FoeDef } from './content';
-import {defaults} from './floorData';
+import {catalogOf,gameCatalog} from './catalog';
+import { foeAtk, foeHp, foeXp, type FoeDef } from './content';
+import {defaults,type FloorData} from './floorData';
 import {width} from './geometry';
 import {choose,draw} from './weighted';
 import { next, type Rng } from './rng';
 import { RULES } from './rules';
 import type { Edge, Foe, Group, Passage, Room } from './types';
 
-export function makeFoe(def: FoeDef, level: number, share: number): Foe {
-  const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));
-  return { kind: def.kind, level, hp, maxHp: hp, atk: Math.round(foeAtk(level) * def.atk * 10) / 10, xp: Math.round(foeXp(level) * share) };
+export function makeFoe(def: FoeDef, level: number, share: number,c=gameCatalog): Foe {
+  const hp = Math.max(4, Math.round(foeHp(level,c.enemy) * def.hp * share));
+  return { kind: def.kind, level, hp, maxHp: hp, atk: Math.round(foeAtk(level,c.enemy) * def.atk * 10) / 10, xp: Math.round(foeXp(level,c.enemy) * share) };
 }
 
 
@@ -23,7 +24,8 @@ export function emptyRoom(id:number,col:number,row:number,height:number,width:nu
 
 }
 
-export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:number[],gate:number,config=defaults) {
+export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:number[],gate:number,config:FloorData=defaults) {
+  const catalog=catalogOf(config),{items:ITEMS,foes:FOES,boss:BOSS}=catalog;
   const tables=config.fill;
   const doors={s:rng.s ^ 0x444f4f52};
   const inhabitants:Foe[][]=rooms.map(()=>[]);
@@ -42,8 +44,8 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   for (const room of rooms) {
     if (room.entrance || room.name==='shaft') continue;
     if (room.exit) {
-      room.level = Math.min(config.maxLevel, room.level + 1);
-      inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1)];
+      room.level = Math.max(BOSS.minLevel,Math.min(BOSS.maxLevel,config.maxLevel, room.level + 1));
+      inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1,catalog)];
       continue;
     }
     if (room.sealed) {
@@ -60,9 +62,10 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
     } else if (roll === 'supplies') {
       room.supplies = 2;
     } else {
-      const def = draw(rng,tables.enemy,room);
+      const kind=draw(rng,tables.enemy,room).kind;
+      const def=FOES.find(f=>f.kind===kind)!;
       const count = room.level === 1 ? 1 : draw(rng,tables.size,room);
-      for (let i = 0; i < count; i++) inhabitants[room.id]!.push(makeFoe(def, room.level, count === 1 ? 1 : RULES.groupShare));
+      for (let i = 0; i < count; i++) inhabitants[room.id]!.push(makeFoe(def, room.level, count === 1 ? 1 : catalog.enemy.groupShare,catalog));
       if (draw(rng,tables.bonusFind)) {
         const item = lootFor(room.level, 0);
         if (item) room.loot.push(item);

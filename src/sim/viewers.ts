@@ -1,4 +1,4 @@
-import { BOSS } from './content';
+import {catalogOf} from './catalog';
 import { rewardGain, tickSurge } from './gifts';
 import { foesAt } from './living';
 import { maxHp, RULES } from './rules';
@@ -83,7 +83,7 @@ function breakStreak(s: GameState) {
   s.viewers.streak = 0;
 }
 export function onRetreat(s: GameState, events: GameEvent[]) {
-  const reason = s.hero.hp < V.lowHp * maxHp(s.hero.level) ? 'lowRetreat' : 'retreat';
+  const reason = s.hero.hp < V.lowHp * maxHp(s.hero.level,s.catalog) ? 'lowRetreat' : 'retreat';
   change(s, events, s.hero.at, V[reason], [reason]);
   breakStreak(s);
   resetQuiet(s);
@@ -94,7 +94,7 @@ function startFight(s: GameState, events: GameEvent[], room: number, blind: bool
   const foes = (participants.length ? participants.flatMap(g=>g.foes) : foesAt(s,room)).filter(f=>f.hp>0);
   if (!foes.length) return;
   s.viewers.fight = participants[0]?.payout ?? {gap:Math.max(...foes.map(f => f.level)) - s.hero.level,
-    boss:foes.some(f => f.kind === BOSS.kind), blind};
+    boss:foes.some(f => f.kind === catalogOf(s).boss.kind), blind};
   for (const {kind} of foes) {
     if (s.viewers.kinds.includes(kind)) continue;
     s.viewers.kinds.push(kind);
@@ -116,7 +116,7 @@ function wonFight(s: GameState, events: GameEvent[], room: number) {
   if (fight.blind) parts.push('blind');
   if (fight.gap >= V.levelGap) parts.push('farAbove');
   else if (fight.gap > 0) parts.push('above');
-  const health = s.hero.hp / maxHp(s.hero.level);
+  const health = s.hero.hp / maxHp(s.hero.level,s.catalog);
   if (health < V.criticalHp) parts.push('criticalWin');
   else if (health < V.lowHp) parts.push('lowWin');
   if (v.streak >= V.streakStarts) parts.push('streak');
