@@ -10,6 +10,7 @@ defaults.kinds.forEach((kind,i)=>{
   for(const key of ['weight','min','max'] as const)if(kind[key]!==undefined)
     paths.set(mixId(kind.name,key),'kinds.'+i+'.'+key);
 });
+defaults.fill.enemy.forEach(({give},i)=>paths.set('enemy.'+give.kind+'.weight','fill.enemy.'+i+'.weight'));
 const ids=new Map([...paths].map(([k,v])=>[v,k]));
 export const wireId=(id:string)=>paths.get(id)??id;
 export const editorId=(id:string)=>ids.get(id)??id;

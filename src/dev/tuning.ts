@@ -1,4 +1,5 @@
-import {type Catalog} from '../sim/catalog';
+import {enemyKey} from './enemyWeights';
+import {gameCatalog,type Catalog} from '../sim/catalog';
 import {withCatalog} from '../sim/floorData';
 import {editorId,wireId,word,resolveMix} from './mix';
 import {defaults,type FloorData} from '../sim/floorData';
@@ -8,7 +9,14 @@ import {descriptions,invalid,noFloor,unknown,type Setting} from './words';
 
 export type Changes=Record<string,Setting>;
 export const byId=new Map(descriptions.map(d=>[d.id,d]));
+export function description(id:string,c=gameCatalog){
+  const key=enemyKey(id);
+  if(!key)return byId.get(id);
+  const f=c.foes.find(f=>f.kind===key);
+  if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+(f.name??key)};
+}
 export function original(id:string):Setting {
+  if(enemyKey(id))return 1;
   const v=wireId(id).split('.').reduce((o,k)=>o[k],defaults as any);
   if(editorId(id).startsWith('mix.')&&word(v))return defaults.weights[v];
   return v==='never' && id.startsWith('pairs.')?0:v;
@@ -25,15 +33,15 @@ export function valid(d:typeof descriptions[number],v:Setting) {
     Math.abs(v/d.step-Math.round(v/d.step))<=1e-6;
 }
 // Word entries are import-only and never become controls or saved overrides.
-export function accepts(id:string,v:Setting){
+export function accepts(id:string,v:Setting,c=gameCatalog){
   if(id.startsWith('weights.')&&word(id.slice(8)))
     return typeof v==='number'&&v>=0&&v<=50&&Math.abs(v*10-Math.round(v*10))<=1e-6;
-  const d=byId.get(editorId(id));
+  const d=description(editorId(id),c);
   return !!d&&(valid(d,v)||(d.id.startsWith('mix.')&&d.id.endsWith('.weight')&&word(v)));
 }
 export function apply(input:Changes,catalog?:Catalog) {
   for(const [id,v] of Object.entries(input)){
-    if(!accepts(id,v)){
+    if(!accepts(id,v,catalog)){
       if(!byId.has(editorId(id))&&!id.startsWith('weights.'))throw Error(unknown+' '+id);
       throw Error(id+' · '+invalid);
     }
@@ -43,9 +51,17 @@ export function apply(input:Changes,catalog?:Catalog) {
   for(const [id,v] of Object.entries(resolveMix(input))) {
     if(v===original(id)) continue;
     changes[id]=v;
+    if(enemyKey(id))continue;
     data=replace(data,wireId(id).split('.'),v);
   }
   if(catalog)data=withCatalog(data,catalog);
+  for(const [id,v] of Object.entries(changes)){
+    const key=enemyKey(id);
+    if(key){
+      const index=data.fill.enemy.findIndex(e=>e.give.kind===key);
+      data=replace(data,['fill','enemy',String(index),'weight'],v);
+    }
+  }
   if(data!==defaults) {
     checkFloorData(data);
     const sample=generate({s:1},data);

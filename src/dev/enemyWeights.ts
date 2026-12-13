@@ -1,7 +1,7 @@
-import {gameCatalog} from '../sim/catalog';
 import type {Changes} from './tuning';
 
-const path=(key:string)=>'fill.enemy.'+gameCatalog.foes.findIndex(f=>f.kind===key)+'.weight';
+export const path=(key:string)=>'enemy.'+key+'.weight';
+export const enemyKey=(id:string)=>/^enemy\.([\w-]+)\.weight$/.exec(id)?.[1];
 export const enemyWeight=(changes:Changes,key:string)=>Number(changes[path(key)]??1);
 export function replaceEnemy(changes:Changes,from:string,to:string){
   const result={...changes};

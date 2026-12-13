@@ -10,8 +10,8 @@ import type {Preset} from './exchange';
 export interface FloorType extends Preset {id:number; draft:Changes}
 export interface Book {types:FloorType[];active:number;saved:Catalog;draft:Catalog}
 const standard=():FloorType=>({name:ui.defaults,id:0,changes:{},draft:{}});
-const read=(s:Preset,id:number,draft=s.changes):FloorType=>({
-  id,name:id?String(s.name):ui.defaults,changes:apply(s.changes).changes,draft:apply(draft).changes
+const read=(s:Preset,id:number,draft=s.changes,c=gameCatalog,live=c):FloorType=>({
+  id,name:id?String(s.name):ui.defaults,changes:apply(s.changes,c).changes,draft:apply(draft,live).changes
 });
 export const differences=(f:FloorType)=>[...new Set([...Object.keys(f.changes),...Object.keys(f.draft)])]
   .filter(k=>f.changes[k]!==f.draft[k]);
@@ -31,14 +31,17 @@ export function library(storage:StoragePort) {
   try {
     const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v3')??storage.getItem('floor-workbench-v2')??'null');
     if(data) {
-      const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,data.recovery?.[s.id]));
+      const saved=data.content??gameCatalog,draft=data.contentRecovery??saved;
+      checkCatalog(saved);
+      const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,s.changes,saved));
       if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||
         new Set(types.map(f=>f.id)).size!==types.length) throw Error();
-      const saved=data.content??gameCatalog,draft=data.contentRecovery??saved;
-      checkCatalog(saved);checkCatalog(draft);
-      if(records(saved).map(s=>s.key).join()!==records(draft).map(s=>s.key).join())throw Error('Draft ids differ');
+
       nextId=Number.isSafeInteger(data.nextId)?data.nextId:1;
-      book={types,saved,draft,active:types.some(f=>f.id===data.active)?data.active:0};
+      book={types,saved,draft:saved,active:types.some(f=>f.id===data.active)?data.active:0};
+      checkCatalog(draft);
+      if(records(saved).map(s=>s.key).join()!==records(draft).map(s=>s.key).join())throw Error('Draft ids differ');
+      book={...book,draft,types:types.map(f=>read(f,f.id,data.recovery?.[f.id],saved,draft))};
     } else {
       const old=JSON.parse(storage.getItem('floor-workbench-v1')??'null');
       if(old) {
@@ -47,10 +50,10 @@ export function library(storage:StoragePort) {
         book={...book,types,active:types[old.index]?.id??0};
       }
     }
-    next=1+Math.max(...book.types.map(f=>f.id));
-  } catch {problem=sets.bad;}
+  } catch(error) {problem=sets.bad+' '+(error as Error).message;}
+  next=1+Math.max(...book.types.map(f=>f.id));
   function persist() {
-    if(problem===sets.bad) return;
+    if(problem.startsWith(sets.bad)) return;
     try {
       storage.setItem(key,JSON.stringify({active:book.active,nextId,content:book.saved,
         contentRecovery:book.draft===book.saved?undefined:book.draft,
@@ -75,7 +78,7 @@ export function library(storage:StoragePort) {
     commit({...book,types:book.types.map(x=>x.id===f.id?f:x)},gesture);
   }
   function create(name:string,changes:Changes,restore=false) {
-    const f=read({name,changes},next++);
+    const f=read({name,changes},next++,changes,book.saved,book.draft);
     const types=book.types.map(x=>restore&&x.id===book.active?{...x,draft:x.changes}:x);
     commit({...book,types:[...types,f],active:f.id});
   }
@@ -88,6 +91,7 @@ export function library(storage:StoragePort) {
     for(const f of after.types){
       apply(f.changes,after.saved);
       apply(f.draft,after.draft);
+      apply(f.changes,after.draft);apply(f.draft,after.saved);
     }
     commit(after,gesture);
   }
@@ -143,7 +147,8 @@ export function library(storage:StoragePort) {
     current,get checkpoint(){return checkpoint;},get types(){return book.types;},get problem(){return problem;},
     use(id:number){if(book.active!==id&&book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},
     edit(id:string,value:Setting,gesture?:object){
-      const f=current(),draft=apply({...f.draft,[id]:value}).changes;
+      const f=current(),draft=apply({...f.draft,[id]:value},book.draft).changes;
+      apply(draft,book.saved);
       if((f.draft[id]??original(id))!==value) update({...f,draft},gesture);
     },
     save(f=current()){if(preview(f))update({...f,changes:f.draft});},

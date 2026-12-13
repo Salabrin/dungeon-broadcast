@@ -56,7 +56,7 @@ function control(d:Description,dual=false){
   if(weight||d.step<1||dual)return `${numeric(d,'range')}${numeric(d,'number')}${weight?`<span class="share" title="${t.raw}"></span>`:''}`;
   return `<button data-delta="-1" aria-label="− ${label(d)}">−</button>${numeric(d,'number')}<button data-delta="1" aria-label="+ ${label(d)}">+</button>`;
 }
-function field(d:Description,dual=false){
+export function field(d:Description,dual=false){
   return `<div class="field" data-id="${d.id}"><div class="controls">${control(d,dual)}</div>
     <div class="field-info"><em></em><button class="reset" hidden>↶ ${ui.resetOne}</button><span role="alert"></span></div>
   </div>`;

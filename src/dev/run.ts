@@ -8,7 +8,7 @@ import {play,editor} from './words';
 export interface Run extends Preset {catalog?:Catalog;reveal:boolean;unsaved?:boolean}
 const key='dungeon-broadcast-tuned-v1';
 export function start(seed:number,run:Run) {
-  const state=createGame(seed,{...apply(run.changes).data,catalog:run.catalog??gameCatalog});
+  const state=createGame(seed,apply(run.changes,run.catalog??gameCatalog).data);
   run.catalog=state.catalog;
   return state;
 }
@@ -22,7 +22,7 @@ export function restore():{run:Run;state:GameState}|undefined {
       return;
     }
     if(!saved.state?.gifts||!saved.state.viewers||!Array.isArray(saved.state.rooms)||!saved.run) return;
-    apply(saved.run.changes);
+    apply(saved.run.changes,saved.state.catalog);
     saved.state.catalog=snapshot(saved.state.catalog??gameCatalog);
     saved.run.catalog=saved.state.catalog;
     return saved;

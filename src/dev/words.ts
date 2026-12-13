@@ -1,4 +1,4 @@
-import {mix,mixId} from './mix';
+import {mix,mixId,editorId} from './mix';
 import {defaults as d} from '../sim/floorData';
 
 export type Setting=number|string|boolean;
@@ -62,7 +62,7 @@ function table(prefix:string,key:string,entries:readonly {give:unknown;weight:nu
     const option=typeof give==='boolean'?(give?'yes':'no'):typeof give==='object'?(give as {kind:string}).kind:give;
     const label=outcome?outcome[0]+' #'+(i+1):labels[key]+' · '+option;
     if(outcome) add(base+'give',label,'Result when this entry is picked.',outcome[2],outcome[1],1,outcome[3]);
-    add(base+'weight',label+(outcome?' weight':''),'Relative chance among eligible '+(outcome?.[0]??labels[key]).toLowerCase()+' entries.',100,0,typeof give==='boolean'?.01:1);
+    add(editorId(base+'weight'),label+(outcome?' weight':''),'Relative chance among eligible '+(outcome?.[0]??labels[key]).toLowerCase()+' entries.',100,0,typeof give==='boolean'?.01:1);
   });
 }
 group='Building layout';

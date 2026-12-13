@@ -6,7 +6,7 @@ import {mixId} from './mix';
 import {differences,preview,saved,uniqueName,type FloorType,type Library} from './sets';
 import {encode,decode} from './exchange';
 import {label,reason} from './controls';
-import {byId,original} from './tuning';
+import {description,original} from './tuning';
 import {get,button,esc} from './frame';
 import {editor as t,sets as w,ui} from './words';
 import type {Place,Sheet} from './navigation';
@@ -151,7 +151,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       function add(text:string,fn:()=>void){
         const b=document.createElement('button');b.textContent=text;b.onclick=fn;line.append(b);return b;
       }
-      const d=id?byId.get(id):undefined;
+      const d=id?description(id,book.live):undefined;
       add(f.name+(d?' · '+label(d):''),()=>{
         navigate({owner:f.id,selected:undefined,sheet:undefined,filter:d?.id.startsWith('mix.')?d.row:d?.label??'',total:-1,query:''});
         if(d) get('groups').querySelector(`[data-id="${d.id}"]`)?.scrollIntoView({block:'center'});
@@ -183,7 +183,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       add(t.save,()=>change(()=>book.save(f)));add(t.discard,()=>change(()=>book.discard(f)));
       for(const id of differences(f)){
         const detail=document.createElement('small');
-        detail.textContent=label(byId.get(id)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
+        detail.textContent=label(description(id,book.live)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
       }
     }
     heading(t.different,total);
@@ -194,10 +194,10 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     for(const {f,id} of changes){
       const {line,add}=row(f,id);line.append(original(id)+' → '+f.draft[id]);
       add(ui.resetOne,()=>{
-        navigate({owner:f.id,selected:undefined,sheet:undefined,filter:byId.get(id)!.label});
+        navigate({owner:f.id,selected:undefined,sheet:undefined,filter:description(id,book.live)!.label});
         try{change(()=>book.edit(id,original(id)));}
         catch(error){
-          const map=issues.get(f.id)??new Map();map.set(id,reason(byId.get(id)!,error));issues.set(f.id,map);
+          const map=issues.get(f.id)??new Map();map.set(id,reason(description(id,book.live)!,error));issues.set(f.id,map);
           button('changed').click();
         }
       });

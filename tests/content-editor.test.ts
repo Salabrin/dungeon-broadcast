@@ -140,3 +140,36 @@ it('preserves order and every floor on rename and after deleting both copies',()
   book.deleteThing(weapon);book.deleteThing(foe,'rat');
   expect(floors()).toEqual(original);
 },20000);
+import {decode} from '../src/dev/exchange';
+import {sets} from '../src/dev/words';
+it('migrates positional weights and keeps overrides on surviving ids after deleting a neighbour',()=>{
+  const {book,load}=setup();
+  const f=book.duplicate(ref(2,'bat'),'Bat copy');
+  book.edit('enemy.'+f.key+'.weight',15);book.save();
+  book.edit('enemy.bat.weight',7);
+  book.deleteThing(ref(2,'rat'),'squatter');
+  const restored=load(),changes=restored.current().draft;
+  expect(changes).toEqual({'enemy.bat.weight':7,['enemy.'+f.key+'.weight']:15});
+  const rows=apply(changes,restored.live).data.fill.enemy;
+  expect(rows.find(r=>r.give.kind==='bat')!.weight).toBe(7);
+  expect(rows.at(-1)!.weight).toBe(15);
+  expect(()=>apply({'enemy.rat.weight':2},restored.live)).toThrow('enemy.rat.weight');
+});
+it('reads P1.9–11 stores and positional text with identical draws on 200 seeds',()=>{
+  const changes={'fill.enemy.1.weight':9};
+  const text=decode(sets.format+' · old\n"old"\nfill.enemy.1.weight = 9');
+  const original=apply({}).data;
+  const old={...original,fill:{...original.fill,enemy:original.fill.enemy.map((e,i)=>i===1?{...e,weight:9}:e)}};
+  const configs=[apply(text.changes).data];
+  for(const v of [1,2,3]){
+    const preset={name:'old',changes,id:0};
+    const data=v===1?{sets:[preset],index:1}:{saved:[preset],active:0};
+    const lib=library({getItem:k=>k==='floor-workbench-v'+v?JSON.stringify(data):null,setItem(){}});
+    expect(lib.current().changes).toEqual({'enemy.squatter.weight':9});
+    configs.push(apply(lib.current().changes,lib.live).data);
+  }
+  for(let seed=1;seed<=200;seed++){
+    const expected=JSON.stringify(generate({s:seed},old));
+    for(const d of configs)expect(JSON.stringify(generate({s:seed},d))).toBe(expected);
+  }
+},30000);

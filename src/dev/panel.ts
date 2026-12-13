@@ -1,9 +1,9 @@
 import {defaults} from '../sim/floorData';
 import {mix,mixId,gameWeight} from './mix';
 import {icon} from './icons';
-import {controls,reason,related,weightGroup,label} from './controls';
+import {field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
 import {get,input,button,esc} from './frame';
-import {original} from './tuning';
+import {description,original} from './tuning';
 import type {Library} from './sets';
 import {descriptions,mixGroup,editor as t,ui,type Setting} from './words';
 import {inspect,type Floor} from './diagram';
@@ -33,7 +33,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     }
   };
   const val=(id:string)=>book.current().draft[id]??original(id);
-  const fields=descriptions.map(d=>{
+  function bind(d:typeof descriptions[number]){
     const field=groups.querySelector<HTMLElement>(`[data-id="${d.id}"]`)!;
     const row=field.closest<HTMLElement>('.setting')!;
     const number=field.querySelector<HTMLInputElement>('[type=number]');
@@ -87,7 +87,28 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     if(toggle)toggle.onclick=()=>edit(!val(d.id));
     field.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach(b=>b.onclick=()=>edit(Number(val(d.id))+Number(b.dataset.delta)));
     return {d,field,row,weight,refresh,match:[label(d),d.help,d.group,d.unit,row.querySelector('.setting-title')!.textContent].join(' ').toLowerCase()};
-  });
+  }
+  const anchor=document.createComment('Group enemy');
+  const slots=descriptions.filter(d=>d.id.startsWith('enemy.'));
+  const rows=slots.map(d=>groups.querySelector(`[data-id="${d.id}"]`)!.closest('.setting')!);
+  rows[0].before(anchor);rows.forEach(r=>r.remove());
+  const fixed=descriptions.filter(d=>!slots.includes(d)).map(bind);
+  let fields=fixed,signature='';
+  function enemyRows(){
+    const next=JSON.stringify(book.live.foes.map(f=>[f.kind,f.name]));
+    if(next===signature)return;
+    signature=next;
+    fields.slice(fixed.length).forEach(r=>r.row.remove());
+    fields=fixed.concat(book.live.foes.map(f=>{
+      const d=description('enemy.'+f.kind+'.weight',book.live)!;
+      const row=document.createElement('div');
+      row.className='setting';row.title=d.help;
+      row.innerHTML='<div class="setting-title">'+esc(d.label)+' <small>'+d.unit+'</small></div>'+
+        fieldMarkup({...d,label:esc(d.label)})+'<output class="observed"></output>';
+      anchor.before(row);
+      return bind(d);
+    }));
+  }
   // Both thumbs use the same scale. Number fields retain the original independent limits.
   groups.querySelectorAll<HTMLElement>('.dual').forEach(row=>{
     const [a,b]=row.querySelectorAll<HTMLInputElement>('[type=range]');
@@ -159,6 +180,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     }
   }
   function render(p:Place,{floor,trace}:{floor:Floor;trace:Trace},field:boolean){
+    enemyRows();
     place=p;filter.value=p.filter;
     const room=p.selected;
     filter.hidden=get('sections').hidden=!!p.sheet;
