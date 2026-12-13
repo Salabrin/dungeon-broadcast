@@ -46,17 +46,17 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
         if(!counts[r.id][p.total])return '';
         matches.push(r.id);
       }
-      const contents=[...foes(f,r.id),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${markup(itemName(k,catalog))}</a>`),
+      const contents=[...foes(f,r.id,catalog,true),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${markup(itemName(k,catalog))}</a>`),
         r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
       return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(r.name)}</span>
         <span>${r.name}</span></button><small>${contents}</small></div>`;
     }).join('');
     filter();tree.scrollTop=old;
     tree.querySelectorAll('button').forEach(b=>b.onclick=()=>select(Number(b.dataset.pick)));
-    tree.querySelectorAll<HTMLAnchorElement>('[data-equipment]').forEach(a=>a.onclick=ev=>{
+    tree.querySelectorAll<HTMLAnchorElement>('[data-equipment],[data-enemy]').forEach(a=>a.onclick=ev=>{
       ev.preventDefault();ev.stopPropagation();
       const id=Number(a.parentElement!.parentElement!.querySelector('button')!.dataset.pick);
-      navigate({selected:{id,name:f.rooms[id].name},sheet:{category:3,key:a.dataset.equipment!,level:0},view:0});
+      navigate({selected:{id,name:f.rooms[id].name},sheet:{category:a.dataset.enemy?2:3,key:a.dataset.enemy??a.dataset.equipment!,level:Number(a.dataset.level??0)},view:0});
     });
     const chosen=tree.querySelector<HTMLButtonElement>('[aria-pressed=true]');
     if(chosen){

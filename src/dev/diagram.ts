@@ -1,3 +1,4 @@
+import {enemyById} from '../sim/catalog';
 import {left,top,width,bottom,distances,other,way} from '../sim/geometry';
 import {containerCount} from '../sim/positions';
 import type {generate,Trace} from '../sim/floorgen';
@@ -5,7 +6,7 @@ import type {Edge,Room} from '../sim/types';
 import {art,icon} from './icons';
 import {kinds} from '../sim/plans';
 import {itemName,markup} from '../ui/strings';
-import {gameCatalog} from '../sim/catalog';
+import {gameCatalog,type Catalog} from '../sim/catalog';
 import type {Position} from './navigation';
 import {editor as e,words as t} from './words';
 
@@ -32,8 +33,12 @@ function joint(a:Room,b:Room,e?:Edge) {
 }
 
 export const finds=(r:Room)=>[...r.loot,...(r.searchDraught?[r.searchDraught]:[]),...(r.pouchCache?[t.pouch]:[])];
-export function foes(f:Floor,id:number) {
-  return f.groups.filter(g=>g.home===id).map(g=>(g.foes.length>1?g.foes.length+'× ':'')+g.foes[0].kind+' L'+g.foes[0].level);
+export function foes(f:Floor,id:number,c:Catalog,links=false) {
+  return f.groups.filter(g=>g.home===id).map(g=>{
+    const {kind,level}=g.foes[0];
+    const name=(g.foes.length>1?g.foes.length+'× ':'')+markup(enemyById(kind,c)?.name??kind)+' L'+level;
+    return links?`<a href="#enemy" data-enemy="${kind}" data-level="${level}">${name}</a>`:name;
+  });
 }
 export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=[],catalog=gameCatalog) {
   const [names,levels,enemies,loot,walk,distance]=layers;
@@ -53,7 +58,7 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
   const labels=f.rooms.map(r=>{
     const stats=[levels?'L'+r.level:'',distance?routes[r.id].distance+'′':''].filter(Boolean);
     const counts=loot?[...finds(r).map(k=>markup(itemName(k,catalog))),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
-    const lines=[stats.join(' · '),...(enemies?foes(f,r.id):[]),counts].filter(Boolean);
+    const lines=[stats.join(' · '),...(enemies?foes(f,r.id,catalog):[]),counts].filter(Boolean);
     const shaft=width(r)===4;
     const w=(shaft?bottom(r)-top(r):width(r))-1.5,h=(shaft?4:bottom(r)-top(r))-.6;
     const head=names?Math.min(3.1,h/(1+lines.length*.65),w):0;
@@ -79,7 +84,7 @@ export function inspect(f:Floor,trace:Trace,id:number,catalog=gameCatalog) {
     link(other(edge,id),edge.way+(edge.kind==='wall'?' '+t.sealed:edge.obstacle?' '+t.rubble:edge.door?.state==='shut'?' '+t.shut:'')));
   for(const p of f.passages) if([p.a,p.b].includes(id))joins.push(link(p.a===id?p.b:p.a,t.hidden));
   const contents=f.groups.filter(g=>g.home===id).map((g,i)=>
-    `<button data-foe="${g.foes[0].kind}">${foes(f,id)[i]}</button>`);
+    `<button data-foe="${g.foes[0].kind}">${foes(f,id,catalog)[i]}</button>`);
   for(const k of finds(r))contents.push(`<button data-item="${k}">${markup(itemName(k,catalog))}</button>`);
   return `<div class="wb-row"><b>${e.room}</b> · ${r.name}<span class="spacer"></span><button data-link="${id}">${e.frame}</button></div>
     <p>${width(r)} ${t.steps} × ${r.height!/2} ${r.height===2?t.storey:t.storeys} · ${t.level} ${r.level} · ${r.supplies} ${t.supplies} · ${containerCount(r)} ${t.containers}</p>

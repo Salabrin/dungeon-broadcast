@@ -58,3 +58,32 @@ it('observes every equipment field through the pack, the generator or a worn sta
   expect(perception(s)).toBe(17);check('sight');
   expect([...seen]).toEqual([]);
 });
+import {edgeStep} from '../src/sim';
+import {makeFoe} from '../src/sim/fill';
+import {seesSteps} from '../src/sim/sight';
+import {readLevel} from '../src/sim/living';
+it('uses every enemy line in generation, reading and pursuit',()=>{
+  const {book}=setup(),rat=ref(2,'rat');
+  const edits={hp:1.25,atk:2,behaviour:'hunt',reach:31,difficulty:20,opensDoors:true,minLevel:2,maxLevel:4};
+  expect(fields(book.live,rat).map(f=>f.key).sort()).toEqual(Object.keys(edits).sort());
+  book.editThing(rat,edits);
+  const row=apply({},book.live).data.fill.enemy[0];
+  expect([1,2,4,5].map(level=>row.when!({level,depth:0,name:''}))).toEqual([false,true,true,false]);
+  expect(makeFoe(row.give,2,1,book.live)).toMatchObject({hp:33,atk:10});
+  expect(seesSteps('rat',book.live)).toBe(31);
+  for(let seed=1;seed<=200;seed++){
+    const s=start(seed,{name:'Rat',changes:{},catalog:book.live,reveal:false});
+    const g=s.groups.find(g=>g.foes[0].kind==='rat');
+    if(!g)continue;
+    expect(g.behaviour).toBe('hunt');
+    const e=s.edges.find(e=>e.kind==='door'&&e.door)!;
+    const a=s.rooms[e.a],b=s.rooms[e.b];
+    expect(readLevel(s,b,g.foes[0])).toBeNull();
+    s.edges=[e];s.groups=[g];a.camp=b.camp=false;
+    s.hero.at=a.id;s.hero.step=edgeStep(a,b);e.door!.state='shut';
+    Object.assign(g,{at:b.id,home:b.id,from:b.id,hunting:true,trail:a.id,due:0,stroll:undefined});
+    g.foes.forEach(f=>f.step=edgeStep(b,a));
+    advance(s,.1);expect(e.door!.state).toBe('open');return;
+  }
+  throw Error('No rat on 200 floors');
+});

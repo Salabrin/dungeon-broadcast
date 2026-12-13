@@ -1,3 +1,6 @@
+import {enemyById} from '../sim/catalog';
+import {makeFoe} from '../sim/fill';
+import {drawEnemy} from './portraits';
 import {RULES} from '../sim/rules';
 import {bonus,statKeys} from '../sim/pack';
 import type {Cell} from '../sim/content';
@@ -20,7 +23,7 @@ function control(f:Field,dirty:boolean){
   const mark=dirty?'modified':'';
   const widget=f.options?`<select ${props}>${options(f.options,String(value))}</select>`:
     typeof value==='boolean'?`<button ${props} role="switch" aria-checked="${value}">${value?'Yes':'No'}</button>`:
-    step<1?`<input type="range" ${props} ${bounds}>${number}`:
+    step<1?`<input type="range" ${props} ${bounds.replace(`max="${hi}"`,`max="${Math.max(5,Number(value))}"`)}>${number}`:
     `<span><button aria-label="Decrease ${label}" data-field="${key}" data-step="-1">−</button>${number}<button aria-label="Increase ${label}" data-field="${key}" data-step="1">+</button></span>`;
   return `<label class="${mark} ${step<1?'thingWide':''}">${label}${widget}</label>`;
 }
@@ -42,24 +45,40 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
     if(current!==s)problem='';
     current=s;
     const c=book.live,key=s.key,item=c.items[key];
-    const min=0,max=RULES.mergeCap;
+    const foe=enemyById(key,c);
+    const min=foe?.minLevel??0,max=foe?Math.min(foe.maxLevel,RULES.maxLevel):RULES.mergeCap;
     const level=s.level=Math.min(max,Math.max(min,s.level));
     const piece={def:key,id:0,level,turn:0,count:1,usesLeft:0,place:{type:'pack' as const,x:0,y:0}};
-    const art=floorIcon(piece,c);
-    const stats=stat(t.slot,item.slot)+stat(item.giftTier?'Gift tier':t.tier,item.giftTier??item.tier)+stat(t.cells,item.shape.length)+
+    const art=foe?'<canvas></canvas>':floorIcon(piece,c);
+    const stats=foe?[[t.base,1],[t.group,c.enemy.groupShare] as const].map(([label,share])=>{
+      const f=makeFoe(foe,level,Number(share),c);
+      return '<h3>'+label+'</h3>'+stat(t.hp,f.hp)+stat(t.atk,f.atk)+stat(t.xp,f.xp);
+    }).join(''):stat(t.slot,item.slot)+stat(item.giftTier?'Gift tier':t.tier,item.giftTier??item.tier)+stat(t.cells,item.shape.length)+
       (item.uses?stat(t.uses,item.uses+level):'')+(item.restore?stat(t.restore,item.restore==='hp'?t.hp:t.stamina):'')+
       statKeys.map(k=>stat(t[k],bonus(piece,k,c))).join('');
-    const rooms=floor.rooms.filter(r=>finds(r).includes(key));
+    const rooms=floor.rooms.filter(r=>foe?floor.groups.some(g=>g.home===r.id&&g.foes[0].kind===key):finds(r).includes(key));
     const rows=fields(c,s),dirty=changed(c,book.content,s);
+    const controls=rows.map(f=>{
+      if(f.key==='maxLevel')return '';
+      if(f.key==='minLevel'){
+        const bounds=rows.filter(r=>r.key.endsWith('Level'));
+        const limit=bounds[1].hi;
+        return `<div class="thingWide"><small>Levels · ${min} – ${foe!.maxLevel}</small>
+          <div class="levels">${bounds.map(r=>`<input type="range" aria-label="${r.label} level" data-field="${r.key}" min="1" max="${limit}" value="${r.value}">`).join('')}</div>
+          <div class="thingFields">${bounds.map(r=>control(r,dirty.includes(r.key))).join('')}</div></div>`;
+      }
+      return control(f,dirty.includes(f.key));
+    }).join('');
     const markup=`<div class="thingHead"><div class="portrait">${art}</div><h2>${esc(title(c,s))}</h2><button data-close>${t.close}</button></div>
-      <div class="wb-row">Merge level <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
+      <div class="wb-row">${foe?'Level':'Merge level'} <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
       <div class="stats">${stats}</div>
       <div id="sheetError" role="alert">${shapeError?'':esc(problem)}</div>
-      <div class="thingFields">${rows.map(f=>control(f,dirty.includes(f.key))).join('')}</div>
-      ${shapeGrid(item.shape,shapeError?problem:'')}
-      <h3>Where it turns up</h3><output></output><small> · on arrival or hidden in a room</small>
+      <div class="thingFields">${controls}</div>
+      ${foe?'':shapeGrid(item.shape,shapeError?problem:'')}
+      <h3>Where it turns up</h3><output></output><small> · ${foe?'at home on this floor':'on arrival or hidden in a room'}</small>
       <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${r.name} #${r.id+1}</button>`).join('')||'none'}</div>`;
     host.innerHTML=markup;
+    if(foe)drawEnemy(host.querySelector('canvas')!,foe.art??key);
     if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});
     const choose=host.querySelector<HTMLSelectElement>('#sheetLevel')!;
     choose.onchange=()=>{s.level=Number(choose.value);change(()=>{});host.querySelector<HTMLSelectElement>('#sheetLevel')!.focus({preventScroll:true});};

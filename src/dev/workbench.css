@@ -213,3 +213,10 @@
  #workbench .top h1{font-size:16px;margin-right:2px}
  #workbench .top kbd{display:none}
 }
+#workbench canvas{max-width:100%}
+#workbench .levels{position:relative;height:24px}
+#workbench .levels input{margin:0;padding:0;border:none;position:absolute;inset:0;width:100%;pointer-events:none}
+#workbench .levels input+input{appearance:none;background:none}
+#workbench .levels input::-webkit-slider-thumb{pointer-events:auto}
+#workbench .levels input::-moz-range-thumb{pointer-events:auto}
+#workbench .thingFields button[role=switch][aria-checked=true]{color:#15212b;background:#97d6bf}

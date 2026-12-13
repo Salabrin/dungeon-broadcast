@@ -84,6 +84,10 @@ export function library(storage:StoragePort) {
   }
   function publish(after:Book,gesture?:object){
     checkCatalog(after.saved);checkCatalog(after.draft);
+    for(const f of after.types){
+      apply(f.changes,after.saved);
+      apply(f.draft,after.draft);
+    }
     commit(after,gesture);
   }
   function finish(s:Sheet,save:boolean){

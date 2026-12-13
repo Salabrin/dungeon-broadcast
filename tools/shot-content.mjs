@@ -55,11 +55,21 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await click('[data-where="5"]');
     await click('#inspection [data-item="custom1"]');
     assert.match(await text('#editing'),/Star/);
+    await openSheet(2,'rat');await ready();
+    await shot('enemy');
+    await type(num('hp'),1.25);await ready();
+    assert.equal(await text('.stats strong'),'24');
+    await shot('enemy-draft');await click('#save');
     await p.$eval('#play',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
     await click('#play');
     await new Promise(r=>setTimeout(r,380));
     const advance=async t=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
-    await selectRoom(p,5);await advance(8);
+    await selectRoom(p,5);
+    let ticks=0;
+    while(ticks++<35){await advance(.2);if((await state()).act.type==='fight')break;}
+    const fight=await state(),foe=fight.groups.find(g=>g.home===5).foes[0];
+    assert.deepEqual([fight.act.type,foe.kind,foe.maxHp],['fight','rat',24]);
+    await shot('fight',null);await advance(8-ticks*.2);
     const piece=(await state()).hero.items.find(i=>i.def==='custom1');
     assert.ok(piece,'found the copy in room 5');
     await click('#openPack');

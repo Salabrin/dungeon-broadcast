@@ -291,7 +291,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await click('#browser');
     for(const i of [1,2,3,4]){
       await click(category(i));await click('#cards button:first-child');
-      if(i===3){
+      if(i===3||i===2){
         assert.match(await text('#editing'),/shared by every floor type/);
         assert.equal(await count('#saveRow[hidden]'),0);
       }else{
