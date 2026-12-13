@@ -33,7 +33,7 @@ Press Dev beside the build stamp: seed 12, press a room, raise Deep building to 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- The builder's [design review](stages/P1.9/DESIGN-REVIEW.md) of the [workbench plan](https://claude.ai/artifact/LM2KSg4Sz1WjfRoxbtm1ix) and mock ([notes](stages/P1.9/PLAY-1.md)); then its builds. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [P1.10](stages/P1.10/NOTE.md), the workbench as an editor, is briefed ([plan](reference/PLAN-2026-12-13-workbench.md), [his notes](stages/P1.9/PLAY-1.md)); then its later builds. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
