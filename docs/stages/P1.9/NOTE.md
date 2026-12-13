@@ -63,7 +63,25 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+Built on 2026-12-13 from `5cd1169` plus planner main `cc6b516`. All eight steps. Footer **Prototype build df01835 (2026-12-12 23:58 UTC)**.
+
+**For review.** Open Dev, enter seed 12 and click the bunk room #10. Look for the guard post bonus beside cells. Raise Deep building from 1 to 2. Seed 12 stays the same. Check the shaft bar in Census (49.5% to 60%), then Copy changes. The CLI accepts `npm run floors -- --set changes.txt` or `--set -` for stdin.
+
+**Results**
+
+- 335/335 tests, 26 files. The original five-second limit on `senses.test.ts:144` tripped under load on the starting checkout and during captures. The original file passed alone and the final full suite passed with the renderers idle. No timeout or assertion changed.
+- Default bot output identical in all 215 lines, including unfinished runs. Default census identical in all 161 lines (200 seeds, 5,193 rooms, 18 rebuilds, no emergencies). All five browser statistic choices matched 1,730 default/current row pairs against the shared measurements.
+- Build and disabled build passed. No workbench markers or button at `#dev` with the flag off. Played the first minute using the real controls. Pinch, keyboard nudges, duplication, deletion, rename, switch, copy, paste and reset checked.
+- Both full `npm run shot` runs on `d947bbc` passed 21/21 suites and 509 PNGs each at 1.00×. No application warnings or console errors. SwiftShader reported its four Chromium ReadPixels notices per suite, 84 in all. The final build differs only in the seed field width and stamp, verified across all three output files. Repeated the new suite on both renderers at 1440×900, 1280×720 and 390×844. Inspected all 132 new pictures in `artifacts/review/artifacts/shots/p19-workbench-*`. Normal save identical through tuned play, reload and exit. Pinch reached 300%. The ten-digit seed fits.
+
+**341 described values** in [words.ts](../../../src/dev/words.ts). Building 12, ways 10, weight words 5, room kinds 98, neighbours 9, packing 36, plan tables long 30 / deep 30 / block 32 / warren 28, contents 44, levels 3, containers 4.
+
+### Assumed by the builder
+
+- The first edit forks defaults. Named changes persist locally. Tuned progress lasts through reload in the same tab until leaving. Reveal fits the building and changes drawing only.
+- Positive 32-bit seeds. Twelve consecutive floors start at the displayed seed. Distance means steps to the centre. Sizes use four-step cells and half-storeys. The inspector reports the actual neighbours already cast.
+- Geometry decides each way type. Its setting is the chance to keep a compatible candidate. Zero on a neighbour means never. A seed 1 preflight catches exhausted settings. Other exhausted seeds show the generator’s emergency floor. Enemy selection weights belong to fill. Combat properties stay out.
+
+**Known wrong.** The smallest labels are tiny in Fit and in twelve-floor thumbnails. Zoom or open a floor to read them. The phone gallery scrolls vertically. In revealed play, existing enemy level plates can overlap.
+
+**Verdict.** Not played by the director yet.
