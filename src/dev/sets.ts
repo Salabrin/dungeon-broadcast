@@ -1,5 +1,6 @@
+import {replaceEnemy} from './enemyWeights';
 import {checkCatalog,gameCatalog,type Catalog} from '../sim/catalog';
-import {changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
+import {removeRecord,changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
 import type {Sheet} from './navigation';
 import {apply,original,type Changes} from './tuning';
 import type {Setting} from './words';
@@ -95,6 +96,9 @@ export function library(storage:StoragePort) {
     replaceRecord(target,save?book.draft:book.saved,s);
     publish({...book,[key]:target});
   }
+  function nameCheck(name:string,s?:Sheet){
+    if(!name.trim()||records(book.draft).some(r=>r.key!==s?.key&&title(book.draft,r)===name))throw Error('Choose a unique name.');
+  }
   return {
     get live(){return book.draft;},get content(){return book.saved;},
     get pending(){return records(book.draft).filter(s=>changed(book.draft,book.saved,s).length);},
@@ -105,17 +109,36 @@ export function library(storage:StoragePort) {
     },
     saveThing:(s:Sheet)=>finish(s,true),discardThing:(s:Sheet)=>finish(s,false),
     duplicate(s:Sheet,name:string,asNew=true){
-      if(!name.trim()||records(book.draft).some(r=>title(book.draft,r)===name))throw Error('Choose a unique name.');
+      nameCheck(name);
       const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
       let id:string;
       do{id='custom'+nextId++;}while(records(draft).some(r=>r.key===id));
       const copy=copyOf(asNew?draft:saved,s,id,name);
-      if(asNew){
-        replaceRecord(draft,saved,s);
-        saved.items[id]=structuredClone(draft.items[id]);
-      }else draft.items[id]=structuredClone(saved.items[id]);
+      const source=asNew?draft:saved,target=asNew?saved:draft;
+      if(asNew)replaceRecord(draft,saved,s);
+      if(s.category===2)target.foes.push(structuredClone(source.foes.at(-1)!));
+      else target.items[id]=structuredClone(source.items[id]);
       publish({...book,saved,draft});
       return copy;
+    },
+    renameThing(s:Sheet,name:string){
+      nameCheck(name,s);
+      const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
+      for(const c of [saved,draft]){
+        const r=record(c,s);
+        if(r&&!('name' in r)&&s.category!==2&&s.category!==3)throw Error('This sheet is unique.');
+        if(record(gameCatalog,s)&&title(gameCatalog,s)===name)Reflect.deleteProperty(r,'name');
+        else Object.assign(r,{name});
+      }
+      publish({...book,saved,draft});
+    },
+    deleteThing(s:Sheet,replacement?:string){
+      const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
+      removeRecord(saved,s,replacement);removeRecord(draft,s,replacement);
+      const types=s.category===2?book.types.map(f=>({
+        ...f,changes:replaceEnemy(f.changes,s.key,replacement!),draft:replaceEnemy(f.draft,s.key,replacement!)
+      })):book.types;
+      publish({...book,saved,draft,types});
     },
     current,get checkpoint(){return checkpoint;},get types(){return book.types;},get problem(){return problem;},
     use(id:number){if(book.active!==id&&book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},

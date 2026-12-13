@@ -1,5 +1,7 @@
-import {changed,records,editable,title} from './libraryContent';
-import {gameCatalog,emptyTiers} from '../sim/catalog';
+import {finds,type Floor} from './diagram';
+import {enemyWeight} from './enemyWeights';
+import {removed,changed,records,editable,title} from './libraryContent';
+import {gameCatalog,emptyTiers,protection} from '../sim/catalog';
 import {mixId} from './mix';
 import {differences,preview,saved,uniqueName,type FloorType,type Library} from './sets';
 import {encode,decode} from './exchange';
@@ -12,7 +14,7 @@ import {browser} from './browser';
 
 declare const __BUILD__:string;
 export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Partial<Place>)=>void,
-  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],currentSheet:()=>Sheet|undefined){
+  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],currentSheet:()=>Sheet|undefined,floor:()=>Floor){
   const status=get('status'),drawer=get('drawer'),box=get<HTMLDialogElement>('exchange');
   let trigger:HTMLElement|undefined;
   function hide(){
@@ -61,11 +63,11 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     });
   }
   function duplicate(s:Sheet,asNew=true){
-    dialog(asNew?t.saveAs:w.duplicate,`<label>Equipment name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
+    dialog(asNew?t.saveAs:w.duplicate,`<label>${s.category===2?'Enemy':'Equipment'} name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
       let copy!:Sheet;
       change(()=>{copy=book.duplicate(s,box.querySelector('input')!.value.trim(),asNew);});
       hide();openSheet(copy);
-      get('message').textContent=title(book.live,copy)+' · added to tier '+book.live.items[copy.key].tier+' finds.';
+      get('message').textContent=title(book.live,copy)+(s.category===2?' · added to Group enemy on every floor type at weight 1.':' · added to tier '+book.live.items[copy.key].tier+' finds.');
     });
   }
   button('saveAs').onclick=()=>{const s=currentSheet();if(editable(s))duplicate(s);else named(t.saveAs);};
@@ -89,7 +91,38 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const f=decode(box.querySelector('textarea')!.value);
     change(()=>book.create(unique(f.name),f.changes));hide();
   });
-  const browse=browser(book,named,navigate,openSheet);
+  function manage(s:Sheet,action:string){
+    if(action===w.duplicate)return duplicate(s,false);
+    const name=title(book.live,s);
+    if(action===w.rename){
+      dialog(action,`<label>New name<input maxlength="60" value="${esc(name)}"></label>`,t.save,()=>{
+        change(()=>book.renameThing(s,box.querySelector('input')!.value.trim()));hide();
+      });
+      return;
+    }
+    const why=protection(s.key);
+    if(why)return dialog(name,`<p>${esc(why)} You can still edit its values.</p>`);
+    const c=book.live,f=floor(),enemy=s.category===2;
+    const uses:string[]=[];
+    if(enemy)for(const type of book.types){
+      const saved=enemyWeight(type.changes,s.key),draft=enemyWeight(type.draft,s.key);
+      uses.push(type.name+' · weight '+saved+(saved===draft?'':' → '+draft+' in preview'));
+    }
+    const weapon=[c,book.content].some(c=>c.mara.weapon===s.key);
+    if(weapon)uses.push('Mara · starting weapon');
+    for(const r of f.rooms){
+      if(enemy?f.groups.some(g=>g.home===r.id&&g.foes[0].kind===s.key):finds(r).includes(s.key))
+        uses.push('This seed · '+r.name+' #'+(r.id+1));
+    }
+    if(!uses.length){change(()=>book.deleteThing(s));return;}
+    const options=records(c).filter(r=>r.category===s.category&&r.key!==s.key&&r.key!==c.boss.kind&&
+      (enemy||c.items[r.key].slot===c.items[s.key].slot||!weapon&&c.items[r.key].tier>0));
+    dialog(w.remove+' '+name,`<ul>${uses.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+      <label>Replace with <select>${options.map(r=>'<option value="'+r.key+'">'+esc(title(c,r))+'</option>').join('')}</select></label>
+      <p>Rooms draw again on this seed. ${enemy?'The replacement keeps its weight, or returns to 1 if disabled.':'Finds are drawn by tier.'}</p>`,
+      w.remove,()=>{change(()=>book.deleteThing(s,box.querySelector('select')!.value));hide();});
+  }
+  const browse=browser(book,named,navigate,openSheet,manage);
   function render(){
     const pending=book.types.filter(preview),things=book.pending,tiers=emptyTiers(book.live);
     const edited=records(book.live).filter(s=>changed(book.live,gameCatalog,s).length);
@@ -99,7 +132,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
     const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,name,id:f.draft[mixId(name,"max")]===0?mixId(name,"max"):mixId(name)})));
     const count=tiers.length+problems.length+absent.length+Number(!!book.problem);
-    const total=changes.length+contentCount;
+    const total=changes.length+contentCount+removed(book.live).length;
     button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${things.length} thing${things.length===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!n||!!count);
     if(!drawer.hidden){
@@ -154,6 +187,9 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       }
     }
     heading(t.different,total);
+    for(const s of removed(book.live)){
+      const line=document.createElement('p');line.textContent=title(gameCatalog,s)+' · deleted';status.append(line);
+    }
     for(const s of edited)contentRow(s,gameCatalog);
     for(const {f,id} of changes){
       const {line,add}=row(f,id);line.append(original(id)+' → '+f.draft[id]);

@@ -104,3 +104,39 @@ it('measures the complete Mara and enemy base sheets at levels 1 and 3',()=>{
   expect([1,3].map(l=>makeFoe(c.foes[1],l,c.enemy.groupShare,c))).toMatchObject([{hp:13,atk:6.5,xp:16},{hp:19,atk:11.5,xp:23}]);
   book.saveThing(mara);expect(book.pending.map(s=>s.key)).toEqual(['enemy']);
 });
+import {gameCatalog,protection} from '../src/sim/catalog';
+import {records} from '../src/dev/libraryContent';
+it('keeps protected ids and repairs Mara and all floor types together on delete',()=>{
+  const {book,load}=setup();
+  const fixed=['pouch','pickaxe','health','tonic','cleaver','pot','vest','gatekeeper',
+    ...Object.values(gameCatalog.items).filter(i=>i.giftTier).map(i=>i.id)];
+  for(const s of records(gameCatalog).filter(s=>fixed.includes(s.key))){
+    expect(protection(s.key)).toBeTruthy();
+    expect(()=>book.deleteThing(s)).toThrow(protection(s.key));
+  }
+  const ladle=ref(3,'ladle');
+  expect(()=>book.deleteThing(ladle)).toThrow('weapon');
+  book.deleteThing(ladle,'cleaver');expect(load().content.mara.weapon).toBe('cleaver');
+  book.undo();expect(book.content.mara.weapon).toBe('ladle');
+  book.create('Second',{});
+  book.deleteThing(ref(2,'rat'),'squatter');
+  const saved=load();
+  expect(saved.types).toHaveLength(2);
+  for(const f of saved.types)expect(apply(f.changes,saved.content).data.fill.enemy.map(e=>e.give.kind)).not.toContain('rat');
+});
+it('preserves order and every floor on rename and after deleting both copies',()=>{
+  const {book}=setup(),rat=ref(2,'rat');
+  function floors(){
+    const d=apply({},book.live).data;
+    return Array.from({length:200},(_,i)=>JSON.stringify(generate({s:i+1},d)));
+  }
+  const original=floors();
+  book.renameThing(rat,'Plague rat');book.renameThing(cleaver,'Star');
+  expect(floors()).toEqual(original);
+  const weapon=book.duplicate(cleaver,'Moon',false),foe=book.duplicate(rat,'Tiny',false);
+  book.renameThing(foe,'Tiny II');
+  expect(book.content.foes.at(-1)).toMatchObject({kind:foe.key,art:'rat',name:'Tiny II'});
+  expect(apply({},book.live).data.fill.enemy.at(-1)?.weight).toBe(1);
+  book.deleteThing(weapon);book.deleteThing(foe,'rat');
+  expect(floors()).toEqual(original);
+},20000);

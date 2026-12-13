@@ -67,7 +67,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   };
   const openSheet=(sheet:Sheet)=>navigate({sheet});
   const form=panel(book,change,errors,openSheet,select);
-  const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet);
+  const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet,()=>loaded.floor);
   let lastContent=book.live,lastDraft=book.current().draft,data=apply(lastDraft,lastContent).data;
   const past:Place[]=[],future:Place[]=[];
   function remember(){view.remember();}

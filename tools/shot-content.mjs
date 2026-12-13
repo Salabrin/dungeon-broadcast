@@ -63,6 +63,19 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
       await shot(name+'-draft');await click('#discard');await ready();
       assert.equal(await text('.stats strong'),String(initial));
     }
+    const action=async(q,a)=>{
+      await click('#browser');await click('[data-category="2"]');
+      await p.type('#libraryQuery',q);await frames(p);
+      await click('[data-action="'+a+'"]');
+    };
+    await action('rat','Duplicate');await type('#exchange input','Tiny');
+    assert.match(await text('#message'),/every floor type at weight 1/);
+    await shot('new-enemy','.top');
+    await action('Tiny','Rename');await type('#exchange input','Tiny II');
+    assert.match(await text('#editing'),/Tiny II/);
+    await action('Tiny II','Delete');
+    assert.match(await text('#exchange'),/Standard floor · weight 1/);
+    await shot('delete');await click('#exchange .primary');await ready();
     await openSheet(2,'rat');await ready();
     await shot('enemy');
     await type(num('hp'),1.25);await ready();

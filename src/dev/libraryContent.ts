@@ -1,4 +1,4 @@
-import {enemyById,gameCatalog,type Catalog} from '../sim/catalog';
+import {protection,enemyById,gameCatalog,type Catalog} from '../sim/catalog';
 import {itemName} from '../ui/strings';
 import type {Sheet} from './navigation';
 
@@ -23,6 +23,11 @@ export function replaceRecord(target:Catalog,source:Catalog,s:Sheet){
   Object.assign(dest,structuredClone(record(source,s)));
 }
 export function copyOf(c:Catalog,s:Sheet,id:string,name:string){
+  if(s.category===2){
+    const f=enemyById(s.key,c)!;
+    c.foes.push({...structuredClone(f),kind:id,name,art:f.art??s.key,maxLevel:Math.min(8,f.maxLevel)});
+    return ref(2,id);
+  }
   const source=c.items[s.key];
   if(!canCopy(c,s))throw Error('Only wearable equipment has a random find tier.');
   const item={...source,name,id,art:source.art??s.key,tier:source.tier||1};
@@ -30,5 +35,22 @@ export function copyOf(c:Catalog,s:Sheet,id:string,name:string){
   c.items[id]=item;
   return ref(3,id);
 }
-export const canCopy=(c:Catalog,s:Sheet)=>s.category===3&&!['pouch','tool','draught'].includes(c.items[s.key].slot);
+export const canCopy=(c:Catalog,s:Sheet)=>s.category===2||s.category===3&&!['pouch','tool','draught'].includes(c.items[s.key].slot);
 export const isMade=(s:Sheet)=>!record(gameCatalog,s);
+export function removeRecord(c:Catalog,s:Sheet,replacement?:string){
+  const why=protection(s.key);
+  if(why)throw Error(why);
+  if(!record(c,s)||s.key===replacement)throw Error('Choose another type');
+  if(s.category===3){
+    if(c.mara.weapon===s.key){
+      if(!replacement||c.items[replacement]?.slot!=='weapon')throw Error('Choose a replacement weapon for Mara');
+      c.mara.weapon=replacement;
+    }
+    delete c.items[s.key];
+  }else if(s.category===2){
+    const other=c.foes.find(f=>f.kind===replacement);
+    if(!other)throw Error('Choose another group enemy');
+    c.foes=c.foes.filter(f=>f.kind!==s.key);
+  }else throw Error('This sheet is unique.');
+}
+export const removed=(c:Catalog)=>records(gameCatalog).filter(s=>!record(c,s));

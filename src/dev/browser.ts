@@ -1,13 +1,13 @@
 import {kinds} from '../sim/plans';
 import {icon} from './icons';
-import {title,ref} from './libraryContent';
+import {canCopy,title,ref} from './libraryContent';
 import {preview,type Library,type FloorType} from './sets';
 import type {Place,Sheet} from './navigation';
 import {button,get,input,esc,pressed} from './frame';
 import {editor as t,sets as w} from './words';
 
 export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
-  navigate:(p:Partial<Place>)=>void,open:(s:Sheet)=>void){
+  navigate:(p:Partial<Place>)=>void,open:(s:Sheet)=>void,manage:(s:Sheet,action:string)=>void){
   let category=0;
   get('drawer').innerHTML=`<div class="wb-row"><h2>${t.browse}</h2>
     ${t.categories.map((c,i)=>`<button data-category="${i}">${c}</button>`).join('')}
@@ -45,7 +45,17 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         const b=document.createElement('button');
         if(category===1)b.innerHTML=icon(key);
         b.append(name);
-        b.onclick=()=>open({category,key,level:category===3?0:1});cards.append(b);
+        const s=ref(category,key);
+        b.dataset.open=key;b.onclick=()=>open(s);
+        if(category===2||category===3){
+          const card=document.createElement('div');card.className='typeCard';card.append(b);
+          for(const a of [w.duplicate,w.rename,w.remove]){
+            if(a===w.duplicate&&!canCopy(book.live,s))continue;
+            const act=document.createElement('button');act.textContent=a;act.dataset.action=a;
+            act.onclick=()=>manage(s,a);card.append(act);
+          }
+          cards.append(card);
+        }else cards.append(b);
       }
     }
     if(!cards.children.length)cards.textContent=t.emptyList;
