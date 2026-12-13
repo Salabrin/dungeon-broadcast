@@ -1,26 +1,27 @@
 # Status
 
-Updated 2026-12-12. One screen. Replace lines; do not append history.
+Updated 2026-12-13. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), enemies that react to a clear line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with its fix round 1. He played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)); [fix rounds 2 and 3](stages/P1.8/REVIEW.md) (walking in, enemies on real routes, no unseen eye, one hunch roll) are built and reviewed, 326 of 326 tests. Neither is accepted.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with fix rounds 1 to 3; he played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)), before rounds 2 and 3. [P1.9](stages/P1.9/NOTE.md), the workbench for the floor, is built on top and [reviewed](stages/P1.9/REVIEW.md), 335 of 335 tests. None is accepted.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.8 with fix rounds 2 and 3, footer stamp `5cd1169 (2026-12-12 22:58 UTC)`, branch `stage/p1.8-floor-generator`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.9, footer stamp `497f759 (2026-12-13 07:06 UTC)`, branch `stage/p1.9-workbench`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Open a door onto an enemy and watch it come to you; open a hatch from above; watch a patrol take stairs and a ladder; walk into a room of containers for the die, a pass and a fail.
+Press Dev beside the build stamp: seed 12, press a room, raise Deep building to 2, read the Census, Copy changes, Play this floor. In the game: open a door onto an enemy; walk into a room of containers for the die.
 
 ## Known wrong
 
+- P1.9: tiny room names at Fit; no top stop on zoom; table names in messages. Lacks P1.8 fix round 4.
 - P1.8 ([review](stages/P1.8/REVIEW.md)): the hunch roll is by room, not yet by sight and range ([FIX-4](stages/P1.8/FIX-4.md), with the builder); intuition levels come slower than before until then; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
 - P1.5, P1.4 and P1.3, carried: see their reviews in `stages/`.
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small.
 - The band under the map is mostly empty.
-- A cracked wall on the side of a grey room still shows its mark. Rooms of one family look identical.
+- A cracked wall on the side of a grey room still shows its mark.
 - The pack and the figure use two cell sizes; the sockets hide most of the figure.
 - A blind entry names the creature even when its level reads "?".
 - Clearing rubble by hand never pays, no automated player builds a barricade, and a pickaxe is not scarce.
@@ -32,7 +33,7 @@ Open a door onto an enemy and watch it come to you; open a hatch from above; wat
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- [P1.9](stages/P1.9/NOTE.md), the dev workbench (briefed; prompt given 2026-12-13). Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- P1.8 fix round 4 back from the builder, merged into P1.9. Then the workbench's tables, what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
