@@ -23,3 +23,5 @@ Notes 2 and 3 were in the planner's first mock; the builder copied it faithfully
 ## What happens with them
 
 The [research note](../../reference/RESEARCH-2026-12-13-workbench-controls.md) and a [second working mock](https://claude.ai/artifact/3wzYnsy155ikGdgbPxHKPV) (source in `docs/reference/mocks/dev-workbench-2/`) were made the same day. He comments on the mock; the brief follows his answers. Nothing is briefed from these notes yet.
+
+Later the same day: "For the references I want visual references, let's do an interactive mock and plan this out properly before hooking it up and executing". Read as: yes to the mock first, pictures of the real tools instead of quotes, and a written plan before any build. Answered with the [plan](../../reference/PLAN-2026-12-13-workbench.md) and its picture page.
