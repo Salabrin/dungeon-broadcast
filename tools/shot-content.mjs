@@ -30,7 +30,7 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     const openSheet=async(i,query)=>{
       await click('#browser');await click('[data-category="'+i+'"]');
       if(query){await p.type('#libraryQuery',query);await frames(p);}
-      await click('#cards button');await click('#closeDrawer');
+      await click('#cards [data-open]');await click('#closeDrawer');
     };
     await p.evaluate(()=>localStorage.removeItem('floor-workbench-v4'));
     await click('#dev');await ready();
@@ -52,6 +52,20 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.match(await text('#editing'),/Star · shared/);
     assert.match(await text('#message'),/tier 1/);
     await shot('made', '.top');
+    const stored=()=>p.evaluate(()=>localStorage.getItem('floor-workbench-v4'));
+    const before=await stored();
+    await click('#browser');
+    for(const i of [2,3]){
+      await click('[data-category="'+i+'"]');
+      const sort='[data-sort="3"]';
+      await p.select('#compareLevel select','2');await frames(p);
+      await click(sort);await click(sort);
+      assert.equal(await p.$eval(sort,e=>e.parentElement.getAttribute('aria-sort')),'descending');
+      if(i===3)assert.match(await text('#cards tbody tr:first-child'),/StarMade/);
+      assert.equal(await stored(),before);
+      await shot(i===2?'enemies':'items',null);
+    }
+    await click('#closeDrawer');
     await click('[data-where="5"]');
     await click('#inspection [data-item="custom1"]');
     assert.match(await text('#editing'),/Star/);

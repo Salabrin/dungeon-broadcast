@@ -218,3 +218,17 @@ it('exchanges saved values by id, copies in full, deletions and draw order with 
   }
   target.undo();expect(target.content).toEqual(gameCatalog);
 },20000);
+import {table} from '../src/dev/contentTable';
+it('sorts both tables at each column without touching the draw order',()=>{
+  const c=structuredClone(gameCatalog);
+  const data=apply({},c).data;
+  const sample=()=>Array.from({length:200},(_,i)=>JSON.stringify(generate({s:i+1},data)));
+  const original=sample(),source=JSON.stringify(c);
+  for(const category of [2,3]){
+    table(c,category,2).headings.forEach((_,index)=>{
+      for(const sign of [1,-1])expect(table(c,category,2,index,sign).rows.length).toBe(category===2?9:35);
+    });
+  }
+  expect(JSON.stringify(c)).toEqual(source);
+  expect(sample()).toEqual(original);
+},20000);

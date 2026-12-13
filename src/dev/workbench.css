@@ -225,3 +225,21 @@
 #workbench .growth :is(th,td){padding:4px;border-bottom:1px solid var(--edge)}
 #workbench .growth .picked{background:#33291d;color:var(--gold)}
 #workbench .thingFields select{max-width:100%}
+#workbench #cards.tabular{display:block;overflow-x:auto}
+#workbench .catalog{border-collapse:collapse;width:100%;font-size:12px;text-align:center;white-space:nowrap}
+#workbench .catalog th{background:var(--black);color:var(--muted)}
+#workbench .catalog :is(td,th){padding:3px;border-bottom:1px solid var(--edge)}
+#workbench .catalog tbody tr:hover{background:#233044}
+#workbench .catalog button{font-size:12px;padding:4px 6px}
+#workbench .catalog button+button{margin-left:3px}
+#workbench .catalog [data-sort],#workbench .catalog [data-open]{background:none;border:0;font-weight:600}
+#workbench .catalog [data-open]{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;min-width:134px;max-width:195px}
+#workbench .catalog [data-open] small{display:block;color:var(--gold)}
+#workbench .catalog :is(svg,canvas){width:32px;height:32px;flex:none}
+#workbench .catalog .outside td:not(:last-child){color:#9eabbf}
+#workbench .catalog th:not([aria-sort=none]) button{color:var(--gold)}
+#workbench .catalog :is([data-open],[data-sort]):hover{color:var(--gold);background:#33291d}
+@media(min-width:760px) and (max-width:1350px){
+ #workbench .catalog button{padding:4px}
+ #workbench .catalog :is(td,th){padding:2px}
+}
