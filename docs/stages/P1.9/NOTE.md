@@ -85,3 +85,12 @@ Built on 2026-12-13 from `5cd1169` plus planner main `cc6b516`. All eight steps.
 **Known wrong.** The smallest labels are tiny in Fit and in twelve-floor thumbnails. Zoom or open a floor to read them. The phone gallery scrolls vertically. In revealed play, existing enemy level plates can overlap.
 
 **Verdict.** Not played by the director yet.
+
+## Merged P1.8 fix round 4
+
+Merged main at `7a32941`, then P1.8 at `42eca70`. Footer `Prototype build fe09711 (2026-12-13 08:22 UTC)`. Both stores use version 16. An older tuned run is discarded and normal play resumes. The inspector counts containers independently of their checks. No workbench text or tuning depends on the hunch rules.
+
+- Both builds clean. With `VITE_WORKBENCH=0`, no Dev button and zero workbench modules. All 402 tests passed in 26 files with three workers after a five-second timeout at `sim.test.ts:165`. No limits changed.
+- Census identical to `497f759` (161 lines). Bot 30 matched all 215 lines of “After at `3499bd1`” in [BOT.md](../P1.8/BOT.md).
+- Normal save byte-identical through tuned play, reload and exit at three sizes. Both rejected v15. Reloading mid-hunch matched uninterrupted play across 17 checks.
+- RTX 3080 and SwiftShader each passed 21/21 suites, 547 pictures, 1.00×, zero application warnings or errors. SwiftShader logged 84 driver readback notices. The GPU workbench suite passed on retry after the check paused normal play on exit before reloading. The known phone door label overlap remains.
