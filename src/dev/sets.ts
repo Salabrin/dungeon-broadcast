@@ -41,7 +41,9 @@ export function library(storage:StoragePort) {
       book={types,saved,draft:saved,active:types.some(f=>f.id===data.active)?data.active:0};
       checkCatalog(draft);
       if(records(saved).map(s=>s.key).join()!==records(draft).map(s=>s.key).join())throw Error('Draft ids differ');
-      book={...book,draft,types:types.map(f=>read(f,f.id,data.recovery?.[f.id],saved,draft))};
+      const recovered=types.map(f=>read(f,f.id,data.recovery?.[f.id],saved,draft));
+      for(const f of recovered){apply(f.changes,draft);apply(f.draft,saved);}
+      book={...book,draft,types:recovered};
     } else {
       const old=JSON.parse(storage.getItem('floor-workbench-v1')??'null');
       if(old) {

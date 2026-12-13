@@ -164,8 +164,17 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   button('owner').onclick=()=>select(-1);
   button('crumb').onclick=()=>select(loc.selected!.id);
   button('exit').onclick=()=>{remember();menu.hide();dialog.close();};
-  button('save').onclick=()=>change(()=>editable(loc.sheet)?book.saveThing(loc.sheet):book.save());
-  button('discard').onclick=()=>change(()=>editable(loc.sheet)?book.discardThing(loc.sheet):book.discard());
+  function finish(save:boolean){
+    try{
+      change(()=>{
+        if(editable(loc.sheet)){
+          if(save)book.saveThing(loc.sheet);else book.discardThing(loc.sheet);
+        }else if(save)book.save();else book.discard();
+      });
+    }catch(error){get('message').textContent=t.refused+' · '+(error as Error).message;}
+  }
+  button('save').onclick=()=>finish(true);
+  button('discard').onclick=()=>finish(false);
   button('play').onclick=()=>{
     remember();
     try {sessionStorage.setItem(key,JSON.stringify(loc));}catch {/* Return in this tab still works. */}

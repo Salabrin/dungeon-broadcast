@@ -173,3 +173,23 @@ it('reads P1.9–11 stores and positional text with identical draws on 200 seeds
     for(const d of configs)expect(JSON.stringify(generate({s:seed},d))).toBe(expected);
   }
 },30000);
+it('refuses invalid recovery with the reason and keeps the saved library in use',()=>{
+  const saved=structuredClone(gameCatalog);saved.items.ladle.atk=9;
+  const draft=structuredClone(saved);draft.mara.weapon='missing';
+  const data={saved:[{id:0,changes:{}}],content:saved,contentRecovery:draft};
+  const lib=library({getItem:()=>JSON.stringify(data),setItem(){throw Error('Must retain the damaged record');}});
+  expect(lib.problem).toContain('starting weapon');
+  expect(lib.live.items.ladle.atk).toBe(9);
+  expect(lib.live.mara.weapon).toBe('ladle');
+  expect(lib.pending).toEqual([]);
+});
+it('refuses a single-record save that would invalidate another draft',()=>{
+  const {book}=setup();
+  book.editThing(ref(4,'mara'),{weapon:'cleaver'});
+  const ladle=ref(3,'ladle');
+  book.editThing(ladle,{slot:'head'});
+  expect(()=>book.saveThing(ladle)).toThrow('weapon');
+  expect(book.content.items.ladle.slot).toBe('weapon');
+  book.saveThing(ref(4,'mara'));book.saveThing(ladle);
+  expect(book.content.items.ladle.slot).toBe('head');
+});

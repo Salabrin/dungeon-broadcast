@@ -86,10 +86,22 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await shot('enemy');
     await type(num('hp'),1.25);await ready();
     assert.equal(await text('.stats strong'),'24');
-    await shot('enemy-draft');await click('#save');
+    await shot('enemy-draft');
+    const reload=async()=>{
+      await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#map canvas');await frames(p);
+    };
+    await reload();await click('#dev');await openSheet(2,'rat');await ready();
+    assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
+    await click('#save');await type(num('reach'),10);await ready();
     await p.$eval('#play',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
     await click('#play');
     await new Promise(r=>setTimeout(r,380));
+    assert.match(await text('#build'),/unsaved/);
+    await click('#dev');await type(num('hp'),2);await click('#save');
+    await openSheet(3,'Star');await type(num('atk'),28);await click('#save');
+    await reload();await p.waitForSelector('.wb-leave');
+    const frozen=(await state()).catalog;
+    assert.deepEqual([frozen.items.custom1.atk,frozen.foes[0].hp,frozen.foes[0].reach],[19,1.25,10]);
     const advance=async t=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
     await selectRoom(p,5);
     let ticks=0;
@@ -106,6 +118,12 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal(heroAtk(worn),4+2*worn.hero.level+19);
     await shot('worn',null);await click('#closePack');
     assert.equal(await normal(),raw);
+    await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
+    await click('.wb-leave');
+    assert.equal(await normal(),raw);
+    assert.equal((await state()).catalog,undefined);
+    await openSheet(3,'Star');assert.equal(await value(num('atk')),'28');
+    await openSheet(2,'rat');assert.equal(await value(num('hp')),'2');
     summary.sizes.push({width,height,attack:heroAtk(worn)});await p.close();
   }
 });
