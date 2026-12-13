@@ -48,3 +48,5 @@ At 5:12 PM, on the fifth mock and the review: "This looks good overall, what I w
 At 5:41 PM he passed on the builder's [report](DESIGN-REVIEW-CODEX.md) (branch `review/workbench-design`, `77e6240`; the file is copied to main). The planner reproduced its experiments in the mock and checked six of its sources. What is adopted, the planner's own error it found (Dead Cells), and the questions it adds for him are in the fifth pass of the [plan](../../reference/PLAN-2026-12-13-workbench.md).
 
 At 5:59 PM, on the card "Choose what happens next with the workbench after Codex's review", he picked "Brief build A1 now". The brief is [P1.10](../P1.10/NOTE.md).
+
+At 7:06 PM, after P1.10 was delivered and before playing it: "Let's keep going, I'll do a full review with the full feature set". Read as: go on to the next builds without waiting for his play of each; he reviews the whole workbench once it is complete. The planner's four findings on P1.10 go into the next brief, [P1.11](../P1.11/NOTE.md). Rules that change play still go to him as cards before they are briefed.

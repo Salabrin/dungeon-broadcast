@@ -4,14 +4,14 @@ Updated 2026-12-13. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with fix rounds 1 to 4; he played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)), before rounds 2 to 4. [P1.9](stages/P1.9/NOTE.md), the workbench, and [P1.10](stages/P1.10/NOTE.md), the workbench as an editor, are built on top and reviewed ([P1.9](stages/P1.9/REVIEW.md), [P1.10](stages/P1.10/REVIEW.md)). None is accepted.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with fix rounds 1 to 4; he played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)). [P1.9](stages/P1.9/NOTE.md), the workbench, and [P1.10](stages/P1.10/NOTE.md), the workbench as an editor, are built on top and reviewed ([P1.9](stages/P1.9/REVIEW.md), [P1.10](stages/P1.10/REVIEW.md)). None is accepted.
 
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.10 on P1.6 to P1.9, footer stamp `f1851bb (2026-12-13 16:47 UTC)`, branch `stage/p1.10-workbench-editor`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Dev at the top right (or the backquote key): seed 12, press a room, change a value, Save, Browser, Census, Play this floor ([more](stages/P1.10/REVIEW.md)). In the game: open a door onto an enemy; watch the die roll for containers as they come into sight, through a doorway and in a fight.
+Dev at the top right (or the backquote key): seed 12, press a room, change a value, Save, Browser, Census, Play this floor. In the game: open a door onto an enemy; watch the die roll for containers as they come into sight, through a doorway and in a fight.
 
 ## Known wrong
 
@@ -33,7 +33,7 @@ Dev at the top right (or the backquote key): seed 12, press a room, change a val
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- His play of P1.10; then the room mix on the floor type ([plan](reference/PLAN-2026-12-13-workbench.md)). Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [P1.11](stages/P1.11/NOTE.md), the room mix, is briefed ([plan](reference/PLAN-2026-12-13-workbench.md)); he reviews the workbench whole at the end. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
