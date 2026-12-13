@@ -1,5 +1,5 @@
 import {generate,type Trace} from '../sim/floorgen';
-import {defaults} from '../sim/floorData';
+import {defaults,type FloorData} from '../sim/floorData';
 import {distances} from '../sim/geometry';
 import {camera,drawing,legend,type Floor} from './diagram';
 import {button,get,pressed} from './frame';
@@ -9,15 +9,15 @@ import {resolveRoom,type Place} from './navigation';
 export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>void) {
   get('canvas').innerHTML=`<div class="wb-row" id="passes">${nav.passes.map((v,i)=>`<button data-pass="${i}">${i+1} · ${v}</button>`).join('')}</div>
     <div class="wb-row" id="layers">${t.layers.map((v,i)=>`<button data-layer="${i}">${v}</button>`).join('')}</div>
-    <div id="mapbox"><svg id="diagram" tabindex="0" aria-label="${t.inspect}"></svg><span id="caption" hidden></span>
-      <div class="wb-row zoom"><button id="key" aria-expanded="false">${t.key}</button><span class="spacer"></span>
+    <div id="mapbox"><svg id="diagram" tabindex="0" aria-label="${t.inspect}"></svg>
+      <div class="wb-row zoom"><button id="key" aria-expanded="false">${t.key}</button><span id="caption" hidden></span><span class="spacer"></span>
       <output id="zoom"></output><button id="minus" aria-label="${e.zoomOut}">−</button><button id="plus" aria-label="${e.zoomIn}">+</button><button id="fit">${t.fit}</button></div>
       <div class="legend" id="legend" hidden>${legend}</div>
     </div><div id="facts"></div>`;
   const svg=document.querySelector<SVGSVGElement>('#diagram')!;
-  const caption=get('caption'),cam=camera(svg,get('zoom'),select,caption);
+  const caption=get('caption'),cam=camera(svg,get('zoom'),select);
   const trace:Trace={why:{},passes:[]};
-  let floor:Floor,nearest:Floor['rooms'],seed=0,data=defaults,place:Place;
+  let floor:Floor,nearest:Floor['rooms'],seed=0,data:FloorData=defaults,place:Place;
   button('key').onclick=()=>{
     const key=get('legend');key.hidden=!key.hidden;
     button('key').setAttribute('aria-expanded',String(!key.hidden));
@@ -30,7 +30,7 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
   get('layers').querySelectorAll<HTMLButtonElement>('button').forEach((b,i)=>b.onclick=()=>{
     navigate({layers:place.layers.map((v,j)=>i===j?!v:v)});
   });
-  function load(p:Place,config:typeof defaults) {
+  function load(p:Place,config:FloorData) {
     place=p;
     if(seed!==p.seed||config!==data){
       seed=p.seed;data=config;
@@ -63,7 +63,7 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
     get('layers').querySelectorAll('button').forEach((b,i)=>{
       b.disabled=pass<[2,2,3,3,2,1][i];pressed(b,visible[i]);
     });
-    svg.innerHTML=drawing({...floor,...trace.passes![pass]},visible,selected?.id,matches);
+    svg.innerHTML=drawing({...floor,...trace.passes![pass]},visible,selected?.id,matches,data.catalog);
     caption.hidden=!selected;caption.textContent=selected?.name??'';
     cam.restore(floor.width,floor.depth*4,place.camera);
     if(selected){

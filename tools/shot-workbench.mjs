@@ -41,10 +41,10 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     };
     const text=s=>page.$eval(s,e=>e.textContent);
     const value=s=>page.$eval(s,e=>e.value);
-    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v3')));
+    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v4')));
     const save=()=>page.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
     await page.evaluate(()=>{
-      localStorage.removeItem('floor-workbench-v2');localStorage.removeItem('floor-workbench-v3');localStorage.removeItem('floor-editor-sections');
+      localStorage.removeItem('floor-workbench-v2');localStorage.removeItem('floor-workbench-v3');localStorage.removeItem('floor-workbench-v4');localStorage.removeItem('floor-editor-sections');
       localStorage.setItem('floor-workbench-v1',JSON.stringify({index:0,sets:[{name:'Legacy',changes:{'plans.1.weight':2}}]}));
     });
     const raw=await save();
@@ -83,7 +83,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
       const rows=await page.$$eval('#report .metric',es=>es.map(e=>[e.children[1].textContent,e.children[2].textContent]));
       const columns=x=>[
         ...Object.values(x.summary),...Object.keys({...a.reasons,...b.reasons}).map(k=>x.reasons[k]??0),
-        ...Object.values(x.sections[2].rows).map(r=>r[0]),
+        ...Object.values(x.sections[2].rows).map(r=>parseFloat(r[0])+'%'),
         ...x.sections.flatMap(({rows},i)=>Object.keys({...a.sections[i].rows,...b.sections[i].rows}).map(k=>rows[k]?.[1]??0)),
         ...x.first.flat()
       ].map(String);
@@ -92,7 +92,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     }
     if(keyboard)await key('Backquote');else await click('#dev');
     await page.waitForSelector(room(0));
-    assert.equal(await text('#changed'),'0 unsaved · 1 changed · 0 problems');
+    assert.equal(await text('#changed'),'0 floor types + 0 things unsaved · 1 value changed · 0 problems');
     assert.equal(await count('#sections [data-id]'),336);
     await census(game,game);
     assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
@@ -196,7 +196,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await type('#filter','kitchen');
     await enter(mixWeight,'6');await ready();
     const kitchenFigures=figures(apply({'kinds.10.weight':6}).data).sections[2].rows.kitchen;
-    assert.equal(await text(kitchen+' output'),kitchenFigures[0]+' of floors · '+kitchenFigures[1]+' per floor');
+    assert.equal(await text(kitchen+' output'),parseFloat(kitchenFigures[0])+'% of floors · '+kitchenFigures[1]+' per floor');
     assert.equal(await text(mixWeight+' .share'),'8.1%');
     await shot('08-mix-changed','#rail');
     await click('#save');await click('#copy');
@@ -291,10 +291,15 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await click('#browser');
     for(const i of [1,2,3,4]){
       await click(category(i));await click('#cards button:first-child');
-      assert.equal(await text('#editing'),"Read only · from the game's code");
-      assert.equal(await count('#saveRow[hidden]'),1);
+      if(i===3){
+        assert.match(await text('#editing'),/shared by every floor type/);
+        assert.equal(await count('#saveRow[hidden]'),0);
+      }else{
+        assert.equal(await text('#editing'),"Read only · from the game's code");
+        assert.equal(await count('#saveRow[hidden]'),1);
+        assert.match(await text('#inspection'),/From the game's code. Editable in a later build./);
+      }
       assert.equal(await count('#drawer:not([hidden])'),1);
-      assert.match(await text('#inspection'),/From the game's code. Editable in a later build./);
       if(i===2){
         await focus('#sheetLevel');await key('End');
         const expected=[1,RULES.groupShare].flatMap(k=>{

@@ -1,6 +1,5 @@
 import {kinds} from '../sim/plans';
-import {ITEMS} from '../sim/content';
-import {ITEM} from '../ui/strings';
+import {itemName} from '../ui/strings';
 import {icon} from './icons';
 import {enemies} from './sheets';
 import {preview,type Library,type FloorType} from './sets';
@@ -40,9 +39,9 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         cards.append(card);
       }
     }else{
-      const keys=[[],kinds.map(k=>k.name),enemies.map(f=>f.kind),Object.keys(ITEMS),[t.hero]][category];
+      const keys=[[],kinds.map(k=>k.name),enemies.map(f=>f.kind),Object.keys(book.live.items),[t.hero]][category];
       for(const key of keys){
-        const name=category===3?ITEM[key]:key;
+        const name=category===3?itemName(key,book.live):key;
         if(!match(name))continue;
         const b=document.createElement('button');
         if(category===1)b.innerHTML=icon(key);

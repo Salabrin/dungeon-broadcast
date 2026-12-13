@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {tsImport} from 'tsx/esm/api';
+import {capture,frames,selectRoom} from './capture.mjs';
+const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
+await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+  summary.sizes=[];
+  for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
+    const p=await open(createGame(121));
+    await p.setViewport({width,height});
+    const click=async s=>{await p.click(s);await frames(p);};
+    const text=s=>p.$eval(s,e=>e.textContent);
+    const value=s=>p.$eval(s,e=>e.value);
+    const state=()=>p.evaluate(()=>window.__game.state());
+    const normal=()=>p.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
+    const raw=await normal();
+    const type=async(s,v)=>{
+      await p.focus(s);await p.keyboard.down('Control');await p.keyboard.press('a');await p.keyboard.up('Control');
+      await p.keyboard.type(String(v));await p.keyboard.press('Enter');await frames(p);
+    };
+    const shot=async(name,at='#rail')=>{
+      if(at&&width<1280)await p.$eval(at,e=>e.scrollIntoView({block:'start'}));
+      await frames(p);
+      const overflow=await p.evaluate(()=>[...document.querySelectorAll('#workbench[open],#rail,#groups,#inspection,#drawer,#status,#tree')]
+        .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.id));
+      assert.deepEqual(overflow,[],name);
+      await p.screenshot({path:folder+'/'+width+'-'+name+'.png'});
+    };
+    const ready=()=>p.waitForFunction(()=>document.querySelector('#progress').textContent==='200/200');
+    const num=k=>'input[type=number][data-field="'+k+'"]';
+    const openSheet=async(i,query)=>{
+      await click('#browser');await click('[data-category="'+i+'"]');
+      if(query){await p.type('#libraryQuery',query);await frames(p);}
+      await click('#cards button');await click('#closeDrawer');
+    };
+    await p.evaluate(()=>localStorage.removeItem('floor-workbench-v4'));
+    await click('#dev');await ready();
+    await click('#tree [data-equipment="cleaver"]');
+    assert.match(await text('#editing'),/Rusty cleaver · shared/);
+    await click('#past');
+    await openSheet(3,'Rusty cleaver');await ready();
+    await shot('equipment');
+    await click('[data-cell="1,0"]');assert.match(await text('.shapeError'),/connected/);
+    assert.equal(await p.$eval('[data-cell="1,0"]',e=>e.getAttribute('aria-pressed')),'true');
+    await shot('split');
+    await type(num('atk'),19);await ready();
+    await p.$eval('#groups',e=>e.scrollTop=0);
+    await shot('equipment-draft');
+    await click('#undo');assert.equal(await value(num('atk')),'3');
+    await click('#redo');assert.equal(await value(num('atk')),'19');
+    await click('#saveAs');await shot('copy');await type('#exchange input','Star');
+    await ready();
+    assert.match(await text('#editing'),/Star · shared/);
+    assert.match(await text('#message'),/tier 1/);
+    await shot('made', '.top');
+    await click('[data-where="5"]');
+    await click('#inspection [data-item="custom1"]');
+    assert.match(await text('#editing'),/Star/);
+    await p.$eval('#play',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
+    await click('#play');
+    await new Promise(r=>setTimeout(r,380));
+    const advance=async t=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
+    await selectRoom(p,5);await advance(8);
+    const piece=(await state()).hero.items.find(i=>i.def==='custom1');
+    assert.ok(piece,'found the copy in room 5');
+    await click('#openPack');
+    await p.click('#inventory .piece[data-item="'+piece.id+'"]',{button:'right'});await frames(p);
+    const worn=await state();
+    assert.equal(worn.hero.items.find(i=>i.id===piece.id).place.type,'body');
+    assert.equal(heroAtk(worn),4+2*worn.hero.level+19);
+    await shot('worn',null);await click('#closePack');
+    assert.equal(await normal(),raw);
+    summary.sizes.push({width,height,attack:heroAtk(worn)});await p.close();
+  }
+});

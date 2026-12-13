@@ -1,5 +1,6 @@
 import {containerCount} from '../sim/positions';
-import {ITEM} from '../ui/strings';
+import {itemName,markup} from '../ui/strings';
+import {gameCatalog} from '../sim/catalog';
 import {finds,foes,type Floor} from './diagram';
 import {button,get,input,pressed} from './frame';
 import type {Place} from './navigation';
@@ -23,10 +24,10 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
   };
   function filter(){
     const q=place.query.toLowerCase().trim();
-    tree.querySelectorAll('button').forEach(b=>b.hidden=b.getAttribute('aria-pressed')!=='true'&&!b.textContent.toLowerCase().includes(q));
+    tree.querySelectorAll('button').forEach(b=>b.hidden=b.getAttribute('aria-pressed')!=='true'&&!b.parentElement!.textContent!.toLowerCase().includes(q));
     get('sort').textContent=tree.querySelector('button:not([hidden])')?(place.total<0?t.nearest:t.totals[place.total]):t.noRoom;
   }
-  function render(p:Place,f:Floor,name:string,nearest:Floor['rooms']){
+  function render(p:Place,f:Floor,name:string,nearest:Floor['rooms'],catalog=gameCatalog){
     place=p;
     query.value=p.query;
     const tab=button('floorType');
@@ -45,13 +46,18 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
         if(!counts[r.id][p.total])return '';
         matches.push(r.id);
       }
-      const contents=[...foes(f,r.id),...finds(r).map(k=>ITEM[k]),
+      const contents=[...foes(f,r.id),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${markup(itemName(k,catalog))}</a>`),
         r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
-      return `<button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(r.name)}</span>
-        <span>${r.name}<small>${contents}</small></span></button>`;
+      return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(r.name)}</span>
+        <span>${r.name}</span></button><small>${contents}</small></div>`;
     }).join('');
     filter();tree.scrollTop=old;
     tree.querySelectorAll('button').forEach(b=>b.onclick=()=>select(Number(b.dataset.pick)));
+    tree.querySelectorAll<HTMLAnchorElement>('[data-equipment]').forEach(a=>a.onclick=ev=>{
+      ev.preventDefault();ev.stopPropagation();
+      const id=Number(a.parentElement!.parentElement!.querySelector('button')!.dataset.pick);
+      navigate({selected:{id,name:f.rooms[id].name},sheet:{category:3,key:a.dataset.equipment!,level:0},view:0});
+    });
     const chosen=tree.querySelector<HTMLButtonElement>('[aria-pressed=true]');
     if(chosen){
       if(active)chosen.focus({preventScroll:true});

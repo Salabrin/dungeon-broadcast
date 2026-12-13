@@ -1,3 +1,5 @@
+import {editable,changed,title,canCopy,record} from './libraryContent';
+import {gameCatalog} from '../sim/catalog';
 export * from './run';
 import type {Run} from './run';
 import {library,preview} from './sets';
@@ -65,15 +67,15 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   };
   const openSheet=(sheet:Sheet)=>navigate({sheet});
   const form=panel(book,change,errors,openSheet,select);
-  const menu=actions(book,change,navigate,issues,openSheet,tally.missing);
-  let data=apply(book.current().draft).data,lastDraft=book.current().draft;
+  const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet);
+  let lastContent=book.live,lastDraft=book.current().draft,data=apply(lastDraft,lastContent).data;
   const past:Place[]=[],future:Place[]=[];
   function remember(){view.remember();}
   function change(action:()=>void,field=false){
     remember();
     const before=structuredClone(loc),types=book.types,checkpoint=book.checkpoint;
     action();
-    if(types!==book.types){
+    if(types!==book.types||book.checkpoint!==checkpoint){
       if(book.checkpoint!==checkpoint){
         past.push(before);if(past.length>100)past.shift();future.length=0;
       }
@@ -116,7 +118,10 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   let loaded:ReturnType<typeof view.load>;
   function render(frameRoom=false,field=false){
     const f=book.current();
-    if(lastDraft!==f.draft){lastDraft=f.draft;data=apply(f.draft).data;}
+    if(lastDraft!==f.draft||lastContent!==book.live){
+      lastDraft=f.draft;lastContent=book.live;data=apply(f.draft,lastContent).data;
+    }
+    if(editable(loc.sheet)&&!record(book.live,loc.sheet))loc.sheet=undefined;
     loaded=view.load(loc,data);
     const {floor,message,nearest}=loaded;
     const r=loc.selected,siblings=nearest.filter(x=>x.name===r?.name);
@@ -132,13 +137,17 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     button('crumb').hidden=!r;get('crumb').textContent=name;
     get('viewing').textContent=[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
     get('viewing').dataset.room=r?String(r.id):'';
-    get('editing').textContent=loc.sheet?t.sheet:f.name;
-    get('saveRow').hidden=get('state').hidden=!!loc.sheet;
-    get('state').textContent=[preview(f)?t.draft:book.problem||t.saved,Object.keys(f.draft).length?t.different:t.same].join(' · ');
-    button('save').disabled=button('discard').disabled=!preview(f);
+    const s=editable(loc.sheet)?loc.sheet:undefined;
+    const dirty=s?!!changed(book.live,book.content,s).length:preview(f);
+    const differs=s?!!changed(book.live,gameCatalog,s).length:!!Object.keys(f.draft).length;
+    get('editing').textContent=s?title(book.live,s)+' · shared by every floor type':loc.sheet?t.sheet:f.name;
+    get('saveRow').hidden=get('state').hidden=!!loc.sheet&&!s;
+    button('saveAs').hidden=!!s&&!canCopy(book.live,s);
+    get('state').textContent=[dirty?t.draft:book.problem||t.saved,differs?t.different:t.same].join(' · ');
+    button('save').disabled=button('discard').disabled=!dirty;
     button('past').disabled=!history.canBack;button('future').disabled=!history.canForward;
     button('undo').disabled=!book.canUndo;button('redo').disabled=!book.canRedo;
-    const matches=list.render(loc,floor,f.name,nearest);
+    const matches=list.render(loc,floor,f.name,nearest,book.live);
     view.paint(matches,frameRoom);
     form.render(loc,loaded,field);
     tally.update(data,f.changes,form.metrics);
@@ -155,13 +164,13 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   button('owner').onclick=()=>select(-1);
   button('crumb').onclick=()=>select(loc.selected!.id);
   button('exit').onclick=()=>{remember();menu.hide();dialog.close();};
-  button('save').onclick=()=>change(()=>book.save());
-  button('discard').onclick=()=>change(()=>book.discard());
+  button('save').onclick=()=>change(()=>editable(loc.sheet)?book.saveThing(loc.sheet):book.save());
+  button('discard').onclick=()=>change(()=>editable(loc.sheet)?book.discardThing(loc.sheet):book.discard());
   button('play').onclick=()=>{
     remember();
     try {sessionStorage.setItem(key,JSON.stringify(loc));}catch {/* Return in this tab still works. */}
     const f=book.current();
-    begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,unsaved:preview(f)});
+    begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,catalog:book.live,unsaved:preview(f)||book.pending.length>0});
     menu.hide();dialog.close();
   };
   document.addEventListener('keydown',ev=>{
@@ -175,7 +184,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     } else if(ev.altKey&&['arrowleft','arrowright'].includes(k)){
       ev.preventDefault();travel(k==='arrowleft');
     } else if(ev.ctrlKey&&k==='s'){
-      ev.preventDefault();if(loc.sheet)return;
+      ev.preventDefault();if(loc.sheet&&!editable(loc.sheet))return;
       if(typing(ev.target))(ev.target as HTMLElement).blur();button('save').click();
     } else if(ev.ctrlKey&&k==='z'){
       ev.preventDefault();undo(!ev.shiftKey);

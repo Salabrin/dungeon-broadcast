@@ -4,7 +4,8 @@ import type {generate,Trace} from '../sim/floorgen';
 import type {Edge,Room} from '../sim/types';
 import {art,icon} from './icons';
 import {kinds} from '../sim/plans';
-import {ITEM} from '../ui/strings';
+import {itemName,markup} from '../ui/strings';
+import {gameCatalog} from '../sim/catalog';
 import type {Position} from './navigation';
 import {editor as e,words as t} from './words';
 
@@ -34,7 +35,7 @@ export const finds=(r:Room)=>[...r.loot,...(r.searchDraught?[r.searchDraught]:[]
 export function foes(f:Floor,id:number) {
   return f.groups.filter(g=>g.home===id).map(g=>(g.foes.length>1?g.foes.length+'× ':'')+g.foes[0].kind+' L'+g.foes[0].level);
 }
-export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=[] ) {
+export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=[],catalog=gameCatalog) {
   const [names,levels,enemies,loot,walk,distance]=layers;
   const routes=walk||distance?distances(f.rooms,f.edges):[];
   const path=routes[f.rooms.find(r=>r.exit)?.id??-1]?.path??[];
@@ -51,7 +52,7 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
   }).join('');
   const labels=f.rooms.map(r=>{
     const stats=[levels?'L'+r.level:'',distance?routes[r.id].distance+'′':''].filter(Boolean);
-    const counts=loot?[...finds(r).map(k=>ITEM[k]),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
+    const counts=loot?[...finds(r).map(k=>markup(itemName(k,catalog))),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
     const lines=[stats.join(' · '),...(enemies?foes(f,r.id):[]),counts].filter(Boolean);
     const shaft=width(r)===4;
     const w=(shaft?bottom(r)-top(r):width(r))-1.5,h=(shaft?4:bottom(r)-top(r))-.6;
@@ -71,7 +72,7 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
     '<g text-anchor="middle" dominant-baseline="central" fill="white" stroke="#162130" stroke-width=".16" paint-order="stroke">'+labels+'</g></g>';
 }
 
-export function inspect(f:Floor,trace:Trace,id:number) {
+export function inspect(f:Floor,trace:Trace,id:number,catalog=gameCatalog) {
   const r=f.rooms[id],why=trace.why[id];
   const link=(n:number,title:string)=>`<button data-link="${n}">${f.rooms[n].name} · ${title}</button>`;
   const joins=f.edges.filter(edge=>other(edge,id)>=0).map(edge=>
@@ -79,7 +80,7 @@ export function inspect(f:Floor,trace:Trace,id:number) {
   for(const p of f.passages) if([p.a,p.b].includes(id))joins.push(link(p.a===id?p.b:p.a,t.hidden));
   const contents=f.groups.filter(g=>g.home===id).map((g,i)=>
     `<button data-foe="${g.foes[0].kind}">${foes(f,id)[i]}</button>`);
-  for(const k of finds(r))contents.push(`<button data-item="${k}">${ITEM[k]}</button>`);
+  for(const k of finds(r))contents.push(`<button data-item="${k}">${markup(itemName(k,catalog))}</button>`);
   return `<div class="wb-row"><b>${e.room}</b> · ${r.name}<span class="spacer"></span><button data-link="${id}">${e.frame}</button></div>
     <p>${width(r)} ${t.steps} × ${r.height!/2} ${r.height===2?t.storey:t.storeys} · ${t.level} ${r.level} · ${r.supplies} ${t.supplies} · ${containerCount(r)} ${t.containers}</p>
     <div class="wb-row">${t.holds} ${contents.join('')||t.none}</div>
@@ -88,7 +89,7 @@ export function inspect(f:Floor,trace:Trace,id:number) {
       (o.name===r.name?'✓ ':'')+o.name+' '+Number(o.weight.toFixed(4))+o.neighbours.map(n=>' ('+n.name+' ×'+n.factor+')').join('')).join(' · ')??''}</details>`;
 }
 
-export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=>void,caption:HTMLElement) {
+export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=>void) {
   let cx=0,cy=0,scale=1,fitScale=1,w=1,h=1,moved=false;
   const pointers=new Map<number,{x:number;y:number}>();
   const paint=()=>{
@@ -99,12 +100,7 @@ export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=
       label.style.display=visible?'inline':'none';
       label.previousElementSibling!.setAttribute('style',visible?'translate:0 -0.78px;scale:.68':'');
     });
-    const box=svg.querySelector('[data-selected]')?.getBoundingClientRect();
-    if(box){
-      const bounds=svg.getBoundingClientRect();
-      caption.style.left=Math.max(4,Math.min(bounds.width-caption.offsetWidth-4,box.x-bounds.x+(box.width-caption.offsetWidth)/2))+'px';
-      caption.style.top=Math.max(4,Math.min(bounds.height-caption.offsetHeight-4,box.y-bounds.y-caption.offsetHeight-3))+'px';
-    }
+
     readout.textContent=Math.round(scale/fitScale*100)+'%';
   };
   function fit(width=w,height=h) {

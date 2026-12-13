@@ -1,3 +1,5 @@
+import {type Catalog} from '../sim/catalog';
+import {withCatalog} from '../sim/floorData';
 import {editorId,wireId,word,resolveMix} from './mix';
 import {defaults,type FloorData} from '../sim/floorData';
 import {checkFloorData} from '../sim/checkFloorData';
@@ -29,7 +31,7 @@ export function accepts(id:string,v:Setting){
   const d=byId.get(editorId(id));
   return !!d&&(valid(d,v)||(d.id.startsWith('mix.')&&d.id.endsWith('.weight')&&word(v)));
 }
-export function apply(input:Changes) {
+export function apply(input:Changes,catalog?:Catalog) {
   for(const [id,v] of Object.entries(input)){
     if(!accepts(id,v)){
       if(!byId.has(editorId(id))&&!id.startsWith('weights.'))throw Error(unknown+' '+id);
@@ -43,6 +45,7 @@ export function apply(input:Changes) {
     changes[id]=v;
     data=replace(data,wireId(id).split('.'),v);
   }
+  if(catalog)data=withCatalog(data,catalog);
   if(data!==defaults) {
     checkFloorData(data);
     const sample=generate({s:1},data);

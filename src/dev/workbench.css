@@ -62,7 +62,7 @@
 #workbench #diagram [data-room]{cursor:pointer}
 #workbench #diagram [data-room]:hover:not([data-selected]){stroke:#9cd4ff;stroke-width:.24;filter:brightness(1.15)}
 #workbench #diagram .match{stroke:var(--gold);stroke-width:.36;fill:#655033}
-#workbench #caption{position:absolute;pointer-events:none;background:#ffcb58;color:#171309;font-size:13px;font-weight:600;padding:2px 7px;border-radius:4px;margin-top:42px}
+#workbench #caption{pointer-events:none;background:#ffcb58;color:#171309;font-size:13px;font-weight:600;padding:2px 7px;border-radius:4px}
 #workbench .zoom{padding:5px 10px}
 #workbench #zoom{font-size:12px;color:var(--muted);margin-right:4px}
 #workbench .legend{display:flex;flex-wrap:wrap;gap:6px 14px;position:absolute;top:40px;left:10px;right:10px;padding:12px;background:#181f2a;border:1px solid var(--edge);font-size:13px;border-radius:6px}
@@ -180,3 +180,36 @@
 #workbench #roomSearch{width:100%}
 #workbench #roomOptions{display:grid;gap:6px;max-height:48vh;overflow:auto;margin:10px 0}
 #workbench #roomOptions button{text-align:left}
+#workbench #tree button[hidden]+small{display:none}
+#workbench #tree button{padding-bottom:1px}
+#workbench #tree button+small{padding:0 6px 7px 39px}
+#workbench #tree button[aria-pressed=true]+small{background:#33291d;box-shadow:inset 3px 0 var(--gold)}
+#workbench #tree a{color:#bdd8ff;text-underline-offset:2px}
+#workbench #tree a:hover{color:var(--gold)}
+#workbench .portrait{display:grid;place-items:center;background:#0c1119;border-radius:7px;width:50px;height:50px;flex:none}
+#workbench .portrait svg{width:42px;height:42px}
+#workbench .thingHead{display:flex;gap:10px;align-items:center}
+#workbench .thingHead h2{flex:1}
+#workbench .thingFields{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+#workbench .thingFields label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:7px 0;border-bottom:1px solid var(--edge);font-size:13px}
+#workbench .thingFields input[type=number]{width:53px;text-align:center}
+#workbench .thingFields label>span{display:flex;align-items:center;gap:3px}
+#workbench .thingFields input[type=range]{min-width:70px;flex:1}
+#workbench .thingFields label.modified{color:var(--gold)}
+#workbench .shapeGrid{display:grid;grid-template-columns:repeat(6,26px);gap:3px}
+#workbench #inspection .shapeGrid button{min-height:26px;padding:0}
+#workbench .shapeGrid button[aria-pressed=true]{background:#f0b652;border:1px solid #ffdf9e}
+#workbench #sheetError{color:#ffa68a}
+#workbench #inspection .shapeBox{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#workbench .shapeBox>div:last-child{flex:1;min-width:105px}
+#workbench .thingWide{grid-column:1/-1}
+@media(max-width:1279px){
+ #workbench:has(#sheetLevel):has(#drawer:not([hidden])) #drawer{max-height:35vh}
+ #workbench:has(#sheetLevel):has(#drawer:not([hidden])) #rail{height:63vh}
+}
+#workbench .shapeError{color:#ffa68a}
+@media(min-width:1280px) and (max-width:1439px){
+ #workbench .top button,#workbench .top label{font-size:12px;padding:5px}
+ #workbench .top h1{font-size:16px;margin-right:2px}
+ #workbench .top kbd{display:none}
+}

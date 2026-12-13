@@ -1,0 +1,60 @@
+import {it,expect} from 'vitest';
+import {library} from '../src/dev/sets';
+import {ref} from '../src/dev/libraryContent';
+import {fields} from '../src/dev/contentFields';
+import {start} from '../src/dev/run';
+import {issue,heroAtk,heroDef,perception,staminaLimit,slotFor,advance,grant,footprint} from '../src/sim';
+import {apply} from '../src/dev/tuning';
+import {generate} from '../src/sim/floorgen';
+
+function setup(){
+  const store=new Map<string,string>();
+  const load=()=>library({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)});
+  return {book:load(),load};
+}
+const cleaver=ref(3,'cleaver');
+it('edits one thing at a time, rejects split shapes and plays a made piece in draw order',()=>{
+  const {book,load}=setup();
+  book.editThing(cleaver,{atk:19});
+  book.editThing(ref(3,'pot'),{def:8});
+  expect(()=>book.editThing(cleaver,{shape:[[0,0],[1,1]]})).toThrow('connected');
+  expect(book.live.items.cleaver.shape).toHaveLength(3);
+  expect(load().live.items.cleaver.atk).toBe(19);
+  expect(load().content.items.cleaver.atk).toBe(3);
+  const copy=book.duplicate(cleaver,'Star');
+  expect(book.live.items.cleaver.atk).toBe(3);
+  expect(load().content.items[copy.key].atk).toBe(19);
+  expect(book.pending.map(x=>x.key)).toEqual(['pot']);
+  const s=start(121,{name:'Testing',reveal:false,changes:{},catalog:book.live});
+  expect(issue(s,{type:'go',room:5},[])).toBeFalsy();
+  advance(s,8);
+  const item=s.hero.items.find(x=>x.def===copy.key)!;
+  expect(issue(s,{type:'wear',item:item.id},[])).toBeFalsy();
+  expect(heroAtk(s)).toBe(25);
+  book.undo();expect(book.live.items[copy.key]).toBeUndefined();
+  book.redo();expect(book.live.items[copy.key].art).toBe('cleaver');
+});
+it('observes every equipment field through the pack, the generator or a worn stat',()=>{
+  const {book}=setup();
+  const tier=ref(3,'shovel'),tool=ref(3,'pickaxe');
+  const seen=new Set<string>();
+  for(const key of Object.keys(book.live.items))for(const f of fields(book.live,ref(3,key)))seen.add(f.key);
+  const check=(key:string)=>expect(seen.delete(key),key).toBe(true);
+  const play=()=>start(12,{name:'A',changes:{},catalog:book.live,reveal:false});
+  const seed=()=>JSON.stringify(generate({s:12},apply({},book.live).data));
+  const before=seed();
+  book.editThing(tier,{tier:4});expect(seed()).not.toBe(before);check('tier');
+  book.editThing(tool,{uses:18});expect(grant(play(),'pickaxe').usesLeft).toBe(18);check('uses');
+  book.editThing(cleaver,{slot:'head'});const test=play();
+  expect(slotFor(test,grant(test,'cleaver'))).toBe('head');check('slot');
+  book.editThing(cleaver,{slot:'weapon',hands:2,atk:12,def:13,stamina:14,sight:15,shape:[[0,0]]});
+  const s=play();
+  for(const def of ['shield','cleaver'])issue(s,{type:'wear',item:grant(s,def).id},[]);
+  expect(s.hero.items.find(i=>i.def==='shield')?.place.type).toBe('pack');check('hands');
+  expect(footprint('cleaver',0,s.catalog)).toEqual([[0,0]]);
+  expect(heroAtk(s)).toBe(18);check('atk');
+  expect(heroDef(s)).toBe(13);check('def');
+  expect(staminaLimit(s)).toBe(114);check('stamina');
+  expect(perception(s)).toBe(17);check('sight');
+  expect([...seen]).toEqual([]);
+});

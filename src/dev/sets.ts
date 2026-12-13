@@ -1,10 +1,13 @@
+import {checkCatalog,gameCatalog,type Catalog} from '../sim/catalog';
+import {changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
+import type {Sheet} from './navigation';
 import {apply,original,type Changes} from './tuning';
 import type {Setting} from './words';
 import {ui,sets} from './words';
 import type {Preset} from './exchange';
 
 export interface FloorType extends Preset {id:number; draft:Changes}
-export interface Book {types:FloorType[];active:number}
+export interface Book {types:FloorType[];active:number;saved:Catalog;draft:Catalog}
 const standard=():FloorType=>({name:ui.defaults,id:0,changes:{},draft:{}});
 const read=(s:Preset,id:number,draft=s.changes):FloorType=>({
   id,name:id?String(s.name):ui.defaults,changes:apply(s.changes).changes,draft:apply(draft).changes
@@ -18,25 +21,29 @@ export function uniqueName(types:FloorType[],name:string){
   while(types.some(f=>f.name===value))value=name+' '+i++;
   return value;
 }
-const key='floor-workbench-v3';
+const key='floor-workbench-v4';
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 
 // One atomic write. Only recovery contains unsaved edits. Earlier stores stay intact.
 export function library(storage:StoragePort) {
-  let book:Book={types:[standard()],active:0},problem='',next=1;
+  let book:Book={types:[standard()],active:0,saved:gameCatalog,draft:gameCatalog},problem='',next=1,nextId=1;
   try {
-    const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v2')??'null');
+    const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v3')??storage.getItem('floor-workbench-v2')??'null');
     if(data) {
       const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,data.recovery?.[s.id]));
       if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||
         new Set(types.map(f=>f.id)).size!==types.length) throw Error();
-      book={types,active:types.some(f=>f.id===data.active)?data.active:0};
+      const saved=data.content??gameCatalog,draft=data.contentRecovery??saved;
+      checkCatalog(saved);checkCatalog(draft);
+      if(records(saved).map(s=>s.key).join()!==records(draft).map(s=>s.key).join())throw Error('Draft ids differ');
+      nextId=Number.isSafeInteger(data.nextId)?data.nextId:1;
+      book={types,saved,draft,active:types.some(f=>f.id===data.active)?data.active:0};
     } else {
       const old=JSON.parse(storage.getItem('floor-workbench-v1')??'null');
       if(old) {
         const types=[standard()];
         for(const s of old.sets)types.push(read({...s,name:uniqueName(types,String(s.name))},types.length));
-        book={types,active:types[old.index]?.id??0};
+        book={...book,types,active:types[old.index]?.id??0};
       }
     }
     next=1+Math.max(...book.types.map(f=>f.id));
@@ -44,7 +51,8 @@ export function library(storage:StoragePort) {
   function persist() {
     if(problem===sets.bad) return;
     try {
-      storage.setItem(key,JSON.stringify({active:book.active,
+      storage.setItem(key,JSON.stringify({active:book.active,nextId,content:book.saved,
+        contentRecovery:book.draft===book.saved?undefined:book.draft,
         saved:book.types.map(({id,name,changes})=>({id,name,changes})),
         recovery:Object.fromEntries(book.types.filter(preview).map(f=>[f.id,f.draft]))}));
       problem='';
@@ -68,13 +76,43 @@ export function library(storage:StoragePort) {
   function create(name:string,changes:Changes,restore=false) {
     const f=read({name,changes},next++);
     const types=book.types.map(x=>restore&&x.id===book.active?{...x,draft:x.changes}:x);
-    commit({types:[...types,f],active:f.id});
+    commit({...book,types:[...types,f],active:f.id});
   }
   function travel(from:Book[],to:Book[]) {
     const target=from.pop();if(!target) return;
     drag=undefined;to.push(book);book=target;persist();
   }
+  function publish(after:Book,gesture?:object){
+    checkCatalog(after.saved);checkCatalog(after.draft);
+    commit(after,gesture);
+  }
+  function finish(s:Sheet,save:boolean){
+    const key=save?'saved':'draft',target=structuredClone(book[key]);
+    replaceRecord(target,save?book.draft:book.saved,s);
+    publish({...book,[key]:target});
+  }
   return {
+    get live(){return book.draft;},get content(){return book.saved;},
+    get pending(){return records(book.draft).filter(s=>changed(book.draft,book.saved,s).length);},
+    editThing(s:Sheet,patch:object,gesture?:object){
+      const draft=structuredClone(book.draft);
+      Object.assign(record(draft,s),patch);
+      if(changed(draft,book.draft,s).length)publish({...book,draft},gesture);
+    },
+    saveThing:(s:Sheet)=>finish(s,true),discardThing:(s:Sheet)=>finish(s,false),
+    duplicate(s:Sheet,name:string,asNew=true){
+      if(!name.trim()||records(book.draft).some(r=>title(book.draft,r)===name))throw Error('Choose a unique name.');
+      const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
+      let id:string;
+      do{id='custom'+nextId++;}while(records(draft).some(r=>r.key===id));
+      const copy=copyOf(asNew?draft:saved,s,id,name);
+      if(asNew){
+        replaceRecord(draft,saved,s);
+        saved.items[id]=structuredClone(draft.items[id]);
+      }else draft.items[id]=structuredClone(saved.items[id]);
+      publish({...book,saved,draft});
+      return copy;
+    },
     current,get checkpoint(){return checkpoint;},get types(){return book.types;},get problem(){return problem;},
     use(id:number){if(book.active!==id&&book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},
     edit(id:string,value:Setting,gesture?:object){
@@ -85,7 +123,7 @@ export function library(storage:StoragePort) {
     discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
     create,saveAs(name:string){create(name,current().draft,true);},
     rename(f:FloorType,name:string){if(f.id&&name!==f.name) update({...f,name});},
-    remove(f:FloorType){if(f.id)commit({types:book.types.filter(x=>x.id!==f.id),active:f.id===book.active?0:book.active});},
+    remove(f:FloorType){if(f.id)commit({...book,types:book.types.filter(x=>x.id!==f.id),active:f.id===book.active?0:book.active});},
     undo:()=>travel(past,future),redo:()=>travel(future,past),
     get canUndo(){return !!past.length;},get canRedo(){return !!future.length;}
   };

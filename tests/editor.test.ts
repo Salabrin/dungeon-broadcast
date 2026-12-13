@@ -14,7 +14,7 @@ it('migrates, recovers, saves, discards and undoes floor type edits and library 
   let book=library(storage);
   assert.deepEqual(saved(book.current()),old);
   book.edit(id,3);
-  assert.deepEqual(JSON.parse(data.get('floor-workbench-v3')!).saved[1].changes,old.changes);
+  assert.deepEqual(JSON.parse(data.get('floor-workbench-v4')!).saved[1].changes,old.changes);
   book=library(storage);
   assert.equal(preview(book.current()),true);
   assert.equal(book.current().draft[id],3);

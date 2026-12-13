@@ -1,0 +1,89 @@
+import {RULES} from '../sim/rules';
+import {bonus,statKeys} from '../sim/pack';
+import type {Cell} from '../sim/content';
+import {floorIcon} from '../ui/floorArt';
+import {esc} from './frame';
+import {fields,type Field} from './contentFields';
+import {changed,title} from './libraryContent';
+import type {Library} from './sets';
+import type {Sheet} from './navigation';
+import type {Metrics} from './census';
+import {finds,type Floor} from './diagram';
+import {editor as t} from './words';
+
+const options=(list:string[],value:string)=>list.map(k=>`<option ${k===value?'selected':''} value="${esc(k)}">${esc(k)}</option>`).join('');
+function control(f:Field,dirty:boolean){
+  const {key,label,value,lo,hi,step}=f;
+  const props=`data-field="${key}" aria-label="${label}"`;
+  const bounds=`min="${lo}" max="${hi}" step="${step}" value="${value}"`;
+  const number=`<input type="number" ${props} ${bounds}>`;
+  const mark=dirty?'modified':'';
+  const widget=f.options?`<select ${props}>${options(f.options,String(value))}</select>`:
+    typeof value==='boolean'?`<button ${props} role="switch" aria-checked="${value}">${value?'Yes':'No'}</button>`:
+    step<1?`<input type="range" ${props} ${bounds}>${number}`:
+    `<span><button aria-label="Decrease ${label}" data-field="${key}" data-step="-1">−</button>${number}<button aria-label="Increase ${label}" data-field="${key}" data-step="1">+</button></span>`;
+  return `<label class="${mark} ${step<1?'thingWide':''}">${label}${widget}</label>`;
+}
+const stat=(label:string,value:number|string)=>`<div><small>${esc(label)}</small><strong>${esc(String(value))}</strong></div>`;
+function shapeGrid(shape:Cell[],problem:string){
+  return `<h3>Pack shape · ${shape.length} cells</h3><div class="shapeBox"><div class="shapeGrid">`+
+    Array.from({length:RULES.packHeight*RULES.packWidth},(_,i)=>{
+      const x=i%RULES.packWidth,y=Math.floor(i/RULES.packWidth);
+      return `<button data-cell="${x},${y}" aria-label="Column ${x+1}, row ${y+1}" aria-pressed="${shape.some(([a,b])=>a===x&&b===y)}"></button>`;
+    }).join('')+'</div><div><div class="shapeError">'+esc(problem)+'</div><small>Press a cell to add or remove it. Keep one connected shape within the pack.</small></div></div>';
+}
+export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void){
+  let current:Sheet,problem='',shapeError=false;
+  function metrics(m?:Metrics){
+    const line=host.querySelector('output');
+    if(line&&current)line.textContent=m?(m.appearances.get(current.key)??0)+' of 200 floors':'Counting…';
+  }
+  function render(s:Sheet,floor:Floor){
+    if(current!==s)problem='';
+    current=s;
+    const c=book.live,key=s.key,item=c.items[key];
+    const min=0,max=RULES.mergeCap;
+    const level=s.level=Math.min(max,Math.max(min,s.level));
+    const piece={def:key,id:0,level,turn:0,count:1,usesLeft:0,place:{type:'pack' as const,x:0,y:0}};
+    const art=floorIcon(piece,c);
+    const stats=stat(t.slot,item.slot)+stat(item.giftTier?'Gift tier':t.tier,item.giftTier??item.tier)+stat(t.cells,item.shape.length)+
+      (item.uses?stat(t.uses,item.uses+level):'')+(item.restore?stat(t.restore,item.restore==='hp'?t.hp:t.stamina):'')+
+      statKeys.map(k=>stat(t[k],bonus(piece,k,c))).join('');
+    const rooms=floor.rooms.filter(r=>finds(r).includes(key));
+    const rows=fields(c,s),dirty=changed(c,book.content,s);
+    const markup=`<div class="thingHead"><div class="portrait">${art}</div><h2>${esc(title(c,s))}</h2><button data-close>${t.close}</button></div>
+      <div class="wb-row">Merge level <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
+      <div class="stats">${stats}</div>
+      <div id="sheetError" role="alert">${shapeError?'':esc(problem)}</div>
+      <div class="thingFields">${rows.map(f=>control(f,dirty.includes(f.key))).join('')}</div>
+      ${shapeGrid(item.shape,shapeError?problem:'')}
+      <h3>Where it turns up</h3><output></output><small> · on arrival or hidden in a room</small>
+      <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${r.name} #${r.id+1}</button>`).join('')||'none'}</div>`;
+    host.innerHTML=markup;
+    if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});
+    const choose=host.querySelector<HTMLSelectElement>('#sheetLevel')!;
+    choose.onchange=()=>{s.level=Number(choose.value);change(()=>{});host.querySelector<HTMLSelectElement>('#sheetLevel')!.focus({preventScroll:true});};
+    host.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>select(-1);
+    host.querySelectorAll<HTMLButtonElement>('[data-where]').forEach(b=>b.onclick=()=>select(Number(b.dataset.where)));
+    function update(patch:object){
+      try{problem='';shapeError='shape' in patch;change(()=>book.editThing(s,patch));}
+      catch(err){problem='Refused · '+(err as Error).message;change(()=>{});}
+    }
+    host.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(b=>b.onclick=()=>{
+      const [x,y]=b.dataset.cell!.split(',').map(Number);
+      const shape=item.shape.filter(([a,d])=>a!==x||d!==y);
+      if(shape.length===item.shape.length)shape.push([x,y]);
+      update({shape});
+    });
+    host.querySelectorAll<HTMLInputElement|HTMLButtonElement|HTMLSelectElement>('[data-field]').forEach(el=>{
+      const f=rows.find(r=>r.key===el.dataset.field)!;
+      if(el instanceof HTMLButtonElement)el.onclick=()=>update({[f.key]:typeof f.value==='boolean'?!f.value:Number(f.value)+Number(el.dataset.step)});
+      else el.onchange=()=>{
+        const value=el instanceof HTMLInputElement?el.valueAsNumber:el.value;
+        update({[f.key]:value,...(f.key==='slot'&&value==='weapon'?{hands:item.hands??1}:{})});
+      };
+      if(el instanceof HTMLInputElement)el.onkeydown=ev=>{if(ev.key==='Enter')el.blur();};
+    });
+  }
+  return {render,metrics};
+}
