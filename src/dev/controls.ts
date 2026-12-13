@@ -1,0 +1,72 @@
+import {descriptions,kindsGroup,pairsGroup,editor as t,ui,invalid,noFloor,type Description} from './words';
+
+export function label(d:Description){return [d.row||d.group,d.label].join(' · ');}
+const pairs=[
+  ['floor.minRooms','floor.maxRooms',t.count],['floor.minWidth','floor.maxWidth',t.width],
+  ['floor.minDepth','floor.maxDepth',t.depth]
+];
+function pair(d:Description){
+  if(!d.row||d.group!==kindsGroup)return pairs.find(([lo])=>d.id===lo);
+  if(d.id.endsWith('.0'))return [d.id,d.id.slice(0,-1)+'1',d.id.includes('width')?t.width:t.height];
+  if(d.id.endsWith('.min'))return [d.id,d.id.slice(0,-3)+'max',t.count];
+}
+export function weightGroup(d:Description){
+  if(d.id.startsWith('weights.'))return 'words';
+  if(!d.id.endsWith('.weight')||d.choices)return '';
+  return d.id.split('.').slice(0,-2).join('.');
+}
+export function sections(){
+  const used=new Set<string>();
+  const groups=new Map<string,{title:string;fields:Description[]}[]>();
+  for(const d of descriptions){
+    if(used.has(d.id))continue;
+    const group=d.group;
+    if(!groups.has(group))groups.set(group,[]);
+    const range=pair(d);
+    const other=range&&descriptions.find(x=>x.id===range[1]);
+    const fields=other?[d,other]:[d];
+    const title=other?range![2]:d.label;
+    groups.get(group)!.push({title,fields});
+    fields.forEach(f=>used.add(f.id));
+  }
+  return groups;
+}
+export function reason(d:Description,error:unknown){
+  const s=(error as Error).message;
+  if(s.includes(invalid))return invalid+' · '+d.min+' – '+d.max+' / '+d.step;
+  if(s.includes(noFloor))return s;
+  if(s.includes('exceeds'))return t.range;
+  if(s.includes('fits no box'))return t.fit;
+  if(s.includes('empty at level'))return t.weight+' · '+s.slice(s.indexOf('level'));
+  if(s.includes('requires exactly'))return d.row+' · '+s.slice(s.indexOf('requires exactly'));
+  if(s.includes('cannot place'))return s.slice(s.indexOf('cannot place'));
+  return t.limit;
+}
+function numeric(d:Description,type:string){
+  return `<input type="${type}" aria-label="${label(d)}" min="${d.min}" max="${d.max}" step="${d.step}">`;
+}
+function control(d:Description,dual=false){
+  const choices=d.choices;
+  if(choices){
+    if(typeof choices[0]==='boolean')return `<button type="button" role="switch" aria-label="${label(d)}"></button>`;
+    return `<div class="choices">${choices.map(c=>`<button data-choice="${c}">${c}</button>`).join('')}</div>`;
+  }
+  const weight=weightGroup(d);
+  if(weight||d.step<1||dual)return `${numeric(d,'range')}${numeric(d,'number')}${weight?`<span class="share" title="${t.raw}"></span>`:''}`;
+  return `<button data-delta="-1" aria-label="− ${label(d)}">−</button>${numeric(d,'number')}<button data-delta="1" aria-label="+ ${label(d)}">+</button>`;
+}
+export function controls(){
+  return [...sections()].map(([name,rows])=>`<details data-group="${name}"><summary>${name}<small></small></summary>
+    ${rows.map(({title,fields})=>{
+      const d=fields[0],dual=fields.length>1;
+      const titleText=(d.row?d.row+' · ':'')+title;
+      return `<div class="setting${dual?' dual':''}" title="${d.help}">
+        <div class="setting-title">${titleText} <small>${d.unit}</small></div>
+        ${fields.map(x=>`<div class="field" data-id="${x.id}"><div class="controls">${control(x,dual)}</div>
+          <div class="field-info"><em></em><button class="reset" hidden>↶ ${ui.resetOne}</button><span role="alert"></span></div>
+        </div>`).join('')}<output class="observed"></output></div>`;
+    }).join('')}</details>`).join('');
+}
+export function related(d:Description,name:string){
+  return d.group===kindsGroup?d.row===name:d.group===pairsGroup&&d.row!.split(' + ').includes(name);
+}

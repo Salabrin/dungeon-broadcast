@@ -2,9 +2,9 @@ import {createGame,type GameState} from '../sim';
 import {SAVE_VERSION} from '../saveVersion';
 import {apply} from './tuning';
 import type {Preset} from './exchange';
-import {play} from './words';
+import {play,editor} from './words';
 
-export interface Run extends Preset {reveal:boolean}
+export interface Run extends Preset {reveal:boolean;unsaved?:boolean}
 const key='dungeon-broadcast-tuned-v1';
 export function start(seed:number,run:Run) {
   return createGame(seed,apply(run.changes).data);
@@ -42,7 +42,7 @@ export function footer(run:Run|undefined,leave:()=>void) {
   document.querySelector('.wb-leave')?.remove();
   if(!run) return;
   const build=document.getElementById('build')!;
-  build.textContent+=' · '+play.tuned+' · '+run.name;
+  build.textContent+=' · '+play.tuned+' · '+run.name+(run.unsaved?' · '+editor.unsaved:'');
   const button=document.createElement('button');
-  button.className='wb-leave';button.textContent=play.leave;button.onclick=leave;build.after(button);
+  button.className='wb-leave';button.textContent=play.leave;button.onclick=()=>{document.getElementById('dev')?.click();leave();};build.after(button);
 }

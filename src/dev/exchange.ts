@@ -1,10 +1,11 @@
+import {label} from './controls';
 import {apply,valid,byId,type Changes} from './tuning';
 import {sets as t} from './words';
 
 export interface Preset {name:string; changes:Changes}
 export function encode(set:Preset,stamp:string) {
   return [t.format+' · '+stamp,JSON.stringify(set.name),
-    ...Object.entries(set.changes).map(([k,v])=>k+' = '+JSON.stringify(v))].join('\n');
+    ...Object.entries(set.changes).map(([k,v])=>k+' = '+JSON.stringify(v)+'  # '+label(byId.get(k)!))].join('\n');
 }
 export function decode(raw:string):Preset {
   const [stamp,title,...lines]=raw.trim().split(/\r?\n/),errors:string[]=[],changes:Changes={};
@@ -17,7 +18,7 @@ export function decode(raw:string):Preset {
     const eq=line.indexOf('='),id=line.slice(0,eq).trim(),d=byId.get(id);
     if(!d||eq<1||id in changes) return bad(i+3,line);
     try {
-      const v=JSON.parse(line.slice(eq+1));
+      const v=JSON.parse(line.slice(eq+1).split(/\s+#/)[0]);
       if(!valid(d,v)) return bad(i+3,line);
       changes[id]=v;
     } catch {bad(i+3,line);}

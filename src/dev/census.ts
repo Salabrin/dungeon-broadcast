@@ -1,7 +1,11 @@
 import {defaults,type FloorData} from '../sim/floorData';
 import {generate} from '../sim/floorgen';
 import {measure} from './measure';
-import {measures as t,ui} from './words';
+import {measures as t,editor as e} from './words';
+
+import {apply,type Changes} from './tuning';
+import {get} from './frame';
+import {ITEM} from '../ui/strings';
 
 type Figures=ReturnType<typeof measure>;
 type Value=string|number;
@@ -21,7 +25,7 @@ function comparison(base:Figures,current:Figures,stat:number) {
   base.sections.forEach(({title,rows},i)=>{
     html+='<h3>'+title+' · '+t.stats[stat]+'</h3>';
     const other=current.sections[i].rows;
-    for(const name of Object.keys({...rows,...other})) html+=line(name,rows[name]?.[stat]??0,other[name]?.[stat]??0);
+    for(const name of Object.keys({...rows,...other})) html+=line(ITEM[name]??name,rows[name]?.[stat]??0,other[name]?.[stat]??0);
   });
   html+='<h3>'+t.first+'</h3>';
   current.first.forEach((row,i)=>{
@@ -32,40 +36,60 @@ function comparison(base:Figures,current:Figures,stat:number) {
   return html;
 }
 
-export function census(tabs:HTMLElement,tune:HTMLElement,host:HTMLElement) {
-  tabs.innerHTML=`<button>${ui.tune}</button><button>${t.title} <output></output></button>`;
-  const buttons=tabs.querySelectorAll('button'),status=tabs.querySelector('output')!;
-  function toggle(show:boolean) {
-    tune.hidden=show;host.hidden=!show;
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(show))));
+export type Metrics={plans:string[];rooms:Figures['sections'][number]['rows']};
+export function census(){
+  const host=get('census'),status=get('progress');
+  host.innerHTML=`<div class="wb-row"><select id="compare" aria-label="${t.title}">${e.compare.map(v=>`<option>${v}</option>`).join('')}</select>
+    <select id="stat" aria-label="${t.stats[1]}">${t.stats.map(v=>`<option>${v}</option>`).join('')}</select></div>
+    <div class="metric"><b>${t.title}</b><b id="baseLabel"></b><b>${t.current}</b><b>${t.delta}</b></div><div id="report"></div>`;
+  const compare=get<HTMLSelectElement>('compare'),stat=get<HTMLSelectElement>('stat'),body=get('report');
+  stat.selectedIndex=1;
+  let timer=0,last:FloorData|undefined,saved:Changes={},metrics:(m?:Metrics)=>void;
+  let current:Figures|undefined,base:Figures|undefined,values:Metrics|undefined;
+  const cache=new Map<string,Figures>();
+  function render(){
+    if(current&&base)body.innerHTML=comparison(base,current,stat.selectedIndex);
   }
-  buttons[0].onclick=()=>toggle(false);buttons[1].onclick=()=>toggle(true);toggle(false);
-  host.innerHTML=`<div><select>${t.stats.map(l=>'<option>'+l+'</option>').join('')}</select>
-    <div class="metric"><span></span><span>${t.defaults}</span><span>${t.current}</span><span>${t.delta}</span></div></div><div></div>`;
-  const select=host.querySelector('select')!,body=host.lastElementChild!;
-  select.selectedIndex=1;
-  let baseline:Figures|undefined,current:Figures|undefined,timer=0;
-  const render=()=>{if(baseline && current) body.innerHTML=comparison(baseline,current,select.selectedIndex);};
-  select.onchange=render;
-  return (data:FloorData)=>{
+  function start(){
     clearTimeout(timer);
-    current=undefined;body.replaceChildren();
-    function count(config:FloorData,done:(result:Figures)=>void) {
+    current=base=values=undefined;body.replaceChildren();metrics();
+    const config=last!,against=compare.selectedIndex?saved:{};
+    const key=JSON.stringify(against);
+    get('baseLabel').textContent=compare.selectedIndex?e.savedValue:e.game;
+    function count(data:FloorData,done:(f:Figures)=>void){
       const floors:ReturnType<typeof generate>[]=[];
-      const batch=()=>{
-        const until=performance.now()+8;
-        do {floors.push(generate({s:floors.length+1},config));} while(floors.length<200 && performance.now()<until);
-        status.textContent=floors.length+'/200';
-        if(floors.length<200) timer=window.setTimeout(batch,0);
+      function batch(){
+        const end=performance.now()+8;
+        do {floors.push(generate({s:floors.length+1},data));}while(floors.length<200&&performance.now()<end);
+        status.textContent=(base?t.current:get('baseLabel').textContent)+' · '+floors.length+'/200';
+        if(floors.length<200)timer=window.setTimeout(batch,0);
         else done(measure(floors));
-      };
-      status.textContent='0/200';
-      timer=window.setTimeout(batch,80);
+      }
+      status.textContent=e.recount+' · 0/200';
+      timer=window.setTimeout(batch,90);
     }
-    function compare() {
-      if(data===defaults) {current=baseline;status.textContent='200/200';render();}
-      else count(data,r=>{current=r;render();});
+    function ready(figures:Figures){
+      current=figures;status.textContent='200/200';
+      values={rooms:figures.sections[2].rows,plans:defaults.plans.map(({give})=>{
+        const n=figures.plans[give.name]??0;
+        return n/2+'%';
+      })};
+      metrics(values);render();
     }
-    if(!baseline) count(defaults,r=>{baseline=r;compare();});else compare();
-  };
+    function compareTo(figures:Figures){
+      base=figures;
+      if(cache.size>=5)cache.clear();
+      cache.set(key,figures);
+      if(config===defaults&&key==='{}')ready(figures);else count(config,ready);
+    }
+    const cached=cache.get(key);
+    if(cached)compareTo(cached);else count(apply(against).data,compareTo);
+  }
+  compare.onchange=start;stat.onchange=render;
+  return {update(data:FloorData,changes:Changes,show:(m?:Metrics)=>void){
+    metrics=show;
+    const recount=data!==last||!!compare.selectedIndex&&saved!==changes;
+    last=data;saved=changes;
+    if(recount)start();else show(values);
+  }};
 }

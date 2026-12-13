@@ -7,7 +7,7 @@ import { next, type Rng } from './rng';
 import { RULES } from './rules';
 import type { Edge, Foe, Group, Passage, Room } from './types';
 
-function makeFoe(def: FoeDef, level: number, share: number): Foe {
+export function makeFoe(def: FoeDef, level: number, share: number): Foe {
   const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));
   return { kind: def.kind, level, hp, maxHp: hp, atk: Math.round(foeAtk(level) * def.atk * 10) / 10, xp: Math.round(foeXp(level) * share) };
 }

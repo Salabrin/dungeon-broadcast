@@ -58,7 +58,9 @@ export function measure(floors:Floor[]) {
   }
 
   const first=floors.slice(0,30).map(f=>[f.plan,f.width,f.depth/2,f.rooms.length,f.walk,groups(f).length,xp(f),1+f.rejected.length]);
-  return {count,summary,reasons,sections,first};
+  const plans:Record<string,number>={};
+  for(const f of floors)plans[f.plan]=(plans[f.plan]??0)+1;
+  return {count,summary,reasons,sections,first,plans};
 }
 
 export function report({count,summary:s,reasons,sections,first}:ReturnType<typeof measure>) {

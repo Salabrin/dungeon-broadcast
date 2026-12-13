@@ -89,7 +89,7 @@ export const words={
   layers:['Room types','Levels','Enemies','Finds','Gate walk','Distance'],
   legend:['Door','Stairs','Hatch & ladder','Wall ladder','Shaft','Shut','Rubble','Hidden','Sealed'],
   source:{cast:'Weighted cast',count:'Required by count',shaft:'Reserved shaft',fallback:'Fallback'},
-  inspect:'Select a room for its contents, connections and casting weights. Drag to move · wheel or pinch to zoom.',
+  inspect:'Select a room for its contents, connections and casting weights. Drag or use arrows to move · wheel or pinch to zoom.',
   steps:'steps',storey:'storey',storeys:'storeys',level:'Level',containers:'containers',supplies:'supplies',rooms:'rooms',
   walk:'steps to gate',attempt:'try',tries:'tries',emergency:'Emergency floor',joins:'Connects to',why:'Why this room',holds:'Contents',
   hidden:'hidden',sealed:'sealed',shut:'shut',rubble:'rubble',fit:'Fit',pouch:'pouch',none:'None',
@@ -130,14 +130,14 @@ export const editor={
   saved:'Saved in this browser',draft:'Preview',different:'Different from the game',same:'Same as the game',
   unsaved:'unsaved',problems:'problems',compare:['Compared with the game','Compared with saved'],
   game:'Game',savedValue:'Saved',preview:'Preview',reset:'Reset to game',browse:'Browser',new:'New',use:'Use here',
-  only:'From the game’s code. Editable in a later build.',sheet:'Read only',filter:'Find here',all:'All rooms',
+  only:'From the game\'s code. Editable in a later build.',sheet:'Read only',filter:'Find here',all:'All rooms',
   totals:['Rooms','Enemy groups','Finds','Supplies','Containers'],categories:['Floor types','Room types','Enemies','Equipment','Mara'],
   empty:'Empty',noRoom:'No matching rooms',nearest:'Nearest the start',open:'Open',allValues:'Floor settings',onSeed:'On this seed',
   copyHint:'Preview has unsaved edits. Copy uses saved values only.',saveFirst:'Save first',copySaved:'Copy saved',
   lost:'That name is already used.',name:'Enter a name.',refused:'Refused',limit:'Check the limits for this floor type.',
   range:'The minimum cannot exceed the maximum.',fit:'This room type fits no building.',weight:'At least one eligible weight must be positive.',
   raw:'Share of weights before placement rules',share:'of floors',per:'per floor',recount:'Counting',levels:'Levels',
-  hero:'Mara',hp:'Health',atk:'Attack',xp:'Experience',stamina:'Stamina',next:'Next level',reach:'Reach',difficulty:'Difficulty',
+  frequency:'Frequency',deadEnd:'Dead end',fixed:'Placed by rules',hero:'Mara',hp:'Health',atk:'Attack',xp:'Experience',stamina:'Stamina',next:'Next level',reach:'Reach',difficulty:'Difficulty',
   doors:'Opens doors',def:'Defence',sight:'Sight',slot:'Slot',tier:'Tier',uses:'Uses',hands:'Hands',cells:'Pack cells',
   behaviour:'Movement',group:'In a pair',base:'Alone',choice:'Select a level',restore:'Restores',count:'Room count',
   health:'Health',tonic:'Stamina',added:'Created',yes:'Yes',no:'No',gameFloor:'Game floor',branches:'Floor types',
@@ -145,4 +145,3 @@ export const editor={
   min:'Minimum',max:'Maximum',show:'Show',go:'Go to',title:'Workbench',nav:'Navigation',close:'Close',nextSeed:'Next seed',
   prevSeed:'Previous seed',zoomIn:'Zoom in',zoomOut:'Zoom out',key:'Key',emptyList:'No matches',names:'Names'
 };
-

@@ -1,54 +1,178 @@
 export * from './run';
 import type {Run} from './run';
-import {library} from './sets';
-import {census} from './census';
-import './workbench.css';
+import {library,preview} from './sets';
+import {apply} from './tuning';
+import {locationHistory,type Place,type Sheet} from './navigation';
+import {frame,get,button,input} from './frame';
 import {viewer} from './viewer';
+import {outline} from './outline';
 import {panel} from './panel';
-import {ui as t,play} from './words';
+import {census} from './census';
+import {actions} from './actions';
+import {ui,editor as t,nav} from './words';
+import './workbench.css';
 
+const typing=(target:EventTarget|null)=>target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target instanceof HTMLSelectElement;
 export function mount(seed:number,pause:(open:boolean)=>void,begin:(seed:number,run:Run)=>void) {
   const dev=document.createElement('button');
-  dev.id='dev';dev.textContent=t.dev;
-  document.querySelector('.app>footer')!.append(dev);
+  dev.id='dev';dev.textContent=ui.dev;dev.className='ghost';dev.setAttribute('aria-keyshortcuts','`');
+  document.querySelector('.app>header')!.append(dev);
   const dialog=document.createElement('dialog');
-  dialog.id='workbench';
-  dialog.innerHTML=`<div class="wb-row wb-head"><h1>${t.title}</h1><span id="changed"></span>
-    <button id="reset">${t.reset}</button><div id="transfer"></div><span class="spacer"></span>
-    <div id="play"><label><input type="checkbox"> ${play.reveal}</label><button>${play.start}</button></div><button id="back">${t.back}</button></div>
-    <div class="wb-body"><div id="viewer"></div><div id="rail"><div id="tabs"></div><div id="tuning"></div><div id="census" hidden></div></div></div>`;
+  dialog.id='workbench';dialog.setAttribute('aria-label',ui.title);
   document.body.append(dialog);
-  const get=(id:string)=>dialog.querySelector<HTMLElement>('#'+id)!;
-  let ready=false;
-  function open() {
-    if(dialog.open) return;
+  let editor:ReturnType<typeof init>|undefined;
+  function open(){
+    if(dialog.open)return;
     dialog.showModal();pause(true);
-    if(ready) return;
-    ready=true;
-    let readySeed=false;
-    const view=viewer(get('viewer'));
-    const recount=census(get('tabs'),get('tuning'),get('census'));
-    const load=panel(get('tuning'),({data,changes})=>{
-      sets.save(changes);
-      get('changed').textContent=Object.keys(changes).length+' '+t.changed;
-      view.show(readySeed?view.seed():seed,data);
-      readySeed=true;recount(data);
-    });
-    const sets=library(get('sets'),get('transfer'),load);
-    get('play').querySelector('button')!.onclick=()=>{
-      begin(view.seed(),{...sets.current(),reveal:get('play').querySelector('input')!.checked});
-      dialog.close();
-    };
-    get('reset').onclick=()=>load({});
-    load(sets.current().changes);
+    if(!editor)editor=init(dialog,seed,begin);
+    editor.render();
   }
-  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.oncancel=event=>event.preventDefault();
   dialog.onclose=()=>{
     pause(false);
-    if(location.hash==='#dev') history.replaceState(null,'',location.pathname+location.search);
+    if(location.hash==='#dev')history.replaceState(null,'',location.pathname+location.search);
   };
-  get('back').onclick=()=>dialog.close();
   dev.onclick=open;
-  window.addEventListener('hashchange',()=>{if(location.hash==='#dev') open();});
-  if(location.hash==='#dev') open();
+  window.addEventListener('keydown',event=>{
+    if(event.code==='Backquote'&&!event.repeat&&!typing(event.target)&&!document.querySelector('dialog[open],#win.on'))open();
+  });
+  window.addEventListener('hashchange',()=>{if(location.hash==='#dev')open();});
+  if(location.hash==='#dev')open();
+}
+
+function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>void){
+  dialog.innerHTML=frame;
+  const book=library({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+  const history=locationHistory();
+  let loc:Place={owner:book.current().id,seed,pass:3,view:0,layers:[true,false,false,false,false,false],query:'',total:-1,filter:''};
+  const key='floor-editor-location';
+  try {
+    const previous=JSON.parse(sessionStorage.getItem(key)??'null');
+    sessionStorage.removeItem(key);
+    if(sessionStorage.getItem('dungeon-broadcast-tuned-v1')&&previous&&book.types.some(f=>f.id===previous.owner)){
+      loc=previous;book.use(loc.owner);
+    }
+  }catch {/* Session storage is optional. */}
+  const view=viewer(select,navigate);
+  const list=outline(select,navigate);
+  const tally=census();
+  const issues=new Map<number,Map<string,string>>();
+  const errors=()=>{
+    if(!issues.has(loc.owner))issues.set(loc.owner,new Map());
+    return issues.get(loc.owner)!;
+  };
+  const openSheet=(sheet:Sheet)=>navigate({sheet});
+  const form=panel(book,change,errors,openSheet,select);
+  const menu=actions(book,change,navigate,issues,openSheet);
+  let data=apply(book.current().draft).data,lastDraft=book.current().draft;
+  const past:Place[]=[],future:Place[]=[];
+  function remember(){view.remember();}
+  function change(action:()=>void,field=false){
+    remember();
+    const before=structuredClone(loc),types=book.types;
+    action();
+    if(types!==book.types){
+      past.push(before);if(past.length>100)past.shift();future.length=0;
+      if(!field)for(const f of types){
+        if(book.types.find(x=>x.id===f.id)?.draft!==f.draft)issues.delete(f.id);
+      }
+    }
+    if(book.current().id!==loc.owner){
+      history.visit(before);
+      loc={...loc,owner:book.current().id,sheet:undefined,filter:'',query:'',total:-1,camera:undefined};
+    }
+    render(false,field);
+  }
+  function undo(back=true){
+    const target=(back?past:future).pop();if(!target)return;
+    remember();(back?future:past).push(structuredClone(loc));
+    if(back)book.undo();else book.redo();
+    loc=target;issues.clear();render();
+  }
+  function navigate(patch:Partial<Place>,frameRoom=false){
+    remember();history.visit(loc);
+    loc={...loc,...patch};
+    book.use(loc.owner);menu.hide();
+    render(frameRoom);get('groups').scrollTop=0;
+  }
+  function travel(back=true){
+    remember();const target=history.travel(loc,back);if(!target)return;
+    const absent=!book.types.some(f=>f.id===target.owner);
+    loc=target;if(absent)loc.owner=0;
+    book.use(loc.owner);menu.hide();render();
+    if(absent)get('message').textContent=t.missing+' '+get('message').textContent;
+  }
+  function select(id:number){
+    const room=loaded.floor.rooms[id];
+    const selected=room?{id,name:room.name}:undefined;
+    navigate({selected,sheet:undefined,view:0,filter:'',total:-1,query:''},!!room&&loc.selected?.id===id);
+  }
+  let loaded:ReturnType<typeof view.load>;
+  function render(frameRoom=false,field=false){
+    const f=book.current();
+    if(lastDraft!==f.draft){lastDraft=f.draft;data=apply(f.draft).data;}
+    loaded=view.load(loc,data);
+    const {floor,message}=loaded;
+    const r=loc.selected,siblings=floor.rooms.filter(x=>x.name===r?.name);
+    const name=r?`${r.name} · ${siblings.findIndex(x=>x.id===r.id)+1} ${t.of} ${siblings.length}`:'';
+    if(message){
+      loc.query='';loc.total=-1;loc.camera=undefined;
+      if(!r){field=false;loc.filter='';get('groups').scrollTop=0;}
+    }
+    get('message').textContent=message||book.problem;
+    get('owner').textContent=f.name;
+    input('seed').value=String(loc.seed);
+    button('crumb').hidden=!r;get('crumb').textContent=name;
+    get('viewing').textContent=[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
+    get('viewing').dataset.room=r?String(r.id):'';
+    get('editing').textContent=f.name;
+    get('state').textContent=[preview(f)?t.draft:book.problem||t.saved,Object.keys(f.draft).length?t.different:t.same].join(' · ');
+    button('save').disabled=button('discard').disabled=!preview(f);
+    button('past').disabled=!history.canBack;button('future').disabled=!history.canForward;
+    button('undo').disabled=!book.canUndo;button('redo').disabled=!book.canRedo;
+    const matches=list.render(loc,floor,f.name);
+    view.paint(matches,frameRoom);
+    form.render(loc,loaded,field);
+    tally.update(data,f.changes,form.metrics);
+    menu.render();
+  }
+  const setSeed=(value:number)=>navigate({seed:Math.min(2147483647,Math.max(1,Math.round(value)||loc.seed)),camera:undefined});
+  input('seed').onchange=()=>setSeed(input('seed').valueAsNumber);
+  input('seed').onkeydown=ev=>{if(ev.key==='Enter')input('seed').blur();};
+  button('prev').onclick=()=>setSeed(loc.seed-1);
+  button('next').onclick=()=>setSeed(loc.seed+1);
+  button('random').onclick=()=>setSeed(1+Math.floor(Math.random()*1e9));
+  button('past').onclick=()=>travel();button('future').onclick=()=>travel(false);
+  button('undo').onclick=()=>undo();button('redo').onclick=()=>undo(false);
+  button('owner').onclick=()=>select(-1);
+  button('crumb').onclick=()=>select(loc.selected!.id);
+  button('exit').onclick=()=>{remember();menu.hide();dialog.close();};
+  button('save').onclick=()=>change(()=>book.save());
+  button('discard').onclick=()=>change(()=>book.discard());
+  button('play').onclick=()=>{
+    remember();
+    try {sessionStorage.setItem(key,JSON.stringify(loc));}catch {/* Return in this tab still works. */}
+    const f=book.current();
+    begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,unsaved:preview(f)});
+    menu.hide();dialog.close();
+  };
+  dialog.onkeydown=ev=>{
+    ev.stopPropagation();
+    if(get<HTMLDialogElement>('exchange').open)return;
+    const k=ev.key.toLowerCase();
+    if(k==='escape'){
+      ev.preventDefault();
+      if(!menu.hide()&&!get('legend').hidden)button('key').click();
+    } else if(ev.altKey&&['arrowleft','arrowright'].includes(k)){
+      ev.preventDefault();travel(k==='arrowleft');
+    } else if(ev.ctrlKey&&k==='s'){
+      ev.preventDefault();if(typing(ev.target))(ev.target as HTMLElement).blur();button('save').click();
+    } else if(ev.ctrlKey&&k==='z'){
+      ev.preventDefault();undo(!ev.shiftKey);
+    } else if(!typing(ev.target)&&!ev.ctrlKey&&!ev.altKey){
+      if(k==='b'){ev.preventDefault();button('browser').click();}
+      if(k==='/'){ev.preventDefault();menu.hide();input('query').focus();}
+    }
+  };
+  return {render};
 }
