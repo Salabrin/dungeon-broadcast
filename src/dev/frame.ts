@@ -46,4 +46,3 @@ export const button=(id:string)=>get<HTMLButtonElement>(id);
 export const input=(id:string)=>get<HTMLInputElement>(id);
 export const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export const pressed=(b:Element,on:boolean)=>b.setAttribute('aria-pressed',String(on));
-
