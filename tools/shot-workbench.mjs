@@ -54,7 +54,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
       const overflow=await page.evaluate(()=>[...document.querySelectorAll('#workbench[open],#rail,#viewer,#groups,#census,#tree,#drawer,#status,#exchange')]
         .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.id));
       assert.deepEqual(overflow,[],name+' horizontal overflow '+overflow);
-      await page.screenshot({fullPage:width<500&&name==='12-tuned',path:folder+'/'+width+'-'+name+'.png'});
+      await page.screenshot({fullPage:width<1280&&name==='12-tuned',path:folder+'/'+width+'-'+name+'.png'});
     };
     const type=async(s,v)=>{
       await focus(s);await key('a','Control');await page.keyboard.type(v);await frames(page);
@@ -238,7 +238,9 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
       assert.deepEqual((await stored()).saved.at(-1).changes,{[weight]:2});
     }
     await click('#browser');await shot('11-browser');
-    await click('#newType');await named('Clean');await click('#undo');
+    await click('#newType');await named('x'.repeat(60));
+    assert.ok(await page.$eval('#floorType',e=>e.scrollHeight<=e.clientHeight+1),'long name fits outline');
+    await shot('11-long-name','#outline');await click('#undo');
     const category=i=>'[data-category="'+i+'"]';
     const stats=()=>page.$$eval('.stats strong',els=>els.map(e=>e.textContent));
     for(const i of [1,2,3,4]){

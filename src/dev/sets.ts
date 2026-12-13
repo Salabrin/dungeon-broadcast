@@ -13,6 +13,11 @@ export const differences=(f:FloorType)=>[...new Set([...Object.keys(f.changes),.
   .filter(k=>f.changes[k]!==f.draft[k]);
 export const preview=(f:FloorType)=>differences(f).length>0;
 export const saved=(f:FloorType):Preset=>({name:f.name,changes:{...f.changes}});
+export function uniqueName(types:FloorType[],name:string){
+  let value=name,i=2;
+  while(types.some(f=>f.name===value))value=name+' '+i++;
+  return value;
+}
 const key='floor-workbench-v2';
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 
@@ -29,7 +34,8 @@ export function library(storage:StoragePort) {
     } else {
       const old=JSON.parse(storage.getItem('floor-workbench-v1')??'null');
       if(old) {
-        const types=[standard(),...old.sets.map((s:Preset,i:number)=>read(s,i+1))];
+        const types=[standard()];
+        for(const s of old.sets)types.push(read({...s,name:uniqueName(types,String(s.name))},types.length));
         book={types,active:types[old.index]?.id??0};
       }
     }

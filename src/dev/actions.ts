@@ -1,4 +1,4 @@
-import {differences,preview,saved,type FloorType,type Library} from './sets';
+import {differences,preview,saved,uniqueName,type FloorType,type Library} from './sets';
 import {encode,decode} from './exchange';
 import {label,reason} from './controls';
 import {byId,original} from './tuning';
@@ -38,11 +38,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     };
     box.showModal();box.querySelector<HTMLInputElement>('input,textarea')?.select();
   }
-  function unique(name:string){
-    let value=name,i=2;
-    while(book.types.some(f=>f.name===value))value=name+' '+i++;
-    return value;
-  }
+  const unique=(name:string)=>uniqueName(book.types,name);
   function named(action:string,f=book.current()){
     if(action===w.remove){
       dialog(w.removeAsk,`<p>${esc(f.name)} · ${t.undo} (Ctrl Z)</p>`,w.remove,()=>{change(()=>book.remove(f));hide();});

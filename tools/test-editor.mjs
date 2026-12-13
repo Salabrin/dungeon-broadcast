@@ -50,3 +50,8 @@ const drag={};
 book.edit(id,4,drag);book.edit(id,6,drag);book.edit(id,8,drag);
 book.undo();assert.equal(book.current().draft[id],2);
 book.redo();assert.equal(book.current().draft[id],8);
+const repeated=library({getItem:k=>k==='floor-workbench-v1'?JSON.stringify({
+  sets:[{...old,name:'Standard floor'},old,old],index:3
+}):null,setItem:()=>{}});
+assert.equal(new Set(repeated.types.map(t=>t.name)).size,4);
+assert.deepEqual(repeated.current().changes,old.changes);
