@@ -33,7 +33,7 @@ Dev at the top right (or the backquote key): seed 12, press a room, drag a weigh
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- Next build: content out of code ([plan](reference/PLAN-2026-12-13-workbench.md)); he reviews the workbench whole at the end. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [P1.12](stages/P1.12/NOTE.md), content out of code, is briefed ([plan](reference/PLAN-2026-12-13-workbench.md)); he reviews the workbench whole at the end. Then what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
