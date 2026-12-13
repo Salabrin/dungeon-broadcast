@@ -69,10 +69,12 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   function remember(){view.remember();}
   function change(action:()=>void,field=false){
     remember();
-    const before=structuredClone(loc),types=book.types;
+    const before=structuredClone(loc),types=book.types,checkpoint=book.checkpoint;
     action();
     if(types!==book.types){
-      past.push(before);if(past.length>100)past.shift();future.length=0;
+      if(book.checkpoint!==checkpoint){
+        past.push(before);if(past.length>100)past.shift();future.length=0;
+      }
       if(!field)for(const f of types){
         if(book.types.find(x=>x.id===f.id)?.draft!==f.draft)issues.delete(f.id);
       }
@@ -112,8 +114,8 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     const f=book.current();
     if(lastDraft!==f.draft){lastDraft=f.draft;data=apply(f.draft).data;}
     loaded=view.load(loc,data);
-    const {floor,message}=loaded;
-    const r=loc.selected,siblings=floor.rooms.filter(x=>x.name===r?.name);
+    const {floor,message,nearest}=loaded;
+    const r=loc.selected,siblings=nearest.filter(x=>x.name===r?.name);
     const name=r?`${r.name} · ${siblings.findIndex(x=>x.id===r.id)+1} ${t.of} ${siblings.length}`:'';
     if(message){
       loc.query='';loc.total=-1;loc.camera=undefined;
@@ -130,7 +132,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     button('save').disabled=button('discard').disabled=!preview(f);
     button('past').disabled=!history.canBack;button('future').disabled=!history.canForward;
     button('undo').disabled=!book.canUndo;button('redo').disabled=!book.canRedo;
-    const matches=list.render(loc,floor,f.name);
+    const matches=list.render(loc,floor,f.name,nearest);
     view.paint(matches,frameRoom);
     form.render(loc,loaded,field);
     tally.update(data,f.changes,form.metrics);
@@ -156,7 +158,8 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,unsaved:preview(f)});
     menu.hide();dialog.close();
   };
-  dialog.onkeydown=ev=>{
+  document.addEventListener('keydown',ev=>{
+    if(!dialog.open)return;
     ev.stopPropagation();
     if(get<HTMLDialogElement>('exchange').open)return;
     const k=ev.key.toLowerCase();
@@ -173,6 +176,6 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
       if(k==='b'){ev.preventDefault();button('browser').click();}
       if(k==='/'){ev.preventDefault();menu.hide();input('query').focus();}
     }
-  };
+  });
   return {render};
 }

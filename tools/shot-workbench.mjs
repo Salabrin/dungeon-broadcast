@@ -6,6 +6,17 @@ const {generate}=await tsImport('../src/sim/floorgen.ts',import.meta.url);
 const {defaults}=await tsImport('../src/sim/floorData.ts',import.meta.url);
 const {apply}=await tsImport('../src/dev/tuning.ts',import.meta.url);
 
+const {measure}=await tsImport('../src/dev/measure.ts',import.meta.url);
+const {makeFoe}=await tsImport('../src/sim/fill.ts',import.meta.url);
+const {FOES,ITEMS}=await tsImport('../src/sim/content.ts',import.meta.url);
+const {RULES,maxHp}=await tsImport('../src/sim/rules.ts',import.meta.url);
+const {bonus,statKeys}=await tsImport('../src/sim/pack.ts',import.meta.url);
+const figures=changes=>measure(Array.from({length:200},(_,i)=>generate({s:i+1},changes)));
+const game=figures(defaults);
+const plan='[data-id="plans.1.weight"]',weight='plans.1.weight';
+const tunedData=n=>apply({[weight]:n}).data;
+const two=figures(tunedData(2)),three=figures(tunedData(3));
+const number=' input[type=number]',range=' input[type=range]';
 await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   const trace={why:{}},f=generate({s:12},defaults,trace);
   assert.equal(f.plan,'deep');
@@ -13,37 +24,86 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     f.rooms.find(r=>trace.why[r.id].source==='cast');
   const room=id=>'#diagram [data-room="'+id+'"]';
   summary.sizes=[];
-  for(const [width,height] of [[1440,900],[1280,720],[390,844]]) {
+  for(const [width,height] of [[1440,900],[1280,720],[820,700],[390,844]]) {
     const page=await open(createGame(12));
     await page.setViewport({width,height});
-    const click=async sel=>{await page.click(sel);await frames(page);};
-    const text=sel=>page.$eval(sel,e=>e.textContent);
-    const save=()=>page.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
-    const raw=await save();
-    const shot=async name=>{
+    const keyboard=width===1280||width===390;
+    const key=async(k,...mods)=>{
+      for(const m of mods)await page.keyboard.down(m);
+      await page.keyboard.press(k);
+      for(const m of mods.reverse())await page.keyboard.up(m);
       await frames(page);
-      assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#workbench[open],#rail,#viewer,#groups,#census')]
-        .every(e=>e.scrollWidth<=e.clientWidth+1)),name+' horizontal overflow');
-      await page.screenshot({fullPage:width<500 && name==='12-tuned',path:folder+'/'+width+'-'+name+'.png'});
     };
-    const type=async(sel,value)=>{
-      await click(sel);await page.keyboard.down('Control');await page.keyboard.press('a');await page.keyboard.up('Control');
-      await page.keyboard.type(value);
+    const focus=async s=>{await page.focus(s);await frames(page);};
+    const click=async s=>{
+      if(keyboard){await focus(s);await key('Enter');}
+      else{await page.click(s);await frames(page);}
     };
-    await click('#dev');
-    await page.waitForSelector(room(0));
-    const oldSets=await page.$$eval('#sets option',a=>a.length);
-    if(oldSets>1) {
-      await click('#sets select');await page.keyboard.press('Home');await page.keyboard.press('Enter');await frames(page);
+    const text=s=>page.$eval(s,e=>e.textContent);
+    const value=s=>page.$eval(s,e=>e.value);
+    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v2')));
+    const save=()=>page.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
+    await page.evaluate(()=>{
+      localStorage.removeItem('floor-workbench-v2');localStorage.removeItem('floor-editor-sections');
+      localStorage.setItem('floor-workbench-v1',JSON.stringify({index:0,sets:[{name:'Legacy',changes:{'plans.1.weight':2}}]}));
+    });
+    const raw=await save();
+    const shot=async(name,at='.top')=>{
+      if(width<1280&&at)await page.$eval(at,e=>e.scrollIntoView({block:'start'}));
+      await frames(page);
+      const overflow=await page.evaluate(()=>[...document.querySelectorAll('#workbench[open],#rail,#viewer,#groups,#census,#tree,#drawer,#status,#exchange')]
+        .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.id));
+      assert.deepEqual(overflow,[],name+' horizontal overflow '+overflow);
+      await page.screenshot({fullPage:width<500&&name==='12-tuned',path:folder+'/'+width+'-'+name+'.png'});
+    };
+    const type=async(s,v)=>{
+      await focus(s);await key('a','Control');await page.keyboard.type(v);await frames(page);
+    };
+    const submit='#exchange .primary';
+    const named=async name=>{await type('#exchange input',name);await click(submit);};
+    const choose=(index,action)=>'#cards .typeCard:nth-child('+index+') button:nth-of-type('+action+')';
+    const pick=id=>'[data-pick="'+id+'"]';
+    const count=async s=>(await page.$$(s)).length;
+    async function selection(id,name){
+      const actual=await page.evaluate(()=>[
+        document.querySelector('#viewing').dataset.room,
+        ...[...document.querySelectorAll('#diagram [data-selected]')].map(e=>e.dataset.room),
+        ...[...document.querySelectorAll('#tree [aria-pressed=true]:not([hidden])')].map(e=>e.dataset.pick)]);
+      assert.deepEqual(actual,id===null?['']:[String(id),String(id),String(id)]);
+      const owner=await text('#owner');
+      assert.equal(await text('#editing'),owner);
+      assert.equal(await text('#viewing'),owner+' / Seed 12'+(name?' / '+name:''));
+      if(name)assert.equal(await text('#caption'),name.split(' · ')[0]);
     }
-    assert.equal(await text('#changed'),'0 changed');
+    const ready=async()=>{
+      await page.waitForSelector('#report .metric i');assert.equal(await text('#progress'),'200/200');
+    };
+    async function census(a,b){
+      await ready();
+      const rows=await page.$$eval('#report .metric',es=>es.map(e=>[e.children[1].textContent,e.children[2].textContent]));
+      const columns=x=>[
+        ...Object.values(x.summary),...Object.keys({...a.reasons,...b.reasons}).map(k=>x.reasons[k]??0),
+        ...Object.values(x.sections[2].rows).map(r=>r[0]),
+        ...x.sections.flatMap(({rows},i)=>Object.keys({...a.sections[i].rows,...b.sections[i].rows}).map(k=>rows[k]?.[1]??0)),
+        ...x.first.flat()
+      ].map(String);
+      assert.deepEqual(rows.map(r=>r[0]),columns(a));
+      assert.deepEqual(rows.map(r=>r[1]),columns(b));
+    }
+    if(keyboard)await key('Backquote');else await click('#dev');
+    await page.waitForSelector(room(0));
+    assert.equal(await text('#changed'),'0 unsaved · 1 changed · 0 problems');
+    assert.equal(await count('#sections [data-id]'),341);
+    await census(game,game);
     await shot('01-open');
-    await click('#sets button:first-of-type');
-    assert.equal(await page.$$eval('#sets option',a=>a.length),oldSets+1);
-    await click('#sets button:last-of-type');await click('#exchange button:last-child');
-    assert.equal(await page.$$eval('#sets option',a=>a.length),oldSets);
-    await click('#next');await click('#prev');
+    await key('Escape');assert.equal(await count('#workbench[open]'),1);
+    await key('b');assert.equal(await count('.typeCard'),2);
+    assert.equal(await count('.typeCard:first-child button:disabled'),2);
+    await click(choose(2,1));
+    assert.equal(await value(plan+number),'2');
+    await click('#past');await click('#next');await click('#prev');
     assert.match(await text('#facts'),/deep/);
+    await click('#random');await type('#seed','12');await key('Enter');
     await click('#fit');await shot('02-deep');
     const point=await page.$eval(room(cast.id),e=>{
       const r=e.getBoundingClientRect(),b=e.closest('svg').getBoundingClientRect();
@@ -55,57 +115,184 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     const center=await page.$eval('#diagram',e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});
     await page.mouse.down();await page.mouse.move(...center,{steps:6});await page.mouse.up();
     await shot('03-room');
-    await click('#minus');await click('#plus');await click('#fit');
+    await click('#minus');await click('#plus');
+    const zoom=await text('#zoom');
+    await click('[data-tab="1"]');await click('#next');
+    await click('#past');assert.equal(await value('#seed'),'12');
+    await click('#past');assert.equal(await text('#zoom'),zoom);
+    await click('#future');assert.equal(await count('#gallery button'),12);
+    await click('#past');await click('#fit');
+    await page.mouse.move(...center);
+    for(const [deltaY,limit] of [[-9999,'4800%'],[9999,'100%']]){
+      await page.mouse.wheel({deltaY});
+      await page.waitForFunction(s=>document.querySelector('#zoom').textContent===s,{},limit);
+      await page.mouse.wheel({deltaY});await frames(page);
+      assert.equal(await text('#zoom'),limit);
+    }
     for(let i=0;i<6;i++) {
       const sel='[data-layer="'+i+'"]';
       await click(sel);await shot('04-layer-'+i);await click(sel);
     }
-    for(const [id,source] of [[cast.id,'Weighted cast'],[0,'Required by count']]) {
-      await click(room(id));assert.ok((await text('#inspection')).includes(source));
-      if(width<500) await page.$eval('#inspection',e=>e.scrollIntoView({block:'end'}));
-      await shot('05-inspect-'+id);await click(room(id));
+    await focus('[data-layer="5"]');await key('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'diagram');await key('ArrowRight');await click('#fit');
+    for(const [id,source] of [[cast.id,'Weighted cast'],[0,'Required by count']]){
+      await click(keyboard?pick(id):room(id));assert.ok((await text('#inspection')).includes(source));
+      await click('#inspection summary');await shot('05-inspect-'+id,'#rail');
+      await click(keyboard?pick(id):room(id));assert.ok(parseInt(await text('#zoom'))>100);
+      await click('#fit');
     }
-    await click('#many');assert.equal((await page.$$('#gallery button')).length,12);await shot('06-twelve');
+    await click('#owner');
+    await click('[data-tab="1"]');assert.equal(await count('#gallery button'),12);await shot('06-twelve');
     await click('#gallery button:first-child');
-    for(let i=0;i<4;i++) {await click('[data-pass="'+i+'"]');await shot('07-pass-'+i);}
-    const plan='[data-id="plans.1.weight"]';
-    await click(plan+' input[type=number]');await page.keyboard.press('ArrowUp');
+    for(let i=0;i<4;i++){await click('[data-pass="'+i+'"]');await shot('07-pass-'+i);}
+    await click('#key');await shot('07-key');await key('Escape');
+    for(let i=0;i<5;i++){
+      await click('[data-total="'+i+'"]');
+      assert.equal(await count('#tree button'),await count('#diagram .match'));
+    }
+    await click('#floorType');await key('/');await page.keyboard.type('bunk room');
+    assert.equal(await count('#tree button:not([hidden])'),3);
+    await click('#browser');await click(choose(1,2));await key('Escape');
+    assert.equal(await count('#drawer:not([hidden])'),1);await click('#closeDrawer');
+    await click('#browser');await click(choose(1,2));await named('Trial');
+    await click('#browser');assert.equal(await count('.typeCard'),3);
+    await click(choose(3,3));await named('Study');
+    await key('z','Control');assert.equal(await text('#editing'),'Trial');
+    await key('z','Control','Shift');assert.equal(await text('#editing'),'Study');
+    const bunk=()=>selection(10,'bunk room · 2 of 3');
+    await click(keyboard?pick(10):room(10));await bunk();await shot('08-selected');
+    if(width<1280){await shot('08-identity','#rail');await shot('08-tree','#outline');}
+    const freq='[data-id="kinds.7.weight"]';
+    await click(freq+' [data-choice=uncommon]');await selection(9,'bunk room · 1 of 1');
+    assert.match(await text('#message'),/moved/);await shot('08-moved');
+    await shot('08-choice','#rail');
+    await key('z','Control');await bunk();
+    await click(freq+' [data-choice=rare]');await selection(null);
+    assert.match(await text('#message'),/cleared/);await shot('08-cleared');
+    await click('#undo');await bunk();
+    await click('#browser');await click(choose(3,4));await click(submit);
+    await selection(10,'bunk room · 2 of 3');assert.equal(await text('#editing'),'Standard floor');
+    await shot('08-delete');await click('#undo');await bunk();assert.equal(await text('#editing'),'Study');
+    await shot('08-undo');await key('ArrowLeft','Alt');await bunk();await key('ArrowRight','Alt');await bunk();
+    await click('#browser');assert.equal(await count('.typeCard'),3);await key('Escape');
+    await click('#owner');
+    await type('#filter','Dead end');
+    const toggle='[data-id="kinds.3.deadEnd"]';
+    await click(toggle+' button[role=switch]');assert.equal(await count(toggle+'.dirty'),1);
+    await shot('09-switch','#rail');await click(toggle+' .reset');
+    await type('#filter','Shortest walk');
+    await click('[data-id="floor.minWalk"] [data-delta="1"]');
+    assert.equal(await count('[data-id="floor.minWalk"].dirty'),1);
+    await shot('09-stepper','#rail');await click('#undo');
+    await type('#filter','Fewest rooms');
+    const low='[data-id="floor.minRooms"]';
+    await focus(low+range);await key('ArrowRight');
+    assert.equal(await value(low+number),'21');await shot('09-dual','#rail');
+    await click(low+' .reset');
+    await type(low+number,'50');await key('Enter');
+    assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
+    assert.equal(await value(low+number),'20');
+    assert.deepEqual((await stored()).recovery,{});
+    await shot('09-error','#rail');await click('#changed');await shot('09-problem');
+    await click('#status .wb-row button:first-child');
+    assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
+    await click(low+' .reset');
+    await type('#filter','deep building');
+    await focus(plan+number);await key('ArrowUp');await key('Enter');
     await page.waitForSelector(plan+'.dirty');
-    await click('#sets button:nth-of-type(2)');
-    await type('#exchange input','Deep study');
-    await click('#exchange button:last-child');
-    await shot('08-changed');
-    await type('#tuning input[type=search]','kitchen');
-    await shot('08-tables');
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('#workbench[open]');
-    await click('#tabs button:last-child');
-    await page.waitForSelector('#census .metric i');
-    assert.equal(await text('#tabs output'),'200/200');
-    await shot('09-census');
-    await click('#tabs button:first-child');
-    await type('#tuning input[type=search]','Fewest rooms');
-    await click('[data-id="floor.minRooms"] input[type=range]');
-    await page.keyboard.press('End');
-    assert.match(await text('#groups'),/floor.minRooms exceeds maxRooms/);
-    await shot('10-error');
-    await click('[data-id="floor.minRooms"] button');
-    await click('#transfer button:first-child');
-    const rawText=await page.$eval('#exchange textarea',e=>e.value);
-    assert.match(rawText,/Deep study.*\nplans.1.weight = 2$/);
-    await shot('11-copy');
-    await click('#exchange button');
-    await click('#transfer button:last-child');
-    await page.keyboard.type(rawText);
-    await click('#exchange button:last-child');
-    assert.equal(await page.$$eval('#sets option',a=>a.length),oldSets+2);
+    assert.match(await text('#state'),/Preview/);
+    assert.deepEqual((await stored()).saved[2].changes,{});
+    await ready();await shot('10-weight-unsaved','#rail');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__game&&document.querySelector('#map canvas'));
+    await page.evaluate(()=>location.hash='dev');await page.waitForSelector('#workbench[open]');
+    await page.evaluate(()=>location.hash='debug');
+    assert.match(await text('#state'),/Preview/);assert.equal(await value(plan+number),'2');
+    await click('#discard');assert.equal(await value(plan+number),'1');
+    await key('z','Control');await key('s','Control');
+    assert.deepEqual((await stored()).saved[2].changes,{[weight]:2});
+    assert.match(await text('#state'),/Saved in this browser/);
+    await shot('10-saved','#rail');
+    await focus(plan+range);await key('ArrowRight');
+    await click('#changed');await shot('10-status');await key('Escape');
+    await click('#copy');
+    const rawText=await value('#exchange textarea');
+    assert.match(rawText,/Study.*\nplans.1.weight = 2  # Building · deep building$/);
+    assert.match(await text('#exchange'),/Save first/);await shot('10-copy');
+    await click('#exchange .wb-row button:last-child');assert.equal(await value('#exchange textarea'),rawText);
+    await click(submit);assert.match(await value('#exchange textarea'),/weight = 3/);
+    await key('Escape');await click('#undo');
+    await click('#saveAs');await type('#exchange input','Deep study');
+    await shot('10-save-as');await click(submit);
+    assert.deepEqual((await stored()).saved[2].changes,{[weight]:2});
+    assert.deepEqual((await stored()).saved[3].changes,{[weight]:3});
+    assert.deepEqual((await stored()).recovery,{});
+    await click('#undo');await click('#redo');await click('#undo');
+    await click('[data-tab="2"]');await focus('#compare');await key('End');
+    await census(two,three);await shot('10-census');
+    await click('[data-tab="0"]');await click('#discard');
+    await type('#filter','kitchen');await shot('10-tables','#rail');await click('#owner');
+    for(const raw of [rawText,'Floor tuning · old\n"Original"\nplans.1.weight = 2']){
+      const before=(await stored()).saved.length;
+      await click('#paste');await type('#exchange textarea',raw);await click(submit);
+      assert.equal((await stored()).saved.length,before+1);
+      assert.deepEqual((await stored()).saved.at(-1).changes,{[weight]:2});
+    }
+    await click('#browser');await shot('11-browser');
+    await click('#newType');await named('Clean');await click('#undo');
+    const category=i=>'[data-category="'+i+'"]';
+    const stats=()=>page.$$eval('.stats strong',els=>els.map(e=>e.textContent));
+    for(const i of [1,2,3,4]){
+      await click('#browser');await click(category(i));await click('#cards button:first-child');
+      assert.match(await text('#inspection'),/From the game's code. Editable in a later build./);
+      if(i===2){
+        await focus('#sheetLevel');await key('End');
+        const expected=[1,RULES.groupShare].flatMap(k=>{
+          const f=makeFoe(FOES[0],2,k);return [f.hp,f.atk,f.xp].map(String);
+        });
+        assert.deepEqual((await stats()).slice(0,6),expected);await shot('11-enemy','#rail');
+      }
+      if(i===3){
+        await focus('#sheetLevel');await key('End');
+        const item={def:Object.keys(ITEMS)[0],level:RULES.mergeCap};
+        assert.deepEqual((await stats()).slice(-statKeys.length),statKeys.map(k=>String(bonus(item,k))));
+      }
+      if(i===4){
+        assert.equal((await stats())[0],'38');await focus('#sheetLevel');await key('End');
+        assert.equal((await stats())[0],String(maxHp(RULES.maxLevel)));await shot('11-mara','#rail');
+      }
+      await click('#past');
+    }
+    await click('#browser');await click(category(0));await click(choose(1,1));
+    await click(pick(5));await click('#crumb');await click('#fit');
+    for(const attr of ['foe','item']){
+      await click('#inspection [data-'+attr+']');await page.waitForSelector('#sheetLevel');
+      await key('ArrowLeft','Alt');await selection(5,'closet · 1 of 1');
+    }
+    await click('#owner');await type('#filter','deep building');
+    await focus(plan+number);await key('ArrowUp');await key('Enter');
+    await click('#changed');await click('#status .wb-row button:nth-child(3)');
+    assert.equal(await value(plan+number),'1');
+    await key('Escape');await click('#undo');
+    await click('#changed');await click('#status .wb-row button:nth-child(2)');
+    assert.match(await text('#state'),/Saved in this browser/);
+    await click('#status .wb-row button:last-child');
+    assert.equal(await value(plan+number),'1');
+    await click('#undo');await click('#undo');await click('#discard');
+    await focus(plan+number);await key('ArrowUp');await key('Enter');
+    assert.equal(await value(plan+number),'2');
+    assert.equal(await text('#editing'),'Standard floor');
+    await click('#saveAs');await named('Deep study');
+    await click('#owner');await click(plan+' .reset');
+    await click('#save');await focus(plan+number);await key('ArrowUp');await key('Enter');
+    await click(pick(0));await selection(0,'start room · 1 of 1');
     assert.equal(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(JSON.parse(raw).state));
-    await click('#play input');await click('#play button');
+    if(keyboard){await focus('#reveal');await key('Space');}else await click('#reveal');
+    await click('#play');
     await page.waitForSelector('.wb-leave');
-    assert.match(await text('#build'),/tuned · Deep study/);
+    assert.match(await text('#build'),/tuned · Deep study · unsaved/);
     await click('[data-speed="0"]');
     await page.$eval('#build',e=>e.scrollIntoView({block:'end'}));
-    await shot('12-tuned');
+    await shot('12-tuned',null);
     const expected=createGame(12,apply({'plans.1.weight':2}).data);
     assert.deepEqual(await page.evaluate(()=>window.__game.state().building),expected.building);
     assert.equal(await save(),raw);
@@ -117,11 +304,14 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.equal(await save(),raw);
     // Leaving after reload restores 1x. Pause in the same click so pagehide
     // cannot save a frame of normal play before the old-version check.
-    if(width===1440) await page.evaluate(()=>document.addEventListener('click',
+    await page.$eval('.wb-leave',leave=>leave.addEventListener('click',
       ()=>window.__game.setSpeed(0),{once:true}));
     await click('.wb-leave');
     assert.equal(await save(),raw);
     assert.doesNotMatch(await text('#build'),/tuned/);
+    await selection(0,'start room · 1 of 1');assert.equal(await text('#editing'),'Deep study');
+    assert.match(await text('#state'),/Preview/);await shot('12-return');
+    await click('#exit');assert.equal(await count('#workbench[open]'),0);assert.equal(await save(),raw);
     // A pre-batch tuned run must not resume or displace the normal save.
     if(width===1440) {
       await page.evaluate(saved=>sessionStorage.setItem('dungeon-broadcast-tuned-v1',
@@ -134,7 +324,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
       assert.doesNotMatch(await text('#build'),/tuned/);
       summary.oldTunedRejected=true;
     }
-    summary.sizes.push({width,height,saveUnchanged:true});
+    summary.sizes.push({width,height,keyboard,saveUnchanged:true});
     await page.close();
   }
 });

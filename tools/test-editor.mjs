@@ -46,3 +46,7 @@ const ids=[...sections().values()].flatMap(rows=>rows.flatMap(r=>r.fields.map(x=
 assert.equal(ids.length,341);
 assert.deepEqual(ids.sort(),descriptions.map(d=>d.id).sort());
 console.log('All 341 settings in exactly one section');
+const drag={};
+book.edit(id,4,drag);book.edit(id,6,drag);book.edit(id,8,drag);
+book.undo();assert.equal(book.current().draft[id],2);
+book.redo();assert.equal(book.current().draft[id],8);

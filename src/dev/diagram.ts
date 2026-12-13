@@ -158,11 +158,18 @@ export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=
     fit(width,height);
     if(p){cx=p.cx;cy=p.cy;scale=p.ratio*fitScale;paint();}
   }
+  function reveal(r:Room) {
+    const box=svg.querySelector('[data-selected]')?.getBoundingClientRect();
+    const bounds=svg.getBoundingClientRect();
+    if(box&&(box.right<=bounds.left||box.left>=bounds.right||box.bottom<=bounds.top||box.top>=bounds.bottom)){
+      cx=x(r);cy=y(r);paint();
+    }
+  }
   function frame(r:Room) {
     cx=x(r);cy=y(r);
     scale=Math.min(fitScale*48,Math.max(fitScale,Math.min(svg.clientWidth/(width(r)+5),svg.clientHeight/(bottom(r)-top(r)+6))));
     paint();
   }
   new ResizeObserver(()=>restore(w,h,position())).observe(svg);
-  return {fit,zoom,position,restore,frame,paint};
+  return {fit,zoom,position,restore,frame,reveal};
 }

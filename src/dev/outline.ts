@@ -30,7 +30,7 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
     tree.querySelectorAll('button').forEach(b=>b.hidden=b.getAttribute('aria-pressed')!=='true'&&!b.textContent.toLowerCase().includes(q));
     get('sort').textContent=tree.querySelector('button:not([hidden])')?(place.total<0?t.nearest:t.totals[place.total]):t.noRoom;
   }
-  function render(p:Place,f:Floor,name:string){
+  function render(p:Place,f:Floor,name:string,nearest:Floor['rooms']){
     place=p;
     query.value=p.query;
     const tab=button('floorType');
@@ -44,7 +44,7 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
     const matches:number[]=[];
     const active=tree.contains(document.activeElement);
     const old=tree.scrollTop;
-    tree.innerHTML=f.rooms.slice().sort((a,b)=>a.depth-b.depth||a.id-b.id).map(r=>{
+    tree.innerHTML=nearest.map(r=>{
       if(p.total>=0){
         if(!counts[r.id][p.total])return '';
         matches.push(r.id);

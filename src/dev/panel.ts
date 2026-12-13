@@ -59,9 +59,9 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
         share.style.setProperty('--pct',pct+'%');
       }
     }
-    function edit(v:Setting){
+    function edit(v:Setting,gesture?:object){
       change(()=>{
-        try{book.edit(d.id,v);errors().delete(d.id);}
+        try{book.edit(d.id,v,gesture);errors().delete(d.id);}
         catch(error){errors().set(d.id,reason(d,error));}
       },true);
     }
@@ -70,7 +70,12 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       number.onchange=()=>edit(number.valueAsNumber);
       number.onkeydown=ev=>{if(ev.key==='Enter')number.blur();if(ev.key==='Escape')number.value=String(val(d.id));};
     }
-    if(slider)slider.oninput=()=>edit(slider.valueAsNumber);
+    if(slider){
+      let gesture:object|undefined;
+      slider.onpointerdown=()=>{gesture={};};
+      slider.onlostpointercapture=slider.onpointerup=slider.onpointercancel=()=>{gesture=undefined;};
+      slider.oninput=()=>edit(slider.valueAsNumber,gesture);
+    }
     if(toggle)toggle.onclick=()=>edit(!val(d.id));
     choices.forEach(b=>b.onclick=()=>edit(b.dataset.choice!));
     field.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach(b=>b.onclick=()=>edit(Number(val(d.id))+Number(b.dataset.delta)));

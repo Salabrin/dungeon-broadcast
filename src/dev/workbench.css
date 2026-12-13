@@ -57,9 +57,10 @@
 #workbench :is(#passes,#layers){padding:8px 10px 0}
 #workbench :is(#passes,#layers) button{flex:auto;padding:4px 6px}
 #workbench #mapbox{position:relative;flex:1;min-height:0;margin-top:6px;background:radial-gradient(#28303c .75px,transparent .85px) 0 0/18px 18px}
-#workbench #diagram{position:absolute;inset:42px 0 0;width:100%;height:calc(100% - 42px);cursor:grab;touch-action:none}
+#workbench #diagram{position:absolute;inset:42px 0 0;width:100%;height:calc(100% - 42px);cursor:grab;touch-action:none;user-select:none}
 #workbench #diagram [data-room]{cursor:pointer}
-#workbench #diagram [data-room]:hover,#workbench #diagram .match{stroke:var(--gold);stroke-width:.36;fill:#655033}
+#workbench #diagram [data-room]:hover:not([data-selected]){stroke:#9cd4ff;stroke-width:.24;filter:brightness(1.15)}
+#workbench #diagram .match{stroke:var(--gold);stroke-width:.36;fill:#655033}
 #workbench #caption{position:absolute;pointer-events:none;background:#ffcb58;color:#171309;font-size:13px;font-weight:600;padding:2px 7px;border-radius:4px;margin-top:42px}
 #workbench .zoom{padding:5px 10px}
 #workbench #zoom{font-size:12px;color:var(--muted);margin-right:4px}
@@ -105,6 +106,8 @@
 #workbench .dual .field:nth-child(2) .field-info{text-align:left}
 #workbench .dual input[type=range]{position:absolute;left:74px;top:39px;width:calc(100% - 148px);height:16px;appearance:none;pointer-events:none;background:none;border:0}
 #workbench .dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;appearance:none;background:#ffcd73;border:2px solid #1a2130;width:16px;height:16px;border-radius:50%;cursor:grab}
+#workbench .dual .field:nth-child(2) input::-webkit-slider-thumb{transform:translateX(-6px)}
+#workbench .dual .field:nth-child(3) input::-webkit-slider-thumb{transform:translateX(6px)}
 #workbench .dual input[type=range]::-moz-range-thumb{pointer-events:auto}
 #workbench .dual:before{content:'';position:absolute;left:80px;right:80px;top:45px;height:4px;background:linear-gradient(to right,#405069 var(--lo),var(--gold) var(--lo) var(--hi),#405069 var(--hi))}
 #workbench #inspection:not(:empty){padding:12px 0}

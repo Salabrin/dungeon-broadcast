@@ -1,5 +1,6 @@
 import {generate,type Trace} from '../sim/floorgen';
 import {defaults} from '../sim/floorData';
+import {distances} from '../sim/geometry';
 import {camera,drawing,legend,type Floor} from './diagram';
 import {button,get,pressed} from './frame';
 import {nav,words as t,editor as e} from './words';
@@ -16,7 +17,7 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
   const svg=document.querySelector<SVGSVGElement>('#diagram')!;
   const caption=get('caption'),cam=camera(svg,get('zoom'),select,caption);
   const trace:Trace={why:{},passes:[]};
-  let floor:Floor,seed=0,data=defaults,place:Place;
+  let floor:Floor,nearest:Floor['rooms'],seed=0,data=defaults,place:Place;
   button('key').onclick=()=>{
     const key=get('legend');key.hidden=!key.hidden;
     button('key').setAttribute('aria-expanded',String(!key.hidden));
@@ -34,10 +35,12 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
     if(seed!==p.seed||config!==data){
       seed=p.seed;data=config;
       floor=generate({s:seed},data,trace);
+      const routes=distances(floor.rooms,floor.edges);
+      nearest=floor.rooms.slice().sort((a,b)=>routes[a.id].distance-routes[b.id].distance||a.id-b.id);
     }
     const resolved=resolveRoom(floor.rooms,p.selected);
     p.selected=resolved.selected;
-    return {floor,trace,message:resolved.message};
+    return {floor,nearest,trace,message:resolved.message};
   }
   function paint(matches:number[],frame=false){
     const {pass,view,selected,layers}=place;
@@ -63,7 +66,10 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
     svg.innerHTML=drawing({...floor,...trace.passes![pass]},visible,selected?.id,matches);
     caption.hidden=!selected;caption.textContent=selected?.name??'';
     cam.restore(floor.width,floor.depth*4,place.camera);
-    if(frame&&selected)cam.frame(floor.rooms[selected.id]);
+    if(selected){
+      const room=floor.rooms[selected.id];
+      if(frame)cam.frame(room);else cam.reveal(room);
+    }
     const f=floor;
     get('facts').textContent=[f.emergency?t.emergency:f.plan,f.width+' '+t.steps+' × '+f.depth/2+' '+t.storeys,
       f.rooms.length+' '+t.rooms,f.walk+' '+t.walk,(f.rejected.length+Number(!f.emergency))+' '+(f.rejected.length===0?t.attempt:t.tries),

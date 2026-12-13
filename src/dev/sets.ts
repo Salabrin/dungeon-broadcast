@@ -46,12 +46,18 @@ export function library(storage:StoragePort) {
   }
   const past:Book[]=[],future:Book[]=[];
   const current=()=>book.types.find(f=>f.id===book.active)!;
-  function commit(after:Book) {
-    past.push(book);if(past.length>100) past.shift();
+  // A pointer drag may preview many values, but Undo should reverse the gesture.
+  let checkpoint=0,drag:object|undefined;
+  function commit(after:Book,gesture?:object) {
+    if(!gesture||gesture!==drag){
+      checkpoint++;
+      past.push(book);if(past.length>100) past.shift();
+    }
+    drag=gesture;
     future.length=0;book=after;persist();
   }
-  function update(f:FloorType) {
-    commit({...book,types:book.types.map(x=>x.id===f.id?f:x)});
+  function update(f:FloorType,gesture?:object) {
+    commit({...book,types:book.types.map(x=>x.id===f.id?f:x)},gesture);
   }
   function create(name:string,changes:Changes,restore=false) {
     const f=read({name,changes},next++);
@@ -60,14 +66,14 @@ export function library(storage:StoragePort) {
   }
   function travel(from:Book[],to:Book[]) {
     const target=from.pop();if(!target) return;
-    to.push(book);book=target;persist();
+    drag=undefined;to.push(book);book=target;persist();
   }
   return {
-    current,get types(){return book.types;},get problem(){return problem;},
-    use(id:number){if(book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},
-    edit(id:string,value:Setting){
+    current,get checkpoint(){return checkpoint;},get types(){return book.types;},get problem(){return problem;},
+    use(id:number){if(book.active!==id&&book.types.some(x=>x.id===id)){book={...book,active:id};persist();}},
+    edit(id:string,value:Setting,gesture?:object){
       const f=current(),draft=apply({...f.draft,[id]:value}).changes;
-      if((f.draft[id]??original(id))!==value) update({...f,draft});
+      if((f.draft[id]??original(id))!==value) update({...f,draft},gesture);
     },
     save(f=current()){if(preview(f))update({...f,changes:f.draft});},
     discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
