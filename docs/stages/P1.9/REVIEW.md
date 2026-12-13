@@ -29,6 +29,12 @@ Branch `stage/p1.9-workbench`, cut from P1.8 at `5cd1169`, so it has P1.8's fix 
    - Not tried here: the clipboard inside the play link's frame. If the browser blocks it there, the box with the text selected is the way.
 8. **The builder's choices, for him to overrule:** the first edit makes a set by itself ("Experiment 1"); a tuned run lives in its browser tab only; Reveal floor changes what is drawn, not what Mara knows; a way's weight is the chance that a fitting connection is kept, since the building's shape decides which kind of way fits; enemy weights are in, fighting numbers are out (the next workbench stage).
 
+## Merged with P1.8 fix round 4, checked (2026-12-13, at `a388e4b`)
+
+The P1.9 conversation merged main and `stage/p1.8-floor-generator` at `42eca70` (merge commit `fe09711`), so this branch now carries the hunch roll by sight and range ([P1.8 review](../P1.8/REVIEW.md)). One conflict, the save line; both the normal save and a tuned run's save are now version 16 from one constant, and an older tuned run is dropped.
+
+Checked here: build clean, footer `a388e4b (2026-12-13 10:23 UTC)`; full capture run on the software renderer, 21 of 21 suites, 547 pictures, 0 errors; 402 of 402 tests, 26 files; `npm run floors` line for line the same as before the merge; `bot 30` line for line the same as the P1.8 branch at `42eca70`; a build with `VITE_WORKBENCH=0` has none of the workbench's words. By hand: a new floor opens with one die for the ten containers in sight ("Hunch 14: read 5 of 10"); the workbench opens, a change shows, a tuned run plays, survives a reload and leaves the normal save the same to the character. No console error.
+
 ## Verdict
 
-Built. Not played by Gilad. Published to the play link at `497f759`.
+Built. Not played by Gilad. Published to the play link at `a388e4b`, with P1.8's four fix rounds in it.
