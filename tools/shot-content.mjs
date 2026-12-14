@@ -108,6 +108,8 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal(await p.$eval('#drawer',e=>e.hidden),false);
     assert.match(await text('#message'),/Tiny II.*Standard floor/);await click('#closeDrawer');
     await openSheet(2,'rat');await ready();
+    assert.match(await text('#editing'),/Tunnel rat · shared/);
+    assert.equal(await text('#inspection h2'),'Tunnel rat');
     await shot('enemy');
     await type(num('hp'),1.25);await ready();
     assert.equal(await text('.stats strong'),'24');

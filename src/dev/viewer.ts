@@ -41,9 +41,9 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
       const routes=distances(floor.rooms,floor.edges);
       nearest=floor.rooms.slice().sort((a,b)=>routes[a.id].distance-routes[b.id].distance||a.id-b.id);
     }
-    const resolved=resolveRoom(floor.rooms,p.selected);
+    const old=p.selected,resolved=resolveRoom(floor.rooms,old);
     p.selected=resolved.selected;
-    return {floor,nearest,trace,message:resolved.message};
+    return {floor,nearest,trace,message:old?resolved.message.replace(old.name,()=>roomName(old.name,data.catalog)):resolved.message};
   }
   function paint(matches:number[],frame=false){
     const {pass,view,selected,layers}=place;

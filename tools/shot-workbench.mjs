@@ -305,7 +305,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
           const f=makeFoe(FOES[0],2,k);return [f.hp,f.atk,f.xp].map(String);
         });
         assert.deepEqual((await stats()).slice(0,6),expected);await shot('11-enemy','#rail');
-        await click('#cards [data-open="squatter"]');assert.equal(await text('#inspection h2'),FOES[1].kind);
+        await click('#cards [data-open="squatter"]');assert.equal(await text('#inspection h2'),'Bunk squatter');
       }
       if(i===3){
         await focus('#sheetLevel');await key('End');

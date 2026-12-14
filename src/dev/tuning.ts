@@ -1,3 +1,4 @@
+import {foeName} from '../ui/strings';
 import {localRoom} from './roomMigration';
 import {enemyKey} from './enemyWeights';
 import {gameCatalog,type Catalog} from '../sim/catalog';
@@ -26,7 +27,7 @@ export function description(id:string,c=gameCatalog){
   const key=enemyKey(id);
   if(!key)return byId.get(id);
   const f=c.foes.find(f=>f.kind===key);
-  if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+(f.name??key)};
+  if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+foeName(key,c)};
 }
 export function original(id:string):Setting {
   if(madeMix(id))return id.endsWith(".max")?34:0;

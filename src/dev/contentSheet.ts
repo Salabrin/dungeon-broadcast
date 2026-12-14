@@ -1,4 +1,4 @@
-import {enemyById} from '../sim/catalog';
+import {roomName,enemyById} from '../sim/catalog';
 import {makeFoe} from '../sim/fill';
 import {drawEnemy} from './portraits';
 import {foeAtk,foeHp,foeXp} from '../sim/content';
@@ -87,7 +87,7 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       <div class="thingFields">${controls}</div>
       ${lines?progression:`${foe?'':shapeGrid(item.shape,shapeError?problem:'')}
       <h3>Where it turns up</h3><output></output><small> · ${foe?'at home on this floor':'on arrival or hidden in a room'}</small>
-      <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${r.name} #${r.id+1}</button>`).join('')||'none'}</div>`}`;
+      <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${esc(roomName(r.name,c))} #${r.id+1}</button>`).join('')||'none'}</div>`}`;
     host.innerHTML=markup;
     if(foe)drawEnemy(host.querySelector('canvas')!,foe.art??key);
     if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});

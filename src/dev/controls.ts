@@ -66,10 +66,10 @@ export function mixRow([d,...limits]:Description[],label=d.row!,drawing=d.row!){
   const name=d.row!;
   return `<div class="setting mixRow" data-mix="${name}">
     <div class="setting-title">${icon(drawing)}${label}</div><output class="observed"></output>
-    <button class="takeOut" title="${t.removeRoom}" aria-label="${t.removeRoom} · ${name}">×</button>
+    <button class="takeOut" title="${t.removeRoom}" aria-label="${t.removeRoom} · ${label}">×</button>
     ${mix.get(name)?.fallback?`<small class="mixNote">${t.fallback}</small>`:''}
-    ${field(d)}
-    ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field(x)}</div>`).join('')}
+    ${field({...d,row:label})}
+    ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field({...x,row:label})}</div>`).join('')}
   </div>`;
 }
 export const floorField=(d:Description)=>d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));

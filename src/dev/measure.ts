@@ -1,3 +1,4 @@
+import {foeName} from '../ui/strings';
 import type {generateFloor} from '../sim/floorgen';
 import {packTables} from '../sim/plans';
 import {RULES} from '../sim/rules';
@@ -68,7 +69,7 @@ export function report({count,summary:s,reasons,sections,first}:ReturnType<typeo
     if(!c)return key;
     if(index===2)return roomName(key,c);
     if(index===3)return key.replace(/^(.+) \+ (.+) (\(.+\))$/,(_,a,b,v)=>roomName(a,c)+' + '+roomName(b,c)+' '+v);
-    return c.foes.find(f=>f.kind===key)?.name??c.items[key]?.name??key;
+    return index===5?foeName(key,c):c.items[key]?.name??key;
   }
   const lines=['# Floor census · seeds 1–'+count+'\n',
     'Mean tries '+s.tries+'. Rebuilt '+s.rebuilt+'/'+count+'. Emergency floors '+s.emergency+'. Forced fallback '+s.fallback+'/'+s.boxes+' boxes ('+s.share+').\n'];

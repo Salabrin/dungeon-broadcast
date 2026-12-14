@@ -1,3 +1,4 @@
+import {foeName} from '../ui/strings';
 import type {Library} from './sets';
 import {useOf} from './roomUse';
 import {defaults,type FloorData} from '../sim/floorData';
@@ -8,7 +9,7 @@ import {measures as t,editor as e} from './words';
 import {apply,type Changes} from './tuning';
 import {get} from './frame';
 import {itemName,markup} from '../ui/strings';
-import {roomName,enemyById,type Catalog} from '../sim/catalog';
+import {roomName,type Catalog} from '../sim/catalog';
 import {finds} from './diagram';
 
 export const percent=(v:string|number)=>String(v).endsWith('%')?Number(parseFloat(String(v)).toFixed(1))+'%':v;
@@ -33,7 +34,7 @@ function comparison(base:Figures,current:Figures,stat:number,c:Catalog) {
   base.sections.forEach(({title,rows},i)=>{
     html+='<h3>'+title+' · '+t.stats[stat]+'</h3>';
     const other=current.sections[i].rows;
-    for(const name of Object.keys({...rows,...other})) html+=line(markup(i===2?roomName(name,c):i===3?name.replace(/room\d+/g,id=>roomName(id,c)):enemyById(name,c)?.name??itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
+    for(const name of Object.keys({...rows,...other})) html+=line(markup(i===2?roomName(name,c):i===3?name.replace(/^(.+) \+ (.+) (\(.+\))$/,(_,a,b,v)=>roomName(a,c)+' + '+roomName(b,c)+' '+v):i===5?foeName(name,c):itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
   });
   html+='<h3>'+t.first+'</h3>';
   current.first.forEach((row,i)=>{

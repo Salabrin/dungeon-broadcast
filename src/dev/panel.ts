@@ -153,6 +153,8 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   function always(floor:Floor){
     for(const row of fixedRooms){
       const id=row.dataset.fixed!,k=defaults.kinds.find(k=>k.name===id)!;
+      const r=roomById(id,book.live)!;
+      row.querySelector('.setting-title')!.innerHTML=icon(r.art)+esc(r.name);
       const count=floor.rooms.filter(r=>r.name===id).length;
       const label=k.where==='shaft'?t.shaft+' · ':k.min===1?'Exactly 1 · ':'';
       row.querySelector('output')!.textContent=label+count+' '+t.onMap;
@@ -165,7 +167,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     for(const f of fields)f.row.hidden=!visible.has(f.row);
     for(const row of fixedRooms){
       const name=row.dataset.fixed!;
-      if((!room||room===name)&&('room mix '+name).includes(q))visible.add(row);
+      if((!room||room===name)&&('room mix '+roomById(name,book.live)!.name.toLowerCase()).includes(q))visible.add(row);
       row.hidden=!visible.has(row);
     }
     sections.forEach(s=>{

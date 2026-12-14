@@ -1,10 +1,10 @@
-import {roomName,roomById,enemyById} from '../sim/catalog';
+import {roomName,roomById} from '../sim/catalog';
 import {left,top,width,bottom,distances,other,way} from '../sim/geometry';
 import {containerCount} from '../sim/positions';
 import type {generate,Trace} from '../sim/floorgen';
 import type {Edge,Room} from '../sim/types';
 import {art,icon} from './icons';
-import {itemName,markup} from '../ui/strings';
+import {foeName,itemName,markup} from '../ui/strings';
 import {gameCatalog,type Catalog} from '../sim/catalog';
 import type {Position} from './navigation';
 import {editor as e,words as t} from './words';
@@ -35,7 +35,7 @@ export const finds=(r:Room)=>[...r.loot,...(r.searchDraught?[r.searchDraught]:[]
 export function foes(f:Floor,id:number,c:Catalog,links=false) {
   return f.groups.filter(g=>g.home===id).map(g=>{
     const {kind,level}=g.foes[0];
-    const name=(g.foes.length>1?g.foes.length+'× ':'')+markup(enemyById(kind,c)?.name??kind)+' L'+level;
+    const name=(g.foes.length>1?g.foes.length+'× ':'')+markup(foeName(kind,c))+' L'+level;
     return links?`<a href="#enemy" data-enemy="${kind}" data-level="${level}">${name}</a>`:name;
   });
 }
