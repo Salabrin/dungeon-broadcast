@@ -41,4 +41,4 @@ Dev at the top right (or the backquote key): press a room once, then twice; chan
 - A pick on board 18 (the far view).
 - What to do about bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md), findings 1 and 2); carried from P1.1.
 - The planner's assumptions under "Assumed" in [DECISIONS](DECISIONS.md).
-- The "+N" label on pack tiles; how Codex receives stage briefs; a card on Searching.
+- The "+N" label on pack tiles; how Codex receives stage briefs.
