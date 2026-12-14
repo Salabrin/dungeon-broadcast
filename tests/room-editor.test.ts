@@ -1,0 +1,30 @@
+import {it,expect} from 'vitest';
+import {library} from '../src/dev/sets';
+import {ref} from '../src/dev/libraryContent';
+import {apply} from '../src/dev/tuning';
+import {generate} from '../src/sim/floorgen';
+import {roomById} from '../src/sim/catalog';
+
+function setup(){
+  const data=new Map<string,string>();
+  const load=()=>library({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});
+  return {book:load(),load};
+}
+const kitchen=ref(1,'kitchen');
+const census=(d:ReturnType<typeof apply>['data'])=>Array.from({length:200},(_,i)=>generate({s:i+1},d));
+it('measures each size and placement edit on the same 200 seeds and refuses an impossible size',()=>{
+  const {book,load}=setup();
+  const count=()=>census(apply({},book.live).data).map(f=>f.rooms.filter(r=>r.name==='kitchen').length);
+  const before=count();
+  for(const patch of [{width:[3,4]},{width:[2,3]},{height:[1,2]},{height:[2,3]},{deadEnd:true},{away:8}]){
+    book.editThing(kitchen,patch);
+    expect(count(),JSON.stringify(patch)).not.toEqual(before);
+    book.discardThing(kitchen);
+  }
+  book.editThing(kitchen,{away:4});
+  expect(()=>book.editThing(kitchen,{height:[11,12]})).toThrow('fits no box');
+  expect(roomById('kitchen',load().live)?.away).toBe(4);
+  expect(roomById('kitchen',load().content)?.away).toBe(0);
+  book.saveThing(kitchen);expect(book.pending).toHaveLength(0);
+  book.undo();expect(book.pending).toHaveLength(1);book.redo();expect(book.pending).toHaveLength(0);
+},30000);

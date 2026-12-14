@@ -9,6 +9,7 @@ export function contentLines(c:Catalog){
   const add=(id:string,value:unknown)=>lines.push('catalog.'+id+' = '+JSON.stringify(value));
   for(const s of removed(c))add(path(s),null);
   for(const s of records(c)){
+    if(s.category===1)continue;
     const r=record(c,s);
     if(isMade(s))add(path(s),r);
     else for(const k of changed(c,gameCatalog,s))add(path(s)+'.'+k,Reflect.get(r,k));

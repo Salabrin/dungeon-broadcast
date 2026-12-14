@@ -252,3 +252,11 @@
 #workbench .thingHead h2{min-width:0}
 #workbench .thingFields{grid-template-columns:repeat(2,minmax(0,1fr))}
 #workbench .thingFields label>span{max-width:100%}
+#workbench .sizes{display:flex;align-items:center;gap:16px;padding:8px;background:var(--black);color:#99caf9}
+#workbench .sizes svg{width:52%;height:84px}
+#workbench .sizes b{color:var(--gold)}
+#workbench .roomRange{display:grid;align-items:center;grid-template-columns:54px 1fr 54px;gap:6px;margin:10px 0}
+#workbench .roomRange label{grid-column:1/-1;color:var(--muted);font-size:13px}
+#workbench #inspection input[type=number]{width:54px;text-align:center}
+#workbench #inspection .levels input{width:100%;min-width:0}
+#workbench #inspection button[role=switch][aria-checked=true]{background:#b6d8b2;color:#111824}

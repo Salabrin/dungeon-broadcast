@@ -82,7 +82,7 @@ export function census(book:Library,notify:()=>void){
           if(data===config){
             appearances=new Map();
             for(const f of floors){
-              const ids=new Set([...f.rooms.flatMap(finds),...f.groups.flatMap(g=>g.foes.map(x=>x.kind))]);
+              const ids=new Set([...f.rooms.map(r=>r.name),...f.rooms.flatMap(finds),...f.groups.flatMap(g=>g.foes.map(x=>x.kind))]);
               for(const id of ids)appearances.set(id,(appearances.get(id)??0)+1);
             }
           }

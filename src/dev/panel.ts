@@ -10,9 +10,8 @@ import {inspect,type Floor} from './diagram';
 import type {Trace} from '../sim/floorgen';
 import type {Place,Sheet} from './navigation';
 import {percent,type Metrics} from './census';
-import {sheet} from './sheets';
+import {roomSheet} from './roomSheet';
 import {contentSheet} from './contentSheet';
-import {editable} from './libraryContent';
 
 type Change=(action:()=>void,field?:boolean)=>void;
 export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
@@ -165,8 +164,9 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   }
   filter.oninput=()=>{place.filter=filter.value;filterRows();groups.scrollTop=0;};
   const content=contentSheet(book,info,change,select);
+  const rooms=roomSheet(book,info,change,select);
   function metrics(current?:Metrics){
-    content.metrics(current);
+    if(place.sheet?.category===1)rooms.metrics(current);else content.metrics(current);
     for(const {row,d} of fields){
       const plan=/^plans\.(\d+)\.weight$/.exec(d.id);
       const kind=d.group===mixGroup&&d.id.endsWith('.weight')?d.row:
@@ -186,8 +186,9 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     filter.hidden=get('sections').hidden=!!p.sheet;
     if(p.sheet){
       get('none').hidden=true;
-      if(editable(p.sheet))content.render(p.sheet,floor);
-      else sheet(info,p.sheet,()=>select(room?.id??-1));return;
+      if(p.sheet.category===1)rooms.render(p.sheet,floor);
+      else content.render(p.sheet,floor);
+      return;
     }
     const expanded=info.querySelector('details')?.open;
     info.innerHTML=room?inspect(floor,trace,room.id,book.live)+`<h3>${room.name} ${t.on} ${esc(book.current().name)}</h3>`:'';

@@ -1,16 +1,17 @@
-import {protection,enemyById,gameCatalog,type Catalog} from '../sim/catalog';
+import {roomById,roomName,protection,enemyById,gameCatalog,type Catalog} from '../sim/catalog';
 import {itemName} from '../ui/strings';
 import type {Sheet} from './navigation';
 
-export const editable=(s?:Sheet):s is Sheet=>!!s&&s.category>=2&&s.category<=5;
+export const editable=(s?:Sheet):s is Sheet=>!!s&&s.category>=1&&s.category<=5;
 export const ref=(category:number,key:string):Sheet=>({category,key,level:category===3?0:1});
-export const records=(c:Catalog)=>[ref(4,"mara"),ref(5,"enemy"),...Object.keys(c.items).map(id=>ref(3,id)),...[...c.foes,c.boss].map(f=>ref(2,f.kind))];
+export const records=(c:Catalog)=>[...c.rooms.map(r=>ref(1,r.id)),ref(4,"mara"),ref(5,"enemy"),...Object.keys(c.items).map(id=>ref(3,id)),...[...c.foes,c.boss].map(f=>ref(2,f.kind))];
 export function record(c:Catalog,s:Sheet){
+  if(s.category===1)return roomById(s.key,c)!;
   if(s.category===4)return c.mara;
   if(s.category===5)return c.enemy;
   return s.category===2?enemyById(s.key,c)!:c.items[s.key];
 }
-export const title=(c:Catalog,s:Sheet)=>s.category===4?'Mara':s.category===5?'Enemy base lines':s.category===2?enemyById(s.key,c)?.name??s.key:itemName(s.key,c);
+export const title=(c:Catalog,s:Sheet)=>s.category===1?roomName(s.key,c):s.category===4?'Mara':s.category===5?'Enemy base lines':s.category===2?enemyById(s.key,c)?.name??s.key:itemName(s.key,c);
 export const different=(a:unknown,b:unknown)=>JSON.stringify(a)!==JSON.stringify(b);
 export function changed(a:Catalog,b:Catalog,s:Sheet){
   const x=record(a,s),y=record(b,s);
