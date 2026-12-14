@@ -1,4 +1,4 @@
-import {enemyById,gameCatalog} from '../sim/catalog';
+import {enemyById,gameCatalog,roomById} from '../sim/catalog';
 /** Every word the player reads. Kept in one table so the game can be translated later. */
 import type { ViewerChange, ViewerReason } from '../sim/viewers';
 import { roomView, type Room, RULES, type GameState, type GameEvent, type Refusal } from '../sim';
@@ -19,9 +19,11 @@ const familyName: Record<string,string> = {
   work:'Workroom', holding:'Holding room',
 };
 
-export function roomLabel(room: Room) {
-  const view=roomView(room);
+export function roomLabel(room: Room,c=gameCatalog) {
+  const view=roomView(room,c);
   if (view.look==='dark') return ui.unknownRoom;
+  const type=roomById(room.name,c);
+  if(type&&type.name!==type.id)return type.name;
   if(room.height) return room.name[0].toUpperCase()+room.name.slice(1);
   if (view.look==='seen') return familyName[view.family] ?? ROOM[view.family] ?? ui.unknownRoom;
   return ROOM[room.name] ?? ui.room;

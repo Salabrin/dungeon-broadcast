@@ -3,7 +3,7 @@ import { knownFloorItems, RULES, slots, carried, check, fits, footprint, headlin
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, equipmentFigure } from '../view/looks';
 import { giftInk, icon, name, dimensions, showItemCard } from './itemCard';
-import { giftEffect, markup, shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
+import { giftEffect, markup, shortName, REFUSAL, roomLabel, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
@@ -75,7 +75,7 @@ export function createPack(host:PackHost) {
       pack.map(i=>shapeHtml(i,false)).join('');
     const onFloor=knownFloorItems(s,s.hero.at);
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
-    el('floorName').textContent=ROOM[s.rooms[s.hero.at]!.name]!;
+    el('floorName').textContent=roomLabel(s.rooms[s.hero.at]!,s.catalog);
     el('bodySlots').innerHTML=slots.map(slot=>{
       const i=wornAt(s,slot);
       const blocked=slot==='shield' && catalog().items[wornAt(s,'weapon')?.def ?? '']?.hands===2;

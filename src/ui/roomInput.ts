@@ -156,7 +156,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!t && floorPoint && !door && !drag && mouse) {
       const order=host.floor(floorPoint);
       if(order?.type==='go' && s.rooms[order.room].height && s.rooms[order.room].knowledge!=='unknown') {
-        line.hidden=false;line.textContent=roomLabel(s.rooms[order.room]);
+        line.hidden=false;line.textContent=roomLabel(s.rooms[order.room],s.catalog);
         line.style.left=Math.max(3,Math.min(map.clientWidth-line.offsetWidth-3,floorPoint.x-line.offsetWidth/2))+'px';
         line.style.top=Math.max(2,floorPoint.y-line.offsetHeight-16)+'px';
       }

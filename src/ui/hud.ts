@@ -33,7 +33,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     $(id + 't').textContent = Math.floor(value) + ' / ' + max;
     ($(id + 'b') as HTMLElement).style.width = Math.min(100, (100 * value) / max) + '%';
   }
-  const roomName = (id: number): string => roomLabel(host.state().rooms[id]!);
+  const roomName = (id: number): string => roomLabel(host.state().rooms[id]!,host.state().catalog);
 
   function refreshSide(s: GameState): void {
     const h = s.hero;

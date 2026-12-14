@@ -1,9 +1,13 @@
+import {originalRooms,checkRooms,type RoomType} from './roomTypes';
+import {pairs,type Pair} from './plans';
 import {BOSS,FOES,ITEMS,enemyDefaults,slots,type FoeDef,type ItemDef,type Cell} from './content';
 import {RULES,maraDefaults} from './rules';
 
 // Object insertion order is draw order. Numeric keys would reorder on JSON round trips.
 export interface Catalog {
-  version:1;
+  version:2;
+  rooms:RoomType[];
+  pairs:Pair[];
   items:Record<string,ItemDef>;
   foes:FoeDef[];
   boss:FoeDef;
@@ -55,8 +59,13 @@ export function checkShape(shape:Cell[]){
   if(cells.size)throw Error('Shape must stay connected along edges');
 }
 
+type Previous=Omit<Catalog,'version'|'rooms'|'pairs'> & {version:1};
+export function upgrade(c:Catalog|Previous):Catalog{
+  return c?.version===1?{...c,version:2,rooms:structuredClone(originalRooms),pairs:structuredClone(pairs)}:c;
+}
 export function checkCatalog(c:Catalog){
-  if(c?.version!==1)throw Error('Unknown catalog version');
+  if(c?.version!==2)throw Error('Unknown catalog version');
+  checkRooms(c.rooms,c.pairs);
   if(!c.items||Array.isArray(c.items)||!Array.isArray(c.foes)||!c.mara||!c.enemy)throw Error('Incomplete catalog');
   for(const id of required)if(!Object.hasOwn(c.items,id))throw Error(id+' · '+protection(id));
   if(c.boss?.kind!==BOSS.kind)throw Error(protection(BOSS.kind));
@@ -101,12 +110,15 @@ export function checkCatalog(c:Catalog){
 export function emptyTiers(c:Catalog){
   return [1,2,3,4].filter(tier=>!Object.values(c.items).some(i=>i.tier===tier&&!['cleaver','pot','vest'].includes(i.id)));
 }
-export function snapshot(c:Catalog){
+export function snapshot(source:Catalog|Previous){
+  const c=upgrade(source);
   checkCatalog(c);
   return freeze(structuredClone(c));
 }
-export const gameCatalog:Catalog=freeze({version:1,items:ITEMS,foes:FOES,boss:BOSS,enemy:enemyDefaults,mara:maraDefaults});
+export const gameCatalog:Catalog=freeze({version:2,rooms:originalRooms,pairs,items:ITEMS,foes:FOES,boss:BOSS,enemy:enemyDefaults,mara:maraDefaults});
 checkCatalog(gameCatalog);
+export const roomById=(id:string,c=gameCatalog)=>c.rooms.find(r=>r.id===id);
+export const roomName=(id:string,c=gameCatalog)=>roomById(id,c)?.name??id;
 export const catalogOf=(s:{catalog?:Catalog})=>s.catalog??gameCatalog;
 // Only immutable snapshots can share an index. Drafts must never cache stale values.
 const index=new WeakMap<Catalog,Map<string,FoeDef>>();

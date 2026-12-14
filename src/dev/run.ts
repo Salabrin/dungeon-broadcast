@@ -22,8 +22,8 @@ export function restore():{run:Run;state:GameState}|undefined {
       return;
     }
     if(!saved.state?.gifts||!saved.state.viewers||!Array.isArray(saved.state.rooms)||!saved.run) return;
-    apply(saved.run.changes,saved.state.catalog);
     saved.state.catalog=snapshot(saved.state.catalog??gameCatalog);
+    apply(saved.run.changes,saved.state.catalog);
     saved.run.catalog=saved.state.catalog;
     return saved;
   } catch {return;}

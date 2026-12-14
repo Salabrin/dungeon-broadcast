@@ -14,5 +14,15 @@ export type FloorData=typeof defaults & {catalog?:Catalog};
 export function withCatalog(data:FloorData,catalog:Catalog):FloorData {
   checkCatalog(catalog);
   const weights=Object.fromEntries(data.fill.enemy.map(e=>[e.give.kind,e.weight]));
-  return {...data,catalog,fill:{...data.fill,enemy:enemyRows(catalog,weights)}};
+  // The cast iterates in catalog order. Counts and weights come only from this floor.
+  const rooms=catalog.rooms.map(({id,width,height,away,deadEnd})=>{
+    const floor=data.kinds.find(k=>k.name===id);
+    const base=kinds.find(k=>k.name===id);
+    const kind={...base,name:id,width,height,away,deadEnd};
+    if(!base||base.weight!==undefined)kind.weight=floor?.weight??base?.weight??0;
+    if(floor?.min!==undefined)kind.min=floor.min;
+    if(floor?.max!==undefined)kind.max=floor.max;
+    return kind;
+  });
+  return {...data,kinds:rooms,pairs:catalog.pairs,catalog,fill:{...data.fill,enemy:enemyRows(catalog,weights)}};
 }

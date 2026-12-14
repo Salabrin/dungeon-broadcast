@@ -54,7 +54,23 @@ export function apply(input:Changes,catalog?:Catalog) {
     if(enemyKey(id))continue;
     data=replace(data,wireId(id).split('.'),v);
   }
-  if(catalog)data=withCatalog(data,catalog);
+  if(catalog){
+    // P1.12 per-floor placement overrides are positional. Preserve those exact
+    // settings when resuming a previous run, including on its next floor.
+    const local=Object.keys(changes).filter(k=>/^kinds\.\d+\.(width|height|deadEnd|away)|^pairs\./.test(k));
+    if(local.length){
+      catalog=structuredClone(catalog);
+      for(const key of local){
+        const [table,i,field]=key.split('.');
+        if(table==='pairs')catalog.pairs[+i][2]=Number(changes[key]);
+        else{
+          const k=data.kinds[+i],r=catalog.rooms.find(x=>x.id===k.name)!;
+          Reflect.set(r,field,Reflect.get(k,field));
+        }
+      }
+    }
+    data=withCatalog(data,catalog);
+  }
   for(const [id,v] of Object.entries(changes)){
     const key=enemyKey(id);
     if(key){

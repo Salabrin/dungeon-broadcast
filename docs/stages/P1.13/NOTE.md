@@ -77,7 +77,29 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+### Part one
+
+Started from `5e9dd4c` and merged main `9c21f7e` for the docs in `440bc16`. Catalog v2 contains 17 room types in cast order and nine undirected rules. A floor binds counts and weights by id. The running catalog owns the name and drawing. Version 1 libraries, text and tuned runs still load. The normal game keeps save version 16 and has no catalog in its save.
+
+## Results
+
+### Part one
+
+- P1.12 baseline 462/462. Gate 475/475 tests in 31 files, with 13 new checks. Production and flag-off builds passed. Checked the flag-off bundle and Chrome for workbench markers, Dev and the backquote route.
+- `npm run bot 30` matched all 215 lines byte for byte. Hands, tool, builder and rush finished 30, 30, 30 and 9 of 30 in 11.8, 14.4, 27.3 and 171.3 minutes. Careful and bold both finished 30/30 with 126.3 and 163.6 end viewers. `npm run floors` matched all 161 lines. Mean tries 1.09. Rebuilt 18/200, emergency 0, forced fallback 0/5193.
+- Seeds 1–200 matched all 200 SHA-256 hashes of complete generated floors and random state. Compared normal game states with an archive of the P1.12 commit at creation and eight seconds later, 400/400 identical. Four P1.12 stores and matching texts gave 1,600/1,600 matching floors before the editor migration.
+- Chrome resumed an archived P1.12 v1 tuned run at seed 121, then reloaded it with the same rooms, health and time. The normal seed 12 save was identical through Leave, all 24,440 bytes.
+- Full `npm run shot` passed 22/22 suites, 740 pictures, no warnings or console errors. Inspected samples from the suites. Evidence stays local in `artifacts/c/` including `comparisons.md`, `captures.csv` and `archive.png`.
+
+## Assumed by the builder
+
+- Keep the six original roles tied to their ids. A drawing controls appearance only. Width and height use the generator's existing integer ranges. A rule with identical endpoints is allowed. A reversed duplicate is refused.
+- Validation against the game's possible boxes belongs to the catalog. The particular floor type's layout gets a separate check. Emergency floors use the game's original geometry and the running catalog for enemies and finds.
+
+## Known wrong
+
+Part two pending. The play link is unchanged.
+
 Verdict: not played yet

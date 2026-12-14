@@ -269,7 +269,7 @@ export function generate(rng:Rng,c:FloorData,trace?:Trace) {
   if(c===defaults) console.error('Floor generation exhausted',seed,rejected);
   // Emergency geometry uses the game's settings, but references must still exist
   // in the run. An authored floor can have retired an item or an enemy.
-  const plain=attempt({s:1},c.catalog?withCatalog(defaults,c.catalog):defaults,trace);
+  const plain=attempt({s:1},c.catalog?{...withCatalog(defaults,c.catalog),kinds,pairs}:defaults,trace);
   if(typeof plain==='string') throw Error(plain);
   for(const r of plain.rooms) if(!r.entrance && !r.exit && !r.sealed && r.name!=='store room' && width(r)>4)
     {r.name=kinds.find(k=>k.fallback)!.name;if(trace) trace.why[r.id]={source:'fallback'};}

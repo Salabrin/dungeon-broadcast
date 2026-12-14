@@ -1,5 +1,5 @@
 import {replaceEnemy} from './enemyWeights';
-import {checkCatalog,gameCatalog,type Catalog} from '../sim/catalog';
+import {checkCatalog,upgrade,gameCatalog,type Catalog} from '../sim/catalog';
 import {different,removeRecord,changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
 import type {Sheet} from './navigation';
 import {apply,original,type Changes} from './tuning';
@@ -31,7 +31,7 @@ export function library(storage:StoragePort) {
   try {
     const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v3')??storage.getItem('floor-workbench-v2')??'null');
     if(data) {
-      const saved=data.content??gameCatalog,draft=data.contentRecovery??saved;
+      const saved=upgrade(data.content??gameCatalog),draft=upgrade(data.contentRecovery??saved);
       checkCatalog(saved);
       const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,s.changes,saved));
       if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||

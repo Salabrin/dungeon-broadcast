@@ -249,7 +249,7 @@ export class FloorScene extends Phaser.Scene {
     const sel = this.host.selected();
     this.art.begin();
     for (const room of s.rooms) {
-      const view=roomView(room);
+      const view=roomView(room,s.catalog);
       if(room.sealed) continue;
       // A line can reach the first containers before the room centre.
       if(!view.contents && room.containerChecks) this.drawSearch(s,room,roomX(room),groundY(room),.6,true);

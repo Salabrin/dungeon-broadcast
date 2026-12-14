@@ -1,3 +1,4 @@
+import {fitsPlan} from './roomTypes';
 import {type Kind} from './plans';
 import {defaults,type FloorData} from './floorData';
 import {catalogOf} from './catalog';
@@ -31,11 +32,7 @@ export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<un
   for(const {give:p} of plans) for(const [name,t] of Object.entries(p))
     if(typeof t!=='string') checkTable(p.name+'.'+name,t,data,c);
   data.forEach((k,i)=>{
-    const contains=(v:number,[lo,hi]:number[])=>lo<=v && v<=hi;
-    if(!plans.some(({give:p})=>
-      p.widths.some(w=>w.weight && contains(w.give,k.width)) && p.heights.some(h=>h.weight && contains(h.give,k.height)) ||
-      contains(1,k.width) && p.shaft.some(e=>e.give && e.weight) && p.depths.some(d=>contains(d.give,k.height))))
-      throw Error('kinds['+i+'] '+k.name+' fits no box');
+    if(!fitsPlan(k,plans))throw Error('kinds['+i+'] '+k.name+' fits no box');
     if(k.weight!==undefined && !(value(k.weight)>=0)) throw Error('kinds['+i+'] '+k.name+' weight');
     if(k.min && ((k.away??0)>=floor.maxRooms || k.min>floor.maxRooms || k.min>(k.max??Infinity)))
       throw Error('kinds['+i+'] cannot place '+k.name);

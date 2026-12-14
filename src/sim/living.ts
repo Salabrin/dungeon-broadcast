@@ -3,7 +3,7 @@ import {bottom,center,climb,left,other} from './geometry';
 import { containerCount,edgeStep } from './positions';
 import { edgeBetween } from './obstacles';
 import { gearStat } from './pack';
-import {catalogOf,enemyById} from './catalog';
+import {catalogOf,enemyById,roomById,type Catalog} from './catalog';
 import { FAMILY } from './content';
 import { int, next, pick } from './rng';
 import { RULES } from './rules';
@@ -16,13 +16,14 @@ export const foesAt = (s: GameState, id: number) => s.groups.filter(g=>g.at===id
 export const knowsContents = (room: Room) =>
   room.visited || !!room.readOnApproach || room.scouted || room.knowledge === 'cleared';
 
-export function roomView(room: Room) {
+export function roomView(room: Room,c?:Catalog) {
   if (room.knowledge === 'unknown') return {look:'dark', family:null, contents:null} as const;
-  const family = FAMILY[room.name as keyof typeof FAMILY] ?? (room.height?({
+  const art=roomById(room.name,c)?.art??room.name;
+  const family = FAMILY[art as keyof typeof FAMILY] ?? (room.height?({
     'start room':'living','gate hall':'holding','store room':'stores','sealed room':'stores','plain room':'work',
     closet:'stores','bunk room':'living',crawlspace:'work',kitchen:'fire',pantry:'stores',
     'guard post':'holding','dining hall':'living','great hall':'holding',
-  } as Record<string,string>)[room.name] ?? 'work':room.name);
+  } as Record<string,string>)[art] ?? 'work':room.name);
   if (!knowsContents(room)) return {look:'seen', family, contents:null} as const;
   const {mark, opened, searched, hunch, direction, draught, memory, camp} = room;
   return {look:room.inSight ? 'known' : 'remembered', family,
