@@ -1,3 +1,4 @@
+import {createGame} from '../src/sim/game';
 import {it,expect} from 'vitest';
 import {library} from '../src/dev/sets';
 import {ref} from '../src/dev/libraryContent';
@@ -133,6 +134,8 @@ it('lists unused types and distinguishes local layout conflicts from impossible 
   book.editThing(made,{width:[6,6]});
   for(let i=0;i<4;i++)book.edit('plans.'+i+'.give.widths.4.weight',0);
   expect(roomProblems(book)).toContainEqual({id:made.key,message:'Fits no box on Standard floor'});
+  const data=apply(book.current().draft,book.live).data;
+  expect(createGame(1,data).rooms.map(r=>r.name)).toEqual(generate({s:1},data).rooms.map(r=>r.name));
   book.edit('mix.'+made.key+'.weight',0);
   expect(roomProblems(book)).toEqual([{id:made.key,message:'No floor type uses this room'}]);
 });

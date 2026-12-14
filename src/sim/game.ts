@@ -23,7 +23,9 @@ export function createGame(seed: number, data?:FloorData): GameState {
   const rng = { s: seed | 0 };
   if(data?.catalog){
     data=withCatalog(data,snapshot(data.catalog));
-    checkFloorData(data);
+    // withCatalog checks global feasibility. A particular floor may exclude
+    // some room sizes, which the workbench lists as layout conflicts.
+    checkFloorData(data,{},[]);
   }
   const floor=data?generate(rng,data):generateFloor(rng);
   const state=startFloor(seed,rng,floor,data?.catalog);
