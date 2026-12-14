@@ -263,3 +263,6 @@
 #workbench .rule span{flex:1;min-width:88px}
 #workbench .rule{padding:5px 0;border-bottom:1px solid var(--edge)}
 #workbench #ruleList{padding:8px 0}
+#workbench #inspection [data-floor]{display:block;width:100%;text-align:left;margin:6px 0;padding:9px}
+#workbench [data-floor] small{display:block}
+#workbench [data-fixed] output{grid-column:2/-1;font-size:12px;color:var(--muted)}

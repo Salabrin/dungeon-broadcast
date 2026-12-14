@@ -1,11 +1,11 @@
 import {defaults} from '../sim/floorData';
 import {mix,mixId,gameWeight} from './mix';
 import {icon} from './icons';
-import {field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
+import {floorField,field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
 import {get,input,button,esc} from './frame';
 import {description,original} from './tuning';
 import type {Library} from './sets';
-import {descriptions,mixGroup,pairsGroup,editor as t,ui,type Setting} from './words';
+import {descriptions,mixGroup,editor as t,ui,type Setting} from './words';
 import {inspect,type Floor} from './diagram';
 import type {Trace} from '../sim/floorgen';
 import type {Place,Sheet} from './navigation';
@@ -15,7 +15,7 @@ import {contentSheet} from './contentSheet';
 
 type Change=(action:()=>void,field?:boolean)=>void;
 export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
-  open:(s:Sheet)=>void,select:(id:number)=>void){
+  open:(s:Sheet)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
   get('tuning').innerHTML=`<input id="filter" type="search" placeholder="${ui.search}" aria-label="${ui.search}">
     <div id="groups"><div id="inspection"></div><div id="sections">${controls()}</div><p id="none">${ui.none}</p></div>`;
   const filter=input('filter'),groups=get('groups'),info=get('inspection');
@@ -91,7 +91,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   const slots=descriptions.filter(d=>d.id.startsWith('enemy.'));
   const rows=slots.map(d=>groups.querySelector(`[data-id="${d.id}"]`)!.closest('.setting')!);
   rows[0].before(anchor);rows.forEach(r=>r.remove());
-  const fixed=descriptions.filter(d=>d.group!==pairsGroup&&!slots.includes(d)).map(bind);
+  const fixed=descriptions.filter(d=>floorField(d)&&!slots.includes(d)).map(bind);
   let fields=fixed,signature='';
   function enemyRows(){
     const next=JSON.stringify(book.live.foes.map(f=>[f.kind,f.name]));
@@ -139,32 +139,37 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     }
     if(!list.childElementCount)list.textContent=t.emptyList;
   }
+  const fixedRooms=groups.querySelectorAll<HTMLElement>('[data-fixed]');
   function always(floor:Floor){
-    get('always').innerHTML=`<h3>${t.always}</h3>`+defaults.kinds.map((k,i)=>{
-      if(k.weight!==undefined)return '';
-      const count=floor.rooms.filter(r=>r.name===k.name).length;
-      const lo=val('kinds.'+i+'.min'),hi=val('kinds.'+i+'.max');
-      const rule=k.where==='shaft'?t.shaft:lo===hi?lo:lo+'–'+hi;
-      return `<div class="wb-row">${icon(k.name)}${k.name}<span class="spacer"></span>${rule}<small>· ${count} ${t.onMap}</small></div>`;
-    }).join('');
+    for(const row of fixedRooms){
+      const id=row.dataset.fixed!,k=defaults.kinds.find(k=>k.name===id)!;
+      const count=floor.rooms.filter(r=>r.name===id).length;
+      const label=k.where==='shaft'?t.shaft+' · ':k.min===1?'Exactly 1 · ':'';
+      row.querySelector('output')!.textContent=label+count+' '+t.onMap;
+    }
   }
   function filterRows(){
     const q=place.filter.trim().toLowerCase(),room=context();
     const visible=new Set<HTMLElement>();
     for(const r of fields)if((!room||related(r.d,room))&&r.match.includes(q))visible.add(r.row);
     for(const f of fields)f.row.hidden=!visible.has(f.row);
+    for(const row of fixedRooms){
+      const name=row.dataset.fixed!;
+      if((!room||room===name)&&('room mix '+name).includes(q))visible.add(row);
+      row.hidden=!visible.has(row);
+    }
     sections.forEach(s=>{
       s.hidden=!s.querySelector('.setting:not([hidden])');
       s.open=!!q||(fold[foldKey(s)]??(!!room||s.dataset.group===mixGroup));
     });
     get('mixTools').hidden=!!room;
-    get('always').hidden=!!room||!!q&&!mixGroup.toLowerCase().includes(q);
+    get('always').hidden=![...fixedRooms].some(row=>visible.has(row));
     get('offTitle').hidden=!get('mixList').querySelector('.off:not([hidden])');
     get('none').hidden=!!visible.size||!!place.sheet;
   }
   filter.oninput=()=>{place.filter=filter.value;filterRows();groups.scrollTop=0;};
   const content=contentSheet(book,info,change,select);
-  const rooms=roomSheet(book,info,change,select);
+  const rooms=roomSheet(book,info,change,select,onFloor);
   function metrics(current?:Metrics){
     if(place.sheet?.category===1)rooms.metrics(current);else content.metrics(current);
     for(const {row,d} of fields){

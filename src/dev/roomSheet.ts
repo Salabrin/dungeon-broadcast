@@ -1,3 +1,4 @@
+import {useOf} from './roomUse';
 import {neighbours} from './neighbours';
 import {roomById} from '../sim/catalog';
 import type {RoomType} from '../sim/roomTypes';
@@ -22,7 +23,7 @@ function range(r:RoomType,k:'width'|'height'){
   return `<div class="roomRange"><label>${k==='width'?'Width · cells of 4 steps':'Height · half-storeys'}</label>
     ${input(0,'number')}<div class="levels">${input(0,'range')}${input(1,'range')}</div>${input(1,'number')}</div>`;
 }
-export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void){
+export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
   let key='',error='';
   function metrics(m?:Metrics){
     const out=host.querySelector('output');
@@ -40,6 +41,8 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       ${key==='start room'?'':`<div class="wb-row">Rooms from the start, at least <span><button data-step="-1">−</button><input id="away" aria-label="Minimum distance" type="number" min="0" max="34" value="${r.away}"><button data-step="1">+</button></span></div>`}`}
       <div id="sheetError" role="alert">${esc(error)}</div>
       <div id="neighbours"></div>
+      <h3>On floor types</h3>
+      ${book.types.map(f=>`<button data-floor="${f.id}">${esc(f.name)} <small>${useOf(f.draft,key).text}</small></button>`).join('')}
       <h3>Where it turns up</h3><output></output>
       <div class="wb-row">This seed · ${rooms.map(x=>`<button data-where="${x.id}">${esc(r.name)} #${x.id+1}</button>`).join('')||'none'}</div>`;
     const one=<T extends HTMLElement>(sel:string)=>host.querySelector<T>(sel)!;
@@ -49,6 +52,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
     }
     neighbours(book,key,one('#neighbours'),attempt);
     const edit=(patch:Partial<RoomType>)=>attempt(()=>book.editThing(s,patch));
+    host.querySelectorAll<HTMLButtonElement>('[data-floor]').forEach(b=>b.onclick=()=>onFloor(Number(b.dataset.floor),key));
     one('[data-close]').onclick=()=>select(-1);
     host.querySelectorAll<HTMLButtonElement>('[data-where]').forEach(b=>b.onclick=()=>select(Number(b.dataset.where)));
     host.querySelectorAll<HTMLInputElement>('[data-bound]').forEach(el=>el.onchange=()=>{

@@ -46,6 +46,13 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await click(rule('kitchen')+' button');assert.equal(await p.$(rule('kitchen')),null);
     await scroll('#newRule');await shot('rule-removed',null);
     await sheet('kitchen');assert.equal(await p.$(rule('closet')),null);await scroll('#newRule');await shot('rule-gone',null);
+    await scroll('[data-floor]');await shot('floor-links',null);
+    await click('[data-floor="0"]');assert.equal(await value('#filter'),'kitchen');
+    assert.equal(await value('[data-id="mix.kitchen.weight"] input[type=number]'),'4');
+    await type('#filter','store room');
+    await click('[data-id="kinds.2.max"] [data-delta="1"]');
+    assert.equal(await value('[data-id="kinds.2.max"] input[type=number]'),'3');
+    await shot('counts');await click('#discard');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

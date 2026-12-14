@@ -42,3 +42,12 @@ it('owns each undirected rule once across both sheets, reload and Save',()=>{
   book.rule('closet','kitchen');book.saveThing(kitchen);
   expect(book.content.pairs).toHaveLength(9);
 },15000);
+import {useOf} from '../src/dev/roomUse';
+it('keeps the placement shared while counts and weights stay local',()=>{
+  const {book}=setup();
+  book.create('Diners',{'mix.kitchen.weight':11,'kinds.2.max':4});
+  book.editThing(kitchen,{away:4});book.saveThing(kitchen);
+  expect(book.types.map(f=>useOf(f.changes,'kitchen').weight)).toEqual([4,11]);
+  expect(book.types.map(f=>useOf(f.changes,'store room').hi)).toEqual([2,4]);
+  for(const f of book.types)expect(apply(f.changes,book.live).data.kinds[10].away).toBe(4);
+});

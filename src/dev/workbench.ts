@@ -67,7 +67,10 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     return issues.get(loc.owner)!;
   };
   const openSheet=(sheet:Sheet)=>navigate({sheet});
-  const form=panel(book,change,errors,openSheet,select);
+  const form=panel(book,change,errors,openSheet,select,(owner,id)=>{
+    navigate({owner,selected:undefined,sheet:undefined,view:0,filter:id,query:'',total:-1});
+    get('groups').querySelector(`[data-mix="${id}"],[data-fixed="${id}"]`)?.scrollIntoView({block:'center'});
+  });
   const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet,()=>loaded.floor);
   let lastContent=book.live,lastDraft=book.current().draft,data=apply(lastDraft,lastContent).data;
   const past:Place[]=[],future:Place[]=[];

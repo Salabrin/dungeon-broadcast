@@ -1,3 +1,4 @@
+import {defaults} from '../sim/floorData';
 import {icon} from './icons';
 import {mix} from './mix';
 import {descriptions,mixGroup,kindsGroup,pairsGroup,editor as t,ui,invalid,noFloor,type Description} from './words';
@@ -71,14 +72,23 @@ function mixRow([d,...limits]:Description[]){
     ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field(x)}</div>`).join('')}
   </div>`;
 }
+export const floorField=(d:Description)=>d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));
+function fixedRows(){
+  return defaults.kinds.filter(k=>k.weight===undefined).map(k=>{
+    const limits=descriptions.filter(d=>d.row===k.name&&floorField(d));
+    return `<div class="setting mixRow" data-fixed="${k.name}">
+      <div class="setting-title">${icon(k.name)}${k.name}</div><output></output>
+      ${limits.map(d=>`<div class="mixLimit"><small>${d.label}</small>${field(d)}</div>`).join('')}</div>`;
+  }).join('');
+}
 export function controls(){
-  return [...sections()].filter(([name])=>name!==pairsGroup).map(([name,rows])=>{
+  return [...sections()].filter(([name])=>name!==pairsGroup&&name!==kindsGroup).map(([name,rows])=>{
     const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
     if(name===mixGroup)return start+`<div id="mixList">
       <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>
       ${rows.map(r=>mixRow(r.fields)).join('')}
       <h3 id="offTitle">${t.off}</h3>
-      <div id="always"></div>
+      <div id="always"><h3>${t.always}</h3>${fixedRows()}</div>
     </div></details>`;
     return start+rows.map(({title,fields})=>{
       const d=fields[0],dual=fields.length>1;
