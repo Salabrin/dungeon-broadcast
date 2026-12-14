@@ -1,3 +1,4 @@
+import {roomMap} from './roomMap';
 import {roomName} from '../sim/catalog';
 import {generate,type Trace} from '../sim/floorgen';
 import {defaults,type FloorData} from '../sim/floorData';
@@ -46,7 +47,11 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
   }
   function paint(matches:number[],frame=false){
     const {pass,view,selected,layers}=place;
-    ['canvas','gallery','census'].forEach((id,i)=>get(id).hidden=view!==i);
+    const inside=place.sheet?.category===1;
+    get('roomMap').hidden=!inside;
+    get('tabs').hidden=inside;
+    ['canvas','gallery','census'].forEach((id,i)=>get(id).hidden=inside||view!==i);
+    if(inside)return roomMap(place,floor,data.catalog!,navigate);
     get('tabs').querySelectorAll('button').forEach((b,i)=>pressed(b,i===view));
     if(view===2)return;
     if(view===1){
@@ -85,5 +90,5 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
       f.rooms.length+' '+t.rooms,f.walk+' '+t.walk,(f.rejected.length+Number(!f.emergency))+' '+(f.rejected.length===0?t.attempt:t.tries),
       ...new Set(f.rejected)].join(' · ');
   }
-  return {load,paint,remember(){if(place?.view===0)place.camera=cam.position();}};
+  return {load,paint,remember(){if(place?.view===0&&!get("canvas").hidden)place.camera=cam.position();}};
 }

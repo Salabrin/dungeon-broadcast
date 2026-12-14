@@ -14,8 +14,8 @@ export const frame=`
 </div>
 <div class="wb-row path">
   <button id="past" aria-label="${e.back}" title="Alt ←">←</button><button id="future" aria-label="${e.forward}" title="Alt →">→</button>
-  <button id="owner"></button><span>›</span><label for="seed">${nav.seed}</label>
-  <button id="prev" aria-label="${e.prevSeed}">◀</button><input type="number" id="seed" min="1" max="2147483647">
+  <button id="owner"></button><span>›</span><button id="seedPath">${nav.seed}</button>
+  <button id="prev" aria-label="${e.prevSeed}">◀</button><input type="number" id="seed" aria-label="${nav.seed}" min="1" max="2147483647">
   <button id="next" aria-label="${e.nextSeed}">▶</button><button id="random">${nav.random}</button>
   <button id="crumb" hidden></button>
   <span id="message" role="status"></span>
@@ -25,7 +25,7 @@ export const frame=`
   <div id="viewer">
     <div class="wb-row" id="tabs">${[nav.one,nav.many,measures.title].map((v,i)=>`<button data-tab="${i}">${v}</button>`).join('')}
     <output id="progress"></output></div>
-    <div id="canvas"></div><div id="gallery" hidden></div><div id="census" hidden></div>
+    <div id="roomMap" hidden></div><div id="canvas"></div><div id="gallery" hidden></div><div id="census" hidden></div>
   </div>
   <div id="rail">
     <div id="identity">

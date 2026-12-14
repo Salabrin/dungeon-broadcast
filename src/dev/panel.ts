@@ -16,7 +16,7 @@ import {contentSheet} from './contentSheet';
 
 type Change=(action:()=>void,field?:boolean)=>void;
 export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
-  open:(s:Sheet)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
+  open:(s:Sheet,instance?:boolean)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
   get('tuning').innerHTML=`<input id="filter" type="search" placeholder="${ui.search}" aria-label="${ui.search}">
     <div id="groups"><div id="inspection"></div><div id="sections">${controls()}</div><div id="typeSummary"></div><p id="none">${ui.none}</p></div>`;
   const filter=input('filter'),groups=get('groups'),info=get('inspection');
@@ -213,7 +213,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       summary.innerHTML=`<h3>Room type · ${esc(r.name)}</h3>
         <p>${r.width.join('–')} cells × ${r.height.join('–')} half-storeys · ${r.deadEnd?'dead ends only':'any end'} · ≥ ${r.away} rooms from start</p>
         <button id="openRoom">Open room type</button>`;
-      button('openRoom').onclick=()=>open({category:1,key:r.id,level:1});
+      button('openRoom').onclick=()=>open({category:1,key:r.id,level:1},true);
       if(expanded&&field)info.querySelector('details')!.open=true;
       info.querySelectorAll('button').forEach(b=>{
         const {foe,item,link}=b.dataset;

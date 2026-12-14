@@ -163,3 +163,12 @@ it('pastes a content-only catalog without making or switching floors and can und
   expect(b.types.length).toBe(1);expect(b.content).toEqual(book.content);
   b.undo();expect(b.content).toEqual(gameCatalog);
 });
+import {openings} from '../src/dev/roomMap';
+it('puts each way and hidden passage on both bounding edges, with the correct target',()=>{
+  for(const f of census(apply({}).data)){
+    const ways=f.rooms.flatMap(r=>openings(f,r,gameCatalog));
+    expect(ways.length).toBe(2*(f.edges.length+f.passages.length));
+    expect(ways.every(a=>a.x>=0&&a.x<=100&&a.y>=0&&a.y<=100&&
+      [a.x,a.y].some(n=>n===0||n===100)&&a.label.includes(a.to.name))).toBe(true);
+  }
+});

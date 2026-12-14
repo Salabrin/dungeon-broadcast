@@ -60,7 +60,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   }catch {/* Session storage is optional. */}
   function pick(id:number){
     if(id>=0&&loc.selected?.id===id&&!loc.sheet){
-      openSheet({category:1,key:loc.selected.name,level:1});
+      navigate({sheet:{category:1,key:loc.selected.name,level:1},view:0});
     }else select(id);
   }
   const view=viewer(pick,navigate);
@@ -71,7 +71,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     if(!issues.has(loc.owner))issues.set(loc.owner,new Map());
     return issues.get(loc.owner)!;
   };
-  const openSheet=(sheet:Sheet)=>navigate({sheet});
+  const openSheet=(sheet:Sheet,instance=false)=>navigate({sheet,...(sheet.category===1?{selected:instance?loc.selected:undefined,view:0}:{})});
   const form=panel(book,change,errors,openSheet,select,(owner,id)=>{
     navigate({owner,selected:undefined,sheet:undefined,view:0,filter:roomName(id,book.live),query:'',total:-1});
     get('groups').querySelector(`[data-mix="${id}"],[data-fixed="${id}"]`)?.scrollIntoView({block:'center'});
@@ -105,7 +105,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     loc=target;issues.clear();render();
   }
   function navigate(patch:Partial<Place>,frameRoom=false){
-    remember();if(!patch.sheet||!loc.sheet)history.visit(loc);
+    remember();if(!patch.sheet||!loc.sheet||patch.sheet.category===1||loc.sheet.category===1)history.visit(loc);
     loc={...loc,...patch};
     book.use(loc.owner);
     if(!patch.sheet)menu.hide();
@@ -144,7 +144,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     input('seed').value=String(loc.seed);
     try{sessionStorage.setItem('floor-editor-seed',String(loc.seed));}catch{/* Keep the seed in memory. */}
     button('crumb').hidden=!r;get('crumb').textContent=name;
-    get('viewing').textContent=[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
+    get('viewing').textContent=loc.sheet?.category===1&&!r?'Sample / '+title(book.live,loc.sheet):[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
     get('viewing').dataset.room=r?String(r.id):'';
     const s=editable(loc.sheet)?loc.sheet:undefined;
     const affected=(c:typeof gameCatalog)=>s&&(changed(book.live,c,s).length>0||s.category===1&&ruleChanges(book.live,c,s.key).length>0);
@@ -172,7 +172,8 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   button('past').onclick=()=>travel();button('future').onclick=()=>travel(false);
   button('undo').onclick=()=>undo();button('redo').onclick=()=>undo(false);
   button('owner').onclick=()=>select(-1);
-  button('crumb').onclick=()=>select(loc.selected!.id);
+  button('seedPath').onclick=()=>navigate({sheet:undefined,view:0});
+  button('crumb').onclick=()=>loc.sheet?.category===1?navigate({sheet:undefined,view:0}):select(loc.selected!.id);
   button('exit').onclick=()=>{remember();menu.hide();dialog.close();};
   function finish(save:boolean){
     try{
