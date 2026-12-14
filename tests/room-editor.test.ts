@@ -79,3 +79,22 @@ it('saves a room copy, source rules and a single mix link atomically',()=>{
   book.renameThing(copy,'Canteen');expect(sample()).toEqual(made);
   book.undo();book.undo();expect(roomById(copy.key,book.live)).toBeUndefined();
 },15000);
+import {roomProtection} from '../src/sim/roomTypes';
+it('protects the six roles and redirects dependencies in both histories without disturbing cast order',()=>{
+  const {book}=setup();
+  for(const id of ['start room','gate hall','sealed room','store room','plain room','shaft']){
+    expect(roomProtection(id)).toBeTruthy();
+    expect(()=>book.deleteThing(ref(1,id))).toThrow(roomProtection(id));
+  }
+  const sample=()=>census(apply(book.current().draft,book.live).data).map(f=>JSON.stringify(f));
+  const before=sample(),copy=book.duplicate(kitchen,'Galley');
+  book.deleteThing(copy,'kitchen');expect(sample()).toEqual(before);
+  book.undo();book.create('Diners',{'mix.pantry.weight':0});
+  book.deleteThing(kitchen,'pantry');
+  for(const f of book.types){
+    const data=apply(f.draft,book.live).data;
+    expect(data.kinds.some(k=>k.name==='kitchen')).toBe(false);
+    expect(useOf(f.draft,'pantry').weight).toBeGreaterThan(0);
+    expect(data.pairs.some(([a,b])=>[a,b].includes('kitchen'))).toBe(false);
+  }
+},15000);

@@ -1,5 +1,5 @@
 import {mixId} from './mix';
-import {useOf} from './roomUse';
+import {useOf,dropRoom,replaceUse} from './roomUse';
 import {ref} from './libraryContent';
 import {roomById} from '../sim/catalog';
 import {beside,replaceRules,ruleChanges} from './neighbours';
@@ -170,6 +170,11 @@ export function library(storage:StoragePort) {
     },
     deleteThing(s:Sheet,replacement?:string){
       const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
+      if(s.category===1){
+        dropRoom(saved,s.key,replacement);dropRoom(draft,s.key,replacement);
+        const types=book.types.map(f=>({...f,changes:replaceUse(f.changes,s.key,replacement),draft:replaceUse(f.draft,s.key,replacement)}));
+        publish({...book,types,saved,draft});return;
+      }
       removeRecord(saved,s,replacement);removeRecord(draft,s,replacement);
       const types=s.category===2?book.types.map(f=>({
         ...f,changes:replaceEnemy(f.changes,s.key,replacement!),draft:replaceEnemy(f.draft,s.key,replacement!)

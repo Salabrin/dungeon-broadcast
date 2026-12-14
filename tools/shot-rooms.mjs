@@ -81,6 +81,19 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     assert.equal((await state()).hero.at,4);assert.equal((await state()).catalog.rooms.at(-1).name,'Galley');
     await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
     await click('.wb-leave');assert.equal((await state()).catalog,undefined);
+    await browser();
+    const action=async (key,action)=>{
+      const row=await p.$('[data-open="'+key+'"]');
+      const button=await row.evaluateHandle((e,a)=>e.closest('tr').querySelector('[data-action="'+a+'"]'),action);
+      await button.click();await frames(p);
+    };
+    await action('room1','Delete');
+    assert.match(await text('#exchange'),/Standard floor.*Rule beside.*This seed/s);await shot('delete',null);
+    await p.select('#exchange select','kitchen');await click('#exchange .primary');
+    assert.match(await text('#message'),/Galley → kitchen · Standard floor/);
+    assert.equal(await p.$('[data-open="room1"]'),null);
+    await click('#undo');assert.ok(await p.$('[data-open="room1"]'));
+    await click('#closeDrawer');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

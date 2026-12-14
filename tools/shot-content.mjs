@@ -99,11 +99,14 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await type(added+' [type=number]',7);await ready();
     await shot('enemy-weights');
     await click('#save');await action('Tiny','Rename');await type('#exchange input','Tiny II');
+    assert.equal(await p.$eval('#drawer',e=>e.hidden),false);await click('#closeDrawer');
     assert.match(await p.$eval(added,e=>e.closest('.setting').textContent),/Tiny II/);
     await openSheet(2,'Tiny II');assert.match(await text('#editing'),/Tiny II/);
     await action('Tiny II','Delete');
     assert.match(await text('#exchange'),/Standard floor · weight 7/);
     await shot('delete');await click('#exchange .primary');await ready();
+    assert.equal(await p.$eval('#drawer',e=>e.hidden),false);
+    assert.match(await text('#message'),/Tiny II.*Standard floor/);await click('#closeDrawer');
     await openSheet(2,'rat');await ready();
     await shot('enemy');
     await type(num('hp'),1.25);await ready();

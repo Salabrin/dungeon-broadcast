@@ -1,4 +1,6 @@
-import {ruleChanges} from './neighbours';
+import {roomProtection} from '../sim/roomTypes';
+import {useOf} from './roomUse';
+import {beside,ruleChanges} from './neighbours';
 import {roomName} from '../sim/catalog';
 import {finds,type Floor} from './diagram';
 import {enemyWeight} from './enemyWeights';
@@ -99,33 +101,51 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const name=title(book.live,s);
     if(action===w.rename){
       dialog(action,`<label>New name<input maxlength="60" value="${esc(name)}"></label>`,t.save,()=>{
-        change(()=>book.renameThing(s,box.querySelector('input')!.value.trim()));hide();
+        change(()=>book.renameThing(s,box.querySelector('input')!.value.trim()));
+        get<HTMLInputElement>('libraryQuery').value='';browse.render();
       });
       return;
     }
-    const why=protection(s.key);
+    const room=s.category===1;
+    const why=room?roomProtection(s.key):protection(s.key);
     if(why)return dialog(name,`<p>${esc(why)} You can still edit its values.</p>`);
     const c=book.live,f=floor(),enemy=s.category===2;
-    const uses:string[]=[];
+    const uses:string[]=[],owners:string[]=[];
+    if(room){
+      for(const t of book.types){
+        const was=useOf(t.changes,s.key),now=useOf(t.draft,s.key);
+        if(!was.used&&!now.used)continue;
+        owners.push(t.name);
+        uses.push(t.name+' · '+was.text+(was.text===now.text?'':' → '+now.text+' in preview'));
+      }
+      const rules=new Set([...c.pairs,...book.content.pairs].map(p=>beside(p,s.key)).filter(k=>k!==undefined));
+      for(const key of rules)uses.push('Rule beside '+roomName(key,c));
+    }
     if(enemy)for(const type of book.types){
       const saved=enemyWeight(type.changes,s.key),draft=enemyWeight(type.draft,s.key);
+      owners.push(type.name);
       uses.push(type.name+' · weight '+saved+(saved===draft?'':' → '+draft+' in preview'));
     }
     const weapon=[c,book.content].some(c=>c.mara.weapon===s.key);
     if(weapon)uses.push('Mara · starting weapon');
     for(const r of f.rooms){
-      if(enemy?f.groups.some(g=>g.home===r.id&&g.foes[0].kind===s.key):finds(r).includes(s.key))
-        uses.push('This seed · '+r.name+' #'+(r.id+1));
+      if(room?r.name===s.key:enemy?f.groups.some(g=>g.home===r.id&&g.foes[0].kind===s.key):finds(r).includes(s.key))
+        uses.push('This seed · '+roomName(r.name,c)+' #'+(r.id+1));
     }
     if(!uses.length){change(()=>book.deleteThing(s));return;}
     const options=records(c).filter(r=>r.category===s.category&&r.key!==s.key&&r.key!==c.boss.kind&&
-      (enemy||c.items[r.key].slot==='weapon'&&book.content.items[r.key].slot==='weapon'));
-    const choice=enemy||weapon?`<label>Replace with <select>${options.map(r=>'<option value="'+r.key+'">'+esc(title(c,r))+'</option>').join('')}</select></label>`:
+      (room?!useOf({},r.key).fixed:enemy||c.items[r.key].slot==='weapon'&&book.content.items[r.key].slot==='weapon'));
+    const choice=room||enemy||weapon?`<label>Replace with <select>${options.map(r=>'<option value="'+r.key+'">'+esc(title(c,r))+'</option>').join('')}</select></label>`:
       '<p>Replace with a new draw from the remaining finds.</p>';
     dialog(w.remove+' '+name,`<ul>${uses.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
       ${choice}
-      <p>Rooms draw again on this seed. ${enemy?'The replacement keeps its weight, or returns to 1 if disabled.':'Finds are drawn by tier.'}</p>`,
-      w.remove,()=>{change(()=>book.deleteThing(s,box.querySelector('select')?.value));hide();});
+      <p>Rooms draw again on this seed. ${room?'Existing weights and rules take priority. Disabled replacements inherit the weight.':enemy?'The replacement keeps its weight, or returns to 1 if disabled.':'Finds are drawn by tier.'}</p>`,
+      w.remove,()=>{
+        const id=box.querySelector('select')?.value;
+        change(()=>book.deleteThing(s,id));
+        const replacement=id?title(c,{...s,key:id}):'a new draw';
+        get('message').textContent=name+' → '+replacement+' · '+(owners.join(', ')||(weapon?'Mara on every floor type':'this seed'));
+      });
   }
   const browse=browser(book,named,navigate,openSheet,manage);
   function render(){

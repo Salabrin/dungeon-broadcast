@@ -53,7 +53,7 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
       row.querySelector('button')!.onclick=()=>open({...sheet});
       for(const value of cells.slice(1))row.insertCell().textContent=String(value);
       const actions=row.insertCell();
-      for(const a of category===1?[w.duplicate,w.rename]:[w.duplicate,w.rename,w.remove]){
+      for(const a of [w.duplicate,w.rename,w.remove]){
         if(a===w.duplicate&&!canCopy(book.live,sheet))continue;
         const act=document.createElement('button');act.textContent=a;act.dataset.action=a;
         act.onclick=()=>manage(sheet,a);actions.append(act);
