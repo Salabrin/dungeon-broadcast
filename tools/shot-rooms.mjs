@@ -61,6 +61,26 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await click('#openRoom');assert.match(await text('#editing'),/kitchen · shared/);await click('#past');
     await browser();await click('[data-sort="1"]');await shot('table',null);
     await click('#closeDrawer');
+    await sheet('kitchen');await click('#saveAs');await shot('copy',null);await type('#exchange input','Galley');
+    assert.match(await text('#message'),/added only to Standard floor at weight 4/);
+    await shot('made','.top');
+    await click('[data-floor="0"]');await type('[data-id="mix.room1.weight"] input[type=number]',40);
+    await click('#save');await type('#seed',7);await ready();await click('#owner');
+    assert.match(await text('#tree'),/Galley/);
+    await click('[data-pick="4"]');assert.match(await text('#viewing'),/Galley/);
+    await shot('galley','#canvas');
+    await p.$eval('#play',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
+    await click('#play');await new Promise(r=>setTimeout(r,400));await selectRoom(p,4);
+    await p.evaluate(()=>window.__game.advance(4));await frames(p);
+    const made=await state();
+    assert.equal(made.hero.at,4);assert.equal(made.rooms[4].name,'room1');
+    assert.equal(made.catalog.rooms.at(-1).art,'kitchen');
+    assert.match(await text('body'),/Galley/);
+    await shot('in-play',null);
+    await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.wb-leave');await p.waitForSelector('#map canvas');
+    assert.equal((await state()).hero.at,4);assert.equal((await state()).catalog.rooms.at(-1).name,'Galley');
+    await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
+    await click('.wb-leave');assert.equal((await state()).catalog,undefined);
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

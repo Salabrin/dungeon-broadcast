@@ -62,12 +62,12 @@ export function field(d:Description,dual=false){
     <div class="field-info"><em></em><button class="reset" hidden>↶ ${ui.resetOne}</button><span role="alert"></span></div>
   </div>`;
 }
-function mixRow([d,...limits]:Description[]){
+export function mixRow([d,...limits]:Description[],label=d.row!,drawing=d.row!){
   const name=d.row!;
   return `<div class="setting mixRow" data-mix="${name}">
-    <div class="setting-title">${icon(name)}${name}</div><output class="observed"></output>
+    <div class="setting-title">${icon(drawing)}${label}</div><output class="observed"></output>
     <button class="takeOut" title="${t.removeRoom}" aria-label="${t.removeRoom} · ${name}">×</button>
-    ${mix.get(name)!.fallback?`<small class="mixNote">${t.fallback}</small>`:''}
+    ${mix.get(name)?.fallback?`<small class="mixNote">${t.fallback}</small>`:''}
     ${field(d)}
     ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field(x)}</div>`).join('')}
   </div>`;
@@ -86,7 +86,6 @@ export function controls(){
     const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
     if(name===mixGroup)return start+`<div id="mixList">
       <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>
-      ${rows.map(r=>mixRow(r.fields)).join('')}
       <h3 id="offTitle">${t.off}</h3>
       <div id="always"><h3>${t.always}</h3>${fixedRows()}</div>
     </div></details>`;

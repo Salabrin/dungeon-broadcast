@@ -1,3 +1,7 @@
+import {mixId} from './mix';
+import {useOf} from './roomUse';
+import {ref} from './libraryContent';
+import {roomById} from '../sim/catalog';
 import {beside,replaceRules,ruleChanges} from './neighbours';
 import {replaceEnemy} from './enemyWeights';
 import {checkCatalog,upgrade,gameCatalog,type Catalog} from '../sim/catalog';
@@ -128,6 +132,22 @@ export function library(storage:StoragePort) {
       nameCheck(name);
       const saved=structuredClone(book.saved),draft=structuredClone(book.draft);
       let id:string;
+      if(s.category===1){
+        do{id='room'+nextId++;}while(records(draft).some(r=>r.key===id));
+        const source=asNew?draft:saved;
+        const room={...structuredClone(roomById(s.key,source)!),id,name};
+        const rules=source.pairs.filter(p=>beside(p,s.key)).map(([a,b,v]):Catalog['pairs'][number]=>
+          [a===s.key?id:a,b===s.key?id:b,v]);
+        if(asNew){replaceRecord(draft,saved,s);replaceRules(draft,saved,s.key);}
+        for(const c of [saved,draft]){
+          c.rooms.push(structuredClone(room));c.pairs.push(...structuredClone(rules));
+        }
+        const f=current(),use=useOf(asNew?f.draft:f.changes,s.key);
+        const link={[mixId(id)]:use.weight||1};
+        const types=book.types.map(x=>x===f?{...x,changes:{...x.changes,...link},draft:{...x.draft,...link}}:x);
+        publish({...book,saved,draft,types});
+        return ref(1,id);
+      }
       do{id='custom'+nextId++;}while(records(draft).some(r=>r.key===id));
       const copy=copyOf(asNew?draft:saved,s,id,name);
       const source=asNew?draft:saved,target=asNew?saved:draft;
@@ -143,7 +163,7 @@ export function library(storage:StoragePort) {
       for(const c of [saved,draft]){
         const r=record(c,s);
         if(r&&!('name' in r)&&s.category!==2&&s.category!==3)throw Error('This sheet is unique.');
-        if(record(gameCatalog,s)&&title(gameCatalog,s)===name)Reflect.deleteProperty(r,'name');
+        if(s.category!==1&&record(gameCatalog,s)&&title(gameCatalog,s)===name)Reflect.deleteProperty(r,'name');
         else Object.assign(r,{name});
       }
       publish({...book,saved,draft});

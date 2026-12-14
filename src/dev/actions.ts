@@ -65,11 +65,11 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     });
   }
   function duplicate(s:Sheet,asNew=true){
-    dialog(asNew?t.saveAs:w.duplicate,`<label>${s.category===2?'Enemy':'Equipment'} name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
+    dialog(asNew?t.saveAs:w.duplicate,`<label>${s.category===1?'Room type':s.category===2?'Enemy':'Equipment'} name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
       let copy!:Sheet;
       change(()=>{copy=book.duplicate(s,box.querySelector('input')!.value.trim(),asNew);});
       hide();openSheet(copy);
-      get('message').textContent=title(book.live,copy)+(s.category===2?' · added to Group enemy on every floor type at weight 1.':' · added to tier '+book.live.items[copy.key].tier+' finds.');
+      get('message').textContent=title(book.live,copy)+(s.category===1?' · added only to '+book.current().name+' at weight '+book.current().changes[mixId(copy.key)]+'.':s.category===2?' · added to Group enemy on every floor type at weight 1.':' · added to tier '+book.live.items[copy.key].tier+' finds.');
     });
   }
   button('saveAs').onclick=()=>{const s=currentSheet();if(editable(s))duplicate(s);else named(t.saveAs);};

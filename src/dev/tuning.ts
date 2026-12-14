@@ -9,13 +9,22 @@ import {descriptions,invalid,noFloor,unknown,type Setting} from './words';
 
 export type Changes=Record<string,Setting>;
 export const byId=new Map(descriptions.map(d=>[d.id,d]));
+const madeMix=(id:string)=>/^mix\.(room\d+)\.(weight|min|max)$/.exec(id);
 export function description(id:string,c=gameCatalog){
+  const room=madeMix(id);
+  if(room){
+    const [,key,field]=room;
+    if(!c.rooms.some(r=>r.id===key))return;
+    const template=byId.get('mix.kitchen.'+(field==='min'?'max':field))!;
+    return {...template,id,row:key,...(field==='min'?{label:'At least',help:'Minimum per floor.'}:{})};
+  }
   const key=enemyKey(id);
   if(!key)return byId.get(id);
   const f=c.foes.find(f=>f.kind===key);
   if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+(f.name??key)};
 }
 export function original(id:string):Setting {
+  if(madeMix(id))return id.endsWith(".max")?34:0;
   if(enemyKey(id))return 1;
   const v=wireId(id).split('.').reduce((o,k)=>o[k],defaults as any);
   if(editorId(id).startsWith('mix.')&&word(v))return defaults.weights[v];
@@ -51,7 +60,7 @@ export function apply(input:Changes,catalog?:Catalog) {
   for(const [id,v] of Object.entries(resolveMix(input))) {
     if(v===original(id)) continue;
     changes[id]=v;
-    if(enemyKey(id))continue;
+    if(enemyKey(id)||madeMix(id))continue;
     data=replace(data,wireId(id).split('.'),v);
   }
   if(catalog){
@@ -72,6 +81,11 @@ export function apply(input:Changes,catalog?:Catalog) {
     data=withCatalog(data,catalog);
   }
   for(const [id,v] of Object.entries(changes)){
+    const room=madeMix(id);
+    if(room){
+      const i=data.kinds.findIndex(k=>k.name===room[1]);
+      data=replace(data,['kinds',String(i),room[2]],v);
+    }
     const key=enemyKey(id);
     if(key){
       const index=data.fill.enemy.findIndex(e=>e.give.kind===key);

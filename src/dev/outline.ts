@@ -1,6 +1,6 @@
 import {containerCount} from '../sim/positions';
 import {itemName,markup} from '../ui/strings';
-import {gameCatalog} from '../sim/catalog';
+import {gameCatalog,roomName,roomById} from '../sim/catalog';
 import {finds,foes,type Floor} from './diagram';
 import {button,get,input,pressed} from './frame';
 import type {Place} from './navigation';
@@ -48,8 +48,8 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
       }
       const contents=[...foes(f,r.id,catalog,true),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${markup(itemName(k,catalog))}</a>`),
         r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
-      return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(r.name)}</span>
-        <span>${r.name}</span></button><small>${contents}</small></div>`;
+      return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(roomById(r.name,catalog)!.art)}</span>
+        <span>${markup(roomName(r.name,catalog))}</span></button><small>${contents}</small></div>`;
     }).join('');
     filter();tree.scrollTop=old;
     tree.querySelectorAll('button').forEach(b=>b.onclick=()=>select(Number(b.dataset.pick)));

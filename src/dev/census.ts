@@ -8,7 +8,7 @@ import {measures as t,editor as e} from './words';
 import {apply,type Changes} from './tuning';
 import {get} from './frame';
 import {itemName,markup} from '../ui/strings';
-import {enemyById,type Catalog} from '../sim/catalog';
+import {roomName,enemyById,type Catalog} from '../sim/catalog';
 import {finds} from './diagram';
 
 export const percent=(v:string|number)=>String(v).endsWith('%')?Number(parseFloat(String(v)).toFixed(1))+'%':v;
@@ -28,11 +28,12 @@ function comparison(base:Figures,current:Figures,stat:number,c:Catalog) {
   for(const k of Object.keys({...base.reasons,...current.reasons})) html+=line(k,base.reasons[k]??0,current.reasons[k]??0);
   const kinds=base.sections[2];
   html+='<h3>'+t.kinds+'</h3><small>'+t.bars+'</small>';
-  for(const [k,row] of Object.entries(kinds.rows)) html+=line(k,row[0],current.sections[2].rows[k][0],true);
+  for(const k of Object.keys({...kinds.rows,...current.sections[2].rows}))
+    html+=line(markup(roomName(k,c)),kinds.rows[k]?.[0]??'0%',current.sections[2].rows[k]?.[0]??'0%',true);
   base.sections.forEach(({title,rows},i)=>{
     html+='<h3>'+title+' · '+t.stats[stat]+'</h3>';
     const other=current.sections[i].rows;
-    for(const name of Object.keys({...rows,...other})) html+=line(markup(enemyById(name,c)?.name??itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
+    for(const name of Object.keys({...rows,...other})) html+=line(markup(i===2?roomName(name,c):i===3?name.replace(/room\d+/g,id=>roomName(id,c)):enemyById(name,c)?.name??itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
   });
   html+='<h3>'+t.first+'</h3>';
   current.first.forEach((row,i)=>{
@@ -47,7 +48,7 @@ export type Metrics={appearances:Map<string,number>;plans:string[];rooms:Figures
 export function census(book:Library,notify:()=>void){
   let missed=new WeakMap<Changes,string[]>();
   function record(draft:Changes,figures:Figures){
-    const missing=[...mix.keys()].filter(name=>
+    const missing=[...mix.keys()].filter(name=>figures.sections[2].rows[name]&&
       Number(draft[mixId(name)]??gameWeight(name))>0&&figures.sections[2].rows[name][4]===0);
     missed.set(draft,missing);
     if(missing.length)notify();

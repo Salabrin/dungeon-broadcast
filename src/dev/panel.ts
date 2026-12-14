@@ -2,7 +2,7 @@ import {roomById} from '../sim/catalog';
 import {defaults} from '../sim/floorData';
 import {mix,mixId,gameWeight} from './mix';
 import {icon} from './icons';
-import {floorField,field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
+import {mixRow,floorField,field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
 import {get,input,button,esc} from './frame';
 import {description,original} from './tuning';
 import type {Library} from './sets';
@@ -92,14 +92,21 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   const slots=descriptions.filter(d=>d.id.startsWith('enemy.'));
   const rows=slots.map(d=>groups.querySelector(`[data-id="${d.id}"]`)!.closest('.setting')!);
   rows[0].before(anchor);rows.forEach(r=>r.remove());
-  const fixed=descriptions.filter(d=>floorField(d)&&!slots.includes(d)).map(bind);
+  const fixed=descriptions.filter(d=>floorField(d)&&d.group!==mixGroup&&!slots.includes(d)).map(bind);
   let fields=fixed,signature='';
-  function enemyRows(){
-    const next=JSON.stringify(book.live.foes.map(f=>[f.kind,f.name]));
+  function catalogRows(){
+    const next=JSON.stringify([book.live.foes.map(f=>[f.kind,f.name]),book.live.rooms.map(r=>[r.id,r.name,r.art])]);
     if(next===signature)return;
     signature=next;
     fields.slice(fixed.length).forEach(r=>r.row.remove());
-    fields=fixed.concat(book.live.foes.map(f=>{
+    const mixFields=book.live.rooms.flatMap(r=>{
+      const ds=mix.has(r.id)?descriptions.filter(d=>d.row===r.id&&d.group===mixGroup):
+        ['weight','min','max'].map(k=>description(mixId(r.id,k),book.live)).filter(d=>!!d);
+      if(!ds.length)return [];
+      get('offTitle').insertAdjacentHTML('beforebegin',mixRow(ds,esc(r.name),r.art));
+      return ds.map(bind);
+    });
+    fields=fixed.concat(mixFields,book.live.foes.map(f=>{
       const d=description('enemy.'+f.kind+'.weight',book.live)!;
       const row=document.createElement('div');
       row.className='setting';row.title=d.help;
@@ -122,15 +129,17 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   function options(){
     const list=get('roomOptions');
     list.replaceChildren();
-    for(const name of mix.keys()){
+    for(const {id:name,art,name:label} of book.live.rooms){
+      if(!mix.has(name)&&!name.startsWith('room'))continue;
+      const weight=mix.has(name)?gameWeight(name):1;
       const id=mixId(name);
-      if(val(id)!==0||!name.includes(search.value.trim().toLowerCase()))continue;
+      if(val(id)!==0||!label.toLowerCase().includes(search.value.trim().toLowerCase()))continue;
       const b=document.createElement('button');
-      b.innerHTML=`${icon(name)}${name} · ${gameWeight(name)}`;
+      b.innerHTML=`${icon(art)}${esc(label)} · ${weight}`;
       b.onclick=()=>{
         add.close();
         place.filter='';
-        change(()=>{book.edit(id,gameWeight(name));errors().delete(id);});
+        change(()=>{book.edit(id,weight);errors().delete(id);});
         const row=fields.find(x=>x.d.id===id)!.row;
         row.closest('details')!.open=true;
         row.scrollIntoView({block:'center'});
@@ -186,7 +195,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     }
   }
   function render(p:Place,{floor,trace}:{floor:Floor;trace:Trace},field:boolean){
-    enemyRows();
+    catalogRows();
     place=p;filter.value=p.filter;
     const room=p.selected;
     const summary=get('typeSummary');summary.replaceChildren();
@@ -198,7 +207,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       return;
     }
     const expanded=info.querySelector('details')?.open;
-    info.innerHTML=room?inspect(floor,trace,room.id,book.live)+`<h3>${room.name} ${t.on} ${esc(book.current().name)}</h3>`:'';
+    info.innerHTML=room?inspect(floor,trace,room.id,book.live)+`<h3>${esc(roomById(room.name,book.live)!.name)} ${t.on} ${esc(book.current().name)}</h3>`:'';
     if(room){
       const r=roomById(room.name,book.live)!;
       summary.innerHTML=`<h3>Room type · ${esc(r.name)}</h3>

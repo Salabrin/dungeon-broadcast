@@ -1,3 +1,4 @@
+import {originalRooms} from '../sim/roomTypes';
 import {useOf} from './roomUse';
 import {neighbours} from './neighbours';
 import {roomById} from '../sim/catalog';
@@ -35,6 +36,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
     const r=roomById(key,book.live)!;
     const rooms=floor.rooms.filter(x=>x.name===key);
     host.innerHTML=`<div class="thingHead"><div class="portrait">${icon(r.art)}</div><h2>${esc(r.name)}</h2><button data-close>Close</button></div>
+      <label>Drawing <select id="drawing">${originalRooms.map(k=>`<option value="${k.id}" ${r.art===k.id?'selected':''}>${k.name}</option>`).join('')}</select></label>
       <h3>Size</h3>${scale(r)}${range(r,'width')}${range(r,'height')}
       <h3>Placement</h3>
       ${key==='shaft'?'<p>Placed in the shaft of the building.</p>':`<div class="wb-row">Only at a dead end <button id="deadEnd" role="switch" aria-checked="${r.deadEnd}">${r.deadEnd?'Yes':'No'}</button></div>
@@ -60,6 +62,8 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       const values=[...r[k]];values[Number(el.dataset.end)]=el.valueAsNumber;
       edit({[k]:values});
     });
+    const drawing=one<HTMLSelectElement>('#drawing');
+    drawing.onchange=()=>edit({art:drawing.value});
     const toggle=one('#deadEnd'),away=one<HTMLInputElement>('#away');
     if(toggle)toggle.onclick=()=>edit({deadEnd:!r.deadEnd});
     if(away)away.onchange=()=>edit({away:away.valueAsNumber});

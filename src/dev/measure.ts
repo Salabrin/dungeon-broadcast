@@ -1,11 +1,11 @@
 import type {generateFloor} from '../sim/floorgen';
-import {kinds,packTables,pairs} from '../sim/plans';
+import {packTables} from '../sim/plans';
 import {RULES} from '../sim/rules';
 import {gameCatalog} from '../sim/catalog';
 
 
 type Floor=ReturnType<typeof generateFloor>;
-export function measure(floors:Floor[],{items:ITEMS,foes:FOES}=gameCatalog) {
+export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameCatalog) {
   const count=floors.length;
   const sections:{title:string;rows:Record<string,(string|number)[]>}[]=[];
   const sum=(a:number[])=>a.reduce((x,y)=>x+y,0);
@@ -41,7 +41,7 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES}=gameCatalog) {
   for(let level=1;level<=RULES.maxLevel;level++)
     row('Level '+level,f=>f.rooms.filter(r=>r.level===level).length);
   heading('Room kinds, including natural plain rolls');
-  for(const k of kinds) row(k.name,f=>f.rooms.filter(r=>r.name===k.name).length);
+  for(const k of rooms) row(k.id,f=>f.rooms.filter(r=>r.name===k.id).length);
   heading('Joined pairs across openings, counted once');
   for(const [a,b,w] of pairs) row(a+' + '+b+' ('+w+')',f=>f.edges.filter(e=>{
     const x=f.rooms[e.a].name,y=f.rooms[e.b].name;

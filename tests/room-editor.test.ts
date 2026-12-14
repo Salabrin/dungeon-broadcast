@@ -61,3 +61,21 @@ it('sorts the Browser without sorting the catalog or changing a draw',()=>{
   expect(JSON.stringify(book.live)).toBe(source);
   expect(floors()).toEqual(before);
 },15000);
+it('saves a room copy, source rules and a single mix link atomically',()=>{
+  const {book,load}=setup();
+  book.create('Diners',{'mix.kitchen.weight':11});
+  book.editThing(kitchen,{away:3,art:'cells'});
+  book.rule('kitchen','closet',7);
+  const copy=book.duplicate(kitchen,'Galley');
+  const b=load();
+  expect(b.problem).toBe('');
+  expect(b.types.map(f=>useOf(f.changes,copy.key).weight)).toEqual([0,11]);
+  expect(roomById(copy.key,b.content)).toMatchObject({away:3,art:'cells',name:'Galley'});
+  expect(b.content.pairs).toContainEqual([copy.key,'closet',7]);
+  expect(b.content.pairs).toContainEqual([copy.key,copy.key,'never']);
+  expect(book.unsaved).toBe(0);
+  const sample=()=>census(apply(book.current().draft,book.live).data).map(f=>JSON.stringify(f));
+  const made=sample();expect(made.some(f=>f.includes(copy.key))).toBe(true);
+  book.renameThing(copy,'Canteen');expect(sample()).toEqual(made);
+  book.undo();book.undo();expect(roomById(copy.key,book.live)).toBeUndefined();
+},15000);

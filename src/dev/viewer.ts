@@ -1,3 +1,4 @@
+import {roomName} from '../sim/catalog';
 import {generate,type Trace} from '../sim/floorgen';
 import {defaults,type FloorData} from '../sim/floorData';
 import {distances} from '../sim/geometry';
@@ -13,7 +14,7 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
     <div id="mapbox"><svg id="diagram" tabindex="0" aria-label="${t.inspect}"></svg>
       <div class="wb-row zoom"><button id="key" aria-expanded="false">${t.key}</button><span id="caption" hidden></span><span class="spacer"></span>
       <output id="zoom"></output><button id="minus" aria-label="${e.zoomOut}">−</button><button id="plus" aria-label="${e.zoomIn}">+</button><button id="fit">${t.fit}</button></div>
-      <div class="legend" id="legend" hidden>${legend}</div>
+      <div class="legend" id="legend" hidden>${legend()}</div>
     </div><div id="facts"></div>`;
   const svg=document.querySelector<SVGSVGElement>('#diagram')!;
   const caption=get('caption'),cam=camera(svg,get('zoom'),select);
@@ -72,7 +73,8 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
       b.disabled=pass<[2,2,3,3,2,1][i];pressed(b,visible[i]);
     });
     svg.innerHTML=drawing({...floor,...trace.passes![pass]},visible,selected?.id,matches,data.catalog);
-    caption.hidden=!selected;caption.textContent=selected?.name??'';
+    get('legend').innerHTML=legend(data.catalog);
+    caption.hidden=!selected;caption.textContent=selected?roomName(selected.name,data.catalog):'';
     cam.restore(floor.width,floor.depth*4,place.camera);
     if(selected){
       const room=floor.rooms[selected.id];

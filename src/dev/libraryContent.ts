@@ -36,7 +36,7 @@ export function copyOf(c:Catalog,s:Sheet,id:string,name:string){
   c.items[id]=item;
   return ref(3,id);
 }
-export const canCopy=(c:Catalog,s:Sheet)=>s.category===2||s.category===3&&!['pouch','tool','draught'].includes(c.items[s.key].slot);
+export const canCopy=(c:Catalog,s:Sheet)=>s.category===1||s.category===2||s.category===3&&!['pouch','tool','draught'].includes(c.items[s.key].slot);
 export const isMade=(s:Sheet)=>!record(gameCatalog,s);
 export function removeRecord(c:Catalog,s:Sheet,replacement?:string){
   const why=protection(s.key);

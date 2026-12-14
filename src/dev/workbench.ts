@@ -1,6 +1,6 @@
 import {ruleChanges} from './neighbours';
 import {editable,changed,title,canCopy,record} from './libraryContent';
-import {gameCatalog} from '../sim/catalog';
+import {roomName,gameCatalog} from '../sim/catalog';
 export * from './run';
 import type {Run} from './run';
 import {library,preview} from './sets';
@@ -73,7 +73,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   };
   const openSheet=(sheet:Sheet)=>navigate({sheet});
   const form=panel(book,change,errors,openSheet,select,(owner,id)=>{
-    navigate({owner,selected:undefined,sheet:undefined,view:0,filter:id,query:'',total:-1});
+    navigate({owner,selected:undefined,sheet:undefined,view:0,filter:roomName(id,book.live),query:'',total:-1});
     get('groups').querySelector(`[data-mix="${id}"],[data-fixed="${id}"]`)?.scrollIntoView({block:'center'});
   });
   const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet,()=>loaded.floor);
@@ -134,7 +134,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     loaded=view.load(loc,data);
     const {floor,message,nearest}=loaded;
     const r=loc.selected,siblings=nearest.filter(x=>x.name===r?.name);
-    const name=r?`${r.name} · ${siblings.findIndex(x=>x.id===r.id)+1} ${t.of} ${siblings.length}`:'';
+    const name=r?`${roomName(r.name,book.live)} · ${siblings.findIndex(x=>x.id===r.id)+1} ${t.of} ${siblings.length}`:'';
     if(message){
       loc.query='';loc.total=-1;loc.camera=undefined;
       if(!r){field=false;loc.filter='';get('groups').scrollTop=0;}
