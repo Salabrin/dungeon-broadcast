@@ -1,2 +1,2 @@
 // Normal and tuned saves contain the same GameState.
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;

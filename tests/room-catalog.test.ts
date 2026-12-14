@@ -28,7 +28,7 @@ for(const [name,edit,match] of [
   expect(()=>checkCatalog(c)).toThrow(match);
 });
 function previous(){
-  const {rooms,pairs,...c}=fresh();
+  const {rooms,pairs,lootTables,enemyTables,...c}=fresh();
   c.foes[0].hp=1.25;
   return {...c,version:1 as const};
 }
@@ -37,7 +37,7 @@ it('upgrades v1, the P1.12 store and text without changing a floor',()=>{
   const data={saved:[{name:'Old',id:0,changes}],content:old};
   const book=library({getItem:k=>k==='floor-workbench-v4'?JSON.stringify(data):null,setItem(){}});
   expect(book.problem).toBe('');
-  expect(book.live.version).toBe(2);
+  expect(book.live.version).toBe(3);
   const text=decode('Floor tuning · previous · catalog v1\n"Old"\ncatalog.foes.rat.hp = 1.25\nkinds.10.weight = 9');
   const a=apply(changes,snapshot(old)).data,b=apply(book.current().draft,book.live).data,d=apply(text.changes,text.catalog).data;
   // P1.12 used the original room rows directly, independent of its enemy catalog.
@@ -50,7 +50,7 @@ it('upgrades v1, the P1.12 store and text without changing a floor',()=>{
 it('restores a v1 tuned run with its original seed, progress and content',()=>{
   const run={name:'Old',changes:{},reveal:false};
   const state=start(12,{...run,catalog:snapshot(previous())});
-  const raw=JSON.stringify({version:16,run,state:{...state,catalog:previous()}});
+  const raw=JSON.stringify({version:17,run,state:{...state,catalog:previous()}});
   vi.stubGlobal('sessionStorage',{getItem:()=>raw});
   try{
     const loaded=restore()!;

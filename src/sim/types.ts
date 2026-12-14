@@ -206,6 +206,7 @@ export interface HunchBatch {
 }
 
 export interface GameState {
+  budget?:import('./floorData').FloorData['budget'];
   /** Absent from normal saves. A tuned run owns an immutable snapshot. */
   catalog?:import('./catalog').Catalog;
   hunchBatch?:HunchBatch;

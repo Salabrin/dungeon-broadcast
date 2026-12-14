@@ -3,7 +3,7 @@ import {library} from '../src/dev/sets';
 import {ref} from '../src/dev/libraryContent';
 import {fields} from '../src/dev/contentFields';
 import {start} from '../src/dev/run';
-import {issue,heroAtk,heroDef,perception,staminaLimit,slotFor,advance,grant,footprint} from '../src/sim';
+import {createGame,issue,heroAtk,heroDef,perception,staminaLimit,slotFor,advance,grant,footprint} from '../src/sim';
 import {apply} from '../src/dev/tuning';
 import {generate} from '../src/sim/floorgen';
 
@@ -25,7 +25,11 @@ it('edits one thing at a time, rejects split shapes and plays a made piece in dr
   expect(book.live.items.cleaver.atk).toBe(3);
   expect(load().content.items[copy.key].atk).toBe(19);
   expect(book.pending.map(x=>x.key)).toEqual(['pot']);
-  const s=start(121,{name:'Testing',reveal:false,changes:{},catalog:book.live});
+  // Check a weighted draw as well as the guaranteed first find. The new deal
+  // reserves the nearest three rooms before any random free finds.
+  const data=apply({},book.live).data;
+  expect(generate({s:3},data).deal.pieces.some(p=>!p.near&&p.piece===copy.key)).toBe(true);
+  const s=createGame(121,{...data,budget:{...data.budget,near:[copy.key,'pot','vest']}});
   expect(issue(s,{type:'go',room:5},[])).toBeFalsy();
   advance(s,8);
   const item=s.hero.items.find(x=>x.def===copy.key)!;

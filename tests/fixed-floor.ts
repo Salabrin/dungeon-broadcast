@@ -6,11 +6,20 @@ export function fixedFloor(seed:number) {
   return startFloor(seed,rng,generateFloor(rng));
 }
 import { BOSS, FOES, ITEMS, ROOM_NAMES, foeAtk, foeHp, foeXp, type FoeDef } from '../src/sim/content';
-import {fillTables as tables} from '../src/sim/floorContent';
-import {choose,draw} from '../src/sim/weighted';
+import {fillTables} from '../src/sim/floorContent';
+import {choose,draw,type Context} from '../src/sim/weighted';
 import { next, type Rng } from '../src/sim/rng';
 import { RULES } from '../src/sim/rules';
 import type { Edge, Foe, Group, Passage, Room } from '../src/sim/types';
+
+// Only this historical generator still uses the per-room rolls.
+const away=({depth}:Context)=>depth>1;
+const yes=(p:number)=>[{give:true,weight:p},{give:false,weight:1-p}];
+const tables={
+  ...fillTables,
+  start:[{give:'find',weight:12,when:away},{give:'supplies',weight:12,when:away},{give:'enemies',weight:76}],
+  bonusFind:yes(.5), bonusSupplies:yes(.2),
+} as const;
 
 function makeFoe(def: FoeDef, level: number, share: number): Foe {
   const hp = Math.max(4, Math.round(foeHp(level) * def.hp * share));

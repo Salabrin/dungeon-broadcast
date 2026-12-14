@@ -4,8 +4,11 @@ import {BOSS,FOES,ITEMS,enemyDefaults,slots,type FoeDef,type ItemDef,type Cell} 
 import {RULES,maraDefaults} from './rules';
 
 // Object insertion order is draw order. Numeric keys would reorder on JSON round trips.
+export interface ContentTable {id:string;name:string;entries:Record<string,number>}
 export interface Catalog {
-  version:2;
+  version:3;
+  lootTables:ContentTable[];
+  enemyTables:ContentTable[];
   rooms:RoomType[];
   pairs:Pair[];
   items:Record<string,ItemDef>;
@@ -59,12 +62,42 @@ export function checkShape(shape:Cell[]){
   if(cells.size)throw Error('Shape must stay connected along edges');
 }
 
-type Previous=Omit<Catalog,'version'|'rooms'|'pairs'> & {version:1};
-export function upgrade(c:Catalog|Previous):Catalog{
-  return c?.version===1?{...c,version:2,rooms:structuredClone(originalRooms),pairs:structuredClone(pairs)}:c;
+type Second=Omit<Catalog,'version'|'lootTables'|'enemyTables'> & {version:2};
+type Previous=Omit<Second,'version'|'rooms'|'pairs'> & {version:1};
+export const equipment=(item:ItemDef)=>item.tier>0&&!item.giftTier&&!['tool','pouch','draught'].includes(item.slot);
+function initialTables({items,foes}:Pick<Catalog,'items'|'foes'>){
+  const entries=(ids:string[])=>Object.fromEntries(ids.map(k=>[k,1]));
+  return {
+    lootTables:[{id:'gear',name:'Common equipment',entries:entries(Object.values(items).filter(equipment).map(i=>i.id))}],
+    enemyTables:[{id:'locals',name:'Floor inhabitants',entries:entries(foes.map(f=>f.kind))}]
+  };
+}
+export function upgrade(c:Catalog|Second|Previous):Catalog{
+  if(c?.version===1)return upgrade({...c,version:2,rooms:structuredClone(originalRooms),pairs:structuredClone(pairs)});
+  return c?.version===2?{...c,...initialTables(c),version:3}:c;
+}
+function checkTables(c:Catalog,ids:Set<string>){
+  for(const tables of [c.lootTables,c.enemyTables]){
+    const loot=tables===c.lootTables;
+    if(!Array.isArray(tables)||!tables.length)throw Error('Keep at least one '+(loot?'loot':'enemy')+' table');
+    for(const t of tables){
+      if(typeof t.id!=='string'||!/^[a-zA-Z][\w-]*$/.test(t.id)||ids.has(t.id)||t.id in Object.prototype)
+        throw Error('Invalid or duplicate table id');
+      ids.add(t.id);
+      if(typeof t.name!=='string'||!t.name.trim()||t.name.length>100||/[<>\u0000-\u001f]/.test(t.name))
+        throw Error('Invalid table name');
+      if(!t.entries||typeof t.entries!=='object'||Array.isArray(t.entries))throw Error('Invalid table entries');
+      for(const [key,weight] of Object.entries(t.entries)){
+        if(loot?!Object.hasOwn(c.items,key)||!equipment(c.items[key]):!c.foes.some(f=>f.kind===key))
+          throw Error(t.name+' · unknown or ineligible entry');
+        number(t.name+' weight',weight,0,100,false);
+      }
+    }
+  }
+  for(const f of c.foes)if(f.drops!==undefined&&!c.lootTables.some(t=>t.id===f.drops))throw Error('Missing drop table');
 }
 export function checkCatalog(c:Catalog){
-  if(c?.version!==2)throw Error('Unknown catalog version');
+  if(c?.version!==3)throw Error('Unknown catalog version');
   checkRooms(c.rooms,c.pairs);
   if(!c.items||Array.isArray(c.items)||!Array.isArray(c.foes)||!c.mara||!c.enemy)throw Error('Incomplete catalog');
   for(const id of required)if(!Object.hasOwn(c.items,id))throw Error(id+' · '+protection(id));
@@ -100,6 +133,7 @@ export function checkCatalog(c:Catalog){
   }
   for(let level=1;level<=RULES.maxLevel;level++)
     if(!c.foes.some(f=>f.minLevel<=level&&f.maxLevel>=level))throw Error('No enemy at level '+level);
+  checkTables(c,new Set([...ids,...Object.keys(c.items),...c.rooms.map(r=>r.id),'enemy','mara']));
   for(const [key,v] of Object.entries(maraDefaults))
     if(typeof v==='number')number('Mara '+key,c.mara[key as keyof Catalog['mara']] as number);
   if(!c.mara.xp&&!c.mara.xpStep||!c.mara.stamina||!c.mara.hp&&!c.mara.hpStep)throw Error('Mara needs positive health, stamina and experience to level');
@@ -110,12 +144,12 @@ export function checkCatalog(c:Catalog){
 export function emptyTiers(c:Catalog){
   return [1,2,3,4].filter(tier=>!Object.values(c.items).some(i=>i.tier===tier&&!['cleaver','pot','vest'].includes(i.id)));
 }
-export function snapshot(source:Catalog|Previous){
+export function snapshot(source:Catalog|Second|Previous){
   const c=upgrade(source);
   checkCatalog(c);
   return freeze(structuredClone(c));
 }
-export const gameCatalog:Catalog=freeze({version:2,rooms:originalRooms,pairs,items:ITEMS,foes:FOES,boss:BOSS,enemy:enemyDefaults,mara:maraDefaults});
+export const gameCatalog:Catalog=freeze({version:3,...initialTables({items:ITEMS,foes:FOES}),rooms:originalRooms,pairs,items:ITEMS,foes:FOES,boss:BOSS,enemy:enemyDefaults,mara:maraDefaults});
 checkCatalog(gameCatalog);
 export const roomById=(id:string,c=gameCatalog)=>c.rooms.find(r=>r.id===id);
 export const roomName=(id:string,c=gameCatalog)=>roomById(id,c)?.name??id;

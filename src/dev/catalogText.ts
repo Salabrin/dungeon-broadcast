@@ -1,4 +1,4 @@
-import {checkCatalog,gameCatalog,enemyById,type Catalog} from '../sim/catalog';
+import {upgrade,checkCatalog,gameCatalog,enemyById,type Catalog} from '../sim/catalog';
 import {different,records,removed,record,changed,isMade} from './libraryContent';
 import type {Sheet} from './navigation';
 
@@ -61,6 +61,7 @@ export function importCatalog(lines:Map<string,unknown>,version='1'){
     }else if(version==='2'&&key==='catalog.pairs')c.pairs=value as Catalog['pairs'];
     else read(c,key,value);
   }
-  checkCatalog(c);
-  return c;
+  const upgraded=upgrade({...c,version:2});
+  checkCatalog(upgraded);
+  return upgraded;
 }

@@ -7,7 +7,7 @@ import { advanceHunches,scanHunches,alertRoom,pathTo,resetChase,readOccupants, k
 import { applyItem, checkItem, gearStat, grant, staminaLimit, toolsInPack, usablePickaxe } from './pack';
 import { inReach,lineDistance } from './sight';
 import {catalogOf,snapshot,gameCatalog,type Catalog} from './catalog';
-import {withCatalog} from './floorData';
+import {withCatalog,defaults} from './floorData';
 import {checkFloorData} from './checkFloorData';
 import type {FloorData} from './floorData';
 import { generate,generateFloor } from './floorgen';
@@ -29,6 +29,7 @@ export function createGame(seed: number, data?:FloorData): GameState {
   }
   const floor=data?generate(rng,data):generateFloor(rng);
   const state=startFloor(seed,rng,floor,data?.catalog);
+  state.budget=structuredClone((data??defaults).budget);
   state.building={plan:floor.plan,width:floor.width,depth:floor.depth,walk:floor.walk,
     direction:floor.plan==='deep'?'below':floor.rooms[0].col===0?'right':'left'};
   return state;

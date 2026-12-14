@@ -1,3 +1,4 @@
+import {deal} from './deal';
 import {positionFixtures} from './positions';
 import {catalogOf,gameCatalog} from './catalog';
 import { foeAtk, foeHp, foeXp, type FoeDef } from './content';
@@ -25,59 +26,21 @@ export function emptyRoom(id:number,col:number,row:number,height:number,width:nu
 }
 
 export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:number[],gate:number,config:FloorData=defaults) {
-  const catalog=catalogOf(config),{items:ITEMS,foes:FOES,boss:BOSS}=catalog;
+  const catalog=catalogOf(config),{foes:FOES,boss:BOSS}=catalog;
   const tables=config.fill;
   const doors={s:rng.s ^ 0x444f4f52};
+  // Separate streams as for DOOR above. A different number of placements or
+  // patrol steps must not reroll the fixtures, search, pickaxe, pouch or draughts.
+  const contents={s:rng.s ^ 0x4445414c}; // DEAL
+  const patrol={s:rng.s ^ 0x5054524c}; // PTRL
   const inhabitants:Foe[][]=rooms.map(()=>[]);
-  // 6. Contents.
-  const earlyItems=['cleaver','pot','vest'];
-  const placed = new Set<string>(earlyItems);
-  const lootFor = (level: number, bonus: number): string | null => {
-    const tier = Math.max(1, Math.min(4, Math.floor(level / config.levelsPerGearTier) + (level % config.levelsPerGearTier)*draw(rng,tables.tier) + bonus));
-    const options = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier === tier && !placed.has(i.id));
-    const fallback = Object.values(ITEMS).filter((i) => !i.giftTier && i.slot !== 'tool' && i.tier > 0 && i.tier <= tier && !placed.has(i.id));
-    const choice = options.length ? choose(rng, options) : fallback.length ? choose(rng, fallback) : null;
-    if (choice) placed.add(choice.id);
-    return choice ? choice.id : null;
-  };
-  const open = rooms.filter((room) => !room.entrance && !room.exit && !room.sealed && room.name!=='shaft');
-  for (const room of rooms) {
-    if (room.entrance || room.name==='shaft') continue;
-    if (room.exit) {
-      room.level = Math.max(BOSS.minLevel,Math.min(BOSS.maxLevel,config.maxLevel, room.level + 1));
-      inhabitants[room.id]! = [makeFoe(BOSS, room.level, 1,catalog)];
-      continue;
-    }
-    if (room.sealed) {
-      const item = lootFor(room.level, 1);
-      if (item) room.loot.push(item);
-      room.supplies = 2;
-      continue;
-    }
-    if (room.name==='store room') { room.supplies = config.campSupplies; continue; }
-    const roll = draw(rng,tables.start,room);
-    if (roll === 'find') {
-      const item = lootFor(room.level, 0);
-      if (item) room.loot.push(item);
-    } else if (roll === 'supplies') {
-      room.supplies = 2;
-    } else {
-      const kind=draw(rng,tables.enemy,room).kind;
-      const def=FOES.find(f=>f.kind===kind)!;
-      const count = room.level === 1 ? 1 : draw(rng,tables.size,room);
-      for (let i = 0; i < count; i++) inhabitants[room.id]!.push(makeFoe(def, room.level, count === 1 ? 1 : catalog.enemy.groupShare,catalog));
-      if (draw(rng,tables.bonusFind)) {
-        const item = lootFor(room.level, 0);
-        if (item) room.loot.push(item);
-      }
-      if (draw(rng,tables.bonusSupplies)) room.supplies = 1;
-    }
-  }
-  // The first rooms always hand over a weapon and some armour so the opening is not luck.
-  const early = open.filter((room) => room.depth <= 3).sort((a, b) => a.depth - b.depth);
-  for (const id of earlyItems) {
-    const room = early.find((r) => r.loot.length === 0) ?? choose(rng,early);
-    if (room) { room.loot.push(id); placed.add(id); }
+  const exit=rooms.find(r=>r.exit)!;
+  exit.level=Math.max(BOSS.minLevel,Math.min(BOSS.maxLevel,config.maxLevel,exit.level+1));
+  inhabitants[exit.id]=[makeFoe(BOSS,exit.level,1,catalog)];
+  const {open,enemies,report}=deal(contents,rooms,config);
+  for(const [id,{kind,count}] of enemies){
+    const def=FOES.find(f=>f.kind===kind)!;
+    for(let i=0;i<count;i++)inhabitants[id].push(makeFoe(def,rooms[id].level,count===1?1:catalog.enemy.groupShare,catalog));
   }
   // The pickaxe sits somewhere in the first half of the floor.
   const pickRooms = open.filter((room) => steps[room.id]<=gate/2);
@@ -98,14 +61,14 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
     const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
     const run = [room.id];
     if (behaviour === 'patrol') {
-      const length = draw(rng,tables.patrol);
+      const length = draw(patrol,tables.patrol);
       while (run.length < length) {
         const last = run[run.length - 1]!;
         const options = edges.filter(e => e.kind !== 'wall' && (e.a === last || e.b === last))
           .map(e => rooms[e.a === last ? e.b : e.a]!)
           .filter(r => !r.entrance && !r.exit && !r.sealed && !run.includes(r.id));
         if (!options.length) break;
-        run.push(choose(rng, options).id);
+        run.push(choose(patrol, options).id);
       }
     }
     groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
@@ -130,5 +93,5 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
       if (edge?.door) edge.door.state = 'open';
     }
   }
-  return { rooms, edges, groups, passages };
+  return { rooms, edges, groups, passages, deal:report };
 }

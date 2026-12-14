@@ -1,3 +1,8 @@
+export const floorBudget={
+  groups:[13,16],finds:[13,15],supplies:[14,18],carried:75,
+  near:['cleaver','pot','vest'],lootTable:'gear',enemyTable:'locals'
+};
+
 /** Tuning. Fixed numbers live here, never in state and never in the view. */
 export const RULES = {
   weights:{common:10,uncommon:4,rare:1.5,'very rare':.4,never:0},

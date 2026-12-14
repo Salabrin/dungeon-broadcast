@@ -77,6 +77,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
 );
 
 export interface FoeDef {
+  drops?:string;
   name?:string;
   art?:string;
   behaviour: 'sit' | 'patrol' | 'hunt';

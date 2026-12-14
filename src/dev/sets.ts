@@ -164,6 +164,10 @@ export function library(storage:StoragePort) {
       if(asNew)replaceRecord(draft,saved,s);
       if(s.category===2)target.foes.push(structuredClone(source.foes.at(-1)!));
       else target.items[id]=structuredClone(source.items[id]);
+      for(const c of [saved,draft]){
+        const table=s.category===2?c.enemyTables[0]:c.lootTables[0];
+        table.entries[id]=1;
+      }
       publish({...book,saved,draft});
       return copy;
     },

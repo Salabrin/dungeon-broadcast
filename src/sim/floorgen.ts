@@ -6,7 +6,7 @@ import {choose,draw} from './weighted';
 import type {Rng} from './rng';
 import type {Room,Edge,Passage} from './types';
 
-import {defaults,withCatalog,type FloorData} from './floorData';
+import {defaults,type FloorData} from './floorData';
 export const fits=(r:Room,k:Kind)=>width(r)>=k.width[0]*RULES.cell && width(r)<=k.width[1]*RULES.cell &&
   r.height!>=k.height[0] && r.height!<=k.height[1];
 function shuffled<T>(rng:Rng,items:T[]) {
@@ -269,7 +269,7 @@ export function generate(rng:Rng,c:FloorData,trace?:Trace) {
   if(c===defaults) console.error('Floor generation exhausted',seed,rejected);
   // Emergency geometry uses the game's settings, but references must still exist
   // in the run. An authored floor can have retired an item or an enemy.
-  const plain=attempt({s:1},c.catalog?{...withCatalog(defaults,c.catalog),kinds,pairs}:defaults,trace);
+  const plain=attempt({s:1},{...defaults,budget:c.budget,catalog:c.catalog,fill:{...defaults.fill,enemy:c.fill.enemy}},trace);
   if(typeof plain==='string') throw Error(plain);
   for(const r of plain.rooms) if(!r.entrance && !r.exit && !r.sealed && r.name!=='store room' && width(r)>4)
     {r.name=kinds.find(k=>k.fallback)!.name;if(trace) trace.why[r.id]={source:'fallback'};}

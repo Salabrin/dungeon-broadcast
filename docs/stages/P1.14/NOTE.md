@@ -104,7 +104,199 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
-Verdict: not played yet
+## Built
+
+**Part one only. Gate failed.** Catalog v3 adds weighted loot and enemy tables and per-enemy drop references. Versions 1 and 2 acquire unit-weight tables. The floor holds the ranges, carried percentage, guaranteed pieces and two table references. The seeded deal returns asked, placed, shortfall reasons, uncovered levels, tier draws and the disposition of each piece. Save version 17 replaces older runs. A tuned run keeps its own catalog and budget.
+
+The old room rolls live only in the historical test fixture. Minimal schema changes let the existing editor and tests read the new catalog and compile enemy overrides into tuned runs. New fields are hidden from the editor. The stage is **not ready for play review**.
+
+## Results
+
+### Part one · rules checkpoint (this commit)
+
+Base `7a272ea` with main's docs brought in at `d56f2d3`. No changes to bot policies, time limits, balance values, generation retry rules or test thresholds.
+
+| Check | Before | Part one |
+|---|---|---|
+| `npm test` | 492/492 in 32 files | 493/498 in 33 files. Two wall-clock timeouts and three player failures |
+| `npm run floors` | 200 seeds | 200 seeds, no emergency or forced fallback |
+| `npm run bot 30` | 180 runs, 159 wins | 180 runs, 154 wins |
+| `npm run build` | — | Passed |
+
+All six new tests passed. They cover two identical deals for each seed 1–200, accounting against real rooms, ownership, carry rounding and spill, capacity, extreme budgets, zero weights, empty and single-entry tables, missing levels, tier fallback, both older catalogs and snapshot isolation. In a tuned simulation on seed 121 the rat in room 5 carried plate from a private table while the floor table gave only belts. The kill preceded the drop. Session storage round-tripped the item, empty room, catalog and budget. This was a simulation and storage test.
+
+The two natural-play checks took 5.209 s and 32.419 s against limits of 5 and 30 s. Running `npm test -- tests/sim.test.ts` alone passed 12/12 in 27.29 s with those limits unchanged. Replaying just the three failing cases in `tests/walls.test.ts` reproduced all three. That is the remaining gate failure.
+
+A first implementation shared the placement stream with unrelated rolls. It finished 30/30 with careful, hands, tool and bold, 29/30 with builder (seed 6) and 10/30 with rush. Changing budgets also moved unrelated fixtures and search rolls. Separate named streams for the deal and patrols now keep the pickaxe, marks, container positions, pouch, search and draughts identical between zero and extreme budgets on all 200 seeds. This changed outcomes again, including more losses. All comparisons below use the retained implementation.
+
+### Census
+
+Same 200 seeds. A separate comparison against the old generator matched the plan, dimensions, walk length, retry reasons, room geometry, kinds, levels, depths, sealed flags and edge endpoints and kinds on each seed. Both had 18 floors with retries, 1.09 attempts per floor and 5,193 rooms. Figures exclude the gatekeeper. Eligible room shares pool occupied rooms over all eligible rooms in each size band.
+
+| Measure | Before | Part one |
+|---|---:|---:|
+| Groups | 14.865 (10–23) | 14.595 (13–16) |
+| Occupied, 21–23 rooms (26 floors) | 79.85% | 89.81% |
+| Occupied, 24–27 (127) | 76.23% | 78.48% |
+| Occupied, 28+ (47) | 80.30% | 66.29% |
+| Experience | 481.85 (288–906) | 481.24 (318–746) |
+| Equipment | 13.61 (7–19) | 14.01 (13–15) |
+| Carried / lying / sealed | 8.705 / 2.560 / 2.345 | 8.855 / 2.805 / 2.350 |
+| Guaranteed near / all pieces within depth 3 | 3 / 5.565 | 3 / 4.370 |
+| Copies after the first | 0 | 3.575 (1–8), on 200/200 |
+| Supplies | 16.105 (8–28) | 16.09 (14–18) |
+| Floors short | No floor budgets | 3 groups short across 3 floors |
+
+Placed **2,919 of 2,922 groups**, **2,802 of 2,802 finds** and **3,218 of 3,218 crates**. Seeds 4 and 13 had 15 eligible rooms for 16 groups. Seed 32 had 14 for 15. All three floors were kept. Of 1,732 free finds, 1,334 were carried after rounding per floor and spilling on two floors. Near-start counts overlap carried and lying. The older CLI's “Finds at opening” also includes the pickaxe and loose draughts.
+
+The smaller floors gained 41 groups across 26 floors, the middle band gained 53 across 127, and the largest lost 148 across 47. A fixed range compressed the spread in experience but left very different encounter densities. Repeats cost variety. Even with more pieces, distinct equipment fell from 13.61 to 10.435 per floor. Shield coverage fell from 87.5% to 40%. The automatic results cannot tell us whether that feels fair.
+
+<details><summary>Every aggregate row that moved in npm run floors. Values are coverage · mean · min · max · total. Coverage counts floors with at least one.</summary>
+
+| Measure | Before | Part one |
+|---|---:|---:|
+| Groups | 100.00% · 14.87 · 10 · 23 · 2973 | 100.00% · 14.60 · 13 · 16 · 2919 |
+| Enemies | 100.00% · 20.75 · 12 · 34 · 4150 | 100.00% · 20.60 · 16 · 26 · 4120 |
+| Experience | 100.00% · 481.85 · 288 · 906 · 96370 | 100.00% · 481.24 · 318 · 746 · 96248 |
+| Finds at opening | 100.00% · 19.50 · 12 · 29 · 3899 | 100.00% · 20.00 · 15 · 26 · 4000 |
+| Supplies | 100.00% · 16.11 · 8 · 28 · 3221 | 100.00% · 16.09 · 14 · 18 · 3218 |
+| rat | 90.50% · 2.65 · 0 · 9 · 530 | 85.00% · 2.33 · 0 · 7 · 466 |
+| squatter | 94.00% · 3.69 · 0 · 10 · 737 | 96.00% · 3.46 · 0 · 10 · 691 |
+| bat | 87.50% · 3.14 · 0 · 10 · 628 | 92.50% · 3.35 · 0 · 12 · 671 |
+| slime | 94.50% · 4.30 · 0 · 11 · 860 | 95.00% · 4.08 · 0 · 11 · 816 |
+| armour | 91.50% · 3.23 · 0 · 13 · 646 | 91.00% · 3.30 · 0 · 9 · 660 |
+| imp | 77.50% · 2.11 · 0 · 11 · 422 | 81.00% · 2.37 · 0 · 9 · 474 |
+| hound | 51.00% · 1.21 · 0 · 7 · 242 | 56.50% · 1.32 · 0 · 10 · 264 |
+| warden | 17.00% · 0.42 · 0 · 9 · 85 | 14.50% · 0.39 · 0 · 6 · 78 |
+| cleaver | 100.00% · 1.00 · 1 · 1 · 200 | 100.00% · 1.48 · 1 · 4 · 295 |
+| shovel | 67.00% · 0.67 · 0 · 1 · 134 | 45.00% · 0.59 · 0 · 3 · 118 |
+| fireaxe | 61.50% · 0.61 · 0 · 1 · 123 | 48.50% · 0.61 · 0 · 4 · 123 |
+| halberd | 30.50% · 0.30 · 0 · 1 · 61 | 27.00% · 0.34 · 0 · 4 · 69 |
+| pot | 100.00% · 1.00 · 1 · 1 · 200 | 100.00% · 1.50 · 1 · 4 · 299 |
+| lampcap | 61.00% · 0.61 · 0 · 1 · 122 | 54.50% · 0.73 · 0 · 4 · 147 |
+| colander | 53.50% · 0.54 · 0 · 1 · 107 | 49.50% · 0.60 · 0 · 4 · 120 |
+| vest | 100.00% · 1.00 · 1 · 1 · 200 | 100.00% · 1.45 · 1 · 4 · 289 |
+| apron | 65.00% · 0.65 · 0 · 1 · 130 | 56.00% · 0.71 · 0 · 5 · 143 |
+| plate | 59.50% · 0.59 · 0 · 1 · 119 | 43.50% · 0.60 · 0 · 3 · 120 |
+| boilersuit | 25.00% · 0.25 · 0 · 1 · 50 | 24.00% · 0.30 · 0 · 3 · 61 |
+| gloves | 90.50% · 0.91 · 0 · 1 · 181 | 35.00% · 0.47 · 0 · 3 · 93 |
+| mitts | 62.50% · 0.63 · 0 · 1 · 125 | 53.00% · 0.68 · 0 · 3 · 136 |
+| gauntlets | 51.50% · 0.52 · 0 · 1 · 103 | 49.00% · 0.59 · 0 · 2 · 119 |
+| shield | 87.50% · 0.88 · 0 · 1 · 175 | 40.00% · 0.49 · 0 · 3 · 99 |
+| trousers | 56.00% · 0.56 · 0 · 1 · 112 | 49.50% · 0.68 · 0 · 4 · 136 |
+| boots | 85.00% · 0.85 · 0 · 1 · 170 | 39.50% · 0.53 · 0 · 3 · 105 |
+| belt | 86.00% · 0.86 · 0 · 1 · 172 | 38.00% · 0.42 · 0 · 2 · 85 |
+| ring | 53.00% · 0.53 · 0 · 1 · 106 | 46.50% · 0.62 · 0 · 3 · 124 |
+| pendant | 66.00% · 0.66 · 0 · 1 · 132 | 45.00% · 0.60 · 0 · 3 · 121 |
+| health | 89.00% · 2.34 · 0 · 8 · 468 | 94.00% · 2.52 · 0 · 7 · 504 |
+| tonic | 94.00% · 2.54 · 0 · 7 · 509 | 92.00% · 2.47 · 0 · 7 · 494 |
+
+</details>
+
+### Automated players
+
+Each column shows finishes out of 30, mean minutes including unfinished runs, and **total** knockouts. The limit for `npm run bot 30` is 240 minutes. Means use the reported one-decimal seed times.
+
+| Player | Before | Part one |
+|---|---:|---:|
+| careful | 30 · 13.0 · 0 | 30 · 12.9 · 1 |
+| hands | 30 · 11.8 · 0 | 30 · 13.7 · 57 |
+| tool | 30 · 14.4 · 1 | 30 · 14.2 · 3 |
+| bold | 30 · 9.3 · 1 | 30 · 9.9 · 1 |
+| builder | 30 · 27.3 · 0 | 28 · 42.6 · 116 |
+| rush | 9 · 171.3 · 3923 | 6 · 200.8 · 5687 |
+
+<details><summary>All 180 pairs of runs, minutes/knockouts before → after. Lost means still unfinished at 240 minutes.</summary>
+
+| Seed | careful | hands | tool | bold | builder | rush |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8.3/0 → 17.2/0 | 8.3/0 → 14/0 | 8.3/0 → 18/0 | 7.4/0 → 15.8/0 | 20.6/0 → 31.3/0 | lost/10 → lost/254 |
+| 2 | 7.1/0 → 6.6/0 | 6.5/0 → 6.1/0 | 8.4/0 → 9.8/0 | 7/0 → 5.9/0 | 12.7/0 → 18.4/0 | 2.1/0 → 3.2/2 |
+| 3 | 8.5/0 → 7.3/0 | 8.5/0 → 8.2/0 | 13.4/0 → 11.1/0 | 5.8/0 → 7.7/0 | 12.4/0 → 14.8/1 | 3.6/0 → lost/396 |
+| 4 | 9.6/0 → 8.7/0 | 8.4/0 → 7.8/0 | 10.4/0 → 10.5/0 | 8.1/0 → 6.4/0 | 14.6/0 → 15.9/0 | lost/199 → lost/203 |
+| 5 | 13.1/0 → 15.4/0 | 11/0 → 14.9/1 | 13.9/0 → 13.9/0 | 9.3/0 → 9.4/0 | 38.8/0 → 27.1/0 | lost/130 → lost/233 |
+| 6 | 15.8/0 → 11.6/0 | 15.5/0 → 11.6/0 | 17.2/0 → 11.6/0 | 9.7/0 → 13.4/0 | 23.2/0 → lost/73 | lost/131 → lost/157 |
+| 7 | 14.8/0 → 14.9/0 | 13.1/0 → 13.5/0 | 14.3/0 → 14.8/0 | 10.8/0 → 10.4/0 | 23.8/0 → 22.3/0 | lost/252 → lost/188 |
+| 8 | 11.7/0 → 13.8/0 | 11.8/0 → 12.9/0 | 14.3/0 → 14.7/0 | 8.6/0 → 8.7/0 | 46.5/0 → 33.5/0 | lost/123 → lost/120 |
+| 9 | 12.9/0 → 16/0 | 10.1/0 → 13.5/0 | 13.1/0 → 16.8/0 | 6.2/0 → 9.1/0 | 48.3/0 → 31.6/0 | lost/125 → lost/126 |
+| 10 | 12/0 → 12.3/0 | 10.2/0 → 13.1/1 | 11.4/0 → 16.1/0 | 6.6/0 → 10.3/0 | 20.4/0 → 29.8/0 | 18.6/9 → lost/164 |
+| 11 | 13.4/0 → 13.2/0 | 12.8/0 → 14.2/0 | 14/0 → 15.2/0 | 6.5/0 → 9.7/0 | 28.9/0 → 22.2/0 | 11.7/9 → 6.9/5 |
+| 12 | 18/0 → 10.7/0 | 14.3/0 → 11.4/0 | 19.1/0 → 18.4/0 | 11.2/0 → 8.1/0 | 22.6/0 → 25.7/0 | lost/197 → lost/369 |
+| 13 | 11.9/0 → 10.6/1 | 11/0 → 10.6/1 | 15.2/0 → 12.8/0 | 11.8/0 → 11.6/0 | 28.5/0 → 24.5/1 | lost/293 → lost/329 |
+| 14 | 10.7/0 → 12.3/0 | 10.5/0 → 9.9/0 | 21/0 → 14.5/0 | 7.7/0 → 7.1/0 | 17.3/0 → 19/0 | lost/180 → lost/192 |
+| 15 | 13.5/0 → 12.6/0 | 11.8/0 → 11.3/0 | 14.6/0 → 13.5/0 | 8.9/0 → 10.6/0 | 26.9/0 → 34.8/0 | lost/158 → lost/248 |
+| 16 | 21.1/0 → 18.5/0 | 19.3/0 → 76.4/53 | 18.2/0 → 17.3/0 | 18.8/0 → 17/0 | 28.2/0 → 81/39 | lost/1 → lost/312 |
+| 17 | 12.6/0 → 14.2/0 | 11.2/0 → 13.3/0 | 13.2/0 → 14.9/0 | 7.7/0 → 11.3/0 | 20.1/0 → 23.4/0 | lost/254 → 3.2/1 |
+| 18 | 14.3/0 → 12.5/0 | 10.3/0 → 11.9/0 | 14.3/0 → 13.3/0 | 7.7/0 → 6.4/0 | 17.2/0 → 18.9/0 | lost/248 → lost/252 |
+| 19 | 11.8/0 → 13.2/0 | 11.9/0 → 9.8/0 | 12.4/0 → 12.5/0 | 11.7/0 → 9.4/0 | 24/0 → 23.7/0 | lost/172 → lost/172 |
+| 20 | 14.3/0 → 17.8/0 | 14.3/0 → 15/0 | 14.3/0 → 16.2/0 | 8.9/0 → 13/0 | 27.7/0 → 35.7/0 | lost/225 → lost/162 |
+| 21 | 15.1/0 → 11.7/0 | 12.6/0 → 11.9/0 | 13.3/0 → 15.8/0 | 12.9/1 → 8.7/0 | 37.4/0 → 37/0 | 13.9/9 → 5/1 |
+| 22 | 14.3/0 → 14.9/0 | 12/0 → 10.2/0 | 15.1/0 → 15.9/0 | 11.5/0 → 12.6/0 | 19.1/0 → lost/1 | lost/205 → lost/243 |
+| 23 | 16/0 → 15.3/0 | 15.6/0 → 11.8/0 | 15.1/0 → 12.6/0 | 10.9/0 → 8.6/0 | 39.9/0 → 25.1/0 | lost/230 → lost/193 |
+| 24 | 11.7/0 → 12.7/0 | 12.9/0 → 11.8/0 | 16.1/1 → 14.5/1 | 8.3/0 → 8.3/0 | 27.9/0 → 27/0 | 11.8/7 → lost/177 |
+| 25 | 14.8/0 → 9.8/0 | 12.5/0 → 11.3/1 | 17.8/0 → 13.4/1 | 9.2/0 → 9/0 | 47.7/0 → 35.1/0 | lost/215 → 5.8/1 |
+| 26 | 11.8/0 → 13/0 | 11.4/0 → 11/0 | 14.4/0 → 14.4/0 | 8.9/0 → 10.2/0 | 39.4/0 → 35.7/0 | 22.8/16 → lost/203 |
+| 27 | 13.6/0 → 13.4/0 | 8.6/0 → 10.9/0 | 18/0 → 14.2/1 | 8.3/0 → 7.7/0 | 29.5/0 → 29.8/0 | lost/201 → lost/205 |
+| 28 | 13/0 → 14.3/0 | 13/0 → 12/0 | 12.9/0 → 14.4/0 | 10/0 → 9.6/1 | 29/0 → 27.3/1 | 6.9/2 → lost/225 |
+| 29 | 14.3/0 → 10.5/0 | 16.4/0 → 10.9/0 | 15.6/0 → 12.8/0 | 9.4/0 → 10.8/0 | 24.6/0 → 27.1/0 | 6.4/2 → 238.8/306 |
+| 30 | 11.4/0 → 11.9/0 | 9/0 → 11.3/0 | 13.1/0 → 11.3/0 | 7.8/0 → 10.1/0 | 23.3/0 → 19.9/0 | lost/320 → lost/248 |
+
+</details>
+
+- **Builder 6** reached the gate at level 4 on a 21-room floor with 13 groups and 422 XP. It took 73 knockouts including 72 at the gatekeeper. Its final outfit included the cleaver, vest, boots, trousers and gauntlets. It failed both the 120-minute test and the 240-minute run.
+- **Builder 22** took one knockout, then stalled in room 16 at level 3 with no stamina, no supplies and no route to the only camp. Its only edge led to scouted room 17. The low-stamina policy kept trying to return to camp. It stayed idle throughout the last five minutes and never reached the gate.
+- **Hands 16** reached the gate at level 4 and took all 53 knockouts there. It won at 76.4 minutes, outside the existing 60-minute limit. Builder also needed 81 minutes on that floor.
+- **Rush** prioritizes forward movement without scouting or drinking. It lost three more runs overall. Seeds 3, 10, 24, 26 and 28 became losses. Seeds 17 and 25 became wins.
+
+Rush took repeated knockouts on all 24 unfinished seeds. On 4, 7, 8, 9, 14, 18, 19 and 27 it reached the gate. The other 16 never did. Even one win was marginal. Seed 29 finished at 238.8 minutes with 306 knockouts, compared with 6.4 minutes and two knockouts before.
+
+<details><summary>Rush losses by seed and main knockout location, before → after</summary>
+
+Each unfinished run was replayed with the same policy and half-second advances. The trace matched the original result and knockout count. Each cell gives the room accounting for the most knockouts and its count out of all knockouts. “Idle” means all 600 observations in the final five minutes were idle with no eligible target at the end. Room numbers are simulation indices for reproduction.
+
+| Seed | Before | Part one |
+|---:|---|---|
+| 1 | idle in room 17, no target | crawlspace 22 · 253/254 |
+| 3 | won | bunk room 16 · 396/396 |
+| 4 | gate hall 20 · 191/199 | gate hall 20 · 196/203 |
+| 5 | gate hall 25 · 129/130 | kitchen 20 · 160/233 |
+| 6 | plain room 14 · 129/131 | workshop 11 · 152/157 |
+| 7 | workshop 24 · 219/252 | gate hall 23 · 181/188 |
+| 8 | gate hall 23 · 119/123 | gate hall 23 · 117/120 |
+| 9 | gate hall 26 · 116/125 | gate hall 26 · 118/126 |
+| 10 | won | dining hall 24 · 132/164 |
+| 12 | bunk room 25 · 195/197 | plain room 3 · 368/369 |
+| 13 | cells 13 · 290/293 | plain room 16 · 180/329 |
+| 14 | gate hall 25 · 180/180 | gate hall 25 · 191/192 |
+| 15 | gate hall 29 · 154/158 | shaft 21 · 247/248 |
+| 16 | idle in room 12, no target | plain room 18 · 213/312 |
+| 17 | cistern 21 · 254/254 | won |
+| 18 | gate hall 26 · 246/248 | gate hall 26 · 250/252 |
+| 19 | gate hall 18 · 166/172 | gate hall 18 · 163/172 |
+| 20 | cells 16 · 224/225 | plain room 21 · 159/162 |
+| 22 | workshop 23 · 204/205 | workshop 23 · 241/243 |
+| 23 | plain room 19 · 229/230 | closet 21 · 187/193 |
+| 24 | won | plain room 16 · 169/177 |
+| 25 | plain room 17 · 215/215 | won |
+| 26 | won | plain room 17 · 201/203 |
+| 27 | gate hall 23 · 197/201 | gate hall 23 · 199/205 |
+| 28 | won | closet 16 · 224/225 |
+| 30 | guard post 19 · 250/320 | crawlspace 27 · 246/248 |
+
+</details>
+
+## Known wrong
+
+The stage stops at the gate. The brief allows reporting builder losses, but the existing wall checks require every seed to win. Neither the bot nor the checks were changed to resolve that conflict. Two timing checks remain sensitive to load.
+
+Items 6–18 are pending, including editor controls, table and Drops sheets, map and outline changes, census UI and CLI extensions, problems, old store and text migration, and the P1.13 follow-ups. The existing editor cannot exchange the new table data or explain retired rolls. Do not use this checkpoint to migrate director data. The full browser suite, viewport captures, live control checks, flag-off inspection and byte comparison around browser play belong to the unstarted second part and were not run.
+
+## Assumed by the builder
+
+- Sealed finds, the near list and sealed/store supplies take priority even if the requested budget is lower. Zero suppresses discretionary placements. Actual counts can exceed the request. Each guaranteed near piece uses a different room within depth three. A missing early slot is a shortfall. Store rooms remain eligible for loose and near pieces, as in the old open-room list.
+- Near guarantees choose explicit pieces regardless of table weights. Other carried pieces use the group's override. Empty tables consume the attempted slot and report a shortfall. No reroll can silently bypass an empty table. A missing enemy level removes that room from the eligible draw and is recorded.
+- “Common equipment” and “Floor inhabitants” are placeholder names. Weights run from 0 to 100, budgets from 0 to 120 and carried share is an integer percentage. Extra copies count every occurrence after the first.
+- First-generation catalog upgrades populate the two initial tables from eligible records. The compatibility path adds copied content to the initial table at weight one and removes deleted references. This does not implement the later saved-table workflow.
+- The made-item test now checks a weighted draw on seed 3 and explicitly reserves the made piece on seed 121 for its original room-5 walk, eight-second pickup, wear and attack checks. The new order reserves that room before free draws. Older catalog tests now distinguish the catalog version from the bumped save version.
+
+Verdict: gate failed. No director play or acceptance.

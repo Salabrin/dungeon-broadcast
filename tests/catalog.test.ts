@@ -90,6 +90,8 @@ it('keeps the authored catalog in an emergency building',()=>{
   const c=fresh();
   c.foes=c.foes.filter(f=>f.kind!=='rat');
   for(const id of Object.keys(c.items))if(!protection(id)&&id!==c.mara.weapon)delete c.items[id];
+  for(const t of c.lootTables)for(const id of Object.keys(t.entries))if(!c.items[id])delete t.entries[id];
+  delete c.enemyTables[0].entries.rat;
   const data=withCatalog(defaults,c);
   const impossible={...data,floor:{...data.floor}};
   Object.assign(impossible.floor,{minRooms:100});

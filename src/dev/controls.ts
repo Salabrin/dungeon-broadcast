@@ -72,7 +72,7 @@ export function mixRow([d,...limits]:Description[],label=d.row!,drawing=d.row!){
     ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field({...x,row:label})}</div>`).join('')}
   </div>`;
 }
-export const floorField=(d:Description)=>d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));
+export const floorField=(d:Description)=>!d.id.startsWith('budget.')&&d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));
 function fixedRows(){
   return defaults.kinds.filter(k=>k.weight===undefined).map(k=>{
     const limits=descriptions.filter(d=>d.row===k.name&&floorField(d));
@@ -82,7 +82,7 @@ function fixedRows(){
   }).join('');
 }
 export function controls(){
-  return [...sections()].filter(([name])=>name!==pairsGroup&&name!==kindsGroup).map(([name,rows])=>{
+  return [...sections()].filter(([name,rows])=>name!==pairsGroup&&name!==kindsGroup&&rows.some(r=>r.fields.some(floorField))).map(([name,rows])=>{
     const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
     if(name===mixGroup)return start+`<div id="mixList">
       <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>

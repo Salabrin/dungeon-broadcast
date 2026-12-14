@@ -88,6 +88,14 @@ export function apply(input:Changes,catalog?:Catalog) {
         }
       }
     }
+    // Carry legacy overrides through the run's frozen catalog too. Updating
+    // only the compiled rows would lose them when createGame rebuilds them.
+    const weights=Object.keys(changes).filter(id=>enemyKey(id));
+    if(weights.length){
+      catalog=structuredClone(catalog);
+      const table=catalog.enemyTables.find(t=>t.id===data.budget.enemyTable)!;
+      for(const id of weights)table.entries[enemyKey(id)!]=Number(changes[id]);
+    }
     data=withCatalog(data,catalog);
   }
   for(const [id,v] of Object.entries(changes)){
@@ -97,7 +105,7 @@ export function apply(input:Changes,catalog?:Catalog) {
       data=replace(data,['kinds',String(i),room[2]],v);
     }
     const key=enemyKey(id);
-    if(key){
+    if(key&&!catalog){
       const index=data.fill.enemy.findIndex(e=>e.give.kind===key);
       data=replace(data,['fill','enemy',String(index),'weight'],v);
     }

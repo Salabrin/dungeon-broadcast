@@ -47,10 +47,15 @@ export function removeRecord(c:Catalog,s:Sheet,replacement?:string){
       if(!replacement||c.items[replacement]?.slot!=='weapon')throw Error('Choose a replacement weapon for Mara');
       c.mara.weapon=replacement;
     }
+    for(const t of c.lootTables)delete t.entries[s.key];
     delete c.items[s.key];
   }else if(s.category===2){
     const other=c.foes.find(f=>f.kind===replacement);
     if(!other)throw Error('Choose another group enemy');
+    for(const t of c.enemyTables){
+      if(t.entries[s.key]&&!t.entries[other.kind])t.entries[other.kind]=1;
+      delete t.entries[s.key];
+    }
     c.foes=c.foes.filter(f=>f.kind!==s.key);
   }else throw Error('This sheet is unique.');
 }
