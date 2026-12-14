@@ -26,10 +26,12 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   const open=rooms.filter(r=>!r.entrance&&!r.exit&&!r.sealed&&r.name!=='shaft');
   const rolls:{table:string;tier:number;used:number}[]=[];
   const pieces:Find[]=[];
+  const copies=new Map<string,number>();
   const enemies=new Map<number,{kind:string;count:number;drops?:string}>();
   const tables=new Map(c.lootTables.map(t=>[t.id,lootRows(c,t)]));
   function place(r:Room,piece:string,table?:string){
     r.loot.push(piece);
+    copies.set(piece,(copies.get(piece)??0)+1);
     pieces.push({room:r.id,piece,place:r.sealed?'sealed':enemies.has(r.id)?'carried':'lying',near:!table,table});
     finds.placed++;
   }
@@ -40,7 +42,16 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
     const tier=Math.max(1,Math.min(4,Math.floor(r.level/per)+(r.level%per)*draw(rng,config.fill.tier)+Number(r.sealed)));
     const used=availableTier(rows,tier);
     rolls.push({table,tier,used});
-    if(used)place(r,draw(rng,rows.filter(x=>x.tier===used)),table);
+    if(!used)return;
+    const pool=rows.filter(x=>x.tier===used);
+    // Cancel factors common to the whole tier. This keeps even a single
+    // remaining choice drawable at very large divisors, without extra rolls.
+    const counts=pool.map(x=>copies.get(x.give)??0);
+    const least=Math.min(...counts);
+    const weighted=pool.map(({give,weight},i)=>({
+      give,weight:Math.max(Number.MIN_VALUE,weight/b.repeatDivisor**(counts[i]-least))
+    }));
+    place(r,draw(rng,weighted),table);
   }
   for(const r of rooms){
     if(r.sealed){roll(r);r.supplies=2;}
@@ -90,7 +101,7 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   }
   if(supplies.placed<supplies.asked)supplies.cause='Room for crates';
   const report={groups,finds,supplies,eligible:sites.length,covered,missingLevels:[...levels],pieces,rolls,
-    repeats:pieces.length-new Set(pieces.map(x=>x.piece)).size};
+    repeats:pieces.length-copies.size};
   return {report,enemies,open};
 }
 export type Deal=ReturnType<typeof deal>['report'];

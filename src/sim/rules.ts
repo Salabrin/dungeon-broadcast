@@ -1,5 +1,5 @@
 export const floorBudget={
-  groups:[13,16],finds:[13,15],supplies:[14,18],carried:75,
+  groups:[13,16],finds:[13,15],supplies:[14,18],carried:75,repeatDivisor:4,
   near:['cleaver','pot','vest'],lootTable:'gear',enemyTable:'locals'
 };
 

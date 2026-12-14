@@ -55,7 +55,9 @@ it('keeps or moves the selected type and explains a cleared selection',()=>{
 
 it('places every setting in exactly one section',()=>{
   const ids=[...sections().values()].flatMap(rows=>rows.flatMap(r=>r.fields.map(x=>x.id)));
-  assert.equal(ids.length,336);
+  assert.equal(ids.filter(id=>id!=='budget.repeatDivisor').length,336);
+  assert.equal(ids.filter(id=>id==='budget.repeatDivisor').length,1);
+  assert.equal(ids.length,337);
   assert.deepEqual(ids.sort(),descriptions.map(d=>d.id).sort());
 });
 

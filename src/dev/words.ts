@@ -74,6 +74,7 @@ d.plans.forEach(({give:p},i)=>{
 group='Budgets';
 for(const [key,label] of [['groups','Enemy groups'],['finds','Finds'],['supplies','Supplies']])
   for(let i=0;i<2;i++)add('budget.'+key+'.'+i,label+(i?' to':' from'),'Draw once for the whole floor.',120,0,1,'');
+add('budget.repeatDivisor','A piece already on the floor','Divide its weight again for every copy placed.',16,1,1,'');
 add('budget.carried','Carried by enemies','Share of remaining finds assigned to groups.',100,0,1,'%');
 group='Room contents';
 for(const [key,entries] of Object.entries(d.fill)) table('fill.',key,entries);

@@ -1,4 +1,5 @@
 import {it,expect,vi} from 'vitest';
+import {createHash} from 'node:crypto';
 import {deepStrictEqual} from 'node:assert';
 import {gameCatalog,checkCatalog,upgrade} from '../src/sim/catalog';
 import {generate} from '../src/sim/floorgen';
@@ -146,3 +147,39 @@ it('drops a private find on the last kill and keeps it and the run on reload',()
     expect(loaded.rooms[5].loot).toEqual([]);
   }finally{vi.unstubAllGlobals();}
 });
+
+it('replays every part-one floor and outgoing RNG exactly at divisor one',()=>{
+  // SHA-256 of [generated floor, outgoing RNG] in order at 027a743.
+  const hash=createHash('sha256'),data=config({repeatDivisor:1});
+  for(let s=1;s<=200;s++){
+    const rng={s};
+    hash.update(JSON.stringify([generate(rng,data),rng]));
+  }
+  expect(hash.digest('hex')).toBe('c2f4ab0a9fe2160b60cd02d08566833cbaf914d13da06bf058e5157020cbfb6d');
+},20000);
+
+it('favours variety across the whole floor, including sealed and near pieces, without excluding repeats',()=>{
+  const d=config(),huge=config({repeatDivisor:Number.MAX_SAFE_INTEGER});
+  expect(d.budget.repeatDivisor).toBe(4);
+  expect(()=>config({repeatDivisor:0})).toThrow('repeat divisor');
+  const c=structuredClone(gameCatalog);
+  c.lootTables[0].entries={belt:1};
+  const single=config({repeatDivisor:Number.MAX_SAFE_INTEGER,near:[]},c);
+  let copies=0;
+  for(let s=1;s<=200;s++){
+    copies+=generate({s},d).deal.repeats;
+    const seen=new Set<string>();
+    for(const p of generate({s},huge).deal.pieces){
+      if(!p.near&&seen.has(p.piece)){
+        const tier=gameCatalog.items[p.piece].tier;
+        expect(Object.keys(gameCatalog.lootTables[0].entries)
+          .filter(k=>gameCatalog.items[k].tier===tier).every(k=>seen.has(k))).toBe(true);
+      }
+      seen.add(p.piece);
+    }
+    const f=generate({s},single);
+    expect(f.deal.pieces.map(p=>p.piece)).toEqual(Array(f.deal.finds.asked).fill('belt'));
+  }
+  expect(copies/200).toBeGreaterThan(1.5);
+  expect(copies/200).toBeLessThan(2.3);
+},30000);
