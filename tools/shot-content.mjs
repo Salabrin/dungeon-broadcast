@@ -119,7 +119,7 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
     await click('#save');await type(num('reach'),10);await ready();
     await click('#copy');const rawText=await value('#exchange textarea');
-    assert.match(rawText,/catalog v1/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
+    assert.match(rawText,/catalog v2/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
     assert.match(rawText,/catalog.items.custom1 = .*"atk":19/);
     assert.doesNotMatch(rawText,/rat.reach/);
     await shot('text',null);await p.keyboard.press('Escape');await frames(p);

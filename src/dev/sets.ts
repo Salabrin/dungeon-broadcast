@@ -205,6 +205,10 @@ export function library(storage:StoragePort) {
         const f=read({...preset,name},next++,preset.changes,saved,draft);
         publish(migrateRooms({...book,types:[...book.types,f],active:f.id,saved,draft}));return;
       }
+      if(c&&!Object.keys(preset.changes).length){
+        if(different(c,book.saved))publish({...book,saved:c,draft:c});
+        return;
+      }
       if(!c||!different(c,book.saved))return create(name,preset.changes);
       const f=read({...preset,name},next++,preset.changes,c);
       publish({...book,types:[...book.types,f],active:f.id,saved:c,draft:c});

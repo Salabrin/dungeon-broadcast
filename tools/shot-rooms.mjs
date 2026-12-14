@@ -103,6 +103,18 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await click('[data-floor="1"]');await type('[data-id="mix.room2.weight"] input[type=number]',0);
     await click('#changed');assert.match(await text('#status'),/kitchen · Old words · No floor type uses/);
     await shot('problems',null);await click('#status button');await click('#undo');
+    await click('#copy');
+    const shared=(await value('#exchange textarea')).split('\n').filter((s,i)=>i<2||s.startsWith('catalog.'));
+    assert.ok(shared.some(s=>s.startsWith('catalog.rooms')&&s.includes('Galley')));
+    assert.ok(shared.some(s=>s.startsWith('catalog.pairs')));
+    await click('#exchange button');
+    const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('floor-workbench-v4')).saved);
+    const was=await saved();
+    await click('#paste');await p.focus('#exchange textarea');
+    await p.keyboard.sendCharacter([...shared,'catalog.mara.hp = 50'].join('\n'));
+    await click('#exchange .primary');
+    assert.deepEqual(await saved(),was);assert.match(await text('#message'),/floor types kept/);
+    await shot('content-only','.top');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

@@ -12,4 +12,4 @@ const {data}=apply(preset?.changes??{},preset?.catalog);
 const count=Number(args[0]??200);
 if(!Number.isInteger(count) || count<1) throw Error('Use a positive number of seeds');
 const floors=Array.from({length:count},(_,i)=>generate({s:i+1},data));
-console.log(report(measure(floors,data.catalog)));
+console.log(report(measure(floors,data.catalog),data.catalog));

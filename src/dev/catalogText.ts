@@ -1,5 +1,5 @@
 import {checkCatalog,gameCatalog,enemyById,type Catalog} from '../sim/catalog';
-import {records,removed,record,changed,isMade} from './libraryContent';
+import {different,records,removed,record,changed,isMade} from './libraryContent';
 import type {Sheet} from './navigation';
 
 const path=(s:Sheet)=>s.category===2?'foes.'+s.key:s.category===3?'items.'+s.key:s.key;
@@ -7,7 +7,9 @@ export function contentLines(c:Catalog){
   checkCatalog(c);
   const lines:string[]=[];
   const add=(id:string,value:unknown)=>lines.push('catalog.'+id+' = '+JSON.stringify(value));
-  for(const s of removed(c))add(path(s),null);
+  if(different(c.rooms,gameCatalog.rooms))add('rooms',c.rooms);
+  if(different(c.pairs,gameCatalog.pairs))add('pairs',c.pairs);
+  for(const s of removed(c))if(s.category!==1)add(path(s),null);
   for(const s of records(c)){
     if(s.category===1)continue;
     const r=record(c,s);
@@ -48,9 +50,17 @@ function read(c:Catalog,key:string,v:unknown){
     else c.foes.push(v as Catalog['boss']);
   }
 }
-export function importCatalog(lines:Map<string,unknown>){
+export function importCatalog(lines:Map<string,unknown>,version='1'){
   const c=structuredClone(gameCatalog);
-  for(const [key,value] of lines)read(c,key,value);
+  for(const [key,value] of lines){
+    if(version==='2'&&key==='catalog.rooms'){
+      const fields=Object.keys(gameCatalog.rooms[0]);
+      if(!Array.isArray(value)||value.some(r=>!r||Object.keys(r).some(k=>!fields.includes(k))))
+        throw Error('Bad room types');
+      c.rooms=value;
+    }else if(version==='2'&&key==='catalog.pairs')c.pairs=value as Catalog['pairs'];
+    else read(c,key,value);
+  }
   checkCatalog(c);
   return c;
 }

@@ -211,7 +211,7 @@ it('exchanges saved values by id, copies in full, deletions and draw order with 
   expect(target.content.items.cleaver.atk).toBe(19);
   const a=apply(book.current().changes,book.content).data,b=apply(target.current().changes,target.live).data;
   for(let seed=1;seed<=200;seed++)expect(JSON.stringify(generate({s:seed},b))).toBe(JSON.stringify(generate({s:seed},a)));
-  for(const bad of [raw.replace('catalog v1','catalog v2'),raw+'\ncatalog.items.__proto__.atk = 9',
+  for(const bad of [raw.replace('catalog v2','catalog v3'),raw+'\ncatalog.items.__proto__.atk = 9',
     raw+'\ncatalog.foes.rat.hp = 0',raw+'\ncatalog.items.missing.tier = 4',raw+'\ncatalog.items.cleaver.atk = 5']){
     expect(()=>target.importType('Bad',decode(bad))).toThrow();
     expect(target.content).toEqual(book.content);

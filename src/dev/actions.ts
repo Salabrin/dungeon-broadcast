@@ -92,9 +92,10 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     }else write();
   }
   button('copy').onclick=copy;
-  button('paste').onclick=()=>dialog(w.paste,`<p>A catalog replaces shared saved content and its drafts across all floor types if different. Undo restores them. Older floor-only text keeps the library.</p><textarea aria-label="${w.paste}" placeholder="${w.reading}"></textarea>`,w.create,()=>{
+  button('paste').onclick=()=>dialog(w.paste,`<p>A catalog replaces shared saved content and its drafts across all floor types if different. Undo restores them. Older floor-only text keeps the library. Content alone adds no floor type.</p><textarea aria-label="${w.paste}" placeholder="${w.reading}"></textarea>`,w.paste,()=>{
     const f=decode(box.querySelector('textarea')!.value);
     change(()=>book.importType(unique(f.name),f));hide();
+    if(f.catalog&&!Object.keys(f.changes).length)get('message').textContent='Shared content applied · floor types kept.';
   });
   function manage(s:Sheet,action:string){
     if(action===w.duplicate)return duplicate(s,false);

@@ -1,7 +1,7 @@
 import type {generateFloor} from '../sim/floorgen';
 import {packTables} from '../sim/plans';
 import {RULES} from '../sim/rules';
-import {gameCatalog} from '../sim/catalog';
+import {gameCatalog,roomName,type Catalog} from '../sim/catalog';
 
 
 type Floor=ReturnType<typeof generateFloor>;
@@ -63,13 +63,19 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
   return {count,summary,reasons,sections,first,plans};
 }
 
-export function report({count,summary:s,reasons,sections,first}:ReturnType<typeof measure>) {
+export function report({count,summary:s,reasons,sections,first}:ReturnType<typeof measure>,c?:Catalog) {
+  function display(key:string,index:number){
+    if(!c)return key;
+    if(index===2)return roomName(key,c);
+    if(index===3)return key.replace(/^(.+) \+ (.+) (\(.+\))$/,(_,a,b,v)=>roomName(a,c)+' + '+roomName(b,c)+' '+v);
+    return c.foes.find(f=>f.kind===key)?.name??c.items[key]?.name??key;
+  }
   const lines=['# Floor census · seeds 1–'+count+'\n',
     'Mean tries '+s.tries+'. Rebuilt '+s.rebuilt+'/'+count+'. Emergency floors '+s.emergency+'. Forced fallback '+s.fallback+'/'+s.boxes+' boxes ('+s.share+').\n'];
   for(const [reason,n] of Object.entries(reasons)) lines.push('- '+reason+' × '+n);
-  for(const {title,rows} of sections) {
+  for(const [index,{title,rows}] of sections.entries()) {
     lines.push('\n## '+title+'\n\n| Measure | Floors with ≥1 | Mean | Min | Max | Total |\n|---|---:|---:|---:|---:|---:|');
-    for(const [key,values] of Object.entries(rows)) lines.push('| '+[key,...values].join(' | ')+' |');
+    for(const [key,values] of Object.entries(rows)) lines.push('| '+[display(key,index),...values].join(' | ')+' |');
   }
   lines.push('\n## First floors\n\n| Seed | Plan | Steps wide | Storeys | Rooms | Walk to gate | Groups | XP | Tries |\n|---:|---|---:|---:|---:|---:|---:|---:|---:|');
   first.forEach((values,i)=>lines.push('| '+[i+1,...values].join(' | ')+' |'));

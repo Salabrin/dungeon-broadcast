@@ -136,3 +136,27 @@ it('lists unused types and distinguishes local layout conflicts from impossible 
   book.edit('mix.'+made.key+'.weight',0);
   expect(roomProblems(book)).toEqual([{id:made.key,message:'No floor type uses this room'}]);
 });
+import {encode} from '../src/dev/exchange';
+it('copies only saved room and rule values, including new ids, removed ids and draw order',()=>{
+  const {book}=setup(),made=book.duplicate(kitchen,'Galley');
+  book.deleteThing(ref(1,'closet'),'kitchen');
+  book.rule(made.key,'pantry',13);book.saveThing(made);
+  book.rule(made.key,'pantry',17);book.editThing(made,{name:'Draft'});
+  const text=encode(book.current(),'test',book.content);
+  expect(text).not.toContain('Draft');
+  const b=setup().book;
+  b.importType('Copied',decode(text));
+  expect(b.content).toEqual(book.content);
+  expect(census(apply(b.current().draft,b.live).data).map(f=>JSON.stringify(f)))
+    .toEqual(census(apply(book.current().changes,book.content).data).map(f=>JSON.stringify(f)));
+  expect(()=>decode(text+'\ncatalog.pairs = []')).toThrow();
+  expect(()=>decode(text.replace('catalog v2','catalog v1'))).toThrow();
+},15000);
+it('pastes a content-only catalog without making or switching floors and can undo',()=>{
+  const {book}=setup();
+  book.editThing(kitchen,{away:6});book.saveThing(kitchen);
+  const b=setup().book;
+  b.importType('Ignore',decode(encode(book.current(),'test',book.content)));
+  expect(b.types.length).toBe(1);expect(b.content).toEqual(book.content);
+  b.undo();expect(b.content).toEqual(gameCatalog);
+});
