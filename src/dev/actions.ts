@@ -157,7 +157,8 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const changes=book.types.flatMap(f=>Object.keys(f.draft).map(id=>({f,id})));
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
     const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,name,id:f.draft[mixId(name,"max")]===0?mixId(name,"max"):mixId(name)})));
-    const count=tiers.length+problems.length+absent.length+Number(!!book.problem);
+    const stale=book.types.flatMap(f=>(f.stale??[]).map(v=>f.name+' · no longer applies · '+v));
+    const count=stale.length+tiers.length+problems.length+absent.length+Number(!!book.problem);
     const total=rules.length+changes.length+contentCount+removed(book.live).length;
     button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${book.unsaved} thing${book.unsaved===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!n||!!count);
@@ -185,6 +186,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       return {line,add};
     }
     heading(count===1?t.problem:t.problems,count);if(book.problem)status.append(book.problem);
+    for(const issue of stale){const line=document.createElement('p');line.textContent=issue;status.append(line);}
     for(const {f,id,msg} of problems){
       const {line,add}=row(f,id);
       line.append(msg);

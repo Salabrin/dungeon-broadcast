@@ -1,3 +1,4 @@
+import {hasLocal,migrateRooms} from './roomMigration';
 import {mixId} from './mix';
 import {useOf,dropRoom,replaceUse} from './roomUse';
 import {ref} from './libraryContent';
@@ -12,11 +13,11 @@ import type {Setting} from './words';
 import {ui,sets} from './words';
 import type {Preset} from './exchange';
 
-export interface FloorType extends Preset {id:number; draft:Changes}
+export interface FloorType extends Preset {id:number; draft:Changes;stale?:string[]}
 export interface Book {types:FloorType[];active:number;saved:Catalog;draft:Catalog}
 const standard=():FloorType=>({name:ui.defaults,id:0,changes:{},draft:{}});
-const read=(s:Preset,id:number,draft=s.changes,c=gameCatalog,live=c):FloorType=>({
-  id,name:id?String(s.name):ui.defaults,changes:apply(s.changes,c).changes,draft:apply(draft,live).changes
+const read=(s:Preset & {stale?:string[]},id:number,draft=s.changes,c=gameCatalog,live=c):FloorType=>({
+  ...(s.stale?{stale:s.stale}:{}),id,name:id?String(s.name):ui.defaults,changes:apply(s.changes,c).changes,draft:apply(draft,live).changes
 });
 export const differences=(f:FloorType)=>[...new Set([...Object.keys(f.changes),...Object.keys(f.draft)])]
   .filter(k=>f.changes[k]!==f.draft[k]);
@@ -57,6 +58,10 @@ export function library(storage:StoragePort) {
         book={...book,types,active:types[old.index]?.id??0};
       }
     }
+    const migrated=migrateRooms(book);
+    if(migrated!==book){
+      validate(migrated);book=migrated;
+    }
   } catch(error) {problem=sets.bad+' '+(error as Error).message;}
   next=1+Math.max(...book.types.map(f=>f.id));
   function persist() {
@@ -64,7 +69,7 @@ export function library(storage:StoragePort) {
     try {
       storage.setItem(key,JSON.stringify({active:book.active,nextId,content:book.saved,
         contentRecovery:book.draft===book.saved?undefined:book.draft,
-        saved:book.types.map(({id,name,changes})=>({id,name,changes})),
+        saved:book.types.map(({id,name,changes,stale})=>({id,name,changes,stale})),
         recovery:Object.fromEntries(book.types.filter(preview).map(f=>[f.id,f.draft]))}));
       problem='';
     } catch {problem=sets.storage;}
@@ -93,14 +98,16 @@ export function library(storage:StoragePort) {
     const target=from.pop();if(!target) return;
     drag=undefined;to.push(book);book=target;persist();
   }
-  function publish(after:Book,gesture?:object){
+  function validate(after:Book){
     checkCatalog(after.saved);checkCatalog(after.draft);
     for(const f of after.types){
       apply(f.changes,after.saved);
       apply(f.draft,after.draft);
       apply(f.changes,after.draft);apply(f.draft,after.saved);
     }
-    commit(after,gesture);
+  }
+  function publish(after:Book,gesture?:object){
+    validate(after);commit(after,gesture);
   }
   function finish(s:Sheet,save:boolean){
     const key=save?'saved':'draft',target=structuredClone(book[key]);
@@ -192,6 +199,12 @@ export function library(storage:StoragePort) {
     discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
     importType(name:string,preset:Preset & {catalog?:Catalog}){
       const c=preset.catalog;
+      if(hasLocal({...preset,draft:preset.changes,id:next})){
+        const saved=c?{...c,rooms:book.saved.rooms,pairs:book.saved.pairs}:book.saved;
+        const draft=c?{...c,rooms:book.draft.rooms,pairs:book.draft.pairs}:book.draft;
+        const f=read({...preset,name},next++,preset.changes,saved,draft);
+        publish(migrateRooms({...book,types:[...book.types,f],active:f.id,saved,draft}));return;
+      }
       if(!c||!different(c,book.saved))return create(name,preset.changes);
       const f=read({...preset,name},next++,preset.changes,c);
       publish({...book,types:[...book.types,f],active:f.id,saved:c,draft:c});

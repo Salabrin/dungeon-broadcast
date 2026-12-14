@@ -94,6 +94,12 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     assert.equal(await p.$('[data-open="room1"]'),null);
     await click('#undo');assert.ok(await p.$('[data-open="room1"]'));
     await click('#closeDrawer');
+    await click('#paste');await p.type('#exchange textarea','Floor tuning · old\n"Old words"\nkinds.10.width.0 = 3\nkinds.3.deadEnd = false');
+    await click('#exchange .primary');await ready();
+    await click('#changed');assert.match(await text('#status'),/no longer applies.*deadEnd = false/);
+    await shot('legacy',null);await click('#status button');
+    await sheet('room2');assert.match(await text('#editing'),/kitchen · Old words/);
+    assert.equal(await value(min),'3');await shot('legacy-copy');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

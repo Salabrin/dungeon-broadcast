@@ -98,3 +98,32 @@ it('protects the six roles and redirects dependencies in both histories without 
     expect(data.pairs.some(([a,b])=>[a,b].includes('kitchen'))).toBe(false);
   }
 },15000);
+import {decode} from '../src/dev/exchange';
+import {gameCatalog} from '../src/sim/catalog';
+for(const [key,value] of [['kinds.10.width.0',3],['kinds.10.deadEnd',true],['pairs.0.2',11]] as const){
+  it('keeps the 200 casts in old stores and pasted text for '+key,()=>{
+    const changes={[key]:value};
+    const saved=[{name:'Standard floor',id:0,changes:{}},{name:'Old words',id:1,changes}];
+    const loaded=library({getItem:k=>k.endsWith('v4')?JSON.stringify({saved,active:1}):null,setItem(){}});
+    const pasted=setup().book;
+    pasted.importType('Old words',decode('Floor tuning · old\n"Old words"\n'+key+' = '+value));
+    const old=census(apply(changes).data);
+    for(const b of [loaded,pasted]){
+      expect(b.problem).toBe('');
+      expect(b.live.rooms.some(r=>r.name==='kitchen · Old words')).toBe(true);
+      const casts=census(apply(b.current().changes,b.live).data);
+      const aliases=new Map(b.live.rooms.filter(r=>r.id.startsWith('room')).map(r=>[r.id,r.art]));
+      casts.forEach((f,i)=>{
+        for(const r of f.rooms)r.name=aliases.get(r.name)??r.name;
+        expect(JSON.stringify(f)).toBe(JSON.stringify(old[i]));
+      });
+      expect(b.types[0].changes).toEqual({});
+      expect(roomById('kitchen',b.live)).toEqual(roomById('kitchen',gameCatalog));
+    }
+  },20000);
+}
+it('accounts for settings on code-owned roles that cannot become ordinary copies',()=>{
+  const {book,load}=setup();
+  book.importType('Legacy',decode('Floor tuning · old\n"Legacy"\nkinds.3.deadEnd = false'));
+  expect(load().current().stale).toEqual(['sealed room · kinds.3.deadEnd = false']);
+});

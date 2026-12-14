@@ -1,3 +1,4 @@
+import {localRoom} from './roomMigration';
 import {enemyKey} from './enemyWeights';
 import {gameCatalog,type Catalog} from '../sim/catalog';
 import {withCatalog} from '../sim/floorData';
@@ -11,6 +12,10 @@ export type Changes=Record<string,Setting>;
 export const byId=new Map(descriptions.map(d=>[d.id,d]));
 const madeMix=(id:string)=>/^mix\.(room\d+)\.(weight|min|max)$/.exec(id);
 export function description(id:string,c=gameCatalog){
+  if(/^kinds\.\d+\.(deadEnd|away)$/.test(id)&&!byId.has(id)){
+    const [,index,field]=id.split('.'),k=defaults.kinds[+index];
+    if(k)return {...byId.get(field==='deadEnd'?'kinds.3.deadEnd':'kinds.3.away')!,id,row:k.name};
+  }
   const room=madeMix(id);
   if(room){
     const [,key,field]=room;
@@ -66,7 +71,7 @@ export function apply(input:Changes,catalog?:Catalog) {
   if(catalog){
     // P1.12 per-floor placement overrides are positional. Preserve those exact
     // settings when resuming a previous run, including on its next floor.
-    const local=Object.keys(changes).filter(k=>/^kinds\.\d+\.(width|height|deadEnd|away)|^pairs\./.test(k));
+    const local=Object.keys(changes).filter(localRoom);
     if(local.length){
       catalog=structuredClone(catalog);
       for(const key of local){
