@@ -97,10 +97,11 @@ export function apply(input:Changes,catalog?:Catalog) {
       data=replace(data,['fill','enemy',String(index),'weight'],v);
     }
   }
+  const noFit:string[]=[];
   if(data!==defaults) {
-    checkFloorData(data);
+    checkFloorData(data,{},catalog&&!Object.keys(changes).some(localRoom)?noFit:undefined);
     const sample=generate({s:1},data);
     if(sample.emergency) throw Error(noFloor+' · '+sample.rejected.at(-1));
   }
-  return {changes,data};
+  return {changes,data,noFit};
 }

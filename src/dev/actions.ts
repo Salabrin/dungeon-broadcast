@@ -1,5 +1,5 @@
 import {roomProtection} from '../sim/roomTypes';
-import {useOf} from './roomUse';
+import {useOf,roomProblems} from './roomUse';
 import {beside,ruleChanges} from './neighbours';
 import {roomName} from '../sim/catalog';
 import {finds,type Floor} from './diagram';
@@ -158,7 +158,8 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
     const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,name,id:f.draft[mixId(name,"max")]===0?mixId(name,"max"):mixId(name)})));
     const stale=book.types.flatMap(f=>(f.stale??[]).map(v=>f.name+' · no longer applies · '+v));
-    const count=stale.length+tiers.length+problems.length+absent.length+Number(!!book.problem);
+    const rooms=roomProblems(book);
+    const count=rooms.length+stale.length+tiers.length+problems.length+absent.length+Number(!!book.problem);
     const total=rules.length+changes.length+contentCount+removed(book.live).length;
     button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${book.unsaved} thing${book.unsaved===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!n||!!count);
@@ -173,19 +174,26 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     function heading(title:string,n:number){
       const h=document.createElement('h3');h.textContent=title+' · '+n;status.append(h);
     }
+    const display=(d:NonNullable<ReturnType<typeof description>>)=>label(d.id.startsWith('mix.')?{...d,row:roomName(d.row!,book.live)}:d);
     function row(f:FloorType,id?:string){
       const line=document.createElement('div');line.className='wb-row';status.append(line);
       function add(text:string,fn:()=>void){
         const b=document.createElement('button');b.textContent=text;b.onclick=fn;line.append(b);return b;
       }
       const d=id?description(id,book.live):undefined;
-      add(f.name+(d?' · '+label(d):''),()=>{
+      add(f.name+(d?' · '+display(d):''),()=>{
         navigate({owner:f.id,selected:undefined,sheet:undefined,filter:d?.id.startsWith('mix.')?d.row:d?.label??'',total:-1,query:''});
         if(d) get('groups').querySelector(`[data-id="${d.id}"]`)?.scrollIntoView({block:'center'});
       });
       return {line,add};
     }
     heading(count===1?t.problem:t.problems,count);if(book.problem)status.append(book.problem);
+    for(const {id,message} of rooms){
+      const b=document.createElement('button');
+      b.textContent=roomName(id,book.live)+' · '+message;
+      b.onclick=()=>{hide();openSheet({category:1,key:id,level:1});};
+      status.append(b);
+    }
     for(const issue of stale){const line=document.createElement('p');line.textContent=issue;status.append(line);}
     for(const {f,id,msg} of problems){
       const {line,add}=row(f,id);
@@ -194,7 +202,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     }
     for(const {f,id,name} of absent){
       const {line}=row(f,id);
-      if(id.endsWith('.weight'))line.querySelector('button')!.textContent=f.name+' · '+name;
+      if(id.endsWith('.weight'))line.querySelector('button')!.textContent=f.name+' · '+roomName(name,book.live);
       line.append(t.missingRoom+(id.endsWith('.max')?' · At most 0':''));
     }
     for(const tier of tiers){const p=document.createElement('p');p.textContent='Tier '+tier+' has no gear left to find.';status.append(p);}
@@ -219,7 +227,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       add(t.save,()=>change(()=>book.save(f)));add(t.discard,()=>change(()=>book.discard(f)));
       for(const id of differences(f)){
         const detail=document.createElement('small');
-        detail.textContent=label(description(id,book.live)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
+        detail.textContent=display(description(id,book.live)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
       }
     }
     heading(t.different,total);rules.forEach(ruleRow);

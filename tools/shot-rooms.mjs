@@ -100,6 +100,9 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await shot('legacy',null);await click('#status button');
     await sheet('room2');assert.match(await text('#editing'),/kitchen · Old words/);
     assert.equal(await value(min),'3');await shot('legacy-copy');
+    await click('[data-floor="1"]');await type('[data-id="mix.room2.weight"] input[type=number]',0);
+    await click('#changed');assert.match(await text('#status'),/kitchen · Old words · No floor type uses/);
+    await shot('problems',null);await click('#status button');await click('#undo');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

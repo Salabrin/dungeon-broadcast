@@ -1,5 +1,5 @@
 import type {Library} from './sets';
-import {mix,mixId,gameWeight} from './mix';
+import {useOf} from './roomUse';
 import {defaults,type FloorData} from '../sim/floorData';
 import {generate} from '../sim/floorgen';
 import {measure} from './measure';
@@ -48,8 +48,8 @@ export type Metrics={appearances:Map<string,number>;plans:string[];rooms:Figures
 export function census(book:Library,notify:()=>void){
   let missed=new WeakMap<Changes,string[]>();
   function record(draft:Changes,figures:Figures){
-    const missing=[...mix.keys()].filter(name=>figures.sections[2].rows[name]&&
-      Number(draft[mixId(name)]??gameWeight(name))>0&&figures.sections[2].rows[name][4]===0);
+    const missing=book.live.rooms.map(r=>r.id).filter(name=>figures.sections[2].rows[name]&&
+      useOf(draft,name).weight>0&&figures.sections[2].rows[name][4]===0);
     missed.set(draft,missing);
     if(missing.length)notify();
   }

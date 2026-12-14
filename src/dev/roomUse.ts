@@ -1,3 +1,5 @@
+import {apply} from './tuning';
+import type {Library} from './sets';
 import {roomProtection} from '../sim/roomTypes';
 import type {Catalog} from '../sim/catalog';
 import {beside,ruleKey} from './neighbours';
@@ -39,4 +41,21 @@ export function replaceUse(input:Changes,id:string,to?:string){
     }else if(useOf(input,to).hi===0)delete result[mixId(to,'max')];
   }
   return result;
+}
+const cache=new WeakMap<Changes,{c:Catalog,ids:string[]}>();
+export function roomProblems(book:Library){
+  const problems:{id:string,message:string}[]=[];
+  for(const f of book.types){
+    const c=book.live;
+    let row=cache.get(f.draft);
+    if(row?.c!==c){
+      row={c,ids:apply(f.draft,c).noFit};
+      cache.set(f.draft,row);
+    }
+    for(const id of row.ids)if(useOf(f.draft,id).used)
+      problems.push({id,message:'Fits no box on '+f.name});
+  }
+  for(const {id} of book.live.rooms)if(!book.types.some(f=>useOf(f.draft,id).used))
+    problems.push({id,message:'No floor type uses this room'});
+  return problems;
 }

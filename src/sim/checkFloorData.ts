@@ -15,7 +15,7 @@ function checkTable(label:string,t:Table<unknown>,data:Kind[],c:typeof defaults)
       throw Error(label+' empty at level '+level+', depth '+depth+', '+k.name);
   }
 }
-export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<unknown>>={}) {
+export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<unknown>>={},noFit?:string[]) {
   const {kinds:data,pairs:rules,plans,pack:packTables,fill:fillTables,floor}=c;
   for(const [lo,hi] of [['minRooms','maxRooms'],['minWidth','maxWidth'],['minDepth','maxDepth']] as const)
     if(floor[lo]>floor[hi]) throw Error('floor.'+lo+' exceeds '+hi);
@@ -32,7 +32,11 @@ export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<un
   for(const {give:p} of plans) for(const [name,t] of Object.entries(p))
     if(typeof t!=='string') checkTable(p.name+'.'+name,t,data,c);
   data.forEach((k,i)=>{
-    if(!fitsPlan(k,plans))throw Error('kinds['+i+'] '+k.name+' fits no box');
+    if(!fitsPlan(k,plans)){
+      // Editors collect floor-specific incompatibilities after catalog validation.
+      if(!noFit)throw Error('kinds['+i+'] '+k.name+' fits no box');
+      noFit.push(k.name);
+    }
     if(k.weight!==undefined && !(value(k.weight)>=0)) throw Error('kinds['+i+'] '+k.name+' weight');
     if(k.min && ((k.away??0)>=floor.maxRooms || k.min>floor.maxRooms || k.min>(k.max??Infinity)))
       throw Error('kinds['+i+'] cannot place '+k.name);

@@ -127,3 +127,12 @@ it('accounts for settings on code-owned roles that cannot become ordinary copies
   book.importType('Legacy',decode('Floor tuning · old\n"Legacy"\nkinds.3.deadEnd = false'));
   expect(load().current().stale).toEqual(['sealed room · kinds.3.deadEnd = false']);
 });
+import {roomProblems} from '../src/dev/roomUse';
+it('lists unused types and distinguishes local layout conflicts from impossible catalog sizes',()=>{
+  const {book}=setup(),made=book.duplicate(kitchen,'Wide');
+  book.editThing(made,{width:[6,6]});
+  for(let i=0;i<4;i++)book.edit('plans.'+i+'.give.widths.4.weight',0);
+  expect(roomProblems(book)).toContainEqual({id:made.key,message:'Fits no box on Standard floor'});
+  book.edit('mix.'+made.key+'.weight',0);
+  expect(roomProblems(book)).toEqual([{id:made.key,message:'No floor type uses this room'}]);
+});
