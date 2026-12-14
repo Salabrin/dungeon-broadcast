@@ -1,3 +1,4 @@
+import {checkEdit} from './contentFields';
 import {hasLocal,migrateRooms} from './roomMigration';
 import {mixId} from './mix';
 import {useOf,dropRoom,replaceUse} from './roomUse';
@@ -130,6 +131,8 @@ export function library(storage:StoragePort) {
       if(ruleChanges(draft,book.draft).length)publish({...book,draft});
     },
     editThing(s:Sheet,patch:object,gesture?:object){
+      checkEdit(book.draft,s,patch);
+      if(s.category===1&&'name' in patch)nameCheck(String(patch.name),s);
       const draft=structuredClone(book.draft);
       Object.assign(record(draft,s),patch);
       if(changed(draft,book.draft,s).length)publish({...book,draft},gesture);

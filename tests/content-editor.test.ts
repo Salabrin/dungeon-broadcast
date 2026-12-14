@@ -232,3 +232,12 @@ it('sorts both tables at each column without touching the draw order',()=>{
   expect(JSON.stringify(c)).toEqual(source);
   expect(sample()).toEqual(original);
 },20000);
+it('refuses values above the new field ranges or between steps without publishing a draft',()=>{
+  const {book}=setup();
+  for(const [s,patch] of [[cleaver,{atk:51}],[ref(2,'rat'),{hp:5.01}],[ref(2,'rat'),{atk:.125}],
+    [ref(4,'mara'),{supplies:31}],[ref(5,'enemy'),{xpStep:101}]] as const){
+    const live=book.live;
+    expect(()=>book.editThing(s,patch)).toThrow('in steps of');
+    expect(book.live).toBe(live);expect(book.unsaved).toBe(0);
+  }
+});

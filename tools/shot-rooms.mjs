@@ -35,6 +35,8 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await shot('sheet');assert.match(await text('#viewing'),/^Sample/);
     await p.select('[data-size="width"]','4');assert.match(await text('#roomMap'),/16 steps/);
     await shot('sample','#roomMap');
+    await type('#roomTitle','Cookhouse');assert.match(await text('#editing'),/Cookhouse/);
+    await click('#discard');assert.equal(await value('#roomTitle'),'kitchen');
     const min='input[type=number][data-bound=width][data-end="0"]';
     await type(min,3);await ready();assert.equal(await value(min),'3');
     await shot('size-draft');await click('#undo');assert.equal(await value(min),'2');

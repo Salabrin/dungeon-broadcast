@@ -11,12 +11,12 @@ import {icon} from './icons';
 import {esc} from './frame';
 
 function scale(r:RoomType){
-  const w=r.width[1]*4,h=r.height[1]*2;
+  const w=r.width[1]*4,h=r.height[1]*4;
   return `<div class="sizes"><svg viewBox="-1 -1 ${w+2} ${h+2}" aria-label="Bounds to scale">
-    <defs><pattern id="units" width="4" height="2" patternUnits="userSpaceOnUse"><path d="M0 2V0H4" stroke="#607086" stroke-width=".1" fill="none"/></pattern></defs>
+    <defs><pattern id="units" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4V0H4" stroke="#607086" stroke-width=".1" fill="none"/></pattern></defs>
     <rect width="${w}" height="${h}" fill="url(#units)" stroke="#99caf9" stroke-width=".18"/>
-    <rect width="${r.width[0]*4}" y="${h-r.height[0]*2}" height="${r.height[0]*2}" fill="#ffc35b33" stroke="#ffc35b" stroke-width=".18"/>
-    </svg><div><b>Min · ${r.width[0]*4} × ${r.height[0]/2}</b><br>Max · ${w} × ${h/2}<br><small>steps × storeys</small></div></div>`;
+    <rect width="${r.width[0]*4}" y="${h-r.height[0]*4}" height="${r.height[0]*4}" fill="#ffc35b33" stroke="#ffc35b" stroke-width=".18"/>
+    </svg><div><b>Min · ${r.width[0]*4} × ${r.height[0]/2}</b><br>Max · ${w} × ${h/8}<br><small>steps × storeys</small></div></div>`;
 }
 function range(r:RoomType,k:'width'|'height'){
   const max=k==='width'?6:12;
@@ -36,7 +36,8 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
     const r=roomById(key,book.live)!;
     const rooms=floor.rooms.filter(x=>x.name===key);
     host.innerHTML=`<div class="thingHead"><div class="portrait">${icon(r.art)}</div><h2>${esc(r.name)}</h2><button data-close>Close</button></div>
-      <label>Drawing <select id="drawing">${originalRooms.map(k=>`<option value="${k.id}" ${r.art===k.id?'selected':''}>${k.name}</option>`).join('')}</select></label>
+      <div class="wb-row"><label>Name <input id="roomTitle" maxlength="100" value="${esc(r.name)}"></label>
+      <label>Drawing <select id="drawing">${originalRooms.map(k=>`<option value="${k.id}" ${r.art===k.id?'selected':''}>${k.name}</option>`).join('')}</select></label></div>
       <h3>Size</h3>${scale(r)}${range(r,'width')}${range(r,'height')}
       <h3>Placement</h3>
       ${key==='shaft'?'<p>Placed in the shaft of the building.</p>':`<div class="wb-row">Only at a dead end <button id="deadEnd" role="switch" aria-checked="${r.deadEnd}">${r.deadEnd?'Yes':'No'}</button></div>
@@ -62,6 +63,9 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       const values=[...r[k]];values[Number(el.dataset.end)]=el.valueAsNumber;
       edit({[k]:values});
     });
+    const name=one<HTMLInputElement>('#roomTitle');
+    name.onchange=()=>edit({name:name.value.trim()});
+    name.onkeydown=ev=>{if(ev.key==='Enter')name.blur();};
     const drawing=one<HTMLSelectElement>('#drawing');
     drawing.onchange=()=>edit({art:drawing.value});
     const toggle=one('#deadEnd'),away=one<HTMLInputElement>('#away');

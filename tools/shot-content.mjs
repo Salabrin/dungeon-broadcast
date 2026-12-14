@@ -39,6 +39,10 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await click('#past');
     await openSheet(3,'Rusty cleaver');await ready();
     await shot('equipment');
+    await type(num('atk'),51);
+    assert.equal(await value(num('atk')),'3');
+    assert.match(await text('.fieldError'),/Refused.*0–50/);
+    await shot('refused');
     await click('[data-cell="1,0"]');assert.match(await text('.shapeError'),/connected/);
     assert.equal(await p.$eval('[data-cell="1,0"]',e=>e.getAttribute('aria-pressed')),'true');
     await shot('split');

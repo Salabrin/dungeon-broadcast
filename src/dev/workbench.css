@@ -278,3 +278,6 @@
 #workbench .roomBox [data-way]{border:2px solid var(--blue);width:30px;border-radius:50%;padding:0;color:white;font-weight:bold}
 #workbench #roomMap [data-way] b{color:var(--blue)}
 #workbench .roomFacts{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--edge);padding:10px 0;color:var(--muted);font-size:13px}
+#workbench .fieldError{color:#ffb497;flex-basis:100%}
+#workbench input[aria-invalid=true]{border-color:#ff9463}
+#workbench #roomTitle{max-width:160px}

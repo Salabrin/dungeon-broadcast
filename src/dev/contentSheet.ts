@@ -25,7 +25,7 @@ function control(f:Field,dirty:boolean,c:Library['live']){
   const mark=dirty?'modified':'';
   const widget=f.options?`<select ${props}>${options(f.options,String(value),f.key==='weapon'?k=>itemName(k,c):undefined)}</select>`:
     typeof value==='boolean'?`<button ${props} role="switch" aria-checked="${value}">${value?'Yes':'No'}</button>`:
-    f.slider?`<input type="range" ${props} ${bounds.replace(`max="${hi}"`,`max="${Math.min(hi,Math.max(5,Number(value)))}"`)}>${number}`:
+    f.slider?`<input type="range" ${props} ${bounds}>${number}`:
     `<span><button aria-label="Decrease ${label}" data-field="${key}" data-step="-1">−</button>${number}<button aria-label="Increase ${label}" data-field="${key}" data-step="1">+</button></span>`;
   return `<label class="${mark} ${f.slider||key==='weapon'?'thingWide':''}">${label}${widget}</label>`;
 }
@@ -38,7 +38,7 @@ function shapeGrid(shape:Cell[],problem:string){
     }).join('')+'</div><div><div class="shapeError">'+esc(problem)+'</div><small>Press a cell to add or remove it. Keep one connected shape within the pack.</small></div></div>';
 }
 export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void){
-  let current:Sheet,problem='',shapeError=false;
+  let current:Sheet,problem='',fieldError='',shapeError=false;
   function metrics(m?:Metrics){
     const line=host.querySelector('output');
     if(line&&current)line.textContent=m?(m.appearances.get(current.key)??0)+' of 200 floors':'Counting…';
@@ -83,21 +83,27 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       ${item&&!canCopy(c,s)?'<small>Fixed find · no gear tier for a copy</small>':''}
       <div class="wb-row">${lines||foe?'Level':'Merge level'} <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
       <div class="stats">${stats}</div>
-      <div id="sheetError" role="alert">${shapeError?'':esc(problem)}</div>
+      <div id="sheetError" role="alert">${shapeError||fieldError?'':esc(problem)}</div>
       <div class="thingFields">${controls}</div>
       ${lines?progression:`${foe?'':shapeGrid(item.shape,shapeError?problem:'')}
       <h3>Where it turns up</h3><output></output><small> · ${foe?'at home on this floor':'on arrival or hidden in a room'}</small>
       <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${esc(roomName(r.name,c))} #${r.id+1}</button>`).join('')||'none'}</div>`}`;
     host.innerHTML=markup;
     if(foe)drawEnemy(host.querySelector('canvas')!,foe.art??key);
-    if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});
+    const bad=problem&&fieldError?host.querySelector('[data-field="'+fieldError+'"]')?.closest('label'):undefined;
+    if(bad){
+      const line=document.createElement('small');
+      line.className='fieldError';line.role='alert';line.textContent=problem;bad.append(line);
+      bad.querySelector('input[type=number]')?.setAttribute('aria-invalid','true');
+      bad.scrollIntoView({block:'nearest'});
+    }else if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});
     const choose=host.querySelector<HTMLSelectElement>('#sheetLevel')!;
     choose.onchange=()=>{s.level=Number(choose.value);change(()=>{});host.querySelector<HTMLSelectElement>('#sheetLevel')!.focus({preventScroll:true});};
     host.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>select(-1);
     host.querySelectorAll<HTMLButtonElement>('[data-where]').forEach(b=>b.onclick=()=>select(Number(b.dataset.where)));
     function update(patch:object){
-      try{problem='';shapeError='shape' in patch;change(()=>book.editThing(s,patch));}
-      catch(err){problem='Refused · '+(err as Error).message;change(()=>{});}
+      try{fieldError=problem='';shapeError='shape' in patch;change(()=>book.editThing(s,patch));}
+      catch(err){fieldError=shapeError?'':Object.keys(patch)[0];problem='Refused · '+(err as Error).message.replace(/custom\d+/g,id=>c.items[id]?itemName(id,c):enemyById(id,c)?.name??id);change(()=>{});}
     }
     host.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(b=>b.onclick=()=>{
       const [x,y]=b.dataset.cell!.split(',').map(Number);
