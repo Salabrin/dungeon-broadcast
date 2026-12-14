@@ -112,7 +112,7 @@ The old room rolls live only in the historical test fixture. Minimal schema chan
 
 ## Results
 
-### Part one · rules checkpoint (this commit)
+### Part one · `c2d8444`
 
 Base `7a272ea` with main's docs brought in at `d56f2d3`. No changes to bot policies, time limits, balance values, generation retry rules or test thresholds.
 
