@@ -205,7 +205,12 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     if (!here.camp && h.supplies >= RULES.campSupplies && dist(s, nearestCamp.id) >= 4 && tryCamp(s,here)) {
       return;
     }
-    if (!here.camp) issue(s, { type: 'go', room: nearestCamp.id });
+    if (!here.camp && issue(s, { type: 'go', room: nearestCamp.id }) === 'noRoute') {
+      // An empty room can be a legal destination before it is clear for transit.
+      const next = s.rooms.filter(r => r.knowledge === 'scouted' && !r.memory.present &&
+        !check(s, {type:'go', room:r.id})).sort((a,b) => dist(s,a.id)-dist(s,b.id))[0];
+      if (next) issue(s, {type:'go', room:next.id});
+    }
     return;
   }
   if (policy !== 'builder' && shapeFloor(s,policy)) return;

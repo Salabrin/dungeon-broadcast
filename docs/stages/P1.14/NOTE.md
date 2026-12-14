@@ -300,3 +300,18 @@ Items 6–18 are pending, including editor controls, table and Drops sheets, map
 - The made-item test now checks a weighted draw on seed 3 and explicitly reserves the made piece on seed 121 for its original room-5 walk, eight-second pickup, wear and attack checks. The new order reserves that room before free draws. Older catalog tests now distinguish the catalog version from the bumped save version.
 
 Verdict: gate failed. No director play or acceptance.
+
+### Fix 1 · player only
+
+Compared `npm run bot 30` on `027a743` and after changing only the low branch of `chooseCareful`. Each cell gives wins, mean minutes (including timeouts), and total knockouts. The baseline rerun matched the previous gate output byte for byte.
+
+| Player | Before | Player fix |
+|---|---:|---:|
+| careful | 30/30 · 12.9 · 1 | 30/30 · 12.9 · 1 |
+| hands | 30/30 · 13.7 · 57 | 30/30 · 13.7 · 57 |
+| tool | 30/30 · 14.2 · 3 | 30/30 · 14.2 · 3 |
+| builder | 28/30 · 42.6 · 116 | 29/30 · 35.5 · 116 |
+| bold | 30/30 · 9.9 · 1 | 30/30 · 9.9 · 1 |
+| rush | 6/30 · 200.8 · 5687 | 6/30 · 200.8 · 5687 |
+
+Only builder on seed 22 changed its run result. It cleared the scouted empty room and reached the gate at level 4, winning in 27.7 minutes with one knockout instead of standing still until 240 minutes. Builder still lost seed 6. Hands still took 76.4 minutes on seed 16. Rush retained the same 24 losses. The corridor test failed before the edit and passed afterwards. It also checks that a merely detected or occupied room is avoided. No game or loot rule changed in this commit.
