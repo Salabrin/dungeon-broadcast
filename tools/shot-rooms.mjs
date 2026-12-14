@@ -37,6 +37,15 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await type(min,3);await ready();assert.equal(await value(min),'3');
     await shot('size-draft');await click('#undo');assert.equal(await value(min),'2');
     await click('#redo');await click('#discard');
+    const scroll=async s=>{await p.$eval(s,e=>e.scrollIntoView({block:'center'}));await frames(p);};
+    await click('#newRule');await p.type('#ruleList input','closet');await click('[data-pair="closet"]');
+    const rule=id=>'[data-rule="'+id+'"]';
+    await scroll(rule('closet'));await shot('rule-added',null);
+    await sheet('closet');await scroll(rule('kitchen'));
+    assert.match(await text('#changed'),/1 thing unsaved/);await shot('rule-reverse',null);
+    await click(rule('kitchen')+' button');assert.equal(await p.$(rule('kitchen')),null);
+    await scroll('#newRule');await shot('rule-removed',null);
+    await sheet('kitchen');assert.equal(await p.$(rule('closet')),null);await scroll('#newRule');await shot('rule-gone',null);
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

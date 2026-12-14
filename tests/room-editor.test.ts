@@ -28,3 +28,17 @@ it('measures each size and placement edit on the same 200 seeds and refuses an i
   book.saveThing(kitchen);expect(book.pending).toHaveLength(0);
   book.undo();expect(book.pending).toHaveLength(1);book.redo();expect(book.pending).toHaveLength(0);
 },30000);
+it('owns each undirected rule once across both sheets, reload and Save',()=>{
+  const {book,load}=setup();
+  const before=census(apply({},book.live).data);
+  book.rule('kitchen','closet',0);
+  expect(load().unsaved).toBe(1);
+  const after=census(apply({},book.live).data);
+  const joins=(a:typeof after)=>a.flatMap(f=>f.edges.filter(e=>[f.rooms[e.a].name,f.rooms[e.b].name].sort().join()==='closet,kitchen')).length;
+  expect(joins(before)).toBeGreaterThan(0);expect(joins(after)).toBe(0);
+  book.saveThing(ref(1,'closet'));expect(book.unsaved).toBe(0);
+  book.rule('closet','kitchen',6);expect(book.unsaved).toBe(1);
+  book.discardThing(kitchen);expect(book.unsaved).toBe(0);
+  book.rule('closet','kitchen');book.saveThing(kitchen);
+  expect(book.content.pairs).toHaveLength(9);
+},15000);

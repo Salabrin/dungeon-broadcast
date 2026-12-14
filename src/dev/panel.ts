@@ -5,7 +5,7 @@ import {field as fieldMarkup,controls,reason,related,weightGroup,label} from './
 import {get,input,button,esc} from './frame';
 import {description,original} from './tuning';
 import type {Library} from './sets';
-import {descriptions,mixGroup,editor as t,ui,type Setting} from './words';
+import {descriptions,mixGroup,pairsGroup,editor as t,ui,type Setting} from './words';
 import {inspect,type Floor} from './diagram';
 import type {Trace} from '../sim/floorgen';
 import type {Place,Sheet} from './navigation';
@@ -91,7 +91,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   const slots=descriptions.filter(d=>d.id.startsWith('enemy.'));
   const rows=slots.map(d=>groups.querySelector(`[data-id="${d.id}"]`)!.closest('.setting')!);
   rows[0].before(anchor);rows.forEach(r=>r.remove());
-  const fixed=descriptions.filter(d=>!slots.includes(d)).map(bind);
+  const fixed=descriptions.filter(d=>d.group!==pairsGroup&&!slots.includes(d)).map(bind);
   let fields=fixed,signature='';
   function enemyRows(){
     const next=JSON.stringify(book.live.foes.map(f=>[f.kind,f.name]));

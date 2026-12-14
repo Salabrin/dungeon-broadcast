@@ -1,3 +1,5 @@
+import {ruleChanges} from './neighbours';
+import {roomName} from '../sim/catalog';
 import {finds,type Floor} from './diagram';
 import {enemyWeight} from './enemyWeights';
 import {removed,changed,records,editable,title} from './libraryContent';
@@ -73,9 +75,9 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
   button('saveAs').onclick=()=>{const s=currentSheet();if(editable(s))duplicate(s);else named(t.saveAs);};
   function copy(){
     const f=book.current(),raw=encode(saved(f),__BUILD__,book.content);
-    const pending=preview(f)||book.pending.length>0;
-    dialog(w.copy,`${pending?`<p>${t.copyHint} ${book.pending.length?'Content drafts stay here. Save each on its own sheet.':''}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
-      preview(f)?t.saveFirst+(book.pending.length?' · floor only':''):undefined,()=>{change(()=>book.save());queueMicrotask(copy);});
+    const pending=preview(f)||book.unsaved>0;
+    dialog(w.copy,`${pending?`<p>${t.copyHint} ${book.unsaved?'Content drafts stay here. Save each on its own sheet.':''}</p>`:''}<textarea readonly aria-label="${w.copy}"></textarea><p id="feedback"></p>`,
+      preview(f)?t.saveFirst+(book.unsaved?' · floor only':''):undefined,()=>{change(()=>book.save());queueMicrotask(copy);});
     const area=box.querySelector('textarea')!,feedback=get('feedback');
     area.value=raw;area.select();feedback.textContent=w.manual;
     function write(){
@@ -129,14 +131,15 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
   function render(){
     const pending=book.types.filter(preview),things=book.pending,tiers=emptyTiers(book.live);
     const edited=records(book.live).filter(s=>changed(book.live,gameCatalog,s).length);
-    const n=things.length+pending.length;
+    const n=book.unsaved+pending.length;
+    const rules=ruleChanges(book.live,gameCatalog);
     const contentCount=edited.reduce((a,s)=>a+changed(book.live,gameCatalog,s).length,0);
     const changes=book.types.flatMap(f=>Object.keys(f.draft).map(id=>({f,id})));
     const problems=book.types.flatMap(f=>[...(issues.get(f.id)??[])].map(([id,msg])=>({f,id,msg})));
     const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,name,id:f.draft[mixId(name,"max")]===0?mixId(name,"max"):mixId(name)})));
     const count=tiers.length+problems.length+absent.length+Number(!!book.problem);
-    const total=changes.length+contentCount+removed(book.live).length;
-    button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${things.length} thing${things.length===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
+    const total=rules.length+changes.length+contentCount+removed(book.live).length;
+    button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${book.unsaved} thing${book.unsaved===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!n||!!count);
     if(!drawer.hidden){
       const focused=drawer.contains(document.activeElement)?document.activeElement:null;
@@ -179,7 +182,15 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       b.onclick=()=>{hide();openSheet(s);};
       line.append(b,changed(book.live,comparison,s).join(', '));status.append(line);
     }
-    heading(t.draft,n);
+    function ruleRow(key:string){
+      const [a,b]=key.split('|'),button=document.createElement('button');
+      button.textContent=[a,b].map(x=>roomName(x,book.live)).join(' ↔ ');
+      const owner=book.live.rooms.find(r=>r.id===a||r.id===b);
+      button.disabled=!owner;
+      button.onclick=()=>{hide();openSheet({category:1,key:owner!.id,level:1});};
+      status.append(button);
+    }
+    heading(t.draft,n);book.pendingRules.forEach(ruleRow);
     for(const s of things)contentRow(s,book.content);
     for(const f of pending){
       const {line,add}=row(f);
@@ -189,7 +200,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
         detail.textContent=label(description(id,book.live)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
       }
     }
-    heading(t.different,total);
+    heading(t.different,total);rules.forEach(ruleRow);
     for(const s of removed(book.live)){
       const line=document.createElement('p');line.textContent=title(gameCatalog,s)+' · deleted';status.append(line);
     }

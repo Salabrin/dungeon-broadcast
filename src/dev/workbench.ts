@@ -1,3 +1,4 @@
+import {ruleChanges} from './neighbours';
 import {editable,changed,title,canCopy,record} from './libraryContent';
 import {gameCatalog} from '../sim/catalog';
 export * from './run';
@@ -138,8 +139,9 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     get('viewing').textContent=[f.name,nav.seed+' '+loc.seed,name].filter(Boolean).join(' / ');
     get('viewing').dataset.room=r?String(r.id):'';
     const s=editable(loc.sheet)?loc.sheet:undefined;
-    const dirty=s?!!changed(book.live,book.content,s).length:preview(f);
-    const differs=s?!!changed(book.live,gameCatalog,s).length:!!Object.keys(f.draft).length;
+    const affected=(c:typeof gameCatalog)=>s&&(changed(book.live,c,s).length>0||s.category===1&&ruleChanges(book.live,c,s.key).length>0);
+    const dirty=s?affected(book.content):preview(f);
+    const differs=s?affected(gameCatalog):!!Object.keys(f.draft).length;
     get('editing').textContent=s?title(book.live,s)+' · shared by every floor type':loc.sheet?t.sheet:f.name;
     get('saveRow').hidden=get('state').hidden=!!loc.sheet&&!s;
     button('saveAs').hidden=!!s&&!canCopy(book.live,s);
@@ -179,7 +181,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     remember();
     try {sessionStorage.setItem(key,JSON.stringify(loc));}catch {/* Return in this tab still works. */}
     const f=book.current();
-    begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,catalog:book.live,unsaved:preview(f)||book.pending.length>0});
+    begin(loc.seed,{name:f.name,changes:f.draft,reveal:input('reveal').checked,catalog:book.live,unsaved:preview(f)||book.unsaved>0});
     menu.hide();dialog.close();
   };
   document.addEventListener('keydown',ev=>{

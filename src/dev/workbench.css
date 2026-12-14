@@ -260,3 +260,6 @@
 #workbench #inspection input[type=number]{width:54px;text-align:center}
 #workbench #inspection .levels input{width:100%;min-width:0}
 #workbench #inspection button[role=switch][aria-checked=true]{background:#b6d8b2;color:#111824}
+#workbench .rule span{flex:1;min-width:88px}
+#workbench .rule{padding:5px 0;border-bottom:1px solid var(--edge)}
+#workbench #ruleList{padding:8px 0}

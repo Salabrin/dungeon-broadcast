@@ -1,3 +1,4 @@
+import {neighbours} from './neighbours';
 import {roomById} from '../sim/catalog';
 import type {RoomType} from '../sim/roomTypes';
 import type {Sheet} from './navigation';
@@ -38,6 +39,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       ${key==='shaft'?'<p>Placed in the shaft of the building.</p>':`<div class="wb-row">Only at a dead end <button id="deadEnd" role="switch" aria-checked="${r.deadEnd}">${r.deadEnd?'Yes':'No'}</button></div>
       ${key==='start room'?'':`<div class="wb-row">Rooms from the start, at least <span><button data-step="-1">−</button><input id="away" aria-label="Minimum distance" type="number" min="0" max="34" value="${r.away}"><button data-step="1">+</button></span></div>`}`}
       <div id="sheetError" role="alert">${esc(error)}</div>
+      <div id="neighbours"></div>
       <h3>Where it turns up</h3><output></output>
       <div class="wb-row">This seed · ${rooms.map(x=>`<button data-where="${x.id}">${esc(r.name)} #${x.id+1}</button>`).join('')||'none'}</div>`;
     const one=<T extends HTMLElement>(sel:string)=>host.querySelector<T>(sel)!;
@@ -45,6 +47,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       error='';
       try{change(fn);}catch(e){error='Refused · '+(e as Error).message;change(()=>{});one('#sheetError').scrollIntoView({block:'nearest'});}
     }
+    neighbours(book,key,one('#neighbours'),attempt);
     const edit=(patch:Partial<RoomType>)=>attempt(()=>book.editThing(s,patch));
     one('[data-close]').onclick=()=>select(-1);
     host.querySelectorAll<HTMLButtonElement>('[data-where]').forEach(b=>b.onclick=()=>select(Number(b.dataset.where)));

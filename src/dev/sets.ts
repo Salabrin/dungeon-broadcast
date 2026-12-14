@@ -1,3 +1,4 @@
+import {beside,replaceRules,ruleChanges} from './neighbours';
 import {replaceEnemy} from './enemyWeights';
 import {checkCatalog,upgrade,gameCatalog,type Catalog} from '../sim/catalog';
 import {different,removeRecord,changed,copyOf,records,record,replaceRecord,title} from './libraryContent';
@@ -100,6 +101,7 @@ export function library(storage:StoragePort) {
   function finish(s:Sheet,save:boolean){
     const key=save?'saved':'draft',target=structuredClone(book[key]);
     replaceRecord(target,save?book.draft:book.saved,s);
+    if(s.category===1)replaceRules(target,save?book.draft:book.saved,s.key);
     publish({...book,[key]:target});
   }
   function nameCheck(name:string,s?:Sheet){
@@ -108,6 +110,14 @@ export function library(storage:StoragePort) {
   return {
     get live(){return book.draft;},get content(){return book.saved;},
     get pending(){return records(book.draft).filter(s=>changed(book.draft,book.saved,s).length);},
+    get pendingRules(){return ruleChanges(book.draft,book.saved);},
+    get unsaved(){return this.pending.length+this.pendingRules.length;},
+    rule(a:string,b:string,n?:number){
+      const draft=structuredClone(book.draft);
+      draft.pairs=draft.pairs.filter(p=>beside(p,a)!==b);
+      if(n!==undefined)draft.pairs.push([a,b,n===0?'never':n]);
+      if(ruleChanges(draft,book.draft).length)publish({...book,draft});
+    },
     editThing(s:Sheet,patch:object,gesture?:object){
       const draft=structuredClone(book.draft);
       Object.assign(record(draft,s),patch);

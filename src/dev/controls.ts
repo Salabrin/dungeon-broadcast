@@ -72,7 +72,7 @@ function mixRow([d,...limits]:Description[]){
   </div>`;
 }
 export function controls(){
-  return [...sections()].map(([name,rows])=>{
+  return [...sections()].filter(([name])=>name!==pairsGroup).map(([name,rows])=>{
     const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
     if(name===mixGroup)return start+`<div id="mixList">
       <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>
