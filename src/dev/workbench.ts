@@ -58,8 +58,13 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
       loc=previous;book.use(loc.owner);
     }
   }catch {/* Session storage is optional. */}
-  const view=viewer(select,navigate);
-  const list=outline(select,navigate);
+  function pick(id:number){
+    if(id>=0&&loc.selected?.id===id&&!loc.sheet){
+      openSheet({category:1,key:loc.selected.name,level:1});
+    }else select(id);
+  }
+  const view=viewer(pick,navigate);
+  const list=outline(pick,navigate);
   const tally=census(book,()=>menu.render());
   const issues=new Map<number,Map<string,string>>();
   const errors=()=>{

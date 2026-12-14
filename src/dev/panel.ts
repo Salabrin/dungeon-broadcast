@@ -1,3 +1,4 @@
+import {roomById} from '../sim/catalog';
 import {defaults} from '../sim/floorData';
 import {mix,mixId,gameWeight} from './mix';
 import {icon} from './icons';
@@ -17,7 +18,7 @@ type Change=(action:()=>void,field?:boolean)=>void;
 export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   open:(s:Sheet)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
   get('tuning').innerHTML=`<input id="filter" type="search" placeholder="${ui.search}" aria-label="${ui.search}">
-    <div id="groups"><div id="inspection"></div><div id="sections">${controls()}</div><p id="none">${ui.none}</p></div>`;
+    <div id="groups"><div id="inspection"></div><div id="sections">${controls()}</div><div id="typeSummary"></div><p id="none">${ui.none}</p></div>`;
   const filter=input('filter'),groups=get('groups'),info=get('inspection');
   let place:Place,fold:Record<string,boolean>={};
   const key='floor-editor-sections';
@@ -188,6 +189,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     enemyRows();
     place=p;filter.value=p.filter;
     const room=p.selected;
+    const summary=get('typeSummary');summary.replaceChildren();
     filter.hidden=get('sections').hidden=!!p.sheet;
     if(p.sheet){
       get('none').hidden=true;
@@ -198,6 +200,11 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     const expanded=info.querySelector('details')?.open;
     info.innerHTML=room?inspect(floor,trace,room.id,book.live)+`<h3>${room.name} ${t.on} ${esc(book.current().name)}</h3>`:'';
     if(room){
+      const r=roomById(room.name,book.live)!;
+      summary.innerHTML=`<h3>Room type · ${esc(r.name)}</h3>
+        <p>${r.width.join('–')} cells × ${r.height.join('–')} half-storeys · ${r.deadEnd?'dead ends only':'any end'} · ≥ ${r.away} rooms from start</p>
+        <button id="openRoom">Open room type</button>`;
+      button('openRoom').onclick=()=>open({category:1,key:r.id,level:1});
       if(expanded&&field)info.querySelector('details')!.open=true;
       info.querySelectorAll('button').forEach(b=>{
         const {foe,item,link}=b.dataset;

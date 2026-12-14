@@ -93,13 +93,13 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     if(keyboard)await key('Backquote');else await click('#dev');
     await page.waitForSelector(room(0));
     assert.equal(await text('#changed'),'0 floor types + 0 things unsaved · 1 value changed · 0 problems');
-    assert.equal(await count('#sections [data-id]'),336);
+    assert.equal(await count('#sections [data-id]'),252);
     await census(game,game);
     assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
     assert.equal(await count('#diagram .roomMark'),f.rooms.length);
     assert.equal(await count('#legend .roomIcon'),defaults.kinds.length);
-    assert.equal(await count('.mixRow'),12);
-    assert.equal(await count('#always .wb-row'),5);
+    assert.equal(await count('[data-mix]'),12);
+    assert.equal(await count('#always [data-fixed]'),5);
     assert.equal(await count('[data-group="Room frequency"],[data-choice]'),0);
     await shot('01-open');
     await key('Escape');assert.equal(await count('#workbench[open]'),1);
@@ -149,7 +149,9 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     for(const [id,source] of [[cast.id,'Weighted cast'],[0,'Required by count']]){
       await click(keyboard?pick(id):room(id));assert.ok((await text('#inspection')).includes(source));
       await click('#inspection summary');await shot('05-inspect-'+id,'#rail');
-      await click(keyboard?pick(id):room(id));assert.ok(parseInt(await text('#zoom'))>100);
+      await click(keyboard?pick(id):room(id));
+      assert.match(await text('#editing'),/shared by every floor type/);
+      await click('#past');await click('#inspection [data-link="'+id+'"]');assert.ok(parseInt(await text('#zoom'))>100);
       await click('#fit');
     }
     await click('#owner');
@@ -218,10 +220,12 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await click('#changed');assert.match(await text('#status'),/never turns up on 200 seeds/);await shot('08-absent','#rail');
     await click('#status .wb-row button');await click('#discard');await ready();
     assert.match(await text('#changed'),/0 problems$/);
-    await type('#filter','Dead end');
-    const toggle='[data-id="kinds.3.deadEnd"]';
-    await click(toggle+' button[role=switch]');assert.equal(await count(toggle+'.dirty'),1);
-    await shot('09-switch','#rail');await click(toggle+' .reset');
+    await click('#browser');await click('[data-category="1"]');await click('[data-open="sealed room"]');await click('#closeDrawer');
+    assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'true');
+    await click('#deadEnd');assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'false');
+    assert.match(await text('#state'),/Preview/);
+    await shot('09-switch','#rail');await click('#discard');await click('#owner');
+    await click('#browser');await click('[data-category="0"]');await click('#closeDrawer');
     await type('#filter','Shortest walk');
     await click('[data-id="floor.minWalk"] [data-delta="1"]');
     assert.equal(await count('[data-id="floor.minWalk"].dirty'),1);
@@ -291,14 +295,9 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await click('#browser');
     for(const i of [1,2,3,4]){
       await click(category(i));await click('#cards [data-open]');
-      if(i>=2){
-        assert.match(await text('#editing'),/shared by every floor type/);
-        assert.equal(await count('#saveRow[hidden]'),0);
-      }else{
-        assert.equal(await text('#editing'),"Read only · from the game's code");
-        assert.equal(await count('#saveRow[hidden]'),1);
-        assert.match(await text('#inspection'),/From the game's code. Editable in a later build./);
-      }
+      assert.match(await text('#editing'),/shared by every floor type/);
+      assert.equal(await count('#saveRow[hidden]'),0);
+      if(i===1)assert.match(await text('#inspection'),/On floor types/);
       assert.equal(await count('#drawer:not([hidden])'),1);
       if(i===2){
         await focus('#sheetLevel');await key('End');

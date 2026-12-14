@@ -53,6 +53,14 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await click('[data-id="kinds.2.max"] [data-delta="1"]');
     assert.equal(await value('[data-id="kinds.2.max"] input[type=number]'),'3');
     await shot('counts');await click('#discard');
+    await click('#owner');await click('#fit');
+    const room='[data-room="3"]';
+    await click(room);assert.match(await text('#inspection'),/kitchen/);await shot('once');
+    await click(room);assert.match(await text('#editing'),/kitchen · shared/);await shot('twice');
+    await click('#past');assert.match(await text('#inspection'),/kitchen/);
+    await click('#openRoom');assert.match(await text('#editing'),/kitchen · shared/);await click('#past');
+    await browser();await click('[data-sort="1"]');await shot('table',null);
+    await click('#closeDrawer');
     assert.equal(await normal(),raw);
     summary.sizes.push({width,height});await p.close();
   }

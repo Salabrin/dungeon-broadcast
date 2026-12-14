@@ -3,7 +3,8 @@ import {drawEnemy} from './portraits';
 import {enemyById} from '../sim/catalog';
 import {floorIcon} from '../ui/floorArt';
 import {RULES} from '../sim/rules';
-import {kinds} from '../sim/plans';
+import {roomById} from '../sim/catalog';
+import {ruleChanges} from './neighbours';
 import {icon} from './icons';
 import {canCopy,title,ref,changed} from './libraryContent';
 import {preview,type Library,type FloorType} from './sets';
@@ -28,12 +29,14 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
   q.oninput=render;
   function showTable(match:(name:string)=>boolean){
     const choice=get('compareLevel'),min=enemy()?1:0,max=enemy()?RULES.maxLevel:RULES.mergeCap;
+    if(category!==1){
     choice.innerHTML=(enemy()?'Level ':'Merge level ')+`<select aria-label="Table level">
       ${Array.from({length:max-min+1},(_,i)=>`<option ${i+min===level?'selected':''}>${i+min}</option>`).join('')}</select>`+
       (enemy()?'<small> Alone · grey rows outside range</small>':'');
     const select=choice.querySelector('select')!;
     select.onchange=()=>{level=Number(select.value);render();choice.querySelector('select')!.focus({preventScroll:true});};
-    const {headings,rows}=table(book.live,category,level,column,direction);
+    }
+    const {headings,rows}=table(book.live,category,level,column,direction,book.types);
     const grid=document.createElement('table');grid.className='catalog';
     grid.innerHTML='<thead><tr>'+headings.map((h,i)=>
       `<th aria-sort="${column!==i?'none':direction===1?'ascending':'descending'}"><button data-sort="${i}">${h}${column===i?direction===1?' ↑':' ↓':''}</button></th>`
@@ -43,14 +46,14 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
       const key=sheet.key,name=String(cells[0]);
       if(!match(name))continue;
       const row=body.insertRow();row.classList.toggle('outside',outside);
-      const art=enemy()?'<canvas></canvas>':floorIcon({id:0,def:key,level,count:1,turn:0,usesLeft:0,place:{type:'pack',x:0,y:0}},book.live);
-      const notes=[mark,changed(book.live,book.content,sheet).length?'Draft':''].filter(Boolean).join(' · ');
+      const art=category===1?icon(roomById(key,book.live)!.art):enemy()?'<canvas></canvas>':floorIcon({id:0,def:key,level,count:1,turn:0,usesLeft:0,place:{type:'pack',x:0,y:0}},book.live);
+      const notes=[mark,changed(book.live,book.content,sheet).length||category===1&&ruleChanges(book.live,book.content,key).length?'Draft':''].filter(Boolean).join(' · ');
       row.insertCell().innerHTML=`<button data-open="${key}">${art}<span>${esc(name)}<small>${notes}</small></span></button>`;
       if(enemy())drawEnemy(row.querySelector('canvas')!,enemyById(key,book.live)!.art??key);
       row.querySelector('button')!.onclick=()=>open({...sheet});
       for(const value of cells.slice(1))row.insertCell().textContent=String(value);
       const actions=row.insertCell();
-      for(const a of [w.duplicate,w.rename,w.remove]){
+      for(const a of category===1?[]:[w.duplicate,w.rename,w.remove]){
         if(a===w.duplicate&&!canCopy(book.live,sheet))continue;
         const act=document.createElement('button');act.textContent=a;act.dataset.action=a;
         act.onclick=()=>manage(sheet,a);actions.append(act);
@@ -68,8 +71,8 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
     tabs.forEach((b,i)=>pressed(b,i===category));
     cards.replaceChildren();
     const match=(name:string)=>name.toLowerCase().includes(q.value.trim().toLowerCase());
-    const tabular=enemy()||category===3;
-    get('compareLevel').hidden=!tabular;
+    const tabular=category>=1&&category<=3;
+    get('compareLevel').hidden=!tabular||category===1;
     cards.classList.toggle('tabular',tabular);
     if(tabular)return showTable(match);
     if(!category){
@@ -86,12 +89,11 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
         cards.append(card);
       }
     }else{
-      const keys=category===1?kinds.map(k=>k.name):[category===4?'mara':'enemy'];
+      const keys=[category===4?'mara':'enemy'];
       for(const key of keys){
         const name=category>=2?title(book.live,ref(category,key)):key;
         if(!match(name))continue;
         const b=document.createElement('button');
-        if(category===1)b.innerHTML=icon(key);
         b.append(name);
         const s=ref(category,key);
         b.dataset.open=key;b.onclick=()=>open(s);

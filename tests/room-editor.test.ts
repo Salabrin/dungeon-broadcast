@@ -51,3 +51,13 @@ it('keeps the placement shared while counts and weights stay local',()=>{
   expect(book.types.map(f=>useOf(f.changes,'store room').hi)).toEqual([2,4]);
   for(const f of book.types)expect(apply(f.changes,book.live).data.kinds[10].away).toBe(4);
 });
+import {table} from '../src/dev/contentTable';
+it('sorts the Browser without sorting the catalog or changing a draw',()=>{
+  const {book}=setup(),source=JSON.stringify(book.live);
+  const floors=()=>census(apply({},book.live).data).map(f=>JSON.stringify(f));
+  const before=floors();
+  for(let i=0;i<5;i++)for(const direction of [1,-1])
+    expect(table(book.live,1,1,i,direction,book.types).rows).toHaveLength(17);
+  expect(JSON.stringify(book.live)).toBe(source);
+  expect(floors()).toEqual(before);
+},15000);
