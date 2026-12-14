@@ -33,7 +33,7 @@ Dev at the top right (or the backquote key): press a room once, then twice; chan
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- He reviews the workbench at the end ([plan](reference/PLAN-2026-12-13-workbench.md)). Next: what is in a room ([research](reference/RESEARCH-2026-12-12-generation.md); its questions go to him first), then holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- He reviews the workbench at the end ([plan](reference/PLAN-2026-12-13-workbench.md)). [P1.14](stages/P1.14/NOTE.md), budgets and tables, is briefed; then room layouts (questions to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
