@@ -12,7 +12,7 @@ import type {Sheet} from './navigation';
 import {apply,original,type Changes} from './tuning';
 import type {Setting} from './words';
 import {ui,sets} from './words';
-import type {Preset} from './exchange';
+import type {Preset,Imported} from './exchange';
 
 export interface FloorType extends Preset {id:number; draft:Changes;stale?:string[]}
 export interface Book {types:FloorType[];active:number;saved:Catalog;draft:Catalog}
@@ -200,21 +200,21 @@ export function library(storage:StoragePort) {
     },
     save(f=current()){if(preview(f))update({...f,changes:f.draft});},
     discard(f=current()){if(preview(f))update({...f,draft:f.changes});},
-    importType(name:string,preset:Preset & {catalog?:Catalog}){
+    importType(name:string,preset:Imported){
+      // V1 had no jurisdiction over room records or their pending edits.
       const c=preset.catalog;
-      if(hasLocal({...preset,draft:preset.changes,id:next})){
-        const saved=c?{...c,rooms:book.saved.rooms,pairs:book.saved.pairs}:book.saved;
-        const draft=c?{...c,rooms:book.draft.rooms,pairs:book.draft.pairs}:book.draft;
-        const f=read({...preset,name},next++,preset.changes,saved,draft);
-        publish(migrateRooms({...book,types:[...book.types,f],active:f.id,saved,draft}));return;
-      }
+      const content=(base:Catalog)=>!c?base:preset.legacyCatalog?{...c,rooms:base.rooms,pairs:base.pairs}:c;
+      const saved=content(book.saved),same=!different(saved,book.saved);
+      const draft=same?book.draft:content(book.draft);
       if(c&&!Object.keys(preset.changes).length){
-        if(different(c,book.saved))publish({...book,saved:c,draft:c});
+        if(!same)publish({...book,saved,draft});
         return;
       }
-      if(!c||!different(c,book.saved))return create(name,preset.changes);
-      const f=read({...preset,name},next++,preset.changes,c);
-      publish({...book,types:[...book.types,f],active:f.id,saved:c,draft:c});
+      const f={name,id:next++,changes:preset.changes,draft:preset.changes};
+      // Decode already resolved the old positional keys against their original
+      // slots. Migrate before looking at this library's edited rule order.
+      const type=hasLocal(f)?f:read(f,f.id,f.draft,saved,draft);
+      publish(migrateRooms({...book,types:[...book.types,type],active:f.id,saved,draft}));
     },
     create,saveAs(name:string){create(name,current().draft,true);},
     rename(f:FloorType,name:string){if(f.id&&name!==f.name) update({...f,name});},

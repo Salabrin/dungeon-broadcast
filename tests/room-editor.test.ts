@@ -172,3 +172,20 @@ it('puts each way and hidden passage on both bounding edges, with the correct ta
       [a.x,a.y].some(n=>n===0||n===100)&&a.label.includes(a.to.name))).toBe(true);
   }
 });
+it('keeps made rooms and draft rules when v1 text only supplies enemies and floor weights',()=>{
+  const {book}=setup(),copy=book.duplicate(kitchen,'Galley');
+  book.rule(copy.key,'closet',4);
+  const text='Floor tuning · old · catalog v1\n"Older"\ncatalog.foes.rat.hp = 1.25\nkinds.10.weight = 8';
+  book.importType('Older',decode(text));
+  expect(book.live.foes[0].hp).toBe(1.25);
+  expect(roomById(copy.key,book.content)?.name).toBe('Galley');
+  expect(book.live.pairs).toContainEqual([copy.key,'closet',4]);
+  expect(book.types.map(f=>useOf(f.changes,copy.key).weight)).toEqual([4,0]);
+});
+it('resolves old neighbour indexes before consulting an edited rule list',()=>{
+  const {book}=setup();
+  book.rule('cells','dining hall');book.rule('great hall','dining hall');book.saveThing(ref(1,'dining hall'));
+  book.importType('Old',decode('Floor tuning · old\n"Old"\npairs.8.2 = 5'));
+  const ids=book.live.rooms.filter(r=>r.name.endsWith(' · Old')).map(r=>r.id);
+  expect(book.live.pairs.some(([a,b,v])=>ids.includes(a)&&ids.includes(b)&&v===5)).toBe(true);
+});

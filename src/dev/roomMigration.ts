@@ -41,10 +41,10 @@ export function migrateRooms(before:Book){
         delete out[mixId(id,'max')];delete out[mixId(id,'min')];
         if(use.weight)out[mixId(copy)]=use.weight;
         if(use.lo)out[mixId(copy,'min')]=use.lo;
-        if(use.hi<34)out[mixId(copy,'max')]=use.hi;
+        if(use.hi<60)out[mixId(copy,'max')]=use.hi;
       }
       for(const [i,[a,b,v]] of pairs.entries()){
-        if(copies.has(a)||copies.has(b))
+        if((copies.has(a)||copies.has(b))&&roomById(a,c)&&roomById(b,c))
           c.pairs.push([copies.get(a)??a,copies.get(b)??b,Number(input['pairs.'+i+'.2']??(v==='never'?0:v))||'never']);
       }
       for(const key of keys){

@@ -22,15 +22,19 @@ export function description(id:string,c=gameCatalog){
     const [,key,field]=room;
     if(!c.rooms.some(r=>r.id===key))return;
     const template=byId.get('mix.kitchen.'+(field==='min'?'max':field))!;
-    return {...template,id,row:key,...(field==='min'?{label:'At least',help:'Minimum per floor.'}:{})};
+    return {...template,id,row:key,max:field==='max'?60:template.max,...(field==='min'?{label:'At least',help:'Minimum per floor.'}:{})};
   }
   const key=enemyKey(id);
-  if(!key)return byId.get(id);
+  if(!key){
+    const d=byId.get(id);
+    if(d&&id.startsWith('mix.')&&!c.rooms.some(r=>r.id===d.row))return;
+    return d;
+  }
   const f=c.foes.find(f=>f.kind===key);
   if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+foeName(key,c)};
 }
 export function original(id:string):Setting {
-  if(madeMix(id))return id.endsWith(".max")?34:0;
+  if(madeMix(id))return id.endsWith('.max')?60:0;
   if(enemyKey(id))return 1;
   const v=wireId(id).split('.').reduce((o,k)=>o[k],defaults as any);
   if(editorId(id).startsWith('mix.')&&word(v))return defaults.weights[v];

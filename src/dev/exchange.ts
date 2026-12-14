@@ -13,7 +13,8 @@ export function encode(set:Preset,stamp:string,c?:Catalog) {
     ...Object.entries(apply(set.changes,c).changes).map(([k,v])=>
       (enemyKey(k)?k:wireId(k))+' = '+JSON.stringify(v)+'  # '+label(description(k,c)!))].join('\n');
 }
-export function decode(raw:string):Preset & {catalog?:Catalog} {
+export type Imported=Preset & {catalog?:Catalog;legacyCatalog?:boolean};
+export function decode(raw:string):Imported {
   const [stamp,title,...lines]=raw.trim().split(/\r?\n/),errors:string[]=[],changes:Changes={};
   const bad=(i:number,line:string)=>errors.push(t.line+' '+i+' · '+line);
   if(!stamp.startsWith(t.format+' · ')) bad(1,stamp);
@@ -39,7 +40,7 @@ export function decode(raw:string):Preset & {catalog?:Catalog} {
   if(errors.length) throw Error(errors.join('\n'));
   try {
     const catalog=version?importCatalog(content,version):undefined;
-    return {name,changes:apply(changes,catalog).changes,...(catalog?{catalog}:{})};
+    return {name,changes:apply(changes,catalog).changes,...(catalog?{catalog}:{}),...(version==='1'?{legacyCatalog:true}:{})};
   }
   catch(e) {throw Error((e as Error).message+'\n'+lines.map((l,i)=>t.line+' '+(i+3)+' · '+l).join('\n'));}
 }

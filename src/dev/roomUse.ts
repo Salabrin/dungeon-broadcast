@@ -12,9 +12,9 @@ export function useOf(changes:Changes,id:string){
   const fixed=!!base&&base.weight===undefined;
   const weight=Number(changes[mixId(id)]??(mix.has(id)?gameWeight(id):0));
   const count=(k:'min'|'max',fallback:number)=>Number(changes[fixed?'kinds.'+i+'.'+k:mixId(id,k)]??base?.[k]??fallback);
-  const lo=count('min',0),hi=count('max',base?Infinity:34);
+  const lo=count('min',0),hi=count('max',base?Infinity:60);
   return {fixed,weight,lo,hi,used:fixed||weight>0||lo>0,
-    text:base?.where==='shaft'?'Where packed':(fixed?'Always placed':'Weight '+weight)+' · At least '+lo+' · At most '+hi};
+    text:base?.where==='shaft'?'Where packed':(fixed?'Always placed':'Weight '+weight)+' · At least '+lo+' · At most '+(hi===Infinity?'unlimited':hi)};
 }
 export function dropRoom(c:Catalog,id:string,to?:string){
   const reason=roomProtection(id);
@@ -37,7 +37,7 @@ export function replaceUse(input:Changes,id:string,to?:string){
     result[mixId(to)]=use.weight;
     if(to.startsWith('room')){
       if(use.lo)result[mixId(to,'min')]=use.lo;
-      if(use.hi<34)result[mixId(to,'max')]=use.hi;
+      if(use.hi<60)result[mixId(to,'max')]=use.hi;
     }else if(useOf(input,to).hi===0)delete result[mixId(to,'max')];
   }
   return result;
