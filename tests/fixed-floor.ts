@@ -1,14 +1,26 @@
 // Frozen P1.7 layouts and rolls from 37228ac for historical checks of exact
 // room numbers, fingerprints and timings. Never imported by the game or bot.
-import {boxes,five,pouch as hiddenPouch,belt} from './boxes';
+import {boxes,pouch,belt} from './boxes';
 import {startFloor} from '../src/sim/game';
 export function fixedFloor(seed:number) {
   const rng={s:seed};
-  return startFloor(seed,rng,generateFloor(rng));
+  const floor=generateFloor(rng);
+  // The door test fingerprints the raw records. Adapt only the playable copy.
+  const rooms=floor.rooms.map(({mark,searchRoll,pouchCache,searchDraught,...record})=>{
+    const room:Room={...record,containers:[]};
+    const count={bare:0,ordinary:2,cluttered:5}[mark];
+    boxes(room,count?record.containerSteps.slice(0,count):pouchCache?[4]:[]);
+    if(count && searchRoll<chances[mark])room.containers[room.id%count].holds=belt;
+    if(pouchCache)room.containers[0].holds=pouch;
+    const free=room.containers.find(c=>!c.holds);
+    if(free&&searchDraught)free.holds={kind:'draught',item:searchDraught};
+    return room;
+  });
+  return startFloor(seed,rng,{...floor,rooms});
 }
 import { BOSS, FOES, ITEMS, ROOM_NAMES, foeAtk, foeHp, foeXp, type FoeDef } from '../src/sim/content';
 import {fillTables} from '../src/sim/floorContent';
-import {choose,draw,type Context} from '../src/sim/weighted';
+import {even,choose,draw,type Context} from '../src/sim/weighted';
 import { next, type Rng } from '../src/sim/rng';
 import { RULES } from '../src/sim/rules';
 import type { Edge, Foe, Group, Passage, Room } from '../src/sim/types';
@@ -16,7 +28,12 @@ import type { Edge, Foe, Group, Passage, Room } from '../src/sim/types';
 // Only this historical generator still uses the per-room rolls.
 const away=({depth}:Context)=>depth>1;
 const yes=(p:number)=>[{give:true,weight:p},{give:false,weight:1-p}];
+const chances={bare:.1,ordinary:.3,cluttered:.6};
+type FrozenRoom=Omit<Room,'containers'> & {
+  mark:keyof typeof chances; searchRoll:number; pouchCache:boolean; searchDraught:string|null;
+};
 const tables={
+  mark:even(['bare','ordinary','cluttered'] as const),search:yes(.3),
   ...fillTables,
   start:[{give:'find',weight:12,when:away},{give:'supplies',weight:12,when:away},{give:'enemies',weight:76}],
   bonusFind:yes(.5), bonusSupplies:yes(.2),
@@ -31,27 +48,27 @@ function makeFoe(def: FoeDef, level: number, share: number): Foe {
  * A floor is a wide, shallow band of rooms: a main route from the entrance on the left
  * to the exit on the right, side branches, a few loops and a few sealed dead ends.
  */
-export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups: Group[]; passages: Passage[] } {
+export function generateFloor(rng: Rng): { rooms: FrozenRoom[]; edges: Edge[]; groups: Group[]; passages: Passage[] } {
   const doors = {s:rng.s ^ 0x444f4f52};
   const { cols, rows } = RULES;
-  const rooms: Room[] = [];
+  const rooms: FrozenRoom[] = [];
   const edges: Edge[] = [];
   const inhabitants: Foe[][] = [];
   const names = [...ROOM_NAMES];
 
-  const add = (col: number, row: number): Room => {
+  const add = (col: number, row: number): FrozenRoom => {
     const name = names.length ? names.splice(choose(rng,names.map((_,i)=>i)), 1)[0]! : 'room';
-    const room: Room = {
-      id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, visited: false, hunch: null, direction: null,
-      stoodAt:0,campStep:5, gateStep:3, containers:[], containerSteps:[], wallSteps:{left:0,right:RULES.steps,vertical:RULES.steps},
+    const room: FrozenRoom = {
+      id: rooms.length, col, row, name, depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
+      stoodAt:0,campStep:5, gateStep:3, containerSteps:[1,2,4,6,7], wallSteps:{left:0,right:RULES.steps,vertical:RULES.steps},
       memory: { foes: [], present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, opened: 0, searchFound: null, scouted: false, inSight: false, searched: false, draught: false, entrance: false, exit: false,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', opened: 0, searchFound: null, scouted: false, inSight: false, searched: false, draught: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
     };
     inhabitants.push([]);
     rooms.push(room);
     return room;
   };
-  const link = (a: Room, b: Room): void => {
+  const link = (a: FrozenRoom, b: FrozenRoom): void => {
     edges.push({ a: a.id, b: b.id, kind: a.row === b.row ? 'door' : 'ladder' });
   };
 
@@ -66,8 +83,8 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   exit.name = 'gate';
 
   const rubble: Edge[] = [];
-  const hard = new Set<Room>();
-  const stores = new Set<Room>();
+  const hard = new Set<FrozenRoom>();
+  const stores = new Set<FrozenRoom>();
   const firstSpan = RULES.forkMinSpan + choose(rng,[0,1]);
   const spans = [firstSpan, RULES.forkMinSpan * 2 + 1 - firstSpan];
   let start = 1;
@@ -178,12 +195,11 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
   const pickRooms = open.filter((room) => room.depth >= 3 && room.depth <= 8);
   (pickRooms.length ? choose(rng, pickRooms) : choose(rng, open)).loot.push('pickaxe');
 
-  for(const room of rooms)boxes(room,five.slice(0,choose(rng,[0,2,5])));
+  for (const room of rooms) room.mark = draw(rng,tables.mark);
   // Keep layout and starting content independent of movement and search rolls.
   const groups: Group[] = [];
   for (const room of rooms) {
-    const roll=next(rng),n=room.containers.length;
-    if(n && roll<(n===5?.6:.3))room.containers[room.id%n].holds=belt;
+    room.searchRoll = next(rng);
     const foes = inhabitants[room.id]!;
     if (!foes.length) continue;
     const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
@@ -203,16 +219,11 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
       hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
   }
   const pouch = choose(rng, open);
-  next(rng);
-  if(!pouch.containers.length)boxes(pouch,[4]);
-  pouch.containers[0].holds=hiddenPouch;
+  pouch.pouchCache = true;
+  pouch.searchRoll = next(rng) * chances[pouch.mark];
   for (const room of open) {
     if (draw(rng,tables.loot)) room.loot.push(draw(rng,tables.draught));
-    if(next(rng)<.3){
-      const item=draw(rng,tables.draught);
-      const free=room.containers.find(c=>!c.holds);
-      if(free)free.holds={kind:'draught',item};
-    }
+    if (draw(rng,tables.search)) room.searchDraught = draw(rng,tables.draught);
   }
   const passages = placePassages(rooms, edges, { ...rng });
   for (const edge of rubble) edge.obstacle = 'rubble';
@@ -233,7 +244,7 @@ export function generateFloor(rng: Rng): { rooms: Room[]; edges: Edge[]; groups:
 
 // Keep undiscovered links outside the traversable graph. Check each new shortcut
 // against the graph with earlier shortcuts open, so finding both is worthwhile.
-function placePassages(rooms: Room[], edges: Edge[], rng: Rng): Passage[] {
+function placePassages(rooms: FrozenRoom[], edges: Edge[], rng: Rng): Passage[] {
   const graph = rooms.map(() => [] as number[]);
   for (const e of edges) {
     if (e.kind === 'wall') continue;

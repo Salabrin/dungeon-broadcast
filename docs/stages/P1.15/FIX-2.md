@@ -20,5 +20,10 @@ Nothing in `src/` for items 1 and 2. No fingerprint, limit or seed.
 
 ---
 
-Built: not yet
-Results:
+Built in two steps. The gate commit changes only the test fixture and this record.
+
+## Results
+
+The frozen generator now owns its historical room type. Only the handoff to startFloor converts the records. All 30 historical fingerprints and door states matched the archived generator. No game source, expected hash, draw, limit, seed or door assertion changed.
+
+The unchanged door suite passed 26/26. The whole gate passed 521/521 in 38 files, including the historical play checks. All 180 floor lines matched db86094. The complete bot logs also matched byte for byte (SHA-256 9f4bae16203dc096c27066c078b213a89d7020f0cb0a4b0f00d6321b63598b54).
