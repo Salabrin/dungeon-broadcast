@@ -133,7 +133,26 @@ Dragging the enemy or lying things on the room map (the group stands where the g
 
 ## Results
 
-(The builder writes here: part zero, part one, part two and three, with the commands and their totals.)
+### Part zero
+
+From `47faddf`, with main's docs at `2a20330` merged in `1f1f354`. The two add/add conflicts were blank P1.14 fix results on main. Kept the completed results from the stage branch.
+
+The five non-rush policies remember the strength at each knockout by room within a run. While no stronger, they take another available target or frontier first. A tool player also avoids starting wall work from that room. A last remaining target stays reachable. No change to the simulation.
+
+`npm run build` passed before and after. `npm test` passed 508/508 in 36 files both times. `npm run floors` matched byte for byte on 200 seeds, including 14.595 groups, 481.24 experience, 14.01 visible finds and 16.09 visible supplies per floor.
+
+`npm run bot 30` gives wins, mean minutes including timeouts, and total knockouts.
+
+| Policy | 47faddf | Guard |
+|---|---:|---:|
+| careful | 30/30 · 13.2 · 1 | 30/30 · 13.2 · 1 |
+| hands | 30/30 · 11.9 · 3 | 30/30 · 12.0 · 3 |
+| tool | 30/30 · 13.9 · 2 | 30/30 · 13.9 · 2 |
+| builder | 30/30 · 27.8 · 6 | 30/30 · 27.8 · 6 |
+| bold | 30/30 · 9.8 · 2 | 30/30 · 9.8 · 2 |
+| rush | 7/30 · 185.5 · 5164 | 7/30 · 185.5 · 5164 |
+
+Only two of the 180 floor lines changed. Hands 16 rose from 17.6 to 21.0 minutes and bold 22 from 12.9 to 14.8. Both won with one knockout. This matches the trial.
 
 ## Deliver
 

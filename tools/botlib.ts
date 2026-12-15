@@ -5,7 +5,7 @@
  */
 import {catalogOf} from '../src/sim/catalog';
 import { giftTiers } from '../src/sim/content';
-import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, heroPower, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
@@ -103,6 +103,13 @@ function walkingDistance(s: GameState, from: number, to: number) {
   return Infinity;
 }
 
+// A defeat is useful only until Mara has improved. Keep it out of game state.
+const defeats=new WeakMap<GameState,Map<number,number>>();
+function noStronger(s:GameState,id:number){
+  const lostAt=defeats.get(s)?.get(id);
+  return lostAt!==undefined && heroPower(s)<=lostAt;
+}
+
 function shapeFloor(s: GameState, policy: Policy) {
   const from = s.hero.at;
   const work = (to: number, method: string) => issue(s,{type:'edge',from,to,method}) === null;
@@ -113,7 +120,7 @@ function shapeFloor(s: GameState, policy: Policy) {
     for (const e of s.edges) if (e.barricade && (e.a === from || e.b === from))
       if (work(e.a === from ? e.b : e.a,'remove')) return true;
   }
-  if (policy === 'tool' && usablePickaxe(s)) {
+  if (policy === 'tool' && !noStronger(s,from) && usablePickaxe(s)) {
     for (const r of s.rooms) {
       if (obstacleAt(s,from,r.id) && walkingDistance(s,from,r.id) >= 1+RULES.shortcutSaving && work(r.id,'pickaxe')) return true;
     }
@@ -245,7 +252,9 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     issue(s, { type: 'scout', room: unscouted[0]!.id });
     return;
   }
-  const targets = s.rooms.filter((r) => (r.knowledge === 'scouted' || (policy === 'bold' && r.knowledge === 'detected' && !r.sealed)) && !check(s, { type: 'go', room: r.id }));
+  let targets = s.rooms.filter((r) => (r.knowledge === 'scouted' || (policy === 'bold' && r.knowledge === 'detected' && !r.sealed)) && !check(s, { type: 'go', room: r.id }));
+  const alternatives=targets.filter(r=>!noStronger(s,r.id));
+  if(alternatives.length || faces.length)targets=alternatives;
   if (!targets.length) {
     if(faces.length && operateDoor(s,policy,faces[0][0],faces[0][1])) return;
     // Only use hands when no reachable frontier remains.
@@ -311,6 +320,11 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     const obstacle = work && obstacleAt(s,work.from,work.to);
     const roomBefore=s.hero.at;
     const events = elapse(s, 0.5);
+    if(policy!=='rush' && events.some(e=>e.type==='ko')){
+      const rooms=defeats.get(s)??new Map<number,number>();
+      rooms.set(s.hero.at,heroPower(s));
+      defeats.set(s,rooms);
+    }
     if(s.rooms[s.hero.at].exit) floor.gateLevel??=s.hero.level;
     if(s.hero.at!==roomBefore) droppedForSpace.delete(s);
     if (work && events.some(e => e.type === 'edgeOpened')) {
