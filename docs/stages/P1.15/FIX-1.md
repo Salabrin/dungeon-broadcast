@@ -1,0 +1,65 @@
+# P1.15 fix round 1: the guard learns who beat her, one search rule, and five tests of the old catalog
+
+For the builder's EXISTING conversation. Branch `stage/p1.15-room-layouts`, on top of `76f72f9`. The checkpoint stopped where the brief told it to, and its numbers hold: I rebuilt it and reran the tests (510 of 518, the same eight) and the automated players (the same two lost floors); what is seen is identical to `47faddf` on seeds 1 to 200 by my own comparison; by your count careful play takes 1.20 pieces, 2.67 crates and 1.03 draughts from containers, close to today. The rules of part one stand as built. Hidden supplies stay at 6 to 8.
+
+Both lost floors are the automated players', not the rules'. The guard of part zero, as I briefed it, remembers only the room Mara stood in.
+
+- **Bold, seed 18.** The gatekeeper beat her through the open doorway while she stood in room 19. The guard remembered 19; the gate hall, 26, stayed a target, and the nearest shut door was that same one. Thirteen rooms were never seen, most of them behind other shut doors.
+- **Builder, seed 6.** With the gate hall her last target and no shut door left, she walked 237 steps to it and arrived with no stamina, again and again. Four rooms behind two rubble falls (1–2 and 13–17) were never reached.
+
+## What changes
+
+1. **The guard, second pass** (`tools/botlib.ts`; its own commit, with `npm run bot 30` before and after).
+   - A knock-out is remembered, with her strength, for the room she stood in **and for the home room of every group that was fighting her** (read before the tick that knocks her out).
+   - While she is no stronger, a door or opening that leads to a remembered room is not picked as the next one to open if any other can be.
+   - When every target is remembered and nothing is left to open, but rubble or boards lie between a cleared room she can reach and one she cannot, she clears that way by hand (the existing last-resort block) before going back.
+
+   My throwaway patch, for reference; write it your way:
+
+   ```diff
+   -  const faces=frontiers(s);
+   +  const everyFace=frontiers(s),openFaces=everyFace.filter(([,to])=>!noStronger(s,to));
+   +  const faces=openFaces.length?openFaces:everyFace;
+   ...
+   -  if(alternatives.length || faces.length)targets=alternatives;
+   +  const blockedWay=()=>s.edges.some(e=>(e.obstacle || e.barricade) && [[e.a,e.b],[e.b,e.a]].some(([from,to])=>
+   +    s.rooms[from]!.knowledge==='cleared' && !!route(s,h.at,from) && !route(s,h.at,to)));
+   +  if(alternatives.length || faces.length || blockedWay())targets=alternatives;
+   ...
+   +    const fighting=s.groups.filter(g=>g.engaged).map(g=>g.home);
+        const events = elapse(s, 0.5);
+   -      rooms.set(s.hero.at,heroPower(s));
+   +      for(const id of [roomBefore,...fighting]) rooms.set(id,heroPower(s));
+   ```
+
+2. **One search rule in the game.** Generated rooms always carry containers now, so the old path is reached only by rooms built by hand in tests: the room mark, `searchRoll`, `pouchCache`, `searchDraught`, `searchChance` and its skill numbers, the clutter tables and limit, `tunedContainers`, and the branches of `searchHunch`, `searchResult`, `openFinds` and `containerCount` that read them. Remove them; give the hand-built rooms in tests containers and contents. The draws that only keep the stream in step stay, with their comment. Its own commit: the census, what is seen on 200 seeds and every automated player's 180 lines must be identical before and after.
+   - This settles the shaft failure in `tests/generation.test.ts`. With the mark gone, that line asserts what it meant: a shaft has no container and no group.
+3. **A room kind with no layout is a room with no containers.** `generateFloor` with a kind that has no room type record must not throw. `casts new content without generator changes` passes unchanged.
+4. **Five tests that hold the old catalog's numbers.** I read each; rewrite them to today's truth with the intent kept, and nothing else in them:
+   - `content-editor` (line 221): the bad header is one that does not exist (`catalog v5` in place of `catalog v4`); it must still be refused.
+   - `room-editor` (line 161): a v4 text relabelled `catalog v1` must still be refused.
+   - `room-catalog`: the upgraded library reads version 4; the tuned-run fixture takes the save version from `src/saveVersion.ts`, not the literal 17, and still restores a catalog v1 run with its seed, progress and content.
+   - `editor`: the count of settings as it is (333 and the one divisor). Name the ten removed and the seven added in "Results". It will move again in part two; state it again there.
+5. **Then the gate again**: `npm test` whole with no failure, the five careful policies 30 of 30 inside today's limits. If it holds, go straight on to parts two and three of the brief without stopping. The brief's two exceptions stay as written; neither should be needed.
+
+## The planner's trial (throwaway patch of item 1 on `76f72f9`)
+
+- `npm run bot 30`: careful, hands, tool, builder and bold 30 of 30; rush 8 of 30. Five of 180 floor lines change: bold 18 won in 14.2 minutes with 4 knock-outs (was lost, 368); builder 6 won in 68.1 with 1 (was lost, 79); builder 18 won in 22.0 with 1 (was 17.0 with 3); hands 18 won in 13.5 (was 10.5); bold 22 won in 14.4 with 2 (was 13.2 with 3). Mean minutes: careful 12.7, hands 11.8, tool 13.6, builder 26.9, bold 9.1.
+- `npm test`: 511 of 518. The seven left are items 2 to 4. `tests/walls.test.ts` passes whole.
+- The same patch on `8a7883b` (today's rules with the first guard): every careful policy 30 of 30; against `47faddf` five lines differ (hands 5, 13 and 16, tool 4, bold 22), all won, the slowest change bold 22 at 18.0 minutes with 3 knock-outs.
+
+## Not changed here
+
+No rule of the game, no number, no limit, no seed. Items 2 and 3 remove dead code and a crash; they must not move a floor.
+
+## Checks
+
+- Item 1 as tests: a knock-out by a group standing in the next room bars that room and its door while she is no stronger; with every target barred and a rubble fall to an unreached room, she clears the rubble; a last target with nothing else left is still taken.
+- Item 2: no reference to the removed names is left in `src/`; the comparison of what is seen and the 180 bot lines, before and after.
+- Item 3: the generation test, unchanged.
+- The whole of `npm test`.
+
+---
+
+Built: not yet
+Results:
