@@ -4,18 +4,18 @@ Updated 2026-12-15. One screen. Replace lines; do not append history.
 
 ## Now
 
-**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with fix rounds 1 to 4; he played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)). The workbench is built on top and reviewed: [P1.9](stages/P1.9/REVIEW.md), [P1.10](stages/P1.10/REVIEW.md) (an editor), [P1.11](stages/P1.11/REVIEW.md) (the room mix), [P1.12](stages/P1.12/REVIEW.md) (content), [P1.13](stages/P1.13/REVIEW.md) (room types), [P1.14](stages/P1.14/REVIEW.md) (budgets, tables). None is accepted.
+**P0 to P0.8, P1.0 (viewers), P1.1 (gifts), P1.3 (one building, cut open), P1.4 (seen on the floor) and [P1.5](stages/P1.5/NOTE.md) (a place in the room) are accepted and on main.** [P1.6](stages/P1.6/NOTE.md), doors and hatches that shut, is [reviewed](stages/P1.6/REVIEW.md) on its branch; he played it on 2026-12-12: "some issues", held by him until the new map layout; not accepted, not merged. [P1.7](stages/P1.7/NOTE.md), line of sight, is built and [reviewed](stages/P1.7/REVIEW.md). [P1.8](stages/P1.8/NOTE.md), the floor generator, is built and [reviewed](stages/P1.8/REVIEW.md) with fix rounds 1 to 4; he played both on 2026-12-12 ([notes](stages/P1.8/PLAY-1.md)). The workbench is built on top and reviewed: [P1.9](stages/P1.9/REVIEW.md), [P1.10](stages/P1.10/REVIEW.md) (an editor), [P1.11](stages/P1.11/REVIEW.md) (the room mix), [P1.12](stages/P1.12/REVIEW.md) (content), [P1.13](stages/P1.13/REVIEW.md) (room types), [P1.14](stages/P1.14/REVIEW.md) (budgets, tables), [P1.15](stages/P1.15/REVIEW.md) (room layouts). None is accepted.
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.14 on P1.6 to P1.13, footer stamp `47faddf (2026-12-15 13:01 UTC)`, branch `stage/p1.14-budgets-and-tables`, not on main).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently P1.6 to P1.15, footer stamp `25fd39c (2026-12-15 20:46 UTC)`, branch `stage/p1.15-room-layouts`, not on main).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
 
-Dev at the top right (or the backquote key): Budgets; open the loot table, Save as new, choose it; give an enemy Drops; Play this floor. In the game: open a door onto an enemy; watch the die roll for containers as they come into sight, through a doorway and in a fight.
+Dev at the top right (or backquote): Browser, Room types, kitchen: drag a container, add one, Save; press a room twice; Budgets; Play this floor and search. In the game: open a door onto an enemy; watch the die roll for containers as they come into sight, through a doorway and in a fight.
 
 ## Known wrong
 
-- P1.14 ([review](stages/P1.14/REVIEW.md)): a shaft's foot costs no steps; searching pays outside the budget.
+- P1.15 ([review](stages/P1.15/REVIEW.md)): a shaft's foot costs no steps; the start room often hides something.
 - P1.8 ([review](stages/P1.8/REVIEW.md)): on a phone the "Open door" label touches the die; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
 - P1.5, P1.4 and P1.3, carried: see their reviews in `stages/`.
@@ -33,7 +33,7 @@ Dev at the top right (or the backquote key): Budgets; open the loot table, Save 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- He reviews the workbench at the end ([plan](reference/PLAN-2026-12-13-workbench.md)). [P1.15](stages/P1.15/NOTE.md), room layouts: [fix 2](stages/P1.15/FIX-2.md). Then holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.15 is next. Then holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
