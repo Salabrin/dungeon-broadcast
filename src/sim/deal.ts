@@ -23,9 +23,10 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   const c=catalogOf(config),b=config.budget;
   const groups=budget(rng,b.groups),finds=budget(rng,b.finds),supplies=budget(rng,b.supplies);
   const types=new Map(c.rooms.map(t=>[t.id,t]));
-  const sites=rooms.filter(r=>types.get(r.name)!.canGroup);
+  // Kind-only casts predate room records. Keep their ordinary group eligibility.
+  const sites=rooms.filter(r=>types.get(r.name)?.canGroup??groupRoom(r));
   const enemyRows=(r:Room)=>{
-    const id=types.get(r.name)!.enemyTable;
+    const id=types.get(r.name)?.enemyTable;
     if(!id)return config.fill.enemy;
     const table=c.enemyTables.find(t=>t.id===id)!;
     return config.fill.enemy.map(x=>({...x,weight:table.entries[x.give.kind]??0}));
@@ -65,7 +66,7 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   }
   for(const r of rooms){
     if(r.sealed)roll(r);
-    r.supplies=types.get(r.name)!.crates;
+    r.supplies=types.get(r.name)?.crates??0;
     supplies.placed+=r.supplies;
   }
   const levels=new Set<number>(),pool:Room[]=[];

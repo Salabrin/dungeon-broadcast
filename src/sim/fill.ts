@@ -38,9 +38,9 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   exit.level=Math.max(BOSS.minLevel,Math.min(BOSS.maxLevel,config.maxLevel,exit.level+1));
   inhabitants[exit.id]=[makeFoe(BOSS,exit.level,1,catalog)];
   for(const room of rooms){
-    const type=catalog.rooms.find(t=>t.id===room.name)!;
+    const type=catalog.rooms.find(t=>t.id===room.name);
     const seed=rng.s ^ 0x53504f54 ^ Math.imul(room.id+1,0x9e3779b1);
-    const layout=resolveSpots(type.spots,width(room),seed);
+    const layout=resolveSpots(type?.spots??[],width(room),seed);
     room.containers=layout.map(({spot})=>({spot:spot.id,drawing:spot.drawing}));
     room.containerSteps=layout.map(x=>x.step);
     room.campStep=width(room)/2+1;
