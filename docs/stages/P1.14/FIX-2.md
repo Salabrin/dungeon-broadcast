@@ -24,7 +24,7 @@ Crossing the foot of a shaft costs no steps, since P1.8: its doorways on both si
 
 ---
 
-Built: both movement items.
+Built both movement items before part two.
 
 ## Results
 
@@ -48,3 +48,13 @@ Built: both movement items.
 **Known wrong.** A shaft's two doorways meet at the centre. Crossing that four-step cell costs no horizontal distance. Kept for director review.
 
 **Assumed by the builder.** The additional path measurement is for player ticks between rooms without a partial climb at either end. The earlier last-rung case remains intact.
+
+### Part two
+
+The passing gate was committed in `65a3923` before starting the editor. `041ab55` implements NOTE items 6–18 and FIX-1 item 4. See [the workbench results and builder assumptions](NOTE.md#part-two) for the full account.
+
+- Final `npm test` passed 508/508 in 36 files. Both builds passed, including a scan of the disabled build. The complete Chrome suite passed 24/24 with 866 captures and zero warnings or console errors. All ten requested views were read at all three sizes. A separate private-drop fight and reload kept the normal save byte-identical.
+- No change to the six player lines or the earlier census rows. Placed 2,919 of 2,922 groups, 2,802 of 2,802 finds and 3,218 of 3,218 supplies. P1.13 custom enemy shares matched in all 5,193 rooms on seeds 1–200. No change to shaft geometry, player policy, simulation limits or game values.
+- The shaft crossing remains for director review. Human play and acceptance are pending.
+
+The extra `npm run docs:check` failed on the Windows checkout only. CRLF made unchanged STATUS 4,112 bytes and DECISIONS 12,321 bytes, over their 4,096 and 12,288 byte caps. The same command passed on the `041ab55` export with Git's LF bytes (4,068 and 12,265). Neither protected file was edited.

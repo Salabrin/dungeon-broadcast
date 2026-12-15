@@ -106,9 +106,11 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ## Built
 
-**Part one only. Gate failed.** Catalog v3 adds weighted loot and enemy tables and per-enemy drop references. Versions 1 and 2 acquire unit-weight tables. The floor holds the ranges, carried percentage, guaranteed pieces and two table references. The seeded deal returns asked, placed, shortfall reasons, uncovered levels, tier draws and the disposition of each piece. Save version 17 replaces older runs. A tuned run keeps its own catalog and budget.
+**Built through FIX-2 and part two.** The gate passed before the workbench began. The [part two results](#part-two) cover items 6–18 and the repeat control. Director acceptance is open.
 
-The old room rolls live only in the historical test fixture. Minimal schema changes let the existing editor and tests read the new catalog and compile enemy overrides into tuned runs. New fields are hidden from the editor. The stage is **not ready for play review**.
+**Original part-one checkpoint.** Catalog v3 adds weighted loot and enemy tables and per-enemy drop references. Versions 1 and 2 acquire unit-weight tables. The floor holds the ranges, carried percentage, guaranteed pieces and two table references. The seeded deal returns asked, placed, shortfall reasons, uncovered levels, tier draws and the disposition of each piece. Save version 17 replaces older runs. A tuned run keeps its own catalog and budget.
+
+The old room rolls live only in the historical test fixture. Minimal schema changes let the existing editor and tests read the new catalog and compile enemy overrides into tuned runs. At this checkpoint the new fields were still hidden from the editor.
 
 ## Results
 
@@ -287,9 +289,9 @@ Each unfinished run was replayed with the same policy and half-second advances. 
 
 ## Known wrong
 
-The stage stops at the gate. The brief allows reporting builder losses, but the existing wall checks require every seed to win. Neither the bot nor the checks were changed to resolve that conflict. Two timing checks remain sensitive to load.
+At the first gate the stage stopped. The following two paragraphs record that checkpoint. The [current findings](#part-two) supersede it. The brief allows reporting builder losses, but the existing wall checks require every seed to win. Neither the bot nor the checks were changed to resolve that conflict. Two timing checks remain sensitive to load.
 
-Items 6–18 are pending, including editor controls, table and Drops sheets, map and outline changes, census UI and CLI extensions, problems, old store and text migration, and the P1.13 follow-ups. The existing editor cannot exchange the new table data or explain retired rolls. Do not use this checkpoint to migrate director data. The full browser suite, viewport captures, live control checks, flag-off inspection and byte comparison around browser play belong to the unstarted second part and were not run.
+At that point items 6–18 were pending, including editor controls, table and Drops sheets, map and outline changes, census UI and CLI extensions, problems, old store and text migration, and the P1.13 follow-ups. The existing editor cannot exchange the new table data or explain retired rolls. Do not use this checkpoint to migrate director data. The full browser suite, viewport captures, live control checks, flag-off inspection and byte comparison around browser play belong to the unstarted second part and were not run.
 
 ## Assumed by the builder
 
@@ -299,7 +301,7 @@ Items 6–18 are pending, including editor controls, table and Drops sheets, map
 - First-generation catalog upgrades populate the two initial tables from eligible records. The compatibility path adds copied content to the initial table at weight one and removes deleted references. This does not implement the later saved-table workflow.
 - The made-item test now checks a weighted draw on seed 3 and explicitly reserves the made piece on seed 121 for its original room-5 walk, eight-second pickup, wear and attack checks. The new order reserves that room before free draws. Older catalog tests now distinguish the catalog version from the bumped save version.
 
-Verdict: gate failed. No director play or acceptance.
+The first gate failed. No director play or acceptance at that checkpoint.
 
 ### Fix 1 · player only (600fd01)
 
@@ -397,3 +399,42 @@ Three `npm run bot 30` runs, 180 games each. Cells give wins, mean minutes inclu
 **Known wrong.** A shaft's two doorways meet at the centre. Crossing that four-step cell costs no horizontal distance. Kept for director review.
 
 **Assumed by the builder.** The additional path measurement is for player ticks between rooms without a partial climb at either end. The earlier last-rung case remains intact.
+
+### Part two
+
+The two movement commits are `f291e3b` for the stride and `65a3923` for the walking check and the passing gate. The workbench commit `041ab55` follows that gate. No later simulation edits.
+
+- The floor owns three ranges, the carried share, the repeat divisor, guaranteed early pieces and two table choices. The live comparison uses 200 seeds. The table sheets show shares, draws and owners. The enemy sheet can override the floor's loot table. Browser actions support copies, renames, deletion with replacement and undo.
+- The outline counts placements against requests. The map, room sheet and outline distinguish carried, lying, sealed and hidden items. Problems give shortfalls, gaps, fallbacks and unused tables. The first captures compressed the icons beside long item names. At fit scale the map now shows one symbol per disposition, with names on zoom, in the outline and on inspection. The background census updates status without rebuilding Browser rows during a click.
+- The room copy inherits all three mix settings. “Anywhere” replaces “Any end”. An undirected rule has one draft count and one Browser badge. “Never beside” hides the multiplier. The player tests have more wall-clock headroom with unchanged simulation limits. The flight check brackets arrival between paints and checks intermediate horizontal progress against the 600 or 300 ms flight, preserving the 2 px endpoint check. Maximum endpoint error was 0.035 px across three measured flights.
+
+#### Results
+
+- `npm test` passed **508/508 in 36 files** with one worker in 186.87 s. The five new editor tests cover saved and draft ownership, replacement, undo, refused weights, actual control effects across 200 floors, migration, text, recovered weights and removal of guaranteed equipment. The old-weight case matches the compiled weights and compares complete floors for all 200 seeds against the equivalent per-id settings under the new deal. An independent comparison with the archived P1.13 generator at `7a272ea` matched the eligible enemies and weights in every one of 5,193 corresponding rooms across eight levels with rat weight 9 and bat weight 0. Both retired test values appeared, 78 for starting enemies and 0.6 for bonus finds.
+- `npm run floors` adds the budget rows below. Earlier report rows stayed the same. `--set` read a v3 copy with divisor 2 and a copied piece, and a v2 file with rat weight 5 and retired bonus supplies 0.8. The latter printed the old value as no longer applicable. The final `npm run bot 30` matched the movement gate line for line. All six policies and all lost seeds are above.
+- `npm run build` passed. A separate `VITE_WORKBENCH=0` build contained none of the editor storage keys, buttons, picker or budget selectors checked in JS and CSS.
+- Chrome exercised **24 suites, 866 PNGs** via `npm run shot`, with no warnings or console errors and every measured game clock at 1.00× on the clean run. This includes restart from save 16, rejection of an old tuned run and byte comparisons around tuned play. The four-width workbench route includes keyboard navigation at 390 × 844. An additional isolated check on seed 121 pasted a floor with belts, assigned a plate-only table to Tunnel rat through Drops, checked that Copy omitted the draft, saved, fought in room 5 and got the plate from the foe. Reload preserved the item and empty room. The normal save matched all 24,234 bytes on return.
+- Reviewed the ten requested views at 1440 × 900, 1280 × 720 and 820 × 700. The full run used a fixed preview build while checking the map spacing separately. Rebuilt at `041ab55` with the final spacing and repeated all 30 captures with no warnings or console errors. Review `Prototype build 041ab55 (2026-12-15 12:53 UTC)` under `artifacts/shots/p114-budgets-2026-12-15T12-53-46-722Z/`. Captures stay local.
+- During development a preview rebuild interrupted one generator page with a 404. The clean run kept preview assets fixed. Earlier interaction probes caught stale fixture assumptions, a Browser row being replaced during selection, and a capture querying one element instead of all map labels. The new deal also changed which doors the careful player opens. The hunch suite now uses the three original paused careful runs from `7a272ea` for its exact dice, ripple and fight expectations, plus three fresh careful checkpoints on seeds 13, 21 and 8.
+
+| Budget, seeds 1–200 | Asked | Placed | Placed range | Floors short |
+|---|---:|---:|---:|---:|
+| Enemy groups | 2,922 | 2,919 | 13–16 | 3 |
+| Finds | 2,802 | 2,802 | 13–15 | 0 |
+| Supplies | 3,218 | 3,218 | 14–18 | 0 |
+
+Of 2,802 finds, 1,771 were carried, 561 lying and 470 sealed. The 600 guaranteed early pieces are included. There were 386 repeat copies and 2,416 distinct pieces counted per floor then summed. No balance tuning.
+
+#### Known wrong
+
+The shaft crossing still skips four steps horizontally. On the standard floor seeds 4, 13 and 32 each have one fewer eligible room than groups requested. The status lists those retained shortfalls. The previously noted floating room-map marks await layouts. No room layout or container editing, new art or change to search, draughts, pickaxe or pouch rules. Director play and acceptance remain open.
+
+#### Assumed by the builder
+
+- The budget controls span 0–120, the carried share 0–100%, table weights 0–100 and the repeat divisor 1–16. The displayed share is the starting share among eligible rows before repeat penalties. Zero-weight rows stay in the table, excluded from coverage and draws. Guaranteed pieces are explicit, independent of weights. Icons represent dispositions, not quantities.
+- New equipment and enemy copies join the first table of their kind at weight 1 to keep the earlier copy-to-play route. A table copy stays unused until chosen. Deleting a piece removes its table rows and early guarantees. Deleting a table redirects saved and preview references and enemy overrides together. An enemy replacement keeps its enabled weight, otherwise gets 1 in affected tables.
+- Old saved and recovered weights share one personal table per floor with separate saved and preview rows. The preview belongs to the table. Retired values are listed on the floor. The text format follows catalog v3. Earlier floor-only imports keep the open library. Copy takes saved values only.
+- A room copy inherits a zero weight too. A missing upper limit on a source maps to the made-room ceiling of 60. “Beside” starts at ×2. The stable first endpoint gets the Browser badge and either sheet can save the rule.
+- Browser tests use the current save version, new content locations and the actual number of census warnings. For the existing Star pickup route the controls reserve Star near the start and request 16 groups. Galley first proves its inherited maximum of 2, then raises it explicitly for the original walk. These changes affect only test setup.
+
+The extra `npm run docs:check` failed on the Windows checkout only. CRLF made unchanged STATUS 4,112 bytes and DECISIONS 12,321 bytes, over their 4,096 and 12,288 byte caps. The same command passed on the `041ab55` export with Git's LF bytes (4,068 and 12,265). Neither protected file was edited.
