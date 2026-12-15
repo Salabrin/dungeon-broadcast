@@ -1,3 +1,4 @@
+import {SAVE_VERSION} from '../src/saveVersion';
 import {expect,it,vi} from 'vitest';
 import {deepStrictEqual} from 'node:assert';
 import {checkCatalog,gameCatalog,snapshot,type Catalog} from '../src/sim/catalog';
@@ -37,7 +38,7 @@ it('upgrades v1, the P1.12 store and text without changing a floor',()=>{
   const data={saved:[{name:'Old',id:0,changes}],content:old};
   const book=library({getItem:k=>k==='floor-workbench-v4'?JSON.stringify(data):null,setItem(){}});
   expect(book.problem).toBe('');
-  expect(book.live.version).toBe(3);
+  expect(book.live.version).toBe(4);
   const text=decode('Floor tuning · previous · catalog v1\n"Old"\ncatalog.foes.rat.hp = 1.25\nkinds.10.weight = 9');
   const a=apply(changes,snapshot(old)).data,b=apply(book.current().draft,book.live).data,d=apply(text.changes,text.catalog).data;
   // P1.12 used the original room rows directly, independent of its enemy catalog.
@@ -50,7 +51,7 @@ it('upgrades v1, the P1.12 store and text without changing a floor',()=>{
 it('restores a v1 tuned run with its original seed, progress and content',()=>{
   const run={name:'Old',changes:{},reveal:false};
   const state=start(12,{...run,catalog:snapshot(previous())});
-  const raw=JSON.stringify({version:17,run,state:{...state,catalog:previous()}});
+  const raw=JSON.stringify({version:SAVE_VERSION,run,state:{...state,catalog:previous()}});
   vi.stubGlobal('sessionStorage',{getItem:()=>raw});
   try{
     const loaded=restore()!;

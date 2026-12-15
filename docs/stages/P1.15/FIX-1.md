@@ -95,3 +95,12 @@ Exactly five of 180 lines changed. All five wins, times, knockout counts and pol
 Guard commit `8a28262`. Rooms now always carry an array of containers. Removed the legacy search paths, fields, rolls, clutter inputs and skill values from src. Retained the stream advances that preserve visible and subsequent draws. Historical test rooms and browser fixtures now supply boxes and contents. Retained the six historical hunch checkpoints, including the three from a git archive of `47faddf`, and added live checkpoints for the same three P1.14 seeds.
 
 Build passed. Before and after, byte-identical `npm run floors` and `npm run bot 30` output, including all 180 lines. The ordered visible projections matched each other and the archive individually for all 200 seeds (SHA-256 `140f53eecdf9c1eec574d875239a7e0c7ff0a409df060defa6ec011189faa6fa`). The shaft now checks zero containers and no group. The stop fixture clears a pending batch when replacing its rooms, keeping its original cancellation assertions.
+
+### Items 3 and 4
+
+`b0131be` removed the old search path. `8f7a894` handles a kind-only cast with no layout as an empty set of spots, no standing crates and the ordinary group permission. All four generation checks passed. I also generated seeds 1–30 with the extra library kind and checked the 24 libraries that appeared. All had zero boxes and zero container steps.
+
+Changed just the five named checks. Invalid v5 and relabelled v1 text must fail, the upgraded catalog is v4, and the restore fixture wraps v1 content with the current save version. The floor settings count is 333 plus one repeat divisor, 334 total.
+
+- Removed ten settings. Bare, ordinary and cluttered each lost a roll weight and a container density. Also removed the container limit, the yes and no hidden draught weights and the store room supply count.
+- Added seven settings. Hidden finds, hidden supplies and hidden draughts each have a minimum and maximum. The hidden spare pickaxe has one percentage.

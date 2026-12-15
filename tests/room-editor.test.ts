@@ -158,7 +158,7 @@ it('copies only saved room and rule values, including new ids, removed ids and d
   expect(census(apply(b.current().draft,b.live).data).map(f=>JSON.stringify(f)))
     .toEqual(census(apply(book.current().changes,book.content).data).map(f=>JSON.stringify(f)));
   expect(()=>decode(text+'\ncatalog.pairs = []')).toThrow();
-  expect(()=>decode(text.replace('catalog v3','catalog v1'))).toThrow();
+  expect(()=>decode(text.replace('catalog v4','catalog v1'))).toThrow();
 },15000);
 it('pastes a content-only catalog without making or switching floors and can undo',()=>{
   const {book}=setup();
