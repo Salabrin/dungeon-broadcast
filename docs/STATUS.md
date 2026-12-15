@@ -22,7 +22,7 @@ Dev at the top right (or the backquote key): Budgets; open the loot table, Save 
 - Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small.
 - The band under the map is mostly empty.
 - A cracked wall on the side of a grey room still shows its mark.
-- The pack and the figure use two cell sizes; the sockets hide most of the figure.
+- The pack and the figure use two cell sizes; sockets hide the figure.
 - A blind entry names the creature even when its level reads "?".
 - Clearing rubble by hand never pays, no automated player builds a barricade, and a pickaxe is not scarce.
 - Draughts may make fights too safe: a belt pocket holds a stack of 3.
@@ -33,7 +33,7 @@ Dev at the top right (or the backquote key): Budgets; open the loot table, Save 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- He reviews the workbench at the end ([plan](reference/PLAN-2026-12-13-workbench.md)). Next: room layouts (questions to him first), holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- He reviews the workbench at the end ([plan](reference/PLAN-2026-12-13-workbench.md)). [P1.15](stages/P1.15/NOTE.md), room layouts, is briefed. Then holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 

@@ -1,0 +1,140 @@
+# P1.15: What a room holds: its layout, and what is hidden
+
+Fun question: when a kitchen always looks like a kitchen and what is hidden was put there before Mara came, is a room worth reading before she searches it? And can the director lay out a room type by hand on its own map, say what its containers may hold, and feel it in the next run?
+
+Builder: Codex. Branch `stage/p1.15-room-layouts`, cut from the tip of `stage/p1.14-budgets-and-tables` (`47faddf`). His words: "Room generation. Taking a room archtype, populating it with different permutations of items, hidden items" (2026-12-12); "Double tapping a room in the floor map should open that room in the inspector so I can visually edit a room" and what a room holds as saved types, "create a common_equipment_floor1 and use it across multiple floors" (2026-12-13); on the Searching skill, "Lets say it does both, not every level needs to give higher % chance to find higher rarity items, it could be every 5 levels (for example)" (2026-12-14). Background: the [plan](../../reference/PLAN-2026-12-13-workbench.md), the [P1.14 review](../P1.14/REVIEW.md), the fifth mock in `docs/reference/mocks/dev-workbench-5/` (its room map; a mock is not a specification).
+
+**This stage changes play.** It is the last piece of the workbench's feature set. Three parts, each committed alone with its results written under "Results" below. Part one has a gate.
+
+## Today, checked against the code
+
+- **Containers** (`positions.ts`, `fill.ts`): every room rolls bare, ordinary or cluttered at 1 in 3 each, whatever its type; that gives 0, 2 or 5 containers for every 8 steps of width, at most 10, evenly spaced. 83.2 containers a floor on seeds 1 to 200. The drawing cycles crate, sack, barrel, locker by room id.
+- **A search** (`game.ts`) takes 6 seconds and 8 stamina for the whole room, shared out between its containers, and walks from one to the next. A room with no container is searched at Mara's feet.
+- **Whether it pays** is one roll for the room, made at the fill and compared with 10, 30 or 60% by clutter plus 5% a Searching level when the search starts. A paying room gives its main reward from the container `room.id % count`, rolled when opened: equipment 30%, one spare pickaxe ever 5%, a crate 65%. A hidden draught (30% of open rooms) sits in the second container and the pouch in the first of one room, and both come out only if that room pays; the pouch's room always pays. A full search of a floor gives 2.7 to 3.8 pieces, 5.8 to 8.2 crates and 2.5 to 3.4 draughts (Searching 0 to 3). All of it is outside the P1.14 budget.
+- **The hunch die** (`living.ts`) reads a container as empty, or, for the three reward places, as worth, unsure or empty from the room's roll.
+- **Searching** rises a level every 4 searched rooms, to 3.
+- **Fixed by code:** a sealed room holds one find and 2 crates, a store room 2 crates, the first pickaxe lies in the near half of the floor; groups stand where `placeGroup` puts them; start room, gate hall, sealed room, store room and shaft never hold a group.
+- **The automated players** (`tools/botlib.ts`) search a room they stand in when it is cluttered.
+
+## Part zero: the automated players stop repeating what knocked them out
+
+Committed alone, before anything else, with `npm run bot 30` before and after in "Results".
+
+In the planner's trials an automated player looped: knocked out in the gate hall, back from the camp, knocked out again, 238 times on one floor (bold, seed 18). In `tools/botlib.ts`, for every policy but rush: remember the room where Mara was knocked out and her strength then (attack times 3, armour times 4, largest health, as `heroPower`). While she is no stronger, that room is not a target if any other target or any frontier can be taken, and the tool player starts no wall work from it. When nothing else is left it is a target again. The planner's version is in "The planner's trial". On `47faddf` it changes two floors of 180 and nothing else: hands seed 16 (17.6 to 21 minutes) and bold seed 22 (to 14.8 minutes), both still won.
+
+## Part one: the rules
+
+1. **A room type has a layout** in the catalog (a new catalog version): a list of container spots. A spot has an id that stays the same within its room type, a drawing (crate, sack, barrel, locker), a place as a share of the room's width, a least width in cells below which it does not exist, a chance from 0 to 100% of being there in any one room, optionally a loot table of its own, and optionally "always holds a find". The room type also says whether it can hold an enemy group, optionally an enemy table of its own for that group, and how many crates always lie in it.
+2. **Containers come from the layout.** In each room every spot wide enough rolls its chance, on a stream of its own. A container stands on the whole step nearest its place; two never share a step and none stands on step 0 or the last step. The clutter roll, the three clutter numbers and the limit of 10 are retired.
+3. **First layouts** (stand-ins for the director to change; chosen to keep a floor near today's count):
+
+   | Room type | Spots for every 8 steps | Chance each |
+   |---|---|---|
+   | plain room | 5 | 45% |
+   | closet, workshop, store room | 5 | 80% |
+   | pantry | 5 | 90% |
+   | kitchen | 5 | 75% |
+   | bunk room, dining hall | 4 | 50% |
+   | guard post | 4 | 60% |
+   | great hall | 3 | 50% |
+   | gate hall, start room | 2 | 60% |
+   | sealed room | 2 | 70% |
+   | cells | 2 | 40% |
+   | cistern | 2 | 30% |
+   | crawlspace | 2 | 25% |
+   | shaft | 0 | |
+
+   A room of width W steps has `min(10, floor(spots × W / 8))` of them: give the least widths so that this holds at every width the type allows, and spread the places so that a narrow room's containers are not bunched at one end. Drawings cycle crate, sack, barrel, locker along the room. A made room type starts with the layout of the room type it was copied from. Groups: every type but start room, gate hall, sealed room, store room and shaft, as today. Crates that always lie: sealed room 2, store room 2, as today.
+4. **Hidden things are dealt, not rolled.** The floor type's budget gains three lines, each from and to: hidden finds 2 to 4, hidden supplies 6 to 8, hidden draughts 2 to 4; and one chance, a hidden spare pickaxe on 35% of floors. They are dealt after everything P1.14 deals, on draws that come after it, so that what is seen on a floor does not move. A container holds at most one thing. Order: the containers marked "always" (each takes one hidden find; they count inside that line, as sealed rooms count inside finds); the pouch; the spare pickaxe, in the far half of the floor by depth; the rest of the hidden finds; the supplies, one crate each; the draughts. Each goes to a free container drawn evenly from every container on the floor outside the gate hall, so a room with more containers hides more. A hidden find is drawn like any other find: from the container's own table or else the floor's, at the tier of the room's level, a piece already on the floor made rarer by the floor's number, and it counts as on the floor for later draws. A budget that finds no free container is short: kept and reported, like the others.
+5. **Searching finds what is there.** Opening a container gives what it holds; nothing is rolled for the room. A search still takes its time and stamina for the whole room, shared between its containers as today. A room with no container can still be searched, for the draught of air of a hidden passage only. Reloading in the middle of a search or after it gives nothing twice.
+6. **The hunch** reads a container as worth when it holds anything and as empty when it holds nothing. "Unsure" for a reward place is gone. The die, its number for each container, Intuition and the batches are unchanged.
+7. **The Searching skill** (numbers on Mara's sheet): 10 levels; a level for every 10 containers opened; each level takes 3% off the time and the stamina of a search; at every fifth level the chance rises by 15% that a hidden find comes out one tier higher when its container is opened (drawn then from the same table one tier up, by weight, if the table has that tier). It never adds a find.
+8. **The automated players** search a room they stand in when it has at least 3 containers for every 8 steps of its width (today's cluttered room has 5). Nothing else in them changes in this part.
+9. The save version moves. A normal save still carries no catalog.
+
+### The planner's trial (throwaway patches on `47faddf`; seeds 1 to 200; the 30 test floors; `npm test`)
+
+The patches approximate the rules: one main hidden thing a room (rooms drawn by their number of containers), the draught beside it, 20 Searching levels at 2% and 10%. With the layouts of the table, the budgets of rule 4 and part zero:
+
+| | Today | Trial |
+|---|---|---|
+| Containers a floor | 83.2 | 80.9 |
+| Hidden a floor: finds, crates, draughts, spare pickaxe | by search rolls | 3.0, 6.9, 3.0, 0.37 |
+| Careful player, from containers: pieces, crates, draughts | 1.13, 2.90, 1.17 | 0.97, 2.07, 0.70 |
+| Armour at the gate, careful | 7.6 | 7.7 |
+| Searching level at the gate, careful | 1.3 of 3 | 2.2 |
+| Careful, hands, tool, builder, bold | 30 of 30 each | 30 of 30 each |
+| Rush | 7 of 30 | 6 of 30 (seed 2) |
+
+Rooms, ways, doors, passages, groups, lying finds and lying supplies are identical to `47faddf` on all 200 seeds. `npm test`: 489 of 508. Eighteen of the nineteen failures test what this stage replaces or miss the new values (see Checks). The nineteenth is real and is told below.
+
+What went wrong in trials, so that it is recognised:
+
+- **A hidden spare pickaxe near the start.** The tool player found it at level 1 two rooms from the start (seed 13), dug at once, woke a hunting group too strong for her, and was knocked out 350 times on the only way out. Hence "the far half" in rule 4. For the director's eye, not for this stage: a stronger hunting group can settle between Mara and the rest of the floor.
+- **A loop at the gate.** With a search rule of "4 containers or more" the bold player reached the gate hall at level 3 on seed 18 and was knocked out 238 times. Hence part zero and the wording of rule 8.
+- **The builder on seed 6** (the gate 237 steps from the start; 55 of its 120 minutes today) spends every crate on boards and then walks to the gatekeeper from the start with no stamina left. It won or lost in trials with where two crates lay: lost with 6 to 8 hidden crates under one search rule, won under another, won with 4 to 6 and 8 to 10. It is a knife-edge of that player, not a rule.
+- **The shortest floors.** `tests/sim.test.ts` asks a careful floor to last more than 6 minutes. Today the fastest are 6.2 (seed 2) and 7.2 (seed 3), with the gate 93 and 90 steps from the start. In three trials one of them came in at 4.1 to 5.6 minutes, won.
+
+### Gate for part one
+
+`npm test` passes, with the tests of replaced rules rewritten to the new ones (Checks). The five careful policies finish 30 of 30 inside today's limits. Then two cases, and only these, do not stop the stage:
+
+- The lower limit of 6 minutes on seed 2 or 3, the floor won: **leave the test as it is and failing**, write the seed, minutes, level and rooms cleared in "Results", and go on. The planner settles it with the director.
+- The builder on seed 6 and no other floor, lost by the walk described above: try the hidden supplies at 4 to 6 and then at 8 to 10, keep the first that passes everything, and say which. If neither does, stop.
+
+Anything else that fails: stop and report with the seed, a trace of the rooms and what knocked her out. Never change a limit or skip a seed.
+
+## Part two: the workbench
+
+10. **The room map is where a room is laid out.** Containers stand on the floor line with their drawings (the P1.13 finding). Drag one along the floor; it snaps to free whole steps. Press one to select it: its fields are in the inspector under the room type (drawing, place, least width, chance, loot table with "Floor's loot table" first and Open beside it, always holds a find). Add a container at the first free step; remove the selected one, also with the Delete key; undo and redo as everywhere. Doorways, ladders, the camp and the gate are drawn where they are for this room, so that a container is not put in the way unknowingly. The width control shows which spots exist at each width. A spot with a chance under 100% is drawn fainter.
+11. **On a room of the seed** the map shows which spots came up and what each holds on this seed, by name, and the edit still changes the room type for every floor type: the Editing line says so as it does today. On a sample from the Browser there is no seed: every spot is shown.
+12. **The room type's sheet** gains Layout (the spots as rows, the same fields, add and remove), "Can hold an enemy group" with its enemy table ("Floor's enemy table" first), and "Crates that always lie here". The switch is fixed, with its reason, for the five room types that never hold a group. Measured beside it from 200 floors: containers a room (mean and range).
+13. **Budgets** gains the three hidden lines and the spare pickaxe's chance, each with what 200 floors give, and containers a floor. A hidden line that falls short names its cause ("Free containers").
+14. **Tables.** "Used by" on a loot table lists the room types whose containers name it, and on an enemy table the room types that name it; deleting a table in use offers a replacement for those too. "Where it turns up" counts hidden finds as well as seen ones.
+15. **Seen where it lands:** the outline, the floor map's Finds layer and the census show hidden finds, hidden crates and the spare pickaxe with the 🔍 mark the hidden draught has today, and count them apart from what is seen.
+16. **Mara's sheet** gains the Searching numbers of rule 7.
+17. **Old stores and text.** A P1.14 store loads: every room type gets its first layout, a made one that of its source. The retired values (the three clutter numbers, the limit, the clutter roll) are listed as "no longer applies", as P1.14 did for its rolls. Copy changes writes layouts and the new values; `npm run floors -- --set` reads them.
+18. **In the game:** the room panel no longer shows a clutter word or a chance of a find; the Searching line reads its level of 10; the level-up line says that searches are quicker, not that finds are more likely.
+
+## Part three: from the P1.14 review
+
+19. The untouched game shows no standing problem. A budget short by one on fewer than one floor in ten (groups on seeds 4, 13 and 32 today) is a note under its Budgets line and in the list, and the status button does not count it. Short by more, or on more floors, it is a problem as now.
+20. One line a budget in the problems list: how many floors are short, the mean placed against what was asked, and the cause. Not one line for each pair of numbers.
+21. "Refused" on a table's sheet goes when the next edit is accepted or on Save.
+22. A refused budget number says its range in words ("1 to 16"); "Carried by enemies %" stays on one line.
+
+## Out of scope
+
+Dragging the enemy or lying things on the room map (the group stands where the game puts it); more than one group a room; several layouts for one room type; tables for draughts or supplies; the pickaxe's first place; holes, locks and keys; a dungeon of several floors; art.
+
+## Checks
+
+- Part zero and part one each with `npm run build`, `npm test`, `npm run bot 30`, `npm run floors` in "Results", against `47faddf`.
+- What is seen does not move: rooms, ways, doors, passages, groups, lying finds and lying supplies on seeds 1 to 200 are identical to `47faddf`. A test holds this.
+- New tests: a layout gives the same containers from the same seed, and the chance stream does not disturb anything else; every hidden thing of every budget is in exactly one container or accounted for as short, seeds 1 to 200; a container gives its content once, through reloads in the middle of a search and after it; a hunch never calls a holding container empty or an empty one worth; Searching levels by containers opened, its saving and its tier chance at levels 5 and 10; an "always" container holds a find on every floor where it exists.
+- Tests to rewrite to the new rules, keeping what each protects (these are the trial's eighteen): `play-notes` "searching a cleared room" (six), `living` "resolves each room thought against actual searches", `hunch` "marks only conclusive reads", `second-play` "rolls on an independent stream", `budgets` (the four that count or replay a deal), `room-editor` "keeps the 200 casts in old stores" (three), `workbench` (two that walk every value).
+- A tuned run with a room type laid out by hand, a container with a table of its own and an "always" container: plays, reloads, and the normal save is byte for byte the same before and after.
+- `VITE_WORKBENCH=0` builds with none of the workbench. Full `npm run shot`, with a suite for the room map: drag, add, remove, undo, the widths, a seed's room and a sample, at 1440 by 900, 1280 by 720 and 820 by 700.
+
+## Assumed by the planner (say if any is wrong)
+
+1. A room type's layout replaces the clutter roll: rooms of one type are furnished alike, and a chance on each spot keeps them from being identical.
+2. The first layouts and their numbers are stand-ins that keep a floor near today's 83 containers.
+3. Hidden things have budget lines of their own, on top of the 13 to 15 finds, at about what a full search gives today.
+4. A hidden find's piece is fixed when the floor is made; only the tier step of the Searching skill is rolled when the container is opened.
+5. Searching: 10 levels, one for every 10 containers, 3% a level, 15% at every fifth. On one floor a thorough player reaches about level 8.
+6. A search keeps its price for the whole room, not for each container.
+7. The spare pickaxe stays, on about one floor in three, hidden in the far half.
+8. The hunch no longer says "unsure" about a container.
+9. Layouts hold containers only. Whether a room type can hold a group, its enemy table and its standing crates are values on the sheet; the group is not dragged.
+10. Hidden draughts become a budget line (2 to 4); lying draughts keep their chance.
+11. The automated players' search rule and the guard of part zero are the only changes to them.
+12. The six-minute limit is left failing if it trips, for the director to settle.
+
+## Results
+
+(The builder writes here: part zero, part one, part two and three, with the commands and their totals.)
+
+## Deliver
+
+One report: what changed, what was checked and how, the numbers against the trial's table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
