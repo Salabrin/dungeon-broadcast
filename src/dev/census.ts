@@ -48,12 +48,12 @@ function comparison(base:Figures,current:Figures,stat:number,c:Catalog) {
 export type Metrics={budget:Figures['budget'];appearances:Map<string,number>;plans:string[];rooms:Figures['sections'][number]['rows']};
 export function census(book:Library,notify:()=>void){
   let missed=new WeakMap<Changes,string[]>();
-  const warnings=new WeakMap<Changes,Map<string,number>>();
+  const warnings=new WeakMap<Changes,Pick<Figures['budget'],'warnings'|'notes'>>();
   function record(draft:Changes,figures:Figures){
     const missing=book.live.rooms.map(r=>r.id).filter(name=>figures.sections[2].rows[name]&&
       useOf(draft,name).weight>0&&figures.sections[2].rows[name][4]===0);
     missed.set(draft,missing);
-    warnings.set(draft,figures.budget.warnings);
+    warnings.set(draft,{warnings:figures.budget.warnings,notes:figures.budget.notes});
     notify();
   }
   const host=get('census'),status=get('progress');
@@ -90,7 +90,7 @@ export function census(book:Library,notify:()=>void){
               for(const id of ids)appearances.set(id,(appearances.get(id)??0)+1);
             }
           }
-          done(measure(floors,data.catalog));
+          done(measure(floors,data.catalog,data.budget.enemyTable));
         }
       }
       if(!background)status.textContent=e.recount+' · 0/200';

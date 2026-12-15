@@ -63,7 +63,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
       navigate({sheet:{category:1,key:loc.selected.name,level:1},view:0});
     }else select(id);
   }
-  const view=viewer(pick,navigate);
+  const view=viewer(pick,navigate,(id,step)=>form.spot(id,step),()=>render());
   const list=outline(pick,navigate);
   const tally=census(book,()=>menu.render(true));
   const issues=new Map<number,Map<string,string>>();
@@ -212,6 +212,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
     } else if(ev.ctrlKey&&k==='z'){
       ev.preventDefault();undo(!ev.shiftKey);
     } else if(!typing(ev.target)&&!ev.ctrlKey&&!ev.altKey){
+      if(k==='delete'&&!ev.repeat&&loc.sheet?.category===1)dialog.querySelector<HTMLButtonElement>('#removeSpot')?.click();
       if(k==='b'){ev.preventDefault();button('browser').click();}
       if(k==='/'){ev.preventDefault();menu.hide();input('query').focus();}
     }

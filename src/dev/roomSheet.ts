@@ -3,7 +3,8 @@ import {useOf} from './roomUse';
 import {neighbours} from './neighbours';
 import {roomById} from '../sim/catalog';
 import type {RoomType} from '../sim/roomTypes';
-import type {Sheet} from './navigation';
+import {layoutEditor} from './layoutEditor';
+import type {Place,Sheet} from './navigation';
 import type {Library} from './sets';
 import type {Floor} from './diagram';
 import type {Metrics} from './census';
@@ -24,13 +25,17 @@ function range(r:RoomType,k:'width'|'height'){
   return `<div class="roomRange"><label>${k==='width'?'Width · cells of 4 steps':'Height · half-storeys'}</label>
     ${input(0,'number')}<div class="levels">${input(0,'range')}${input(1,'range')}</div>${input(1,'number')}</div>`;
 }
-export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void){
+export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,select:(id:number)=>void,onFloor:(owner:number,id:string)=>void,open:(s:Sheet)=>void){
+  let interact:(id:number,step?:number)=>void;
   let key='',error='';
   function metrics(m?:Metrics){
     const out=host.querySelector('output');
+    const boxes=host.querySelector('#boxMean'),n=m?.budget.perRoom.get(key);
+    if(boxes)boxes.textContent=!m?'Counting…':n?n.mean+' containers / room · '+n.lo+'–'+n.hi+' · 200 floors':'Absent on 200 floors';
     if(out)out.textContent=m?(m.appearances.get(key)??0)+' of 200 floors':'Counting…';
   }
-  function render(s:Sheet,floor:Floor){
+  function render(place:Place,floor:Floor){
+    const s=place.sheet!;
     if(key!==s.key)error='';
     key=s.key;
     const r=roomById(key,book.live)!;
@@ -38,6 +43,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
     host.innerHTML=`<div class="thingHead"><div class="portrait">${icon(r.art)}</div><h2>${esc(r.name)}</h2><button data-close>Close</button></div>
       <div class="wb-row"><label>Name <input id="roomTitle" maxlength="100" value="${esc(r.name)}"></label>
       <label>Drawing <select id="drawing">${originalRooms.map(k=>`<option value="${k.id}" ${r.art===k.id?'selected':''}>${k.name}</option>`).join('')}</select></label></div>
+      <div id="layout"></div>
       <h3>Size</h3>${scale(r)}${range(r,'width')}${range(r,'height')}
       <h3>Placement</h3>
       ${key==='shaft'?'<p>Placed in the shaft of the building.</p>':`<div class="wb-row">Only at a dead end <button id="deadEnd" role="switch" aria-checked="${r.deadEnd}">${r.deadEnd?'Yes':'No'}</button></div>
@@ -53,6 +59,7 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
       error='';
       try{change(fn);}catch(e){error='Refused · '+(e as Error).message;change(()=>{});one('#sheetError').scrollIntoView({block:'nearest'});}
     }
+    interact=layoutEditor(one('#layout'),book,r,place,floor,attempt,open);
     neighbours(book,key,one('#neighbours'),attempt);
     const edit=(patch:Partial<RoomType>)=>attempt(()=>book.editThing(s,patch));
     host.querySelectorAll<HTMLButtonElement>('[data-floor]').forEach(b=>b.onclick=()=>onFloor(Number(b.dataset.floor),key));
@@ -74,5 +81,5 @@ export function roomSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>vo
     host.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b=>b.onclick=()=>edit({away:r.away+Number(b.dataset.step)}));
     host.querySelectorAll<HTMLInputElement>('input[type=number]').forEach(el=>el.onkeydown=ev=>{if(ev.key==='Enter')el.blur();});
   }
-  return {render,metrics};
+  return {render,metrics,spot:(id:number,step?:number)=>interact(id,step)};
 }

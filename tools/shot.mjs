@@ -170,3 +170,4 @@ await import('./shot-workbench.mjs');
 await import('./shot-content.mjs');
 await import('./shot-rooms.mjs');
 await import('./shot-budgets.mjs');
+await import('./shot-layouts.mjs');

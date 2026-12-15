@@ -37,12 +37,14 @@ export function budgetPanel(book:Library,change:(fn:()=>void)=>void,open:(s:Shee
   }
   function metrics(m?:Metrics){
     const b=m?.budget;
-    for(const name of ['groups','finds','supplies','carried','repeatDivisor']){
-      const row=document.querySelector<HTMLElement>('[data-id="budget.'+name+(name==='carried'||name==='repeatDivisor'?'':'.0')+'"]')!.closest('.setting')!;
-      const range=b?.ranges[name],div=Number(val('budget.repeatDivisor'));
+    const boxes=b?.containers;
+    get('boxTotal').textContent=boxes?boxes.mean+' containers / floor · '+boxes.lo+'–'+boxes.hi+' · 200 floors':'Counting…';
+    for(const name of ['groups','finds','supplies','hiddenFinds','hiddenSupplies','hiddenDraughts','sparePickaxe','carried','repeatDivisor']){
+      const row=document.querySelector<HTMLElement>('[data-id="budget.'+name+(name==='carried'||name==='repeatDivisor'||name==='sparePickaxe'?'':'.0')+'"]')!.closest('.setting')!;
+      const range=b?.ranges[name]??b?.hiddenRanges[name],div=Number(val('budget.repeatDivisor'));
       const odds=div===1?'just as likely':div===2?'half as likely':div===4?'a quarter as likely':'1/'+div+' as likely';
       row.querySelector('output')!.textContent=!b?'Counting 200 floors…':range?
-        range.mean+' placed · '+range.lo+'–'+range.hi+' · '+range.short+'/200 short':
+        (range.note?'Note · ':'')+range.mean+' placed / '+range.asked+' asked · '+range.lo+'–'+range.hi+' · '+range.short+'/200 short'+(range.cause?' · '+range.cause:''):
         name==='carried'?b.carried+' carried · '+b.lying+' lying · '+b.sealed+' sealed · '+b.near+' near':
         odds+' · '+b.copies+' copies · '+b.different+' different per floor';
     }

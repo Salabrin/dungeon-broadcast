@@ -73,7 +73,7 @@ const containers:Record<string,[Part[],Part[]]> = {
   locker:[[['M5 1h18v26H5z','#566976',metal],['M9 6h10M9 10h10m-1 6v4','','#bec6c1']],
           [['M5 2h17v25H5z','#232d33','#89949a'],['M22 2l5 4v22l-5-2z','#61727c',metal]]],
 };
-export const containerTypes=Object.keys(containers);
+export const closedContainer=(key:string)=>containers[key][0];
 for(const [key,[closed,open]] of Object.entries(containers)){
   shapes[key]={w:30,h:30,parts:closed};
   shapes[key+'-open']={w:30,h:30,parts:open};

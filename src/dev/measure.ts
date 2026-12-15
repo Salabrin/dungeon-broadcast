@@ -1,12 +1,13 @@
 import {foeName} from '../ui/strings';
 import type {generateFloor} from '../sim/floorgen';
 import {packTables} from '../sim/plans';
+import {defaults} from '../sim/floorData';
 import {RULES} from '../sim/rules';
 import {gameCatalog,roomName,type Catalog} from '../sim/catalog';
 
 
 type Floor=ReturnType<typeof generateFloor>;
-export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameCatalog) {
+export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameCatalog,enemyTable=defaults.budget.enemyTable) {
   const count=floors.length;
   const sections:{title:string;rows:Record<string,(string|number)[]>}[]=[];
   const sum=(a:number[])=>a.reduce((x,y)=>x+y,0);
@@ -35,6 +36,8 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
   row('Experience',xp);
   row('Finds at opening',f=>sum(f.rooms.map(r=>r.loot.length)));
   row('Supplies',f=>sum(f.rooms.map(r=>r.supplies)));
+  row('Containers',f=>sum(f.rooms.map(r=>r.containers.length)));
+  for(const [key,label] of hiddenLines)row('🔍 '+label,f=>f.hidden[key].placed);
   row('Rubble',f=>f.edges.filter(e=>e.obstacle).length);
   row('Hidden passages',f=>f.passages.length);
   heading('Gate walk and rooms by level, including the gate hall');
@@ -58,13 +61,19 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
     if(total(found)) row(id,found);
   }
 
-  heading('Budgets · opening equipment only for finds');
+  heading('Budgets · opening and hidden placements');
   for(const key of ['groups','finds','supplies'] as const){
     const name=key[0].toUpperCase()+key.slice(1);
     row(name+' asked',f=>f.deal[key].asked);
     row(name+' placed',f=>f.deal[key].placed);
     const causes=new Set(floors.flatMap(f=>f.deal[key].cause.split(' · ')).filter(Boolean));
     for(const cause of causes)row(name+' short · '+cause,f=>Number(f.deal[key].cause.split(' · ').includes(cause)));
+  }
+  for(const [key,label] of hiddenLines){
+    row('🔍 '+label+' asked',f=>f.hidden[key].asked);
+    row('🔍 '+label+' placed',f=>f.hidden[key].placed);
+    for(const cause of new Set(floors.map(f=>f.hidden[key].cause).filter(Boolean)))
+      row('🔍 '+label+' short · '+cause,f=>Number(f.hidden[key].cause===cause));
   }
   for(const place of ['carried','lying','sealed'])row('Pieces '+place,f=>f.deal.pieces.filter(p=>p.place===place).length);
   row('Guaranteed near the start',f=>f.deal.pieces.filter(p=>p.near).length);
@@ -74,7 +83,7 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
   const first=floors.slice(0,30).map(f=>[f.plan,f.width,f.depth/2,f.rooms.length,f.walk,groups(f).length,xp(f),1+f.rejected.length]);
   const plans:Record<string,number>={};
   for(const f of floors)plans[f.plan]=(plans[f.plan]??0)+1;
-  const budget=budgetMetrics(floors);
+  const budget=budgetMetrics(floors,rooms,enemyTable);
   return {count,summary,reasons,sections,first,plans,budget};
 }
 
@@ -97,22 +106,50 @@ export function report({count,summary:s,reasons,sections,first}:ReturnType<typeo
   return lines.join('\n');
 }
 
-function budgetMetrics(floors:Floor[]){
-  const deals=floors.map(f=>f.deal);
-  const mean=(fn:(d:Floor['deal'])=>number)=>Number((deals.reduce((n,d)=>n+fn(d),0)/deals.length).toFixed(2));
-  const ranges=Object.fromEntries((['groups','finds','supplies'] as const).map(k=>{
-    const ns=deals.map(d=>d[k].placed);
-    return [k,{mean:mean(d=>d[k].placed),lo:Math.min(...ns),hi:Math.max(...ns),short:deals.filter(d=>d[k].placed<d[k].asked).length}];
+const hiddenLines=[['hiddenFinds','Hidden finds'],['hiddenSupplies','Hidden crates'],['hiddenDraughts','Hidden draughts'],
+  ['sparePickaxe','Spare pickaxe'],['pouch','Pouch']] as const;
+
+function budgetMetrics(floors:Floor[],types:Catalog['rooms'],enemyTable:string){
+  const deals=floors.map(f=>({...f.deal,...f.hidden,rolls:[...f.deal.rolls,...f.hidden.rolls]}));
+  const mean=(fn:(d:typeof deals[number])=>number)=>Number((deals.reduce((n,d)=>n+fn(d),0)/deals.length).toFixed(2));
+  const spread=(ns:number[])=>({mean:(ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(2),lo:Math.min(...ns),hi:Math.max(...ns)});
+  const byRoom=new Map<string,number[]>(),enemies=new Map<string,number>();
+  const local=new Map(types.map(t=>[t.id,t.enemyTable]));
+  const containers=spread(floors.map(f=>{
+    for(const g of f.groups){
+      const home=f.rooms[g.home];
+      if(home.exit)continue;
+      const table=local.get(home.name)??enemyTable;
+      enemies.set(table,(enemies.get(table)??0)+1);
+    }
+    let n=0;
+    for(const r of f.rooms){
+      if(!byRoom.has(r.name))byRoom.set(r.name,[]);
+      byRoom.get(r.name)!.push(r.containers.length);
+      n+=r.containers.length;
+    }
+    return n;
   }));
+  const perRoom=new Map([...byRoom].map(([id,ns])=>[id,spread(ns)]));
+  const opening=['groups','finds','supplies'] as const;
+  const notes=new Map<string,number>(),warnings=new Map<string,number>();
+  function range(k:typeof opening[number]|typeof hiddenLines[number][0]){
+    const ns=deals.map(d=>d[k].placed);
+    const short=deals.filter(d=>d[k].placed<d[k].asked);
+    const cause=[...new Set(short.map(d=>d[k].cause))].join(' · ');
+    const note=short.length>0&&short.length*10<deals.length&&short.every(d=>d[k].asked-d[k].placed===1);
+    const placed=mean(d=>d[k].placed),asked=mean(d=>d[k].asked);
+    const name=hiddenLines.find(([id])=>id===k)?.[1].toLowerCase()??k;
+    if(short.length)(note?notes:warnings).set(asked+' '+name+' asked · '+placed+' placed on average · '+cause+' · short',short.length);
+    const excess=deals.filter(d=>d[k].placed>d[k].asked).length;
+    if(excess)warnings.set(name+' · guarantees exceed the budget · '+placed+' placed for '+asked+' asked on average',excess);
+    return {mean:placed,asked,lo:Math.min(...ns),hi:Math.max(...ns),short:short.length,cause,note};
+  }
+  const ranges=Object.fromEntries(opening.map(k=>[k,range(k)]));
+  const hiddenRanges=Object.fromEntries(hiddenLines.map(([k])=>[k,range(k)]));
   const pieces=(where:string)=>mean(d=>d.pieces.filter(p=>where==='near'?p.near:p.place===where).length);
-  const warnings=new Map<string,number>();
   for(const d of deals){
     const reasons=new Set<string>();
-    for(const key of ['groups','finds','supplies'] as const){
-      const {asked,placed,cause}=d[key];
-      if(cause)reasons.add(asked+' '+key+' asked · '+placed+' placed · '+cause);
-      if(placed>asked)reasons.add(key+' · guarantees exceed the budget ('+placed+' for '+asked+')');
-    }
     for(const level of d.missingLevels)reasons.add('Enemy table · no enemy at level '+level);
     for(const {table,tier,used} of d.rolls){
       if(used!==tier)reasons.add(table+'|'+(used?'no tier '+tier+' · using tier '+used:'empty · no piece'));
@@ -120,15 +157,17 @@ function budgetMetrics(floors:Floor[]){
     for(const reason of reasons)warnings.set(reason,(warnings.get(reason)??0)+1);
   }
   const drawn=new Map<string,{floors:number;count:number;held:number}>();
-  for(const d of deals){
-    for(const id of new Set(d.pieces.map(p=>p.table))){
+  for(const [i,d] of deals.entries()){
+    const pieces=[...d.pieces,...floors[i].rooms.flatMap(r=>r.containers.flatMap(({holds:h})=>
+      h?.kind==='find'?[{table:h.table,place:'hidden'}]:[]))];
+    for(const id of new Set(pieces.map(p=>p.table))){
       if(!id)continue;
       const n=drawn.get(id)??{floors:0,count:0,held:0};
       n.floors++;
-      for(const p of d.pieces)if(p.table===id){n.count++;if(p.place==='carried')n.held++;}
+      for(const p of pieces)if(p.table===id){n.count++;if(p.place==='carried')n.held++;}
       drawn.set(id,n);
     }
   }
-  return {warnings,drawn,ranges,carried:pieces('carried'),lying:pieces('lying'),sealed:pieces('sealed'),near:pieces('near'),
+  return {warnings,notes,containers,perRoom,enemies,drawn,ranges,hiddenRanges,carried:pieces('carried'),lying:pieces('lying'),sealed:pieces('sealed'),near:pieces('near'),
     copies:mean(d=>d.repeats),different:mean(d=>d.pieces.length-d.repeats)};
 }

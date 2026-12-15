@@ -53,10 +53,24 @@ export function fields(c:Catalog,s:Sheet){
   return rows;
 }
 
+// Searching advances independently of Mara's character level.
+export function searching(c:Catalog,s:Sheet):Field[]{
+  if(s.category!==4)return [];
+  const rows:Field[]=[];
+  const add=(key:keyof Catalog['mara'],label:string,lo:number,hi:number)=>
+    rows.push({key,label,value:c.mara[key],lo,hi,step:1});
+  add('searchLimit','Level limit',1,100);
+  add('containersPerLevel','Containers / level',1,100);
+  add('searchSaving','Time and stamina saved / level %',0,99);
+  add('upgradeEvery','Tier improvement every N levels',1,100);
+  add('upgradeChance','Added chance of next tier %',0,100);
+  return rows;
+}
+
 // Old catalogs retain their values. Only a new edit must fit the control.
 export function checkEdit(c:Catalog,s:Sheet,patch:object){
   if(s.category===1||s.category>=6)return;
-  for(const {key,label,lo,hi,step,value} of fields(c,s)){
+  for(const {key,label,lo,hi,step,value} of [...fields(c,s),...searching(c,s)]){
     if(typeof value!=='number'||!Object.hasOwn(patch,key))continue;
     const n=Reflect.get(patch,key);
     if(!Number.isFinite(n)||n<lo||n>hi||Math.abs(n/step-Math.round(n/step))>1e-6)

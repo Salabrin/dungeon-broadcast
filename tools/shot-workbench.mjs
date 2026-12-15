@@ -93,13 +93,14 @@ await capture('p19-workbench',18,{v:15,state:createGame(1)},async({open,folder,s
     if(keyboard)await key('Backquote');else await click('#dev');
     await page.waitForSelector(room(0));await ready();
     const problems=async n=>{
-      await page.waitForFunction(n=>document.querySelector('#changed').textContent.endsWith('· '+n+' problems'),{},n);
-      assert.equal((await text('#changed')).split(' · ').at(-1),n+' problems');
+      const label=n+(n===1?' problem':' problems');
+      await page.waitForFunction(v=>document.querySelector('#changed').textContent.endsWith('· '+v),{},label);
+      assert.equal((await text('#changed')).split(' · ').at(-1),label);
     };
     await problems(game.budget.warnings.size+two.budget.warnings.size);
     assert.equal(await text('#changed'),'0 floor types + 0 things unsaved · 1 value changed · '+(game.budget.warnings.size+two.budget.warnings.size)+' problems');
-    assert.equal(await count('#sections [data-id]'),245);
-    assert.equal(await count('#sections [data-id^="budget."]'),8);
+    assert.equal(await count('#sections [data-id]'),242);
+    assert.equal(await count('#sections [data-id^="budget."]'),15);
     assert.equal(await count('#sections [data-id^="enemy."],#sections [data-id^="fill.start."]'),0);
     await census(game,game);
     assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
@@ -223,10 +224,10 @@ await capture('p19-workbench',18,{v:15,state:createGame(1)},async({open,folder,s
     await click('#redo');assert.equal(await value(mixWeight+number),'4');
     await type('#filter','kitchen');await click(max+' [data-delta="-1"]');await click(max+' [data-delta="-1"]');
     await ready();assert.equal(await value(max+number),'0');
-    await problems(7);
+    await problems(1);
     await click('#changed');assert.match(await text('#status'),/never turns up on 200 seeds/);await shot('08-absent','#rail');
     await click('#status .wb-row button');await click('#discard');await ready();
-    await problems(6);
+    await problems(0);
     await click('#browser');await click('[data-category="1"]');await click('[data-open="sealed room"]');await click('#closeDrawer');
     assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'true');
     await click('#deadEnd');assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'false');
@@ -246,7 +247,7 @@ await capture('p19-workbench',18,{v:15,state:createGame(1)},async({open,folder,s
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
     assert.equal(await value(low+number),'20');
     assert.deepEqual((await stored()).recovery,{});
-    await problems(7);
+    await problems(1);
     await shot('09-error','#rail');await click('#changed');await shot('09-problem');
     await click('#status .wb-row button:first-child');
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);

@@ -136,7 +136,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       const room=s.rooms[t.room]!,o=t.order;
       let step:number|undefined;
       if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
-      else if(o?.type==='search') step=room.containerSteps[o.container ?? 0];
+      else if(o?.type==='search'&&room.containers.length) step=room.containerSteps[o.container ?? 0];
       else if(o?.type==='go') step=o.step;
       else if(o?.type==='rest') step=room.campStep;
       else if(o?.type==='pickUp') step=s.hero.items.find(i=>i.id===o.item)?.step;

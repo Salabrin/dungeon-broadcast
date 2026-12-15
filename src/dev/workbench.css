@@ -272,11 +272,11 @@
 #workbench .roomStage{flex:1;min-height:180px;display:grid;place-items:center;container-type:size;margin:22px;background:radial-gradient(#28303c .75px,transparent .85px) 0 0/18px 18px}
 #workbench .roomBox{position:relative;border:2px solid #8eb4da;background-color:#233245;background-image:linear-gradient(to right,#3b5068 1px,transparent 1px),linear-gradient(to bottom,#526980 1px,transparent 1px)}
 #workbench .roomBox>*{position:absolute;transform:translate(-50%,-50%);font-size:18px}
-#workbench .roomBox .boxMark{top:77%;color:var(--gold)}
 #workbench .roomBox .startMark{top:48%;color:#5fecd4}
 #workbench .roomBox .enemyMark{top:30%;color:#ff8a8a;white-space:nowrap}
 #workbench .roomBox [data-way]{border:2px solid var(--blue);width:30px;border-radius:50%;padding:0;color:white;font-weight:bold}
-#workbench #roomMap [data-way] b{color:var(--blue)}
+#workbench #roomMap [data-way] svg{display:inline-block;width:20px;height:20px;vertical-align:middle}
+#workbench #roomMap .startMark svg{width:26px;height:26px;margin:0}
 #workbench .roomFacts{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--edge);padding:10px 0;color:var(--muted);font-size:13px}
 #workbench .fieldError{color:#ffb497;flex-basis:100%}
 #workbench input[aria-invalid=true]{border-color:#ff9463}
@@ -299,3 +299,29 @@
 #workbench .entry output,#workbench #drawn{font-size:12px;color:var(--blue)}
 #workbench .changedWeight{border-color:var(--gold)}
 #workbench #usedBy,#workbench #drawer>.wb-row{flex-wrap:wrap}
+
+#workbench .roomBox .boxMark{top:auto;bottom:0;transform:translateX(-50%);border:0;background:transparent;padding:0;min-height:0;height:auto;width:clamp(16px,var(--step),44px);touch-action:none;cursor:grab}
+#workbench .boxMark svg{display:block;width:100%;pointer-events:none}
+#workbench .roomBox .boxMark:is(:hover,[aria-pressed=true],:active){outline:2px solid var(--gold);opacity:1!important;background:#624b28;z-index:2}
+#workbench .boxMark:active{cursor:grabbing}
+#workbench .roomBox [data-way]{transform:translate(-50%,-50%) scale(.8)}
+#workbench .roomBox .below{margin-top:13px}
+#workbench .roomBox .above{margin-top:-13px}
+#workbench #layout{border-block:1px solid var(--edge);margin-top:10px;padding-bottom:10px}
+#workbench #layout h3{display:flex;justify-content:space-between;align-items:center}
+#workbench #layout small{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+#workbench .spotList{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:4px}
+#workbench :is(.spotList button,[data-content]){display:flex;align-items:center;text-align:left;gap:6px;font-size:13px;padding:4px 6px}
+#workbench :is(.spotList,[data-content]) svg{width:24px;flex:none}
+#workbench .spotList small{display:block;font-size:12px}
+#workbench .spotList [aria-pressed=true]{border-color:var(--gold);background:#42331e}
+#workbench #layout .wb-row{margin:8px 0}
+#workbench #layout input[type=number]{width:74px}
+#workbench #layout select{max-width:185px}
+#workbench #spotFields{padding:4px 10px 10px;background:var(--black);border-radius:6px;border-left:3px solid var(--gold)}
+#workbench .roomFacts{max-height:160px;overflow:auto}
+
+#workbench .setting:has([data-id="budget.carried"],[data-id="budget.sparePickaxe"]){grid-template-columns:auto 1fr}
+#workbench .setting:has([data-id="budget.carried"],[data-id="budget.sparePickaxe"]) .setting-title{white-space:nowrap}
+#workbench .setting:has([data-id="budget.carried"],[data-id="budget.sparePickaxe"]) small{display:inline}
+#workbench #boxTotal{display:block;color:var(--blue);font-size:13px;padding:8px 0}

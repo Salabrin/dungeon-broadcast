@@ -19,7 +19,7 @@ import {browser} from './browser';
 
 declare const __BUILD__:string;
 export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Partial<Place>)=>void,
-  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],warnings:(draft:FloorType['draft'])=>Map<string,number>|undefined,currentSheet:()=>Sheet|undefined,floor:()=>Floor){
+  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],warnings:(draft:FloorType['draft'])=>{warnings:Map<string,number>;notes:Map<string,number>}|undefined,currentSheet:()=>Sheet|undefined,floor:()=>Floor){
   const status=get('status'),drawer=get('drawer'),box=get<HTMLDialogElement>('exchange');
   let trigger:HTMLElement|undefined;
   function hide(){
@@ -172,7 +172,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
   const browse=browser(book,named,navigate,openSheet,manage);
   function render(statusOnly=false){
     const pending=book.types.filter(preview),things=book.pending;
-    const alerts=book.types.flatMap(f=>[...(warnings(f.draft)??[])].map(([message,n])=>{
+    const alerts=book.types.flatMap(f=>[...(warnings(f.draft)?.warnings??[])].map(([message,n])=>{
       const [key,detail]=message.split('|');
       const text=detail?book.live.lootTables.find(t=>t.id===key)!.name+' · '+detail:
         message.replace('Enemy table ·',selectedTable(book.live,f.draft,7).name+' ·');
@@ -238,7 +238,10 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       if(id.endsWith('.weight'))line.querySelector('button')!.textContent=f.name+' · '+roomName(name,book.live);
       line.append(t.missingRoom+(id.endsWith('.max')?' · At most 0':''));
     }
+    const notes=book.types.flatMap(f=>[...(warnings(f.draft)?.notes??[])].map(([message,n])=>f.name+' · '+message+' on '+n+'/200 floors'));
     for(const text of alerts){const p=document.createElement('p');p.textContent=text;status.append(p);}
+    if(notes.length)heading('Notes',notes.length);
+    for(const text of notes){const p=document.createElement('p');p.textContent=text;status.append(p);}
     function contentRow(s:Sheet,comparison:typeof gameCatalog){
       const line=document.createElement('div');line.className='wb-row';
       const b=document.createElement('button');b.textContent=title(book.live,s);

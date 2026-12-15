@@ -2,7 +2,7 @@ import type {Room} from '../sim/types';
 import {editor as t} from './words';
 
 export type Selection=Pick<Room,'id'|'name'>;
-export type Sheet={category:number;key:string;level:number;width?:number;height?:number};
+export type Sheet={category:number;key:string;level:number;width?:number;height?:number;spot?:number};
 export type Position={cx:number;cy:number;ratio:number};
 export interface Place {
   owner:number; seed:number; selected?:Selection; sheet?:Sheet;

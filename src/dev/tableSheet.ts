@@ -1,6 +1,6 @@
 import type {Library} from './sets';
 import type {Sheet} from './navigation';
-import {collection,uses,selectedTable} from './tables';
+import {collection,uses} from './tables';
 import {ref} from './libraryContent';
 import {esc} from './frame';
 import {addMenu,pieceIcon,portrait} from './addMenu';
@@ -9,18 +9,19 @@ import {enemyById} from '../sim/catalog';
 import type {Metrics} from './census';
 
 export function tableSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>void,open:(s:Sheet)=>void,close:()=>void,onFloor:(id:number)=>void){
-  let current:Sheet,problem='';
+  let current:Sheet,problem='',saved=book.content,draft=book.live;
   function metrics(m?:Metrics){
     const out=host.querySelector('#drawn');
     if(!out||!current)return;
     const enemy=current.category===7;
     const n=m?.budget.drawn.get(current.key);
-    const active=selectedTable(book.live,book.current().draft,7).id===current.key;
-    out.textContent=!m?'Counting…':enemy?active?m.budget.ranges.groups.mean+' groups per floor':'Not selected on this floor type':
+    const groups=m?.budget.enemies.get(current.key);
+    out.textContent=!m?'Counting…':enemy?((groups??0)/200).toFixed(2)+' groups per floor':
       (n?.floors??0)+' of 200 floors · '+((n?.count??0)/200).toFixed(2)+' pieces per floor · '+((n?.held??0)/200).toFixed(2)+' carried';
   }
   function render(s:Sheet){
-    if(current!==s)problem='';
+    if(current!==s||saved!==book.content||draft!==book.live)problem='';
+    saved=book.content;draft=book.live;
     current=s;
     const c=book.live,enemy=s.category===7,table=collection(c,s.category).find(t=>t.id===s.key)!;
     const entries=table.entries,keys=Object.keys(entries),used=uses(c,book.types,s.category,s.key);
@@ -48,6 +49,9 @@ export function tableSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=>v
     const deps=host.querySelector('#usedBy')!;
     for(const f of used.floors){
       const b=document.createElement('button');b.textContent=f.name;b.onclick=()=>onFloor(f.id);deps.append(b);
+    }
+    for(const r of used.rooms){
+      const b=document.createElement('button');b.textContent=r.name;b.onclick=()=>open(ref(1,r.id));deps.append(b);
     }
     for(const f of used.foes){
       const b=document.createElement('button');b.textContent=foeName(f.kind,c);b.onclick=()=>open(ref(2,f.kind));deps.append(b);

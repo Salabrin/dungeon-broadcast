@@ -8,7 +8,7 @@ import {bonus,statKeys} from '../sim/pack';
 import type {Cell} from '../sim/content';
 import {floorIcon} from '../ui/floorArt';
 import {esc} from './frame';
-import {fields,type Field} from './contentFields';
+import {fields,searching,type Field} from './contentFields';
 import {changed,title,canCopy} from './libraryContent';
 import type {Library} from './sets';
 import type {Sheet} from './navigation';
@@ -67,7 +67,7 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       (item.uses?stat(t.uses,item.uses+level):'')+(item.restore?stat(t.restore,item.restore==='hp'?t.hp:t.stamina):'')+
       statKeys.map(k=>stat(t[k],bonus(piece,k,c))).join('');
     const rooms=floor.rooms.filter(r=>foe?floor.groups.some(g=>g.home===r.id&&g.foes[0].kind===key):finds(r).includes(key));
-    const rows=fields(c,s),dirty=changed(c,book.content,s);
+    const skill=searching(c,s),rows=fields(c,s),dirty=changed(c,book.content,s);
     const controls=rows.map(f=>{
       if(f.key==='maxLevel')return '';
       if(f.key==='minLevel'){
@@ -87,6 +87,8 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       <p>A group carries at most one find from the floor’s budget. Its last member drops it. Guaranteed pieces keep their identity.</p>`:''}
       <div id="sheetError" role="alert">${shapeError||fieldError?'':esc(problem)}</div>
       <div class="thingFields">${controls}</div>
+      ${mara?`<h3>Searching</h3><div class="thingFields">${skill.map(f=>control(f,dirty.includes(f.key),c)).join('')}</div>
+      <p>At level ${c.mara.searchLimit} · ${c.mara.searchLimit*c.mara.searchSaving}% less time and stamina · ${Math.min(100,Math.floor(c.mara.searchLimit/c.mara.upgradeEvery)*c.mara.upgradeChance)}% chance of a higher tier when available</p>`:''}
       ${lines?progression:`${foe?'':shapeGrid(item.shape,shapeError?problem:'')}
       <h3>Where it turns up</h3><output></output><small> · ${foe?'at home on this floor':'on arrival or hidden in a room'}</small>
       <div class="wb-row">This seed · ${rooms.map(r=>`<button data-where="${r.id}">${esc(roomName(r.name,c))} #${r.id+1}</button>`).join('')||'none'}</div>`}`;
@@ -119,7 +121,7 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       update({shape});
     });
     host.querySelectorAll<HTMLInputElement|HTMLButtonElement|HTMLSelectElement>('[data-field]').forEach(el=>{
-      const f=rows.find(r=>r.key===el.dataset.field)!;
+      const f=[...rows,...skill].find(r=>r.key===el.dataset.field)!;
       if(el instanceof HTMLButtonElement)el.onclick=()=>update({[f.key]:typeof f.value==='boolean'?!f.value:Number((Number(f.value)+f.step*Number(el.dataset.step)).toFixed(6))});
       else el.onchange=()=>{
         const value=el instanceof HTMLInputElement?el.valueAsNumber:el.value;

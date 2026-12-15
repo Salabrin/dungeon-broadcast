@@ -1,7 +1,7 @@
 import {containerCount} from '../sim/positions';
 import {itemName,markup} from '../ui/strings';
 import {gameCatalog,roomName,roomById} from '../sim/catalog';
-import {findIcon,finds,foes,type Floor} from './diagram';
+import {findIcon,finds,hiddenCrates,foes,type Floor} from './diagram';
 import {button,get,input,pressed} from './frame';
 import type {Place} from './navigation';
 import {editor as t,words} from './words';
@@ -36,6 +36,8 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
     totals.forEach((b,i)=>{
       const budget=[null,f.deal.groups,f.deal.finds,f.deal.supplies][i];
       b.querySelector('b')!.textContent=budget?budget.placed+' of '+budget.asked:String(counts.reduce((n,c)=>n+c[i],0));
+      const hidden=i===2?f.hidden.hiddenFinds:i===3?f.hidden.hiddenSupplies:undefined;
+      if(hidden)b.querySelector('b')!.textContent+=' · 🔍 '+hidden.placed+' of '+hidden.asked;
       pressed(b,i===p.total);
       if(i===2)b.title=t.findHint;
     });
@@ -44,11 +46,11 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
     const old=tree.scrollTop;
     tree.innerHTML=nearest.map(r=>{
       if(p.total>=0){
-        if(!counts[r.id][p.total])return '';
+        if(!counts[r.id][p.total]&&!(p.total===2&&finds(r).length)&&!(p.total===3&&hiddenCrates(r)))return '';
         matches.push(r.id);
       }
-      const contents=[...foes(f,r.id,catalog,true),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${findIcon(f,r,k)} ${markup(itemName(k,catalog))}</a>`),
-        r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
+      const contents=[...foes(f,r.id,catalog,true),...finds(r).map((k,i)=>`<a href="#item" data-equipment="${k}">${findIcon(f,r,k,i)} ${markup(itemName(k,catalog))}</a>`),
+        hiddenCrates(r)?'🔍 '+hiddenCrates(r)+' hidden crates':'',r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
       return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(roomById(r.name,catalog)!.art)}</span>
         <span>${markup(roomName(r.name,catalog))}</span></button><small>${contents}</small></div>`;
     }).join('');

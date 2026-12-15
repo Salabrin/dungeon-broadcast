@@ -7,10 +7,10 @@ import { createViewerFlights } from '../ui/viewerFlights';
 import {createRoomInput,type Thing} from '../ui/roomInput';
 import {way,climb} from '../sim/geometry';
 import {stepAt,stepX,roomWidth,roomHeight} from './roomScale';
-import { RoomArt, containerTypes } from './roomArt';
+import { RoomArt } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, searchPrice, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, foeName, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -268,7 +268,7 @@ export class FloorScene extends Phaser.Scene {
         this.drawSearch(s,room,x,ground,light);
         const cx=x+stepX(room.campStep,room);
         if(room.camp) {
-          const shared=room.containerSteps.slice(0,Math.max(1,containerCount(room))).includes(room.campStep);
+          const shared=room.containerSteps.includes(room.campStep);
           // On a searchable step the canopy rises behind the find. Both keep an exposed target.
           this.art.draw(shared?'tent-canopy':'tent',cx,ground-(shared?27:15),1,0,shared?2:4,
             this.ink('camp-'+room.id),!this.reducedMotion.matches);
@@ -378,7 +378,6 @@ export class FloorScene extends Phaser.Scene {
 
   private drawSearch(s:GameState,room:Room,x:number,ground:number,light:number,spotsOnly=false) {
     const W=roomWidth(room),H=roomHeight(room);
-    const hunch=searchHunch(room);
     const count=containerCount(room);
     const pulse=.76+.24*Math.sin(this.time.now/230);
     const addMark=(key:string,cx:number,cy:number,line:string,angle=0,alpha=pulse,order:Order={type:'search',room:room.id})=>{
@@ -388,7 +387,7 @@ export class FloorScene extends Phaser.Scene {
     for(let i=0;i<count;i++) {
       const check=room.containerChecks?.find(c=>c.index===i);
       if(spotsOnly && !check) continue;
-      const key=containerTypes[(room.id+i)%containerTypes.length]!;
+      const key=room.containers[i].drawing;
       const opened=room.openOrder?room.openOrder.includes(i):i<room.opened, cx=x+stepX(room.containerSteps[i]!,room);
       this.things.push({key:'container-'+room.id+'-'+i,room:room.id,x:cx,y:ground-15,w:25,h:29,
         name:names[key as keyof typeof names],order:{type:'search',room:room.id,container:i}});
@@ -407,11 +406,15 @@ export class FloorScene extends Phaser.Scene {
     }
     if(spotsOnly) return;
     if(!count) {
-      const cx=x+stepX(room.containerSteps[0]!,room);
+      // A bare patch is a room action. Keep its hit area clear of loose items and camp.
+      const occupied=new Set(s.hero.items.flatMap(i=>i.place.type==='floor'&&i.place.room===room.id?[i.step??4]:[]));
+      if(room.camp)occupied.add(room.campStep);
+      const span=room.wallSteps.right;
+      const step=Array.from({length:span-1},(_,i)=>i+1).find(n=>!occupied.has(n))??span/2;
+      const cx=x+stepX(step,room);
       if(!room.searched) this.art.draw('bare',cx,ground-5,light,0,3,this.ink('bare-'+room.id),!this.reducedMotion.matches);
       this.things.push({key:'bare-'+room.id,room:room.id,x:cx,y:ground-7,w:28,h:18,name:names.bare,order:{type:'search',room:room.id}});
       if(room.searched) this.art.draw('searched',cx,ground-9,light,0,4,this.ink('bare-'+room.id),!this.reducedMotion.matches);
-      else if(hunch) addMark(hunch==='worth'?'glint':'web',cx,ground-17,living.thought[hunch]);
     }
     const passage=room.draught ? hiddenAt(s,room.id) : undefined;
     const exitMark=(to:Room,key:string,line:string)=>{
@@ -491,7 +494,9 @@ export class FloorScene extends Phaser.Scene {
       const containers=r.searched?0:containerCount(r);
       const key=containers?'container-'+r.id+'-'+a.container:r.draught?'draught-'+r.id:'bare-'+r.id;
       target=this.things.find(t=>t.key===key);
-      progress=containers?a.t*containers/RULES.searchTime-r.opened:a.t/RULES.searchTime;
+      // Include the fraction of a tick already on the display clock.
+      const elapsed=(a.t+s.carry)/searchPrice(s).time;
+      progress=containers?elapsed*containers-r.opened:elapsed;
       if(target) return {key:target.key,p:{x:target.x,y:groundY(r)-96},progress:Phaser.Math.Clamp(progress,0,1)};
     } else if(a.type==='camp') {
       return {key:'camp-'+r.id,p:{x:roomX(r)+stepX(s.hero.step,r),y:groundY(r)-96},progress:a.t/RULES.campTime};

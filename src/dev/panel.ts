@@ -176,7 +176,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   filter.oninput=()=>{place.filter=filter.value;filterRows();groups.scrollTop=0;};
   const content=contentSheet(book,info,change,select);
   const tables=tableSheet(book,info,change,open,()=>select(-1),id=>onFloor(id,''));
-  const rooms=roomSheet(book,info,change,select,onFloor);
+  const rooms=roomSheet(book,info,change,select,onFloor,open);
   function metrics(current?:Metrics){
     if(place.sheet&&place.sheet.category>=6)tables.metrics(current);else if(place.sheet?.category===1)rooms.metrics(current);else content.metrics(current);
     budgets.metrics(current);
@@ -201,7 +201,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     if(p.sheet){
       get('none').hidden=true;
       if(p.sheet.category>=6)tables.render(p.sheet);
-      else if(p.sheet.category===1)rooms.render(p.sheet,floor);
+      else if(p.sheet.category===1)rooms.render(p,floor);
       else content.render(p.sheet,floor);
       return;
     }
@@ -237,5 +237,5 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
         row.style.setProperty(key,100*(+v.value- +v.min)/(+v.max- +v.min)+'%');
     });
   }
-  return {render,metrics};
+  return {render,metrics,spot:rooms.spot};
 }

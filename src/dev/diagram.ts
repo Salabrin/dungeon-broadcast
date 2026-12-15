@@ -22,22 +22,27 @@ function landing(a:Room,b:Room) {
   const cy=horizontal?Math.max(top(a),top(b)):Math.min(bottom(a),bottom(b))-1.25;
   return {cx,cy};
 }
-function joint(a:Room,b:Room,e?:Edge) {
-  const {cx,cy}=landing(a,b);
+export function waySymbol(a:Room,b:Room,e?:Edge) {
   const idx=['door','stairs','ladder','wall ladder','shaft'].indexOf(way(a,b)!);
   const ink=wayColor[!e?7:e.obstacle?6:e.kind==='wall'?8:idx];
   const shape=glyph(!e?7:e.obstacle?6:e.kind==='wall'?8:idx);
-  return `<g transform="translate(${cx} ${cy})"><rect x="-1" y="-1" width="2" height="2" rx=".45" fill="#111722"/>
+  return `<g><rect x="-1" y="-1" width="2" height="2" rx=".45" fill="#111722"/>
     <path d="${shape}" stroke="${ink}" stroke-width=".3" fill="none"/>${e?.door?.state==='shut'?'<circle r=".42" fill="#ff7474"/>':''}</g>`;
 }
 
+function joint(a:Room,b:Room,e?:Edge){
+  const {cx,cy}=landing(a,b);
+  return `<g transform="translate(${cx} ${cy})">${waySymbol(a,b,e)}</g>`;
+}
+
+export const hiddenCrates=(r:Room)=>r.containers.filter(c=>c.holds?.kind==='supply').length;
 export const finds=(r:Room)=>[...r.loot,...r.containers.flatMap(c=>c.holds&&c.holds.kind!=='supply'?[c.holds.item]:[])];
-export function disposition(f:Floor,r:Room,key:string){
-  if(!r.loot.includes(key))return 'Hidden';
+export function disposition(f:Floor,r:Room,key:string,index=r.loot.indexOf(key)){
+  if(index<0||index>=r.loot.length)return 'Hidden';
   return f.groups.some(g=>g.home===r.id)?'Carried':r.sealed?'Sealed':'Lying';
 }
-export function findIcon(f:Floor,r:Room,key:string){
-  const where=disposition(f,r,key);
+export function findIcon(f:Floor,r:Room,key:string,index?:number){
+  const where=disposition(f,r,key,index);
   return where==='Carried'?'🎒':where==='Hidden'?'🔍':where==='Sealed'?'🔒':'↓';
 }
 export function foes(f:Floor,id:number,c:Catalog,links=false) {
@@ -64,8 +69,9 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
   }).join('');
   const labels=f.rooms.map(r=>{
     const stats=[levels?'L'+r.level:'',distance?routes[r.id].distance+'′':''].filter(Boolean);
-    const counts=loot?[...finds(r).map(k=>findIcon(f,r,k)+' '+markup(itemName(k,catalog))),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
-    const compact=loot?[[...new Set(finds(r).map(k=>findIcon(f,r,k)))].join(''),r.supplies?'◆'+r.supplies:'',containerCount(r)?'▣'+containerCount(r):''].filter(Boolean).join(' '):'';
+    const hidden=hiddenCrates(r);
+    const counts=loot?[...finds(r).map((k,i)=>findIcon(f,r,k,i)+' '+markup(itemName(k,catalog))),hidden?'🔍 '+hidden+' crates':'',r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
+    const compact=loot?[[...new Set(finds(r).map((k,i)=>findIcon(f,r,k,i)))].join(''),hidden?'🔍◆'+hidden:'',r.supplies?'◆'+r.supplies:'',containerCount(r)?'▣'+containerCount(r):''].filter(Boolean).join(' '):'';
     const lines=[stats.join(' · '),...(enemies?foes(f,r.id,catalog):[]),counts].filter(Boolean);
     const shaft=width(r)===4;
     const w=(shaft?bottom(r)-top(r):width(r))-1.5,h=(shaft?4:bottom(r)-top(r))-.6;
@@ -101,7 +107,8 @@ export function inspect(f:Floor,trace:Trace,id:number,catalog=gameCatalog) {
   for(const p of f.passages) if([p.a,p.b].includes(id))joins.push(link(p.a===id?p.b:p.a,t.hidden));
   const contents=f.groups.filter(g=>g.home===id).map((g,i)=>
     `<button data-foe="${g.foes[0].kind}">${foes(f,id,catalog)[i]}</button>`);
-  for(const k of finds(r))contents.push(`<button data-item="${k}">${findIcon(f,r,k)} ${disposition(f,r,k)} · ${markup(itemName(k,catalog))}</button>`);
+  if(hiddenCrates(r))contents.push('🔍 Hidden crates · '+hiddenCrates(r));
+  for(const [i,k] of finds(r).entries())contents.push(`<button data-item="${k}">${findIcon(f,r,k,i)} ${disposition(f,r,k,i)} · ${markup(itemName(k,catalog))}</button>`);
   return `<div class="wb-row"><b>${e.room}</b> · ${markup(roomName(r.name,catalog))}<span class="spacer"></span><button data-link="${id}">${e.frame}</button></div>
     <p>${width(r)} ${t.steps} × ${r.height!/2} ${r.height===2?t.storey:t.storeys} · ${t.level} ${r.level} · ${r.supplies} ${t.supplies} · ${containerCount(r)} ${t.containers}</p>
     <div class="wb-row">${t.holds} ${contents.join('')||t.none}</div>

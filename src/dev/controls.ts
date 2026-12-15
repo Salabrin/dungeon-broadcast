@@ -5,7 +5,7 @@ import {descriptions,mixGroup,kindsGroup,pairsGroup,editor as t,ui,invalid,noFlo
 
 export function label(d:Description){return [d.row||d.group,d.label].join(' · ');}
 const pairs=[
-  ...['groups','finds','supplies'].map((key,i)=>['budget.'+key+'.0','budget.'+key+'.1',['Enemy groups','Finds','Supplies'][i]]),
+  ...['groups','finds','supplies','hiddenFinds','hiddenSupplies','hiddenDraughts'].map((key,i)=>['budget.'+key+'.0','budget.'+key+'.1',['Enemy groups','Finds','Supplies','🔍 Hidden finds','🔍 Hidden crates','🔍 Hidden draughts'][i]]),
   ['floor.minRooms','floor.maxRooms',t.count],['floor.minWidth','floor.maxWidth',t.width],
   ['floor.minDepth','floor.maxDepth',t.depth]
 ];
@@ -37,7 +37,8 @@ export function sections(){
 }
 export function reason(d:Description,error:unknown){
   const s=(error as Error).message;
-  if(s.includes(invalid))return invalid+' · '+d.min+' – '+d.max+' / '+d.step;
+  if(s.includes(invalid)&&d.group==='Budgets')return 'Enter a whole number from '+d.min+' to '+d.max;
+  if(s.includes(invalid))return invalid+' · '+d.min+' to '+d.max+' in steps of '+d.step;
   if(s.includes(noFloor))return s;
   if(s.includes('exceeds'))return t.range;
   if(s.includes('fits no box'))return t.fit;
@@ -96,7 +97,7 @@ export function controls(){
       return `<div class="setting${dual?' dual':''}" title="${d.help}">
         <div class="setting-title">${titleText} <small>${d.unit}</small></div>
         ${fields.map(x=>field(x,dual)).join('')}<output class="observed"></output></div>`;
-    }).join('')+(name==='Budgets'?'<div id="budgetLinks"></div>':'')+'</details>';
+    }).join('')+(name==='Budgets'?'<output id="boxTotal"></output><div id="budgetLinks"></div>':'')+'</details>';
   }).join('');
 }
 export function related(d:Description,name:string){

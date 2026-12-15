@@ -3,6 +3,10 @@ import type {Book} from './sets';
 import type {Changes} from './tuning';
 
 const retired:Record<string,string>={
+  containerLimit:'Container limit',campSupplies:'Store room supplies',
+  'containers.bare':'Bare containers','containers.ordinary':'Ordinary containers','containers.cluttered':'Cluttered containers',
+  'fill.mark.0.weight':'Bare chance','fill.mark.1.weight':'Ordinary chance','fill.mark.2.weight':'Cluttered chance',
+  'fill.search.0.weight':'Hidden draught · yes','fill.search.1.weight':'Hidden draught · no',
   'fill.start.0.weight':'Room starts with a find','fill.start.1.weight':'Room starts with supplies',
   'fill.start.2.weight':'Room starts with enemies','fill.bonusFind.0.weight':'Bonus find · yes',
   'fill.bonusFind.1.weight':'Bonus find · no','fill.bonusSupplies.0.weight':'Bonus supplies · yes',

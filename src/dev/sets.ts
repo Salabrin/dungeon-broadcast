@@ -140,6 +140,7 @@ export function library(storage:StoragePort) {
       if((s.category===1||s.category>=6)&&'name' in patch)nameCheck(String(patch.name),s);
       const draft=structuredClone(book.draft);
       Object.assign(record(draft,s),structuredClone(patch));
+      if(s.category===1&&'enemyTable' in patch&&!patch.enemyTable)Reflect.deleteProperty(record(draft,s),'enemyTable');
       if(s.category===2&&'drops' in patch&&!patch.drops)Reflect.deleteProperty(record(draft,s),'drops');
       if(changed(draft,book.draft,s).length)publish({...book,draft},gesture);
     },
@@ -219,6 +220,10 @@ export function library(storage:StoragePort) {
         for(const c of [saved,draft]){
           const list=collection(c,category);
           list.splice(list.findIndex(t=>t.id===s.key),1);
+          for(const r of c.rooms){
+            if(category===7&&r.enemyTable===s.key)r.enemyTable=replacement;
+            if(category===6)for(const x of r.spots)if(x.lootTable===s.key)x.lootTable=replacement;
+          }
           if(category===6)for(const foe of c.foes)if(foe.drops===s.key)foe.drops=replacement;
         }
         publish({...book,types,saved,draft});return;

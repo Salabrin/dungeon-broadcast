@@ -12,8 +12,10 @@ async function frame(p,a,b,zoom){
   assert.ok(Math.abs(measured-zoom)<.005,'requested zoom '+zoom+', measured '+measured);
 }
 const choice=text=>'.door-choices:not([hidden]) [aria-label="'+text+'"]';
-function room(){
+function room(steps){
   const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=3;s.hero.supplies=3;
+  // Observation queues the visible spots. Build the fixture before it runs.
+  if(steps)boxes(s.rooms[1],steps);
   Object.assign(s.rooms[1],{visited:true,knowledge:'cleared',camp:false});observe(s);return s;
 }
 await capture('p16-play-notes',18,{v:12,state:createGame(7)},async({open,folder,summary})=>{
@@ -35,7 +37,7 @@ await capture('p16-play-notes',18,{v:12,state:createGame(7)},async({open,folder,
     await p.close();
   }
   for(const bare of [false,true]){
-    const s=room(),r=s.rooms[1];boxes(r,bare?[]:five.slice(0,2));r.opened=0;r.searched=false;
+    const s=room(bare?[]:five.slice(0,2)),r=s.rooms[1];r.opened=0;r.searched=false;
     const p=await open(s);await frame(p,0,1,1.55);
     await p.click('[data-thing="'+(bare?'bare-1':'container-1-0')+'"]');await approach(p);
     const interval=RULES.searchTime/(bare?1:r.containers.length);

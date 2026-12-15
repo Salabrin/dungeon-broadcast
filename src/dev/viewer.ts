@@ -9,7 +9,7 @@ import {button,get,pressed} from './frame';
 import {nav,words as t,editor as e} from './words';
 import {resolveRoom,type Place} from './navigation';
 
-export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>void) {
+export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>void,spot:(id:number,step?:number)=>void,refresh:()=>void) {
   get('canvas').innerHTML=`<div class="wb-row" id="passes">${nav.passes.map((v,i)=>`<button data-pass="${i}">${i+1} · ${v}</button>`).join('')}</div>
     <div class="wb-row" id="layers">${t.layers.map((v,i)=>`<button data-layer="${i}">${v}</button>`).join('')}</div>
     <div id="mapbox"><svg id="diagram" tabindex="0" aria-label="${t.inspect}"></svg>
@@ -51,7 +51,7 @@ export function viewer(select:(id:number)=>void,navigate:(p:Partial<Place>)=>voi
     get('roomMap').hidden=!inside;
     get('tabs').hidden=inside;
     ['canvas','gallery','census'].forEach((id,i)=>get(id).hidden=inside||view!==i);
-    if(inside)return roomMap(place,floor,data.catalog!,navigate);
+    if(inside)return roomMap(place,floor,data.catalog!,navigate,spot,refresh);
     get('tabs').querySelectorAll('button').forEach((b,i)=>pressed(b,i===view));
     if(view===2)return;
     if(view===1){

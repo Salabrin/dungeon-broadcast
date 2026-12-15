@@ -76,9 +76,9 @@ for(const [key,label] of [['groups','Enemy groups'],['finds','Finds'],['supplies
   for(let i=0;i<2;i++)add('budget.'+key+'.'+i,label+(i?' to':' from'),'Draw once for the whole floor.',120,0,1,'');
 add('budget.repeatDivisor','A piece already on the floor','Divide its weight again for every copy placed.',16,1,1,'');
 add('budget.carried','Carried by enemies','Share of remaining finds assigned to groups.',100,0,1,'%');
+add('budget.sparePickaxe','🔍 Spare pickaxe','In the far half of the floor.',100,0,1,'%');
 group='Room contents';
 for(const [key,entries] of Object.entries(d.fill)) table('fill.',key,entries);
-add('budget.sparePickaxe','Hidden spare pickaxe','In the far half of the floor.',100,0,1,'%');
 add('levelsPerGearTier','Levels per gear tier','How quickly better finds appear.',8,1,1,'levels');
 group='Levels by depth';
 add('gateDepth','Depth at the gate','Reference depth for the walk to the gate.',30,1,1,'depth');
