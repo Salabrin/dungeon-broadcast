@@ -28,12 +28,11 @@ Dev at the top right (or backquote): Browser, Room types, kitchen: drag a contai
 - Draughts may make fights too safe: a belt pocket holds a stack of 3.
 - Items cannot be turned on touch. Stand-in art, no sound.
 - An older save is replaced with a fresh floor. Progress is kept in the browser.
-- [DESIGN](DESIGN.md) is behind P0.5 to P1.0; the planner owes a refresh.
 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.15 is next. Then holes with a pickaxe mode, locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.15 is next. Then holes with a pickaxe mode (one card is with him), locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
