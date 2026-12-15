@@ -23,8 +23,9 @@ export function neighbours(book:Library,id:string,host:HTMLElement,attempt:(fn:(
     keys.add(key);
     const n=amount(p[2]);
     return `<div class="wb-row rule" data-rule="${key}">
-      <span>${n?'Beside '+name(key)+' · '+n+' times as likely':'Never beside '+name(key)}</span>
-      <input aria-label="Multiplier beside ${name(key)}" type="number" min="0" max="20" step=".1" value="${n}">
+      <select aria-label="Rule with ${name(key)}"><option value="yes">Beside</option><option value="no" ${n?'':'selected'}>Never beside</option></select>
+      <span>${name(key)}</span>
+      ${n?`<input aria-label="Multiplier beside ${name(key)}" type="number" min=".1" max="20" step=".1" value="${n}"> ×`:''}
       <button>Remove</button></div>`;
   }).join('')+`<button id="newRule">+ Add rule…</button>
     <div id="ruleList" hidden><input type="search" placeholder="Find a room type" aria-label="Find a room type">
@@ -32,7 +33,9 @@ export function neighbours(book:Library,id:string,host:HTMLElement,attempt:(fn:(
   const edit=(other:string,n?:number)=>attempt(()=>book.rule(id,other,n));
   host.querySelectorAll<HTMLElement>('[data-rule]').forEach(row=>{
     const input=row.querySelector('input')!;
-    input.onchange=()=>edit(row.dataset.rule!,input.valueAsNumber);
+    const mode=row.querySelector('select')!;
+    mode.onchange=()=>edit(row.dataset.rule!,mode.value==='no'?0:2);
+    if(input)input.onchange=()=>edit(row.dataset.rule!,input.valueAsNumber);
     row.querySelector('button')!.onclick=()=>edit(row.dataset.rule!);
   });
   const list=host.querySelector<HTMLElement>('#ruleList')!,search=list.querySelector('input')!;

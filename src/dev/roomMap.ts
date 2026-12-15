@@ -5,7 +5,7 @@ import {containerCount} from '../sim/positions';
 import {RULES} from '../sim/rules';
 import type {Room,Edge} from '../sim/types';
 import {itemName,foeName} from '../ui/strings';
-import {finds,type Floor} from './diagram';
+import {disposition,findIcon,finds,type Floor} from './diagram';
 import {get,esc} from './frame';
 import type {Place} from './navigation';
 
@@ -60,7 +60,7 @@ export function roomMap(p:Place,f:Floor,c:Catalog,navigate:(patch:Partial<Place>
       spot(step,'enemyMark',names.length===1?'●':'●×'+names.length,name);
       rows.push('● '+esc(name)+' · step '+step);
     }
-    const loose=finds(room).map(id=>esc(itemName(id,c)));
+    const loose=finds(room).map(id=>findIcon(f,room,id)+' '+disposition(f,room,id)+' · '+esc(itemName(id,c)));
     if(room.supplies)loose.push(room.supplies+' supplies');
     if(loose.length)rows.push('In this room · '+loose.join(' · '));
   }

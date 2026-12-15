@@ -1,8 +1,10 @@
+import {tableSheet} from './tableSheet';
+import {budgetPanel} from './budgetPanel';
 import {roomById} from '../sim/catalog';
 import {defaults} from '../sim/floorData';
 import {mix,mixId,gameWeight} from './mix';
 import {icon} from './icons';
-import {mixRow,floorField,field as fieldMarkup,controls,reason,related,weightGroup,label} from './controls';
+import {mixRow,floorField,controls,reason,related,weightGroup,label} from './controls';
 import {get,input,button,esc} from './frame';
 import {description,original} from './tuning';
 import type {Library} from './sets';
@@ -88,11 +90,8 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     field.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach(b=>b.onclick=()=>edit(Number(val(d.id))+Number(b.dataset.delta)));
     return {d,field,row,weight,refresh,match:[label(d),d.help,d.group,d.unit,row.querySelector('.setting-title')!.textContent].join(' ').toLowerCase()};
   }
-  const anchor=document.createComment('Group enemy');
-  const slots=descriptions.filter(d=>d.id.startsWith('enemy.'));
-  const rows=slots.map(d=>groups.querySelector(`[data-id="${d.id}"]`)!.closest('.setting')!);
-  rows[0].before(anchor);rows.forEach(r=>r.remove());
-  const fixed=descriptions.filter(d=>floorField(d)&&d.group!==mixGroup&&!slots.includes(d)).map(bind);
+  const budgets=budgetPanel(book,change,open);
+  const fixed=descriptions.filter(d=>floorField(d)&&d.group!==mixGroup).map(bind);
   let fields=fixed,signature='';
   function catalogRows(){
     const next=JSON.stringify([book.live.foes.map(f=>[f.kind,f.name]),book.live.rooms.map(r=>[r.id,r.name,r.art])]);
@@ -106,15 +105,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       get('offTitle').insertAdjacentHTML('beforebegin',mixRow(ds,esc(r.name),r.art));
       return ds.map(bind);
     });
-    fields=fixed.concat(mixFields,book.live.foes.map(f=>{
-      const d=description('enemy.'+f.kind+'.weight',book.live)!;
-      const row=document.createElement('div');
-      row.className='setting';row.title=d.help;
-      row.innerHTML='<div class="setting-title">'+esc(d.label)+' <small>'+d.unit+'</small></div>'+
-        fieldMarkup({...d,label:esc(d.label)})+'<output class="observed"></output>';
-      anchor.before(row);
-      return bind(d);
-    }));
+    fields=fixed.concat(mixFields);
   }
   // Both thumbs use the same scale. Number fields retain the original independent limits.
   groups.querySelectorAll<HTMLElement>('.dual').forEach(row=>{
@@ -170,9 +161,12 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
       if((!room||room===name)&&('room mix '+roomById(name,book.live)!.name.toLowerCase()).includes(q))visible.add(row);
       row.hidden=!visible.has(row);
     }
+    const links=get('budgetLinks');
+    links.hidden=!!room||!links.textContent?.toLowerCase().includes(q);
+    if(!links.hidden)visible.add(links);
     sections.forEach(s=>{
-      s.hidden=!s.querySelector('.setting:not([hidden])');
-      s.open=!!q||(fold[foldKey(s)]??(!!room||s.dataset.group===mixGroup));
+      s.hidden=!s.querySelector('.setting:not([hidden]),#budgetLinks:not([hidden])');
+      s.open=!!q||(fold[foldKey(s)]??(!!room||s.dataset.group==='Budgets'));
     });
     get('mixTools').hidden=!!room;
     get('always').hidden=![...fixedRooms].some(row=>visible.has(row));
@@ -181,9 +175,11 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
   }
   filter.oninput=()=>{place.filter=filter.value;filterRows();groups.scrollTop=0;};
   const content=contentSheet(book,info,change,select);
+  const tables=tableSheet(book,info,change,open,()=>select(-1),id=>onFloor(id,''));
   const rooms=roomSheet(book,info,change,select,onFloor);
   function metrics(current?:Metrics){
-    if(place.sheet?.category===1)rooms.metrics(current);else content.metrics(current);
+    if(place.sheet&&place.sheet.category>=6)tables.metrics(current);else if(place.sheet?.category===1)rooms.metrics(current);else content.metrics(current);
+    budgets.metrics(current);
     for(const {row,d} of fields){
       const plan=/^plans\.(\d+)\.weight$/.exec(d.id);
       const kind=d.group===mixGroup&&d.id.endsWith('.weight')?d.row:
@@ -204,7 +200,8 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     filter.hidden=get('sections').hidden=!!p.sheet;
     if(p.sheet){
       get('none').hidden=true;
-      if(p.sheet.category===1)rooms.render(p.sheet,floor);
+      if(p.sheet.category>=6)tables.render(p.sheet);
+      else if(p.sheet.category===1)rooms.render(p.sheet,floor);
       else content.render(p.sheet,floor);
       return;
     }
@@ -213,7 +210,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     if(room){
       const r=roomById(room.name,book.live)!;
       summary.innerHTML=`<h3>Room type · ${esc(r.name)}</h3>
-        <p>${r.width.join('–')} cells × ${r.height.join('–')} half-storeys · ${r.deadEnd?'dead ends only':'any end'} · ≥ ${r.away} rooms from start</p>
+        <p>${r.width.join('–')} cells × ${r.height.join('–')} half-storeys · ${r.deadEnd?'dead ends only':'anywhere'} · ≥ ${r.away} rooms from start</p>
         <button id="openRoom">Open room type</button>`;
       button('openRoom').onclick=()=>open({category:1,key:r.id,level:1},true);
       if(expanded&&field)info.querySelector('details')!.open=true;
@@ -225,6 +222,7 @@ export function panel(book:Library,change:Change,errors:()=>Map<string,string>,
     const totals=new Map<string,number>();
     for(const r of fields)if(r.weight)totals.set(r.weight,(totals.get(r.weight)??0)+Number(val(r.d.id)));
     for(const r of fields)r.refresh(totals);
+    budgets.render();
     always(floor);
     if(!field)filterRows();
     get('offTitle').hidden=!get('mixList').querySelector('.off:not([hidden])');

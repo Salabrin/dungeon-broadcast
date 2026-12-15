@@ -64,13 +64,17 @@ it('sorts the Browser without sorting the catalog or changing a draw',()=>{
 },15000);
 it('saves a room copy, source rules and a single mix link atomically',()=>{
   const {book,load}=setup();
-  book.create('Diners',{'mix.kitchen.weight':11});
+  book.create('Diners',{'mix.kitchen.weight':11,'mix.kitchen.max':3});
   book.editThing(kitchen,{away:3,art:'cells'});
   book.rule('kitchen','closet',7);
   const copy=book.duplicate(kitchen,'Galley');
   const b=load();
   expect(b.problem).toBe('');
   expect(b.types.map(f=>useOf(f.changes,copy.key).weight)).toEqual([0,11]);
+  expect(useOf(b.types[1].changes,copy.key)).toMatchObject({lo:0,hi:3});
+  b.edit('mix.'+copy.key+'.min',1);b.save();
+  const other=b.duplicate(copy,'Dining car');
+  expect(useOf(b.current().changes,other.key)).toMatchObject({weight:11,lo:1,hi:3});
   expect(roomById(copy.key,b.content)).toMatchObject({away:3,art:'cells',name:'Galley'});
   expect(b.content.pairs).toContainEqual([copy.key,'closet',7]);
   expect(b.content.pairs).toContainEqual([copy.key,copy.key,'never']);
@@ -153,7 +157,7 @@ it('copies only saved room and rule values, including new ids, removed ids and d
   expect(census(apply(b.current().draft,b.live).data).map(f=>JSON.stringify(f)))
     .toEqual(census(apply(book.current().changes,book.content).data).map(f=>JSON.stringify(f)));
   expect(()=>decode(text+'\ncatalog.pairs = []')).toThrow();
-  expect(()=>decode(text.replace('catalog v2','catalog v1'))).toThrow();
+  expect(()=>decode(text.replace('catalog v3','catalog v1'))).toThrow();
 },15000);
 it('pastes a content-only catalog without making or switching floors and can undo',()=>{
   const {book}=setup();

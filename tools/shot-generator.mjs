@@ -56,7 +56,7 @@ function crossing(mode,fight) {
   observe(s);
   return {s,a,b,e};
 }
-await capture('p18-generator',16,{v:13,state:createGame(1)},async({open,summary,folder})=>{
+await capture('p18-generator',17,{v:13,state:createGame(1)},async({open,summary,folder})=>{
   const shot=async(p,name)=>{await frames(p);await p.screenshot({path:folder+'/'+name+'.png'});};
   summary.cases=[];
   for(const phone of [false,true]) for(const z of [.62,1.55]) {
@@ -155,7 +155,7 @@ await capture('p18-generator',16,{v:13,state:createGame(1)},async({open,summary,
   }
 });
 
-await capture('p18-walking',16,{v:13,state:createGame(1)},async({open,summary,folder})=>{
+await capture('p18-walking',17,{v:13,state:createGame(1)},async({open,summary,folder})=>{
   summary.cases=[];
   for(const z of [.62,1.55]) {
     const snap=async(p,name)=>{

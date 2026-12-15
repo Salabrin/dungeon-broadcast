@@ -7,11 +7,13 @@ export function contentLines(c:Catalog){
   checkCatalog(c);
   const lines:string[]=[];
   const add=(id:string,value:unknown)=>lines.push('catalog.'+id+' = '+JSON.stringify(value));
+  for(const key of ['lootTables','enemyTables'] as const)
+    if(different(c[key],gameCatalog[key]))add(key,c[key]);
   if(different(c.rooms,gameCatalog.rooms))add('rooms',c.rooms);
   if(different(c.pairs,gameCatalog.pairs))add('pairs',c.pairs);
-  for(const s of removed(c))if(s.category!==1)add(path(s),null);
+  for(const s of removed(c))if(s.category!==1&&s.category<6)add(path(s),null);
   for(const s of records(c)){
-    if(s.category===1)continue;
+    if(s.category===1||s.category>=6)continue;
     const r=record(c,s);
     if(isMade(s))add(path(s),r);
     else for(const k of changed(c,gameCatalog,s))add(path(s)+'.'+k,Reflect.get(r,k));
@@ -21,7 +23,7 @@ export function contentLines(c:Catalog){
 
 // Only whole new records may supply a source drawing. No traversal of arbitrary JSON paths.
 const itemFields=['slot','tier','atk','def','stamina','sight','shape','hands','uses','name'];
-const enemyFields=['minLevel','maxLevel','behaviour','opensDoors','reach','difficulty','hp','atk','name'];
+const enemyFields=['minLevel','maxLevel','behaviour','opensDoors','reach','difficulty','hp','atk','name','drops'];
 function read(c:Catalog,key:string,v:unknown){
   const [,group,id,field,...extra]=key.split('.');
   const bad=()=>Error('Unknown content value '+key);
@@ -53,15 +55,19 @@ function read(c:Catalog,key:string,v:unknown){
 export function importCatalog(lines:Map<string,unknown>,version='1'){
   const c=structuredClone(gameCatalog);
   for(const [key,value] of lines){
-    if(version==='2'&&key==='catalog.rooms'){
+    if(version==='3'&&(key==='catalog.lootTables'||key==='catalog.enemyTables')){
+      if(!Array.isArray(value)||value.some(t=>!t||Object.keys(t).some(k=>!['id','name','entries'].includes(k))))
+        throw Error('Bad table');
+      c[key==='catalog.lootTables'?'lootTables':'enemyTables']=value;
+    }else if(version!=='1'&&key==='catalog.rooms'){
       const fields=Object.keys(gameCatalog.rooms[0]);
       if(!Array.isArray(value)||value.some(r=>!r||Object.keys(r).some(k=>!fields.includes(k))))
         throw Error('Bad room types');
       c.rooms=value;
-    }else if(version==='2'&&key==='catalog.pairs')c.pairs=value as Catalog['pairs'];
+    }else if(version!=='1'&&key==='catalog.pairs')c.pairs=value as Catalog['pairs'];
     else read(c,key,value);
   }
-  const upgraded=upgrade({...c,version:2});
+  const upgraded=version==='3'?c:upgrade({...c,version:2});
   checkCatalog(upgraded);
   return upgraded;
 }

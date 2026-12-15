@@ -34,7 +34,7 @@ function comparison(base:Figures,current:Figures,stat:number,c:Catalog) {
   base.sections.forEach(({title,rows},i)=>{
     html+='<h3>'+title+' · '+t.stats[stat]+'</h3>';
     const other=current.sections[i].rows;
-    for(const name of Object.keys({...rows,...other})) html+=line(markup(i===2?roomName(name,c):i===3?name.replace(/^(.+) \+ (.+) (\(.+\))$/,(_,a,b,v)=>roomName(a,c)+' + '+roomName(b,c)+' '+v):i===5?foeName(name,c):itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
+    for(const name of Object.keys({...rows,...other})) html+=line(markup(i===2?roomName(name,c):i===3?name.replace(/^(.+) \+ (.+) (\(.+\))$/,(_,a,b,v)=>roomName(a,c)+' + '+roomName(b,c)+' '+v):i===5?foeName(name,c):i===7?name:itemName(name.replace(' (never)',' (×0)'),c)),percent(rows[name]?.[stat]??0),percent(other[name]?.[stat]??0));
   });
   html+='<h3>'+t.first+'</h3>';
   current.first.forEach((row,i)=>{
@@ -45,14 +45,16 @@ function comparison(base:Figures,current:Figures,stat:number,c:Catalog) {
   return html;
 }
 
-export type Metrics={appearances:Map<string,number>;plans:string[];rooms:Figures['sections'][number]['rows']};
+export type Metrics={budget:Figures['budget'];appearances:Map<string,number>;plans:string[];rooms:Figures['sections'][number]['rows']};
 export function census(book:Library,notify:()=>void){
   let missed=new WeakMap<Changes,string[]>();
+  const warnings=new WeakMap<Changes,Map<string,number>>();
   function record(draft:Changes,figures:Figures){
     const missing=book.live.rooms.map(r=>r.id).filter(name=>figures.sections[2].rows[name]&&
       useOf(draft,name).weight>0&&figures.sections[2].rows[name][4]===0);
     missed.set(draft,missing);
-    if(missing.length)notify();
+    warnings.set(draft,figures.budget.warnings);
+    notify();
   }
   const host=get('census'),status=get('progress');
   host.innerHTML=`<div class="wb-row"><select id="compare" aria-label="${t.title}">${e.compare.map(v=>`<option>${v}</option>`).join('')}</select>
@@ -102,7 +104,7 @@ export function census(book:Library,notify:()=>void){
     }
     function ready(figures:Figures){
       current=figures;status.textContent='200/200';
-      values={appearances,rooms:figures.sections[2].rows,plans:defaults.plans.map(({give})=>{
+      values={budget:figures.budget,appearances,rooms:figures.sections[2].rows,plans:defaults.plans.map(({give})=>{
         const n=figures.plans[give.name]??0;
         return n/2+'%';
       })};
@@ -118,7 +120,7 @@ export function census(book:Library,notify:()=>void){
     if(cached)compareTo(cached);else count(apply(against,compare.selectedIndex?book.content:undefined).data,compareTo);
   }
   compare.onchange=start;stat.onchange=render;
-  return {missing:(draft:Changes)=>missed.get(draft)??[],update(data:FloorData,changes:Changes,show:(m?:Metrics)=>void){
+  return {warnings:(draft:Changes)=>missed.has(draft)?warnings.get(draft):undefined,missing:(draft:Changes)=>missed.get(draft)??[],update(data:FloorData,changes:Changes,show:(m?:Metrics)=>void){
     metrics=show;
     if(data.catalog!==last?.catalog)missed=new WeakMap();
     const recount=data!==last||!!compare.selectedIndex&&(saved!==changes||savedCatalog!==book.content);

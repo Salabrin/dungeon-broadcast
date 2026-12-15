@@ -17,7 +17,7 @@ const plan='[data-id="plans.1.weight"]',weight='plans.1.weight';
 const tunedData=n=>apply({[weight]:n}).data;
 const two=figures(tunedData(2)),three=figures(tunedData(3));
 const number=' input[type=number]',range=' input[type=range]';
-await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p19-workbench',17,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   const trace={why:{}},f=generate({s:12},defaults,trace);
   assert.equal(f.plan,'deep');
   const cast=f.rooms.find(r=>trace.why[r.id].options?.some(o=>o.neighbours.length))??
@@ -91,9 +91,16 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
       assert.deepEqual(rows.map(r=>r[1]),columns(b));
     }
     if(keyboard)await key('Backquote');else await click('#dev');
-    await page.waitForSelector(room(0));
-    assert.equal(await text('#changed'),'0 floor types + 0 things unsaved · 1 value changed · 0 problems');
-    assert.equal(await count('#sections [data-id]'),252);
+    await page.waitForSelector(room(0));await ready();
+    const problems=async n=>{
+      await page.waitForFunction(n=>document.querySelector('#changed').textContent.endsWith('· '+n+' problems'),{},n);
+      assert.equal((await text('#changed')).split(' · ').at(-1),n+' problems');
+    };
+    await problems(game.budget.warnings.size+two.budget.warnings.size);
+    assert.equal(await text('#changed'),'0 floor types + 0 things unsaved · 1 value changed · '+(game.budget.warnings.size+two.budget.warnings.size)+' problems');
+    assert.equal(await count('#sections [data-id]'),245);
+    assert.equal(await count('#sections [data-id^="budget."]'),8);
+    assert.equal(await count('#sections [data-id^="enemy."],#sections [data-id^="fill.start."]'),0);
     await census(game,game);
     assert.equal(await page.$$eval('#diagram [data-room]',rs=>new Set(rs.map(r=>r.getAttribute('fill'))).size),1);
     assert.equal(await count('#diagram .roomMark'),f.rooms.length);
@@ -216,10 +223,10 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await click('#redo');assert.equal(await value(mixWeight+number),'4');
     await type('#filter','kitchen');await click(max+' [data-delta="-1"]');await click(max+' [data-delta="-1"]');
     await ready();assert.equal(await value(max+number),'0');
-    assert.match(await text('#changed'),/1 problem$/);
+    await problems(7);
     await click('#changed');assert.match(await text('#status'),/never turns up on 200 seeds/);await shot('08-absent','#rail');
     await click('#status .wb-row button');await click('#discard');await ready();
-    assert.match(await text('#changed'),/0 problems$/);
+    await problems(6);
     await click('#browser');await click('[data-category="1"]');await click('[data-open="sealed room"]');await click('#closeDrawer');
     assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'true');
     await click('#deadEnd');assert.equal(await page.$eval('#deadEnd',b=>b.getAttribute('aria-checked')),'false');
@@ -239,7 +246,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
     assert.equal(await value(low+number),'20');
     assert.deepEqual((await stored()).recovery,{});
-    assert.match(await text('#changed'),/1 problem$/);
+    await problems(7);
     await shot('09-error','#rail');await click('#changed');await shot('09-problem');
     await click('#status .wb-row button:first-child');
     assert.match(await text(low+' [role=alert]'),/minimum cannot exceed/);
@@ -322,9 +329,12 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     }
     await click(category(0));await click(choose(1,1));
     await click(pick(5));await click('#crumb');await click('#fit');
+    await selection(5,'closet · 1 of 1');
+    // The budget puts a group and an item together in the pantry on this seed.
+    await click(pick(20));
     for(const attr of ['foe','item']){
       await click('#inspection [data-'+attr+']');await page.waitForSelector('#sheetLevel');
-      await key('ArrowLeft','Alt');await selection(5,'closet · 1 of 1');
+      await key('ArrowLeft','Alt');await selection(20,'pantry · 1 of 1');
     }
     await click('#owner');await type('#filter','deep building');
     await focus(plan+number);await key('ArrowUp');await key('Enter');
@@ -357,7 +367,7 @@ await capture('p19-workbench',16,{v:15,state:createGame(1)},async({open,folder,s
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForSelector('.wb-leave');
     const tuned=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('dungeon-broadcast-tuned-v1')));
-    assert.equal(tuned.version,16);
+    assert.equal(tuned.version,17);
     assert.deepEqual(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(tuned.state));
     assert.equal(await save(),raw);
     // Leaving after reload restores 1x. Pause in the same click so pagehide

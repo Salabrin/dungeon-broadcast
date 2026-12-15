@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p112-content',17,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(121));
@@ -56,6 +56,14 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.match(await text('#editing'),/Star · shared/);
     assert.match(await text('#message'),/tier 1/);
     await shot('made', '.top');
+    // Reserve the copied piece for the opening room and fill its group slot.
+    await click('#inspection [data-close]');
+    const remove='#budgetLinks button[aria-label^="Remove"]';
+    while(await p.$(remove))await click(remove);
+    await click('#budgetLinks > button');await p.type('#pickEntries input[type=search]','Star');
+    await click('.pickList input');await click('#pickEntries button:last-child');
+    await type('[data-id="budget.groups.0"] input[type=number]',16);
+    await click('#save');await ready();await openSheet(3,'Star');
     const stored=()=>p.evaluate(()=>localStorage.getItem('floor-workbench-v4'));
     const before=await stored();
     await click('#browser');
@@ -95,16 +103,16 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     await click('[data-action="Delete"]');assert.match(await text('#exchange'),/Mara · starting weapon/);
     await shot('weapon-use',null);await click('#exchange button[type=button]');await click('#closeDrawer');
     await action('rat','Duplicate');await type('#exchange input','Tiny');
-    assert.match(await text('#message'),/every floor type at weight 1/);
+    assert.match(await text('#message'),/Floor inhabitants at weight 1/);
     await shot('new-enemy','.top');
-    const added='[data-id="enemy.custom2.weight"]';
-    await click('#inspection [data-close]');await p.type('#filter','Group enemy');await frames(p);
+    const added='[data-entry="custom2"]';
+    await click('#inspection [data-close]');await openSheet(7,'Floor inhabitants');await frames(p);
     assert.equal(await value(added+' [type=number]'),'1');
     await type(added+' [type=number]',7);await ready();
     await shot('enemy-weights');
     await click('#save');await action('Tiny','Rename');await type('#exchange input','Tiny II');
     assert.equal(await p.$eval('#drawer',e=>e.hidden),false);await click('#closeDrawer');
-    assert.match(await p.$eval(added,e=>e.closest('.setting').textContent),/Tiny II/);
+    assert.match(await p.$eval(added,e=>e.textContent),/Tiny II/);
     await openSheet(2,'Tiny II');assert.match(await text('#editing'),/Tiny II/);
     await action('Tiny II','Delete');
     assert.match(await text('#exchange'),/Standard floor · weight 7/);
@@ -125,7 +133,7 @@ await capture('p112-content',16,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
     await click('#save');await type(num('reach'),10);await ready();
     await click('#copy');const rawText=await value('#exchange textarea');
-    assert.match(rawText,/catalog v2/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
+    assert.match(rawText,/catalog v3/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
     assert.match(rawText,/catalog.items.custom1 = .*"atk":19/);
     assert.doesNotMatch(rawText,/rat.reach/);
     await shot('text',null);await p.keyboard.press('Escape');await frames(p);

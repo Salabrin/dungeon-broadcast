@@ -65,7 +65,7 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   }
   const view=viewer(pick,navigate);
   const list=outline(pick,navigate);
-  const tally=census(book,()=>menu.render());
+  const tally=census(book,()=>menu.render(true));
   const issues=new Map<number,Map<string,string>>();
   const errors=()=>{
     if(!issues.has(loc.owner))issues.set(loc.owner,new Map());
@@ -73,10 +73,13 @@ function init(dialog:HTMLDialogElement,seed:number,begin:(seed:number,run:Run)=>
   };
   const openSheet=(sheet:Sheet,instance=false)=>navigate({sheet,...(sheet.category===1?{selected:instance?loc.selected:undefined,view:0}:{})});
   const form=panel(book,change,errors,openSheet,select,(owner,id)=>{
+    if(!id){navigate({owner,selected:undefined,sheet:undefined,view:0,filter:'',query:'',total:-1});
+      const section=get('groups').querySelector<HTMLDetailsElement>('[data-group="Budgets"]')!;
+      section.open=true;return;}
     navigate({owner,selected:undefined,sheet:undefined,view:0,filter:roomName(id,book.live),query:'',total:-1});
     get('groups').querySelector(`[data-mix="${id}"],[data-fixed="${id}"]`)?.scrollIntoView({block:'center'});
   });
-  const menu=actions(book,change,navigate,issues,openSheet,tally.missing,()=>loc.sheet,()=>loaded.floor);
+  const menu=actions(book,change,navigate,issues,openSheet,tally.missing,tally.warnings,()=>loc.sheet,()=>loaded.floor);
   let lastContent=book.live,lastDraft=book.current().draft,data=apply(lastDraft,lastContent).data;
   const past:Place[]=[],future:Place[]=[];
   function remember(){view.remember();}

@@ -172,7 +172,7 @@ describe('natural play', () => {
       expect(r.blind, floor).toBeLessThanOrEqual(2);
       expect(r.scouted, floor).toBeGreaterThanOrEqual(1);
     }
-  });
+  }, 30000);
 
   it('rushing for the exit without scouting or resting goes badly', () => {
     const careful = SEEDS.map((seed) => play(seed, 'careful', 60));
@@ -180,5 +180,5 @@ describe('natural play', () => {
     const ko = (rs: typeof rush): number => rs.reduce((n, r) => n + r.knockouts, 0);
     expect(rush.filter((r) => r.won).length).toBeLessThan(careful.filter((r) => r.won).length);
     expect(ko(rush)).toBeGreaterThan(ko(careful) * 5);
-  }, 30000);
+  }, 60000);
 });

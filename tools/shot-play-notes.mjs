@@ -15,7 +15,7 @@ function room(){
   const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=3;s.hero.supplies=3;
   Object.assign(s.rooms[1],{visited:true,knowledge:'cleared',camp:false});observe(s);return s;
 }
-await capture('p16-play-notes',16,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-play-notes',17,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   {
     const s=room(),items=['cleaver','cleaver','health','health'].map(def=>grant(s,def));

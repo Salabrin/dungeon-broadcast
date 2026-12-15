@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p113-rooms',17,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(121));
@@ -44,6 +44,10 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     const scroll=async s=>{await p.$eval(s,e=>e.scrollIntoView({block:'center'}));await frames(p);};
     await click('#newRule');await p.type('#ruleList input','closet');await click('[data-pair="closet"]');
     const rule=id=>'[data-rule="'+id+'"]';
+    assert.match(await text('#changed'),/1 thing unsaved/);
+    await p.select(rule('closet')+' select','no');await frames(p);
+    assert.equal(await p.$(rule('closet')+' input'),null);
+    await p.select(rule('closet')+' select','yes');await frames(p);
     await scroll(rule('closet'));await shot('rule-added',null);
     await sheet('closet');await scroll(rule('kitchen'));
     assert.match(await text('#changed'),/1 thing unsaved/);await shot('rule-reverse',null);
@@ -79,7 +83,9 @@ await capture('p113-rooms',16,{v:15,state:createGame(1)},async({open,folder,summ
     await sheet('kitchen');await click('#saveAs');await shot('copy',null);await type('#exchange input','Galley');
     assert.match(await text('#message'),/added only to Standard floor at weight 4/);
     await shot('made','.top');
-    await click('[data-floor="0"]');await type('[data-id="mix.room1.weight"] input[type=number]',40);
+    await click('[data-floor="0"]');const cap='[data-id="mix.room1.max"] input[type=number]';
+    assert.equal(await value(cap),'2');await type(cap,60);
+    await type('[data-id="mix.room1.weight"] input[type=number]',40);
     await click('#save');await type('#seed',7);await ready();await click('#owner');
     assert.match(await text('#tree'),/Galley/);
     await click('[data-pick="4"]');assert.match(await text('#viewing'),/Galley/);

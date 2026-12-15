@@ -169,7 +169,10 @@ it('reads P1.9–11 stores and positional text with identical draws on 200 seeds
     const preset={name:'old',changes,id:0};
     const data=v===1?{sets:[preset],index:1}:{saved:[preset],active:0};
     const lib=library({getItem:k=>k==='floor-workbench-v'+v?JSON.stringify(data):null,setItem(){}});
-    expect(lib.current().changes).toEqual({'enemy.squatter.weight':9});
+    const id=lib.current().changes['budget.enemyTable'];
+    expect(lib.current().changes).toEqual({'budget.enemyTable':id});
+    const entries=lib.live.enemyTables.find(t=>t.id===id)!.entries;
+    expect(Object.fromEntries(Object.entries(entries).filter(([,v])=>v!==1).map(([k,v])=>['enemy.'+k+'.weight',v]))).toEqual({'enemy.squatter.weight':9});
     configs.push(apply(lib.current().changes,lib.live).data);
   }
   for(let seed=1;seed<=200;seed++){
@@ -215,7 +218,7 @@ it('exchanges saved values by id, copies in full, deletions and draw order with 
   expect(target.content.items.cleaver.atk).toBe(19);
   const a=apply(book.current().changes,book.content).data,b=apply(target.current().changes,target.live).data;
   for(let seed=1;seed<=200;seed++)expect(JSON.stringify(generate({s:seed},b))).toBe(JSON.stringify(generate({s:seed},a)));
-  for(const bad of [raw.replace('catalog v2','catalog v3'),raw+'\ncatalog.items.__proto__.atk = 9',
+  for(const bad of [raw.replace('catalog v3','catalog v4'),raw+'\ncatalog.items.__proto__.atk = 9',
     raw+'\ncatalog.foes.rat.hp = 0',raw+'\ncatalog.items.missing.tier = 4',raw+'\ncatalog.items.cleaver.atk = 5']){
     expect(()=>target.importType('Bad',decode(bad))).toThrow();
     expect(target.content).toEqual(book.content);

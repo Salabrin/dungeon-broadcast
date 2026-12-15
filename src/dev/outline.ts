@@ -1,7 +1,7 @@
 import {containerCount} from '../sim/positions';
 import {itemName,markup} from '../ui/strings';
 import {gameCatalog,roomName,roomById} from '../sim/catalog';
-import {finds,foes,type Floor} from './diagram';
+import {findIcon,finds,foes,type Floor} from './diagram';
 import {button,get,input,pressed} from './frame';
 import type {Place} from './navigation';
 import {editor as t,words} from './words';
@@ -32,9 +32,10 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
     query.value=p.query;
     const tab=button('floorType');
     tab.textContent='▤  '+name;pressed(tab,!p.selected&&p.total===-1);
-    const counts=f.rooms.map(r=>[1,f.groups.filter(g=>g.home===r.id).length,finds(r).length,r.supplies,containerCount(r)]);
+    const counts=f.rooms.map(r=>[1,f.groups.filter(g=>g.home===r.id&&!r.exit).length,f.deal.pieces.filter(p=>p.room===r.id).length,r.supplies,containerCount(r)]);
     totals.forEach((b,i)=>{
-      b.querySelector('b')!.textContent=String(counts.reduce((n,c)=>n+c[i],0));
+      const budget=[null,f.deal.groups,f.deal.finds,f.deal.supplies][i];
+      b.querySelector('b')!.textContent=budget?budget.placed+' of '+budget.asked:String(counts.reduce((n,c)=>n+c[i],0));
       pressed(b,i===p.total);
       if(i===2)b.title=t.findHint;
     });
@@ -46,7 +47,7 @@ export function outline(select:(id:number)=>void,navigate:(p:Partial<Place>)=>vo
         if(!counts[r.id][p.total])return '';
         matches.push(r.id);
       }
-      const contents=[...foes(f,r.id,catalog,true),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${markup(itemName(k,catalog))}</a>`),
+      const contents=[...foes(f,r.id,catalog,true),...finds(r).map(k=>`<a href="#item" data-equipment="${k}">${findIcon(f,r,k)} ${markup(itemName(k,catalog))}</a>`),
         r.supplies?r.supplies+' '+words.supplies:'',containerCount(r)?containerCount(r)+' '+words.containers:''].filter(Boolean).join(' · ')||t.empty;
       return `<div><button data-pick="${r.id}" aria-pressed="${p.selected?.id===r.id}"><span>${icon(roomById(r.name,catalog)!.art)}</span>
         <span>${markup(roomName(r.name,catalog))}</span></button><small>${contents}</small></div>`;

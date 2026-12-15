@@ -29,7 +29,7 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
   q.oninput=render;
   function showTable(match:(name:string)=>boolean){
     const choice=get('compareLevel'),min=enemy()?1:0,max=enemy()?RULES.maxLevel:RULES.mergeCap;
-    if(category!==1){
+    if(category===2||category===3){
     choice.innerHTML=(enemy()?'Level ':'Merge level ')+`<select aria-label="Table level">
       ${Array.from({length:max-min+1},(_,i)=>`<option ${i+min===level?'selected':''}>${i+min}</option>`).join('')}</select>`+
       (enemy()?'<small> Alone · grey rows outside range</small>':'');
@@ -46,8 +46,8 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
       const key=sheet.key,name=String(cells[0]);
       if(!match(name))continue;
       const row=body.insertRow();row.classList.toggle('outside',outside);
-      const art=category===1?icon(roomById(key,book.live)!.art):enemy()?'<canvas></canvas>':floorIcon({id:0,def:key,level,count:1,turn:0,usesLeft:0,place:{type:'pack',x:0,y:0}},book.live);
-      const notes=[mark,changed(book.live,book.content,sheet).length||category===1&&ruleChanges(book.live,book.content,key).length?'Draft':''].filter(Boolean).join(' · ');
+      const art=category>=6?'':category===1?icon(roomById(key,book.live)!.art):enemy()?'<canvas></canvas>':floorIcon({id:0,def:key,level,count:1,turn:0,usesLeft:0,place:{type:'pack',x:0,y:0}},book.live);
+      const notes=[mark,changed(book.live,book.content,sheet).length||category===1&&ruleChanges(book.live,book.content,key).some(pair=>pair.split('|')[0]===key)?'Draft':''].filter(Boolean).join(' · ');
       row.insertCell().innerHTML=`<button data-open="${key}">${art}<span>${esc(name)}<small>${notes}</small></span></button>`;
       if(enemy())drawEnemy(row.querySelector('canvas')!,enemyById(key,book.live)!.art??key);
       row.querySelector('button')!.onclick=()=>open({...sheet});
@@ -71,8 +71,8 @@ export function browser(book:Library,named:(action:string,f?:FloorType)=>void,
     tabs.forEach((b,i)=>pressed(b,i===category));
     cards.replaceChildren();
     const match=(name:string)=>name.toLowerCase().includes(q.value.trim().toLowerCase());
-    const tabular=category>=1&&category<=3;
-    get('compareLevel').hidden=!tabular||category===1;
+    const tabular=category>=1&&category<=3||category>=6;
+    get('compareLevel').hidden=!tabular||category===1||category>=6;
     cards.classList.toggle('tabular',tabular);
     if(tabular)return showTable(match);
     if(!category){

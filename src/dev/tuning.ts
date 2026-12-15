@@ -1,3 +1,4 @@
+import {selectedTable,linkKey} from './tables';
 import {foeName} from '../ui/strings';
 import {localRoom} from './roomMigration';
 import {enemyKey} from './enemyWeights';
@@ -12,7 +13,10 @@ import {descriptions,invalid,noFloor,unknown,type Setting} from './words';
 export type Changes=Record<string,Setting>;
 export const byId=new Map(descriptions.map(d=>[d.id,d]));
 const madeMix=(id:string)=>/^mix\.(room\d+)\.(weight|min|max)$/.exec(id);
+const links:Record<string,string>={'budget.near':'Always near the start','budget.lootTable':'Loot table','budget.enemyTable':'Enemy table'};
+export const nearIds=(value:Setting)=>value?String(value).split(','):[];
 export function description(id:string,c=gameCatalog){
+  if(Object.hasOwn(links,id))return {...byId.get('budget.carried')!,id,label:links[id]};
   if(/^kinds\.\d+\.(deadEnd|away)$/.test(id)&&!byId.has(id)){
     const [,index,field]=id.split('.'),k=defaults.kinds[+index];
     if(k)return {...byId.get(field==='deadEnd'?'kinds.3.deadEnd':'kinds.3.away')!,id,row:k.name};
@@ -34,6 +38,7 @@ export function description(id:string,c=gameCatalog){
   if(f)return {...byId.get('enemy.rat.weight')!,id,label:'Group enemy · '+foeName(key,c)};
 }
 export function original(id:string):Setting {
+  if(id==='budget.near')return defaults.budget.near.join(',');
   if(madeMix(id))return id.endsWith('.max')?60:0;
   if(enemyKey(id))return 1;
   const v=wireId(id).split('.').reduce((o,k)=>o[k],defaults as any);
@@ -53,6 +58,7 @@ export function valid(d:typeof descriptions[number],v:Setting) {
 }
 // Word entries are import-only and never become controls or saved overrides.
 export function accepts(id:string,v:Setting,c=gameCatalog){
+  if(Object.hasOwn(links,id))return typeof v==='string';
   if(id.startsWith('weights.')&&word(id.slice(8)))
     return typeof v==='number'&&v>=0&&v<=50&&Math.abs(v*10-Math.round(v*10))<=1e-6;
   const d=description(editorId(id),c);
@@ -71,9 +77,17 @@ export function apply(input:Changes,catalog?:Catalog) {
     if(v===original(id)) continue;
     changes[id]=v;
     if(enemyKey(id)||madeMix(id))continue;
+    if(id==='budget.near'){data={...data,budget:{...data.budget,near:nearIds(v)}};continue;}
     data=replace(data,wireId(id).split('.'),v);
   }
   if(catalog){
+    for(const category of [6,7]){
+      const key=linkKey(category);
+      if(!Object.hasOwn(input,key)){
+        const field=category===6?'lootTable':'enemyTable';
+        data={...data,budget:{...data.budget,[field]:selectedTable(catalog,{},category).id}};
+      }
+    }
     // P1.12 per-floor placement overrides are positional. Preserve those exact
     // settings when resuming a previous run, including on its next floor.
     const local=Object.keys(changes).filter(localRoom);

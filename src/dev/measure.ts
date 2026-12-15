@@ -58,10 +58,24 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
     if(total(found)) row(id,found);
   }
 
+  heading('Budgets · opening equipment only for finds');
+  for(const key of ['groups','finds','supplies'] as const){
+    const name=key[0].toUpperCase()+key.slice(1);
+    row(name+' asked',f=>f.deal[key].asked);
+    row(name+' placed',f=>f.deal[key].placed);
+    const causes=new Set(floors.flatMap(f=>f.deal[key].cause.split(' · ')).filter(Boolean));
+    for(const cause of causes)row(name+' short · '+cause,f=>Number(f.deal[key].cause.split(' · ').includes(cause)));
+  }
+  for(const place of ['carried','lying','sealed'])row('Pieces '+place,f=>f.deal.pieces.filter(p=>p.place===place).length);
+  row('Guaranteed near the start',f=>f.deal.pieces.filter(p=>p.near).length);
+  row('Extra copies',f=>f.deal.repeats);
+  row('Different pieces',f=>f.deal.pieces.length-f.deal.repeats);
+
   const first=floors.slice(0,30).map(f=>[f.plan,f.width,f.depth/2,f.rooms.length,f.walk,groups(f).length,xp(f),1+f.rejected.length]);
   const plans:Record<string,number>={};
   for(const f of floors)plans[f.plan]=(plans[f.plan]??0)+1;
-  return {count,summary,reasons,sections,first,plans};
+  const budget=budgetMetrics(floors);
+  return {count,summary,reasons,sections,first,plans,budget};
 }
 
 export function report({count,summary:s,reasons,sections,first}:ReturnType<typeof measure>,c?:Catalog) {
@@ -81,4 +95,40 @@ export function report({count,summary:s,reasons,sections,first}:ReturnType<typeo
   lines.push('\n## First floors\n\n| Seed | Plan | Steps wide | Storeys | Rooms | Walk to gate | Groups | XP | Tries |\n|---:|---|---:|---:|---:|---:|---:|---:|---:|');
   first.forEach((values,i)=>lines.push('| '+[i+1,...values].join(' | ')+' |'));
   return lines.join('\n');
+}
+
+function budgetMetrics(floors:Floor[]){
+  const deals=floors.map(f=>f.deal);
+  const mean=(fn:(d:Floor['deal'])=>number)=>Number((deals.reduce((n,d)=>n+fn(d),0)/deals.length).toFixed(2));
+  const ranges=Object.fromEntries((['groups','finds','supplies'] as const).map(k=>{
+    const ns=deals.map(d=>d[k].placed);
+    return [k,{mean:mean(d=>d[k].placed),lo:Math.min(...ns),hi:Math.max(...ns),short:deals.filter(d=>d[k].placed<d[k].asked).length}];
+  }));
+  const pieces=(where:string)=>mean(d=>d.pieces.filter(p=>where==='near'?p.near:p.place===where).length);
+  const warnings=new Map<string,number>();
+  for(const d of deals){
+    const reasons=new Set<string>();
+    for(const key of ['groups','finds','supplies'] as const){
+      const {asked,placed,cause}=d[key];
+      if(cause)reasons.add(asked+' '+key+' asked · '+placed+' placed · '+cause);
+      if(placed>asked)reasons.add(key+' · guarantees exceed the budget ('+placed+' for '+asked+')');
+    }
+    for(const level of d.missingLevels)reasons.add('Enemy table · no enemy at level '+level);
+    for(const {table,tier,used} of d.rolls){
+      if(used!==tier)reasons.add(table+'|'+(used?'no tier '+tier+' · using tier '+used:'empty · no piece'));
+    }
+    for(const reason of reasons)warnings.set(reason,(warnings.get(reason)??0)+1);
+  }
+  const drawn=new Map<string,{floors:number;count:number;held:number}>();
+  for(const d of deals){
+    for(const id of new Set(d.pieces.map(p=>p.table))){
+      if(!id)continue;
+      const n=drawn.get(id)??{floors:0,count:0,held:0};
+      n.floors++;
+      for(const p of d.pieces)if(p.table===id){n.count++;if(p.place==='carried')n.held++;}
+      drawn.set(id,n);
+    }
+  }
+  return {warnings,drawn,ranges,carried:pieces('carried'),lying:pieces('lying'),sealed:pieces('sealed'),near:pieces('near'),
+    copies:mean(d=>d.repeats),different:mean(d=>d.pieces.length-d.repeats)};
 }

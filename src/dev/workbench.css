@@ -281,3 +281,21 @@
 #workbench .fieldError{color:#ffb497;flex-basis:100%}
 #workbench input[aria-invalid=true]{border-color:#ff9463}
 #workbench #roomTitle{max-width:160px}
+#workbench #budgetLinks .wb-row{padding:4px 0;justify-content:space-between}
+#workbench #budgetLinks select{max-width:175px}
+#workbench #pickEntries{width:min(540px,94vw);padding:18px}
+#workbench .pickList{overflow:auto;max-height:52vh;margin:10px 0}
+#workbench .pickList label{display:flex;align-items:center;gap:10px;padding:6px;border-bottom:1px solid #354154;cursor:pointer}
+#workbench .pickList label:has(:checked){background:#233043}
+#workbench .pickList label:has(:disabled){opacity:.6}
+#workbench .pickList label span{flex:1}
+#workbench :is(.pickList,#budgetLinks,.entry) :is(canvas,svg,img){width:32px;height:32px;object-fit:contain}
+#workbench #pickEntries input[type=search]{min-width:80px;flex:1}
+#workbench #pickEntries input[type=checkbox]{width:16px}
+#workbench .entry{display:grid;grid-template-columns:32px minmax(0,1fr) 54px 48px 28px;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid #314051}
+#workbench .entry .itemLink{text-align:left;overflow-wrap:anywhere;padding:4px;background:transparent;border:0}
+#workbench .itemLink small{display:block}
+#workbench .entry input{width:54px}
+#workbench .entry output,#workbench #drawn{font-size:12px;color:var(--blue)}
+#workbench .changedWeight{border-color:var(--gold)}
+#workbench #usedBy,#workbench #drawer>.wb-row{flex-wrap:wrap}

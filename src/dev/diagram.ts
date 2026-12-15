@@ -32,6 +32,14 @@ function joint(a:Room,b:Room,e?:Edge) {
 }
 
 export const finds=(r:Room)=>[...r.loot,...(r.searchDraught?[r.searchDraught]:[]),...(r.pouchCache?[t.pouch]:[])];
+export function disposition(f:Floor,r:Room,key:string){
+  if(!r.loot.includes(key))return 'Hidden';
+  return f.groups.some(g=>g.home===r.id)?'Carried':r.sealed?'Sealed':'Lying';
+}
+export function findIcon(f:Floor,r:Room,key:string){
+  const where=disposition(f,r,key);
+  return where==='Carried'?'🎒':where==='Hidden'?'🔍':where==='Sealed'?'🔒':'↓';
+}
 export function foes(f:Floor,id:number,c:Catalog,links=false) {
   return f.groups.filter(g=>g.home===id).map(g=>{
     const {kind,level}=g.foes[0];
@@ -56,19 +64,27 @@ export function drawing(f:Floor,layers:boolean[],selected=-1,highlight:number[]=
   }).join('');
   const labels=f.rooms.map(r=>{
     const stats=[levels?'L'+r.level:'',distance?routes[r.id].distance+'′':''].filter(Boolean);
-    const counts=loot?[...finds(r).map(k=>markup(itemName(k,catalog))),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
+    const counts=loot?[...finds(r).map(k=>findIcon(f,r,k)+' '+markup(itemName(k,catalog))),r.supplies?'◆ '+r.supplies:'',containerCount(r)?'▣ '+containerCount(r):''].filter(Boolean).join(' · '):'';
+    const compact=loot?[[...new Set(finds(r).map(k=>findIcon(f,r,k)))].join(''),r.supplies?'◆'+r.supplies:'',containerCount(r)?'▣'+containerCount(r):''].filter(Boolean).join(' '):'';
     const lines=[stats.join(' · '),...(enemies?foes(f,r.id,catalog):[]),counts].filter(Boolean);
     const shaft=width(r)===4;
     const w=(shaft?bottom(r)-top(r):width(r))-1.5,h=(shaft?4:bottom(r)-top(r))-.6;
     const head=names?Math.min(3.1,h/(1+lines.length*.65),w):0;
-    const size=Math.min(1.6,w/(.57*Math.max(...lines.map(l=>l.length),1)),(h-head)/(lines.length*1.15));
+    // Reserve space for the icons even when names only fit at higher zoom.
+    const limit=(h-head)/(lines.length*1.15);
+    const size=Math.min(1.6,w/Math.max(1,...lines.map(l=>l===counts ? .8*[...compact].length : .57*l.length)),limit);
     const def=roomById(r.name,catalog),display=def?.name??r.name;
     const nameSize=Math.min(1.55,w/(.57*display.length),h/2.5);
     const block=head+size*lines.length*1.15;
     const label=names&&!lines.length?`<text class="roomName" data-size="${nameSize}" font-size="${nameSize}" y="${Math.min(head*.44,h*.30)}">${markup(display)}</text>`:'';
     const drawing=names?`<g class="roomMark" color="#e6effc" transform="translate(0 ${(head-block)/2}) scale(${head/20}) rotate(${shaft?90:0}) translate(-10 -10)">${art(def?.art??r.name)}</g>`:'';
     return `<g transform="translate(${x(r)} ${y(r)}) rotate(${shaft?-90:0})" font-size="${size}">${drawing}${label}`+
-      lines.map((l,i)=>`<text y="${head-block/2+(i+.5)*size*1.15}">${l}</text>`).join('')+'</g>';
+      lines.map((l,i)=>{
+        const y=head-block/2+(i+.5)*size*1.15;
+        if(l!==counts||!compact)return `<text y="${y}">${l}</text>`;
+        const fit=Math.min(size,w/(.6*counts.length));
+        return `<text class="findNames" font-size="${fit}" data-size="${fit}" y="${y}">${l}</text><text y="${y}">${compact}</text>`;
+      }).join('')+'</g>';
   }).join('');
   return boxes+'<g pointer-events="none">'+
     (walk?'<polyline points="'+walkPoints.join(' ')+'" stroke="#ffce56" stroke-width=".52" fill="none"/>':'')+
@@ -85,7 +101,7 @@ export function inspect(f:Floor,trace:Trace,id:number,catalog=gameCatalog) {
   for(const p of f.passages) if([p.a,p.b].includes(id))joins.push(link(p.a===id?p.b:p.a,t.hidden));
   const contents=f.groups.filter(g=>g.home===id).map((g,i)=>
     `<button data-foe="${g.foes[0].kind}">${foes(f,id,catalog)[i]}</button>`);
-  for(const k of finds(r))contents.push(`<button data-item="${k}">${markup(itemName(k,catalog))}</button>`);
+  for(const k of finds(r))contents.push(`<button data-item="${k}">${findIcon(f,r,k)} ${disposition(f,r,k)} · ${markup(itemName(k,catalog))}</button>`);
   return `<div class="wb-row"><b>${e.room}</b> · ${markup(roomName(r.name,catalog))}<span class="spacer"></span><button data-link="${id}">${e.frame}</button></div>
     <p>${width(r)} ${t.steps} × ${r.height!/2} ${r.height===2?t.storey:t.storeys} · ${t.level} ${r.level} · ${r.supplies} ${t.supplies} · ${containerCount(r)} ${t.containers}</p>
     <div class="wb-row">${t.holds} ${contents.join('')||t.none}</div>
@@ -106,6 +122,11 @@ export function camera(svg:SVGSVGElement,readout:HTMLElement,select:(id:number)=
       label.previousElementSibling!.setAttribute('style',visible?'translate:0 -0.78px;scale:.68':'');
     });
 
+    svg.querySelectorAll<SVGTextElement>('.findNames').forEach(label=>{
+      const large=Number(label.dataset.size)*scale>=10;
+      label.style.display=large?'inline':'none';
+      label.nextElementSibling!.setAttribute('display',large?'none':'inline');
+    });
     readout.textContent=Math.round(scale/fitScale*100)+'%';
   };
   function fit(width=w,height=h) {

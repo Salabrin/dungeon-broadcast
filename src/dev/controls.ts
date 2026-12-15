@@ -5,6 +5,7 @@ import {descriptions,mixGroup,kindsGroup,pairsGroup,editor as t,ui,invalid,noFlo
 
 export function label(d:Description){return [d.row||d.group,d.label].join(' · ');}
 const pairs=[
+  ...['groups','finds','supplies'].map((key,i)=>['budget.'+key+'.0','budget.'+key+'.1',['Enemy groups','Finds','Supplies'][i]]),
   ['floor.minRooms','floor.maxRooms',t.count],['floor.minWidth','floor.maxWidth',t.width],
   ['floor.minDepth','floor.maxDepth',t.depth]
 ];
@@ -72,7 +73,7 @@ export function mixRow([d,...limits]:Description[],label=d.row!,drawing=d.row!){
     ${limits.map(x=>`<div class="mixLimit"><small>${x.label}</small>${field({...x,row:label})}</div>`).join('')}
   </div>`;
 }
-export const floorField=(d:Description)=>!d.id.startsWith('budget.')&&d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));
+export const floorField=(d:Description)=>!d.id.startsWith('enemy.')&&d.group!==pairsGroup&&(d.group!==kindsGroup||/^kinds\.[23]\.(min|max)$/.test(d.id));
 function fixedRows(){
   return defaults.kinds.filter(k=>k.weight===undefined).map(k=>{
     const limits=descriptions.filter(d=>d.row===k.name&&floorField(d));
@@ -82,20 +83,20 @@ function fixedRows(){
   }).join('');
 }
 export function controls(){
-  return [...sections()].filter(([name,rows])=>name!==pairsGroup&&name!==kindsGroup&&rows.some(r=>r.fields.some(floorField))).map(([name,rows])=>{
+  return [...sections()].sort(([a],[b])=>Number(b==='Budgets')-Number(a==='Budgets')).filter(([name,rows])=>name!==pairsGroup&&name!==kindsGroup&&rows.some(r=>r.fields.some(floorField))).map(([name,rows])=>{
     const start=`<details data-group="${name}"><summary>${name}<small></small></summary>`;
     if(name===mixGroup)return start+`<div id="mixList">
       <div id="mixTools" class="wb-row"><small>${t.mixHelp}</small><span class="spacer"></span><button id="addRoom">+ ${t.addRoom}</button></div>
       <h3 id="offTitle">${t.off}</h3>
       <div id="always"><h3>${t.always}</h3>${fixedRows()}</div>
     </div></details>`;
-    return start+rows.map(({title,fields})=>{
+    return start+rows.filter(r=>floorField(r.fields[0])).map(({title,fields})=>{
       const d=fields[0],dual=fields.length>1;
       const titleText=(d.row?d.row+' · ':'')+title;
       return `<div class="setting${dual?' dual':''}" title="${d.help}">
         <div class="setting-title">${titleText} <small>${d.unit}</small></div>
         ${fields.map(x=>field(x,dual)).join('')}<output class="observed"></output></div>`;
-    }).join('')+'</details>';
+    }).join('')+(name==='Budgets'?'<div id="budgetLinks"></div>':'')+'</details>';
   }).join('');
 }
 export function related(d:Description,name:string){

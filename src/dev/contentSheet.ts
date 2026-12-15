@@ -83,6 +83,8 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       ${item&&!canCopy(c,s)?'<small>Fixed find · no gear tier for a copy</small>':''}
       <div class="wb-row">${lines||foe?'Level':'Merge level'} <select id="sheetLevel" aria-label="Level">${options(Array.from({length:max-min+1},(_,i)=>String(min+i)),String(level))}</select></div>
       <div class="stats">${stats}</div>
+      ${foe&&foe!==c.boss?`<h3>Drops</h3><select id="drops" aria-label="Drops"><option value="">Floor’s loot table</option>${c.lootTables.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')}</select>
+      <p>A group carries at most one find from the floor’s budget. Its last member drops it. Guaranteed pieces keep their identity.</p>`:''}
       <div id="sheetError" role="alert">${shapeError||fieldError?'':esc(problem)}</div>
       <div class="thingFields">${controls}</div>
       ${lines?progression:`${foe?'':shapeGrid(item.shape,shapeError?problem:'')}
@@ -97,6 +99,11 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       bad.querySelector('input[type=number]')?.setAttribute('aria-invalid','true');
       bad.scrollIntoView({block:'nearest'});
     }else if(problem)host.querySelector(shapeError?'.shapeError':'#sheetError')?.scrollIntoView({block:'nearest'});
+    const drops=host.querySelector<HTMLSelectElement>('#drops');
+    if(drops){
+      drops.value=foe?.drops??'';
+      drops.onchange=()=>update({drops:drops.value||undefined});
+    }
     const choose=host.querySelector<HTMLSelectElement>('#sheetLevel')!;
     choose.onchange=()=>{s.level=Number(choose.value);change(()=>{});host.querySelector<HTMLSelectElement>('#sheetLevel')!.focus({preventScroll:true});};
     host.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>select(-1);

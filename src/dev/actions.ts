@@ -3,9 +3,10 @@ import {useOf,roomProblems} from './roomUse';
 import {beside,ruleChanges} from './neighbours';
 import {roomName} from '../sim/catalog';
 import {finds,type Floor} from './diagram';
-import {enemyWeight} from './enemyWeights';
+import {nearIds} from './tuning';
+import {collection,uses as tableUses,valueName,selectedTable} from './tables';
 import {removed,changed,records,editable,title} from './libraryContent';
-import {gameCatalog,emptyTiers,protection} from '../sim/catalog';
+import {gameCatalog,protection} from '../sim/catalog';
 import {mixId} from './mix';
 import {differences,preview,saved,uniqueName,type FloorType,type Library} from './sets';
 import {encode,decode} from './exchange';
@@ -18,7 +19,7 @@ import {browser} from './browser';
 
 declare const __BUILD__:string;
 export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Partial<Place>)=>void,
-  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],currentSheet:()=>Sheet|undefined,floor:()=>Floor){
+  issues:Map<number,Map<string,string>>,openSheet:(s:Sheet)=>void,missing:(draft:FloorType['draft'])=>string[],warnings:(draft:FloorType['draft'])=>Map<string,number>|undefined,currentSheet:()=>Sheet|undefined,floor:()=>Floor){
   const status=get('status'),drawer=get('drawer'),box=get<HTMLDialogElement>('exchange');
   let trigger:HTMLElement|undefined;
   function hide(){
@@ -67,11 +68,11 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     });
   }
   function duplicate(s:Sheet,asNew=true){
-    dialog(asNew?t.saveAs:w.duplicate,`<label>${s.category===1?'Room type':s.category===2?'Enemy':'Equipment'} name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
+    dialog(asNew?t.saveAs:w.duplicate,`<label>${s.category>=6?'Table':s.category===1?'Room type':s.category===2?'Enemy':'Equipment'} name<input maxlength="60" value="${esc(title(book.live,s)+' '+w.copyName)}"></label>`,t.save,()=>{
       let copy!:Sheet;
       change(()=>{copy=book.duplicate(s,box.querySelector('input')!.value.trim(),asNew);});
       hide();openSheet(copy);
-      get('message').textContent=title(book.live,copy)+(s.category===1?' · added only to '+book.current().name+' at weight '+book.current().changes[mixId(copy.key)]+'.':s.category===2?' · added to Group enemy on every floor type at weight 1.':' · added to tier '+book.live.items[copy.key].tier+' finds.');
+      get('message').textContent=title(book.live,copy)+(s.category>=6?' · choose it in Budgets.':s.category===1?' · added only to '+book.current().name+' at weight '+book.current().changes[mixId(copy.key)]+'.':s.category===2?' · added to '+book.live.enemyTables[0].name+' at weight 1.':' · added to tier '+book.live.items[copy.key].tier+' finds.');
     });
   }
   button('saveAs').onclick=()=>{const s=currentSheet();if(editable(s))duplicate(s);else named(t.saveAs);};
@@ -107,6 +108,15 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       });
       return;
     }
+    if(s.category>=6){
+      const others=collection(book.live,s.category).filter(t=>t.id!==s.key);
+      if(!others.length)return dialog(name,'<p>Keep at least one table of this kind.</p>');
+      const deps=new Set([false,true].flatMap(saved=>tableUses(saved?book.content:book.live,book.types,s.category,s.key,saved).names));
+      dialog(w.remove+' '+name,`<p>Used by · saved and draft</p><ul>${[...deps].map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>Unused</li>'}</ul>
+        <label>Replace with <select>${others.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')}</select></label>`,
+        w.remove,()=>change(()=>book.deleteThing(s,box.querySelector('select')!.value)));
+      return;
+    }
     const room=s.category===1;
     const why=room?roomProtection(s.key):protection(s.key);
     if(why)return dialog(name,`<p>${esc(why)} You can still edit its values.</p>`);
@@ -122,8 +132,19 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       const rules=new Set([...c.pairs,...book.content.pairs].map(p=>beside(p,s.key)).filter(k=>k!==undefined));
       for(const key of rules)uses.push('Rule beside '+roomName(key,c));
     }
+    if(!room)for(const table of collection(c,enemy?7:6)){
+      const saved=collection(book.content,enemy?7:6).find(t=>t.id===table.id)?.entries[s.key],draft=table.entries[s.key];
+      if(saved!==undefined||draft!==undefined)uses.push(table.name+' · weight '+(saved??'absent')+(saved===draft?'':' → '+(draft??'absent')+' in preview'));
+    }
+    if(!room&&!enemy)for(const type of book.types){
+      if([type.changes,type.draft].some(x=>nearIds(x['budget.near']??original('budget.near')).includes(s.key))){
+        owners.push(type.name);
+        uses.push(type.name+' · remove from Always near the start');
+      }
+    }
     if(enemy)for(const type of book.types){
-      const saved=enemyWeight(type.changes,s.key),draft=enemyWeight(type.draft,s.key);
+      const saved=selectedTable(book.content,type.changes,7).entries[s.key]??0,draft=selectedTable(c,type.draft,7).entries[s.key]??0;
+      if(!saved&&!draft)continue;
       owners.push(type.name);
       uses.push(type.name+' · weight '+saved+(saved===draft?'':' → '+draft+' in preview'));
     }
@@ -149,8 +170,19 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       });
   }
   const browse=browser(book,named,navigate,openSheet,manage);
-  function render(){
-    const pending=book.types.filter(preview),things=book.pending,tiers=emptyTiers(book.live);
+  function render(statusOnly=false){
+    const pending=book.types.filter(preview),things=book.pending;
+    const alerts=book.types.flatMap(f=>[...(warnings(f.draft)??[])].map(([message,n])=>{
+      const [key,detail]=message.split('|');
+      const text=detail?book.live.lootTables.find(t=>t.id===key)!.name+' · '+detail:
+        message.replace('Enemy table ·',selectedTable(book.live,f.draft,7).name+' ·');
+      return f.name+' · '+text+' on '+n+'/200 floors';
+    }));
+    for(const cat of [6,7])for(const table of collection(book.live,cat)){
+      const deps=tableUses(book.live,book.types,cat,table.id);
+      if(!deps.names.length)alerts.push(table.name+' · unused · 0/200 floors');
+      else if(!Object.values(table.entries).some(n=>n>0))alerts.push(table.name+' · empty · '+deps.names.join(', ')+' · 0/200 floors can draw');
+    }
     const edited=records(book.live).filter(s=>changed(book.live,gameCatalog,s).length);
     const n=book.unsaved+pending.length;
     const rules=ruleChanges(book.live,gameCatalog);
@@ -160,11 +192,11 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     const absent=book.types.flatMap(f=>missing(f.draft).map(name=>({f,name,id:f.draft[mixId(name,"max")]===0?mixId(name,"max"):mixId(name)})));
     const stale=book.types.flatMap(f=>(f.stale??[]).map(v=>f.name+' · no longer applies · '+v));
     const rooms=roomProblems(book);
-    const count=rooms.length+stale.length+tiers.length+problems.length+absent.length+Number(!!book.problem);
+    const count=rooms.length+stale.length+alerts.length+problems.length+absent.length+Number(!!book.problem);
     const total=rules.length+changes.length+contentCount+removed(book.live).length;
     button('changed').textContent=`${pending.length} floor type${pending.length===1?'':'s'} + ${book.unsaved} thing${book.unsaved===1?'':'s'} unsaved · ${total} value${total===1?'':'s'} changed · ${count} ${count===1?t.problem:t.problems}`;
     button('changed').classList.toggle('attention',!!n||!!count);
-    if(!drawer.hidden){
+    if(!statusOnly&&!drawer.hidden){
       const focused=drawer.contains(document.activeElement)?document.activeElement:null;
       const index=Array.from(get('cards').querySelectorAll('button')).findIndex(b=>b===focused);
       browse.render();
@@ -206,7 +238,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       if(id.endsWith('.weight'))line.querySelector('button')!.textContent=f.name+' · '+roomName(name,book.live);
       line.append(t.missingRoom+(id.endsWith('.max')?' · At most 0':''));
     }
-    for(const tier of tiers){const p=document.createElement('p');p.textContent='Tier '+tier+' has no gear left to find.';status.append(p);}
+    for(const text of alerts){const p=document.createElement('p');p.textContent=text;status.append(p);}
     function contentRow(s:Sheet,comparison:typeof gameCatalog){
       const line=document.createElement('div');line.className='wb-row';
       const b=document.createElement('button');b.textContent=title(book.live,s);
@@ -228,7 +260,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
       add(t.save,()=>change(()=>book.save(f)));add(t.discard,()=>change(()=>book.discard(f)));
       for(const id of differences(f)){
         const detail=document.createElement('small');
-        detail.textContent=display(description(id,book.live)!)+' · '+(f.changes[id]??original(id))+' → '+(f.draft[id]??original(id));line.append(detail);
+        detail.textContent=display(description(id,book.live)!)+' · '+valueName(book.live,id,f.changes[id]??original(id))+' → '+valueName(book.live,id,f.draft[id]??original(id));line.append(detail);
       }
     }
     heading(t.different,total);rules.forEach(ruleRow);
@@ -237,7 +269,7 @@ export function actions(book:Library,change:(fn:()=>void)=>void,navigate:(p:Part
     }
     for(const s of edited)contentRow(s,gameCatalog);
     for(const {f,id} of changes){
-      const {line,add}=row(f,id);line.append(original(id)+' → '+f.draft[id]);
+      const {line,add}=row(f,id);line.append(valueName(book.live,id,original(id))+' → '+valueName(book.live,id,f.draft[id]));
       add(ui.resetOne,()=>{
         navigate({owner:f.id,selected:undefined,sheet:undefined,filter:description(id,book.live)!.label});
         try{change(()=>book.edit(id,original(id)));}

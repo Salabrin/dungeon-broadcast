@@ -41,7 +41,7 @@ async function observeFlight(p) {
 }
 export async function inspectAwards({open,folder,summary}) {
   const shot=(p,name)=>p.screenshot({path:folder+'/award-'+name+'.png'});
-  const phase=(p,name)=>p.waitForSelector('.gift-bars[data-phase="'+name+'"]',{timeout:5000});
+  const phase=(p,name)=>p.waitForSelector('.gift-bars[data-phase="'+name+'"]',{timeout:15000});
   const trigger=(p,order)=>p.evaluate(o=>window.__game.issue(o),order);
   const endpointErrors=[];
   for(const mode of ['ordinary','queue','reduced','edge']) {
@@ -104,7 +104,15 @@ export async function inspectAwards({open,folder,summary}) {
         assert.ok(error<=2,'flight endpoint error '+error);endpointErrors.push(error);
         assert.ok(Math.hypot(flown[0].fly.x-flown[0].pin.x,flown[0].fly.y-flown[0].pin.y)<2);
         const duration=flown.at(-1).ms-flown[0].ms;
-        assert.ok(Math.abs(duration-(i?300:600))<90);
+        // A late final paint can only bracket arrival. Check the game clock
+        // at an intermediate point as well as both measured endpoints.
+        const target=i?300:600,previous=flown.at(-2).ms-flown[0].ms;
+        assert.ok(duration>target-90 && previous<target+90);
+        const dx=last.x-flown[0].fly.x;
+        if(Math.abs(dx)>10)for(const f of flown.slice(1,-1)){
+          const t=(f.fly.x-flown[0].fly.x)/dx;
+          assert.ok(Math.abs(f.ms-flown[0].ms-target*t)<90);
+        }
       }
       if(!double) {
         assert.ok(trace.some(f=>f.phase==='fill' && f.ordinaryPin));

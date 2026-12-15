@@ -55,7 +55,7 @@ export function fields(c:Catalog,s:Sheet){
 
 // Old catalogs retain their values. Only a new edit must fit the control.
 export function checkEdit(c:Catalog,s:Sheet,patch:object){
-  if(s.category===1)return;
+  if(s.category===1||s.category>=6)return;
   for(const {key,label,lo,hi,step,value} of fields(c,s)){
     if(typeof value!=='number'||!Object.hasOwn(patch,key))continue;
     const n=Reflect.get(patch,key);

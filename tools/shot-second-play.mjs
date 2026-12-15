@@ -19,7 +19,7 @@ function diceRoom(){
   }
   throw Error('No seeded mixed container result');
 }
-await capture('p16-second-play',16,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-second-play',17,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name,z)=>p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
   const base=diceRoom();
   for(const z of [.62,1.55]){
