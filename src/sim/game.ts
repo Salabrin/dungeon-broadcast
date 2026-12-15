@@ -62,7 +62,7 @@ export function startFloor(seed:number,rng:{s:number},{rooms,edges,groups,passag
 // An older v12 save stored completed rungs on the walk and banked the rest in t.
 export function resumeRoomSave(s:GameState) {
   const act=s.act;
-  if(act.type==='walk' && !s.hero.ladder) {
+  if(act.type==='walk' && !s.hero.ladder && !s.hero.stride) {
     const stride=nextStride(s,act.path,act.targetStep ?? RULES.steps/2);
     if(stride && stride.units>1) {
       const partial=act.t/(RULES.walkTime/RULES.steps*(exhausted(s)?2:1));
@@ -627,7 +627,9 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           }
         }
         const rungTime=RULES.walkTime/RULES.steps*(exhausted(s)?2:1);
-        if(!h.ladder && stride && stride.units>1) {
+        // A fight may leave the foot partway off the integer ladder step.
+        // Let the horizontal stride unwind and pay for that distance first.
+        if(!h.ladder && !h.stride && stride && stride.units>1) {
           h.ladder={to:stride.room,rung:act.ladderProgress ?? 0,travelled:0};
           delete act.ladderProgress;
         }
