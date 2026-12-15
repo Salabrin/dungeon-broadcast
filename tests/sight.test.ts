@@ -1,3 +1,4 @@
+import {boxes,five} from './boxes';
 import {openDoorFloor} from './open-doors';
 import { expect, it } from 'vitest';
 import { advance, check, knownFloorItems, roomView, grant, issue, neighbours, observe, readLevel, route, RULES } from '../src/sim';
@@ -39,11 +40,11 @@ it.each(['rubble','barricade','wall'] as const)('stops at %s and resumes when it
 it.each(['scout','go'] as const)('shows contents through the opening before %s and remembers them after', action => {
   const s=openDoorFloor(7), r=s.rooms[1]!, g=s.groups[0]!;
   s.groups=[g]; Object.assign(g,{at:r.id,behaviour:'sit'});
-  Object.assign(r,{mark:'cluttered',opened:2,hunch:'worth'});
+  boxes(r,[...five]);Object.assign(r,{opened:2,hunch:'worth'});
   const item=grant(s,'pot'); item.place={type:'floor',room:r.id};
   const family=FAMILY[r.name as keyof typeof FAMILY];
   const edges=neighbours(s,r.id).map(n=>n.edge);
-  const seen={look:'known',family,contents:expect.objectContaining({mark:'cluttered',opened:2})};
+  const seen={look:'known',family,contents:expect.objectContaining({containers:5,opened:2})};
   function inspect() {
     return {view:roomView(r),loot:knownFloorItems(s,r.id),
       danger:route(s,s.hero.at,r.id)?.some(id=>s.rooms[id]!.memory.present)};
@@ -64,7 +65,7 @@ it.each(['scout','go'] as const)('shows contents through the opening before %s a
   expect(issue(s,{type:action,room:r.id})).toBeNull();
   if(action==='go') advance(s,RULES.walkTime);
   expect(neighbours(s,r.id).map(n=>n.edge)).toEqual(edges);
-  expect(roomView(r)).toMatchObject({look:'known',family,contents:{mark:'cluttered',opened:2,hunch:'worth',memory:{foes:g.foes}}});
+  expect(roomView(r)).toMatchObject({look:'known',family,contents:{containers:5,opened:2,hunch:'worth',memory:{foes:g.foes}}});
   expect(knownFloorItems(s,r.id)).toEqual([item]);
   s.hero.at=10; observe(s);
   expect(roomView(r)).toMatchObject({look:'remembered',contents:{opened:2,memory:{foes:g.foes}}});
@@ -82,7 +83,7 @@ it.each(['hands','tool'] as const)('keeps the %s player indifferent to hidden lo
     const copy=structuredClone(s);
     if(rich) {
       const r=copy.rooms[target]!;
-      Object.assign(r,{mark:'cluttered',draught:true,hunch:'worth',loot:['pickaxe']});
+      boxes(r,[...five]);Object.assign(r,{draught:true,hunch:'worth',loot:['pickaxe']});
       grant(copy,'fireaxe').place={type:'floor',room:target};
     }
     equipBest(copy,policy==='tool'); chooseCareful(copy,true,policy);

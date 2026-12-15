@@ -53,8 +53,8 @@ it('predicts both displaced slots, stows largest first and drops overflow', () =
 });
 
 it('opens the side pouch once when its search drop is collected', () => {
-  const s=openDoorFloor(1), room=s.rooms.find(r=>r.pouchCache)!;
-  expect(s.rooms.filter(r=>r.pouchCache)).toHaveLength(1);
+  const s=openDoorFloor(1), room=s.rooms.find(r=>r.containers.some(c=>c.holds?.kind==='pouch'))!;
+  expect(s.rooms.flatMap(r=>r.containers.filter(c=>c.holds?.kind==='pouch'))).toHaveLength(1);
   s.groups=[]; s.hero.at=room.id; room.knowledge='cleared';
   expect(packWidth(s)).toBe(6);
   expect(issue(s,{type:'search',room:room.id})).toBeNull();

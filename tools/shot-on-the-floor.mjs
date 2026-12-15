@@ -1,3 +1,4 @@
+import {boxes,five,pouch,health,belt} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
@@ -13,11 +14,12 @@ const step=(p,t)=>p.evaluate(t=>window.__game.advance(t),t);
 function workshop() {
   const s=createGame(7);s.hero.at=2;s.hero.step=1;s.groups=[];
   Object.assign(s.rooms[2],{name:'workshop',knowledge:'cleared',visited:true,camp:false,
-    searched:false,opened:0,mark:'cluttered',searchRoll:0,pouchCache:true,searchDraught:'health'});
+    searched:false,opened:0});
+  boxes(s.rooms[2],[...five],[pouch,health,belt]);
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',17,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',18,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());

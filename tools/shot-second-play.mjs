@@ -1,3 +1,4 @@
+import {boxes,five} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -10,8 +11,8 @@ function diceRoom(){
   for(let seed=1;seed<300;seed++){
     const s=createGame(seed),r=s.rooms[1];s.groups=[];s.hero.step=8;s.time=10;
     delete s.hunchBatch;
-    for(const room of s.rooms) room.mark='bare';
-    edgeBetween(s,0,1).door.state='open';Object.assign(r,{mark:'cluttered',searchRoll:0});
+    for(const room of s.rooms) boxes(room,[]);
+    edgeBetween(s,0,1).door.state='open';boxes(r,[...five],[undefined,{kind:'supply'}]);
     observe(s);
     const trial=structuredClone(s);issue(trial,{type:'go',room:1,step:0});advance(trial,RULES.hunchWindow);
     const rolls=trial.rooms[1].containerChecks;
@@ -19,7 +20,7 @@ function diceRoom(){
   }
   throw Error('No seeded mixed container result');
 }
-await capture('p16-second-play',17,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-second-play',18,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name,z)=>p.screenshot({path:folder+'/'+name+'-'+z+'.png'});
   const base=diceRoom();
   for(const z of [.62,1.55]){

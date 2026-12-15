@@ -119,7 +119,7 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   const sparePickaxe={asked:Number(next(rng)*100<b.sparePickaxe),placed:0,cause:''};
   const pouch={asked:1,placed:0,cause:''};
   const hiddenRolls:typeof rolls=[];
-  const slots=rooms.filter(r=>!r.exit).flatMap(room=>room.containers!.map(box=>({
+  const slots=rooms.filter(r=>!r.exit).flatMap(room=>room.containers.map(box=>({
     room,box,spot:types.get(room.name)!.spots.find(s=>s.id===box.spot)!
   })));
   const remaining=slots.filter(x=>!x.spot.always);

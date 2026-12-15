@@ -1,5 +1,8 @@
 import {expect,it} from 'vitest';
-import {advance,arrive,containerCount,createGame,hearing,hearExcavation,issue,observe,positionFixtures, RULES} from '../src/sim';
+import {resolveSpots} from '../src/sim/layout';
+import {firstLayout} from '../src/sim/roomTypes';
+import {boxes} from './boxes';
+import {advance,arrive,containerCount,createGame,hearing,hearExcavation,issue,observe,RULES} from '../src/sim';
 import {emptyRoom} from '../src/sim/fill';
 import {link} from '../src/sim/geometry';
 
@@ -26,11 +29,12 @@ it('walks a hall at the same time and stamina per step',()=>{
 });
 it.each([8,12,16,20,24])('places distinct searchable steps across %i strides',w=>{
   const r=emptyRoom(0,0,0,1,w);
-  for(const mark of ['ordinary','cluttered','bare'] as const) {
-    r.mark=mark;positionFixtures(r);
-    const n=mark==='bare'?0:mark==='ordinary'?w/4:Math.min(10,Math.floor(w*5/8));
+  for(const [art,density] of [['cells',2],['kitchen',5],['shaft',0]] as const){
+    const steps=resolveSpots(firstLayout(art).spots,w).map(x=>x.step);
+    boxes(r,steps);
+    const n=Math.min(10,Math.floor(w*density/8));
     expect(containerCount(r)).toBe(n);
-    expect(new Set(r.containerSteps).size).toBe(Math.max(1,n));
+    expect(new Set(r.containerSteps).size).toBe(n);
     expect(r.containerSteps.every(x=>x>0 && x<w)).toBe(true);
   }
 });

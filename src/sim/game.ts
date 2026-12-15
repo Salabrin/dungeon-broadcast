@@ -13,7 +13,7 @@ import {withCatalog,defaults} from './floorData';
 import {checkFloorData} from './checkFloorData';
 import type {FloorData} from './floorData';
 import { generate,generateFloor } from './floorgen';
-import { int, next, pick } from './rng';
+import { int, next } from './rng';
 import { RULES, maxHp, maxStamina, xpNeed } from './rules';
 import type { After, EdgeWork, GameEvent, GameState, Group, Order, Refusal, Room, RoomId } from './types';
 
@@ -84,8 +84,6 @@ export const heroPower = (s: GameState): number => heroAtk(s) * 3 + heroDef(s) *
 export const exhausted = (s: GameState): boolean => s.hero.stamina <= 0;
 export const fighting = (s: GameState): boolean => s.act.type === 'fight';
 
-export const searchChance = (s: GameState, room: Room): number =>
-  RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
 
 export function searchPrice(s:GameState){
@@ -101,16 +99,7 @@ export function searchHunch(room:Room,index?:number) {
     if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
-  if(room.containers)return room.hunch;
-  // Older saves have only a room-level mark. Keep it on possible reward slots.
-  if(index!==undefined && (room.openOrder?.includes(index) || !room.openOrder && index<room.opened)) return null;
-  if(index!==undefined && room.hunch==='worth') {
-    const count=searchSteps(room);
-    return index===room.id%count || index===0 && room.pouchCache || index===Math.min(1,count-1) && room.searchDraught?'worth':null;
-  }
-  if(room.hunch!=='worth' || !room.opened) return room.hunch;
-  const steps=searchSteps(room);
-  return room.id%steps>=room.opened || (room.searchDraught && room.opened<=Math.min(1,steps-1)) ? 'worth' : null;
+  return room.hunch;
 }
 
 export { usablePickaxe } from './pack';
@@ -385,7 +374,7 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
     const room = s.rooms[h.at]!;
-    room.searchFound ??= room.containers ? room.containers.some(c=>c.holds) : room.searchRoll < searchChance(s, room);
+    room.searchFound ??= room.containers.some(c=>c.holds);
     s.act = { type: 'search', container:after.container ?? nextContainer(room,h.step), t: room.searched ? 0 : room.opened * searchPrice(s).time / searchSteps(room) };
   } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); look(s,after.room,events); }
   else if (after.type === 'dig') {
@@ -709,10 +698,9 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           room.openOrder.push(index); room.opened++;
         }
         spend(s, price.cost / steps, events);
-        if (room.containers?.length || room.searchFound) {
+        if (room.containers.length) {
           const drops:GameEvent[]=[];
-          if(room.containers)openContainer(s,room,index,drops);
-          else openFinds(s, room, index, steps, drops);
+          openContainer(s,room,index,drops);
           for(const event of drops) {
             if(event.type==='loot') {
               const item=s.hero.items.find(i=>i.id===event.id)!;
@@ -849,14 +837,11 @@ function gainXp(s: GameState, xp: number, events: GameEvent[]): void {
   }
 }
 
-function giveItem(s: GameState, item: string, events: GameEvent[]): void {
-  grant(s,item,events);
-}
 
 // The legacy find roll still buys one main reward. Its position and the two
 // optional extras cost no additional random draws.
 function openContainer(s:GameState,room:Room,index:number,events:GameEvent[]){
-  const c=catalogOf(s),m=c.mara,h=s.hero,box=room.containers![index];
+  const c=catalogOf(s),m=c.mara,h=s.hero,box=room.containers[index];
   const held=box.holds;
   delete box.holds;
   if(held?.kind==='supply'){
@@ -879,28 +864,6 @@ function openContainer(s:GameState,room:Room,index:number,events:GameEvent[]){
   }
 }
 
-// Historical fixtures without a catalog layout.
-function openFinds(s: GameState, room: Room, index: number, steps: number, events: GameEvent[]) {
-  if (index === 0 && room.pouchCache) grant(s,'pouch',events);
-  if (index === Math.min(1, steps-1) && room.searchDraught) grant(s,room.searchDraught,events);
-  if (index !== room.id % steps) return;
-  const roll = next(s.rng);
-  if (roll < RULES.searchGearShare) {
-    const tier = Math.ceil(room.level / RULES.levelsPerGearTier);
-    const gear=Object.values(catalogOf(s).items).filter(i=>!i.giftTier&&i.slot!=='tool'&&i.tier>0);
-    const exact=gear.filter(i=>i.tier===tier);
-    // Only authored catalogs can lack a tier. Use the same fallback as opening finds.
-    const options=exact.length?exact:gear.filter(i=>i.tier<tier);
-    if(options.length)giveItem(s,pick(s.rng,options).id,events);
-  } else if (roll < RULES.searchGearShare + RULES.sparePickaxeShare && !s.hero.foundSparePickaxe) {
-    giveItem(s, 'pickaxe', events);
-    s.hero.foundSparePickaxe = true;
-  } else {
-    s.hero.supplies += RULES.searchSupplyCrates;
-    events.push({ type: 'supplies', n: RULES.searchSupplyCrates });
-  }
-}
-
 function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   const passage = hiddenAt(s,room.id);
   if (passage) {
@@ -920,12 +883,6 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   if (room.searched) return;
   room.searched = true;
   events.push({ type: 'searched', room: room.id, found: room.searchFound! });
-  if(room.containers)return;
-  s.hero.searchUses++;
-  if (s.hero.searchSkill < RULES.maxSearchSkill && s.hero.searchUses % RULES.searchesPerSkill === 0) {
-    s.hero.searchSkill++;
-    events.push({ type: 'searchSkill', skill: s.hero.searchSkill });
-  }
 }
 
 function clearRoom(s: GameState, room: Room, events: GameEvent[], empty = true, foeIndex = 0, foeStep?:number): void {

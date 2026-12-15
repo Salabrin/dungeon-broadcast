@@ -4,6 +4,6 @@ import type {generate} from '../src/sim/floorgen';
 export function visible(f:ReturnType<typeof generate>){
   const {plan,depth,width,walk,fallback,rejected,emergency,rooms,edges,groups,passages}=f;
   return JSON.stringify([plan,depth,width,walk,fallback,rejected,emergency,
-    rooms.map(({mark,searchRoll,pouchCache,searchDraught,containers,containerSteps,...r})=>r),
+    rooms.map(({containers,containerSteps,...r})=>r),
     edges,groups,passages]);
 }

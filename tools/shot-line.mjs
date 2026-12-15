@@ -20,7 +20,7 @@ function row(...places) {
   observe(s);return s;
 }
 
-await capture('p17-line',17,{v:12,state:createGame(7)},async({open,summary,folder})=>{
+await capture('p17-line',18,{v:12,state:createGame(7)},async({open,summary,folder})=>{
   const tent='[data-thing="camp-4"]';
   for(const z of [.62,1.55]) {
     const shot=async(p,name,sign)=>{

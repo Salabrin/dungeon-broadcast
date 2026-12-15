@@ -84,7 +84,6 @@ export const ui = {
   supplyGain: (n: number) => '+' + n + ' supplies',
 };
 export const searchText = {
-  marks: { bare: 'Bare', ordinary: 'Ordinary', cluttered: 'Cluttered' },
   done: 'Searched', active: 'Searching', skill: 'Searching skill',
   odds: (p: number) => Math.round(p * 100) + '% chance of a find',
   resume: (opened:number,total:number) => 'Continue search · '+opened+'/'+total+' opened',
@@ -183,7 +182,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
     case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind,e.foes,c) : 'quiet, nothing moving') + '.', ''];
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
-    case 'searchSkill': return ['Mara is getting better at searching. Finds are more likely.', 'gold'];
+    case 'searchSkill': return ['Mara is getting better at searching. Searches are quicker.', 'gold'];
     case 'lookFailed': return [failedLook, ''];
     case 'noticed': return ['Spotted at the door! The enemies will strike first when they reach Mara.', 'bad'];
     case 'toolBroke': return [(itemName(e.tool,c) ?? e.tool)+' broke on its last use.', 'bad'];

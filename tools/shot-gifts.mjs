@@ -1,3 +1,4 @@
+import {boxes,five,pouch,health,belt} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ function crateState(count) {
   const s=createGame(4);s.time=95;s.viewers.count=s.viewers.peak=count;rewardGain(s,false);return s;
 }
 const old=openDoorFloor(5);delete old.gifts;
-await capture('p11-gifts',17,{v:10,state:old},async({open,folder,summary,clock})=>{
+await capture('p11-gifts',18,{v:10,state:old},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();
@@ -90,8 +91,8 @@ await capture('p11-gifts',17,{v:10,state:old},async({open,folder,summary,clock})
   let search;
   for(let seed=1;!search && seed<=100;seed++) {
     const s=createGame(seed);s.groups=[];s.hero.at=2;s.hero.step=1;
-    Object.assign(s.rooms[2],{knowledge:'cleared',visited:true,mark:'cluttered',opened:0,searched:false,
-      searchRoll:0,pouchCache:true,searchDraught:'health',camp:false});
+    Object.assign(s.rooms[2],{knowledge:'cleared',visited:true,opened:0,searched:false,camp:false});
+    boxes(s.rooms[2],[...five],[pouch,health,belt]);
     observe(s);const trial=structuredClone(s);issue(trial,{type:'search',room:2});advance(trial,12);
     if(trial.hero.items.filter(i=>i.source?.kind==='container').length===3) search=s;
   }

@@ -54,7 +54,7 @@ const outcomes:Record<string,[string,number,number,string]>={
 const labels:Record<string,string>={
   shaft:'Include shaft',mirror:'Mirror floor',top:'Rock above stack',extra:'Extra opening',
   start:'Room starts with',enemy:'Group enemy',bonusFind:'Bonus find',bonusSupplies:'Bonus supplies',
-  mark:'Room clutter',draught:'Draught type',loot:'Loose draught',search:'Hidden draught',shut:'Shut door',hatch:'Shut hatch'
+  draught:'Draught type',loot:'Loose draught',shut:'Shut door',hatch:'Shut hatch'
 };
 function table(prefix:string,key:string,entries:readonly {give:unknown;weight:number}[]) {
   entries.forEach(({give},i)=>{

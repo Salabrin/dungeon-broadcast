@@ -1,3 +1,4 @@
+import {boxes,five} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
@@ -7,13 +8,13 @@ const {edgeStep,grant,observe,issue,advance}=await tsImport('../src/sim/index.ts
 const wait=t=>new Promise(resolve=>setTimeout(resolve,t));
 const thing=id=>'[data-thing="'+id+'"]';
 function room() {
-  const s=openDoorFloor(7);s.groups=[];s.rooms[0].mark='ordinary';
+  const s=openDoorFloor(7);s.groups=[];delete s.hunchBatch;boxes(s.rooms[0],five.slice(0,2));
   const g=createGame(7).groups[0];Object.assign(g,{at:1,from:1,behaviour:'sit'});g.foes[0].kind='warden';
   s.groups=[g];observe(s);s.rng.s=0;
   const item=grant(s,'pot');item.step=3;
   return s;
 }
-await capture('p15-fix-1',17,{v:11,state:room()},async({open,folder,summary,clock})=>{
+await capture('p15-fix-1',18,{v:11,state:room()},async({open,folder,summary,clock})=>{
   for(const touch of [false,true]) {
     async function page(s) {
       const p=await open(s);

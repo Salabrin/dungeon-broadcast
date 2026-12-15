@@ -1,3 +1,4 @@
+import {boxes,five} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import {openDoorFloor} from './capture.mjs';
 import {edgeSelector,approach} from './capture.mjs';
@@ -17,7 +18,7 @@ export async function inspectSight({open,folder,summary}) {
   base.groups=[g];
   Object.assign(g,{at:target,from:target,behaviour:'sit',foes:[{...g.foes[0],kind:'warden',level:4}]});
   assert.equal(issue(base,{type:'wear',item:grant(base,'lampcap').id}),null);
-  base.rooms[target].mark='ordinary';
+  boxes(base.rooms[target],five.slice(0,2));
   const helm=grant(base,'pot');
   helm.place={type:'floor',room:target};
   base.rng.s=1; // A successful scout, for the before/after pair.
@@ -99,7 +100,7 @@ export async function inspectSight({open,folder,summary}) {
   const crowded=structuredClone(base);
   crowded.hero.at=target;
   const room=crowded.rooms[target];
-  Object.assign(room,{visited:true,mark:'cluttered',opened:5,searched:true});
+  boxes(room,[...five]);Object.assign(room,{visited:true,opened:5,searched:true});
   crowded.act={type:'fight',t:0};
   for(const def of ['ring','gloves','belt','ring','pot','health','health','tonic']) grant(crowded,def);
   observe(crowded);

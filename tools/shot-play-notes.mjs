@@ -1,3 +1,4 @@
+import {boxes,five} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -15,7 +16,7 @@ function room(){
   const s=createGame(7);s.groups=[];s.hero.at=1;s.hero.step=3;s.hero.supplies=3;
   Object.assign(s.rooms[1],{visited:true,knowledge:'cleared',camp:false});observe(s);return s;
 }
-await capture('p16-play-notes',17,{v:12,state:createGame(7)},async({open,folder,summary})=>{
+await capture('p16-play-notes',18,{v:12,state:createGame(7)},async({open,folder,summary})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   {
     const s=room(),items=['cleaver','cleaver','health','health'].map(def=>grant(s,def));
@@ -34,10 +35,10 @@ await capture('p16-play-notes',17,{v:12,state:createGame(7)},async({open,folder,
     await p.close();
   }
   for(const bare of [false,true]){
-    const s=room(),r=s.rooms[1];r.mark=bare?'bare':'ordinary';r.opened=0;r.searched=false;
+    const s=room(),r=s.rooms[1];boxes(r,bare?[]:five.slice(0,2));r.opened=0;r.searched=false;
     const p=await open(s);await frame(p,0,1,1.55);
     await p.click('[data-thing="'+(bare?'bare-1':'container-1-0')+'"]');await approach(p);
-    const interval=RULES.searchTime/(bare?1:RULES.containers.ordinary);
+    const interval=RULES.searchTime/(bare?1:r.containers.length);
     await advance(p,interval/2);
     const ring=()=>p.$eval('.work-count:not([hidden])',n=>Number(n.getAttribute('aria-valuenow')));
     assert.equal(await ring(),50);await shot(p,bare?'search-bare':'search-first-half');

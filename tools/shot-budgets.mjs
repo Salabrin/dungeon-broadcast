@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames} from './capture.mjs';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p114-budgets',17,{v:16,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p114-budgets',18,{v:16,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(12));

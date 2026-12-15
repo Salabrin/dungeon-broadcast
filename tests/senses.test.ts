@@ -1,3 +1,4 @@
+import {boxes,health} from './boxes';
 import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { expect, it } from 'vitest';
@@ -23,8 +24,7 @@ it('drops clear and search items individually, even beside a carried stack, and 
   issue(s,{type:'pickUp',item:carriedDose.id});
   room.loot = ['health','pot'];
   room.supplies = 3;
-  room.searchDraught = 'tonic';
-  room.searchRoll = 0;
+  boxes(room,[1,2],[undefined,{kind:'draught',item:'tonic'}]);
   issue(s,{type:'go',room:room.id});
   const clear = advance(s,RULES.walkTime);
   const searched = search(s);
@@ -120,7 +120,7 @@ it('retains a draught through reload, opens from either side and never repays lo
   function run(side:'a'|'b') {
     let s=quiet();
     const p=s.passages[1]!, room=s.rooms[p[side]]!;
-    room.knowledge='cleared'; room.searchRoll=0; room.searchDraught='health';
+    room.knowledge='cleared'; boxes(room,[1,2],[undefined,health]);
     s.hero.at=room.id; observe(s);
     expect(search(s)).toContainEqual({type:'draught',room:room.id});
     expect(room.draught).toBe(true);
@@ -152,7 +152,7 @@ it.each(Array.from({length:30},(_,i)=>i+1))('gives seed %i two real shortcuts, t
     expect(Math.abs(a.row-b.row)+Math.abs(a.col-b.col)).toBe(1);
     expect(route(s,a.id,b.id)!.length-1).toBeGreaterThanOrEqual(3);
     for(const room of [a,b]) {
-      room.searchRoll=1; s.rng.s=7;
+      boxes(room,[]); s.rng.s=7;
       const events:GameEvent[]=[];
       roomThought(s,room,events);
       expect(room.hunch).not.toBe('empty');

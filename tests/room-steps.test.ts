@@ -1,3 +1,4 @@
+import {boxes,five,pouch} from './boxes';
 import {openDoorFloor} from './open-doors';
 import {expect,it} from 'vitest';
 import {advance,check,edgeStep,grant,issue,observe,resumeRoomSave,RULES,type GameState} from '../src/sim';
@@ -60,7 +61,7 @@ it('waits for reach when a patrol arrives outside three steps',()=>{
 it('stores drops at their source after moving and reloading',()=>{
   const s=floor(),h=s.hero,r=s.rooms[0];h.step=6;
   const gear=grant(s,'pot');issue(s,{type:'pickUp',item:gear.id});issue(s,{type:'leave',item:gear.id});
-  r.mark='ordinary';r.searchFound=true;r.pouchCache=true;
+  boxes(r,[1,2],[pouch]);
   issue(s,{type:'search',room:0,container:0});advance(s,15);
   const found=h.items.find(i=>i.source?.kind==='container')!;
   const restored=JSON.parse(JSON.stringify(s)) as GameState;
@@ -123,7 +124,7 @@ it.each([true,false])('redirects at rung three through reload, onward=%s',onward
   expect(s).toEqual(copy);
 });
 it.each([[2,[2,1,0,3,4]],[3,[3,4,2,1,0]]])('continues from container %s by distance, breaking a tie downwards',(first,expected)=>{
-  const s=floor(),r=s.rooms[0];r.mark='cluttered';r.containerSteps=[1,2,4,6,7];s.hero.step=r.containerSteps[Number(first)];
+  const s=floor(),r=s.rooms[0];boxes(r,[...five]);s.hero.step=r.containerSteps[Number(first)];
   expect(issue(s,{type:'search',room:r.id,container:Number(first)})).toBeNull();
   advance(s,30);expect(r.openOrder).toEqual(expected);
 });

@@ -5,10 +5,9 @@ import {RULES,floorBudget} from './rules';
 
 const {floor,weights,roomTarget,sealedRooms,shortcutSaving,passageNeeds,gateDepth,
   levelPerDepth,maxLevel,levelsPerGearTier}=RULES;
-const {mark,search,...activeFill}=fillTables;
 export const defaults={budget:floorBudget,floor,weights,roomTarget,sealedRooms,shortcutSaving,passageNeeds,
   gateDepth,levelPerDepth,maxLevel,levelsPerGearTier,
-  kinds,plans,pack:packTables,pairs,fill:activeFill};
+  kinds,plans,pack:packTables,pairs,fill:fillTables};
 export type FloorData=typeof defaults & {catalog?:Catalog};
 
 // Rebuild predicates from this catalog. Preserve weights by id, never by row number.

@@ -29,7 +29,7 @@ it('satisfies the floor contract including actual steps, fit, placement and open
       expect(r.depth).toBeGreaterThanOrEqual(k.away??0);
       if(k.where==='detour') expect(main).not.toContain(r.id);
       if(r.sealed) expect(edges.filter(e=>e.a===r.id||e.b===r.id).map(e=>e.kind)).toEqual(['wall']);
-      if(r.name==='shaft') expect([r.mark,f.groups.some(g=>g.home===r.id)]).toEqual(['bare',false]);
+      if(r.name==='shaft') expect([r.containers.length,f.groups.some(g=>g.home===r.id)]).toEqual([0,false]);
       if(r.loot.includes('pickaxe')) expect(routes[r.id].distance).toBeLessThanOrEqual(f.walk/2);
       expect(r.level).toBe(Math.min(RULES.maxLevel,1+Math.floor(routes[r.id].distance/routes[gate.id].distance*11*.45)+Number(r.exit)));
       for(let x=left(r);x<left(r)+width(r);x+=4) for(let y=top(r);y<bottom(r);y+=4) {

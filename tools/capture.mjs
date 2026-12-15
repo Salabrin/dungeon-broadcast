@@ -3,6 +3,7 @@ import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {preview} from 'vite';
 import {tsImport} from 'tsx/esm/api';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
+export const {boxes,five,pouch,health,belt}=await tsImport('../tests/boxes.ts',import.meta.url);
 export const {fixedFloor}=await tsImport('../tests/fixed-floor.ts',import.meta.url);
 export const {openDoorFloor}=await tsImport('../tests/open-doors.ts',import.meta.url);
 import puppeteer from 'puppeteer-core';
@@ -129,7 +130,7 @@ export async function approach(page) {
   await frames(page);
 }
 export const searchSelector=(s)=>{const r=s.rooms[s.hero.at];
-  return '[data-thing="'+(r.draught?'draught-'+r.id:r.mark==='bare'?'bare-'+r.id:'container-'+r.id+'-'+r.opened)+'"]';
+  return '[data-thing="'+(r.draught?'draught-'+r.id:!r.containers.length?'bare-'+r.id:'container-'+r.id+'-'+r.opened)+'"]';
 };
 
 // Place the live camera by wheel and drag. Preserve all normal overlays in the capture.

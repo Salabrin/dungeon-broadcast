@@ -1,21 +1,21 @@
+import {boxes,five,pouch,health,belt} from './boxes';
 import {openDoorFloor} from './open-doors';
 import { expect, it } from 'vitest';
 import { edgeStep, advance, check, containerCount, edgeCost, grant, issue, neighbours, observe, obstacleAt, readLevel, RULES } from '../src/sim';
 import { FAMILY, ROOM_NAMES, methodsFor } from '../src/sim/content';
 import { openRubble } from './open-rubble';
 
-it('gives each ordinary name one family and each search mark its container count', () => {
+it('gives each ordinary name one family and each box a searchable step', () => {
   expect(Object.keys(FAMILY).sort()).toEqual([...ROOM_NAMES].sort());
   expect(new Set(Object.values(FAMILY)).size).toBe(6);
   const s=openDoorFloor(4);
-  for(const r of s.rooms) expect(containerCount(r)).toBe(({bare:0,ordinary:2,cluttered:5})[r.mark]);
+  for(const r of s.rooms) expect(containerCount(r)).toBe(r.containerSteps.length);
 });
 
 it('opens and pays each container once across a walk-in, retreat and save', () => {
   let s=openDoorFloor(7);
   const r=s.rooms[2]!, g=s.groups[0]!;
-  s.hero.at=2;r.containerSteps.fill(s.hero.step);
-  Object.assign(r,{mark:'cluttered',knowledge:'cleared',pouchCache:true,searchRoll:0,searchDraught:'health'});
+  s.hero.at=2;boxes(r,five.map(()=>s.hero.step),[pouch,health,belt]);r.knowledge='cleared';
   s.rooms[1]!.knowledge='cleared';
   Object.assign(g,{at:1,behaviour:'patrol',run:[1,2],due:2.5,direction:1});
   g.foes.forEach(f=>f.step=7);g.stroll={to:2,next:1.5};
@@ -44,8 +44,8 @@ it('opens and pays each container once across a walk-in, retreat and save', () =
 
 it('searches a bare floor at full cost and leaves it marked when the passage opens', () => {
   const s=openDoorFloor(4), p=s.passages[0]!, r=s.rooms[p.a]!;
-  s.groups=[]; s.hero.at=r.id;s.hero.step=r.containerSteps[0];
-  Object.assign(r,{mark:'bare',knowledge:'cleared',searchRoll:1});
+  s.groups=[]; s.hero.at=r.id;s.hero.step=1;
+  boxes(r,[]);r.knowledge='cleared';
   expect(issue(s,{type:'search',room:r.id})).toBeNull();
   advance(s,5.9);expect(r.searched).toBe(false);
   expect(advance(s,.1)).toContainEqual({type:'passage',room:r.id});

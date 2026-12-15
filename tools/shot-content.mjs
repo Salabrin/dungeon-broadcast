@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p112-content',17,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p112-content',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(121));
@@ -133,7 +133,7 @@ await capture('p112-content',17,{v:15,state:createGame(1)},async({open,folder,su
     assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
     await click('#save');await type(num('reach'),10);await ready();
     await click('#copy');const rawText=await value('#exchange textarea');
-    assert.match(rawText,/catalog v3/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
+    assert.match(rawText,/catalog v4/);assert.match(rawText,/catalog.foes.rat.hp = 1.25/);
     assert.match(rawText,/catalog.items.custom1 = .*"atk":19/);
     assert.doesNotMatch(rawText,/rat.reach/);
     await shot('text',null);await p.keyboard.press('Escape');await frames(p);

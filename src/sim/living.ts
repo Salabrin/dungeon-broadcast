@@ -25,9 +25,9 @@ export function roomView(room: Room,c?:Catalog) {
     'guard post':'holding','dining hall':'living','great hall':'holding',
   } as Record<string,string>)[art] ?? 'work':room.name);
   if (!knowsContents(room)) return {look:'seen', family, contents:null} as const;
-  const {mark, opened, searched, hunch, direction, draught, memory, camp} = room;
+  const {opened, searched, hunch, direction, draught, memory, camp} = room;
   return {look:room.inSight ? 'known' : 'remembered', family,
-    contents:{mark, opened, searched, hunch, direction, draught, memory, camp}} as const;
+    contents:{containers:containerCount(room), opened, searched, hunch, direction, draught, memory, camp}} as const;
 }
 
 export function knownFloorItems(s: GameState, roomId?: RoomId) {
@@ -438,24 +438,21 @@ function practiseHunch(s:GameState) {
   s.hero.intuition = Math.min(RULES.hunchChance.length - 1, Math.floor(s.hero.hunches / RULES.hunchesPerSkill));
 }
 
-function searchResult(s:GameState,room:Room):Room['hunch'] {
-  if(room.containers)return room.containers.some(box=>box.holds)?'worth':'empty';
-  const base=RULES.searchChance[room.mark];
-  return room.searchRoll<base+s.hero.searchSkill*RULES.searchSkillBonus ? 'worth'
-    : room.searchRoll>=base+RULES.maxSearchSkill*RULES.searchSkillBonus ? 'empty' : null;
+function searchResult(room:Room){
+  return room.containers.some(box=>box.holds)?'worth':'empty';
 }
 
 // Bare floors still get their original thought on clearance. Keep the
 // reserved main-stream draw here too, even if the entry was before a fight.
 export function clearThought(s:GameState,room:Room,events:GameEvent[]) {
   if(!containerCount(room)) return roomThought(s,room,events);
-  const kind=searchResult(s,room);
+  const kind=searchResult(room);
   if(kind && !(kind==='empty' && hiddenAt(s,room.id))) next(s.rng);
 }
 
 export function roomThought(s:GameState,room:Room,events:GameEvent[]) {
   if(containerCount(room)) return;
-  const kind=searchResult(s,room);
+  const kind=searchResult(room);
   if(kind && !(kind==='empty' && hiddenAt(s,room.id)) && thought(s,room,kind,events)) room.hunch=kind;
 }
 
@@ -503,10 +500,9 @@ export function advanceHunches(s:GameState,now:number,events:GameEvent[]) {
     const target=1+RULES.dieSides-Math.round(RULES.dieSides*RULES.hunchChance[s.hero.intuition]);
     const reads=[];
     for(const spot of batch.spots) {
-      const {index}=spot,r=s.rooms[spot.room],count=containerCount(r);
+      const {index}=spot,r=s.rooms[spot.room];
       const need=target+hunchShift(s.seed,spot);
-      const reward=index===r.id%count || (index===0 && r.pouchCache) || (index===Math.min(1,count-1) && !!r.searchDraught);
-      const mark:Room['hunch']=face<need ? null : r.containers ? (r.containers[index].holds?'worth':'empty') : reward ? searchResult(s,r) : 'empty';
+      const mark:Room['hunch']=face<need?null:r.containers[index].holds?'worth':'empty';
       const check={index,face,need,mark,at,rank:-1};
       (r.containerChecks??=[]).push(check);
       if(face>=need) {

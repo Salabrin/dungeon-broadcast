@@ -31,7 +31,7 @@ function joint(a:Room,b:Room,e?:Edge) {
     <path d="${shape}" stroke="${ink}" stroke-width=".3" fill="none"/>${e?.door?.state==='shut'?'<circle r=".42" fill="#ff7474"/>':''}</g>`;
 }
 
-export const finds=(r:Room)=>[...r.loot,...(r.searchDraught?[r.searchDraught]:[]),...(r.pouchCache?[t.pouch]:[])];
+export const finds=(r:Room)=>[...r.loot,...r.containers.flatMap(c=>c.holds&&c.holds.kind!=='supply'?[c.holds.item]:[])];
 export function disposition(f:Floor,r:Room,key:string){
   if(!r.loot.includes(key))return 'Hidden';
   return f.groups.some(g=>g.home===r.id)?'Carried':r.sealed?'Sealed':'Lying';

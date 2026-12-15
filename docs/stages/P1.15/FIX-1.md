@@ -89,3 +89,9 @@ Exactly five of 180 lines changed. All five wins, times, knockout counts and pol
 | builder 18 | 17.0 / 3 | 22.0 / 1 |
 | bold 18 | timed out 240 / 368 | 14.2 / 4 |
 | bold 22 | 13.2 / 3 | 14.4 / 2 |
+
+### Item 2 · one search rule
+
+Guard commit `8a28262`. Rooms now always carry an array of containers. Removed the legacy search paths, fields, rolls, clutter inputs and skill values from src. Retained the stream advances that preserve visible and subsequent draws. Historical test rooms and browser fixtures now supply boxes and contents. Retained the six historical hunch checkpoints, including the three from a git archive of `47faddf`, and added live checkpoints for the same three P1.14 seeds.
+
+Build passed. Before and after, byte-identical `npm run floors` and `npm run bot 30` output, including all 180 lines. The ordered visible projections matched each other and the archive individually for all 200 seeds (SHA-256 `140f53eecdf9c1eec574d875239a7e0c7ff0a409df060defa6ec011189faa6fa`). The shaft now checks zero containers and no group. The stop fixture clears a pending batch when replacing its rooms, keeping its original cancellation assertions.

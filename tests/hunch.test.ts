@@ -1,5 +1,6 @@
+import {boxes,five} from './boxes';
 import {expect,it} from 'vitest';
-import {advance,containerCount,createGame,edgeStep,issue,observe,positionFixtures,RULES,searchHunch,startFloor,type GameEvent} from '../src/sim';
+import {advance,containerCount,createGame,edgeStep,issue,observe,RULES,searchHunch,startFloor,type GameEvent} from '../src/sim';
 import {emptyRoom} from '../src/sim/fill';
 import {link} from '../src/sim/geometry';
 import {logLine} from '../src/ui/strings';
@@ -8,8 +9,9 @@ function floor(seed=1,block:'door'|'rubble'|'boards'|'wall'|'hatch'|'open'='open
   const a=emptyRoom(0,0,0,2,wide?24:8);
   const b=emptyRoom(1,block==='hatch'?0:wide?3:1,block==='hatch'?1:0,2,8);
   a.entrance=true;
-  a.mark=wide?'cluttered':'ordinary';
-  for(const r of [a,b]) {r.name='plain room';positionFixtures(r);}
+  a.name=b.name='plain room';
+  boxes(a,wide?[1,4,6,8,11,13,16,18,20,23]:[2,6]);boxes(b,[2,6]);
+  a.campStep=wide?13:5;
   const e=link(a,b);
   if(block==='door') e.door={state:'shut',hp:10};
   if(block==='wall') e.kind='wall';
@@ -150,7 +152,7 @@ it.each(['supply','empty','draught'] as const)('marks only conclusive reads for 
   let passed=0,failed=0;
   for(let seed=1;seed<=30;seed++){
     const s=floor(seed),r=s.rooms[1];
-    r.mark='cluttered';positionFixtures(r);
+    boxes(r,[...five]);
     r.containers=r.containerSteps.map((_,i)=>({spot:i+1,drawing:'barrel',holds:i!==1||kind==='empty'
       ?undefined:kind==='supply'?{kind}:{kind,item:'tonic'}}));
     Reflect.deleteProperty(s,'hunchBatch');observe(s);
@@ -181,6 +183,6 @@ it('gives one practice per successful batch, every fourth practice raises intuit
 });
 
 it('keeps a bare room free of container rolls',()=>{
-  const s=floor(1,'door');Reflect.deleteProperty(s,'hunchBatch');s.rooms[0].mark='bare';observe(s);
+  const s=floor(1,'door');Reflect.deleteProperty(s,'hunchBatch');boxes(s.rooms[0],[]);observe(s);
   expect(rolls(advance(s,3))).toEqual([]);
 });

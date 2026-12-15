@@ -1,6 +1,7 @@
 /** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
 import { exhaustionBadge } from './exhaustion';
-import { obstacleAt, RULES, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
+import {catalogOf} from '../sim/catalog';
+import { obstacleAt, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
 import { drawParts2d, heroParts } from '../view/looks';
 import { roomLabel, walls, living, TITLE, ui, toolName, searchText, logLine } from './strings';
 
@@ -52,7 +53,7 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     $('carried').innerHTML =
       `<li><span class="k">${ui.supplies}</span><span>${ui.carriedSupplies(h.supplies)}</span></li>` +
       `<li><span class="k">${ui.scout}</span><span>${ui.scoutingSkill(h.scoutSkill)}</span></li>` +
-      `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${RULES.maxSearchSkill}</span></li>` +
+      `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${catalogOf(s).mara.searchLimit}</span></li>` +
       `<li><span class="k">${living.intuition}</span><span>${h.intuition} / 3</span></li>` +
       (toolsInPack(s).length ? toolsInPack(s).map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft,t.def,s.catalog))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
     const g = Object.values(outfit(s)).join();

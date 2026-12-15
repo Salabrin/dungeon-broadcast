@@ -17,10 +17,10 @@ export function makeFoe(def: FoeDef, level: number, share: number,c=gameCatalog)
 
 export function emptyRoom(id:number,col:number,row:number,height:number,width:number):Room {
   return {
-    id, col, row, height, name:'', depth: 0, level: 1, visible: false, wallKnown: false, searchRoll: 0, visited: false, hunch: null, direction: null,
-      stoodAt:0,campStep:5, gateStep:width/2, containerSteps:[1,2,4,6,7], wallSteps:{left:0,right:width,vertical:2},
+    id, col, row, height, name:'', depth: 0, level: 1, visible: false, wallKnown: false, visited: false, hunch: null, direction: null,
+      stoodAt:0,campStep:5, gateStep:width/2, containers:[], containerSteps:[], wallSteps:{left:0,right:width,vertical:2},
       memory: { foes: [], present: false, kind: '', count: 0, lo: 0, hi: 0 }, loot: [], supplies: 0,
-      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, mark: 'ordinary', opened: 0, searchFound: null, scouted: false, inSight: false, searched: false, draught: false, pouchCache: false, searchDraught: null, entrance: false, exit: false,
+      knowledge: 'unknown', estLo: 0, estHi: 0, sealed: false, camp: false, opened: 0, searchFound: null, scouted: false, inSight: false, searched: false, draught: false, entrance: false, exit: false,
     };
 
 }

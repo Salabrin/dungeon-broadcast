@@ -16,7 +16,7 @@ function checkpoints() {
         const ground=s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id);
         const blocked=ground.find(i=>!firstFit(s,i));
         if(!result.full && blocked) result.full={save:structuredClone(s),id:blocked.id};
-        if(!result.search && !here.searched && here.searchDraught && here.searchRoll<RULES.searchChance[here.mark] &&
+        if(!result.search && !here.searched && here.containers.some(c=>c.holds?.kind==='draught') &&
           !check(s,{type:'search',room:here.id})) {
           const copy=structuredClone(s);
           issue(copy,{type:'search',room:here.id});

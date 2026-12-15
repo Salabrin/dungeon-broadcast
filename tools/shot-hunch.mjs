@@ -1,3 +1,4 @@
+import {boxes} from './capture.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
@@ -36,17 +37,29 @@ async function verdict(p,face,word,ok) {
   assert.deepEqual(result,{state:ok?'pass':'fail',face:String(face),word,visible:'visible',fits:true,clear:true});
 }
 
-await capture('p18-hunch',17,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p18-hunch',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   // The new deal changes the careful player's path. Keep the exact doorway,
   // ripple, fight and die checks from 7a272ea, and exercise fresh runs too.
   // Fixture = JSON of [checkpoint(3,23),checkpoint(2,9),checkpoint(6,14)]
   // with the simulation and player from that revision.
   const [hall,fail,ten]=JSON.parse(readFileSync(new URL('../tests/fixtures/p113-hunch.json',import.meta.url),'utf8'));
-  for(const {save} of [hall,fail,ten])save.budget=createGame(save.seed).budget;
-  const current=[checkpoint(13,20),checkpoint(21,4),checkpoint(8,17)];
+  // Preserve the three exact P1.14 doorways too (same checkpoint helper at 47faddf).
+  const previous=JSON.parse(readFileSync(new URL('../tests/fixtures/p114-hunch.json',import.meta.url),'utf8'));
+  for(const {save} of [hall,fail,ten,...previous]){
+    save.budget=createGame(save.seed).budget;
+    for(const r of save.rooms){
+      const steps=r.mark==='bare'?[]:r.containerSteps;
+      boxes(r,steps);
+      // Carry over the successful reward positions of these frozen saves.
+      if(r.searchRoll < ({bare:.1,ordinary:.3,cluttered:.6})[r.mark]+save.hero.searchSkill*.05)
+        for(const [i,box] of r.containers.entries())
+          if(i===r.id%steps.length || i===0&&r.pouchCache || i===1&&r.searchDraught)box.holds={kind:'supply'};
+    }
+  }
+  const current=[checkpoint(13,15),checkpoint(21,6),checkpoint(8,17)];
   summary.cases=[];
   for(const phone of [false,true]) for(const z of [.62,1.55]) for(const reduced of [false,true]) {
-    for(const sample of [hall,fail,ten,...current]) {
+    for(const sample of [hall,fail,ten,...previous,...current]) {
       const {save,id}=sample,from=save.hero.at,edge=edgeSelector(from,id);
       const p=await open(save);
       if(phone) await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
@@ -82,7 +95,8 @@ await capture('p18-hunch',17,{v:15,state:createGame(1)},async({open,folder,summa
         if(sample===hall) await snap('tumbling');
       } else assert.equal(await p.$(die),null);
       await step(RULES.hunchWindow-.24);
-      const [face,count,total]=sample===hall?[14,4,4]:sample===ten?[16,9,10]:sample===current[0]?[10,4,4]:sample===current[2]?[18,10,10]:[1,0,7];
+      const [face,count,total]=sample===hall?[14,4,4]:sample===ten?[16,9,10]:sample===previous[0]?[10,4,4]:sample===previous[2]?[18,10,10]:
+        sample===current[0]?[16,3,3]:sample===current[1]?[1,0,6]:sample===current[2]?[18,3,3]:[1,0,7];
       const landed=await read(p);
       assert.deepEqual(landed.hunchBatch?.result,{type:'hunchRoll',face,read:count,total});
       assert.equal(landed.rooms[id].visited,false);
@@ -90,7 +104,7 @@ await capture('p18-hunch',17,{v:15,state:createGame(1)},async({open,folder,summa
       const lines=await p.$$eval('#log li',els=>els.map(e=>e.textContent).filter(t=>t.startsWith('Hunch ')));
       assert.deepEqual(lines,['Hunch '+face+': '+(count?'read '+count+' of '+total:'nothing stands out')]);
       assert.equal((await marks()).length,reduced?count:0);
-      await snap(current.includes(sample)?'current-'+id:sample===hall?'doorway':sample===ten?'pass-ten':'fail');
+      await snap(previous.includes(sample)?'p114-'+id:current.includes(sample)?'current-'+id:sample===hall?'doorway':sample===ten?'pass-ten':'fail');
       const mid=.25+2.5*RULES.dieRipple;
       await step(mid);
       if(sample===hall && !reduced) {

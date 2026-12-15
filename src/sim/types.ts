@@ -16,7 +16,6 @@ export interface Foe {
   xp: number;
 }
 
-export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
 export interface Group {
   notice?:number;
@@ -66,10 +65,9 @@ export interface Container {
   spot:number; drawing:import('./roomTypes').Spot['drawing']; holds?:Hidden;
 }
 export interface Room {
-  containers?:Container[];
+  containers:Container[];
   height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
-  tunedContainers?:number;
   containerSteps: number[];
   campStep: number;
   gateStep: number;
@@ -77,7 +75,6 @@ export interface Room {
   wallSteps: {left:number;right:number;vertical:number};
   wallKnown: boolean;
   memory: Sighting;
-  searchRoll: number;
   visited: boolean;
   readOnApproach?: boolean;
   hunchLogged?:boolean;
@@ -85,7 +82,6 @@ export interface Room {
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
-  mark: SearchMark;
   openOrder?: number[];
   opened: number;
   searchFound: boolean | null;
@@ -93,8 +89,6 @@ export interface Room {
   inSight: boolean;
   searched: boolean;
   draught: boolean;
-  pouchCache: boolean;
-  searchDraught: string | null;
   id: RoomId;
   col: number;
   row: number;
