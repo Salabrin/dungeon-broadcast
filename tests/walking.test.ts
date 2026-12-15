@@ -30,6 +30,19 @@ function checkMove(s:GameState,a:Place,b:Place,limit:number,heroTick=false) {
     checkMove(s,landing,b,limit-remaining);
     return;
   }
+  // One intermediate room only. At the foot of a shaft the two openings
+  // can coincide. Charge the complete path against this same tick.
+  if(heroTick && cost===Infinity && a.at!==b.at && !a.ladder && !b.ladder) {
+    const open=(from:number,to:number)=>{
+      const e=edgeBetween(s,from,to);
+      return e && e.kind!=='wall' && !e.obstacle && !e.barricade && e.door?.state!=='shut';
+    };
+    for(const mid of s.rooms) {
+      if(!open(a.at,mid.id) || !open(mid.id,b.at))continue;
+      cost=Math.min(cost, Math.abs(a.step-edgeStep(r,mid))+climb(r,mid)+
+        Math.abs(edgeStep(mid,r)-edgeStep(mid,t))+climb(mid,t)+Math.abs(b.step-edgeStep(t,mid)));
+    }
+  }
   if(b.ladder) {
     const e=edgeBetween(s,b.at,b.ladder.to),other=s.rooms[b.ladder.to];
     if(e?.kind!=='ladder' || e.obstacle || b.step!==edgeStep(t,other) || y<0 || y>climb(t,other)) cost=Infinity;
@@ -37,6 +50,25 @@ function checkMove(s:GameState,a:Place,b:Place,limit:number,heroTick=false) {
   if(cost>limit+1e-7 || cost<0 || !isFinite(cost) || b.step<0 || b.step>width(t))
     throw Error(JSON.stringify({seed:s.seed,time:s.time,a,b,cost,limit}));
 }
+
+it('measures a single intermediate shaft through two open doors against the original step limit',()=>{
+  const s=createGame(22),limit=RULES.step*RULES.steps/RULES.walkTime;
+  const a={at:19,step:19.8},b={at:24,step:limit-.2};
+  const first=edgeBetween(s,19,20)!,second=edgeBetween(s,20,24)!;
+  first.door!.state=second.door!.state='open';
+  expect(()=>checkMove(s,a,b,limit,true)).not.toThrow();
+  expect(()=>checkMove(s,a,{...b,step:b.step+.01},limit,true)).toThrow();
+  for(const edge of [first,second]){
+    edge.door!.state='shut';
+    expect(()=>checkMove(s,a,b,limit,true)).toThrow();
+    edge.door!.state='open';
+  }
+  // Even a generous distance cannot permit two intervening rooms (20 and 24).
+  const last=edgeBetween(s,24,23)!;
+  last.door!.state='open';
+  s.edges=[first,second,last];
+  expect(()=>checkMove(s,a,{at:23,step:2},100,true)).toThrow();
+});
 
 it('never jumps on a careful, bold or builder order or simulation tick across 30 floors',()=>{
   for(const policy of ['careful','bold','builder'] as const) for(let seed=1;seed<=30;seed++) {

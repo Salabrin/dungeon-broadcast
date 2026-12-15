@@ -376,3 +376,24 @@ Three `npm run bot 30` runs, 180 games each. Cells give wins, mean minutes inclu
 - “Known empty” for the fallback means a scouted room with no remembered group and a legal go order. Cleared rooms already allow transit. Distance uses the existing route length. A detected room alone is insufficient.
 - Count all placements already made on the current floor. Positive safe integer divisors are valid in simulation. The hidden tuning descriptor spans 1–16. Cancel the common divisor power within the eligible tier to preserve ratios and avoid underflow on a lone choice. Keep a positive lower bound on each originally positive weight.
 - The failed movement invariant triggers the requested stop even though every required player finishes and the three original checks pass.
+
+### Fix 2 · movement gate passed
+
+- `f291e3b` guards the start of a climb during walking and save resumption. A direct regression checks the foot, elapsed time and stamina, including both directions of the interrupted step. It failed before the change and passed after.
+- The walking check now measures both open edges, both climbs and all three horizontal distances for a tick with one intervening room. Its new test accepts the shaft crossing and rejects excess travel, either shut door and two intervening rooms. No limit, geometry or player policy changed.
+- `npm test` passed **503/503 in 35 files**, including walking and walls, in 140.06 s with one worker. A separate replay of 90 careful, bold and builder runs at 0.1 s per tick found zero simultaneous strides and climbs. Builder 22 still crossed rooms 19 → 20 → 24 at 1373.9 s.
+- `npm run floors` matched FIX-1 byte for byte. Seeds 1–200 averaged 14.595 groups, 481.24 XP, 14.01 pieces (8.855 carried, 2.805 lying, 2.35 sealed, 3 guaranteed near), 12.08 distinct, 1.93 extra copies and 16.09 crates. Eligible occupancy was 89.81%, 78.48% and 66.29% by increasing size band. Seeds 4, 13 and 32 each lacked one group slot. All other budgets filled.
+- `npm run bot 30` matched FIX-1 line for line, including all 23 rush losses described above in NOTE.md. Each cell gives wins, mean minutes including timeouts, and total knockouts.
+
+| Player | FIX-1 | FIX-2 |
+|---|---:|---:|
+| careful | 30/30 · 13.2 · 1 | 30/30 · 13.2 · 1 |
+| hands | 30/30 · 11.9 · 3 | 30/30 · 11.9 · 3 |
+| tool | 30/30 · 13.9 · 2 | 30/30 · 13.9 · 2 |
+| builder | 30/30 · 27.8 · 6 | 30/30 · 27.8 · 6 |
+| bold | 30/30 · 9.8 · 2 | 30/30 · 9.8 · 2 |
+| rush | 7/30 · 185.5 · 5164 | 7/30 · 185.5 · 5164 |
+
+**Known wrong.** A shaft's two doorways meet at the centre. Crossing that four-step cell costs no horizontal distance. Kept for director review.
+
+**Assumed by the builder.** The additional path measurement is for player ticks between rooms without a partial climb at either end. The earlier last-rung case remains intact.
