@@ -241,6 +241,59 @@ The search cleanup preserved all 180 bot lines, the census and the 200 visible f
 
 `npm test` passed 520/521 in 38 files. The eight prior failures are gone. The one new failure is the P1.6 door fingerprint in `tests/doors.test.ts:43`. The first mismatch is seed 1, before any player action. I changed the frozen test generator's serialized search records. Replaying all 30 historical seeds against `8a28262` confirmed identical door states and identical data outside those search fields, but different full fingerprints on all 30. No expected hash was changed. The original door test is unchanged. Parts two and three remain unbuilt.
 
+### Fix round 2 · gate and completion
+
+Merged main's fix note at `1f0fe40` into the stage branch in `2a6e678`. The gate repair is `8b373db`. The frozen generator owns its original records and only converts at the handoff to play. No edit to the game, bot, door test or fingerprints for this repair. All 30 historical hashes and door states matched, 26/26 door tests passed unchanged and the whole suite passed 521/521. The 180 bot floor lines and the entire output matched `db86094` byte for byte.
+
+**Built in `81f6be8`.** The map and inspector edit the same shared layout. The sample resolves all eligible spots, while a generated room shows its actual rolls and named contents. Added drag, width preview, spot rows and fields, add, remove, Delete, undo and redo. The sheet includes enemy permissions and overrides, guaranteed crates and containers per room. Budgets measures hidden placements and container counts. Tables include room dependents, replacement and hidden draws. The outline, map and census distinguish hidden things. Mara's Searching controls are separate from her base level progression. P1.14 stores and text get first layouts and retired-value notices.
+
+Small budget shortages now appear as notes. Larger or frequent ones give one summary per budget with means and cause. Table refusals clear on acceptance or Save, and budget ranges read in words. In play, drawings come from the spots. Search progress uses the actual price and display clock. A bare room has a ground action with no container marker. The panel shows Searching out of the configured limit.
+
+#### Measurements
+
+The original trial comparison above still holds. All 200 visible floor projections independently matched the archived `47faddf` generator again. No change in `src/sim` or automated players this round. The expanded census includes 5,193 rooms, 2,919 of 2,922 groups, 4,120 enemies, 96,248 XP, 2,802 budget finds and 3,218 lying supplies. Seeds 4, 13 and 32 lack one group each. There were 18 rebuilds and no emergency floor.
+
+| Measure | Original trial | Final |
+|---|---:|---:|
+| Containers per floor | 80.9 | 81.05 (16,210 total, 45–123) |
+| Hidden finds / crates / draughts / spare | 3.0 / 6.9 / 3.0 / 0.37 | 3.04 / 6.92 / 3.00 / 0.315 |
+| Careful takes pieces / crates / draughts | 0.97 / 2.07 / 0.70 | 1.20 / 2.67 / 1.03 |
+| Armour / Searching at gate | 7.7 / 2.2 | 8.03 / 2.67 |
+| Five careful policies | 150/150 | 150/150 |
+| Rush | 6/30 | 8/30 |
+
+The final results match all six rows of the FIX-1 guard trial and `db86094`. Wins, mean minutes including timeouts and total knockouts follow.
+
+| Policy | FIX-1 trial | FIX-2 |
+|---|---:|---:|
+| careful | 30/30 · 12.7 · 1 | 30/30 · 12.7 · 1 |
+| hands | 30/30 · 11.8 · 3 | 30/30 · 11.8 · 3 |
+| tool | 30/30 · 13.6 · 1 | 30/30 · 13.6 · 1 |
+| builder | 30/30 · 26.9 · 10 | 30/30 · 26.9 · 10 |
+| bold | 30/30 · 9.1 · 7 | 30/30 · 9.1 · 7 |
+| rush | 8/30 · 178.0 · 4942 | 8/30 · 178.0 · 4942 |
+
+#### Verification
+
+- The standard build and type check passed. The disabled build passed with `VITE_WORKBENCH=0`. The resulting JS and CSS contained none of the workbench selectors, storage keys or layout control strings checked.
+- Final whole `npm test` passed 525/525 across 39 files. Added four editor tests for old stores and text, table replacement and undo, saved-only replay with a hidden table draw, and the note boundary. Also reran both room and layout editor files after the last map polish, 20/20. No time limit changed. Earlier iterations exposed a misplaced group of Searching fields on the base sheet, a CLI header edited mid-run and a five-second test timing out under competing Chrome runs. The final complete run passed with the original limits.
+- `npm run floors` on 200 seeds gave 608 hidden finds, 1,384 crates, 600 draughts, 63 spare pickaxes and 200 pouches. A separate `npm run floors -- --set` used exported v4 text with a kitchen layout, a local boots table, Mara at eight containers per level and spare chance 100%. The full CLI report matched direct generation, including 204 kitchens and 200 spare pickaxes.
+- The browser checks retain the exact control and issue counts for the changed interface. The floor has 242 floor fields (245 minus ten retired plus seven added), including 15 budget inputs. The issue checks now require 1, 0, 1 plus separate evidence of notes. In the play-notes setup the boxes must exist before observation queues hunches. No click, seed or assertion was dropped.
+- On 1440×900, 1280×720 and 820×700, exercised a kitchen sample and seed 121 room 4, two widths, pointer drag, add, keyboard and button removal, undo, redo, local table Open, saving and a guaranteed find. The hand-added sack drew a cleaver from the copied table. Tuned time advanced, the room reloaded with identical contents and the normal save matched byte for byte after reload and exit. Both level-five progress rings read 50% at half time, with two boxes and with none.
+- Full `npm run shot` ran 25 suites. Three needed reruns. A loose item covered the bare search target in p08-show. In p16-play-notes, the fixture removed boxes after observation, leaving two queued hunches for missing spots on seed 7. In p18-hunch, rebuilding the preview during a page load produced a 404, a storage exception and a timeout. Each affected suite passed in full on rerun. Across the final results 25/25 passed with 912 PNGs and zero application warnings or errors. The existing harness separately reported 100 SwiftShader ReadPixels stalls, four per suite. No change to the harness or its allowances.
+
+#### Assumed by the builder
+
+- A new spot starts as an ordinary crate at 100% chance, with the current width as its minimum and the floor's loot table. Place is edited as a percentage. Add and drag reserve the steps used by both the full sample and the current roll. This protects the other spots when a chance misses. A drag commits once on release.
+- A local table is listed once per room type even if several spots use it. A room's explicit override stays recorded when groups are switched off. The frequency is measured from actual group homes and actual finds. Hidden crate counts are separate from supplies at opening.
+- The note threshold is strictly below 10% of floors and every gap must be one. The means are over all 200 floors. A refusal keeps the accepted value.
+- The extra Searching controls use integer inputs with limits of 1–100 for the level cap and the two intervals, 0–99 for the per-level saving and 0–100 for tier chance. The catalog also rejects a total saving of 100% or more.
+- A room without a container keeps the existing bare-ground search interaction. Its view anchor prefers a free interior step, avoiding camp and floor items. Simulation positions and search rules are unchanged.
+
+#### Known wrong and remaining
+
+No outstanding failed check after the targeted reruns. The full capture command itself exited nonzero on its original run. The suite results above combine that run and the reruns. This was software Chrome, with the driver diagnostics reported above. Hardware rendering and director acceptance are unverified. The existing rush policy still times out on 22 floors. The three group shortages are visible as notes. No tuning. Lying objects and groups remain read-only on the room map as specified.
+
 ## Deliver
 
 One report: what changed, what was checked and how, the numbers against the trial's table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
