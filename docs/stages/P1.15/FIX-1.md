@@ -61,5 +61,31 @@ No rule of the game, no number, no limit, no seed. Items 2 and 3 remove dead cod
 
 ---
 
-Built: not yet
-Results:
+Built: second guard
+
+## Results
+
+### Item 1 · second guard
+
+The unmodified game at `76f72f9` with docs from `659c4f6` merged at `32ee4c7`. Before a non-rush tick the player remembers its room and the homes of all engaged groups. On defeat it records those rooms at the current strength. It prioritises other doorways and clears a reachable barrier to a new branch before retrying a last target. No game state or simulation change.
+
+`npm run build` passed. All 46 checks in `guard` and `walls` passed, including the alternative door and target, strength recovery, rubble and a last remaining target. `npm run bot 30` before and after, wins · mean minutes including timeouts · total knockouts
+
+| Policy | 76f72f9 | Second guard |
+|---|---:|---:|
+| careful | 30/30 · 12.7 · 1 | 30/30 · 12.7 · 1 |
+| hands | 30/30 · 11.7 · 3 | 30/30 · 11.8 · 3 |
+| tool | 30/30 · 13.6 · 1 | 30/30 · 13.6 · 1 |
+| builder | 29/30 · 32.5 · 90 | 30/30 · 26.9 · 10 |
+| bold | 29/30 · 16.6 · 372 | 30/30 · 9.1 · 7 |
+| rush | 8/30 · 178.0 · 4942 | 8/30 · 178.0 · 4942 |
+
+Exactly five of 180 lines changed. All five wins, times, knockout counts and policy means match the trial.
+
+| Floor | Before · minutes / KO | After · minutes / KO |
+|---|---:|---:|
+| hands 18 | 10.5 / 1 | 13.5 / 1 |
+| builder 6 | timed out 240 / 79 | 68.1 / 1 |
+| builder 18 | 17.0 / 3 | 22.0 / 1 |
+| bold 18 | timed out 240 / 368 | 14.2 / 4 |
+| bold 22 | 13.2 / 3 | 14.4 / 2 |

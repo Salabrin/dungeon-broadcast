@@ -112,6 +112,20 @@ function noStronger(s:GameState,id:number){
   return lostAt!==undefined && heroPower(s)<=lostAt;
 }
 
+// The knockout tick clears engagement, including fights across an opening.
+export function playerTick(s:GameState,policy:Policy,elapse=advance){
+  if(policy==='rush')return elapse(s,.5);
+  const here=s.hero.at,homes=s.groups.filter(g=>g.engaged).map(g=>g.home);
+  const events=elapse(s,.5);
+  if(events.some(e=>e.type==='ko')){
+    const rooms=defeats.get(s)??new Map<number,number>();
+    const power=heroPower(s);
+    for(const id of [here,...homes])rooms.set(id,power);
+    defeats.set(s,rooms);
+  }
+  return events;
+}
+
 function shapeFloor(s: GameState, policy: Policy) {
   const from = s.hero.at;
   const work = (to: number, method: string) => issue(s,{type:'edge',from,to,method}) === null;
@@ -242,7 +256,9 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   const sealed = s.rooms.filter((r) => r.sealed && r.wallKnown && !check(s, { type: 'dig', room: r.id }))
     .sort((a, b) => dist(s, neighbours(s, a.id, true)[0]!.room.id) - dist(s, neighbours(s, b.id, true)[0]!.room.id))[0];
   if (policy !== 'builder' && sealed) { issue(s, { type: 'dig', room: sealed.id }); return; }
-  const faces=frontiers(s);
+  const allFaces=frontiers(s);
+  const fresh=allFaces.filter(([,to])=>!noStronger(s,to));
+  const faces=fresh.length?fresh:allFaces;
   const unscouted = s.rooms.filter(r=>(r.knowledge==='detected' || r.knowledge==='scouted' &&
     !r.scouted && r.memory.foes.some(f=>!readLevel(s,r,f))) && !r.sealed && !check(s,{type:'scout',room:r.id}));
   const unseenFace=faces.find(([,to])=>s.rooms[to].knowledge==='unknown');
@@ -256,23 +272,23 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
   }
   let targets = s.rooms.filter((r) => (r.knowledge === 'scouted' || (policy === 'bold' && r.knowledge === 'detected' && !r.sealed)) && !check(s, { type: 'go', room: r.id }));
   const alternatives=targets.filter(r=>!noStronger(s,r.id));
-  if(alternatives.length || faces.length)targets=alternatives;
-  if (!targets.length) {
+  if(!alternatives.length){
     if(faces.length && operateDoor(s,policy,faces[0][0],faces[0][1])) return;
-    // Only use hands when no reachable frontier remains.
-    for (const e of s.edges.filter(e => e.obstacle || e.barricade)) {
-      for (const [from,to] of [[e.a,e.b],[e.b,e.a]] as const) {
-        if (s.rooms[from]!.knowledge !== 'cleared' || !route(s,h.at,from) || route(s,h.at,to)) continue;
-        if (from !== h.at) issue(s,{type:'go',room:from});
+    // Try an unreached branch before retrying the same opponent.
+    for(const e of s.edges){
+      if(!e.obstacle && !e.barricade)continue;
+      for(const [from,to] of [[e.a,e.b],[e.b,e.a]]){
+        if(s.rooms[from].knowledge!=='cleared'||!route(s,h.at,from)||route(s,h.at,to))continue;
+        if(from!==h.at)issue(s,{type:'go',room:from});
         else {
-          const o: EdgeOrder = {type:'edge',from,to,method:e.barricade ? 'remove' : 'hands'};
-          if (issue(s,o) === 'tooTired' && !here.camp) issue(s,{type:'go',room:nearestCamp.id});
+          const o:EdgeOrder={type:'edge',from,to,method:e.barricade?'remove':'hands'};
+          if(issue(s,o)==='tooTired'&&!here.camp)issue(s,{type:'go',room:nearestCamp.id});
         }
         return;
       }
     }
-    return;
-  }
+    if(faces.length||!targets.length)return;
+  }else targets=alternatives;
   const top = (r:Room) => Math.max(0,...r.memory.foes.map(f => readLevel(s,r,f)?.[1] ?? h.level+2));
   targets.sort((a,b) => top(a)-top(b) || dist(s,a.id)-dist(s,b.id));
   const safe = targets.find(r => !r.memory.present || (policy === 'bold' && top(r) === h.level + 1) || winnable(s,r,top(r)));
@@ -321,12 +337,7 @@ export function play(seed: number, policy: Policy, maxMinutes = 240, searchRooms
     const work = s.act.type === 'work' ? s.act.order : null;
     const obstacle = work && obstacleAt(s,work.from,work.to);
     const roomBefore=s.hero.at;
-    const events = elapse(s, 0.5);
-    if(policy!=='rush' && events.some(e=>e.type==='ko')){
-      const rooms=defeats.get(s)??new Map<number,number>();
-      rooms.set(s.hero.at,heroPower(s));
-      defeats.set(s,rooms);
-    }
+    const events=playerTick(s,policy,elapse);
     if(s.rooms[s.hero.at].exit) floor.gateLevel??=s.hero.level;
     if(s.hero.at!==roomBefore) droppedForSpace.delete(s);
     if (work && events.some(e => e.type === 'edgeOpened')) {
