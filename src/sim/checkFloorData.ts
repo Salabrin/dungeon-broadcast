@@ -26,11 +26,12 @@ export function checkFloorData(c:FloorData=defaults,extra:Record<string,Table<un
   });
   const {items,foes,boss,lootTables,enemyTables}=catalogOf(c);
   const b=c.budget;
-  for(const key of ['groups','finds','supplies'] as const){
+  for(const key of ['groups','finds','supplies','hiddenFinds','hiddenSupplies','hiddenDraughts'] as const){
     const range=b[key];
     if(!Array.isArray(range)||range.length!==2||range.some(n=>!Number.isInteger(n)||n<0||n>120)||range[0]>range[1])
       throw Error(key+' budget exceeds its range');
   }
+  if(!Number.isInteger(b.sparePickaxe)||b.sparePickaxe<0||b.sparePickaxe>100)throw Error('Invalid spare pickaxe percentage');
   if(!Number.isSafeInteger(b.repeatDivisor)||b.repeatDivisor<1)throw Error('Invalid repeat divisor');
   if(!Number.isInteger(b.carried)||b.carried<0||b.carried>100)throw Error('Invalid carried percentage');
   if(!Array.isArray(b.near)||new Set(b.near).size!==b.near.length||

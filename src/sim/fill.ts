@@ -1,5 +1,5 @@
 import {deal} from './deal';
-import {positionFixtures} from './positions';
+import {resolveSpots} from './layout';
 import {catalogOf,gameCatalog} from './catalog';
 import { foeAtk, foeHp, foeXp, type FoeDef } from './content';
 import {defaults,type FloorData} from './floorData';
@@ -37,7 +37,15 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   const exit=rooms.find(r=>r.exit)!;
   exit.level=Math.max(BOSS.minLevel,Math.min(BOSS.maxLevel,config.maxLevel,exit.level+1));
   inhabitants[exit.id]=[makeFoe(BOSS,exit.level,1,catalog)];
-  const {open,enemies,report}=deal(contents,rooms,config);
+  for(const room of rooms){
+    const type=catalog.rooms.find(t=>t.id===room.name)!;
+    const seed=rng.s ^ 0x53504f54 ^ Math.imul(room.id+1,0x9e3779b1);
+    const layout=resolveSpots(type.spots,width(room),seed);
+    room.containers=layout.map(({spot})=>({spot:spot.id,drawing:spot.drawing}));
+    room.containerSteps=layout.map(x=>x.step);
+    room.campStep=width(room)/2+1;
+  }
+  const {open,enemies,report,hidden}=deal(contents,rooms,config);
   for(const [id,{kind,count}] of enemies){
     const def=FOES.find(f=>f.kind===kind)!;
     for(let i=0;i<count;i++)inhabitants[id].push(makeFoe(def,rooms[id].level,count===1?1:catalog.enemy.groupShare,catalog));
@@ -46,16 +54,12 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   const pickRooms = open.filter((room) => steps[room.id]<=gate/2);
   (pickRooms.length ? choose(rng, pickRooms) : choose(rng, open)).loot.push('pickaxe');
 
-  for (const room of rooms) room.mark = room.name==='shaft'?'bare':draw(rng,tables.mark);
-  for(const r of rooms) {
-    if(config.containerLimit!==RULES.containerLimit || config.containers[r.mark]!==RULES.containers[r.mark])
-      r.tunedContainers=Math.min(config.containerLimit,Math.floor(config.containers[r.mark]*width(r)/RULES.steps));
-    positionFixtures(r);
-  }
-  // Keep layout and starting content independent of movement and search rolls.
+  // Preserve P1.14 stream offsets for loose draughts and subsequent play.
+  // Skip retired clutter, room rolls and the old pouch draws.
+  for(const room of rooms)if(room.name!=='shaft')next(rng);
   const groups: Group[] = [];
   for (const room of rooms) {
-    room.searchRoll = next(rng);
+    next(rng);
     const foes = inhabitants[room.id]!;
     if (!foes.length) continue;
     const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
@@ -74,12 +78,10 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
     groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
       hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
   }
-  const pouch = choose(rng, open);
-  pouch.pouchCache = true;
-  pouch.searchRoll = next(rng) * RULES.searchChance[pouch.mark];
+  next(rng);next(rng);
   for (const room of open) {
     if (draw(rng,tables.loot)) room.loot.push(draw(rng,tables.draught));
-    if (draw(rng,tables.search)) room.searchDraught = draw(rng,tables.draught);
+    if(next(rng)<0.30)next(rng); // retired hidden draught + its type
   }
   for (const edge of edges) if (edge.kind!=='wall' && !edge.obstacle) {
     edge.door={state:(edge.kind==='ladder' ? draw({...doors},tables.hatch) : draw(doors,tables.shut))?'shut':'open', hp:RULES.doorHp};
@@ -93,5 +95,5 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
       if (edge?.door) edge.door.state = 'open';
     }
   }
-  return { rooms, edges, groups, passages, deal:report };
+  return { rooms, edges, groups, passages, deal:report, hidden };
 }

@@ -1,3 +1,4 @@
+import {createGame} from '../src/sim/game';
 import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { describe, expect, it } from 'vitest';
@@ -96,7 +97,7 @@ describe('a living floor', () => {
   it('resolves each room thought against actual searches across thirty seeds, logging both container outcomes', () => {
     let hits = 0, misses = 0, directions = 0;
     for (let seed = 1; seed <= 30; seed++) {
-      const s = openDoorFloor(seed);
+      const s = createGame(seed);
       s.groups = [];
       for (const room of s.rooms.filter(r => !r.sealed && !r.exit && !r.entrance)) {
         s.hero.at = room.id;room.containerSteps.fill(s.hero.step);
@@ -120,11 +121,9 @@ describe('a living floor', () => {
           expect(rolls).toHaveLength(containerCount(room));
           const batch=spots.map(p=>s.rooms[p.room].containerChecks!.find(c=>c.index===p.index)!);
           expect(events).toEqual([{type:'hunchRoll',face,read:batch.filter(c=>face>=c.need).length,total:batch.length}]);
-          const won=room.searchRoll<RULES.searchChance[room.mark]+s.hero.searchSkill*RULES.searchSkillBonus;
-          for(const {index,mark} of rolls){
-            const reward=index===room.id%rolls.length || index===0 && room.pouchCache || index===1 && !!room.searchDraught;
-            if(mark==='worth') expect(reward && won).toBe(true);
-            if(mark==='empty') expect(reward && room.searchRoll<RULES.searchChance[room.mark]+RULES.maxSearchSkill*RULES.searchSkillBonus).toBe(false);
+          const won=room.containers!.some(c=>c.holds);
+          for(const {index,mark,need} of rolls){
+            expect(mark).toBe(face<need?null:room.containers![index].holds?'worth':'empty');
           }
           if(rolls.some(d=>d.mark)) hits++;else misses++;
           s.hero.stamina=100;expect(issue(s,{type:'search',room:room.id})).toBeNull();
@@ -134,7 +133,7 @@ describe('a living floor', () => {
         roomThought(s,room,events);
         if (!room.hunch) { misses++; expect(events).toEqual([]); continue; }
         hits++;
-        if (room.hunch === 'empty') s.hero.searchSkill = RULES.maxSearchSkill;
+        expect(room.hunch).toBe('empty');
         s.hero.stamina = 100;
         expect(issue(s,{type:'search',room:room.id})).toBeNull();
         expect(advance(s,6)).toContainEqual({type:'searched',room:room.id,found:room.hunch === 'worth'});
@@ -144,4 +143,3 @@ describe('a living floor', () => {
     expect(Math.min(hits, misses, directions)).toBeGreaterThan(0);
   });
 });
-

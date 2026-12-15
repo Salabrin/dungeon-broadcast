@@ -9,7 +9,7 @@ import {sets as t} from './words';
 
 export interface Preset {name:string; changes:Changes}
 export function encode(set:Preset,stamp:string,c?:Catalog) {
-  return [t.format+' · '+stamp+(c?' · catalog v3':''),JSON.stringify(set.name),
+  return [t.format+' · '+stamp+(c?' · catalog v4':''),JSON.stringify(set.name),
     ...(c?contentLines(c):[]),
     ...Object.entries(apply(set.changes,c).changes).map(([k,v])=>
       (enemyKey(k)?k:wireId(k))+' = '+JSON.stringify(v)+'  # '+label(description(k,c)!))].join('\n');
@@ -20,7 +20,7 @@ export function decode(raw:string):Imported {
   const bad=(i:number,line:string)=>errors.push(t.line+' '+i+' · '+line);
   if(!stamp.startsWith(t.format+' · ')) bad(1,stamp);
   const version=/ · catalog v(\S+)$/.exec(stamp)?.[1];
-  if(version&&version!=='1'&&version!=='2'&&version!=='3')throw Error('Unknown catalog version '+version);
+  if(version&&version!=='1'&&version!=='2'&&version!=='3'&&version!=='4')throw Error('Unknown catalog version '+version);
   const content=new Map<string,unknown>();
   let name='';
   try {name=JSON.parse(title);} catch { /* reported below */ }
@@ -43,7 +43,7 @@ export function decode(raw:string):Imported {
     const catalog=version?importCatalog(content,version):undefined;
     const stale=new Set<string>(),clean=splitOld(changes,stale);
     return {name,changes:apply(clean,catalog).changes,...(stale.size?{stale:[...stale]}:{}),
-      ...(version!=='3'&&Object.keys(clean).some(enemyKey)?{oldWeights:true}:{}),...(catalog?{catalog}:{}),...(version==='1'?{legacyCatalog:true}:{})};
+      ...(version!=='3'&&version!=='4'&&Object.keys(clean).some(enemyKey)?{oldWeights:true}:{}),...(catalog?{catalog}:{}),...(version==='1'?{legacyCatalog:true}:{})};
   }
   catch(e) {throw Error((e as Error).message+'\n'+lines.map((l,i)=>t.line+' '+(i+3)+' · '+l).join('\n'));}
 }

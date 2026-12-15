@@ -3,6 +3,8 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
+import {width} from '../src/sim/geometry';
+import {containerCount} from '../src/sim/positions';
 import {catalogOf} from '../src/sim/catalog';
 import { giftTiers } from '../src/sim/content';
 import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, heroPower, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
@@ -232,7 +234,7 @@ export function chooseCareful(s: GameState, searchRooms = true, policy: Policy =
     issue(s,{type:'search',room:draught.id});
     return;
   }
-  if (searchRooms && !here.searched && here.mark === 'cluttered' && h.stamina >= RULES.searchCost + 30 && !check(s, {type: 'search', room: here.id})) {
+  if (searchRooms && !here.searched && containerCount(here)*8 >= 3*width(here) && h.stamina >= RULES.searchCost + 30 && !check(s, {type: 'search', room: here.id})) {
     issue(s, {type: 'search', room: here.id});
     return;
   }

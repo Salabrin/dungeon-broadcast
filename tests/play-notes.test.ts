@@ -1,9 +1,16 @@
 import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { edgeStep, carried, toolsInPack, foesAt, groupAt } from '../src/sim';
-import { next as rollNext } from '../src/sim/rng';
+import {searchPrice} from '../src/sim/game';
+import {gameCatalog} from '../src/sim/catalog';
+import type {Room,Hidden} from '../src/sim/types';
+
+function stock(r:Room,step:number,holds?:Hidden){
+  r.containerSteps=Array(5).fill(step);
+  r.containers=r.containerSteps.map((_,i)=>({spot:i+1,drawing:'crate',holds:i===0?holds:undefined}));
+}
 import { describe, expect, it } from 'vitest';
-import { ITEMS, RULES, searchChance, advance, check, issue, maxHp, maxStamina, neighbours } from '../src/sim';
+import { ITEMS, RULES, advance, check, issue, maxHp, maxStamina, neighbours } from '../src/sim';
 
 describe('two successive ways forward', () => {
   it('offers independent long and short routes with useful dead ends on 30 floors', () => {
@@ -146,14 +153,15 @@ it('rest fills both meters in about twelve seconds', () => {
 
 describe('searching a cleared room', () => {
   it.each([[0, 'gear'], [1, 'miss'], [8, 'supplies'], [19, 'spare']] as const)(
-    'resolves roll %i once (%s), including mid-search and post-search reloads', (roll, outcome) => {
+    'opens a fixed reward on stream %i once (%s), including mid-search and post-search reloads', (roll, outcome) => {
       let s = openDoorFloor(1);
       s.groups = []; // Isolate loot and reload from independent movement events.
       const id = s.hero.at;
-      s.rooms[id]!.mark = 'cluttered';s.rooms[id].containerSteps.fill(s.hero.step);
-      s.rooms[id]!.level = 6;
-      s.rng.s = roll;
-      s.rooms[id]!.searchRoll = rollNext(s.rng);
+      s.rooms[id].level=6;
+      s.rng.s=roll;
+      stock(s.rooms[id],s.hero.step,outcome==='gear'
+        ?{kind:'find',item:'colander',table:gameCatalog.lootTables[0].id,tier:3}
+        :outcome==='supplies'?{kind:'supply'}:outcome==='spare'?{kind:'pickaxe',item:'pickaxe'}:undefined);
       const order = {type: 'search' as const, room: id};
       expect(issue(s, order)).toBeNull();
       expect(s.hero.stamina).toBe(maxStamina(1));
@@ -177,15 +185,13 @@ describe('searching a cleared room', () => {
       s = JSON.parse(JSON.stringify(s));
       expect(issue(s, order)).toBe('alreadySearched');
       expect(advance(s, 20)).toEqual(outcome === 'miss' ? [] : [expect.objectContaining({type:'viewers',reasons:['quiet'],amount:-1})]);
-      expect(s.hero.searchUses).toBe(1);
+      expect(s.hero.searchUses).toBe(5);
     });
 
   it('keeps a paid search spent after retreat and knockout', () => {
     const s = openDoorFloor(2);
     const home = s.hero.at;
-    s.rooms[home]!.mark = 'cluttered';s.rooms[home].containerSteps.fill(s.hero.step);
-    s.rng.s = 8;
-    s.rooms[home]!.searchRoll = rollNext(s.rng);
+    stock(s.rooms[home],s.hero.step,{kind:'supply'});
     issue(s,{type:'search',room:home});
     advance(s,6);
     const target = neighbours(s,home)[0]!.room;
@@ -211,17 +217,18 @@ describe('searching a cleared room', () => {
     const order = {type:'search' as const,room:r.id};
     expect(issue(s,order)).toBe('notCleared');
     s.groups = []; // safe completed search fixture
-    r.knowledge = 'cleared';r.containerSteps.fill(4);
+    r.knowledge = 'cleared';stock(r,4);
     s.hero.stamina = RULES.walkCost + RULES.searchCost - 1;
     expect(issue(s,order)).toBe('searchStamina');
     s.hero.stamina++;
-    s.hero.searchUses = RULES.searchesPerSkill-1;
-    const before = searchChance(s,r);
+    s.hero.searchUses = gameCatalog.mara.containersPerLevel-5;
+    const before = searchPrice(s);
     expect(issue(s,order)).toBeNull();
     advance(s,RULES.walkTime + RULES.searchTime);
     expect(s.hero.stamina).toBe(0);
     expect(r.searched).toBe(true);
     expect(s.hero.searchSkill).toBe(1);
-    expect(searchChance(s,r)).toBeCloseTo(before + 0.05);
+    expect(searchPrice(s).cost).toBeCloseTo(before.cost*.97);
+    expect(searchPrice(s).time).toBeCloseTo(before.time*.97);
   });
 });

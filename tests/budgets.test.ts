@@ -1,3 +1,4 @@
+import {visible} from './visible';
 import {it,expect,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {deepStrictEqual} from 'node:assert';
@@ -22,7 +23,8 @@ it('deals every requested group, item and crate or accounts for it on the kept f
     const rooms=f.rooms,sites=rooms.filter(groupRoom);
     const groups=f.groups.filter(g=>!rooms[g.home].exit);
     const {groups:g,finds,supplies,pieces,repeats}=f.deal;
-    for(const [k,t] of [['groups',g],['finds',finds],['supplies',supplies]] as const){
+    for(const [k,t] of [['groups',g],['finds',finds],['supplies',supplies],
+      ['hiddenFinds',f.hidden.hiddenFinds],['hiddenSupplies',f.hidden.hiddenSupplies],['hiddenDraughts',f.hidden.hiddenDraughts]] as const){
       const [lo,hi]=data.budget[k];
       expect(t.asked>=lo&&t.asked<=hi).toBe(true);
       expect(!!t.cause).toBe(t.placed<t.asked);
@@ -62,8 +64,7 @@ it('keeps the layout under extreme budgets and counts mandatory placements separ
     expect(f.groups).toHaveLength(1);
     expect(f.deal.pieces.every(p=>p.near||p.place==='sealed')).toBe(true);
     expect(f.rooms.every(r=>!groupRoom(r)||!r.supplies)).toBe(true);
-    const unrelated=(floor:typeof f)=>floor.rooms.map(r=>[r.mark,r.containerSteps,r.searchRoll,r.searchDraught,
-      r.pouchCache,r.loot.filter(k=>!gameCatalog.items[k].tier)]);
+    const unrelated=(floor:typeof f)=>floor.rooms.map(r=>[r.containerSteps,r.containers!.map(({spot,drawing})=>[spot,drawing]),r.loot.filter(k=>!gameCatalog.items[k].tier)]);
     deepStrictEqual(unrelated(h),unrelated(f));
     expect(h.rejected).toEqual(f.rejected);
     expect(h.rooms.map(r=>r.name)).toEqual(f.rooms.map(r=>r.name));
@@ -87,6 +88,7 @@ it('gates enemies by level, takes the private table for a whole group and allows
     expect(f.deal.missingLevels.every(l=>l>c.foes[0].maxLevel)).toBe(true);
     const normal=f.groups.filter(g=>!f.rooms[g.home].exit);
     expect(normal.every(g=>g.foes.every(x=>x.kind==='rat'))).toBe(true);
+    expect(f.rooms.every(r=>r.containers!.every(c=>c.holds?.kind!=='find'||c.holds.item==='belt'))).toBe(true);
     expect(f.deal.repeats).toBeGreaterThan(0);
     expect(f.deal.pieces.every(p=>p.piece===(p.place==='carried'?'plate':'belt'))).toBe(true);
   }
@@ -148,14 +150,15 @@ it('drops a private find on the last kill and keeps it and the run on reload',()
   }finally{vi.unstubAllGlobals();}
 });
 
-it('replays every part-one floor and outgoing RNG exactly at divisor one',()=>{
-  // SHA-256 of [generated floor, outgoing RNG] in order at 027a743.
+it('replays every visible part-one floor and deal and outgoing RNG exactly at divisor one',()=>{
+  // SHA-256 of [visible floor, visible deal, outgoing RNG] at 47faddf with the part-one divisor.
   const hash=createHash('sha256'),data=config({repeatDivisor:1});
   for(let s=1;s<=200;s++){
     const rng={s};
-    hash.update(JSON.stringify([generate(rng,data),rng]));
+    const f=generate(rng,data);
+    hash.update(JSON.stringify([visible(f),f.deal,rng]));
   }
-  expect(hash.digest('hex')).toBe('c2f4ab0a9fe2160b60cd02d08566833cbaf914d13da06bf058e5157020cbfb6d');
+  expect(hash.digest('hex')).toBe('b12117c97263fada06163a6f6a3c20e67fbf8fd5701afbd0a0ab8eec04c01e3b');
 },20000);
 
 it('favours variety across the whole floor, including sealed and near pieces, without excluding repeats',()=>{

@@ -72,21 +72,18 @@ d.plans.forEach(({give:p},i)=>{
   for(const [key,entries] of Object.entries(p)) if(typeof entries!=='string') table('plans.'+i+'.give.',key,entries);
 });
 group='Budgets';
-for(const [key,label] of [['groups','Enemy groups'],['finds','Finds'],['supplies','Supplies']])
+for(const [key,label] of [['groups','Enemy groups'],['finds','Finds'],['supplies','Supplies'],['hiddenFinds','Hidden finds'],['hiddenSupplies','Hidden supplies'],['hiddenDraughts','Hidden draughts']])
   for(let i=0;i<2;i++)add('budget.'+key+'.'+i,label+(i?' to':' from'),'Draw once for the whole floor.',120,0,1,'');
 add('budget.repeatDivisor','A piece already on the floor','Divide its weight again for every copy placed.',16,1,1,'');
 add('budget.carried','Carried by enemies','Share of remaining finds assigned to groups.',100,0,1,'%');
 group='Room contents';
 for(const [key,entries] of Object.entries(d.fill)) table('fill.',key,entries);
-add('campSupplies','Store room supplies','Supplies in each store room.',10,0,1,'supplies');
+add('budget.sparePickaxe','Hidden spare pickaxe','In the far half of the floor.',100,0,1,'%');
 add('levelsPerGearTier','Levels per gear tier','How quickly better finds appear.',8,1,1,'levels');
 group='Levels by depth';
 add('gateDepth','Depth at the gate','Reference depth for the walk to the gate.',30,1,1,'depth');
 add('levelPerDepth','Level gain','Levels per unit of depth.',2,0,.05,'levels');
 add('maxLevel','Highest enemy level','Cap for rooms and the gatekeeper.',8,1,1,'levels');
-group='Containers by width';
-add('containerLimit','Container limit','Upper bound after scaling by width.',20,0,1,'containers');
-for(const key in d.containers) add('containers.'+key,key,'Container count per eight steps of width.',12,0,1,'containers');
 
 export const invalid='Outside the allowed range or step';
 export const unknown='Unknown setting';

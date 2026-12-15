@@ -1,4 +1,5 @@
 export const floorBudget={
+  hiddenFinds:[2,4],hiddenSupplies:[6,8],hiddenDraughts:[2,4],sparePickaxe:35,
   groups:[13,16],finds:[13,15],supplies:[14,18],carried:75,repeatDivisor:4,
   near:['cleaver','pot','vest'],lootTable:'gear',enemyTable:'locals'
 };
@@ -94,6 +95,7 @@ export const RULES = {
 } as const;
 
 export const maraDefaults={
+  searchLimit:10,containersPerLevel:10,searchSaving:3,upgradeEvery:5,upgradeChance:15,
   hp:30,hpStep:8,stamina:100,staminaStep:5,xp:0,xpStep:40,
   supplies:RULES.startSupplies as number,weapon:'ladle'
 };

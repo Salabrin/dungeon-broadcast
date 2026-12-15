@@ -116,6 +116,7 @@ for(const [key,value] of [['kinds.10.width.0',3],['kinds.10.deadEnd',true],['pai
     for(const b of [loaded,pasted]){
       expect(b.problem).toBe('');
       expect(b.live.rooms.some(r=>r.name==='kitchen · Old words')).toBe(true);
+      expect(b.live.rooms.find(r=>r.name==='kitchen · Old words')!.spots).toEqual(roomById('kitchen',gameCatalog)!.spots);
       const casts=census(apply(b.current().changes,b.live).data);
       const aliases=new Map(b.live.rooms.filter(r=>r.id.startsWith('room')).map(r=>[r.id,r.art]));
       casts.forEach((f,i)=>{

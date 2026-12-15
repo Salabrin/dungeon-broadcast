@@ -145,11 +145,14 @@ it.each([25,40,55,70])('reads within three points of %i percent across judged co
   expect(Math.abs(100*hits/n-percent)).toBeLessThanOrEqual(3);
 });
 
-it.each([[0,'worth'],[1,'empty'],[.63,null]] as const)('marks only conclusive reads at search roll %s', (searchRoll,mark)=>{
+it.each(['supply','empty','draught'] as const)('marks only conclusive reads for %s', kind=>{
+  const mark=kind==='empty'?'empty':'worth';
   let passed=0,failed=0;
   for(let seed=1;seed<=30;seed++){
     const s=floor(seed),r=s.rooms[1];
-    r.searchRoll=searchRoll;r.mark='cluttered';positionFixtures(r);
+    r.mark='cluttered';positionFixtures(r);
+    r.containers=r.containerSteps.map((_,i)=>({spot:i+1,drawing:'barrel',holds:i!==1||kind==='empty'
+      ?undefined:kind==='supply'?{kind}:{kind,item:'tonic'}}));
     Reflect.deleteProperty(s,'hunchBatch');observe(s);
     advance(s,1);
     for(const c of r.containerChecks!) {

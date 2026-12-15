@@ -64,7 +64,7 @@ export function library(storage:StoragePort) {
         book={...book,types,active:types[old.index]?.id??0};
       }
     }
-    const migrated=migrateRooms(data?.content?.version===3?book:migrateTables(book));
+    const migrated=migrateRooms([3,4].includes(data?.content?.version)?book:migrateTables(book));
     if(migrated!==book){
       validate(migrated);book=migrated;
     }

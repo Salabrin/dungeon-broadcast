@@ -1,7 +1,7 @@
 import {catalogOf,type Catalog,type ContentTable} from './catalog';
 import type {FloorData} from './floorData';
-import {int,type Rng} from './rng';
-import type {Room} from './types';
+import {int,next,type Rng} from './rng';
+import type {Hidden,Room} from './types';
 import {draw} from './weighted';
 
 export const groupRoom=(r:Room)=>!r.entrance&&!r.exit&&!r.sealed&&r.name!=='shaft'&&r.name!=='store room';
@@ -22,7 +22,14 @@ export type Find={room:number;piece:string;place:'sealed'|'lying'|'carried';near
 export function deal(rng:Rng,rooms:Room[],config:FloorData){
   const c=catalogOf(config),b=config.budget;
   const groups=budget(rng,b.groups),finds=budget(rng,b.finds),supplies=budget(rng,b.supplies);
-  const sites=rooms.filter(groupRoom);
+  const types=new Map(c.rooms.map(t=>[t.id,t]));
+  const sites=rooms.filter(r=>types.get(r.name)!.canGroup);
+  const enemyRows=(r:Room)=>{
+    const id=types.get(r.name)!.enemyTable;
+    if(!id)return config.fill.enemy;
+    const table=c.enemyTables.find(t=>t.id===id)!;
+    return config.fill.enemy.map(x=>({...x,weight:table.entries[x.give.kind]??0}));
+  };
   const open=rooms.filter(r=>!r.entrance&&!r.exit&&!r.sealed&&r.name!=='shaft');
   const rolls:{table:string;tier:number;used:number}[]=[];
   const pieces:Find[]=[];
@@ -35,13 +42,12 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
     pieces.push({room:r.id,piece,place:r.sealed?'sealed':enemies.has(r.id)?'carried':'lying',near:!table,table});
     finds.placed++;
   }
-  function roll(r:Room){
-    const table=enemies.get(r.id)?.drops??b.lootTable;
+  function piece(r:Room,table:string,log:typeof rolls):Extract<Hidden,{kind:'find'}>|undefined {
     const rows=tables.get(table)!;
     const per=config.levelsPerGearTier;
     const tier=Math.max(1,Math.min(4,Math.floor(r.level/per)+(r.level%per)*draw(rng,config.fill.tier)+Number(r.sealed)));
     const used=availableTier(rows,tier);
-    rolls.push({table,tier,used});
+    log.push({table,tier,used});
     if(!used)return;
     const pool=rows.filter(x=>x.tier===used);
     // Cancel factors common to the whole tier. This keeps even a single
@@ -51,21 +57,25 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
     const weighted=pool.map(({give,weight},i)=>({
       give,weight:Math.max(Number.MIN_VALUE,weight/b.repeatDivisor**(counts[i]-least))
     }));
-    place(r,draw(rng,weighted),table);
+    return {kind:'find',item:draw(rng,weighted),table,tier:used};
+  }
+  function roll(r:Room){
+    const find=piece(r,enemies.get(r.id)?.drops??b.lootTable,rolls);
+    if(find)place(r,find.item,find.table);
   }
   for(const r of rooms){
-    if(r.sealed){roll(r);r.supplies=2;}
-    else if(r.name==='store room')r.supplies=config.campSupplies;
+    if(r.sealed)roll(r);
+    r.supplies=types.get(r.name)!.crates;
     supplies.placed+=r.supplies;
   }
   const levels=new Set<number>(),pool:Room[]=[];
   for(const r of sites){
-    if(config.fill.enemy.some(x=>x.weight>0&&x.when(r)))pool.push(r);
+    if(enemyRows(r).some(x=>x.weight>0&&x.when(r)))pool.push(r);
     else levels.add(r.level);
   }
   const covered=pool.length;
   while(groups.placed<groups.asked&&pool.length){
-    const r=take(rng,pool),foe=draw(rng,config.fill.enemy,r);
+    const r=take(rng,pool),foe=draw(rng,enemyRows(r),r);
     enemies.set(r.id,{kind:foe.kind,count:r.level===1?1:draw(rng,config.fill.size,r),drops:foe.drops});
     groups.placed++;
   }
@@ -93,7 +103,7 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
     rolls.length+Math.min(early.length,b.near.length)<finds.asked&&early.length>=b.near.length?'Groups and free rooms for finds':''
   ].filter(Boolean).join(' · ');
 
-  const space=sites.slice();
+  const space=rooms.filter(r=>groupRoom(r)&&r.supplies<2);
   while(supplies.placed<supplies.asked&&space.length){
     const i=int(rng,0,space.length-1);
     if(++space[i].supplies===2)space.splice(i,1);
@@ -102,6 +112,52 @@ export function deal(rng:Rng,rooms:Room[],config:FloorData){
   if(supplies.placed<supplies.asked)supplies.cause='Room for crates';
   const report={groups,finds,supplies,eligible:sites.length,covered,missingLevels:[...levels],pieces,rolls,
     repeats:pieces.length-copies.size};
-  return {report,enemies,open};
+  // Only the DEAL stream continues. Hidden pieces see all visible copies,
+  // including near guarantees and enemy drops, and all earlier hidden ones.
+  const hiddenFinds=budget(rng,b.hiddenFinds),hiddenSupplies=budget(rng,b.hiddenSupplies);
+  const hiddenDraughts=budget(rng,b.hiddenDraughts);
+  const sparePickaxe={asked:Number(next(rng)*100<b.sparePickaxe),placed:0,cause:''};
+  const pouch={asked:1,placed:0,cause:''};
+  const hiddenRolls:typeof rolls=[];
+  const slots=rooms.filter(r=>!r.exit).flatMap(room=>room.containers!.map(box=>({
+    room,box,spot:types.get(room.name)!.spots.find(s=>s.id===box.spot)!
+  })));
+  const remaining=slots.filter(x=>!x.spot.always);
+  function hideFind({room,spot,box}:typeof slots[number]){
+    const find=piece(room,spot.lootTable??b.lootTable,hiddenRolls);
+    if(!find)return;
+    box.holds=find;
+    copies.set(find.item,(copies.get(find.item)??0)+1);
+    hiddenFinds.placed++;
+  }
+  for(const slot of slots)if(slot.spot.always)hideFind(slot);
+  if(remaining.length){
+    take(rng,remaining).box.holds={kind:'pouch',item:'pouch'};
+    pouch.placed++;
+  }
+  if(sparePickaxe.asked){
+    const half=Math.max(...rooms.map(r=>r.depth))/2;
+    const far=remaining.filter(x=>x.room.depth>half);
+    if(far.length){
+      const slot=take(rng,far);
+      remaining.splice(remaining.indexOf(slot),1);
+      slot.box.holds={kind:'pickaxe',item:'pickaxe'};
+      sparePickaxe.placed++;
+    }else sparePickaxe.cause='Free containers in the far half';
+  }
+  while(hiddenRolls.length<hiddenFinds.asked && remaining.length)hideFind(take(rng,remaining));
+  while(hiddenSupplies.placed<hiddenSupplies.asked && remaining.length){
+    take(rng,remaining).box.holds={kind:'supply'};
+    hiddenSupplies.placed++;
+  }
+  while(hiddenDraughts.placed<hiddenDraughts.asked && remaining.length){
+    take(rng,remaining).box.holds={kind:'draught',item:draw(rng,config.fill.draught)};
+    hiddenDraughts.placed++;
+  }
+  for(const line of [pouch,hiddenFinds,hiddenSupplies,hiddenDraughts])
+    if(line.placed<line.asked)line.cause='Free containers';
+  if(hiddenRolls.some(x=>!x.used))hiddenFinds.cause='Empty loot table';
+  const hidden={hiddenFinds,hiddenSupplies,hiddenDraughts,sparePickaxe,pouch,rolls:hiddenRolls};
+  return {report,enemies,open,hidden};
 }
 export type Deal=ReturnType<typeof deal>['report'];

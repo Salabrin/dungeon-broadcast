@@ -439,6 +439,7 @@ function practiseHunch(s:GameState) {
 }
 
 function searchResult(s:GameState,room:Room):Room['hunch'] {
+  if(room.containers)return room.containers.some(box=>box.holds)?'worth':'empty';
   const base=RULES.searchChance[room.mark];
   return room.searchRoll<base+s.hero.searchSkill*RULES.searchSkillBonus ? 'worth'
     : room.searchRoll>=base+RULES.maxSearchSkill*RULES.searchSkillBonus ? 'empty' : null;
@@ -505,7 +506,7 @@ export function advanceHunches(s:GameState,now:number,events:GameEvent[]) {
       const {index}=spot,r=s.rooms[spot.room],count=containerCount(r);
       const need=target+hunchShift(s.seed,spot);
       const reward=index===r.id%count || (index===0 && r.pouchCache) || (index===Math.min(1,count-1) && !!r.searchDraught);
-      const mark:Room['hunch']=face<need ? null : reward ? searchResult(s,r) : 'empty' as const;
+      const mark:Room['hunch']=face<need ? null : r.containers ? (r.containers[index].holds?'worth':'empty') : reward ? searchResult(s,r) : 'empty';
       const check={index,face,need,mark,at,rank:-1};
       (r.containerChecks??=[]).push(check);
       if(face>=need) {

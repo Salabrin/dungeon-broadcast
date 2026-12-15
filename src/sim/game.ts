@@ -1,3 +1,5 @@
+import {lootRows} from './deal';
+import {draw} from './weighted';
 import {center,climb,width,link} from './geometry';
 import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from './positions';
 import { createGifts, openCrate, releaseCrates } from './gifts';
@@ -86,6 +88,10 @@ export const searchChance = (s: GameState, room: Room): number =>
   RULES.searchChance[room.mark] + s.hero.searchSkill * RULES.searchSkillBonus;
 
 
+export function searchPrice(s:GameState){
+  const factor=1-s.hero.searchSkill*catalogOf(s).mara.searchSaving/100;
+  return {time:RULES.searchTime*factor,cost:RULES.searchCost*factor};
+}
 const searchSteps = (room: Room) => Math.max(1, containerCount(room));
 export function searchHunch(room:Room,index?:number) {
   if(room.searched) return null;
@@ -95,6 +101,7 @@ export function searchHunch(room:Room,index?:number) {
     if(index!==undefined) return remaining.find(r=>r.index===index)?.mark ?? null;
     return remaining.find(r=>r.mark==='worth')?.mark ?? remaining.find(r=>r.mark)?.mark ?? null;
   }
+  if(room.containers)return room.hunch;
   // Older saves have only a room-level mark. Keep it on possible reward slots.
   if(index!==undefined && (room.openOrder?.includes(index) || !room.openOrder && index<room.opened)) return null;
   if(index!==undefined && room.hunch==='worth') {
@@ -166,7 +173,7 @@ function destination(s:GameState,o:Order):Destination|null {
     room=i.place.room; step=i.step ?? s.hero.step; after={type:'pickUp',item:o.item};
   } else if(o.type==='camp' || o.type==='rest' || o.type==='search') {
     room=o.room; const r=s.rooms[room]!;
-    step=o.type==='camp'?s.hero.step:o.type==='rest'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0]!;
+    step=o.type==='camp'?s.hero.step:o.type==='rest'?r.campStep:r.containerSteps[o.container ?? nextContainer(r,r.containerSteps[0])] ?? r.containerSteps[0] ?? (r.id===s.hero.at?s.hero.step:center(r));
     if(o.type==='search' && r.draught) {
       const passage=hiddenAt(s,r.id);
       if(passage) step=edgeStep(r,s.rooms[passage.a===r.id?passage.b:passage.a]!);
@@ -281,7 +288,7 @@ export function check(s: GameState, order: Order): Refusal | null {
       const i=nextContainer(r,previous,visited);
       inside+=Math.abs(previous-r.containerSteps[i]);previous=r.containerSteps[i];visited.push(i);
     }
-    if(s.hero.stamina+1e-8<travel+inside*RULES.walkCost/RULES.steps+RULES.searchCost*left) return 'searchStamina';
+    if(s.hero.stamina+1e-8<travel+inside*RULES.walkCost/RULES.steps+searchPrice(s).cost*left) return 'searchStamina';
   }
   if(order.type==='edge' && s.hero.stamina+1e-8<travel+(edgeCost(s,order)?.stamina ?? 0) && (edgeCost(s,order)?.stamina ?? 0)>0) return 'tooTired';
   if(order.type==='scout' && s.hero.stamina+1e-8<travel+RULES.scoutCost) return 'tooTired';
@@ -378,8 +385,8 @@ function begin(s: GameState, after: After, events: GameEvent[]): void {
   if (exhausted(s)) { s.act = { type: 'idle' }; events.push({ type: 'exhausted' }); return; }
   if (after.type === 'search') {
     const room = s.rooms[h.at]!;
-    room.searchFound ??= room.searchRoll < searchChance(s, room);
-    s.act = { type: 'search', container:after.container ?? nextContainer(room,h.step), t: room.searched ? 0 : room.opened * RULES.searchTime / searchSteps(room) };
+    room.searchFound ??= room.containers ? room.containers.some(c=>c.holds) : room.searchRoll < searchChance(s, room);
+    s.act = { type: 'search', container:after.container ?? nextContainer(room,h.step), t: room.searched ? 0 : room.opened * searchPrice(s).time / searchSteps(room) };
   } else if (after.type === 'scout') { spend(s, RULES.scoutCost, events); look(s,after.room,events); }
   else if (after.type === 'dig') {
     s.act = {type:'idle'};
@@ -694,17 +701,18 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     case 'search': {
       act.t += dt;
       const room = s.rooms[h.at]!;
-      const steps = searchSteps(room);
-      if (!room.searched && act.t + 1e-9 >= (room.opened + 1) * RULES.searchTime / steps) {
+      const steps = searchSteps(room),price=searchPrice(s);
+      if (!room.searched && act.t + 1e-9 >= (room.opened + 1) * price.time / steps) {
         const index = act.container ?? nextContainer(room,h.step);
         if (containerCount(room)) {
           room.openOrder ??= Array.from({length:room.opened},(_,i)=>i);
           room.openOrder.push(index); room.opened++;
         }
-        spend(s, RULES.searchCost / steps, events);
-        if (room.searchFound) {
+        spend(s, price.cost / steps, events);
+        if (room.containers?.length || room.searchFound) {
           const drops:GameEvent[]=[];
-          openFinds(s, room, index, steps, drops);
+          if(room.containers)openContainer(s,room,index,drops);
+          else openFinds(s, room, index, steps, drops);
           for(const event of drops) {
             if(event.type==='loot') {
               const item=s.hero.items.find(i=>i.id===event.id)!;
@@ -717,7 +725,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
           }
         }
       }
-      if (act.t + 1e-9 < RULES.searchTime) {
+      if (act.t + 1e-9 < price.time) {
         const next=nextContainer(room,h.step);
         if(room.opened && next>=0 && next<containerCount(room) && room.openOrder?.includes(act.container ?? -1)) {
           if(h.step===room.containerSteps[next]) act.container=next;
@@ -725,7 +733,7 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
         }
         return;
       }
-      if (room.searched) spend(s, RULES.searchCost, events);
+      if (room.searched) spend(s, price.cost, events);
       finishSearch(s, room, events);
       s.act = { type: 'idle' };
       return;
@@ -847,6 +855,31 @@ function giveItem(s: GameState, item: string, events: GameEvent[]): void {
 
 // The legacy find roll still buys one main reward. Its position and the two
 // optional extras cost no additional random draws.
+function openContainer(s:GameState,room:Room,index:number,events:GameEvent[]){
+  const c=catalogOf(s),m=c.mara,h=s.hero,box=room.containers![index];
+  const held=box.holds;
+  delete box.holds;
+  if(held?.kind==='supply'){
+    h.supplies++;
+    events.push({type:'supplies',n:1});
+  }else if(held){
+    let item=held.item;
+    if(held.kind==='pickaxe')h.foundSparePickaxe=true;
+    const chance=Math.floor(h.searchSkill/m.upgradeEvery)*m.upgradeChance;
+    if(held.kind==='find' && chance>0){
+      const table=c.lootTables.find(t=>t.id===held.table)!;
+      const higher=lootRows(c,table).filter(x=>x.tier===held.tier+1);
+      if(higher.length && next(s.rng)*100<chance)item=draw(s.rng,higher);
+    }
+    grant(s,item,events);
+  }
+  if(++h.searchUses%m.containersPerLevel===0 && h.searchSkill<m.searchLimit){
+    h.searchSkill++;
+    events.push({type:'searchSkill',skill:h.searchSkill});
+  }
+}
+
+// Historical fixtures without a catalog layout.
 function openFinds(s: GameState, room: Room, index: number, steps: number, events: GameEvent[]) {
   if (index === 0 && room.pouchCache) grant(s,'pouch',events);
   if (index === Math.min(1, steps-1) && room.searchDraught) grant(s,room.searchDraught,events);
@@ -887,6 +920,7 @@ function finishSearch(s: GameState, room: Room, events: GameEvent[]): void {
   if (room.searched) return;
   room.searched = true;
   events.push({ type: 'searched', room: room.id, found: room.searchFound! });
+  if(room.containers)return;
   s.hero.searchUses++;
   if (s.hero.searchSkill < RULES.maxSearchSkill && s.hero.searchUses % RULES.searchesPerSkill === 0) {
     s.hero.searchSkill++;

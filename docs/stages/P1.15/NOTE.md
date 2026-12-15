@@ -154,6 +154,74 @@ The five non-rush policies remember the strength at each knockout by room within
 
 Only two of the 180 floor lines changed. Hands 16 rose from 17.6 to 21.0 minutes and bold 22 from 12.9 to 14.8. Both won with one knockout. This matches the trial.
 
+### Part one · stopped at the gate
+
+Part zero is `8a7883b`. This checkpoint adds catalog v4 layouts with stable spot keys, drawings, width and chance, room-level group permission, local tables and guaranteed crates. The deal places hidden things after the visible deal. Searches take the contents once, give practice per opened container and use Mara's speed, stamina and tier progression. Hunches read actual contents. The automated players now search at three containers per eight steps. Save version 18, with no catalog in a normal game. The existing settings registry and catalog readers were adapted to the new schema for the gate. The layout editor has not been started.
+
+#### Checks and comparison
+
+`npm run build` passed. `npm run floors` was byte-identical to the original census on seeds 1–200. Its current output covers visible placements. On 5,193 rooms there were 2,919 groups, 4,120 enemies, 96,248 XP, 2,802 budget finds and 3,218 supplies. Three floors were one group short. There were 18 retries and no emergency floor.
+
+I also ran both generators against the same 200 seeds, using a git archive of `47faddf`. **200/200 matched individually** on the room data apart from the retired search fields and container layout, ways, door states, passages, groups, lying finds and supplies. The test stores the SHA-256 of the ordered projections. The divisor-one regression uses a separate hash from that archive including the visible deal and outgoing RNG. Setting every chance to zero left the visible deal and outgoing RNG unchanged. The ten new tests cover these comparisons, capacity at every width, shortfalls, placement, overrides, progression, upgrades and bare-room searches. All ten passed. The rewritten checks also cover actual hunch reads and opening a container once across reloads.
+
+`npm run bot 30` · wins, mean minutes including timeouts, total knockouts
+
+| Policy | 47faddf | Guard | Layouts |
+|---|---:|---:|---:|
+| careful | 30/30 · 13.2 · 1 | 30/30 · 13.2 · 1 | 30/30 · 12.7 · 1 |
+| hands | 30/30 · 11.9 · 3 | 30/30 · 12.0 · 3 | 30/30 · 11.7 · 3 |
+| tool | 30/30 · 13.9 · 2 | 30/30 · 13.9 · 2 | 30/30 · 13.6 · 1 |
+| builder | 30/30 · 27.8 · 6 | 30/30 · 27.8 · 6 | 29/30 · 32.5 · 90 |
+| bold | 30/30 · 9.8 · 2 | 30/30 · 9.8 · 2 | 29/30 · 16.6 · 372 |
+| rush | 7/30 · 185.5 · 5164 | 7/30 · 185.5 · 5164 | 8/30 · 178.0 · 4942 |
+
+I counted hidden placements directly across the 200 floors and recorded rewards and first gate entry via the careful player's advance callback on all 30 seeds.
+
+| Measure | 47faddf | Planner trial | Layouts |
+|---|---:|---:|---:|
+| Containers per floor | 83.2 | 80.9 | 81.05 |
+| Hidden finds / crates / draughts / spare | search rolls | 3.0 / 6.9 / 3.0 / 0.37 | 3.04 / 6.92 / 3.00 / 0.315 |
+| Careful takes pieces / crates / draughts | 1.13 / 2.90 / 1.17 | 0.97 / 2.07 / 0.70 | 1.20 / 2.67 / 1.03 |
+| Armour at gate | 7.6 | 7.7 | 8.03 |
+| Searching at gate | 1.3 of 3 | 2.2 | 2.67 of 10 |
+| Careful / hands / tool / builder / bold wins | 30 each | 30 each | 30 / 30 / 30 / 29 / 29 |
+| Rush wins | 7 | 6 | 8 |
+
+There were 16,210 containers, 608 hidden finds, 1,384 crates, 600 draughts, 63 spares and 200 pouches, with no shortfall on the defaults. Careful won seed 2 in 6.9 minutes at level 4 with 14 rooms cleared and seed 3 in 7.3 at level 4 with 13 cleared. Neither triggered the six-minute exception. Rush won seeds 2, 11, 17, 21, 24, 25, 26 and 29.
+
+#### Failure traces
+
+Room numbers here are zero-based simulation ids. I replayed through `play` with an advance callback recording room transitions, orders, vitals and the engaged groups before each knockout.
+
+- **Bold 18** (deep, 98 steps, formerly won in 6.4 minutes). Route 0 → 1 → 5 → 1 → 0 → 1 → 5 → 6 → 2 → 6 → 3 → 6 → 9 → 13 → 16 → 19. Mara camps in plain room 19, searches it and opens the door to 26. The level 6 gatekeeper engages through the opening. First knockout at 254 seconds, still at step 8 in room 19, level 3, attack 13, armour 4. She wakes at step 4 of that room, closes the door, rests, targets 26 again at 275.5 seconds, opens the door and is knocked out at 293 seconds. The guard remembers room 19. The target is 26. **All 368 knockouts** in 240 minutes are in 19 against that gatekeeper. No entry into the gate hall. This is a separate failure from the builder's walk.
+- **Builder 6** (block, 237 steps, formerly won in 55.3 minutes). Seven barricades, only the start camp, no crates left. Repeated approach 0 → 2 → 5 → 4 → 6 → 7 → 8 → 11 → 14 → 18 → 15 → 16 → 19. First knocked out at step 24 in 16 after 59.53 minutes by the level 6 gatekeeper in 19. The other 78 knockouts were in 19. Level 4, attack 15, armour 6, 5.4 stamina on the last gate entry and zero at defeat. 27 knockouts at the 120-minute check, 79 at the 240-minute bot cutoff. The exception requires this to be the only failed floor. With bold 18 also failing I kept 6–8 and did not try 4–6 or 8–10.
+
+#### Whole test run and known wrong
+
+`npm test` passed 510/518 across 37 files (31 files green), compared with 508/508 before and after the guard and 489/508 in the planner's throwaway trial. No limit, seed or unlisted test was changed. Eight failures remain.
+
+| Check | Observed |
+|---|---|
+| `walls` | Builder 6, described above. Bold 18 is a separate bot failure outside this assertion. |
+| `generation` · shaft | First at seed 4, room 14. The shaft is empty and has no group, but retains the initial legacy mark “ordinary” where the contract checks “bare”. 99 shafts with that legacy mark across 200 seeds. |
+| `generation` · new content | The direct kind-only API can cast a library without a catalog record. The new lookup in fill then reads spots on an absent type. First at seed 3, room 13. Reproduced on 17/30 seeds with that extra kind. The normal 200 floors use catalog types. |
+| `room-catalog` × 2 | The upgraded library is v4 where the test expects v3. A seed 12 tuned fixture carries save version 17, which restore rejects at 18. |
+| `content-editor`, `room-editor` | Two malformed text checks try to replace a v3 header in v4 output. Both substitutions leave the valid export untouched. These are separate from the three listed room migration tests. |
+| `editor` | 333 settings apart from the repeat divisor, expected 336. Removing clutter weights, density and cap, the old hidden draught roll and the store crate control removes ten. The new ranges and spare chance add seven. |
+
+The focused layout test initially replaced the start room while leaving the original pending hunch batch attached. I cleared that stale batch in the synthetic setup before measuring bare-room searches and reran the tests.
+
+#### Assumed by the builder
+
+- A cell is four steps. Defaults cover all six possible widths. Each successively eligible spot fills a large gap. Drawings cycle in spatial order across the complete layout. Resolution takes the nearest unused interior step in spot order, with ties to the right. A room and spot id derive an independent chance stream.
+- Depth for the spare means more than half the maximum room depth in joins. The original pickaxe still uses distance in steps. The gate hall is excluded even for guaranteed hidden placements. Always spots reserve their slots and may exceed the requested line, like sealed finds. An empty table reports a shortfall.
+- A find's upgrade uses its actual dealt tier and the skill before opening. Practice then applies to the next share of work. No practice for a bare room. Legacy hand-built rooms without container records retain the earlier search path. The live generator advances past obsolete random draws to preserve the sequence for loose draughts and play.
+- Guaranteed store crates belong to the room type. A room's enemy permission does not change where ordinary floor supplies can lie.
+
+#### Stopped here
+
+No work on the interactive room map, new sheets, measurements, full legacy-store handling, game panel or P1.14 review fixes. No tuned UI/save round trip, disabled-workbench build or browser shots at this gate. Director review and the next fix are pending.
+
 ## Deliver
 
 One report: what changed, what was checked and how, the numbers against the trial's table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.

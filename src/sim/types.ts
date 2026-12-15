@@ -59,7 +59,14 @@ export interface Sighting {
   hi: number;
 }
 
+export type Hidden =
+  | {kind:'find';item:string;table:string;tier:number}
+  | {kind:'supply'} | {kind:'pouch'|'pickaxe'|'draught';item:string};
+export interface Container {
+  spot:number; drawing:import('./roomTypes').Spot['drawing']; holds?:Hidden;
+}
 export interface Room {
+  containers?:Container[];
   height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
   tunedContainers?:number;

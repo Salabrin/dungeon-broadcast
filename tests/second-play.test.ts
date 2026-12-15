@@ -65,8 +65,10 @@ it('walks to an idle visitor, allows retreat, re-engages across a clear threshol
 });
 it('rolls on an independent stream, once per batch in index order and awards at most one practice',()=>{
   for(let skill=0;skill<4;skill++)for(let seed=1;seed<=30;seed++){
-    const s=createGame(seed),r=s.rooms[1];r.mark='cluttered';s.hero.step=8;
-    r.searchRoll=.63;r.pouchCache=false;r.searchDraught=null;s.hero.intuition=skill;
+    const s=createGame(seed),r=s.rooms[1];s.hero.step=8;
+    r.containerSteps=[6,7,8,9,10];
+    r.containers=r.containerSteps.map((_,i)=>({spot:i+1,drawing:'sack',holds:i===1?{kind:'supply'}:undefined}));
+    delete r.containerChecks;s.hero.intuition=skill;
     s.hero.at=r.id;s.edges=[];delete s.hunchBatch;
     const before=s.hero.hunches,rng=s.rng.s,copy=structuredClone(s),events:GameEvent[]=[];
     scanHunches(s);scanHunches(copy);
@@ -77,7 +79,7 @@ it('rolls on an independent stream, once per batch in index order and awards at 
     for(const d of checks){
       expect(d.face).toBeGreaterThanOrEqual(1);expect(d.face).toBeLessThanOrEqual(20);
       expect(Math.abs(d.need-target)).toBeLessThanOrEqual(4);
-      expect(d.mark).toBe(d.face>=d.need && d.index!==1?'empty':null);
+      expect(d.mark).toBe(d.face>=d.need?(d.index===1?'worth':'empty'):null);
       expect(searchHunch(r,d.index)).toBe(d.mark);
     }
     expect(s.hero.hunches-before).toBe(checks.some(d=>d.face>=d.need)?1:0);

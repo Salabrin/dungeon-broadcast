@@ -5,10 +5,11 @@ import {climb,edgeStep,width} from './geometry';
 export {edgeStep} from './geometry';
 
 export function containerCount(r:Room) {
-  return r.tunedContainers ?? Math.min(RULES.containerLimit,Math.floor(RULES.containers[r.mark]*width(r)/RULES.steps));
+  return r.containers?.length ?? r.tunedContainers ?? Math.min(RULES.containerLimit,Math.floor(RULES.containers[r.mark]*width(r)/RULES.steps));
 }
 
 export function positionFixtures(r:Room) {
+  if(r.containers)return;
   const count=Math.max(1,containerCount(r));
   r.containerSteps=Array.from({length:count},(_,i)=>Math.round((i+.5)*width(r)/count));
   r.campStep=width(r)/2+1;

@@ -15,6 +15,9 @@ it('covers every number, weight word, dead end and neighbour rule in the generat
     }
   }
   visit(defaults,'');
+  for(const key of ['hiddenFinds','hiddenSupplies','hiddenDraughts'])
+    for(const i of [0,1])expect(byId.has('budget.'+key+'.'+i)).toBe(true);
+  expect(byId.has('budget.sparePickaxe')).toBe(true);
   expect(byId.size).toBe(descriptions.length);
   for(const d of descriptions) {
     expect(d.label && d.group && d.help,d.id).toBeTruthy();
@@ -49,6 +52,7 @@ it('observes a changed value at the actual generator read for every description'
     if(!seen) missing.push(d.id);
   }
   expect(missing).toEqual([]);
+  for(const d of descriptions)expect(d.id).not.toMatch(/^(containers\.|containerLimit|fill\.(mark|search)\.)/);
 });
 
 it('keeps only differences, restores exact defaults and replays without leaking',()=>{

@@ -55,19 +55,19 @@ function read(c:Catalog,key:string,v:unknown){
 export function importCatalog(lines:Map<string,unknown>,version='1'){
   const c=structuredClone(gameCatalog);
   for(const [key,value] of lines){
-    if(version==='3'&&(key==='catalog.lootTables'||key==='catalog.enemyTables')){
+    if((version==='3'||version==='4')&&(key==='catalog.lootTables'||key==='catalog.enemyTables')){
       if(!Array.isArray(value)||value.some(t=>!t||Object.keys(t).some(k=>!['id','name','entries'].includes(k))))
         throw Error('Bad table');
       c[key==='catalog.lootTables'?'lootTables':'enemyTables']=value;
     }else if(version!=='1'&&key==='catalog.rooms'){
-      const fields=Object.keys(gameCatalog.rooms[0]);
+      const fields=[...Object.keys(gameCatalog.rooms[0]),'enemyTable'];
       if(!Array.isArray(value)||value.some(r=>!r||Object.keys(r).some(k=>!fields.includes(k))))
         throw Error('Bad room types');
       c.rooms=value;
     }else if(version!=='1'&&key==='catalog.pairs')c.pairs=value as Catalog['pairs'];
     else read(c,key,value);
   }
-  const upgraded=version==='3'?c:upgrade({...c,version:2});
+  const upgraded=version==='4'?c:upgrade({...c,version:version==='3'?3:2});
   checkCatalog(upgraded);
   return upgraded;
 }
