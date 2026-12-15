@@ -222,6 +222,25 @@ The focused layout test initially replaced the start room while leaving the orig
 
 No work on the interactive room map, new sheets, measurements, full legacy-store handling, game panel or P1.14 review fixes. No tuned UI/save round trip, disabled-workbench build or browser shots at this gate. Director review and the next fix are pending.
 
+### Fix round 1 · stopped at the full test gate
+
+See [FIX-1 results](FIX-1.md#results) for the five changed lines, removed and added controls, comparison method, assumptions and first failing seed. Guard `8a28262`, one search path `b0131be`, missing layout `8f7a894`, catalog checks `fd0d9e7`.
+
+The build passed. All 150 careful-policy games won. `npm run bot 30` matches the fix trial, with only the five predicted differences from `76f72f9`. Wins · mean minutes including timeouts · total knockouts
+
+| Policy | 76f72f9 | Fix 1 |
+|---|---:|---:|
+| careful | 30/30 · 12.7 · 1 | 30/30 · 12.7 · 1 |
+| hands | 30/30 · 11.7 · 3 | 30/30 · 11.8 · 3 |
+| tool | 30/30 · 13.6 · 1 | 30/30 · 13.6 · 1 |
+| builder | 29/30 · 32.5 · 90 | 30/30 · 26.9 · 10 |
+| bold | 29/30 · 16.6 · 372 | 30/30 · 9.1 · 7 |
+| rush | 8/30 · 178.0 · 4942 | 8/30 · 178.0 · 4942 |
+
+The search cleanup preserved all 180 bot lines, the census and the 200 visible floors individually. The original layout and hidden-content means above remain unchanged. Hidden supplies stayed at 6–8.
+
+`npm test` passed 520/521 in 38 files. The eight prior failures are gone. The one new failure is the P1.6 door fingerprint in `tests/doors.test.ts:43`. The first mismatch is seed 1, before any player action. I changed the frozen test generator's serialized search records. Replaying all 30 historical seeds against `8a28262` confirmed identical door states and identical data outside those search fields, but different full fingerprints on all 30. No expected hash was changed. The original door test is unchanged. Parts two and three remain unbuilt.
+
 ## Deliver
 
 One report: what changed, what was checked and how, the numbers against the trial's table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
