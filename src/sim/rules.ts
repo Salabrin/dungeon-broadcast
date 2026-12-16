@@ -1,3 +1,8 @@
+// Index by height in half storeys, capped at five.
+export const falls=[
+  {share:0,stun:0},{share:0,stun:0},{share:.1,stun:0},
+  {share:.3,stun:2},{share:.6,stun:4},{share:1,stun:0},
+] as const;
 export const floorBudget={
   hiddenFinds:[2,4],hiddenSupplies:[6,8],hiddenDraughts:[2,4],sparePickaxe:35,
   groups:[13,16],finds:[13,15],supplies:[14,18],carried:75,repeatDivisor:4,
@@ -48,6 +53,7 @@ export const RULES = {
   forkLevelPremium: 1,
   pickaxeUses: 3,
   handRubble: { time: 40, stamina: 40 }, pickRubble: { time: 10, stamina: 20 },
+  dropTime:.4,
   pickWall: { time: 20, stamina: 30 },
   barricadeCost: 1, barricadeTime: 8, dismantleTime: 4, boardHp: 20, doorHp: 10, doorTime: 0.75, breachDamagePerSecond: 1, shutChance: 0.5,
   scoutNotice: [0.20, 0.15, 0.10, 0.05],

@@ -1,3 +1,4 @@
+import {fallCost,flies,groupPasses} from './holes';
 import {distanceToHero,foot,heroFoot,inReach,lead} from './sight';
 import {bottom,center,climb,left,other} from './geometry';
 import { containerCount,edgeStep } from './positions';
@@ -35,9 +36,10 @@ export function knownFloorItems(s: GameState, roomId?: RoomId) {
     (roomId === undefined || roomId === i.place.room) && knowsContents(s.rooms[i.place.room]!));
 }
 
-export function neighbours(s: GameState, id: RoomId, throughWalls = false, throughBarricades = false): { room: Room; edge: Edge }[] {
+export function neighbours(s: GameState, id: RoomId, throughWalls = false, throughBarricades = false,holes=false): { room: Room; edge: Edge }[] {
   const out: { room: Room; edge: Edge }[] = [];
   for (const edge of s.edges) {
+    if(edge.hole&&!holes)continue;
     if (!throughWalls && (edge.kind === 'wall' || edge.obstacle || (edge.barricade && !throughBarricades))) continue;
     if (edge.a === id) out.push({ room: s.rooms[edge.b]!, edge });
     else if (edge.b === id) out.push({ room: s.rooms[edge.a]!, edge });
@@ -47,14 +49,14 @@ export function neighbours(s: GameState, id: RoomId, throughWalls = false, throu
 
 // All walkers take the same shortest open sequence of room connections.
 // The caller decides what is known, occupied or breakable.
-export function pathTo(s:GameState,from:number,to:number,allowed:(from:number,to:Room,edge:Edge)=>boolean,boards=false) {
+export function pathTo(s:GameState,from:number,to:number,allowed:(from:number,to:Room,edge:Edge)=>boolean,boards=false,holes=false) {
   if (from === to) return [];
   const prev = new Map<RoomId, RoomId | null>([[from, null]]);
   const queue = [from];
   while (queue.length) {
     const a = queue.shift()!;
     if (a === to) break;
-    for (const {room,edge} of neighbours(s,a,false,boards)) {
+    for (const {room,edge} of neighbours(s,a,false,boards,holes)) {
       if (!prev.has(room.id) && allowed(a,room,edge)) {
         prev.set(room.id, a);
         queue.push(room.id);
@@ -82,7 +84,7 @@ export function explore(s:GameState,start:number,limit:number,allowed=(_r:Room)=
     if(seen.has(id)) continue;
     found.push(node);seen.add(id);
     if(distance>=limit) continue;
-    for(const {room,edge} of neighbours(s,id,false,throughBarricades)) {
+    for(const {room,edge} of neighbours(s,id,false,throughBarricades,true)) {
       if(stopAtDoors && edge.door?.state==='shut' || seen.has(room.id) || !allowed(room)) continue;
       const d=distance+separation(s.rooms[id],room);
       if(d<=limit) queue.push({id:room.id,distance:d,first:id===start?room.id:first});
@@ -246,9 +248,24 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
         events.push({type:'rustle',room:id}); rustled.add(id);
       }
     }
+    const hole=g.ladder?.airborne;
     g.from=from; g.at=to; g.movedAt=s.time;
     delete g.ladder; delete g.blindEntry;
     for(const f of g.foes) f.step=edgeStep(s.rooms[to],s.rooms[from]);
+    if(hole){
+      for(const [index,f] of g.foes.entries()){
+        if(!f.hp||flies(s,f))continue;
+        const {damage,stun}=fallCost(s.rooms[to].height??2,f.maxHp);
+        f.hp=Math.max(0,f.hp-damage);
+        events.push({type:'fall',kind:f.kind,room:to,damage,stun});
+        if(!f.hp){
+          s.stats.kills++;
+          const xp=lead(g)?0:g.foes.reduce((sum,x)=>sum+x.xp,0);
+          events.push({type:'kill',kind:f.kind,dmg:damage,xp,index});
+        }else if(stun)f.stunnedUntil=s.time+stun;
+      }
+      if(!lead(g))g.fallen=true;
+    }
     changed ||= s.rooms[from].inSight || s.rooms[to].inSight;
   }
   // One room beyond the exact last step, never the incoming edge.
@@ -257,8 +274,8 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     resetChase(g); g.lostAt=s.time; g.returning=true;
   }
   function nextRoom(g:Group,goal:number,visible=false) {
-    return pathTo(s,g.at,goal,(_,r,e)=>!r.sealed && (g.hunting || !groupAt(s,r.id)) &&
-      (!visible || !e.barricade && e.door?.state!=='shut'),true)?.[0];
+    return pathTo(s,g.at,goal,(from,r,e)=>(!e.hole||groupPasses(s,g,from,r))&&!r.sealed && (g.hunting || !groupAt(s,r.id)) &&
+      (!visible || !e.barricade && e.door?.state!=='shut'),true,true)?.[0];
   }
   function walk(g:Group,visible:boolean):void {
     const here=s.rooms[g.at];
@@ -276,7 +293,8 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
         g.due=s.time+(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime);
         return;
       }
-      const ways=neighbours(s,g.at,false,true).filter(n=>n.room.id!==g.from && free(n.room));
+      const ways=neighbours(s,g.at,false,true,true).filter(n=>n.room.id!==g.from && free(n.room) &&
+        (!n.edge.hole||groupPasses(s,g,g.at,n.room)));
       if(g.searchRoom!==undefined || !ways.length) {giveUp(g);return;}
       g.searchRoom=pick(s.rng,ways).room.id;
       delete g.lastLadder;
@@ -314,6 +332,10 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     if(lead(g).kind===catalogOf(s).boss.kind && (g.ladder?.rung ?? 0)>=climb(here,s.rooms[dest])-1) {
       giveUp(g);return;
     }
+    if(edge.hole){
+      if(groupPasses(s,g,g.at,s.rooms[dest]))g.ladder={to:dest,rung:1,airborne:true};
+      return;
+    }
     if(edge.kind==='ladder') {
       g.ladder??={to:dest,rung:0}; changed ||= here.inSight;
       if(++g.ladder.rung<climb(here,s.rooms[dest])) return;
@@ -323,7 +345,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
 
   function blocked(g:Group,to:number) {
     const e=edgeBetween(s,g.at,to),r=s.rooms[to];
-    return !e || e.kind==='wall' || !!e.obstacle || !!e.barricade || e.door?.state==='shut' && !canOpen(s,g)
+    return !e || e.hole&&(!groupPasses(s,g,g.at,r)||r.camp||r.entrance) || e.kind==='wall' || !!e.obstacle || !!e.barricade || e.door?.state==='shut' && !canOpen(s,g)
       || !!groupAt(s,to) || r.sealed || r.exit;
   }
 
@@ -332,6 +354,30 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     g.due=s.time+(patrol?RULES.patrolTime:RULES.huntTime);
     let dest:number;
     if(patrol) {
+      // A detour leaves the generated run and its direction intact.
+      const trip=g.excursion;
+      if(trip){
+        if(!g.run.includes(g.at)){
+          if(g.foes.every(f=>!f.hp||flies(s,f))){
+            if(!blocked(g,trip.origin))g.stroll={to:trip.origin,next:s.time+RULES.strollStep};
+          }else{
+            const paths=g.run.map(id=>pathTo(s,g.at,id,(_,r,e)=>!r.sealed&&!r.exit&&
+              !groupAt(s,r.id)&&(e.door?.state!=='shut'||canOpen(s,g))))
+              .filter((p):p is number[]=>!!p?.length).sort((a,b)=>a.length-b.length);
+            if(paths.length)g.stroll={to:paths[0][0],next:s.time+RULES.strollStep};
+          }
+          return;
+        }
+        delete g.excursion;
+      }else{
+        const side=neighbours(s,g.at,false,false,true).find(({room,edge})=>
+          edge.hole&&!g.run.includes(room.id)&&!blocked(g,room.id));
+        if(side){
+          g.excursion={origin:g.at};
+          g.stroll={to:side.room.id,next:s.time+RULES.strollStep};
+          return;
+        }
+      }
       const index=g.run.indexOf(g.at);
       if(index+g.direction>=g.run.length || index+g.direction<0) g.direction*=-1;
       dest=g.run[index+g.direction];
@@ -346,7 +392,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
         return;
       }
     } else {
-      const ways=neighbours(s,g.at).filter(({room})=>!room.camp && !blocked(g,room.id));
+      const ways=neighbours(s,g.at,false,false,true).filter(({room})=>!room.camp && !blocked(g,room.id));
       if(!ways.length) return;
       dest=pick(s.rng,ways).room.id;
     }
@@ -355,7 +401,12 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
 
   function move(g:Group,visible:boolean,duration:number) {
     const before={at:g.at,steps:g.foes.map(foot),ladder:g.ladder && {...g.ladder},duration};
-    walk(g,visible);
+    // Keep the actual vertical position even while falling. No turn or
+    // contact in mid-air, even if somebody finishes a ladder underneath.
+    if(g.ladder?.airborne){
+      if(++g.ladder.rung>=climb(s.rooms[g.at],s.rooms[g.ladder.to]))cross(g,g.ladder.to);
+    }else walk(g,visible);
+    if(g.ladder?.airborne)before.duration=RULES.step;
     if(before.at!==g.at || before.ladder?.rung!==g.ladder?.rung || g.foes.some((f,i)=>foot(f)!==before.steps[i])) {
       g.previous=before;g.movedAt=s.time;
     }
@@ -363,12 +414,19 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
 
   for(const g of s.groups) {
     if(g.engaged || !lead(g) || s.act.type==='ko') continue;
+    if(g.ladder?.airborne){
+      move(g,false,RULES.step);
+      if(!g.ladder&&!g.fallen&&inReach(s,g)<=RULES.engage)contacts.push(g);
+      continue;
+    }
     if(g.retreating) {
       if(s.act.type==='walk' && s.act.leavingFight) continue;
       delete g.retreating;
     }
     const distance=notice(s,g,events);
+    if(g.hunting)delete g.excursion;
     if(distance<=RULES.engage) {contacts.push(g);continue;}
+    if(g.foes.some(f=>f.hp>0&&(f.stunnedUntil??0)>s.time+1e-8))continue;
     if(lead(g).kind===catalogOf(s).boss.kind && !g.opening && !g.returning) continue;
     if(g.hunting || g.returning) {
       if(g.due>s.time+1e-8) continue;
@@ -384,7 +442,7 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
       }
       if(!g.stroll && g.due<=s.time+1e-8) depart(g);
     } else continue;
-    if(inReach(s,g)<=RULES.engage) contacts.push(g);
+    if(!g.ladder?.airborne&&!g.fallen&&inReach(s,g)<=RULES.engage) contacts.push(g);
   }
   for(const edge of s.edges) {
     const layer=edge.barricade ?? edge.door, attack=layer?.attack;

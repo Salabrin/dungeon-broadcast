@@ -24,6 +24,8 @@ export function way(a:Room,b:Room):Way|undefined {
 }
 
 export function edgeStep(a:Room,b:Room) {
+  const cut=a.landings?.[b.id];
+  if(cut!==undefined)return cut;
   if(!a.height) return a.row!==b.row ? a.wallSteps.vertical : b.col>a.col ? width(a) : 0;
   if(width(a)===RULES.cell) return center(a);
   if(way(a,b)==='ladder') return Math.max(left(a),left(b))-left(a)+RULES.cell/2;
@@ -43,7 +45,7 @@ export function distances(rooms:Room[],edges:Edge[],from=0,step=center(rooms[fro
   const queue=[{id:from,step,d:0,path:[from]}];
   const seen=new Set<number>();
   const graph=rooms.map(()=>[] as number[]);
-  for(const e of edges) { graph[e.a].push(e.b); graph[e.b].push(e.a); }
+  for(const e of edges) { if(e.hole)continue; graph[e.a].push(e.b); graph[e.b].push(e.a); }
   while(queue.length) {
     queue.sort((a,b)=>b.d-a.d);
     const at=queue.pop()!, a=rooms[at.id], key=at.id*32+at.step;

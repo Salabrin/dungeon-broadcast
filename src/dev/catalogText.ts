@@ -23,7 +23,7 @@ export function contentLines(c:Catalog){
 
 // Only whole new records may supply a source drawing. No traversal of arbitrary JSON paths.
 const itemFields=['slot','tier','atk','def','stamina','sight','shape','hands','uses','name'];
-const enemyFields=['minLevel','maxLevel','behaviour','opensDoors','reach','difficulty','hp','atk','name','drops'];
+const enemyFields=['minLevel','maxLevel','behaviour','opensDoors','flies','dropsAnyway','reach','difficulty','hp','atk','name','drops'];
 function read(c:Catalog,key:string,v:unknown){
   const [,group,id,field,...extra]=key.split('.');
   const bad=()=>Error('Unknown content value '+key);

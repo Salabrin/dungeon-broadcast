@@ -1,3 +1,4 @@
+import {breakSteps,canPass,cutFloor} from './holes';
 import {link,way} from './geometry';
 import { methodsFor, type ObstacleKind } from './content';
 import { usablePickaxe } from './pack';
@@ -23,7 +24,8 @@ export function obstacleAt(s: GameState, a: number, b: number): ObstacleKind | u
 export function edgeCost(s: GameState, o: EdgeOrder) {
   const kind = obstacleAt(s,o.from,o.to);
   if (kind) return Object.entries(methodsFor(kind)).find(([id]) => id === o.method)?.[1];
-  if (o.method === 'build') return { time: RULES.barricadeTime, stamina: 0 };
+  if(o.method==='drop') return {time:RULES.dropTime,stamina:0};
+  if (o.method === 'build'||o.method==='ladder') return { time: RULES.barricadeTime, stamina: 0 };
   if (o.method === 'remove') return { time: RULES.dismantleTime, stamina: 0 };
 }
 
@@ -40,6 +42,11 @@ export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
   }
   if (s.act.type === 'fight') return 'fightFirst';
 
+  if(edge?.hole){
+    if(o.method==='drop'&&canPass(s,s.hero,s.rooms[o.from],s.rooms[o.to],false))return null;
+    if(o.method==='ladder')return s.hero.supplies>=RULES.barricadeCost?null:'noSupplies';
+    return 'wrongMethod';
+  }
   const obstacle = obstacleAt(s,o.from,o.to);
   if (!obstacle && (!edge || edge.kind === 'wall')) return 'invalidEdge';
   if (obstacle) {
@@ -47,6 +54,11 @@ export function checkEdge(s: GameState, o: EdgeOrder): Refusal | null {
     if (!cost) return 'wrongMethod';
     if (o.method !== 'hands' && !usablePickaxe(s))
       return o.method === 'pickaxe' ? 'noPickaxe' : 'needTool';
+    const a=s.rooms[o.from],b=s.rooms[o.to];
+    if(obstacle==='wall'&&way(a,b)==='ladder'){
+      if(a.row>b.row&&(a.height??2)>2)return 'highCeiling';
+      if(o.step===undefined||!breakSteps(s,a,b).includes(o.step))return 'blockedStep';
+    }
     return s.hero.stamina < cost.stamina ? 'tooTired' : null;
   }
   if (o.method === 'build' && !edge!.barricade)
@@ -61,9 +73,12 @@ export function wearTool(s: GameState, tool: Item, events: GameEvent[]) {
   }
 }
 
-export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], toolId?:number) {
+export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], toolId?:number, breaker:GameState['hero']|import('./types').Group=s.hero) {
   const edge = edgeBetween(s,o.from,o.to);
-  if (o.method === 'build') {
+  if(o.method==='ladder'){
+    delete edge!.hole;
+    events.push({type:'wayBuilt',room:o.from});
+  } else if (o.method === 'build') {
     if (edge!.door?.state==='open') edge!.door.state='shut';
     if(edge!.door) delete edge!.door.attack;
     edge!.barricade = {};
@@ -85,6 +100,10 @@ export function finishEdge(s: GameState, o: EdgeOrder, events: GameEvent[], tool
     } else if (edge) delete edge.obstacle;
     else {
       const opened: Edge = {...link(s.rooms[o.from],s.rooms[o.to]),brokenThrough:true};
+      if(opened.way==='ladder'){
+        cutFloor(s,breaker,s.rooms[o.to],o.step!);
+        opened.hole=true;
+      }
       const passage = s.passages.find(p => (p.a === o.from && p.b === o.to) || (p.b === o.from && p.a === o.to));
       if (passage) {
         passage.found = opened.passage = true;

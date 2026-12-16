@@ -3,11 +3,11 @@
  * They play through the same orders a person can give, so a floor they finish is a floor
  * that can be finished by normal play.
  */
-import {width} from '../src/sim/geometry';
+import {width,way} from '../src/sim/geometry';
 import {containerCount} from '../src/sim/positions';
 import {catalogOf} from '../src/sim/catalog';
 import { giftTiers } from '../src/sim/content';
-import { campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, heroPower, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
+import { breakSteps,campOpening,edgeBetween, knownFloorItems, knowsContents, readLevel, obstacleAt, solidWall, usablePickaxe, type EdgeOrder, RULES, perception, changeIfWorn, carried, firstFit, headline, bonus, staminaLimit, advance, check, createGame, heroAtk, heroDef, heroPower, issue, maxHp, neighbours, route, type GameState, type Room } from '../src/sim';
 
 export type Policy = 'careful' | 'tool' | 'builder' | 'hands' | 'rush' | 'bold';
 
@@ -126,9 +126,19 @@ export function playerTick(s:GameState,policy:Policy,elapse=advance){
   return events;
 }
 
+const building=new WeakMap<GameState,EdgeOrder>();
 function shapeFloor(s: GameState, policy: Policy) {
   const from = s.hero.at;
-  const work = (to: number, method: string) => issue(s,{type:'edge',from,to,method}) === null;
+  const work = (to: number, method: string) => {
+    const a=s.rooms[from],b=s.rooms[to];
+    if(method!=='pickaxe'||!solidWall(s,from,to)||way(a,b)!=='ladder')
+      return issue(s,{type:'edge',from,to,method})===null;
+    if(policy==='tool'&&s.hero.supplies<=2)return false;
+    const step=breakSteps(s,a,b).sort((x,y)=>Math.abs(x-s.hero.step)-Math.abs(y-s.hero.step))[0];
+    if(step===undefined||issue(s,{type:'edge',from,to,method,step}))return false;
+    building.set(s,{type:'edge',from,to,method:'ladder'});
+    return true;
+  };
   if (policy === 'builder') {
     if (usablePickaxe(s)) for (const r of s.rooms)
       if (solidWall(s,from,r.id) && work(r.id,'pickaxe')) return true;
@@ -148,7 +158,7 @@ function frontiers(s:GameState) {
   // An open way may now extend beyond sight. Approach its visible
   // landing using the same scout or blind-entry choice as a door.
   return s.edges.flatMap(e=>{
-    if(e.kind==='wall' || e.obstacle || e.barricade) return [];
+    if(e.hole || e.kind==='wall' || e.obstacle || e.barricade) return [];
     return [[e.a,e.b],[e.b,e.a]].filter(([from,to])=>
       s.rooms[from]!.knowledge==='cleared' && s.rooms[to]!.knowledge!=='cleared' &&
       (e.door?.state==='shut' || s.rooms[to].knowledge==='unknown') && route(s,s.hero.at,from));
@@ -202,6 +212,11 @@ const returningToCamp=new WeakSet<GameState>();
 
 export function chooseCareful(s: GameState, searchRooms = true, policy: Policy = 'careful'): void {
   if(s.act.type!=='idle' && s.act.type!=='rest') return;
+  const build=building.get(s);
+  if(build){
+    building.delete(s);
+    if(edgeBetween(s,build.from,build.to)?.hole&&s.hero.supplies&&!issue(s,build))return;
+  }
   if(s.groups.some(g=>g.opening && g.hunting)) return;
   if(s.stoppedAtDoor!==undefined && operateDoor(s,policy,s.hero.at,s.stoppedAtDoor)) return;
   const h = s.hero;

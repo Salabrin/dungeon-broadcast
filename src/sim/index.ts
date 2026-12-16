@@ -1,4 +1,5 @@
 export * from './types';
+export * from './holes';
 export * from './positions';
 export * from './obstacles';
 export { methodsFor, type ObstacleKind } from './content';

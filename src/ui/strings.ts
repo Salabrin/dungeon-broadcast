@@ -110,6 +110,7 @@ export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands:
 export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
+  blockedStep:'Choose a free step.',highCeiling:'The ceiling is too high.',stunned:'Stunned.',
   nothingRunning: 'Mara is already waiting.',
   sharperSenses:'Needs sharper senses', invalidEdge:'This face cannot be opened.', wrongMethod:'That method will not open this obstacle.', needTool:'The matching tool is needed.',
   noFit:'There is no room for that footprint here.', wrongSlot:'That item does not go there.',
@@ -158,6 +159,12 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
     case 'barricadeBroken': return ['The barricade at '+roomName(e.room)+' breaks.', 'bad'];
     case 'barricadeBuilt': return ['Mara secures the barricade.', 'good'];
     case 'barricadeRemoved': return ['Mara takes the barricade down.', ''];
+    case 'wayBuilt': return ['Mara builds a ladder.', 'good'];
+    case 'fall': {
+      const who=e.kind?'The '+foeName(e.kind,c).toLowerCase():'Mara';
+      return [who+(e.damage?' loses '+e.damage+' health in the fall':' lands safely')+
+        (e.stun?' and is stunned for '+e.stun+' seconds.':'.'), e.damage?'bad':''];
+    }
     case 'edgeOpened': return ['The way is open.', 'good'];
     case 'floorDrop': case 'rustle': case 'noRoom': return null;
     case 'passage': return ['A hidden passage opens in the '+roomName(e.room)+'.','gold'];

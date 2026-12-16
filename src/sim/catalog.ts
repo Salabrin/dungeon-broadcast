@@ -132,6 +132,8 @@ export function checkCatalog(c:Catalog){
     identity(id,f,id===BOSS.kind||FOES.some(x=>x.kind===id),!!f.art&&[...FOES,BOSS].some(x=>x.kind===f.art));
     if(ids.has(id)||Object.hasOwn(c.items,id))throw Error('Duplicate id '+id);
     ids.add(id);
+    for(const key of ['flies','dropsAnyway'] as const)
+      if(f[key]!==undefined&&typeof f[key]!=='boolean')throw Error('Invalid movement rule');
     if(!['sit','patrol','hunt'].includes(f.behaviour)||typeof f.opensDoors!=='boolean')throw Error(id+' invalid behaviour or door rule');
     number(id+' minimum level',f.minLevel,1,RULES.maxLevel);
     number(id+' maximum level',f.maxLevel,f.minLevel,f===c.boss?99:RULES.maxLevel);

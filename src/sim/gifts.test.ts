@@ -1,5 +1,6 @@
 import {openDoorFloor} from '../../tests/open-doors';
 import { expect, it } from 'vitest';
+import {breakSteps} from './holes';
 import {edgeStep} from './positions';
 import { solidWall } from './obstacles';
 import { bonus, usablePickaxe } from './pack';
@@ -140,8 +141,9 @@ it.each(['remembered','empty'])('no wall spike for %s',why=>{
 });
 it('fires when work on a solid wall starts, never for a remembered question plate',()=>{
   const s=openDoorFloor(3),from=s.rooms.find(a=>s.rooms.some(b=>solidWall(s,a.id,b.id)))!.id;
-  const to=s.rooms.find(r=>solidWall(s,from,r.id))!.id,order={type:'edge',from,to,method:'pickaxe'} as const;
-  s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
+  const to=s.rooms.find(r=>solidWall(s,from,r.id))!.id,step=breakSteps(s,s.rooms[from],s.rooms[to])[0];
+  const order={type:'edge',from,to,step,method:'pickaxe'} as const;
+  s.hero.at=from;s.hero.step=step??edgeStep(s.rooms[from],s.rooms[to]);const g=s.groups[0]!;s.groups=[g];g.at=to;g.behaviour='sit';
   issue(s,{type:'pickUp',item:grant(s,'pickaxe').id});
   const known=reload(s);Object.assign(known.rooms[to]!.memory,{present:true,foes:g.foes,lo:0,hi:0});
   expect(issue(known,order)).toBeNull();expect(known.viewers.changes).toHaveLength(0);

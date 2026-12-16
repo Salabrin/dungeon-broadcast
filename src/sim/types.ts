@@ -7,6 +7,7 @@ export type RoomId = number;
 export type Knowledge = 'unknown' | 'detected' | 'scouted' | 'cleared';
 
 export interface Foe {
+  stunnedUntil?:number;
   step?: number;
   kind: string;
   level: number;
@@ -18,13 +19,15 @@ export interface Foe {
 
 
 export interface Group {
+  fallen?:true;
+  excursion?:{origin:number};
   notice?:number;
   noticed?:boolean;
   lostAt?:number;
   returning?:boolean;
   lastStep?:number;
   lastLadder?:{to:number;rung:number};
-  ladder?:{to:number;rung:number};
+  ladder?:{to:number;rung:number;airborne?:true};
   engaged?:boolean;
   retreating?:boolean;
   payout?:{gap:number;boss:boolean;blind:boolean};
@@ -65,6 +68,8 @@ export interface Container {
   spot:number; drawing:import('./roomTypes').Spot['drawing']; holds?:Hidden;
 }
 export interface Room {
+  // Local step of a player-made opening, keyed by the room across it.
+  landings?:Record<number,number>;
   containers:Container[];
   height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
@@ -119,6 +124,8 @@ export interface BarrierAttack { started?:number; hunter:RoomId; from:RoomId; re
 export interface Door { state:'open'|'shut'|'broken'; hp:number; attack?:BarrierAttack }
 
 export interface Edge {
+  // Vertical connection without rungs. It becomes walkable only after building.
+  hole?:true;
   way?:import('./geometry').Way;
   door?: Door;
   /** Display history. Absent on built passages and on saves from before P1.3. */
@@ -133,7 +140,7 @@ export interface Edge {
 
 export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
-export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; unreadGroup?:number };
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; step?:number; unreadGroup?:number };
 
 export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number; toolId?:number }
 
@@ -176,6 +183,7 @@ export type ItemOrder =
   | {type:'merge'; item:number; target:number};
 
 export interface Hero {
+  stunnedUntil?:number;
   stride?: {to:number; fraction:number; travelled:number; across?:RoomId};
   ladder?: { to:RoomId; rung:number; travelled:number };
   step:number;
@@ -245,6 +253,7 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'blockedStep' | 'highCeiling' | 'stunned'
   | 'nothingRunning'
   | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
@@ -254,6 +263,8 @@ export type Refusal =
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
+  | {type:'fall';room:number;kind?:string;damage:number;stun:number}
+  | {type:'wayBuilt';room:number}
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
   | { type: 'fightWon'; room:RoomId; payout?:Group['payout'] }
   | { type:'alert'|'coming'|'lost'; kind:string }

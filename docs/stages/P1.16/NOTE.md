@@ -149,7 +149,26 @@ Enemies that break walls. Flight for Mara. A flyer out of reach over her head in
 
 ## Results
 
-(The builder writes here.)
+### Part one
+
+Started from 25fd39c with the corrected brief from d80a97d. Save version 19 stores the two local landings, bare opening, work, flight, patrol detour and stun. Side ways and generated ladders keep their original geometry. The two old wall test setups now give a free step for a vertical order. All their assertions and the movement limits stand.
+
+Each cell gives finishes, mean minutes and total knockouts on seeds 1–30. The last column compares complete floor lines with the starting commit. Rush includes the full 240 minutes on unfinished floors.
+
+| Player | 25fd39c | Stand-in | Bat trial | Combined | Lines changed |
+|---|---|---|---|---|---:|
+| careful | 30/30 · 12.7 · 1 | same | 30/30 · 12.7 · 1 | 30/30 · 12.7 · 1 | 11 |
+| hands | 30/30 · 11.8 · 3 | same | 30/30 · 11.8 · 3 | 30/30 · 11.8 · 3 | 15 |
+| tool | 30/30 · 13.6 · 1 | 30/30 · 14.0 · 1 | 30/30 · 13.5 · 1 | 30/30 · 13.6 · 4 | 22 |
+| builder | 30/30 · 26.9 · 10 | 30/30 · 27.7 · 6 | 30/30 · 27.3 · 7 | 30/30 · 27.2 · 5 | 25 |
+| bold | 30/30 · 9.1 · 7 | same | 30/30 · 9.3 · 11 | 30/30 · 9.3 · 11 | 11 |
+| rush | 8/30 · 178.0 · 4942 | — | — | 8/30 · 178.0 · 5087 | 8 |
+
+Combined changed 92/180 lines. The separate trials changed 33 and 68. The generated census (npm run floors) was byte-identical, SHA-256 a15a93c7bfac20dc10e335c0b8834455a636b1847f4d99c4fb5b8107241c15e4.
+
+The first whole run caught a 16-step crossing in one tick on seed 10 at 403 seconds, from room 10 to room 9. Enemies now travel one vertical step per tick until landing. It also caught a copied rat rejected by the text exchange. The two movement fields now round-trip in catalog text.
+
+npm test passed 548/548 in 40 files, including 23 new hole tests. All five gate policies passed the original limits. A second pass through play with event and edge counts on all tool and builder seeds found 21 tool holes and 20 completed ladders. On seed 14 the tool player began its ladder from room 10 to 11 at 326 seconds. A fight interrupted it at 333. Builder made 34 holes and finished 13 ladders. Bats used holes 13 times on builder floors. Neither policy dropped. There were no grounded enemy falls on those runs, so the dedicated encounters matter.
 
 ## Deliver
 

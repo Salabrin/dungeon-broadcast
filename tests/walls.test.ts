@@ -1,6 +1,6 @@
 import {fixedFloor as createGame} from './fixed-floor';
 import { expect, it } from 'vitest';
-import { edgeStep, advance,  edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
+import { breakSteps, edgeStep, advance,  edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
   type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 
@@ -11,8 +11,9 @@ function equip(s: GameState) {
 }
 // These tests time the work itself, starting at the relevant face.
 const work = (s: GameState, to: number, method: string) => {
-  s.hero.step=edgeStep(s.rooms[s.hero.at],s.rooms[to]);
-  return issue(s,{type:'edge',from:s.hero.at,to,method});
+  const from=s.hero.at,step=solidWall(s,from,to)?breakSteps(s,s.rooms[from],s.rooms[to])[0]:undefined;
+  s.hero.step=step??edgeStep(s.rooms[from],s.rooms[to]);
+  return issue(s,{type:'edge',from,to,method,step});
 };
 
 it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either side using %s', (method,time,cost) => {

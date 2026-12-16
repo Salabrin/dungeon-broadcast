@@ -1,6 +1,7 @@
+import {fallCost,flies} from './holes';
 import {lootRows} from './deal';
 import {draw} from './weighted';
-import {center,climb,width,link} from './geometry';
+import {center,climb,width,link,way} from './geometry';
 import { containerCount, edgeStep, nextStride, placeGroup, walkDistance } from './positions';
 import { createGifts, openCrate, releaseCrates } from './gifts';
 import { wallSpike, createViewers, resetQuiet, onRetreat, updateViewers } from './viewers';
@@ -141,7 +142,10 @@ function destination(s:GameState,o:Order):Destination|null {
       return path && neighbours(s,o.through,false,true).some(n=>n.room.id===room) ? {path:[...path,room],step,after} : null;
     }
   } else if(o.type==='edge') {
-    room=o.from; step=edgeStep(s.rooms[room]!,s.rooms[o.to]!); after=o;
+    room=o.from;
+    const a=s.rooms[room],b=s.rooms[o.to];
+    step=o.method==='pickaxe'&&obstacleAt(s,room,o.to)==='wall'&&way(a,b)==='ladder'?o.step!:edgeStep(a,b);
+    after=o;
     if(isUpperHatch(s,room,o.to)) top=o.to;
     if(o.method==='open' && o.unreadGroup===undefined) {
       const group=groupAt(s,o.to);
@@ -174,7 +178,7 @@ function destination(s:GameState,o:Order):Destination|null {
 }
 export function isUpperHatch(s:GameState,from:number,to:number) {
   const e=edgeBetween(s,from,to);
-  return e?.kind==='ladder' && !e.obstacle && s.rooms[to].row<s.rooms[from].row;
+  return e?.kind==='ladder' && !e.hole && !e.obstacle && s.rooms[to].row<s.rooms[from].row;
 }
 export function atTop(s:GameState,to:number) {
   return s.hero.ladder?.to===to && Math.abs(s.hero.ladder.rung-(climb(s.rooms[s.hero.at],s.rooms[to])-1))<1e-8;
@@ -198,6 +202,8 @@ export function campOpening(s:GameState,room:Room,step:number) {
 export function check(s: GameState, order: Order): Refusal | null {
   if (s.won && order.type!=='openCrate') return 'won';
   if (s.act.type==='ko') return 'knockedOut';
+  if(stunned(s,s.hero)) return 'stunned';
+  if(s.act.type==='work'&&s.act.order.method==='drop')return 'committed';
   // The existing fight retains its belt drink and in-progress dismantling rules.
   const toggle=order.type==='edge' && (order.method==='open' || order.method==='close');
   if(toggle && (fighting(s) || groupAt(s,s.hero.at))) {
@@ -347,7 +353,7 @@ function applyOrder(s:GameState,order:Order,events:GameEvent[]) {
     const obstacle = obstacleAt(s,order.from,order.to);
     if (obstacle === 'wall' || obstacle === 'cracked') wallSpike(s,events,order.from,order.to);
     if (obstacle) hearExcavation(s,events);
-    if (order.method === 'build') s.hero.supplies -= RULES.barricadeCost;
+    if (order.method === 'build'||order.method==='ladder') s.hero.supplies -= RULES.barricadeCost;
     const work: EdgeWork = {type:'work',order:{...order},duration:cost.time,t:0,
       ...(order.method==='pickaxe' ? {toolId:usablePickaxe(s)!.id} : {})};
     if (s.act.type === 'fight') s.act.removal = work;
@@ -479,7 +485,7 @@ function walkCost(s:GameState,units:number,events:GameEvent[]) {
 function stepWork(s: GameState, work: EdgeWork, dt: number, events: GameEvent[]) {
   work.t += dt;
   if (work.t + 1e-9 < work.duration) return false;
-  finishEdge(s,work.order,events,work.toolId);
+  finishEdge(s,work.order,events,work.toolId,s.hero);
   refreshDirections(s);
   observe(s);
   return true;
@@ -515,7 +521,7 @@ function leaveFight(s:GameState,ko=false) {
       } else g.returning=true;
       g.due=s.time+(ko?(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime):RULES.chaseStep);
     }
-    delete g.payout; delete g.engaged; resetChase(g);
+    delete g.payout; delete g.engaged; delete g.excursion; resetChase(g);
   }
   if(ko) {
     delete s.swing;
@@ -527,8 +533,12 @@ function leaveFight(s:GameState,ko=false) {
   observe(s);
 }
 
+function stunned(s:GameState,actor:GameState['hero']|Group['foes'][number]){
+  return (actor.stunnedUntil??0)>s.time+1e-8;
+}
+
 function onLadder(s:GameState,actor:GameState['hero']|Group) {
-  return !!actor.ladder && edgeBetween(s,actor.at,actor.ladder.to)?.way!=='stairs';
+  return !!actor.ladder && ('foes' in actor||!flies(s,actor)) && edgeBetween(s,actor.at,actor.ladder.to)?.way!=='stairs';
 }
 
 // Contact does not freeze Mara on a rung. Keep the travel direction,
@@ -552,7 +562,7 @@ function finishClimb(s:GameState,back:boolean,dt:number,events:GameEvent[]) {
 }
 
 function startEngagement(s:GameState,group:Group,blind:boolean,events:GameEvent[],incoming=false) {
-  if(group.engaged || s.act.type==='ko') return;
+  if(group.engaged || group.ladder?.airborne || s.act.type==='ko') return;
   const alive=group.foes.filter(f=>f.hp>0);
   if(!alive.length) return;
   const opening=group.opening;
@@ -589,7 +599,23 @@ function tick(s: GameState, dt: number, events: GameEvent[]): void {
     if(g) enlist(s,g,!!s.viewers.fight?.blind);
   }
   const before=s.act;
-  for(const g of moveGroups(s,events)) startEngagement(s,g,!!g.blindEntry,events,true);
+  const contacts=moveGroups(s,events);
+  for(const g of s.groups.filter(g=>g.fallen)){
+    delete g.fallen;
+    s.groups.splice(s.groups.indexOf(g),1);
+    const landing=s.rooms[g.at],step=g.foes[0].step;
+    gainXp(s,g.foes.reduce((sum,f)=>sum+f.xp,0),events);
+    events.push({type:'fightWon',room:g.at,payout:g.payout});
+    dropLoot(s,s.rooms[g.home],events,undefined,step,g.at);
+    if(!groupAt(s,g.at)&&landing.id===h.at)clearRoom(s,landing,events,false,0,step);
+    observe(s);
+  }
+  if(before.type==='work'&&before.order.method==='drop'){
+    before.t+=dt;
+    if(before.t+1e-9>=before.duration)landHero(s,before.order.to,events);
+    return;
+  }
+  for(const g of contacts)startEngagement(s,g,!!g.blindEntry,events,true);
   if(before!==s.act) return;
 
   const act = s.act;
@@ -767,7 +793,7 @@ const swing = (s: GameState): number => 0.8 + next(s.rng) * 0.4;
 function fightRound(s: GameState, events: GameEvent[]): void {
   if(s.act.type!=='fight') return;
   const h=s.hero, act=s.act;
-  if(onLadder(s,h)) {enemyStrike(s,events);return;}
+  if(stunned(s,h)||onLadder(s,h)) {enemyStrike(s,events);return;}
   const living=participants(s).flatMap(group=>group.foes.map((foe,index)=>({group,foe,index}))).filter(t=>t.foe.hp>0);
   const current=living.find(t=>t.group.home===act.target?.home && t.index===act.target.index);
   if(!living.length) return;
@@ -802,24 +828,45 @@ function fightRound(s: GameState, events: GameEvent[]): void {
 function enemyStrike(s: GameState, events: GameEvent[], first?:Group): void {
   const h=s.hero;
   let taken=0;
-  for(const g of participants(s)) if((!first || first===g) && !onLadder(s,g)) for(const foe of g.foes)
-    if(foe.hp>0 && (!onLadder(s,h) || lineDistance(s,g,foe)<=RULES.engage))
+  for(const g of participants(s)) if(!first || first===g) for(const foe of g.foes)
+    if(foe.hp>0 && !stunned(s,foe) && (!onLadder(s,g)||flies(s,foe)) && (!onLadder(s,h) || lineDistance(s,g,foe)<=RULES.engage))
     taken+=Math.max(1,Math.round((foe.atk-heroDef(s))*swing(s)));
   if(taken) {
     h.hp=Math.max(0,h.hp-taken);
     events.push({type:'hurt',dmg:taken});
   }
-  if(h.hp===0) {
-    leaveFight(s,true);
-    s.stats.knockouts++;
-    s.act={type:'ko',t:0};
-    events.push({type:'ko'});
-  }
+  if(h.hp===0)knockOut(s,events);
 }
 
-function dropLoot(s:GameState,room:Room,events:GameEvent[],index?:number,step?:number) {
+function knockOut(s:GameState,events:GameEvent[]){
+  leaveFight(s,true);
+  delete s.hero.stunnedUntil;
+  s.stats.knockouts++;
+  s.act={type:'ko',t:0};
+  events.push({type:'ko'});
+}
+
+function landHero(s:GameState,to:number,events:GameEvent[]){
+  const h=s.hero,room=s.rooms[to],group=groupAt(s,to);
+  const {damage,stun}=fallCost(room.height??2,maxHp(h.level,s.catalog),flies(s,h));
+  for(const g of s.groups)if(g.at===h.at)delete g.blindEntry;
+  h.step=edgeStep(room,s.rooms[h.at]);h.at=to;room.stoodAt|=1<<h.step;
+  s.act={type:'idle'};
+  if(group&&!group.estimate)group.blindEntry=true;
+  arrive(s,room,events);
+  events.push({type:'fall',room:to,damage,stun});
+  h.hp=Math.max(0,h.hp-damage);
+  if(!h.hp){knockOut(s,events);return;}
+  if(stun)h.stunnedUntil=s.time+stun;
+  if(!group)clearRoom(s,room,events);
+  for(const g of s.groups)if(!g.engaged&&!g.retreating&&inReach(s,g)<=RULES.engage)
+    startEngagement(s,g,!!g.blindEntry,events);
+}
+
+function dropLoot(s:GameState,room:Room,events:GameEvent[],index?:number,step?:number,at=s.hero.at) {
   for(const def of room.loot) {
     const item=grant(s,def,events);
+    item.place={type:'floor',room:at};
     item.step=step ?? s.hero.step;
     item.source=index===undefined?{kind:'feet'}:{kind:'foe',index};
   }

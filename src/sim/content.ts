@@ -77,6 +77,8 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries(
 );
 
 export interface FoeDef {
+  flies?:boolean;
+  dropsAnyway?:boolean;
   drops?:string;
   name?:string;
   art?:string;
@@ -92,13 +94,13 @@ export interface FoeDef {
 }
 
 export const FOES: FoeDef[] = [
-  { kind: 'rat', reach:8, opensDoors:false, difficulty: 1, behaviour: 'patrol', minLevel: 1, maxLevel: 2, hp: 0.8, atk: 0.8 },
+  { kind: 'rat', dropsAnyway:true, reach:8, opensDoors:false, difficulty: 1, behaviour: 'patrol', minLevel: 1, maxLevel: 2, hp: 0.8, atk: 0.8 },
   { kind: 'squatter', reach:16, opensDoors:true, difficulty: 1, behaviour: 'sit', minLevel: 1, maxLevel: 3, hp: 1, atk: 1 },
-  { kind: 'bat', reach:24, opensDoors:false, difficulty: 2, behaviour: 'patrol', minLevel: 2, maxLevel: 4, hp: 0.7, atk: 1.2 },
+  { kind: 'bat', flies:true, reach:24, opensDoors:false, difficulty: 2, behaviour: 'patrol', minLevel: 2, maxLevel: 4, hp: 0.7, atk: 1.2 },
   { kind: 'slime', reach:0, opensDoors:false, difficulty: 2, behaviour: 'sit', minLevel: 2, maxLevel: 5, hp: 1.5, atk: 0.7 },
   { kind: 'armour', reach:8, opensDoors:true, difficulty: 3, behaviour: 'sit', minLevel: 3, maxLevel: 6, hp: 1.4, atk: 1 },
   { kind: 'imp', reach:24, opensDoors:true, difficulty: 4, behaviour: 'hunt', minLevel: 4, maxLevel: 7, hp: 0.9, atk: 1.3 },
-  { kind: 'hound', reach:32, opensDoors:false, difficulty: 4, behaviour: 'hunt', minLevel: 5, maxLevel: 8, hp: 1.1, atk: 1.2 },
+  { kind: 'hound', dropsAnyway:true, reach:32, opensDoors:false, difficulty: 4, behaviour: 'hunt', minLevel: 5, maxLevel: 8, hp: 1.1, atk: 1.2 },
   { kind: 'warden', reach:16, opensDoors:true, difficulty: 5, behaviour: 'sit', minLevel: 6, maxLevel: 8, hp: 1.6, atk: 1.1 },
 ];
 export const BOSS: FoeDef = { kind: 'gatekeeper', reach:0, opensDoors:true, difficulty: 5, behaviour: 'sit', minLevel: 1, maxLevel: 99, hp: 2.4, atk: 1.15 };
