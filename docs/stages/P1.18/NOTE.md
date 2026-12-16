@@ -73,7 +73,17 @@ Drawing a patrol's round as a line. A switch that makes enemies ignore Mara. Spe
 
 ## Results
 
-(The builder writes here.)
+Built on `stage/p1.18-watch` from `dced4aa` plus the docs-only main merge `2929d6b`. Tested footer `a3144f9 (2026-12-16 19:35 UTC)`. Awaiting planner review and director play.
+
+- All eight assumptions held. F and V switch independently, Home fits, arrows and WASD pan at a constant screen speed. Free bounds let Find Mara centre her even at the edge. With Reveal ticked, tuned play starts fitted with Fog off and Free on. Unticked starts with the defaults. Leaving restores both normal switches. Neither switch persists.
+- `display()` groups living foes and spans their actual levels. Its new test failed first, then passed with counts 2 and 1, levels 2–9, dead foes excluded and input unchanged. Baseline 568/569 on the first run (workbench generator probe timed out at 5 s), 9/9 in that file alone. Final `npm test` with two workers passed 570/570 in 41 files. No existing assertion or timeout changed.
+- No `src/sim` changes. Ordered comparison and SHA-256 matched both logs under `artifacts/p118/` byte for byte. Bot 30 matched 215 lines, 30/30 finishes for five policies and 8/30 for Rush. Floors matched 198 lines over 200 seeds, 18 rebuilds, zero emergency floors.
+- Production and `VITE_WORKBENCH=0` builds passed. Scanned the latter's JS, CSS and HTML and tried all shortcuts in Chrome. No controls, watch copy or camera response. Docs check passed.
+- `npm run shot` passed all 28 suites on Chrome with the RTX 3080. 967 PNGs, 1.00× clock in every suite, no console errors, warnings or readback diagnostics. Local index `artifacts/p118/shots.csv`.
+- Read all 14 `p118-watch` PNGs at 1440×900 and 390×844, including Pickaxe. On seed 13, five groups had moved at 40 and 160 game seconds at 4×. A new plate appeared in the empty shaft. At 143 seconds two patrols had separate figures and plates in room 4. Holding Right at both zooms panned about 235 px in 0.3 s and stopped on release. Clicking step 11 returned the normal camera about 226 px in two seconds and moved the free camera 0 px. Find centred once.
+- Fog restored an identical paused PNG and known rooms. A distant click and hover gave no order or name. The panel and visible containers stayed unchanged. Extra paired runs matched serialized state after 160 s. Checked normal and tuned reload, normal save isolation and key guards in pack, workbench and gift opening.
+- Fixed an 11 px canvas resize from the tuned footer before fitting. During capture setup, matched keyboard focus for the PNG comparison, checked the disabled Camp control through its tooltip wrapper, and used step 11 because step 10 hits the normal camera bound. Chrome required an isolated profile outside the sandbox.
+- Whole-floor plates are small. Zoom in for levels. Crowding and repeated rat notices remain visible. No changes to enemy behaviour, hidden finds, speed, gestures or prior review findings. No publication, merge to main or PR.
 
 ## Deliver
 

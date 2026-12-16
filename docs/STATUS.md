@@ -31,7 +31,7 @@ Watch a doorway: patrols and hunters now walk through rooms others are in. With 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; [P1.18](stages/P1.18/NOTE.md), a watch tool, is briefed; his review of P1.6 to P1.17 is next. Then locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- [Workbench](reference/PLAN-2026-12-13-workbench.md) and [P1.18 watch](stages/P1.18/NOTE.md) built on branch. P1.6–18 await play. Then locks, keys and [reach](stages/P1.5/PLAY-2.md). Hunch research later.
 
 ## Waiting on the director
 
