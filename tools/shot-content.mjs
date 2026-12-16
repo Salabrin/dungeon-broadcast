@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p112-content',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(121));
@@ -123,6 +123,15 @@ await capture('p112-content',18,{v:15,state:createGame(1)},async({open,folder,su
     assert.match(await text('#editing'),/Tunnel rat · shared/);
     assert.equal(await text('#inspection h2'),'Tunnel rat');
     await shot('enemy');
+    const fly='[data-field="flies"]',drop='[data-field="dropsAnyway"]';
+    assert.equal(await value(drop),'true');
+    await click(fly);await ready();
+    assert.equal(await p.$eval(drop,e=>e.disabled),true);
+    await shot('flies',fly);
+    await click(fly);await ready();
+    assert.equal(await p.$eval(drop,e=>e.disabled),false);
+    await p.select(drop,'false');await frames(p);await ready();assert.equal(await value(drop),'false');
+    await p.select(drop,'true');await frames(p);await ready();
     await type(num('hp'),1.25);await ready();
     assert.equal(await text('.stats strong'),'24');
     await shot('enemy-draft');

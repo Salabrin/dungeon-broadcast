@@ -37,13 +37,26 @@ export function uniqueName(types:FloorType[],name:string){
 const key='floor-workbench-v4';
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 
+// Catalog v4 stores predate flight. Restore the initial on values, including
+// on copies, without overwriting an explicit off or changing the source.
+function storedCatalog(data:Parameters<typeof upgrade>[0]){
+  const c=upgrade(data);
+  const foes=c.foes.map(f=>{
+    const kind=f.art??f.kind;
+    if(kind==='bat'&&f.flies===undefined)return {...f,flies:true};
+    if((kind==='rat'||kind==='hound')&&f.dropsAnyway===undefined)return {...f,dropsAnyway:true};
+    return f;
+  });
+  return {...c,foes};
+}
+
 // One atomic write. Only recovery contains unsaved edits. Earlier stores stay intact.
 export function library(storage:StoragePort) {
   let book:Book={types:[standard()],active:0,saved:gameCatalog,draft:gameCatalog},problem='',next=1,nextId=1;
   try {
     const data=JSON.parse(storage.getItem(key)??storage.getItem('floor-workbench-v3')??storage.getItem('floor-workbench-v2')??'null');
     if(data) {
-      const saved=upgrade(data.content??gameCatalog),draft=upgrade(data.contentRecovery??saved);
+      const saved=storedCatalog(data.content??gameCatalog),draft=storedCatalog(data.contentRecovery??saved);
       checkCatalog(saved);
       const types:FloorType[]=data.saved.map((s:FloorType)=>read(s,s.id,s.changes,saved));
       if(types[0]?.id!==0 || types.some(f=>!Number.isSafeInteger(f.id)) ||

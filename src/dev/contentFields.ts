@@ -40,6 +40,8 @@ export function fields(c:Catalog,s:Sheet){
     add('reach','Reach · steps',f.reach,0,64);
     add('opensDoors',t.doors,f.opensDoors);
     add('difficulty',t.difficulty,f.difficulty,0,20);
+    add('flies',t.flies,!!f.flies);
+    add('dropsAnyway',t.harmfulDrop,!!f.dropsAnyway);
     return rows;
   }
   const item=c.items[s.key];

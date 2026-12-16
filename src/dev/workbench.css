@@ -325,3 +325,6 @@
 #workbench .setting:has([data-id="budget.carried"],[data-id="budget.sparePickaxe"]) .setting-title{white-space:nowrap}
 #workbench .setting:has([data-id="budget.carried"],[data-id="budget.sparePickaxe"]) small{display:inline}
 #workbench #boxTotal{display:block;color:var(--blue);font-size:13px;padding:8px 0}
+
+#workbench .thingFields label:has([data-field="dropsAnyway"]:disabled){color:var(--muted);opacity:.67}
+#workbench .thingFields [data-field="flies"]{width:18px;height:18px;accent-color:var(--gold)}

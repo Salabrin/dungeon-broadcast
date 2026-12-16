@@ -147,7 +147,7 @@ export const editor={
   range:'The minimum cannot exceed the maximum.',fit:'This room type fits no building.',weight:'At least one eligible weight must be positive.',
   raw:'Share of weights before placement rules',share:'of floors',per:'per floor',recount:'Counting',levels:'Levels',
   frequency:'Frequency',deadEnd:'Dead end',fixed:'Placed by rules',hero:'Mara',hp:'Health',atk:'Attack',xp:'Experience',stamina:'Stamina',next:'Next level',reach:'Reach',difficulty:'Difficulty',
-  doors:'Opens doors',def:'Defence',sight:'Sight',slot:'Slot',tier:'Tier',uses:'Uses',hands:'Hands',cells:'Pack cells',
+  doors:'Opens doors',flies:'Flies',harmfulDrop:'At a drop that would hurt it',avoid:'Avoids it',drop:'Drops anyway',def:'Defence',sight:'Sight',slot:'Slot',tier:'Tier',uses:'Uses',hands:'Hands',cells:'Pack cells',
   behaviour:'Movement',group:'In a pair',base:'Alone',choice:'Select a level',restore:'Restores',count:'Room count',
   health:'Health',tonic:'Stamina',added:'Created',yes:'Yes',no:'No',gameFloor:'Game floor',branches:'Floor types',
   findHint:'Budget finds · 🎒 carried · ↓ lying · 🔒 sealed · 🔍 hidden extras',dismiss:'Dismiss',width:'Width',height:'Height',depth:'Depth',distance:'From start',

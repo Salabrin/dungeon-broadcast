@@ -17,17 +17,19 @@ import {finds,type Floor} from './diagram';
 import {editor as t} from './words';
 
 const options=(list:string[],value:string,label=(k:string)=>k)=>list.map(k=>`<option ${k===value?'selected':''} value="${esc(k)}">${esc(label(k))}</option>`).join('');
-function control(f:Field,dirty:boolean,c:Library['live']){
+function control(f:Field,dirty:boolean,c:Library['live'],flying=false){
   const {key,label,value,lo,hi,step}=f;
   const props=`data-field="${key}" aria-label="${label}"`;
   const bounds=`min="${lo}" max="${hi}" step="${step}" value="${value}"`;
   const number=`<input type="number" ${props} ${bounds}>`;
   const mark=dirty?'modified':'';
-  const widget=f.options?`<select ${props}>${options(f.options,String(value),f.key==='weapon'?k=>itemName(k,c):undefined)}</select>`:
+  const widget=key==='flies'?`<input type="checkbox" ${props} ${value?'checked':''}>`:
+    key==='dropsAnyway'?`<select ${props} ${flying?'disabled':''}>${options(['false','true'],String(value),k=>k==='true'?t.drop:t.avoid)}</select>`:
+    f.options?`<select ${props}>${options(f.options,String(value),f.key==='weapon'?k=>itemName(k,c):undefined)}</select>`:
     typeof value==='boolean'?`<button ${props} role="switch" aria-checked="${value}">${value?'Yes':'No'}</button>`:
     f.slider?`<input type="range" ${props} ${bounds}>${number}`:
     `<span><button aria-label="Decrease ${label}" data-field="${key}" data-step="-1">−</button>${number}<button aria-label="Increase ${label}" data-field="${key}" data-step="1">+</button></span>`;
-  return `<label class="${mark} ${f.slider||key==='weapon'?'thingWide':''}">${label}${widget}</label>`;
+  return `<label class="${mark} ${f.slider||key==='weapon'||key==='dropsAnyway'?'thingWide':''}">${label}${widget}</label>`;
 }
 const stat=(label:string,value:number|string)=>`<div><small>${esc(label)}</small><strong>${esc(String(value))}</strong></div>`;
 function shapeGrid(shape:Cell[],problem:string){
@@ -77,7 +79,7 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
           <div class="levels">${bounds.map(r=>`<input type="range" aria-label="${r.label} level" data-field="${r.key}" min="1" max="${limit}" value="${r.value}">`).join('')}</div>
           <div class="thingFields">${bounds.map(r=>control(r,dirty.includes(r.key),c)).join('')}</div></div>`;
       }
-      return control(f,dirty.includes(f.key),c);
+      return control(f,dirty.includes(f.key),c,foe?.flies);
     }).join('');
     const markup=`<div class="thingHead">${art?'<div class="portrait">'+art+'</div>':''}<h2>${esc(title(c,s))}</h2><button data-close>${t.close}</button></div>
       ${item&&!canCopy(c,s)?'<small>Fixed find · no gear tier for a copy</small>':''}
@@ -124,7 +126,8 @@ export function contentSheet(book:Library,host:HTMLElement,change:(fn:()=>void)=
       const f=[...rows,...skill].find(r=>r.key===el.dataset.field)!;
       if(el instanceof HTMLButtonElement)el.onclick=()=>update({[f.key]:typeof f.value==='boolean'?!f.value:Number((Number(f.value)+f.step*Number(el.dataset.step)).toFixed(6))});
       else el.onchange=()=>{
-        const value=el instanceof HTMLInputElement?el.valueAsNumber:el.value;
+        const value=el instanceof HTMLInputElement?(el.type==='checkbox'?el.checked:el.valueAsNumber):
+          f.key==='dropsAnyway'?el.value==='true':el.value;
         update({[f.key]:value,...(f.key==='slot'&&value==='weapon'?{hands:item.hands??1}:{})});
       };
       if(el instanceof HTMLInputElement)el.onkeydown=ev=>{if(ev.key==='Enter')el.blur();};

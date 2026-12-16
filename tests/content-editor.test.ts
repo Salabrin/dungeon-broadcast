@@ -68,7 +68,7 @@ import {seesSteps} from '../src/sim/sight';
 import {readLevel} from '../src/sim/living';
 it('uses every enemy line in generation, reading and pursuit',()=>{
   const {book}=setup(),rat=ref(2,'rat');
-  const edits={hp:1.25,atk:2,behaviour:'hunt',reach:31,difficulty:20,opensDoors:true,minLevel:2,maxLevel:4};
+  const edits={hp:1.25,atk:2,behaviour:'hunt',reach:31,difficulty:20,opensDoors:true,flies:true,dropsAnyway:false,minLevel:2,maxLevel:4};
   expect(fields(book.live,rat).map(f=>f.key).sort()).toEqual(Object.keys(edits).sort());
   book.editThing(rat,edits);
   const row=apply({},book.live).data.fill.enemy[0];
@@ -247,4 +247,24 @@ it('refuses values above the new field ranges or between steps without publishin
     expect(()=>book.editThing(s,patch)).toThrow('in steps of');
     expect(book.live).toBe(live);expect(book.unsaved).toBe(0);
   }
+});
+
+it('restores movement on old sheets and keeps explicit edits in saved text and tuned play',()=>{
+  const old=structuredClone(gameCatalog);
+  for(const f of old.foes){delete f.flies;delete f.dropsAnyway;}
+  let raw=JSON.stringify({content:old,saved:[setup().book.current()],active:0});
+  const load=()=>library({getItem:()=>raw,setItem:(_,v)=>{raw=v;}});
+  const book=load(),bat=ref(2,'bat');
+  expect(book.content.foes.filter(f=>f.flies).map(f=>f.kind)).toEqual(['bat']);
+  expect(book.content.foes.filter(f=>f.dropsAnyway).map(f=>f.kind)).toEqual(['rat','hound']);
+  expect(()=>book.editThing(bat,{flies:1})).toThrow();
+  book.editThing(bat,{flies:false,dropsAnyway:true});
+  expect(encode(book.current(),'test',book.content)).not.toContain('catalog.foes.bat.flies');
+  book.saveThing(bat);
+  const saved=load().content;
+  expect(saved.foes.find(f=>f.kind==='bat')).toMatchObject({flies:false,dropsAnyway:true});
+  const other=setup().book;
+  other.importType('Landed',decode(encode(book.current(),'test',saved)));
+  const tuned=start(6,{name:'Landed',changes:{},catalog:other.live,reveal:false});
+  expect(tuned.catalog!.foes.find(f=>f.kind==='bat')).toMatchObject({flies:false,dropsAnyway:true});
 });
