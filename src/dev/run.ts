@@ -1,5 +1,5 @@
 import {gameCatalog,snapshot,type Catalog} from '../sim/catalog';
-import {createGame,type GameState} from '../sim';
+import {createGame,groupsAt,type GameState} from '../sim';
 import {SAVE_VERSION} from '../saveVersion';
 import {apply} from './tuning';
 import type {Preset} from './exchange';
@@ -30,16 +30,20 @@ export function restore():{run:Run;state:GameState}|undefined {
 }
 export function store(run:Run|undefined,state:GameState) {
   try {
-    if(run) sessionStorage.setItem(key,JSON.stringify({run:{...run,catalog:undefined},state,version:SAVE_VERSION}));
+    if(run) sessionStorage.setItem(key,JSON.stringify({run:{...run,catalog:undefined,reveal:undefined},state,version:SAVE_VERSION}));
     else sessionStorage.removeItem(key);
   } catch { /* A storage-disabled tab can still play in memory. */ }
 }
 export function display(state:GameState):GameState {
   return {...state,rooms:state.rooms.map(r=>{
-    const foes=state.groups.filter(g=>g.at===r.id).flatMap(g=>g.foes.filter(f=>f.hp>0));
+    const parties=groupsAt(state,r.id);
+    const foes=parties.flatMap(g=>g.foes.filter(f=>f.hp>0));
+    const groups=parties.map(({home,from,behaviour,foes})=>({home,from,behaviour,count:foes.filter(f=>f.hp>0).length}));
+    const levels=foes.map(f=>f.level);
     const first=foes[0];
     return {...r,knowledge:r.knowledge==='unknown'?'scouted':r.knowledge,
-      memory:{foes,present:!!first,kind:first?.kind??'',count:foes.length,lo:first?.level??0,hi:first?.level??0},
+      memory:{foes,groups,present:!!first,kind:first?.kind??'',count:foes.length,
+        lo:first?Math.min(...levels):0,hi:first?Math.max(...levels):0},
       scouted:true,inSight:true,wallKnown:true,visible:true};
   })};
 }

@@ -126,3 +126,25 @@ it('plays the chosen seed and tables, revealing only a view copy',async()=>{
   expect(state).toEqual(before);
   expect(state.rooms.some(r=>!r.inSight)).toBe(true);
 });
+
+it('draws every living party and its full level range without changing the run',async()=>{
+  const {display}=await import('../src/dev/run');
+  const {createGame}=await import('../src/sim');
+  const state=createGame(13);
+  const [a,b,dead]=state.groups;
+  state.groups=[a,b,dead];
+  b.at=dead.at=a.at;
+  const foe=a.foes[0];
+  a.foes=[{...foe,level:5},{...foe,level:2}];
+  b.foes=[{...foe,level:9},{...foe,level:11,hp:0}];
+  dead.foes=[{...foe,level:1,hp:0}];
+  const before=structuredClone(state);
+  const view=display(state);
+  expect(view.rooms[a.at].memory).toMatchObject({
+    present:true,count:3,lo:2,hi:9,
+    groups:[{home:a.home,from:a.from,behaviour:a.behaviour,count:2},
+      {home:b.home,from:b.from,behaviour:b.behaviour,count:1}],
+  });
+  expect(view.rooms[b.home].memory).toMatchObject({present:false,count:0,lo:0,hi:0,groups:[]});
+  expect(state).toStrictEqual(before);
+});
