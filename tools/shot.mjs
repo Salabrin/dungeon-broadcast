@@ -177,3 +177,4 @@ await import('./shot-budgets.mjs');
 await import('./shot-layouts.mjs');
 await import('./shot-holes.mjs');
 await import('./shot-patrols.mjs');
+await import('./shot-watch.mjs');

@@ -222,6 +222,8 @@ export class FloorScene extends Phaser.Scene {
     const cam = this.cameras?.main;
     if(!cam)return;
     if(__WORKBENCH__ && mode==='whole') {
+      // The tuned footer can resize the map before Phaser's next size poll.
+      if(this.scale.getParentBounds())this.scale.refresh();
       this.follow=false;this.setMapZoom(0);cam.centerOn(this.worldW/2,worldH/2);
       return;
     }
