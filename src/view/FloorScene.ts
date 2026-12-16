@@ -15,12 +15,14 @@ import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, foeName, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
+declare const __WORKBENCH__:boolean;
+
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
   aiming():boolean;
   state(): GameState;
   display?():GameState;
-  fitAll?():boolean;
+  free?():boolean;
   order(order: Order): Refusal|null;
   selected(): RoomId | null;
   select(id: RoomId | null): void;
@@ -152,12 +154,12 @@ export class FloorScene extends Phaser.Scene {
     this.g = this.add.graphics();
     this.links = this.add.graphics().setDepth(3);
     this.actors = this.add.graphics().setDepth(5);
-    this.fitCamera(true);
+    this.fitCamera('initial');
     this.scale.on('resize', () => this.fitCamera());
 
     this.controls=createRoomInput(this.map,{
       state:this.host.state,order:this.host.order,project:p=>this.project(p),zoom:()=>this.cameras.main.zoom,
-      pan:(dx,dy)=>{this.follow=false;const c=this.cameras.main;c.setScroll(c.scrollX-dx/c.zoom,c.scrollY-dy/c.zoom);},
+      pan:(dx,dy)=>this.pan(dx,dy),
       floor:p=>{
         const at=this.cameras.main.getWorldPoint(p.x,p.y);
         const state=this.host.state();
@@ -184,8 +186,19 @@ export class FloorScene extends Phaser.Scene {
     });
   }
 
-  /** Bring the camera back to the hero, for example after an order. */
+  pan(dx:number,dy:number) {
+    this.follow=false;
+    const c=this.cameras.main;
+    c.setScroll(c.scrollX-dx/c.zoom,c.scrollY-dy/c.zoom);
+  }
+
   followHero(): void {
+    if(__WORKBENCH__ && this.host.free?.()) {
+      if(!this.cameras?.main)return;
+      const pos=this.heroPos(this.host.state());
+      this.cameras.main.centerOn(pos.x,pos.y-45);
+      return;
+    }
     this.follow = true;
   }
 
@@ -199,18 +212,22 @@ export class FloorScene extends Phaser.Scene {
     this.viewerFlights.reset();
     this.controls.reset();
     this.follow=true;
-    if(this.cameras.main) this.fitCamera(true);
+    this.fitCamera(__WORKBENCH__ && this.host.free?.()?'resize':'initial');
   }
 
   private get worldW(){return (this.host.state().building?.width ?? RULES.cols*8)*30.75-GAP;}
   private get worldH(){return (this.host.state().building?.depth ?? RULES.rows*2)*83-GAP;}
-  private fitCamera(initial = false): void {
+  fitCamera(mode:'initial'|'resize'|'whole'='resize'): void {
     const worldH=this.worldH;
-    const cam = this.cameras.main;
-    this.setMapZoom(initial ? cam.height / (worldH + 2 * MARGIN) : cam.zoom);
-    if(initial && this.host.fitAll?.()) {
+    const cam = this.cameras?.main;
+    if(!cam)return;
+    if(__WORKBENCH__ && mode==='whole') {
       this.follow=false;this.setMapZoom(0);cam.centerOn(this.worldW/2,worldH/2);
-    } else if (initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step,this.host.state().rooms[this.host.state().hero.at]), worldH / 2);
+      return;
+    }
+    const initial=mode==='initial';
+    this.setMapZoom(initial ? cam.height / (worldH + 2 * MARGIN) : cam.zoom);
+    if(initial) cam.centerOn(roomX(this.host.state().rooms[this.host.state().hero.at]!) + stepX(this.host.state().hero.step,this.host.state().rooms[this.host.state().hero.at]), worldH / 2);
   }
 
   private setMapZoom(value: number): void {
@@ -219,8 +236,10 @@ export class FloorScene extends Phaser.Scene {
     const fit = Math.min(cam.width / (worldW + 2 * MARGIN), cam.height / (worldH + 2 * MARGIN), 1.6);
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     this.map.style.setProperty('--map-zoom',String(cam.zoom));
-    const width = Math.max(worldW + 2 * MARGIN, cam.displayWidth);
-    const height = Math.max(worldH + 2 * MARGIN, cam.displayHeight);
+    // Leave room to centre even the outermost steps in the free camera.
+    const free=__WORKBENCH__ && this.host.free?.();
+    const width = free ? worldW+cam.displayWidth : Math.max(worldW + 2 * MARGIN, cam.displayWidth);
+    const height = free ? worldH+cam.displayHeight : Math.max(worldH + 2 * MARGIN, cam.displayHeight);
     this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
     this.stoneOrigin='';
     cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height);
@@ -236,10 +255,11 @@ export class FloorScene extends Phaser.Scene {
     const dt = Math.min(0.25, deltaMs / 1000);
     // Phaser smooths animation deltas. The simulation clock needs actual elapsed time.
     const events = this.host.frame(Math.min(0.25, this.game.loop.rawDelta / 1000));
-    const s = this.host.display?.()??this.host.state();
+    const real=this.host.state();
+    const s = __WORKBENCH__ ? this.host.display?.()??real : real;
     for (const e of events) this.react(s, e);
     for (const [k, v] of this.flash) v - dt <= 0 ? this.flash.delete(k) : this.flash.set(k, v - dt);
-    if (this.follow) {
+    if (this.follow && !(__WORKBENCH__ && this.host.free?.())) {
       const cam = this.cameras.main;
       const pos = this.heroPos(s);
       const target = cam.getScroll(pos.x, pos.y - H / 2);
@@ -260,19 +280,19 @@ export class FloorScene extends Phaser.Scene {
       if(value) this.hover.set(key,value);else this.hover.delete(key);
     }
     this.occupied=[];
-    this.edgeMarks.update(s);
+    this.edgeMarks.update(real);
     this.things=[];
     this.actors.clear();
     this.drawRooms(s);
     this.drawOpenings(s,events.some(e=>e.type==='edgeOpened' && e.wall));
     this.drawActors(s);
-    this.addEdges(s);
-    if(this.host.aiming())this.aim(s);
+    this.addEdges(real);
+    if(this.host.aiming())this.aim(real);
     this.art.end();
     const zoom=this.cameras.main.zoom;
-    this.crates.update(s,id=>this.roomPoint(s.rooms[id]!),zoom);
-    const blocks=this.floorItems.update(s,events,r=>this.roomPoint(r),zoom);
-    this.controls.update(this.things,this.jobCount(s),events);
+    this.crates.update(real,id=>this.roomPoint(real.rooms[id]!),zoom);
+    const blocks=this.floorItems.update(real,events,r=>this.roomPoint(r),zoom);
+    this.controls.update(this.things,this.jobCount(real),events);
     const camera=this.cameras.main;
     const actors:MapBox[]=this.occupied.filter(b=>b.actor).map(b=>{
       const {x,y}=this.project(b);
@@ -295,7 +315,8 @@ export class FloorScene extends Phaser.Scene {
       const view=roomView(room,s.catalog);
       if(room.sealed) continue;
       // A line can reach the first containers before the room centre.
-      if(!view.contents && room.containerChecks) this.drawSearch(s,room,roomX(room),groundY(room),.6,true);
+      const known=this.host.state().rooms[room.id];
+      if(!knowsContents(known) && known.containerChecks) this.drawSearch(s,known,roomX(room),groundY(room),.6,true);
       if(view.look==='dark') continue;
       const x=roomX(room), y=roomY(room), ground=groundY(room), W=roomWidth(room), H=roomHeight(room);
       const grey=view.look==='seen', cleared=room.knowledge==='cleared';
@@ -307,8 +328,8 @@ export class FloorScene extends Phaser.Scene {
         this.art.backdrop((grey?'fog-':'')+view.family,x+W/2,y+(H-FLOOR)/2,W,H-FLOOR,light);
       } else this.art.draw(grey?'fog-'+view.family:view.family,x+W/2,y+71,light);
       g.fillStyle(grey ? 0x515151 : cleared ? 0x879ac3 : 0x455064).fillRect(x,ground,W,FLOOR);
-      if(view.contents) {
-        this.drawSearch(s,room,x,ground,light);
+      if(view.contents && knowsContents(known)) {
+        this.drawSearch(s,known,x,ground,light);
         const cx=x+stepX(room.campStep,room);
         if(room.camp) {
           const shared=room.containerSteps.includes(room.campStep);
@@ -322,7 +343,7 @@ export class FloorScene extends Phaser.Scene {
       if (room.exit) {
         const cx=x+stepX(room.gateStep,room);
         this.art.draw(grey?'gate-grey':cleared?'gate-open':'gate',cx,ground-29,1,0,4,this.ink('gate-'+room.id),!this.reducedMotion.matches);
-        this.things.push({key:'gate-'+room.id,room:room.id,x:cx,y:ground-29,w:36,h:58,name:names.gate,order:{type:'go',room:room.id,step:room.gateStep}});
+        if(known.knowledge!=='unknown') this.things.push({key:'gate-'+room.id,room:room.id,x:cx,y:ground-29,w:36,h:58,name:names.gate,order:{type:'go',room:room.id,step:room.gateStep}});
       }
       if (s.hero.at===room.id) g.lineStyle(2,C.accent).strokeRoundedRect(x,y,W,H,5);
       if (sel===room.id) g.lineStyle(3,C.info).strokeRoundedRect(x-3,y-3,W+6,H+6,7);
@@ -742,6 +763,8 @@ export class FloorScene extends Phaser.Scene {
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
+        // A revealed visitor outside Mara's sight is paint only, never a hover name or order.
+        if(__WORKBENCH__ && s!==this.host.state() && !this.host.state().rooms[room.id].inSight)return;
         const behaviour=party?.behaviour;
         const detail=cardText.sees(seesSteps(foe.kind,s.catalog))+(behaviour?' · '+cardText.behaviour[behaviour]:'');
         this.things.unshift({detail,labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:foeName(foe.kind,s.catalog),order:{type:'go',room:room.id,step:foe.step ?? 4}});

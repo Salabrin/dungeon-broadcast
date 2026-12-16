@@ -1,4 +1,11 @@
 #dev{background:#31281b;color:#ffd27b;border-color:#906c32;font-weight:600}
+.app>header:has(#dev){column-gap:8px}
+.watch{display:flex;flex-wrap:wrap;gap:5px}
+.watch button{padding-inline:8px}
+.watch [aria-pressed]{display:flex;gap:6px;align-items:center}
+.watch span{width:2em;font-size:12px;font-weight:600;color:var(--mute)}
+.watch [aria-pressed=true]{background:#193633;border-color:#498a80}
+.watch [aria-pressed=true] span{color:#8de6d5}
 .app>footer:has(.wb-leave){color:#ffd578;overflow-wrap:anywhere}
 .wb-leave{margin-left:12px;background:var(--panel);border:1px solid var(--accent);padding:4px 10px;cursor:pointer}
 #workbench{

@@ -2,6 +2,7 @@ import {ruleChanges} from './neighbours';
 import {editable,changed,title,canCopy,record} from './libraryContent';
 import {roomName,gameCatalog} from '../sim/catalog';
 export * from './run';
+export {watchFloor} from './watch';
 import type {Run} from './run';
 import {library,preview} from './sets';
 import {apply} from './tuning';

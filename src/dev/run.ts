@@ -5,7 +5,7 @@ import {apply} from './tuning';
 import type {Preset} from './exchange';
 import {play,editor} from './words';
 
-export interface Run extends Preset {catalog?:Catalog;reveal:boolean;unsaved?:boolean}
+export interface Run extends Preset {catalog?:Catalog;reveal?:boolean;unsaved?:boolean}
 const key='dungeon-broadcast-tuned-v1';
 export function start(seed:number,run:Run) {
   const state=createGame(seed,apply(run.changes,run.catalog??gameCatalog).data);

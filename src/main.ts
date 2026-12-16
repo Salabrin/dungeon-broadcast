@@ -67,7 +67,7 @@ pickMode(false);
 function mapOrder(order:Order) {
   pickMode(false);
   const why=issue(state,order,pending);
-  if(!why) scene.followHero();
+  if(!why && !(__WORKBENCH__ && watch?.free)) scene.followHero();
   hud.refresh();
   return why;
 }
@@ -80,14 +80,17 @@ const pack = createPack({state:()=>state,order:o=>{
   return why;
 }});
 
-const scene = new FloorScene({
+const scene:FloorScene = new FloorScene({
   order: mapOrder, aiming,
-  fitAll:()=>!!run?.reveal,
-  display:()=>run?.reveal?bench!.display(state):state,
+  ...(__WORKBENCH__ && {
+    free:()=>!!watch?.free,
+    display:()=>watch && !watch.fog?bench!.display(state):state,
+  }),
   state: () => state,
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
+    if(__WORKBENCH__) watch?.frame(seconds);
     if (workbenchOpen || opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
@@ -153,6 +156,7 @@ window.addEventListener('keydown',e=>{
 });
 const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed);bench?.footer(run,leave); };
 function leave() {
+  watch!.leave();
   run=undefined;bench!.store(undefined,state);
   state=normal;showFloor();
   setSpeed(normalSpeed);pending=normalPending;selected=normalSelection;sinceSave=normalTimer;
@@ -186,9 +190,12 @@ bench?.mount(state.seed,open=>{workbenchOpen=open;},(seed,next)=>{
   if(!run) {
     normal=state;normalSpeed=speed;normalPending=pending;normalSelection=selected;normalTimer=sinceSave;
   }
+  watch!.begin(!!next.reveal);
   run=next;state=bench.start(seed,run);sinceSave=0;
   showFloor();setSpeed(1);save(state);
+  if(next.reveal)scene.fitCamera('whole');
 });
+const watch=bench?.watchFloor(scene);
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.
 if (location.hash === '#debug') {

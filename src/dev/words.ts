@@ -127,6 +127,7 @@ export const sets={
 };
 
 export const play={start:'Play this floor',reveal:'Reveal floor',tuned:'tuned',leave:'Leave tuned run'};
+export const watchText={fog:'Fog',free:'Free camera',whole:'Whole floor',on:'On',off:'Off'};
 
 export const editor={
   addRoom:'Add room type…',removeRoom:'Remove from mix',off:'Not on this floor type',always:'Always placed',
