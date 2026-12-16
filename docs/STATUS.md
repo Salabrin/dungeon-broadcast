@@ -15,7 +15,7 @@ With a pickaxe: P, press a step of a floor, then the hole: Drop or build a way. 
 
 ## Known wrong
 
-- P1.16 ([review](stages/P1.16/REVIEW.md)): rats can strand themselves under a hole; most patrols stand still.
+- P1.16 ([review](stages/P1.16/REVIEW.md)): most patrols stand still (P1.17).
 - P1.15 ([review](stages/P1.15/REVIEW.md)): a shaft's foot costs no steps; the start room often hides something.
 - P1.8 ([review](stages/P1.8/REVIEW.md)): on a phone the "Open door" label touches the die; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
@@ -31,7 +31,7 @@ With a pickaxe: P, press a step of a floor, then the hole: Drop or build a way. 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.16 is next. Then locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.16 is next. [P1.17](stages/P1.17/NOTE.md) is briefed. Then locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 

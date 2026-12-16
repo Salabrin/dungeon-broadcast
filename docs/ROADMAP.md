@@ -17,7 +17,7 @@ P0 is being extended by play-note stages before P1: P0.1 (forks, risky scouting,
 
 From his play notes on P1.3 ([PLAY-1](stages/P1.3/PLAY-1.md)), wanted and not briefed: an audience stage (gifts as a hype train, spikes for hidden finds and secret rooms, idle loss up to 50%), a pack stage (one shape per equipment family, bag slots and a small default pack, default shirt and trousers with a bonus for going without, an early piece of P4's spectacle bonus), and keys for locked doors and containers, to come with doors that shut. Each gets its numbers put to him first. Backlog, from his P1.5 notes: research how other games signal a hunch or a hidden thing ("Mara feels a draught" is too vague), then a proposal.
 
-Wanted by Gilad, no phase yet: things in tall rooms (chandeliers to shoot down, enemies that drop from the ceiling, a hidden nook; 2026-12-12); a rarity ladder for items, and effects that depend on an item's neighbours in the pack. Neither is in P0.3. Rarity fits P1 best, as something the audience reacts to and hands out.
+Wanted by Gilad, no phase yet: enemy factions with territories, patrols inside them and fights between factions (2026-12-16, in [DECISIONS](DECISIONS.md)); things in tall rooms (chandeliers to shoot down, enemies that drop from the ceiling, a hidden nook; 2026-12-12); a rarity ladder for items, and effects that depend on an item's neighbours in the pack. Neither is in P0.3. Rarity fits P1 best, as something the audience reacts to and hands out.
 
 After the gate: a desktop wrapper for Steam, a store page, and a demo. The earliest sensible public demo is the Steam Next Fest of June 2027, and only if the gate says go.
 
