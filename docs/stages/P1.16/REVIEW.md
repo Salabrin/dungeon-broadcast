@@ -45,7 +45,7 @@ Not checked by the planner: the enemy sheet by hand, an old workbench store load
 
 ## Known wrong
 
-Rush still fails 22 of 30. Mara can partly hide an enemy that lands on her own step. Phone and hardware rendering unverified by anyone but in software Chrome.
+Rush still fails 22 of 30. Mara can partly hide an enemy that lands on her own step. Phone and hardware rendering unverified by anyone but in software Chrome. Carried, moved here from STATUS for space: the band under the map is mostly empty; a cracked wall beside a grey room still shows its mark.
 
 ## Next
 
