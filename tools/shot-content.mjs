@@ -123,6 +123,7 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
     assert.match(await text('#editing'),/Tunnel rat · shared/);
     assert.equal(await text('#inspection h2'),'Tunnel rat');
     await shot('enemy');
+    const initialState=await text('#state');
     const fly='[data-field="flies"]',drop='[data-field="dropsAnyway"]';
     assert.equal(await value(drop),'true');
     await click(fly);await ready();
@@ -130,8 +131,10 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
     await shot('flies',fly);
     await click(fly);await ready();
     assert.equal(await p.$eval(drop,e=>e.disabled),false);
+    assert.equal(await text('#state'),initialState);
     await p.select(drop,'false');await frames(p);await ready();assert.equal(await value(drop),'false');
     await p.select(drop,'true');await frames(p);await ready();
+    assert.equal(await text('#state'),initialState);
     await type(num('hp'),1.25);await ready();
     assert.equal(await text('.stats strong'),'24');
     await shot('enemy-draft');
