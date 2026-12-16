@@ -64,3 +64,19 @@ A lookup table, not a reviewer. It never looks at the game. You type keywords, i
 ## Recommendation
 
 Do not keep it. It answers a question this project does not have (what should a new web product look like) and adds 3.5 MB of third-party data to the repository. If the four findings matter, they are better handled as one line in a future fix round than by installing a skill.
+
+## Second round, 2026-12-16: skills with potential, and mocks
+
+The director: "Let's install any with potential and use them to generate mocks for how using them will actually look as UI/UX for both the game and the dev tool."
+
+Installed on this branch, each read in full first; none has scripts of its own:
+
+| Skill | Source | What it is |
+| --- | --- | --- |
+| `game-ui-ux` | gamedev-skills/awesome-gamedev-agent-skills at `70affc7`, Apache-2.0 | Layout, scaling, focus, text size and contrast floors for game screens. Godot and Unity samples. |
+| `game-feel` | same | Feedback tiers, shake, pops, flashes, and the player options to turn them down. |
+| `ux-design` | Donchitos/Claude-Code-Game-Studios at `abc0de7`, MIT | A question-by-question method for a HUD or a screen spec. Its first line runs a helper script from that project's `hooks/` folder, which is not installed here, so the skill was applied by reading it, not by invoking it. Its sibling `ux-review` checks documents that this project does not have and was left out. |
+
+Not installed because it is already here: the 28 official Phaser 4 skills in `node_modules/phaser/skills/`.
+
+The mocks are one page built from a capture of the real P1.17 build, with a switch per skill and the rule behind each change listed: source in [docs/reference/mocks/skill-trial](../../reference/mocks/skill-trial/) (`snap.cjs` captures, `build.cjs` adds the layers). Everything the `ux-design` layer shows is the planner's guess at answers the method asks the director for. Nothing in the mocks is a decision.

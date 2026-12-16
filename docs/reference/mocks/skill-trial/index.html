@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill trial mocks</title>
+<meta name="claude:search" content="Before and after mocks of a dungeon crawl game's play screen and its developer workbench. Switches turn on the changes that each of three agent skills would make, with the rule behind every change listed underneath. Buttons fire small, medium and large feedback events to show screen shake, number pops and flashes. Dark interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{ /* layout: control bar, one near-full-size stage, the rules behind what changed underneath */
+  color-scheme:dark;
+  --ground:#0d1015; --panel:#191e27; --line:#2d3644; --text:#e9ecf2; --mute:#a9b2c2;
+  --accent:#f0b64a; --ui:#91baf7; --hud:#6fcf8a; --feel:#ff8d7c;
+  --display:"Chakra Petch","Trebuchet MS",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--text);font:15px/1.45 var(--body)}
+main{max-width:1500px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 22px var(--display);margin:0;text-wrap:balance}
+p{margin:0;color:var(--mute);max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1b1406}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 12px;user-select:none}
+.sw input{width:18px;height:18px;accent-color:var(--c)}
+.sw i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sw:has(input:checked){border-color:var(--c)}
+.grp{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp>span{color:var(--mute);font-size:13px}
+.btn{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:var(--mute)}
+button:focus-visible,.sw:focus-within{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.stage{position:relative;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.stage iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font:700 15px var(--display);margin:0 0 2px}
+.card .src{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.card ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.card li b{font-weight:600}
+.card li span{color:var(--mute)}
+.card.off{opacity:.45}
+.card .none{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <h1>What each skill would change</h1>
+  <p>Both screens are the real P1.17 build, captured as it runs. Each switch applies what one skill's rules ask for. Nothing here is built into the game.</p>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Screen">
+      <button id="tab-game" aria-pressed="true">Game</button>
+      <button id="tab-bench" aria-pressed="false">Dev workbench</button>
+    </div>
+    <label class="sw" style="--c:var(--ui)"><input type="checkbox" id="sk-ui"><i></i>game-ui-ux</label>
+    <label class="sw" style="--c:var(--hud)"><input type="checkbox" id="sk-hud"><i></i>ux-design</label>
+    <label class="sw" style="--c:var(--feel)"><input type="checkbox" id="sk-feel"><i></i>game-feel</label>
+    <button class="btn" id="all">All on</button>
+    <button class="btn" id="none">Today</button>
+  </div>
+
+  <div class="bar" id="gamebar">
+    <div class="grp" id="ctxgrp"><span>Moment</span>
+      <div class="seg" role="group" aria-label="Moment">
+        <button data-ctx="explore" aria-pressed="true">Exploring</button>
+        <button data-ctx="fight" aria-pressed="false">Fight</button>
+        <button data-ctx="paused" aria-pressed="false">Paused</button>
+      </div>
+    </div>
+    <div class="grp"><span>Make something happen</span>
+      <button class="btn" data-fire="small">Find a crate</button>
+      <button class="btn" data-fire="medium">Take a hit</button>
+      <button class="btn" data-fire="large">Win and level up</button>
+      <button class="btn" data-fire="reset">Reset</button>
+    </div>
+    <div class="grp" id="feelopts"><span>Player options</span>
+      <label class="sw" style="--c:var(--feel)"><input type="checkbox" id="noshake"><i></i>No screen shake</label>
+      <label class="sw" style="--c:var(--feel)"><input type="checkbox" id="noflash"><i></i>No flashes</label>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <iframe id="f-game" src="game.html" title="Game mock"></iframe>
+    <iframe id="f-bench" src="bench.html" title="Workbench mock" hidden></iframe>
+  </div>
+
+  <div class="notes" id="notes"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const N={
+ game:{
+  ui:{t:'game-ui-ux',s:'awesome-gamedev-agent-skills. Cites Xbox Accessibility Guidelines 101 and 102.',l:[
+   ['All interface text is larger.','Its floor for PC is 18 px at 1080p. Most of ours is 12 to 13 px. The scene itself is not scaled.'],
+   ['A text size control (Aa) in the top bar.','"Offer a text-size option", scaling up to 200% without clipping. Try Largest.'],
+   ['Good and bad log lines carry a tick or a cross.','"Colour as the only signal fails for colour-blind players."'],
+   ['One control is focused when the screen opens.','"Nothing focused on open leaves a keyboard or gamepad player stuck."'],
+   ['Not visible: screens as a stack, a HUD driven by events.','Code structure rules. src/ui already follows the second one.']]},
+  hud:{t:'ux-design, HUD mode',s:'Claude-Code-Game-Studios. A method of questions for you, answered here with my guesses.',l:[
+   ['The side panel is gone. Health and stamina sit in a small plate on the map.','It sorts every item into must show, contextual, on demand or hidden. I guessed only health, stamina, viewers and speed are must show.'],
+   ['Mara\'s full sheet opens on demand.','Press the plate. Attack, armour, sight, skills and carried things moved there.'],
+   ['The log became short notices over the map, three at most.','"Every notification has queue and priority behaviour defined."'],
+   ['Camp shows only when a camp can be made. Find Mara, New floor and Dev moved into Menu.','Contextual and on demand items leave the permanent bar.'],
+   ['The screen changes by moment.','It requires states for exploring, combat and paused. Switch Moment above: a fight shows the enemy and hides the pack.'],
+   ['The scene gets the whole width.','Its visual budget: say how much of the screen the HUD may cover. Today about a third.']]},
+  feel:{t:'game-feel',s:'awesome-gamedev-agent-skills. Cites Squirrel Eiserloh\'s GDC 2016 talk and WCAG 2.3.1.',l:[
+   ['Press the three event buttons with this on, then off.','Each event gets a tier: small, medium or large, and the tier decides how much feedback it gets.'],
+   ['Numbers rise from Mara and overshoot before settling.','"Overshoot for pops, ease-out for settling."'],
+   ['A hit shakes the scene; a win shakes it harder. The interface never shakes.','Shake from a decaying value, squared, so small events barely move it and it always ends.'],
+   ['One short white flash, a few sparks, the viewer chip pops on a win.','Medium: 6 to 12 particles and a flash. Large: 20 to 40.'],
+   ['Two player options: no screen shake, no flashes.','"Ship accessibility toggles."'],
+   ['Left out: freezing the game for a moment on a hit.','It changes game speed, which our rules keep in the sim. That would be your call.']]}},
+ bench:{
+  ui:{t:'game-ui-ux',s:'Written for player screens. Applied to the tool as far as it goes.',l:[
+   ['Everything is 15% larger.','Same 18 px at 1080p floor. The cost is plain: fewer rows and a smaller map fit.'],
+   ['Links in the room list, sliders and the checkbox are easier to hit.','Several were 13 to 16 px high.'],
+   ['The search field is focused on open.','Focus on open.']]},
+  hud:{t:'ux-design, screen spec mode',s:'Claude-Code-Game-Studios. Mostly produces a written spec, so little shows.',l:[
+   ['The top bar is grouped: history, library, then status, then the two ways out.','It asks for layout zones and for every exit from a screen to be listed.'],
+   ['The one long status sentence became three pills with ticks.','States shown in form, and "error state documented, not just the happy path".'],
+   ['Not visible: empty, loading and error states written down for each panel.','This is the main thing the skill produces: a document.']]},
+  feel:{t:'game-feel',s:'',none:'Nothing to change. It is about impact in play; a tool should not shake or flash.'}}};
+let tab='game',ctx='explore';
+const fr=()=>$(tab==='game'?'f-game':'f-bench');
+const state=()=>({ui:$('sk-ui').checked,hud:$('sk-hud').checked,feel:$('sk-feel').checked});
+function send(){fr().contentWindow.postMessage({skills:state(),ctx},'*');draw()}
+function draw(){const s=state();$('gamebar').hidden=tab!=='game';$('ctxgrp').hidden=!s.hud;$('feelopts').hidden=!s.feel;
+  $('f-game').hidden=tab!=='game';$('f-bench').hidden=tab!=='bench';
+  $('notes').innerHTML=['ui','hud','feel'].map(k=>{const n=N[tab][k];return '<section class="card'+(s[k]?'':' off')+'" style="--c:var(--'+k+')"><h2>'+n.t+(s[k]?'':' (off)')+'</h2><div class="src">'+n.s+'</div>'+(n.none?'<div class="none">'+n.none+'</div>':'<ul>'+n.l.map(x=>'<li><b>'+x[0]+'</b> <span>'+x[1]+'</span></li>').join('')+'</ul>')+'</section>'}).join('')}
+function fit(){const w=$('stage').clientWidth,k=w/1440;$('stage').style.height=900*k+'px';for(const f of document.querySelectorAll('.stage iframe'))f.style.transform='scale('+k+')'}
+for(const id of ['sk-ui','sk-hud','sk-feel'])$(id).onchange=send;
+$('all').onclick=()=>{for(const id of ['sk-ui','sk-hud','sk-feel'])$(id).checked=true;send()};
+$('none').onclick=()=>{for(const id of ['sk-ui','sk-hud','sk-feel'])$(id).checked=false;send()};
+for(const t of ['game','bench'])$('tab-'+t).onclick=()=>{tab=t;$('tab-game').setAttribute('aria-pressed',t==='game');$('tab-bench').setAttribute('aria-pressed',t==='bench');send()};
+document.querySelectorAll('[data-ctx]').forEach(b=>b.onclick=()=>{ctx=b.dataset.ctx;document.querySelectorAll('[data-ctx]').forEach(x=>x.setAttribute('aria-pressed',x===b));send()});
+document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>$('f-game').contentWindow.postMessage({fire:b.dataset.fire,opts:{noShake:$('noshake').checked,noFlash:$('noflash').checked}},'*'));
+addEventListener('message',e=>{if(e.data&&e.data.ready)send()});
+addEventListener('resize',fit);fit();draw();
+</script>
+</body>
+</html>
