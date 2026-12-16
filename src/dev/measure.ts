@@ -15,10 +15,15 @@ export function measure(floors:Floor[],{items:ITEMS,foes:FOES,rooms,pairs}=gameC
   const avg=(measure:(f:Floor)=>number)=>(total(measure)/count).toFixed(2);
   const groups=(f:Floor)=>f.groups.filter(g=>!f.rooms[g.home].exit);
   const xp=(f:Floor)=>sum(groups(f).flatMap(g=>g.foes.map(x=>x.xp)));
+  const patrolKinds=new Set(FOES.filter(f=>f.behaviour==='patrol').map(f=>f.kind));
+  const patrols=floors.flatMap(groups).filter(g=>g.behaviour==='patrol');
+  const guarding=total(f=>groups(f).filter(g=>g.behaviour==='sit'&&patrolKinds.has(g.foes[0].kind)).length);
   const rejects=floors.flatMap(f=>f.rejected);
   const percent=(n:number,d=count)=>(100*n/d).toFixed(2)+'%';
 
   const summary:Record<string,string|number>={
+    patrols:(patrols.length/count).toFixed(2),guarding:(guarding/count).toFixed(2),
+    round:patrols.length?(sum(patrols.map(g=>g.run.length))/patrols.length).toFixed(2):'—',
     tries:avg(f=>f.rejected.length+Number(!f.emergency)),rebuilt:floors.filter(f=>f.rejected.length).length,
     emergency:floors.filter(f=>f.emergency).length,fallback:total(f=>f.fallback),boxes:total(f=>f.rooms.length),
     share:percent(total(f=>f.fallback),total(f=>f.rooms.length))
@@ -96,6 +101,9 @@ export function report({count,summary:s,reasons,sections,first}:ReturnType<typeo
   }
   const lines=['# Floor census · seeds 1–'+count+'\n',
     'Mean tries '+s.tries+'. Rebuilt '+s.rebuilt+'/'+count+'. Emergency floors '+s.emergency+'. Forced fallback '+s.fallback+'/'+s.boxes+' boxes ('+s.share+').\n'];
+  lines.push('Patrols per floor · '+s.patrols,
+    'Patrol kinds left guarding per floor · '+s.guarding,
+    'Mean length of a round · '+s.round+' rooms');
   for(const [reason,n] of Object.entries(reasons)) lines.push('- '+reason+' × '+n);
   for(const [index,{title,rows}] of sections.entries()) {
     lines.push('\n## '+title+'\n\n| Measure | Floors with ≥1 | Mean | Min | Max | Total |\n|---|---:|---:|---:|---:|---:|');

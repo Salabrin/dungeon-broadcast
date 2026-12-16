@@ -124,3 +124,36 @@ it('joins both on entry, pays each on defeat and clears only after the second, i
   }
   expect(JSON.stringify(loaded)).toBe(JSON.stringify(s));
 });
+
+
+function watch(){
+  const samples=[];
+  for(let seed=1;seed<=30;seed++){
+    const s=createGame(seed);
+    const groups=s.groups.filter(g=>g.behaviour!=='sit')
+      .map(g=>({seed,g,met:false,seen:new Set([g.at])}));
+    for(let second=0;second<300;second++){
+      advance(s,1);
+      for(const sample of groups){
+        sample.seen.add(sample.g.at);
+        sample.met ||= !!sample.g.engaged||!s.groups.includes(sample.g);
+      }
+    }
+    samples.push(...groups);
+  }
+  return samples;
+}
+let observed:ReturnType<typeof watch>;
+it('visits the entire round in five minutes unless the patrol meets Mara, seeds 1–30',()=>{
+  observed??=watch();
+  const patrols=observed.filter(({g,met})=>g.behaviour==='patrol'&&!met);
+  expect(patrols.length).toBeGreaterThan(0);
+  for(const {seed,g,seen} of patrols)
+    expect(g.run.filter(id=>!seen.has(id)),'seed '+seed+', home '+g.home).toEqual([]);
+},30000);
+it('at least two in three hunting kinds leave home within five minutes, seeds 1–30',()=>{
+  observed??=watch();
+  const hunters=observed.filter(({g})=>g.behaviour==='hunt');
+  expect(hunters.length).toBeGreaterThan(0);
+  expect(hunters.filter(({seen})=>seen.size>1).length*3).toBeGreaterThanOrEqual(hunters.length*2);
+},30000);

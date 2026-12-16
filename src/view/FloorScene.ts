@@ -5,12 +5,12 @@ import { createCrateLayer } from '../ui/gifts';
 import { Openings, breakthrough, fissure, fragments } from './cutStone';
 import { createViewerFlights } from '../ui/viewerFlights';
 import {createRoomInput,type Thing} from '../ui/roomInput';
-import {way,climb} from '../sim/geometry';
+import {way,climb,center} from '../sim/geometry';
 import {stepAt,stepX,roomWidth,roomHeight} from './roomScale';
 import { RoomArt } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { solidWall,breakSteps,roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, searchPrice, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { solidWall,breakSteps,roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, searchPrice, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type Foe, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, foeName, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
@@ -44,6 +44,52 @@ const groundY = (r: Room): number => roomY(r) + roomHeight(r) - FLOOR;
 const ladderX=(a:Room,b:Room)=>roomX(a)+stepX(edgeStep(a,b),a);
 const doorLeft=(a:Room,b:Room)=>Math.max(roomX(a),roomX(b))-GAP;
 const slabBetween=(a:Room,b:Room)=>way(a,b)==='ladder';
+type Member={foe:Foe;group?:Group;party?:{home:number;from:number;behaviour:Group['behaviour']};index:number};
+function occupants(s:GameState,room:Room):Member[]{
+  if(room.inSight)return s.groups.filter(group=>group.at===room.id)
+    .flatMap(group=>group.foes.map((foe,index)=>({foe,index,group,party:group})));
+  // Never consult a live position to lay out a remembered sighting.
+  const parties=room.memory.groups?.flatMap(p=>Array.from({length:p.count},(_,index)=>({party:p,index})));
+  return room.memory.foes.map((foe,i)=>({foe,...(parties?.[i]??{index:i})}));
+}
+
+// Reserve the resident's actual feet first. Give visitors room near their
+// entrance or departure. The movement order still uses the simulated foot.
+function standingPlaces(s:GameState,room:Room,members:Member[]){
+  const homes=new Set(members.filter(m=>m.foe.hp>0).map(m=>m.party?.home));
+  const places=new Map<Member,number>();
+  if(homes.size<2)return places;
+  const left=roomX(room),width=roomWidth(room),taken:number[]=[];
+  for(const m of members)if(m.party?.home===room.id&&m.foe.hp>0)
+    taken.push(stepX(m.foe.step??4,room)+m.index*9);
+  if(room.id===s.hero.at)taken.push(stepX(s.hero.step,room));
+  for(const home of homes){
+    if(home===room.id)continue;
+    const party=members.filter(m=>m.party?.home===home&&m.foe.hp>0);
+    const {group,foe}=party[0];
+    if(group?.ladder)continue;
+    const other=s.rooms[party[0].party!.from];
+    const foot=stepX(foe.step??4,room);
+    const anchor=other&&way(room,other)?stepX(edgeStep(room,other),room):foot;
+    const span=(party.length-1)*9;
+    const inward=Phaser.Math.Clamp(width/2-anchor,-36,36);
+    const desired=group?.hunting||group?.engaged?foot:anchor+inward;
+    const candidates=[desired,18,width-18-span,...taken.flatMap(x=>[x-54-span,x+54])];
+    let best=0,score=-Infinity;
+    for(const candidate of candidates){
+      const x=Math.max(18,Math.min(width-18-span,candidate));
+      const gap=Math.min(54,...taken.map(t=>Math.max(x-t,t-x-span)));
+      const rank=gap*width-Math.abs(desired-x);
+      if(rank>score){score=rank;best=x;}
+    }
+    party.forEach((m,i)=>{
+      const x=best+9*i;
+      taken.push(x);places.set(m,left+x);
+    });
+  }
+  return places;
+}
+
 export class FloorScene extends Phaser.Scene {
   private edgeMarks = createMapEdges((a,b)=>{
     this.follow = false;
@@ -622,10 +668,10 @@ export class FloorScene extends Phaser.Scene {
     const fighting=s.groups.filter(g=>g.engaged).flatMap(g=>g.foes.filter(f=>f.hp>0));
     for (const room of s.rooms) {
       if(!room.memory.present) continue;
-      const members=room.inSight?s.groups.filter(group=>group.at===room.id)
-        .flatMap(group=>group.foes.map(foe=>({foe,group}))) :
-        room.memory.foes.map(foe=>({foe,group:undefined}));
-      members.forEach(({foe,group},i)=>{
+      const members=occupants(s,room),places=standingPlaces(s,room,members);
+      const labels:{x:number;top:number;bottom:number;half:number}[]=[];
+      members.forEach((member,i)=>{
+        const {foe,group,party,index}=member;
         if(foe.hp<=0) return;
         const fight=!!group?.engaged;
         const slot=fighting.indexOf(foe);
@@ -637,7 +683,18 @@ export class FloorScene extends Phaser.Scene {
           point.x=Phaser.Math.Linear(start.x,point.x,t);
           point.y=Phaser.Math.Linear(start.y,point.y,t);
         }
-        const x=point.x+i*9,ground=point.y;
+        const rest=places.get(member);
+        let x=rest??point.x+index*9;
+        const ground=point.y;
+        if(rest!==undefined&&group?.stroll){
+          // Map each half of a visit onto the path between its own
+          // doorway and the resting spot. Still cross the actual sill.
+          const other=s.rooms[group.stroll.to===room.id?group.from:group.stroll.to];
+          const edge=roomX(room)+stepX(edgeStep(room,other),room);
+          const mid=roomX(room)+stepX(center(room),room);
+          const t=mid===edge?1:(point.x-edge)/(mid-edge);
+          x=t<0?point.x+index*9:Phaser.Math.Linear(edge+index*9,rest,Math.min(1,t));
+        }
         if(fight) this.fightPositions[slot]={x,y:ground};
         const alpha=room.inSight ? 1 : .53;
         const height=foeHeight(enemyById(foe.kind,s.catalog)?.art??foe.kind)*1.15;
@@ -675,11 +732,17 @@ export class FloorScene extends Phaser.Scene {
           top=Math.min(top,hero.y-((s.hero.stunnedUntil??0)>s.time?144:115),stunTop-3);
           stunTop=top-plate.height;
         }
+        // Stack overlapping labels by their measured sizes, including ranges.
+        for(const label of labels.sort((a,b)=>b.top-a.top)){
+          if(Math.abs(label.x-x)<label.half+plate.width/2+2&&top>label.top-2&&top-plate.height<label.bottom+2)
+            top=label.top-2;
+        }
+        labels.push({x,top:top-plate.height,bottom:top,half:plate.width/2});
         plate.setPosition(x,top).setColor(stunned?'#ffe1a2':colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
-        const behaviour=group?.behaviour??room.memory.groups?.flatMap(g=>Array(g.count).fill(g.behaviour) as Group['behaviour'][])[i];
+        const behaviour=party?.behaviour;
         const detail=cardText.sees(seesSteps(foe.kind,s.catalog))+(behaviour?' · '+cardText.behaviour[behaviour]:'');
         this.things.unshift({detail,labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:foeName(foe.kind,s.catalog),order:{type:'go',room:room.id,step:foe.step ?? 4}});
       });
