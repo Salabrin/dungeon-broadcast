@@ -2,7 +2,7 @@ declare const __WORKBENCH__:boolean;
 let workbenchOpen=false;
 import * as Phaser from 'phaser';
 import { SAVE_VERSION } from './saveVersion';
-import { observe,RULES,advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { usablePickaxe, observe,RULES,advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
@@ -55,7 +55,17 @@ let pending: GameEvent[] = [];
 
 const refreshViewers = createViewerChip();
 const hud = createHud({state:()=>state});
+const pick=$('pickaxe');
+function pickMode(on:boolean){
+  pick.hidden=!usablePickaxe(state);
+  pick.setAttribute('aria-pressed',String(on&&!pick.hidden));
+}
+const aiming=()=>pick.getAttribute('aria-pressed')==='true';
+pick.onclick=()=>pickMode(!aiming());
+pickMode(false);
+
 function mapOrder(order:Order) {
+  pickMode(false);
   const why=issue(state,order,pending);
   if(!why) scene.followHero();
   hud.refresh();
@@ -64,13 +74,14 @@ function mapOrder(order:Order) {
 
 const camp=createCampControl(()=>state,mapOrder);
 const pack = createPack({state:()=>state,order:o=>{
+  pickMode(false);
   const why=issue(state,o,pending);
   hud.refresh();
   return why;
 }});
 
 const scene = new FloorScene({
-  order: mapOrder,
+  order: mapOrder, aiming,
   fitAll:()=>!!run?.reveal,
   display:()=>run?.reveal?bench!.display(state):state,
   state: () => state,
@@ -87,6 +98,7 @@ const scene = new FloorScene({
     refreshViewers(state);
     hud.log(events);
     hud.refresh();
+    if(pick.hidden===!!usablePickaxe(state))pickMode(false);
     camp.refresh();
     pack.refresh();
     sinceSave += seconds;
@@ -118,6 +130,7 @@ function showFloor() {
   selected = null;
   $('win').classList.remove('on');
   pending=[];
+  pickMode(false);
   camp.dismiss();camp.refresh();
   if(scene.sys.isActive()) scene.reset();
   hud.clearLog();
@@ -131,6 +144,9 @@ function setSpeed(n: number): void {
 }
 window.addEventListener('keydown',e=>{
   if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open],#win.on')) return;
+  if(workbenchOpen||opening.active())return;
+  if(e.key==='Escape')pickMode(false);
+  if(e.key.toLowerCase()==='p')pickMode(!aiming());
   if(e.key===' ' && !(e.target instanceof HTMLButtonElement)){e.preventDefault();setSpeed(speed?0:1);}
   if(e.key==='+' || e.key==='=') setSpeed(speed===0?1:Math.min(4,speed*2));
   if(e.key==='-') setSpeed(speed<=1?0:speed/2);

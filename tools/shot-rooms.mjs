@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
-await capture('p113-rooms',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p113-rooms',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
   for(const [width,height] of [[1440,900],[1280,720],[820,700]]){
     const p=await open(createGame(121));

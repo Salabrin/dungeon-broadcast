@@ -3,7 +3,7 @@ import {tsImport} from 'tsx/esm/api';
 import {capture,frames,boxes,fixedFloor,frameEdge,approach} from './capture.mjs';
 const {createGame,observe,searchPrice}=await tsImport('../src/sim/index.ts',import.meta.url);
 
-await capture('p115-layouts',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p115-layouts',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   // Time the actual progress ring, including a room with no container target.
   for(const bare of [false,true]){
     const s=fixedFloor(7),r=s.rooms[1];

@@ -1,5 +1,5 @@
-import {isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
-import {roomLabel,failedLook,REFUSAL,roomThings as names} from './strings';
+import {fallCost,maxHp,isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {dropChoice,roomLabel,failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
 export interface Thing extends Point {
@@ -15,6 +15,15 @@ export function doorwayChoices(s:GameState,from:number,to:number) {
   const choices:{label:string;symbol:string;order:Order}[]=[];
   const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from);
   if(!edge || edge.obstacle || edge.kind==='wall') return choices;
+  if(edge.hole){
+    const down=s.rooms[from].row<s.rooms[to].row;
+    if(down){
+      const {damage}=fallCost(s.rooms[to].height??2,maxHp(s.hero.level,s.catalog));
+      choices.push({label:dropChoice(damage,s.hero.hp),symbol:'↓',order:{type:'edge',from,to,method:'drop'}});
+    }
+    choices.push({label:down?names.down:names.up,symbol:'≡',order:{type:'edge',from,to,method:'ladder'}});
+    return choices;
+  }
   if(edge.barricade) return [{label:names.remove,symbol:'×',order:{type:'edge',from,to,method:'remove'} as Order}];
   const toggle=(method:'open'|'close')=>({label:names[method],symbol:method==='open'?'↗':'↙',
     order:{type:'edge',from,to,method} as Order});
@@ -135,7 +144,8 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(t){
       const room=s.rooms[t.room]!,o=t.order;
       let step:number|undefined;
-      if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
+      if(o?.type==='edge'&&o.step!==undefined)step=o.step;
+      else if(t.to!==undefined) step=edgeStep(room,s.rooms[t.to]);
       else if(o?.type==='search'&&room.containers.length) step=room.containerSteps[o.container ?? 0];
       else if(o?.type==='go') step=o.step;
       else if(o?.type==='rest') step=room.campStep;
@@ -180,10 +190,15 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
       }
       const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
-      const key=[from,to,!!edge.barricade,edge.door?.state,dest.knowledge,dest.memory.lo,dest.memory.kind,s.hero.scoutSkill].join('/');
+      const key=[from,to,edge.hole&&[s.hero.hp,s.hero.supplies,s.hero.level],!!edge.barricade,edge.door?.state,dest.knowledge,dest.memory.lo,dest.memory.kind,s.hero.scoutSkill].join('/');
       if(menuKey!==key){menuKey=key;menu.replaceChildren();
         const option=(label:string,symbol:string,o:Order)=>{
           const b=document.createElement('button');b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.tabIndex=-1;
+          if(edge.hole){
+            b.textContent=symbol+' '+label;
+            const why=check(s,o);
+            if(why){b.disabled=true;b.textContent+=' · '+REFUSAL[why];}
+          }
           let held=false,press=0;
           b.onpointerenter=e=>{if(e.pointerType!=='touch') choiceName=label;};
           b.onpointerleave=e=>{clearTimeout(press);if(e.pointerType!=='touch' || !held) choiceName='';};
@@ -200,7 +215,13 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         };
         for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
       }
-      if(choiceName) {
+      menu.classList.toggle('hole-choices',!!edge.hole);
+      if(edge.hole){
+        const half=menu.offsetWidth/2+4;
+        menu.style.left=Math.max(half,Math.min(map.clientWidth-half,p.x))+'px';
+        menu.style.top=Math.max(menu.offsetHeight+4,p.y-d.h*zoom/2-4)+'px';
+        line.hidden=true;
+      }else if(choiceName) {
         line.hidden=false;line.textContent=choiceName;
         const b=menu.getBoundingClientRect(),m=map.getBoundingClientRect();
         line.style.left=Math.max(3,Math.min(m.width-line.offsetWidth-3,b.left+b.width/2-m.left-line.offsetWidth/2))+'px';

@@ -19,7 +19,7 @@ function workshop() {
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',18,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());

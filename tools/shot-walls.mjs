@@ -3,7 +3,7 @@ import {openDoorFloor} from './capture.mjs';
 import {selectRoom,edgeSelector,approach as reach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {advance,check,issue,edgeStep,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,breakSteps,check,issue,edgeStep,neighbours,solidWall,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 
 function checkpoints() {
@@ -25,13 +25,14 @@ function checkpoints() {
           if(trial.act.type==='work') record(e.kind+'-'+method,to);
         }
         for(const r of s.rooms.filter(r=>solidWall(s,from,r.id))) {
-          const why=check(s,{type:'edge',from,to:r.id,method:'pickaxe'});
+          const step=breakSteps(s,s.rooms[from],r)[0];
+          const why=check(s,{type:'edge',from,to:r.id,method:'pickaxe',step});
           if(why==='noPickaxe') record('no-tool',r.id);
           if(!why){
             // A patrol can now reach Mara while she walks over to the wall.
             // Capture a naturally uninterrupted opening for the before/after pair.
             const trial=structuredClone(s);
-            issue(trial,{type:'edge',from,to:r.id,method:'pickaxe'});
+            issue(trial,{type:'edge',from,to:r.id,method:'pickaxe',step});
             if(!advance(trial,24).some(e=>e.type==='edgeOpened' && e.wall)) continue;
             record(s.rooms[from].row===r.row?'door':'ladder',r.id);
             if(r.knowledge==='unknown') record('unseen',r.id);
@@ -54,8 +55,25 @@ export async function inspectWalls({open,folder,summary}) {
   const marker=edgeSelector;
   for(const name of ['door-hands','ladder-pick','no-tool','door','ladder','unseen']){
     const {s,from,to}=found[name];
-    const p=await open(s), sel=marker(from,to);
+    const p=await open(s);
+    const aim='aim-'+Math.min(from,to)+'-'+Math.max(from,to);
+    const spot=breakSteps(s,s.rooms[from],s.rooms[to])[0];
+    const rubble=name==='door-hands'||name==='ladder-pick';
+    const sel=rubble?marker(from,to):'[data-thing="'+aim+(spot===undefined?'':'-'+spot)+'"]';
     await wait(550);
+    if(!rubble){
+      assert.equal(await p.$(marker(from,to)),null);
+      assert.equal(await p.$(sel),null);
+      await p.keyboard.press('p');
+      if(name==='no-tool'){
+        assert.equal(await p.$eval('#pickaxe',e=>e.hidden),true);
+        assert.equal(await p.$(sel),null);
+        assert.equal(await p.evaluate(o=>window.__game.issue(o),{type:'edge',from,to,method:'pickaxe',step:spot}),'noPickaxe');
+        assert.equal(await p.evaluate(()=>window.__game.state().act.type),'idle');
+        await snap(p,'18-wall-refusal');await p.close();continue;
+      }
+      await p.waitForSelector(sel);
+    }
     await p.hover(sel);
     await p.waitForSelector('.thing-name:not([hidden])');
     const hint=await p.$eval('.thing-name',el=>el.textContent);
@@ -72,13 +90,8 @@ export async function inspectWalls({open,folder,summary}) {
         return !name.hidden && name.textContent==='Rubble' && !clock.hidden &&
           name.getBoundingClientRect().bottom<=clock.getBoundingClientRect().top;
       });await snap(p,'17-clearing-'+method);
-    } else if(name==='no-tool'){
-      assert.match(hint,/Stone wall/i);
-      await p.click(sel);await p.waitForFunction(()=>/needs a pickaxe/i.test(document.querySelector('.thing-name').textContent));
-      assert.match(await p.$eval('.thing-name',el=>el.textContent),/needs a pickaxe/i);
-      assert.equal(await p.evaluate(()=>window.__game.state().act.type),'idle');
-      await snap(p,'18-wall-refusal');
     } else {
+      assert.match(hint,/Stone wall|Break floor|Break ceiling/i);
       await snap(p,'19-marked-'+name);
       await p.click(sel);await reach(p);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'work');
@@ -89,6 +102,7 @@ export async function inspectWalls({open,folder,summary}) {
       },{from,to});
       assert.ok(opened.edge,'opened '+name+' on seed '+s.seed+' between '+from+' and '+to);
       assert.equal(opened.edge.kind,s.rooms[from].row===s.rooms[to].row?'door':'ladder');
+      if(spot!==undefined)assert.equal(opened.edge.hole,true);
       assert.ok(opened.visible);
       if(name==='unseen') assert.equal(s.rooms[to].knowledge,'unknown');
       await snap(p,'20-opened-'+name);

@@ -162,3 +162,10 @@ footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel)
 .hunch-roll span svg{width:17px;height:17px}
 .hunch-roll.to-left span{left:auto;right:54px}
 .hunch-roll[data-state=air] span{visibility:hidden}
+#pickaxe[aria-pressed=true]{color:#17140e;background:var(--accent);border-color:#ffe1a2}
+.thing-hit[data-thing^="aim-"]{z-index:4;cursor:crosshair}
+.door-choices.hole-choices{width:max-content;max-width:calc(100% - 10px);flex-direction:column;gap:3px}
+.hole-choices button{width:auto;height:auto;min-height:36px;padding:7px 12px;border-radius:5px;font-size:14px;text-align:left}
+.hole-choices button:disabled{color:#c1c5d0;border-color:#687185}
+.hole-choices button:enabled:hover{background:#483d2e}
+@media(max-width:700px){header{gap:5px 7px;padding:6px 8px}#pickaxe{padding-inline:7px}}

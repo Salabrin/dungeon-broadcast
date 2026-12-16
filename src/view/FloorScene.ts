@@ -10,13 +10,14 @@ import {stepAt,stepX,roomWidth,roomHeight} from './roomScale';
 import { RoomArt } from './roomArt';
 import * as Phaser from 'phaser';
 import { createMapEdges } from '../ui/mapEdges';
-import { roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, searchPrice, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
+import { solidWall,breakSteps,roomView, knowsContents, edgeStep, route, obstacleAt, usablePickaxe, type Order, RULES, floorReach, seesSteps, lead, type Group, searchHunch, searchPrice, readLevel, containerCount, hiddenAt, exhausted, maxHp, staminaLimit, outfit, type GameEvent, type GameState, type Room, type RoomId, type Refusal } from '../sim';
 import { createFloorItems, type MapBox } from '../ui/floorItems';
 import { roomThings as names, foeName, living, creatureCard as cardText, noticedBeat, ui } from '../ui/strings';
 import { foeHeight, foeParts, heroParts, type Part } from './looks';
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
+  aiming():boolean;
   state(): GameState;
   display?():GameState;
   fitAll?():boolean;
@@ -119,7 +120,7 @@ export class FloorScene extends Phaser.Scene {
         if(!room) return null;
         const step=stepAt(at.x-roomX(room),room);
         if(room.knowledge!=='unknown') return {type:'go',room:room.id,step};
-        const near=state.edges.filter(e=>(e.door?.state==='shut' || !!room.height && e.kind!=='wall' && !e.obstacle && !e.barricade) && (e.a===room.id || e.b===room.id))
+        const near=state.edges.filter(e=>!e.hole && (e.door?.state==='shut' || !!room.height && e.kind!=='wall' && !e.obstacle && !e.barricade) && (e.a===room.id || e.b===room.id))
           .map(e=>e.a===room.id?e.b:e.a).filter(id=>state.rooms[id].knowledge!=='unknown' && route(state,state.hero.at,id))
           .sort((a,b)=>route(state,state.hero.at,a)!.length-route(state,state.hero.at,b)!.length)[0];
         return near===undefined?null:{type:'go',through:near,room:room.id,step};
@@ -220,11 +221,7 @@ export class FloorScene extends Phaser.Scene {
     this.drawOpenings(s,events.some(e=>e.type==='edgeOpened' && e.wall));
     this.drawActors(s);
     this.addEdges(s);
-    // A solid seam has no mark at rest. Reveal the actual stone face under the pointer.
-    for(const target of this.things) if(target.name===names.wall && this.ink(target.key)) {
-      const slab=slabBetween(s.rooms[target.room],s.rooms[target.to!]);
-      this.art.draw('stone-face',target.x,target.y,1,slab?90:0,3,this.ink(target.key),!this.reducedMotion.matches);
-    }
+    if(this.host.aiming())this.aim(s);
     this.art.end();
     const zoom=this.cameras.main.zoom;
     this.crates.update(s,id=>this.roomPoint(s.rooms[id]!),zoom);
@@ -311,6 +308,16 @@ export class FloorScene extends Phaser.Scene {
       }
       if(a.knowledge==='unknown' && b.knowledge==='unknown') continue;
       const hover=this.ink('edge-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id));
+      if(e.hole){
+        const lip=hover?0xffe1a2:0xb89363;
+        g.fillStyle(0x080b10).fillRect(x-15,y,30,29);
+        for(const dx of [-16,16]){
+          g.lineStyle(2,lip).lineBetween(x+dx,y,x+dx,y+26);
+          g.fillStyle(lip).fillRect(x+dx-3,y,6,4).fillRect(x+dx-3,y+23,6,3);
+        }
+        g.lineStyle(2,lip).beginPath().moveTo(x-5,y+10).lineTo(x,y+15).lineTo(x+5,y+10).strokePath();
+        continue;
+      }
       if(e.kind==='wall') {
         if((a.wallKnown || b.wallKnown) && !(job && [a.id,b.id].includes(job.order.from) && [a.id,b.id].includes(job.order.to)))
           this.art.draw('crack',x,y+(slab ? 13 : -37),1,slab?90:0,3,hover,!reduced);
@@ -362,7 +369,7 @@ export class FloorScene extends Phaser.Scene {
       const edge=s.edges.find(e=>(e.a===a.id && e.b===b.id)||(e.a===b.id && e.b===a.id));
       if(!edge || edge.kind==='wall'){
         const slab=slabBetween(a,b), first=a.row<b.row?a:b;
-        const x=slab ? ladderX(first,first===a?b:a) : doorLeft(a,b)+GAP/2;
+        const x=job.order.step!==undefined?roomX(a)+stepX(job.order.step,a):slab ? ladderX(first,first===a?b:a) : doorLeft(a,b)+GAP/2;
         fissure(g,x,slab ? groundY(first)+13 : Math.min(groundY(a),groundY(b))-37,slab,1+Math.min(2,Math.floor(3*job.t/job.duration)),now,!reduced);
       }
     }
@@ -430,9 +437,43 @@ export class FloorScene extends Phaser.Scene {
   }
 
   private edgeSignature='';
+  // Give each free step the pointer area halfway to its free neighbours.
+  // A blocked step therefore snaps to a free mark on the same stretch.
+  private aim(s:GameState){
+    const g=this.links,seen=new Set<string>();
+    const rooms=s.rooms.filter(r=>r.knowledge!=='unknown'&&!r.sealed)
+      .map(r=>({r,d:r.id===s.hero.at?0:route(s,s.hero.at,r.id)?.length??Infinity})).sort((a,b)=>a.d-b.d);
+    for(const {r:a} of rooms)for(const b of s.rooms){
+      if(!solidWall(s,a.id,b.id))continue;
+      const key='aim-'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);
+      if(seen.has(key))continue;
+      const slab=slabBetween(a,b),steps=slab?breakSteps(s,a,b):[undefined];
+      if(!steps.length)continue;
+      seen.add(key);
+      const left=Math.max(roomX(a),roomX(b)),right=Math.min(roomX(a)+roomWidth(a),roomX(b)+roomWidth(b));
+      const floor=Math.min(groundY(a),groundY(b)),top=Math.max(roomY(a),roomY(b));
+      const y=slab?floor+12:(top+floor)/2;
+      const xs=steps.map(step=>step===undefined?doorLeft(a,b)+GAP/2:roomX(a)+stepX(step,a));
+      const keys=steps.map(step=>key+(step===undefined?'':'-'+step));
+      const selected=keys.indexOf(this.controls.selected());
+      g.fillStyle(0xffce78,selected>=0?.48:.19);
+      if(slab)g.fillRect(left,y-5,right-left,10);
+      else g.fillRect(xs[0]-5,top,10,floor-top);
+      for(const [i,step] of steps.entries()){
+        const x=xs[i],lo=i?(xs[i-1]+x)/2:left,hi=i+1<xs.length?(x+xs[i+1])/2:right;
+        if(i===selected){
+          g.lineStyle(2,0xffedbc).strokeCircle(x,y,9);
+          g.lineBetween(x-13,y,x+13,y).lineBetween(x,y-13,x,y+13);
+        }
+        this.things.push({key:keys[i],room:a.id,to:b.id,x:slab?(lo+hi)/2:x,y,w:slab?hi-lo:28,h:slab?30:floor-top,
+          name:slab?(a.row<b.row?names.floor:names.ceiling):names.wall,
+          order:{type:'edge',method:'pickaxe',from:a.id,to:b.id,step}});
+      }
+    }
+  }
   private edgeThings:Thing[]=[];
   private addEdges(s:GameState) {
-    const signature=[s.seed,s.hero.at,!!usablePickaxe(s),s.edges.map(e=>[e.kind,e.obstacle,e.door?.state,!!e.barricade].join('/')).join(','),
+    const signature=[s.seed,s.hero.at,!!usablePickaxe(s),s.edges.map(e=>[e.kind,e.hole,e.obstacle,e.door?.state,!!e.barricade].join('/')).join(','),
       s.rooms.map(r=>[r.knowledge,r.wallKnown,r.memory.present].join('/')).join(',')].join(':');
     if(signature===this.edgeSignature){this.things.push(...this.edgeThings);return;}
     this.edgeSignature=signature;
@@ -446,7 +487,7 @@ export class FloorScene extends Phaser.Scene {
         if(seen.has(key)) continue;
         const e=s.edges.find(e=>e.a===a.id && e.b===b.id || e.a===b.id && e.b===a.id);
         const obstacle=obstacleAt(s,a.id,b.id);
-        if(!e && !obstacle || obstacle==='cracked' && !(a.wallKnown || b.wallKnown)) continue;
+        if(!e || obstacle==='cracked' && !(a.wallKnown || b.wallKnown)) continue;
         if(b.id===s.hero.at || (!b.sealed && b.knowledge!=='unknown' && a.id!==s.hero.at &&
           (route(s,s.hero.at,b.id)?.length ?? Infinity)<(route(s,s.hero.at,a.id)?.length ?? Infinity))) continue;
         seen.add(key);
@@ -454,7 +495,7 @@ export class FloorScene extends Phaser.Scene {
         const shaft=ladderX(upper,upper===a?b:a);
         const x=slab?shaft+(e?.door?.state==='open' && !obstacle && !e.barricade?-29:0):doorLeft(a,b)+GAP/2;
         const y=slab?groundY(upper)+(e?.door && !obstacle?(s.hero.at===(upper===a?b:a).id || upper.knowledge==='unknown'?24:0):12):groundY(upper)-(obstacle==='rubble'?11:obstacle==='cracked'?37:26);
-        const name=obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
+        const name=e.hole?names.hole:obstacle?names[obstacle]:e?.barricade?names.boarded:e?.door?names[`${e.door.state}${slab?'Hatch':'Door'}`]:slab?names.ladder:names.door;
         this.things.push({key,room:a.id,to:b.id,x,y,w:slab?32:22,h:slab?24:obstacle==='rubble'?22:54,name,
           labelTop:!slab && e?.kind==='door' && !obstacle?groundY(a)-78:undefined,
           order:obstacle?{type:'edge',from:a.id,to:b.id,method:obstacle==='rubble' && !usablePickaxe(s)?'hands':'pickaxe'}:undefined});
@@ -471,7 +512,7 @@ export class FloorScene extends Phaser.Scene {
                 {order:{type:'go' as const,through:a.id,room:b.id,step:edgeStep(b,a)}})});
           }
         }
-        if(slab && e?.kind==='ladder' && !obstacle) {
+        if(slab && e?.kind==='ladder' && !e.hole && !obstacle) {
           const H=roomHeight(upper===a?b:a);
           const lowerKnown=(upper===a?b:a).knowledge!=='unknown' && (e.door?.state!=='shut' || knowsContents(upper===a?b:a) || y===groundY(upper)+24);
           this.things.push({key:key+'-rungs',room:a.id,name:names.ladder,x:shaft,y:lowerKnown?groundY(upper)+H/2+21:groundY(upper)-17,
@@ -487,7 +528,13 @@ export class FloorScene extends Phaser.Scene {
     if(s.swing) return null;
     let target:Thing|undefined, progress:number;
     if(a.type==='work') {
+      if(a.order.method==='drop')return null;
       const to=a.order.to;
+      if(a.order.method==='pickaxe'&&solidWall(s,r.id,to)){
+        const other=s.rooms[to],slab=slabBetween(r,other);
+        const x=slab?roomX(r)+stepX(a.order.step!,r):doorLeft(r,other)+GAP/2;
+        return {key:'cut',p:{x,y:Math.min(groundY(r),groundY(other))-(slab?11:76)},progress:a.t/a.duration};
+      }
       target=this.things.find(t=>t.key==='edge-'+Math.min(r.id,to)+'-'+Math.max(r.id,to));
       progress=a.t/a.duration;
     } else if(a.type==='search'){
@@ -510,6 +557,11 @@ export class FloorScene extends Phaser.Scene {
   private heroPos(s: GameState): { x: number; y: number } {
     const here = s.rooms[s.hero.at]!;
     const base={x:roomX(here)+stepX(s.hero.step,here),y:groundY(here)};
+    if(s.act.type==='work'&&s.act.order.method==='drop'){
+      const fraction=Math.min(1,(s.act.t+s.carry)/s.act.duration);
+      base.y=Phaser.Math.Linear(base.y,groundY(s.rooms[s.act.order.to]),fraction*fraction);
+      return base;
+    }
     if(s.hero.ladder) {
       const next=s.rooms[s.hero.ladder.to],r=s.hero.ladder.rung;
       const upward=next.row<here.row;
@@ -613,11 +665,13 @@ export class FloorScene extends Phaser.Scene {
         const plate=this.plates[this.plateCount] ?? this.add.text(0,0,'',{fontFamily:FONT,fontSize:'14px',
           fontStyle:'bold',backgroundColor:'#10151c',padding:{x:5,y:1}}).setOrigin(.5,1).setResolution(2).setDepth(6);
         this.plates[this.plateCount++]=plate;
-        plate.setText(label);
+        const stunned=(foe.stunnedUntil??0)>s.time;
+        plate.setText(stunned?names.stunned:label);
         let top=ground-height-(fight ? 10 : 3);
         if(Math.abs(x-hero.x)<32+plate.width/2 && top>hero.y-92 && top-plate.height<hero.y)
           top=hero.y-94;
-        plate.setPosition(x,top).setColor(colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
+        if(stunned&&Math.abs(hero.x-x)<40)top=Math.min(top,hero.y-125);
+        plate.setPosition(x,top).setColor(stunned?'#ffe1a2':colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
@@ -625,7 +679,7 @@ export class FloorScene extends Phaser.Scene {
       });
     }
     this.drawNotice(s,heads);
-    for(let i=this.plateCount;i<this.plates.length;i++) this.plates[i]!.setVisible(false);
+
     // The hero.
     const p = this.heroPos(s);
     const h = s.hero;
@@ -673,8 +727,15 @@ export class FloorScene extends Phaser.Scene {
       this.parts(g, heroParts(outfit(s),s.catalog), p.x - (hit ? 4 : 0), p.y, HERO_SCALE, 1, hit);
     }
     const top = p.y - (exhausted(s) ? 58 : 74) * HERO_SCALE;
+    if((h.stunnedUntil??0)>s.time){
+      const badge=this.plates[this.plateCount]??this.add.text(0,0,'',{fontFamily:FONT,fontSize:'14px',
+        fontStyle:'bold',backgroundColor:'#10151c',padding:{x:5,y:1}}).setOrigin(.5,1).setResolution(2).setDepth(6);
+      this.plates[this.plateCount++]=badge;
+      badge.setText(names.stunned).setColor('#ffe1a2').setPosition(p.x,top-10).setAlpha(1).setVisible(true);
+    }
+    for(let i=this.plateCount;i<this.plates.length;i++)this.plates[i].setVisible(false);
     const head=this.project({x:p.x,y:top});
-    this.hunch(s.hunchBatch,s.time+s.carry,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0),this.project(p).y);
+    this.hunch(s.hunchBatch,s.time+s.carry,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0)-((h.stunnedUntil??0)>s.time?18:0),this.project(p).y);
     this.tired.display(exhausted(s));
     if(exhausted(s)) {
       const pos=this.project({x:p.x,y:top-3});

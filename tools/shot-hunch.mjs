@@ -37,7 +37,7 @@ async function verdict(p,face,word,ok) {
   assert.deepEqual(result,{state:ok?'pass':'fail',face:String(face),word,visible:'visible',fits:true,clear:true});
 }
 
-await capture('p18-hunch',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p18-hunch',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   // The new deal changes the careful player's path. Keep the exact doorway,
   // ripple, fight and die checks from 7a272ea, and exercise fresh runs too.
   // Fixture = JSON of [checkpoint(3,23),checkpoint(2,9),checkpoint(6,14)]

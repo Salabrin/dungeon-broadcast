@@ -72,8 +72,9 @@ export function createHud(host: HudHost): { refresh(): void; log(events: GameEve
     },
     log(events: GameEvent[]): void {
       let changed = false;
-      for (const e of events) {
-        const line = logLine(e, roomName,host.state().catalog);
+      for (const [i,e] of events.entries()) {
+        const fallKO=e.type==='ko'?events[i-1]?.type==='fall':e.type==='fall'&&events[i+1]?.type==='ko';
+        const line = logLine(e, roomName,host.state().catalog,fallKO);
         if (line) { lines.push(line); changed = true; }
       }
       if (!changed) return;

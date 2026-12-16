@@ -17,7 +17,7 @@ const plan='[data-id="plans.1.weight"]',weight='plans.1.weight';
 const tunedData=n=>apply({[weight]:n}).data;
 const two=figures(tunedData(2)),three=figures(tunedData(3));
 const number=' input[type=number]',range=' input[type=range]';
-await capture('p19-workbench',18,{v:15,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p19-workbench',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   const trace={why:{}},f=generate({s:12},defaults,trace);
   assert.equal(f.plan,'deep');
   const cast=f.rooms.find(r=>trace.why[r.id].options?.some(o=>o.neighbours.length))??
@@ -368,7 +368,7 @@ await capture('p19-workbench',18,{v:15,state:createGame(1)},async({open,folder,s
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForSelector('.wb-leave');
     const tuned=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('dungeon-broadcast-tuned-v1')));
-    assert.equal(tuned.version,18);
+    assert.equal(tuned.version,19);
     assert.deepEqual(await page.evaluate(()=>JSON.stringify(window.__game.state())),JSON.stringify(tuned.state));
     assert.equal(await save(),raw);
     // Leaving after reload restores 1x. Pause in the same click so pagehide

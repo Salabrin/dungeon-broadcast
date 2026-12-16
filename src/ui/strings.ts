@@ -150,7 +150,7 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 export const hunchVerdict=(read:number,total:number)=>read?read+' of '+total+' read':'Nothing stands out';
 
 /** One log line per event. Returns null for events that are shown some other way. */
-export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCatalog): [string, '' | 'good' | 'bad' | 'gold'] | null {
+export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCatalog,fallKO=false): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {
     case 'viewers': case 'fightWon': case 'pickedUp': case 'crateOpened': return null;
     case 'doorStop': return null;
@@ -162,8 +162,8 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
     case 'wayBuilt': return ['Mara builds a ladder.', 'good'];
     case 'fall': {
       const who=e.kind?'The '+foeName(e.kind,c).toLowerCase():'Mara';
-      return [who+(e.damage?' loses '+e.damage+' health in the fall':' lands safely')+
-        (e.stun?' and is stunned for '+e.stun+' seconds.':'.'), e.damage?'bad':''];
+      return [who+(e.damage?' falls · −'+e.damage+' health':' lands safely')+
+        (e.stun&&!fallKO?' · stunned '+e.stun+'s.':'.'), e.damage?'bad':''];
     }
     case 'edgeOpened': return ['The way is open.', 'good'];
     case 'floorDrop': case 'rustle': case 'noRoom': return null;
@@ -199,13 +199,14 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
     case 'campBuilt': return ['Camp set up in the ' + roomName(e.room) + '. Mara can rest here.', 'good'];
     case 'retreat': return ['Mara backs out of the ' + roomName(e.room) + '. The enemies recover.', 'bad'];
     case 'exhausted': return ['Mara is exhausted: slow, weak, and every step hurts.', 'bad'];
-    case 'ko': return ['Mara is knocked out.', 'bad'];
+    case 'ko': return [fallKO?'The fall knocks Mara out.':'Mara is knocked out.', 'bad'];
     case 'wake': return ['Mara comes round at the camp in the ' + roomName(e.room) + '.', ''];
     case 'win': return ['The Gatekeeper falls. The way down is open.', 'gold'];
   }
 }
 
 export const shellText = {
+  pickaxe:'Pickaxe [P]',
   title: 'Dungeon Broadcast Prototype', floor: 'Floor 1: The Undercroft', speed: 'Game speed',
   pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Find Mara', fresh: 'New floor',
   won: 'Floor 1 cleared',
@@ -252,7 +253,7 @@ export const walls = {
   attack: (room:string,face?:'door'|'hatch') => walls.warning(face)+' — '+room,
   remaining: (seconds:number) => Math.ceil(seconds)+' s left',
   locate: 'Show on map', approach:'Stand beside it to work here.',
-  working: (method:string,toWall:boolean) => method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
+  working: (method:string,toWall:boolean) => method==='drop'?'Dropping':method==='ladder'?'Building a ladder':method==='build' ? 'Building barricade' : method==='remove' ? 'Taking down barricade' :
     toWall ? 'Knocking through' : 'Clearing rubble',
   direction:(x:number,y:number) => x<0 ? 'West' : x>0 ? 'East' : y<0 ? 'Above' : 'Below',
 };
@@ -320,7 +321,10 @@ export function viewerReason(c: ViewerChange,catalog=gameCatalog) {
   return name ? reason + ' · ' + name : reason;
 }
 
+export const dropChoice=(damage:number,hp:number)=>'Drop · '+(damage>=hp?'knockout':damage?'hard fall':'short drop');
 export const roomThings={
+  floor:'Break floor',ceiling:'Break ceiling',hole:'Hole',up:'Build a way up',down:'Build a way down',
+  stunned:'Stunned',
   crate:'Crate',barrel:'Barrel',sack:'Sack',locker:'Locker',camp:'Camp',gate:'Gate',
   bare:'Loose earth',rubble:'Rubble',cracked:'Cracked wall',wall:'Stone wall',door:'Doorway',
   progress:'Work progress',open:'Open',close:'Close',peep:'Peep', shutDoor:'Shut door',openDoor:'Open door',brokenDoor:'Broken door',
