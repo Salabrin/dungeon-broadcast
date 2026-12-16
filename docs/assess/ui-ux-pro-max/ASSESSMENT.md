@@ -17,7 +17,7 @@ A lookup table, not a reviewer. It never looks at the game. You type keywords, i
 
 ## What it produced for this game
 
-**Design system generator** ([output](dungeon-broadcast/MASTER.md), [with density dials](design-system-dense-dials.md)). Query: "idle RPG dungeon crawl game dark fantasy".
+**Design system generator** ([output](design-system/dungeon-broadcast/MASTER.md), [with density dials](design-system-dense-dials.md)). Query: "idle RPG dungeon crawl game dark fantasy".
 
 - Layout: "Feature-Rich Showcase": hero, feature cards, social proof, repeated call-to-action buttons. That is a marketing page.
 - Colours: a cream light background (`#FFFBEB`) with amber and purple. The game is dark.
