@@ -1,45 +1,52 @@
-# Design: the first playable floor
+# Design: the game as built
 
-One page. It describes the game as it is built today, not the whole vision. The wider concept is in the [brief](reference/BRIEF.md); the order in which the rest arrives is in the [roadmap](ROADMAP.md).
+One page. It describes the build on the play link, not the whole vision. The wider concept is in the [brief](reference/BRIEF.md); the order in which the rest arrives is in the [roadmap](ROADMAP.md); which stages are accepted is in [STATUS](STATUS.md). Refreshed 2026-12-15 at P1.15.
 
 ## What the player does
 
-You send one character, Mara, through one floor of a dungeon, from the lift on the left to the gate on the right. You never steer her directly. You pick a room and tell her what to do there, then watch her do it. Each trip out from a camp is a small bet: how far to push, what to walk into, and when to turn back.
+You send one character, Mara, through one floor of a dungeon, from the lift to the gate. You never steer her step by step. You tap a place and she walks there; you tap a thing (a door, a container, a tent, a wall) and she walks to it and uses it. Each trip out from a camp is a small bet: how far to push, what to walk into, and when to turn back. An audience watches, and reacts to what she risks.
 
-## The screen
+## The floor
 
-The floor is shown in cross-section, like a building with the front wall removed. It is a **wide, shallow band**: 14 rooms across and 3 storeys deep, with about 32 rooms on it. Only part of it fits on screen; you drag to look along it. Doors join rooms on the same storey and a few ladders join storeys. Going *down* is kept for what matters: leaving the floor. Mara and her gear are drawn in the rooms, so what she wears is what you see.
+The floor is a building shown in cross-section, with the front wall removed. Every floor is generated: 20 to 34 rooms of different widths and heights, packed into one of four plans (block, long, deep, warren) and then cast as room types (kitchen, store room, cells, shaft and so on) by weights and neighbour rules. The gate is at least 72 steps from the lift. Rooms are joined by doorways, stairs, ladders with hatches, and shafts. Doors and hatches can stand open or shut. A few ways start under rubble, a few rooms are sealed behind cracked walls, and one or two passages are hidden.
 
 ## Knowing and not knowing
 
-A room is in one of four states:
+A room is unknown, detected (a dark room, no details), scouted (what is in it and a level estimate) or cleared. What Mara knows comes from **line of sight**: she sees along a floor and through open doorways, and enemies see her the same way and come. At a shut door she can peep: it is instant, costs a little stamina, and can fail or give her away, less often as the skill grows. The level estimate is a range that always holds the truth.
 
-| State | What you see | How it gets there |
-|---|---|---|
-| Unknown | Nothing. Plain rock. | Every room starts here. |
-| Detected | A dark room with a door. No details. | You cleared the room next to it. |
-| Scouted | Its name, what is in it, and a level estimate. | Mara spent time and stamina listening at the door. |
-| Cleared | Lit, safe to walk through. | Mara went in and won, or it was empty. |
-
-The level estimate is a range that always contains the truth. It starts wide ("level 1 to 4") and narrows as Mara's scouting skill grows with use. You may always walk in blind. Some dead ends are behind **cracked walls** and need a pickaxe, found elsewhere on the floor.
+When containers come into view she gets a **hunch**: one die is thrown for all of them, and each reads as worth opening or empty if the throw beats its number. Intuition, which grows with use, shifts the odds.
 
 ## Stamina, time and camps
 
-Everything takes time, and nearly everything costs stamina: walking, scouting, digging, each round of a fight. Stamina and health come back **only while Mara waits in a camp**. She starts with one camp at the lift. A new camp can be set up in any cleared room for 2 crates of supplies, and supplies are scarce, so where the camps go is the main long-term decision.
-
-At zero stamina Mara is exhausted: she walks at half speed, each step costs health, she hits for half, and she cannot scout, dig or camp. The walk home costs stamina too, so the real question on every trip is where the point of no return is.
+Everything takes time, and nearly everything costs stamina: walking, peeping, searching, digging, each exchange of a fight. Stamina and health come back only while she rests at a camp, and she rests when you tap the tent. She starts with one camp at the lift. A new camp costs 2 supply crates, and crates are scarce, so where the camps go is the main long-term decision. With no stamina left, walking costs health.
 
 ## Fights, gear and levels
 
-Fights run by themselves, one exchange every second and a half. You can retreat to a cleared room at any time; the enemies then recover fully. If Mara's health reaches zero she is knocked out, wakes at the nearest camp after a delay with half her health, and the room resets.
+Fights run by themselves, one exchange every second and a half, where Mara and a group meet. Groups sit, patrol a route, or hunt by noise. Nobody strikes from a ladder. At zero health she is knocked out, wakes at the nearest camp twelve seconds later with half her health, and the enemies recover.
 
-Cleared rooms can hold gear for four slots (head, body, hands, weapon). Found gear goes to the pack and you choose what she wears. Experience from fights raises her level, which raises health and attack. Rooms get harder with distance from the lift, and the gate hall holds the Gatekeeper.
+Equipment is worn on the figure in eleven slots and kept in a pack where each piece has a shape. A belt adds pockets for draughts. Experience raises her level, and with it health and attack. Rooms get harder with distance from the lift; the gate hall holds the gatekeeper.
+
+## Walls, rubble and boards
+
+A pickaxe with three uses knocks through a wall into the room behind it, or into a sealed room through its cracked wall. Rubble can be cleared by hand, slowly, or with the pickaxe. A doorway can be boarded up for one crate: patrols turn back and hunters are held for a while. Digging is loud. There is always a way to the gate that needs no tool.
+
+## What a floor holds
+
+A floor type sets **budgets**: how many enemy groups, finds and supply crates a floor gets, whatever its size. **Tables** decide which enemies and which equipment. A group can carry a find and drops it when its last member falls. A room type has a **layout** of container spots; what is hidden in containers is dealt from its own budget when the floor is made, and a search opens the containers of a room one by one and gives what they hold. Searching is a skill of ten levels: each makes searches quicker, and every fifth can turn a find into a better one.
+
+## The audience
+
+A viewer count rises with risk and spectacle (a blind entry, a win against the odds) and falls on a knock-out, a retreat and a quiet stretch. Viewers send gift crates in tiers; a surge of viewers sends more.
+
+## The workbench
+
+Behind the Dev button is an editor for all of the above: floor types and their room mix, room types and their layouts, enemies, equipment, Mara's sheet, loot and enemy tables, budgets. Every value shows what 200 generated floors give, a tuned floor can be played at once, and changes come back to the planner as text. It is a desk tool and does not ship.
 
 ## Why this shape
 
-- Partial information plus a limited budget is what makes "which room next?" a decision. Without scouting it is a guess; without stamina it is free.
-- It grows into the full game without a redesign: picking a room becomes dispatching a party to a zone, walking in under-powered or blind becomes what the audience pays for, and camps become the settlement.
+- Partial information plus a limited budget is what makes "where next?" a decision. Without sight and scouting it is a guess; without stamina it is free.
+- It grows into the full game without a redesign: sending Mara becomes dispatching a party, walking in under-powered or blind becomes what the audience pays for, and camps become the settlement.
 
 ## Not in this build
 
-No audience, no parties or recruits, no second floor, no class or skill changes, no settlement, no real art or sound. Progress is kept in the browser only.
+No parties or recruits, no second floor, no classes, no settlement, no locks or keys, no real art or sound. Progress is kept in the browser only.
