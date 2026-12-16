@@ -1,0 +1,460 @@
+### game HUD dark --domain style -n 3
+## UI Pro Max Search Results
+**Domain:** style | **Query:** game HUD dark
+**Source:** styles.csv | **Found:** 3 results
+
+### Result 1
+- **Style ID:** cyberpunk-ui
+- **Style Category:** Cyberpunk UI
+- **Aliases:** 
+- **Status:** active
+- **Parent Style ID:** 
+- **Preferred Mode:** auto
+- **Type:** General
+- **Keywords:** Neon, dark mode, terminal, HUD, sci-fi, glitch, dystopian, futuristic, matrix, tech noir
+- **Primary Colors:** #00FF00 (Matrix Green), #FF00FF (Magenta), #00FFFF (Cyan), #0D0D0D (Dark)
+- **Effects & Animation:** Neon glow (text-shadow), glitch animations (skew/offset), scanlines (::before overlay), terminal fonts
+- **Best For:** Gaming platforms, tech products, crypto apps, sci-fi applications, developer tools, entertainment
+- **Light Mode ✓:** not-recommended
+- **Dark Mode ✓:** supported
+- **Performance:** cost:moderate|drivers:animation,blur
+- **Accessibility:** risk:low|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+- **Framework Compatibility:** tailwind|css
+- **Complexity:** Medium
+- **AI Prompt Keywords:** Design a cyberpunk interface. Use: neon colors on dark (#0D0D0D), terminal/HUD aesthetic, glitch effects, scanlines overlay, matrix green accents, monospace fonts, angular shapes, dystopian tech feel.
+- **CSS/Technical Keywords:** background: #0D0D0D, color: #00FF00 or #FF00FF, font-family: monospace, text-shadow: 0 0 10px neon, animation: glitch (transform skew), ::before scanlines (repeating-linear-gradient)
+- **Implementation Checklist:** ☐ Dark background only, ☐ Neon accents visible, ☐ Glitch effect subtle, ☐ Scanlines optional, ☐ Monospace font, ☐ Terminal aesthetic
+- **Design System Variables:** --bg-dark: #0D0D0D, --neon-green: #00FF00, --neon-magenta: #FF00FF, --neon-cyan: #00FFFF, --scanline-opacity: 0.1, --glitch-duration: 0.3s
+- **rtl_level:** full
+
+### Result 2
+- **Style ID:** hud-sci-fi-fui
+- **Style Category:** HUD / Sci-Fi FUI
+- **Aliases:** HUD|FUI|Sci-Fi HUD|HUD/Sci-Fi FUI|Holographic / HUD|Holographic/HUD
+- **Status:** active
+- **Parent Style ID:** 
+- **Preferred Mode:** auto
+- **Type:** General
+- **Keywords:** Futuristic, technical, wireframe, neon, data, transparency, iron man, sci-fi, interface
+- **Primary Colors:** Neon Cyan #00FFFF, Holographic Blue #0080FF, Alert Red #FF0000
+- **Effects & Animation:** Glow effects, scanning animations, ticker text, blinking markers, fine line drawing
+- **Best For:** Sci-fi games, space tech, cybersecurity, movie props, immersive dashboards
+- **Light Mode ✓:** supported
+- **Dark Mode ✓:** supported
+- **Performance:** cost:moderate|drivers:animation,blur
+- **Accessibility:** risk:high|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+- **Framework Compatibility:** react|canvas
+
+### idle game --domain product -n 3
+## UI Pro Max Search Results
+**Domain:** product | **Query:** idle game
+**Source:** products.csv | **Found:** 3 results
+
+### Result 1
+- **Product Type:** Idle & Clicker Game
+- **Keywords:** idle, clicker, incremental, passive, cookie, adventure, progress, offline, collect, prestige
+- **Primary Style Recommendation:** Vibrant & Block-based + Motion-Driven
+- **Secondary Styles:** Claymorphism , 3D & Hyperrealism
+- **Landing Page Pattern:** Feature-Rich Showcase
+- **Dashboard Style (if applicable):** N/A - Progress focused
+- **Color Palette Focus:** Coin gold + upgrade blue + prestige purple + progress green
+- **rtl_level:** full
+
+### Result 2
+- **Product Type:** Casual Puzzle Game
+- **Keywords:** puzzle, casual, match, brain, game, relaxing, level, tiles, logic, block, three
+- **Primary Style Recommendation:** Claymorphism + Vibrant & Block-based
+- **Secondary Styles:** Micro-interactions , Motion-Driven
+- **Landing Page Pattern:** Feature-Rich Showcase + Social Proof
+- **Dashboard Style (if applicable):** N/A - Game focused
+- **Color Palette Focus:** Cheerful pastels + progression gradient + reward gold + bright accent
+- **rtl_level:** full
+
+### Result 3
+- **Product Type:** Card & Board Game
+- **Keywords:** card, board, chess, checkers, poker, strategy, turn-based, multiplayer, classic, tabletop
+- **Primary Style Recommendation:** 3D & Hyperrealism + Flat Design
+- **Secondary Styles:** Motion-Driven , Dark Mode (OLED)
+- **Landing Page Pattern:** Feature-Rich Showcase
+- **Dashboard Style (if applicable):** N/A - Game focused
+- **Color Palette Focus:** Game-theme felt green + dark wood + card back patterns
+- **rtl_level:** partial
+
+
+### dark fantasy game --domain color -n 3
+## UI Pro Max Search Results
+**Domain:** color | **Query:** dark fantasy game
+**Source:** colors.csv | **Found:** 3 results
+
+### Result 1
+- **Product Type:** Card & Board Game
+- **Primary:** #15803D
+- **On Primary:** #FFFFFF
+- **Secondary:** #166534
+- **On Secondary:** #FFFFFF
+- **Accent:** #D97706
+- **On Accent:** #000000
+- **Background:** #0F172A
+- **Foreground:** #FFFFFF
+- **Card:** #192134
+- **Card Foreground:** #FFFFFF
+- **Muted:** #0F1F2B
+- **Muted Foreground:** #94A3B8
+- **Border:** rgba(255,255,255,0.08)
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #15803D
+- **Notes:** Felt green + gold on dark
+
+### Result 2
+- **Product Type:** Arcade & Retro Game
+- **Primary:** #DC2626
+- **On Primary:** #FFFFFF
+- **Secondary:** #2563EB
+- **On Secondary:** #FFFFFF
+- **Accent:** #22C55E
+- **On Accent:** #0F172A
+- **Background:** #0F172A
+- **Foreground:** #FFFFFF
+- **Card:** #192134
+- **Card Foreground:** #FFFFFF
+- **Muted:** #1F1829
+- **Muted Foreground:** #94A3B8
+- **Border:** rgba(255,255,255,0.08)
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #DC2626
+- **Notes:** Neon red+blue on dark + score green
+
+### Result 3
+
+### fantasy medieval game --domain typography -n 3
+## UI Pro Max Search Results
+**Domain:** typography | **Query:** fantasy medieval game
+**Source:** typography.csv | **Found:** 0 results
+
+No matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back.
+**Closest known terms:** games, medical
+
+### tooltip hover only touch --domain ux -n 3
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** tooltip hover only touch
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Animation
+- **Issue:** Hover vs Tap
+- **Platform:** All
+- **Description:** Hover effects don't work on touch devices
+- **Do:** Use click/tap for primary interactions
+- **Don't:** Rely only on hover for important actions
+- **Code Example Good:** onClick handler
+- **Code Example Bad:** onMouseEnter only
+- **Severity:** High
+
+### Result 2
+- **Category:** Touch
+- **Issue:** Touch Spacing
+- **Platform:** Mobile
+- **Description:** Adjacent touch targets need adequate spacing
+- **Do:** Minimum 8px gap between touch targets
+- **Don't:** Tightly packed clickable elements
+- **Code Example Good:** gap-2 between buttons
+- **Code Example Bad:** gap-0 or gap-1
+- **Severity:** Medium
+
+### Result 3
+- **Category:** Touch
+- **Issue:** Touch Target Size
+- **Platform:** Mobile
+- **Description:** Touch target guidance depends on platform and web context
+- **Do:** Use 44pt on iOS and 48dp on Android; for web use the separate WCAG Target Size rule
+- **Don't:** Treat one unit or minimum as universal across platforms
+- **Code Example Good:** iOS 44pt; Android 48dp; Web 24 CSS px plus WCAG exceptions
+- **Code Example Bad:** w-6 h-6 buttons
+- **Severity:** High
+
+
+### touch target size small buttons --domain ux -n 3
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** touch target size small buttons
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Touch
+- **Issue:** Touch Target Size
+- **Platform:** Mobile
+- **Description:** Touch target guidance depends on platform and web context
+- **Do:** Use 44pt on iOS and 48dp on Android; for web use the separate WCAG Target Size rule
+- **Don't:** Treat one unit or minimum as universal across platforms
+- **Code Example Good:** iOS 44pt; Android 48dp; Web 24 CSS px plus WCAG exceptions
+- **Code Example Bad:** w-6 h-6 buttons
+- **Severity:** High
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Target Size (Minimum)
+- **Platform:** Web
+- **Description:** WCAG 2.2 AA requires 24 CSS px pointer targets or an applicable exception
+- **Do:** Use at least 24 by 24 CSS px or verify spacing equivalent inline user-agent or essential exceptions
+- **Don't:** Assume native 44pt or 48dp guidance defines web conformance
+- **Code Example Good:** min-width: 24px; min-height: 24px
+- **Code Example Bad:** tiny adjacent icon buttons
+- **Severity:** High
+
+### Result 3
+- **Category:** Touch
+- **Issue:** Touch Spacing
+- **Platform:** Mobile
+- **Description:** Adjacent touch targets need adequate spacing
+- **Do:** Minimum 8px gap between touch targets
+- **Don't:** Tightly packed clickable elements
+- **Code Example Good:** gap-2 between buttons
+- **Code Example Bad:** gap-0 or gap-1
+- **Severity:** Medium
+
+
+### drag and drop inventory alternative --domain ux -n 3
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** drag and drop inventory alternative
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Accessibility
+- **Issue:** Dragging Movements
+- **Platform:** All
+- **Description:** WCAG 2.2 AA requires a single-pointer alternative for author-controlled drag operations
+- **Do:** Add buttons menus or tap-to-move controls and retain keyboard operation
+- **Don't:** Make dragging the only way to reorder resize or select
+- **Code Example Good:** Move up and Move down buttons beside drag handle
+- **Code Example Bad:** drag handle only
+- **Severity:** High
+
+### Result 2
+- **Category:** Maps
+- **Issue:** Map Keyboard and Non-Drag Navigation
+- **Platform:** Web
+- **Description:** Map pan, zoom and feature selection must work without a mouse or a drag gesture (WCAG 2.1.1 Keyboard and 2.5.7 Dragging Movements)
+- **Do:** Keep the map keyboard handler on (arrow keys pan, +/- zoom), make markers focusable with Enter opening details, show zoom buttons, and offer search or coordinate input to reach a place without dragging
+- **Don't:** Disable map keyboard handling or make dragging the only way to pan, swipe a compare view or scrub a map time slider
+- **Code Example Good:** new maplibregl.Map({container: 'map', style, keyboard: true}); map.addControl(new maplibregl.NavigationControl())
+- **Code Example Bad:** new maplibregl.Map({container: 'map', style, keyboard: false})
+- **Severity:** High
+
+### Result 3
+- **Category:** Maps
+- **Issue:** Map Text Alternative
+- **Platform:** Web
+- **Description:** An interactive web map canvas is invisible to screen readers; the map region needs a name, a text summary of what it shows and a list or table of the key features
+- **Do:** Label the map container as a region, add a short text summary of the map's key insight, and offer a feature list or table that follows the active filters
+- **Don't:** Leave the map as an unlabeled canvas or a div with no text equivalent
+- **Code Example Good:** <div id='map' role='region' aria-label='Flood extent map'></div><p>3 districts flooded since 12 May</p><table>...</table>
+- **Code Example Bad:** <div id='map'></div>
+- **Severity:** Critical
+
+
+### dense editor panel table keyboard --domain ux -n 3
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** dense editor panel table keyboard
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Responsive
+- **Issue:** Table Handling
+- **Platform:** Web
+- **Description:** Tables can overflow on mobile
+- **Do:** Use horizontal scroll or card layout
+- **Don't:** Wide tables breaking layout
+- **Code Example Good:** overflow-x-auto wrapper
+- **Code Example Bad:** Table overflows viewport
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Maps
+- **Issue:** Cluster Dense Map Points
+- **Platform:** Web
+- **Description:** Thousands of overlapping map point markers hide each other and slow map rendering at low zoom
+- **Do:** Cluster points at low zoom with a count label, set clusterMaxZoom, and zoom into a cluster on click or Enter
+- **Don't:** Draw tens of thousands of individual or DOM markers at every zoom level
+- **Code Example Good:** map.addSource('pts', {type: 'geojson', data: url, cluster: true, clusterMaxZoom: 14, clusterRadius: 50})
+- **Code Example Bad:** map.addSource('pts', {type: 'geojson', data: url}) // 200k overlapping circles
+- **Severity:** Medium
+
+### Result 3
+- **Category:** Accessibility
+- **Issue:** Keyboard Navigation
+- **Platform:** Web
+- **Description:** Web users need complete keyboard navigation with visible focus on every operable control
+- **Do:** Keep tab order aligned with visual order and test every action without a pointer
+- **Don't:** Keyboard traps or illogical tab order
+- **Code Example Good:** tabIndex for custom order
+- **Code Example Bad:** Unreachable elements
+- **Severity:** High
+
+
+### emoji icon button label --domain icons -n 3
+## UI Pro Max Search Results
+**Domain:** icons | **Query:** emoji icon button label
+**Source:** icons.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Guideline
+- **Icon Name:** icon-context-accessibility
+- **Keywords:** decorative icon aria hidden, meaningful icon text alternative, icon button accessible label, accessible name, aria pressed, aria expanded, semantic context, phosphor, heroicons
+- **Library:** Phosphor (primary) + Heroicons (fallback)
+- **Import Code:** import { Question } from '@phosphor-icons/react'; import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
+- **Usage:** Prefer the most semantically precise Phosphor icon, even if it is outside this curated subset. Use Heroicons only as a consistent fallback. Keep one visual family per surface. Context is chosen by use: if decorative beside visible text, set aria-hidden="true"; if meaningful without equivalent visibl...
+- **Best For:** Contextual icon semantics, icon accessibility, and library fallback rules
+- **Style:** Outline
+- **Semantic Role:** guideline
+- **Allowed Contexts:** decorative|meaningful|interactive
+
+### Result 2
+- **Category:** Commerce
+- **Icon Name:** tag
+- **Keywords:** label price discount sale
+- **Library:** Phosphor
+- **Import Code:** import { Tag } from '@phosphor-icons/react'
+- **Usage:** <Tag size={20} weight="regular" />; Context is chosen by use: if decorative beside visible text, set aria-hidden="true"; if meaningful without equivalent visible text, provide a text alternative; if inside an interactive control, give the control an accessible name and expose applicable state (for e...
+- **Best For:** Price tag label
+- **Style:** Outline
+- **Semantic Role:** meaningful
+- **Allowed Contexts:** decorative|meaningful|interactive
+
+### Result 3
+- **Category:** Style Config
+- **Icon Name:** bold-typography-icon-system
+- **Keywords:** bold typography, editorial, mono label, phosphor, weight regular, minimal, icon+label required, size 20–32
+- **Library:** Phosphor (react-native)
+- **Import Code:** import { ArrowRight } from 'phosphor-react-native'
+- **Usage:** <ArrowRight size={20} weight="regular" color={colors.accent} />; Context is chosen by use: if decorative beside visible text, set aria-hidden="true"; if meaningful without equivalent visible text, provide a text alternative; if inside an interactive control, give the control an accessible name and e...
+- **Best For:** Bold Typography Mobile style: weight="regular". Size 20px for UI controls, 32px for feature anchors. Icons MUST be paired with a Mono-stack text label (JetBrains Mono). Standalone icons only allowed for standard navigation (e.g., Back arrow). Accent color #FF3D00 only.
+- **Style:** Outline
+- **Semantic Role:** meaningful
+- **Allowed Contexts:** decorative|meaningful|interactive
+
+
+### text size small contrast dark --domain ux -n 3
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** text size small contrast dark
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Typography
+- **Issue:** Contrast Readability
+- **Platform:** All
+- **Description:** Body text needs good contrast
+- **Do:** Use darker text on light backgrounds
+- **Don't:** Gray text on gray background
+- **Code Example Good:** text-gray-900 on white
+- **Code Example Bad:** text-gray-400 on gray-100
+- **Severity:** High
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Color Contrast
+- **Platform:** All
+- **Description:** Text must be readable against background
+- **Do:** Minimum 4.5:1 ratio for normal text
+- **Don't:** Low contrast text
+- **Code Example Good:** #333 on white (7:1)
+- **Code Example Bad:** #999 on white (2.8:1)
+- **Severity:** High
+
+### Result 3
+- **Category:** Responsive
+- **Issue:** Readable Font Size
+- **Platform:** All
+- **Description:** Text must be readable on all devices
+- **Do:** Minimum 16px body text on mobile
+- **Don't:** Tiny text on mobile
+- **Code Example Good:** text-base or larger
+- **Code Example Bad:** text-xs for body text
+- **Severity:** High
+
+
+### resource progress chart --domain chart -n 2
+## UI Pro Max Search Results
+**Domain:** chart | **Query:** resource progress chart
+**Source:** charts.csv | **Found:** 2 results
+
+### Result 1
+- **Data Type:** Proportional / Percentage
+- **Keywords:** waffle, percentage, proportion, progress, filled, grid, accessible chart, keyboard accessible chart
+- **Best Chart Type:** Waffle Chart
+- **Secondary Options:** Pictogram, Stacked Bar 100%
+- **When to Use:** Showing what fraction of a whole is filled; percentage progress in a visually engaging and accessible format
+- **When NOT to Use:** More than 5 categories (use stacked bar); exact values matter over visual proportion; very tight space
+- **Data Volume Threshold:** 10×10 grid standard (100 cells); for > 5 categories switch to stacked 100% bar
+- **Color Guidance:** 3–5 categories max. 2–3px gap between cells. Each category a distinct accessible color pair
+- **Accessibility Grade:** deprecated: use Accessibility Risk
+- **Accessibility Risk:** risk:low
+- **Accessibility Notes:** Label each category and percentage and add patterns or symbols; filled-cell color alone is insufficient.
+- **A11y Fallback:** Percentage table/list plus part-to-whole summary. Keyboard: focus reveals each cell value.
+- **Library Recommendation:** D3.js, React-Waffle, Custom CSS Grid
+- **Interactive Level:** Hover
+
+### Result 2
+- **Data Type:** Performance vs Target
+- **Keywords:** performance, target, kpi, gauge, goal, threshold, progress, accessible chart, keyboard accessible chart
+- **Best Chart Type:** Gauge Chart or Bullet Chart
+- **Secondary Options:** Dial, Thermometer
+- **When to Use:** Single KPI measured against a defined target or threshold; dashboard summary context
+- **When NOT to Use:** No target or benchmark exists; comparing multiple KPIs at once (use bullet chart grid)
+- **Data Volume Threshold:** Single metric per gauge; for 3+ KPIs use bullet chart grid layout
+- **Color Guidance:** Performance: Red → Yellow → Green gradient. Target: marker line. Threshold zones clearly differentiated
+- **Accessibility Grade:** deprecated: use Accessibility Risk
+- **Accessibility Risk:** risk:low
+- **Accessibility Notes:** Place the number and target text beside the gauge and label threshold zones; red/yellow/green alone is insufficient.
+- **A11y Fallback:** Visible KPI/target text and a one-row data table plus status summary. Keyboard: focus reveals the same detail as hover.
+- **Library Recommendation:** D3.js, ApexCharts, Custom SVG
+- **Interactive Level:** Hover
+
+
+### canvas game loop performance --stack threejs -n 3
+## UI Pro Max Stack Guidelines
+**Stack:** threejs | **Query:** canvas game loop performance
+**Source:** stacks/threejs.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Raycasting
+- **Guideline:** Single Shared Raycaster
+- **Description:** Create exactly one Raycaster instance outside all event handlers. Store mouse coordinates in pointermove (cheap). Call setFromCamera and intersectObjects together inside the animate() loop — once per frame instead of once per mouse event.
+- **Do:** Create one Raycaster; store mouse in pointermove; call setFromCamera + intersectObjects inside animate()
+- **Don't:** Create a new THREE.Raycaster() inside a mousemove handler or call setFromCamera inside the event listener
+- **Code Good:** const raycaster = new THREE.Raycaster(); const mouse = new THREE.Vector2(); canvas.addEventListener('pointermove', e => { // only store coords — no raycasting here mouse.x = (e.clientX / canvas.clientWidth) * 2 - 1; mouse.y = -(e.clientY / canvas.clientHeight) * 2 + 1; }); // setFromCamera and intersectObjects
+- **Code Bad:** window.addEventListener('mousemove', e => { const rc = new THREE.Raycaster(); // new allocation per event rc.setFromCamera(mouse, camera); rc.intersectObjects(targets, true); // fires 200+ times/sec });
+- **Severity:** Critical
+- **Docs URL:** https://threejs.org/docs/#api/en/core/Raycaster
+- **Applies To:** threejs 0.185.1
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 2
+- **Category:** Responsive
+- **Guideline:** Canvas Dimensions Not Window
+- **Description:** Size the renderer and camera to the canvas element's clientWidth and clientHeight — not window.innerWidth and innerHeight. This is correct when the canvas is inside a flex or grid container that does not fill the full viewport.
+- **Do:** Use canvas.clientWidth and canvas.clientHeight for all renderer and camera sizing
+- **Don't:** Hardcode renderer size to window.innerWidth/innerHeight when the canvas may be inside a container
+- **Code Good:** renderer.setSize(canvas.clientWidth, canvas.clientHeight); camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix();
+- **Code Bad:** renderer.setSize(window.innerWidth, window.innerHeight); // wrong when canvas lives inside a sidebar or grid column
+- **Severity:** High
+- **Docs URL:** https://threejs.org/docs/#api/en/renderers/WebGLRenderer.setSize
+- **Applies To:** threejs 0.185.1
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 3
+- **Category:** Animation
+- **Guideline:** requestAnimationFrame Loop Only
+- **Description:** Drive the render loop exclusively with requestAnimationFrame or renderer.setAnimationLoop(). Never use setInterval or setTimeout — they are not synchronized to the display refresh rate and keep running when the tab is hidden draining battery.
+- **Do:** Use requestAnimationFrame or renderer.setAnimationLoop() as the sole render loop driver
+- **Don't:** Use setInterval or setTimeout for render timing
+- **Code Good:** function animate() { requestAnimationFrame(animate); renderer.render(scene, camera); } animate();
+- **Code Bad:** setInterval(() => renderer.render(scene, camera), 16); // not display-synced; runs at full speed even when tab is hidden
+- **Severity:** Critical
+- **Docs URL:** https://threejs.org/docs/#api/en/renderers/WebGLRenderer.setAnimationLoop
+- **Applies To:** threejs 0.185.1
+- **Status:** active
+- **Verified At:** 2026-08-13
+
