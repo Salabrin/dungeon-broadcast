@@ -37,6 +37,10 @@ function findPack(){
           const canStow=trial.hero.items.find(i=>i.id===axe.id).place.type==='pack';
           const pocket=copy.hero.items.some(i=>i.def==='health' && i.place.type==='pocket');
           if(canStow && pocket && oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+            // Present the two-hander upright. If held by its bottom-right
+            // cell it can actually fit the corner used for the refused drop.
+            if(weapon.turn!==0)
+              assert.equal(issue(copy,{type:'move',item:weapon.id,x:weapon.place.x,y:weapon.place.y,turn:0}),null);
             return {s:copy,axe:axe.id};
           }
         }
