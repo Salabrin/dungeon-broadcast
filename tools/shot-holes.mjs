@@ -77,6 +77,7 @@ await capture('p116-holes',19,{v:18,state:createGame(6)},async({open,folder,summ
     await snap(risk,'11-risk');
     await risk.click('.hole-choices button');await tick(risk,.5);
     assert.match(await risk.$eval('#log',el=>el.textContent),/fall knocks Mara out/);
+    await new Promise(resolve=>setTimeout(resolve,900));
     await snap(risk,'12-knockout');await risk.close();
     for(const kind of ['hound','bat']){
       const q=await page(chase(kind));

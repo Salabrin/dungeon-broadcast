@@ -612,6 +612,7 @@ export class FloorScene extends Phaser.Scene {
     const g = this.actors;
     this.plateCount=0;
     const hero=this.heroPos(s);
+    let stunTop=Infinity;
     if(s.act.type==='walk') {
       const goal=s.rooms[s.act.path.at(-1) ?? s.hero.at]!;
       g.lineStyle(2,C.accent,.9).strokeEllipse(roomX(goal)+stepX(s.act.targetStep ?? 4,goal),groundY(goal)-1,17,6);
@@ -670,7 +671,10 @@ export class FloorScene extends Phaser.Scene {
         let top=ground-height-(fight ? 10 : 3);
         if(Math.abs(x-hero.x)<32+plate.width/2 && top>hero.y-92 && top-plate.height<hero.y)
           top=hero.y-94;
-        if(stunned&&Math.abs(hero.x-x)<40)top=Math.min(top,hero.y-125);
+        if(stunned&&Math.abs(hero.x-x)<40){
+          top=Math.min(top,hero.y-((s.hero.stunnedUntil??0)>s.time?144:115),stunTop-3);
+          stunTop=top-plate.height;
+        }
         plate.setPosition(x,top).setColor(stunned?'#ffe1a2':colour).setAlpha(room.inSight ? 1 : .85).setVisible(true);
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
@@ -734,7 +738,7 @@ export class FloorScene extends Phaser.Scene {
       badge.setText(names.stunned).setColor('#ffe1a2').setPosition(p.x,top-10).setAlpha(1).setVisible(true);
     }
     for(let i=this.plateCount;i<this.plates.length;i++)this.plates[i].setVisible(false);
-    const head=this.project({x:p.x,y:top});
+    const head=this.project({x:p.x,y:Math.min(top,stunTop-5)});
     this.hunch(s.hunchBatch,s.time+s.carry,this.reducedMotion.matches,head.x,head.y-(exhausted(s)?26:0)-((h.stunnedUntil??0)>s.time?18:0),this.project(p).y);
     this.tired.display(exhausted(s));
     if(exhausted(s)) {
