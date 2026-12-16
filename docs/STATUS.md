@@ -17,10 +17,10 @@ Watch a doorway: patrols and hunters now walk through rooms others are in. With 
 
 - P1.17 ([review](stages/P1.17/REVIEW.md)): harder; up to five groups can meet in a room.
 - P1.15 ([review](stages/P1.15/REVIEW.md)): a shaft's foot costs no steps; the start room often hides something.
-- P1.8 ([review](stages/P1.8/REVIEW.md)): on a phone the "Open door" label touches the die; waiting at the head of a ladder is very safe; careful play has no knock-outs; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
+- P1.8 ([review](stages/P1.8/REVIEW.md)): on a phone the "Open door" label touches the die; waiting at the head of a ladder is very safe; fewer fights a floor than P1.7; kinds share stand-in art; low rooms squeeze props.
 - P1.7 ([review](stages/P1.7/REVIEW.md)): for his eye: a second interruption straight after waking, the one-second "?", crowded level plates, Mara covering her tent. P1.6: a walked-away barricade costs its crate.
 - P1.5, P1.4 and P1.3, carried: see their reviews in `stages/`.
-- Gifts: playing boldly earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small.
+- Gifts: bold play earns 3.8 crates a floor against 1.1 for careful, and the only Rare and Epic ones, for almost no extra knock-outs. Surges come on more than half of bold floors. The chip and its trend line are small.
 - The pack and the figure use two cell sizes; sockets hide the figure.
 - A blind entry names the creature even when its level reads "?".
 - Clearing rubble by hand never pays, no automated player builds a barricade, and a pickaxe is not scarce.
@@ -31,7 +31,7 @@ Watch a doorway: patrols and hunters now walk through rooms others are in. With 
 ## Next
 
 - His [play notes](stages/P1.3/PLAY-1.md) on P1.3 ask for an audience stage, a pack stage and keys; see ROADMAP.
-- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; his review of P1.6 to P1.17 is next. Then locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
+- The workbench [plan](reference/PLAN-2026-12-13-workbench.md) is built; [P1.18](stages/P1.18/NOTE.md), a watch tool, is briefed; his review of P1.6 to P1.17 is next. Then locks and keys, fights by reach ([notes](stages/P1.5/PLAY-2.md)). Backlog: research on hunches.
 
 ## Waiting on the director
 
