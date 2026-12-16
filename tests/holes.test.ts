@@ -156,3 +156,44 @@ it.each(['rat','bat'])('%s strikes on a ladder only if flying',kind=>{
   s.act={type:'fight',t:0};
   expect(advance(s,RULES.roundTime).some(e=>e.type==='hurt')).toBe(kind==='bat');
 });
+
+
+it('keeps a peaceful patrol on its detour when a different group knocks Mara out',()=>{
+  const s=pair(1);round(s);
+  s.hero.at=3;s.rooms[3].camp=true;s.hero.hp=1;
+  const patrol=group(s,'rat',0,false);patrol.behaviour='patrol';
+  advance(s,3);expect(patrol.at).toBe(1);
+  const enemy=group(s,'squatter',3);
+  enemy.engaged=true;enemy.foes[0].atk=50;s.act={type:'fight',t:0};
+  expect(advance(s,2)).toContainEqual({type:'ko'});
+  s.groups=[patrol];
+  const visits:number[]=[];
+  for(let t=0;t<50;t++){
+    advance(s,1);
+    if(visits.at(-1)!==patrol.at)visits.push(patrol.at);
+  }
+  expect(visits.slice(0,3)).toEqual([1,2,0]);
+});
+it.each(['camp','entrance','sealed','exit','occupied'])('keeps the patrol out of a %s side room',reason=>{
+  const s=pair(1);s.hero.at=3;round(s);
+  if(reason==='occupied')group(s,'imp',1,false);
+  else Object.assign(s.rooms[1],{[reason]:true});
+  const g=group(s,'bat',0,false);g.behaviour='patrol';
+  advance(s,7);expect(g.at).toBe(2);
+});
+it.each([1,3])('a returning hound weighs a height of %i at peace',height=>{
+  const s=pair(height);s.hero.at=3;
+  const g=group(s,'hound',0,false);g.home=1;g.returning=true;
+  advance(s,3);
+  expect([g.at,g.foes[0].hp]).toEqual([height===1?1:0,20]);
+});
+it('resumes a pursuit mid-fall and repeats the same events, damage and stun',()=>{
+  const s=pair(4);s.hero.at=1;
+  const g=group(s,'hound');
+  advance(s,.6);expect(g.ladder).toMatchObject({airborne:true,rung:6});
+  const resumed=reload(s);
+  expect(advance(resumed,1)).toEqual(advance(s,1));
+  expect(resumed.groups[0].foes[0].hp).toBe(8);
+  expect(resumed.groups[0].foes[0].stunnedUntil).toBeCloseTo(5.6);
+  expect(reload(resumed)).toEqual(reload(s));
+});

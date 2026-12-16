@@ -42,6 +42,9 @@ await capture('p116-holes',19,{v:18,state:createGame(6)},async({open,folder,summ
     await p.keyboard.press('p');await p.waitForSelector(aim(step));await snap(p,'02-on');
     await p.keyboard.press('Escape');await p.waitForSelector(aim(step),{hidden:true});
     await p.click('#pickaxe');await p.waitForSelector(aim(step));
+    await p.click('#pickaxe');await p.waitForSelector(aim(step),{hidden:true});
+    await p.click('#pickaxe');await p.waitForSelector(aim(step));
+    assert.equal(await p.$(aim(2)),null);
     for(const i of [5,10,step]){
       await p.hover(aim(i));await frames(p);
       assert.match(await p.$eval('.thing-name',e=>e.textContent),/Break floor/);
@@ -63,6 +66,18 @@ await capture('p116-holes',19,{v:18,state:createGame(6)},async({open,folder,summ
     await p.click('.hole-choices button');await tick(p,8);
     assert.equal(await p.evaluate(()=>window.__game.state().edges.at(-1).hole),undefined);
     await snap(p,'08-built');await p.close();
+    // A lethal choice remains a real choice. The other way explains its refusal.
+    const low=fixture();
+    assert.equal(issue(low,{type:'edge',from,to,step,method:'pickaxe'}),null);
+    advance(low,24);low.hero.hp=10;low.hero.supplies=0;
+    const risk=await page(low);
+    await risk.click(edge);await risk.waitForSelector('.hole-choices:not([hidden])');
+    assert.match(await risk.$eval('.hole-choices button',b=>b.textContent),/knockout/);
+    assert.match(await risk.$eval('.hole-choices button:disabled',b=>b.textContent),/Not enough supply crates/);
+    await snap(risk,'11-risk');
+    await risk.click('.hole-choices button');await tick(risk,.5);
+    assert.match(await risk.$eval('#log',el=>el.textContent),/fall knocks Mara out/);
+    await snap(risk,'12-knockout');await risk.close();
     for(const kind of ['hound','bat']){
       const q=await page(chase(kind));
       await tick(q,.6);await snap(q,'09-'+kind);

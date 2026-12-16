@@ -513,6 +513,8 @@ function leaveFight(s:GameState,ko=false) {
       if(!ko) g.retreating=true;
     }
     if(g.engaged || g.hunting || g.returning || g.retreating) {
+      // Uninvolved patrols still need their way back after Mara wakes.
+      delete g.excursion;
       if(ko) {
         g.at=g.from=g.home;
         delete g.ladder; delete g.returning; delete g.retreating;
@@ -521,7 +523,7 @@ function leaveFight(s:GameState,ko=false) {
       } else g.returning=true;
       g.due=s.time+(ko?(g.behaviour==='hunt'?RULES.huntTime:RULES.patrolTime):RULES.chaseStep);
     }
-    delete g.payout; delete g.engaged; delete g.excursion; resetChase(g);
+    delete g.payout; delete g.engaged; resetChase(g);
   }
   if(ko) {
     delete s.swing;
