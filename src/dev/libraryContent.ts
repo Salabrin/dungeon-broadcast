@@ -18,7 +18,13 @@ export const different=(a:unknown,b:unknown)=>JSON.stringify(a)!==JSON.stringify
 export function changed(a:Catalog,b:Catalog,s:Sheet){
   const x=record(a,s),y=record(b,s);
   if(!x||!y)return ['type'];
-  return Object.keys({...x,...y}).filter(k=>different(Reflect.get(x,k),Reflect.get(y,k)));
+  // Optional movement flags default to off on ordinary enemies. Returning
+  // the tick to its initial position must also clear its pending change.
+  const value=(r:object,k:string)=>{
+    const v=Reflect.get(r,k);
+    return s.category===2&&(k==='flies'||k==='dropsAnyway')&&v===undefined?false:v;
+  };
+  return Object.keys({...x,...y}).filter(k=>different(value(x,k),value(y,k)));
 }
 export function replaceRecord(target:Catalog,source:Catalog,s:Sheet){
   const dest=record(target,s);

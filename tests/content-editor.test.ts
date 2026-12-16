@@ -258,6 +258,12 @@ it('restores movement on old sheets and keeps explicit edits in saved text and t
   expect(book.content.foes.filter(f=>f.flies).map(f=>f.kind)).toEqual(['bat']);
   expect(book.content.foes.filter(f=>f.dropsAnyway).map(f=>f.kind)).toEqual(['rat','hound']);
   expect(()=>book.editThing(bat,{flies:1})).toThrow();
+  const rat=ref(2,'rat');
+  book.editThing(rat,{flies:true});
+  expect(book.pending).toEqual([rat]);
+  book.editThing(rat,{flies:false});
+  expect(book.pending).toEqual([]);
+  expect(load().pending).toEqual([]);
   book.editThing(bat,{flies:false,dropsAnyway:true});
   expect(encode(book.current(),'test',book.content)).not.toContain('catalog.foes.bat.flies');
   book.saveThing(bat);
