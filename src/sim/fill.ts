@@ -62,18 +62,19 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
     next(rng);
     const foes = inhabitants[room.id]!;
     if (!foes.length) continue;
-    const behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
+    let behaviour = (FOES.find(def => def.kind === foes[0]!.kind) ?? BOSS).behaviour;
     const run = [room.id];
     if (behaviour === 'patrol') {
       const length = draw(patrol,tables.patrol);
       while (run.length < length) {
         const last = run[run.length - 1]!;
-        const options = edges.filter(e => e.kind !== 'wall' && (e.a === last || e.b === last))
+        const options = edges.filter(e => e.kind !== 'wall' && !e.obstacle && (e.a === last || e.b === last))
           .map(e => rooms[e.a === last ? e.b : e.a]!)
           .filter(r => !r.entrance && !r.exit && !r.sealed && !run.includes(r.id));
         if (!options.length) break;
         run.push(choose(patrol, options).id);
       }
+      if(run.length<2)behaviour='sit';
     }
     groups.push({home: room.id, at: room.id, from: room.id, movedAt: -100, foes, behaviour, run, direction: 1,
       hunting: false, due: behaviour === 'hunt' ? RULES.huntTime : RULES.patrolTime, estimate: null});
@@ -86,7 +87,7 @@ export function fill(rng:Rng,rooms:Room[],edges:Edge[],passages:Passage[],steps:
   for (const edge of edges) if (edge.kind!=='wall' && !edge.obstacle) {
     edge.door={state:(edge.kind==='ladder' ? draw({...doors},tables.hatch) : draw(doors,tables.shut))?'shut':'open', hp:RULES.doorHp};
   }
-  // Open patrol routes after every original door draw, including shared stretches and routes past rubble.
+  // Open patrol routes after every original door draw, including shared stretches.
   for (const group of groups) {
     if (group.behaviour !== 'patrol') continue;
     for (let i = 1; i < group.run.length; i++) {

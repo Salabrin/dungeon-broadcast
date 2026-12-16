@@ -151,14 +151,14 @@ it('drops a private find on the last kill and keeps it and the run on reload',()
 });
 
 it('replays every visible part-one floor and deal and outgoing RNG exactly at divisor one',()=>{
-  // SHA-256 of [visible floor, visible deal, outgoing RNG] at 47faddf with the part-one divisor.
+  // SHA-256 of [visible floor, visible deal, outgoing RNG] with P1.17 patrols and the part-one divisor.
   const hash=createHash('sha256'),data=config({repeatDivisor:1});
   for(let s=1;s<=200;s++){
     const rng={s};
     const f=generate(rng,data);
     hash.update(JSON.stringify([visible(f),f.deal,rng]));
   }
-  expect(hash.digest('hex')).toBe('b12117c97263fada06163a6f6a3c20e67fbf8fd5701afbd0a0ab8eec04c01e3b');
+  expect(hash.digest('hex')).toBe('71c48c66bef024b4accf1b6e39cf72acd6f191214bc0141cd9d13f2a9f0b1501');
 },20000);
 
 it('favours variety across the whole floor, including sealed and near pieces, without excluding repeats',()=>{

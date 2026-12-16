@@ -10,7 +10,7 @@ import {createGame,advance,issue,searchPrice} from '../src/sim/game';
 import {next} from '../src/sim/rng';
 import {width} from '../src/sim/geometry';
 
-it('preserves visible floors at 47faddf and isolates spot chances from play and the visible deal',()=>{
+it('preserves visible floors with P1.17 rounds and isolates spot chances from play and the visible deal',()=>{
   const c=structuredClone(gameCatalog);
   for(const r of c.rooms)for(const spot of r.spots)spot.chance=0;
   const empty=withCatalog(defaults,c);
@@ -30,7 +30,7 @@ it('preserves visible floors at 47faddf and isolates spot chances from play and 
     }
   }
   expect(createHash('sha256').update(lines.join('\n')).digest('hex'))
-    .toBe('140f53eecdf9c1eec574d875239a7e0c7ff0a409df060defa6ec011189faa6fa');
+    .toBe('8f4e583e93e8644c4a7e0f645accd782e02295d65aa616a37802edad8bb7a904');
 },20000);
 
 it('resolves every width, including collisions at a wall, and rejects impossible layouts',()=>{

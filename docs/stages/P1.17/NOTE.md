@@ -95,7 +95,30 @@ Factions, territories, enemies fighting enemies. A limit on how many groups shar
 
 ## Results
 
-(The builder writes here.)
+### Part one
+
+Started at eeef0d6 with the docs from 9124620. Baseline npm test passed 558/558. The first implementation passed 566/567. It lost the lone opponent when restoring a fight from before individual positions. The existing dismantling check caught that. Restored the ongoing fight and reran that check, then the whole gate. No automated player, limit or seed changed. Only the four existing checks named above changed.
+
+- A single occupancy decision in living.ts admits patrols and roaming hunters, including on return and side trips. Before dropping, a grounded patrol checks the ordinary route back both when departing and at the lip. A chase still ignores occupancy.
+- Rounds exclude rubble. A patrol kind with no second room guards instead. Sightings retain group boundaries and behaviour. One paid look uses one roll for all the groups, with a reading for each. A blind opening counts once and tracks which groups were unread. The existing joined fight awards each group's experience, carried item and payout separately.
+- Before changing either fingerprint, saved complete generated floors and outgoing RNG at eeef0d6 for seeds 1–200, both standard and repeat divisor 1. Reproduced both old digests. Compared the new objects seed by seed. Each set had 253 changed round lists, 256 changed door states where round membership changed and 64 patrol-to-guard changes on one-room runs. All other fields, deals, hidden contents and RNG matched exactly.
+- Five minutes at the start, sampling once a second over 200 seeds. Before, 133/848 completed a round of at least two. After, 781/784 completed one and 64 guarded. The other three met Mara on seeds 36, 120 and 178. Hunters leaving home rose from 161/489 to 374/489. Both completion counts match the stand-in. Of 814,729 occupied room-seconds, 93,932 held two groups (11.53%) and 9,723 held three or more (1.19%). Maximum five.
+- Extra hole probe across 200 seeds, placing one eligible opening at a time with the finish routine and leaving Mara at the start for five minutes. Rats entered 9/34 and returned in all nine. Bats entered 345/350 and returned in 344. The one exception encountered Mara. The rat on seed 153 now has round 12–11 and refused to drop to room 13 behind the shut door.
+
+Each cell gives finishes, mean minutes and total knockouts over seeds 1–30. Rush includes timeouts.
+
+| Player | eeef0d6 | Trial | Built |
+|---|---|---|---|
+| Careful | 30/30 · 12.7 · 1 | 30/30 · 12.9 · 14 | 30/30 · 12.8 · 14 |
+| Hands | 30/30 · 11.8 · 3 | 30/30 · 12.3 · 20 | 30/30 · 12.2 · 20 |
+| Tool | 30/30 · 13.6 · 4 | 30/30 · 13.5 · 21 | 30/30 · 13.5 · 16 |
+| Builder | 30/30 · 27.2 · 5 | 30/30 · 26.1 · 13 | 30/30 · 25.7 · 13 |
+| Bold | 30/30 · 9.3 · 11 | 30/30 · 10.2 · 24 | 30/30 · 10.2 · 24 |
+| Rush | 8/30 · 178.0 · 5,087 | — | 8/30 · 179.9 · 4,456 |
+
+176 of 180 floor lines changed. Fastest careful was seed 1 at 6.2 minutes, six paid looks and no blind entry. Careful joined fights rose from 0.1 to 1.0 per floor, against 1.1 in the trial.
+
+Gate passed 567/567 in 41 files. All five required players finished within the original limits. The repeat bot log after the restoration fix matched the first run byte for byte. The census was identical to eeef0d6 before adding its three new lines.
 
 ## Deliver
 

@@ -174,12 +174,18 @@ it('keeps a peaceful patrol on its detour when a different group knocks Mara out
   }
   expect(visits.slice(0,3)).toEqual([1,2,0]);
 });
-it.each(['camp','entrance','sealed','exit','occupied'])('keeps the patrol out of a %s side room',reason=>{
+it.each(['camp','entrance','sealed','exit'])('keeps the patrol out of a %s side room',reason=>{
   const s=pair(1);s.hero.at=3;round(s);
-  if(reason==='occupied')group(s,'imp',1,false);
-  else Object.assign(s.rooms[1],{[reason]:true});
+  Object.assign(s.rooms[1],{[reason]:true});
   const g=group(s,'bat',0,false);g.behaviour='patrol';
   advance(s,7);expect(g.at).toBe(2);
+});
+it('takes an occupied side room and comes back to the same round',()=>{
+  const s=pair(1);s.hero.at=3;round(s);
+  const sitting=group(s,'imp',1,false),g=group(s,'bat',0,false);
+  g.behaviour='patrol';
+  advance(s,7);expect([sitting.at,g.at]).toEqual([1,1]);
+  advance(s,8);expect([sitting.at,g.at]).toEqual([1,0]);
 });
 it.each([1,3])('a returning hound weighs a height of %i at peace',height=>{
   const s=pair(height);s.hero.at=3;

@@ -679,7 +679,9 @@ export class FloorScene extends Phaser.Scene {
         const h=ground-top+plate.height;
         this.occupied.push({x,y:ground,halfWidth:Math.max(24,plate.width/2),height:h,actor:true});
         if(group && lead(group)===foe) heads.set(group,{x,y:top-plate.height});
-        this.things.unshift({detail:cardText.sees(seesSteps(foe.kind,s.catalog)),labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:foeName(foe.kind,s.catalog),order:{type:'go',room:room.id,step:foe.step ?? 4}});
+        const behaviour=group?.behaviour??room.memory.groups?.flatMap(g=>Array(g.count).fill(g.behaviour) as Group['behaviour'][])[i];
+        const detail=cardText.sees(seesSteps(foe.kind,s.catalog))+(behaviour?' · '+cardText.behaviour[behaviour]:'');
+        this.things.unshift({detail,labelTop:top-plate.height-28/this.cameras.main.zoom,key:'foe-'+room.id+'-'+i,room:room.id,x,y:ground-h/2,w:32,h,name:foeName(foe.kind,s.catalog),order:{type:'go',room:room.id,step:foe.step ?? 4}});
       });
     }
     this.drawNotice(s,heads);

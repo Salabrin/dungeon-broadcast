@@ -53,6 +53,7 @@ export interface Group {
 
 export interface Sighting {
   foes: Foe[];
+  groups?: {home:number;from:number;count:number;behaviour:Group['behaviour']}[];
 
   present: boolean;
   kind: string;
@@ -140,7 +141,7 @@ export interface Edge {
 
 export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
-export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; step?:number; unreadGroup?:number };
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; step?:number; unreadGroup?:number; unreadHomes?:number[] };
 
 export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number; toolId?:number }
 
@@ -221,7 +222,7 @@ export interface GameState {
   hunchBatch?:HunchBatch;
   building?:{plan:string; width:number; depth:number; walk:number; direction:'left'|'right'|'below'};
   stoppedAtDoor?: RoomId;
-  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; end:number};
+  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; unreadHomes?:number[]; end:number};
   gifts: import('./gifts').Gifts;
   viewers: import('./viewers').Viewers;
   seed: number;
@@ -286,7 +287,7 @@ export type GameEvent =
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
-  | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string; kinds?:string[] }
   | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
   | HunchResult

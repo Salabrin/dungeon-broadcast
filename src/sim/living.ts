@@ -12,6 +12,13 @@ import type { Edge, Foe, GameEvent, GameState, Group, HunchSpot, Room, RoomId } 
 
 export const perception = (s: GameState) => RULES.perception + gearStat(s,'sight');
 export const groupAt = (s: GameState, id: number) => s.groups.find(g => g.at === id);
+export const groupsAt=(s:GameState,id:number)=>s.groups.filter(g=>g.at===id&&lead(g));
+
+// The only occupancy rule for movement. Chases ignore occupancy as before.
+function mayShare(s:GameState,g:Group,room:Room){
+  return g.hunting || g.behaviour==='patrol' || g.behaviour==='hunt' || !groupAt(s,room.id);
+}
+
 export const foesAt = (s: GameState, id: number) => s.groups.filter(g=>g.at===id).flatMap(g=>g.foes);
 
 export const knowsContents = (room: Room) =>
@@ -140,15 +147,18 @@ function sightLines(s: GameState): Room[] {
 
 /** Refresh the visible occupants without advancing time or drawing a scouting roll. */
 export function readOccupants(s: GameState, room: Room, identify: boolean): void {
-  const groups=s.groups.filter(g=>g.at===room.id && lead(g));
+  const groups=groupsAt(s,room.id);
   if(identify) for(const g of groups) g.estimate??=readLevel(s,room,lead(g)) ?? [0,0];
-  const known=room.id===s.hero.at || knowsContents(room) ? groups[0]?.estimate : null;
-  const alive=known ? groups.flatMap(g=>g.foes.filter(f=>f.hp>0)) : [];
-  room.memory = {foes: alive.map(f => ({...f})), present: !!alive.length,
-    kind: alive[0]?.kind ?? '', count: alive.length, lo: known?.[0] ?? 0, hi: known?.[1] ?? 0};
-  if (known) {
+  const known=room.id===s.hero.at || knowsContents(room) ? groups.filter(g=>g.estimate) : [];
+  const alive=known.flatMap(g=>g.foes.filter(f=>f.hp>0));
+  const lo=known.length?Math.min(...known.map(g=>g.estimate![0])):0;
+  const hi=known.length?Math.max(...known.map(g=>g.estimate![1])):0;
+  room.memory = {foes:alive.map(f=>({...f})),present:!!alive.length,
+    kind:alive[0]?.kind??'',count:alive.length,lo,hi,
+    groups:known.map(g=>({home:g.home,from:g.from,behaviour:g.behaviour,count:g.foes.filter(f=>f.hp>0).length}))};
+  if (known.length) {
     if (room.knowledge !== 'cleared') room.knowledge = 'scouted';
-    [room.estLo, room.estHi] = known;
+    room.estLo=lo; room.estHi=hi;
   }
 }
 
@@ -188,11 +198,12 @@ function signal(s:GameState,g:Group,type:'alert'|'coming'|'lost',events:GameEven
 
 // The reading and blind cost belong to the opening. Combat and its payout
 // follow the group even if it reaches Mara on the far side of the threshold.
-export function alertRoom(s:GameState,id:number,reason:NonNullable<Group['opening']>) {
-  let blind=reason==='blind';
+export function alertRoom(s:GameState,id:number,reason:NonNullable<Group['opening']>,unread?:number[]) {
+  let counted=false;
   for(const g of s.groups) if(g.at===id && lead(g) && !g.engaged) {
+    const blind=reason==='blind'&&(!unread||unread.includes(g.home));
     g.opening=blind?'blind':reason==='peep'?'peep':'read';
-    if(blind) {s.stats.blind++;blind=false;}
+    if(blind&&!counted){s.stats.blind++;counted=true;}
     g.notice=1; g.hunting=true;
     delete g.stroll;delete g.returning;delete g.retreating;delete g.lostAt;
     if(!g.noticed) {g.noticed=true;s.stats.notices=(s.stats.notices ?? 0)+1;}
@@ -274,12 +285,12 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
     resetChase(g); g.lostAt=s.time; g.returning=true;
   }
   function nextRoom(g:Group,goal:number,visible=false) {
-    return pathTo(s,g.at,goal,(from,r,e)=>(!e.hole||groupPasses(s,g,from,r))&&!r.sealed && (g.hunting || !groupAt(s,r.id)) &&
+    return pathTo(s,g.at,goal,(from,r,e)=>(!e.hole||groupPasses(s,g,from,r))&&!r.sealed && (g.hunting||!r.exit) && mayShare(s,g,r) &&
       (!visible || !e.barricade && e.door?.state!=='shut'),true,true)?.[0];
   }
   function walk(g:Group,visible:boolean):void {
     const here=s.rooms[g.at];
-    const free=(r:Room)=>!r.sealed && (g.hunting || !groupAt(s,r.id));
+    const free=(r:Room)=>!r.sealed && (g.hunting||!r.exit) && mayShare(s,g,r);
     const goal=g.stroll?.to ?? g.searchRoom ?? g.trail ?? g.home;
     const step=g.searchRoom===undefined ? g.lastStep ?? center(s.rooms[goal]) : center(s.rooms[goal]);
     const last=g.lastLadder;
@@ -333,6 +344,10 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
       giveUp(g);return;
     }
     if(edge.hole){
+      if(g.excursion?.origin===g.at&&!canReturn(g,dest)){
+        delete g.stroll;
+        return;
+      }
       if(groupPasses(s,g,g.at,s.rooms[dest]))g.ladder={to:dest,rung:1,airborne:true};
       return;
     }
@@ -346,7 +361,18 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
   function blocked(g:Group,to:number) {
     const e=edgeBetween(s,g.at,to),r=s.rooms[to];
     return !e || e.hole&&(!groupPasses(s,g,g.at,r)||r.camp||r.entrance) || e.kind==='wall' || !!e.obstacle || !!e.barricade || e.door?.state==='shut' && !canOpen(s,g)
-      || !!groupAt(s,to) || r.sealed || r.exit;
+      || !mayShare(s,g,r) || r.sealed || r.exit;
+  }
+
+  // Ordinary ways only. A walker must be able to leave the side room
+  // before dropping into it, even if a door shut during the approach.
+  function backToRun(g:Group,from:number){
+    return g.run.map(id=>pathTo(s,from,id,(_,r,e)=>!r.sealed&&!r.exit&&
+      mayShare(s,g,r)&&(e.door?.state!=='shut'||canOpen(s,g))))
+      .filter((p):p is number[]=>!!p?.length).sort((a,b)=>a.length-b.length)[0]?.[0];
+  }
+  function canReturn(g:Group,from:number){
+    return g.foes.every(f=>!f.hp||flies(s,f))||backToRun(g,from)!==undefined;
   }
 
   function depart(g:Group) {
@@ -361,17 +387,15 @@ export function moveGroups(s:GameState,events:GameEvent[]) {
           if(g.foes.every(f=>!f.hp||flies(s,f))){
             if(!blocked(g,trip.origin))g.stroll={to:trip.origin,next:s.time+RULES.strollStep};
           }else{
-            const paths=g.run.map(id=>pathTo(s,g.at,id,(_,r,e)=>!r.sealed&&!r.exit&&
-              !groupAt(s,r.id)&&(e.door?.state!=='shut'||canOpen(s,g))))
-              .filter((p):p is number[]=>!!p?.length).sort((a,b)=>a.length-b.length);
-            if(paths.length)g.stroll={to:paths[0][0],next:s.time+RULES.strollStep};
+            const next=backToRun(g,g.at);
+            if(next!==undefined)g.stroll={to:next,next:s.time+RULES.strollStep};
           }
           return;
         }
         delete g.excursion;
       }else{
         const side=neighbours(s,g.at,false,false,true).find(({room,edge})=>
-          edge.hole&&!g.run.includes(room.id)&&!blocked(g,room.id));
+          edge.hole&&!g.run.includes(room.id)&&!blocked(g,room.id)&&canReturn(g,room.id));
         if(side){
           g.excursion={origin:g.at};
           g.stroll={to:side.room.id,next:s.time+RULES.strollStep};

@@ -33,16 +33,19 @@ describe('a living floor', () => {
     const s = openDoorFloor(7);
     s.hero.at=s.rooms.find(r=>r.sealed)!.id;
     const moved = new Set<number>();
+    let shared=false;
     for (let i = 0; i < 600; i++) {
       advance(s, 1);
-      expect(new Set(s.groups.map(g => g.at)).size).toBe(s.groups.length);
+      shared ||= new Set(s.groups.map(g => g.at)).size<s.groups.length;
       for (const g of s.groups) {
         if (g.behaviour === 'sit') expect(g.at).toBe(g.home);
         else {
           const r = s.rooms[g.at]!;
           expect(r.camp || r.exit || r.sealed).toBe(false);
           if (g.behaviour === 'patrol') {
-            expect(g.run).toContain(g.at);
+            expect(r.entrance).toBe(false);
+            if(g.excursion)expect(g.run).toContain(g.excursion.origin);
+            else expect(g.run).toContain(g.at);
             expect(g.run.length).toBeGreaterThanOrEqual(2);
             if (g.at !== g.home) moved.add(g.home);
           }
@@ -50,6 +53,7 @@ describe('a living floor', () => {
       }
     }
     expect(moved.size).toBeGreaterThan(0);
+    expect(shared).toBe(true);
   });
 
   it('hunts at two rooms and returns home once Mara escapes', () => {

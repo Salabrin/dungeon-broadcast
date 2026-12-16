@@ -187,7 +187,12 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
     case 'loot': return [foundName(e.item,c) + ' landed on the floor.', 'gold'];
     case 'supplies': return ['Found ' + e.n + (e.n === 1 ? ' crate' : ' crates') + ' of supplies.', 'gold'];
     case 'levelup': return ['Level up. Mara is now level ' + e.level + '.', 'gold'];
-    case 'scouted': return ['Scouted the ' + roomName(e.room) + ': ' + (e.foes ? foes(e.kind,e.foes,c) : 'quiet, nothing moving') + '.', ''];
+    case 'scouted': {
+      const kinds=e.kinds;
+      const seen=kinds?[...new Set(kinds)].map(k=>foes(k,kinds.filter(x=>x===k).length,c)).join(' and '):
+        e.foes?foes(e.kind,e.foes,c):'quiet, nothing moving';
+      return ['Scouted the ' + roomName(e.room) + ': ' + seen + '.', ''];
+    }
     case 'searched': return [e.found ? 'Mara finds something in the ' + roomName(e.room) + '.' : 'Mara searches the ' + roomName(e.room) + ' and finds no loose loot.', ''];
     case 'searchSkill': return ['Mara is getting better at searching. Searches are quicker.', 'gold'];
     case 'lookFailed': return [failedLook, ''];
