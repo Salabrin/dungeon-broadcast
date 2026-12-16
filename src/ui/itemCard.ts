@@ -1,5 +1,6 @@
-import { ITEMS, RULES, footprint, headline, bonus, statKeys, changeIfWorn, type GameState, type Item } from '../sim';
-import { giftText, giftEffect, ITEM, packText as T } from './strings';
+import {gameCatalog,catalogOf} from '../sim/catalog';
+import { RULES, footprint, headline, bonus, statKeys, changeIfWorn, type GameState, type Item } from '../sim';
+import { giftText, giftEffect, itemName,markup, packText as T } from './strings';
 
 const icons: Record<string,string> = {
   pouch:'M9 8h14l-2 5q8 9 3 14H8q-5-6 3-14z M10 13h12', ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
@@ -22,20 +23,25 @@ const hues:Record<string,string> = {
   feet:'#ccb39d',legs:'#a1b3c9',ring1:'#d9c390',neck:'#9fcaca',
 };
 export const tierInk={common:'#c2c9d1',uncommon:'#82dc9e',rare:'#79b9ff',epic:'#cd94ff',legendary:'#ffd06d'};
-export const giftInk=(def:string)=>{const tier=ITEMS[def]?.giftTier; return tier && tierInk[tier];};
-export const itemGlyph=(def:string)=>icons[def]??icons[ITEMS[def]!.slot];
-export const markIcon=(def:string)=>`<svg width="14" height="14" viewBox="0 0 32 32" class="gift-mark" style="color:${giftInk(def)}"><title>${ITEM[def]}</title><path d="${itemGlyph(def)}"/></svg>`;
-export const icon=(item:Item)=>`<svg style="color:${giftInk(item.def)??hues[item.def]??hues[ITEMS[item.def]!.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[item.def]??icons[ITEMS[item.def]!.slot]}" /></svg>`;
-export const name=(i:Item)=>ITEM[i.def]+(i.level?' +'+i.level:'');
-const cells=(i:Item)=>footprint(i.def,i.turn);
+export const giftInk=(def:string,c=gameCatalog)=>{const tier=c.items[def]?.giftTier; return tier && tierInk[tier];};
+export function itemGlyph(id:string,c=gameCatalog){
+  const def=c.items[id];
+  return icons[def.art??id]??icons[def.slot]??icons.ladle;
+}
+export const markIcon=(def:string,c=gameCatalog)=>`<svg width="14" height="14" viewBox="0 0 32 32" class="gift-mark" style="color:${giftInk(def,c)}"><title>${markup(itemName(def,c))}</title><path d="${itemGlyph(def,c)}"/></svg>`;
+export function icon(item:Item,c=gameCatalog){
+  const d=c.items[item.def];
+  return `<svg style="color:${giftInk(item.def,c)??hues[d.art??item.def]??hues[d.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${itemGlyph(item.def,c)}" /></svg>`;
+}
+export const name=(i:Item,c=gameCatalog)=>itemName(i.def,c)+(i.level?' +'+i.level:'');
 export const dimensions=(shape:readonly (readonly [number,number])[])=>[1+Math.max(...shape.map(c=>c[0])),1+Math.max(...shape.map(c=>c[1]))];
 const keycap=(key:string,label:string)=>`<span><kbd>${key}</kbd> ${label}</span>`;
 
 export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:number,map=false) {
-  const d=ITEMS[i.def]!, stat=headline(i), shape=cells(i), [w,h]=dimensions(shape);
-  const big=i.def==='pouch'?RULES.pouchWidth*RULES.packHeight:stat?bonus(i,stat):d.restore==='hp'?RULES.healthDrink:d.restore==='stamina'?RULES.staminaDrink:i.usesLeft;
+  const c=catalogOf(s),d=c.items[i.def], stat=headline(i,c), shape=footprint(i.def,i.turn,c), [w,h]=dimensions(shape);
+  const big=i.def==='pouch'?RULES.pouchWidth*RULES.packHeight:stat?bonus(i,stat,c):d.restore==='hp'?RULES.healthDrink:d.restore==='stamina'?RULES.staminaDrink:i.usesLeft;
   const label=i.def==='pouch'?T.extraCells:stat?T.stats[stat]:d.restore==='hp'?T.health:d.restore==='stamina'?T.tonic:T.uses;
-  const extras=statKeys.filter(k=>k!==stat && bonus(i,k)).map(k=>T.stats[k]+' +'+bonus(i,k));
+  const extras=statKeys.filter(k=>k!==stat && bonus(i,k,c)).map(k=>T.stats[k]+' +'+bonus(i,k,c));
   if(d.slot==='belt') extras.push(T.pockets);
   if(i.level) extras.push(T.mergedBonus(i.level));
   const change=changeIfWorn(s,i);
@@ -46,11 +52,11 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
   if(d.restore && i.place.type!=='floor') keys.push(keycap('D',T.controls.drink));
   if(!map && i.place.type==='floor') keys.push(keycap('2×',T.controls.pickUp));
   const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?T.stack+' '+i.count+'/'+RULES.stackCap:''].filter(Boolean).join(' · ');
-  card.style.borderColor=giftInk(i.def)??'';
+  card.style.borderColor=giftInk(i.def,c)??'';
   if (d.giftTier) extras.unshift(giftText.tiers[d.giftTier],giftEffect[i.def]!);
-  card.innerHTML=`<strong>${name(i)}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
+  card.innerHTML=`<strong>${markup(name(i,c))}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
     ${stat || d.uses || !d.giftTier ? `<div class="headline"><b>${big}</b> ${label}</div>` : ''}${extras.map(t=>'<div>'+t+'</div>').join('')}
-    ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(name).join(', ')}</small>`:''}</section>`:''}
+    ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(i=>markup(name(i,c))).join(', ')}</small>`:''}</section>`:''}
     <footer>${keys.join('')}</footer>`;
   placeCard(card,x,y);
 }

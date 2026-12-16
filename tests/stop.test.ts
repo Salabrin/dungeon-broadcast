@@ -1,12 +1,15 @@
+import {boxes} from './boxes';
+import {fixedFloor as createGame} from './fixed-floor';
 import { describe, expect, it } from 'vitest';
-import { edgeStep, advance, check, createGame, grant, issue, RULES, type GameState, type Order } from '../src/sim';
+import { edgeStep, advance, check,  grant, issue, RULES, type GameState, type Order } from '../src/sim';
 
 function floor() {
   const s=createGame(7);
-  s.groups=[]; s.passages=[];
+  s.groups=[]; s.passages=[];delete s.hunchBatch; // the fixture replaces the rooms and their spots
   s.rooms=s.rooms.slice(0,5);
   for(const r of s.rooms) Object.assign(r,{col:r.id,row:1,knowledge:r.id===4?'detected':'cleared',
-    visited:r.id!==4,mark:'ordinary',opened:0,searched:false,camp:false,sealed:false,exit:false,draught:false});
+    visited:r.id!==4,opened:0,searched:false,camp:false,sealed:false,exit:false,draught:false});
+  for(const r of s.rooms)boxes(r,[1,2]);
   s.edges=[0,1,2,3].map(a=>({a,b:a+1,kind:'door'}));
   s.hero.at=0;s.hero.supplies=8;
   expect(issue(s,{type:'pickUp',item:grant(s,'pickaxe').id})).toBeNull();
@@ -35,6 +38,7 @@ describe('stop',()=>{
     advance(s,name==='search'?RULES.searchTime/2+.2:.5);
     if(name==='search') expect(s.rooms[0].opened).toBe(1);
     const before=structuredClone(s);
+    if(name==='camp') before.hero.supplies+=RULES.campSupplies;
     expect(check(s,stop)).toBeNull();expect(issue(s,stop)).toBeNull();
     expect(s).toEqual({...before,act:{type:'idle'}});
     expect(issue(s,order)).toBeNull();

@@ -1,6 +1,5 @@
 .gift-bars{width:195px;color:#b9c7d1;font-size:11px;font-variant-numeric:tabular-nums}
-.next-gift label{display:block;padding:3px 1px 0}
-.next-gift b,.surge-bar time{float:right;color:#dbe1e6;font-weight:500}
+.surge-bar time{float:right;color:#dbe1e6;font-weight:500}
 .gift-bars progress{appearance:none;display:block;width:100%;height:4px;border:0;margin:3px 0;background:#343c47;border-radius:5px;overflow:hidden}
 .gift-bars progress::-webkit-progress-bar{background:#343c47}
 .gift-bars progress::-webkit-progress-value{background:#93c5b0}
@@ -53,15 +52,11 @@
 .prize-glyph{float:right;width:48px}
 .prize-glyph svg{fill:none;stroke:currentColor;stroke-width:2}
 @media(prefers-reduced-motion:reduce){.card-back,.gift-rays{animation:none;transition:none}}
-.next-gift{position:relative}
-.next-gift label{padding-bottom:2px}
-.next-gift.earned progress::-webkit-progress-value{background:var(--ink)}
-.next-gift.earned label>span,.surge-bar b.paying{color:var(--ink);font-weight:700}
+.surge-bar b.paying{color:var(--ink);font-weight:700}
 .surge-bar b.paying{text-shadow:0 0 8px var(--ink)}
 .award-crate,.award-flight,.history-crate{color:var(--ink)}
 .award-crate,.award-flight{width:22px;height:19px;filter:drop-shadow(0 1px 2px #101217)}
 .award-crate{position:absolute;right:-2px;bottom:-6px;background:#17191f;border-radius:4px}
-.next-gift:has(.award-crate) label b{padding-right:25px}
 .surge-bar .award-crate{bottom:100%;right:-6px}
 .award-flight{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%)}
 .award-crate svg,.award-flight svg,.history-crate svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round}
@@ -69,3 +64,5 @@
 .history-crate svg{width:20px;height:17px;vertical-align:middle}
 @keyframes crate-settle{from{translate:0 0}45%{translate:0 2px}to{translate:0 0}}
 @media(prefers-reduced-motion:no-preference){.map-crate.arriving.delivered{animation:crate-settle .36s ease-out}}
+
+#viewer-chip{position:relative}

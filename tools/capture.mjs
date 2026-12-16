@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {preview} from 'vite';
+import {tsImport} from 'tsx/esm/api';
+const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
+export const {boxes,five,pouch,health,belt}=await tsImport('../tests/boxes.ts',import.meta.url);
+export const {fixedFloor}=await tsImport('../tests/fixed-floor.ts',import.meta.url);
+export const {openDoorFloor}=await tsImport('../tests/open-doors.ts',import.meta.url);
 import puppeteer from 'puppeteer-core';
 
 export async function capture(stage, version, legacy, inspect) {
@@ -8,19 +13,27 @@ export async function capture(stage, version, legacy, inspect) {
   const folder = 'artifacts/shots/'+stage+'-'+new Date().toISOString().replace(/[:.]/g,'-');
   mkdirSync(folder,{recursive:true});
   const server = await preview({configFile:false,preview:{host:'127.0.0.1',port:0}});
-  const errors = [], summary = {};
+  const errors = [], summary = {readbackWarnings:0};
+  // Chromium adds a context ID and, on the last occurrence, a repetition notice.
+  const readback=/^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, GL_CLOSE_PATH_NV, High\): GPU stall due to ReadPixels(?: \(this message will no longer repeat\))?$/;
+
   const url = 'http://127.0.0.1:'+server.httpServer.address().port+'/#debug';
   let browser;
   try {
     const windows = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
     const software=process.env.SHOT_SOFTWARE==='1';
     browser = await puppeteer.launch({executablePath:process.env.CHROME ?? (existsSync(windows) ? windows : '/usr/bin/google-chrome'),
-      args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader']:[])],defaultViewport:{width:1440,height:900}});
+      // Use Chrome's software compositor and SwiftShader for the WebGL canvas.
+      args:['--no-sandbox','--enable-unsafe-swiftshader',...(software?['--use-gl=angle','--use-angle=swiftshader-webgl']:[])],defaultViewport:{width:1440,height:900}});
     async function open(save) {
       const page = await browser.newPage();
       page.setDefaultTimeout(7000);
       page.on('pageerror', e => errors.push(String(e)));
-      page.on('console', m => {if(m.type()==='error') errors.push(m.text());});
+      page.on('console', m => {
+        if(m.type()!=='error' && m.type()!=='warn') return;
+        if(m.type()==='warn' && m.args().length===0 && readback.test(m.text())) summary.readbackWarnings++;
+        else errors.push(m.text());
+      });
       await page.evaluateOnNewDocument(raw => {
         if (!sessionStorage.injected) localStorage.setItem('dungeon-broadcast-save-v1',raw);
         sessionStorage.injected='1';
@@ -35,18 +48,19 @@ export async function capture(stage, version, legacy, inspect) {
       return page;
     }
     const old = await open(legacy);
-    if(software){
-      summary.renderer=await old.$eval('#map canvas',canvas=>{
-        const gl=canvas.getContext('webgl2')??canvas.getContext('webgl');
-        return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
-      });
-      assert.match(summary.renderer,/SwiftShader/i);
-    }
+    summary.renderer=await old.$eval('#map canvas',canvas=>{
+      const gl=canvas.getContext('webgl2')??canvas.getContext('webgl');
+      return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+    });
+    if(software) assert.match(summary.renderer,/SwiftShader/i);
     summary.replacement = await old.evaluate(()=> {
       const {v,state}=JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1'));
       return {version:v,rooms:state.rooms.length,time:state.time,cleared:state.stats.cleared};
     });
-    assert.deepEqual(summary.replacement,{version,rooms:32,time:0,cleared:0});
+    const fresh=await old.evaluate(()=>JSON.parse(localStorage.getItem('dungeon-broadcast-save-v1')).state);
+    const expected=JSON.parse(JSON.stringify(createGame(fresh.seed)));
+    assert.deepEqual(summary.replacement,{version,rooms:expected.rooms.length,time:0,cleared:0});
+    assert.deepEqual(fresh,expected,'older save should restart on the full fresh floor');
     summary.stamp = (await old.$eval('#build',el=>el.textContent)).split(' · ')[0];
 
     async function clock(page) {
@@ -63,9 +77,10 @@ export async function capture(stage, version, legacy, inspect) {
       await page.evaluate(()=>window.__game.setSpeed(0));
       assert.equal(summary.rate.toFixed(2),'1.00','real-time clock');
     }
-    await inspect({open:(s,layout)=>open({v:version,roomFix:1,state:s,layout}),folder,summary,clock});
+    await inspect({open:(s,layout)=>open({v:version,roomFix:2,state:s,layout}),folder,summary,clock});
     if(summary.rate===undefined) await clock(old);
     await old.close();
+    if(summary.readbackWarnings) assert.match(summary.renderer,/SwiftShader/i,'readback allowance is for software rendering only');
     assert.deepEqual(errors,[]);
   } catch(e) {errors.push(e.stack ?? String(e)); process.exitCode=1;}
   finally {
@@ -115,5 +130,50 @@ export async function approach(page) {
   await frames(page);
 }
 export const searchSelector=(s)=>{const r=s.rooms[s.hero.at];
-  return '[data-thing="'+(r.draught?'draught-'+r.id:r.mark==='bare'?'bare-'+r.id:'container-'+r.id+'-'+r.opened)+'"]';
+  return '[data-thing="'+(r.draught?'draught-'+r.id:!r.containers.length?'bare-'+r.id:'container-'+r.id+'-'+r.opened)+'"]';
 };
+
+// Place the live camera by wheel and drag. Preserve all normal overlays in the capture.
+export async function frameEdge(page,a,b,zoom=1.5) {
+  const measure=()=>page.evaluate(({a,b})=>{
+    const box=document.querySelector('#map canvas').getBoundingClientRect(),g=window.__game;
+    const p=g.roomPoint(a),q=g.roomPoint(b);
+    const z=(g.roomPoint(1).x-g.roomPoint(0).x)/246;
+    const vertical=g.state().rooms[a].row!==g.state().rooms[b].row;
+    return {x:box.x,y:box.y,w:box.width,h:box.height,z,
+      cx:(p.x+q.x)/2+(vertical?88:0)*z,cy:(p.y+q.y)/2+(vertical?0:34)*z};
+  },{a,b});
+  let m=await measure();
+  const wheel=await page.evaluate(m=>{
+    for(const dy of [24,40,m.h*.35,m.h*.65])for(const col of [.54,.25,.75,.1,.9]){
+      const x=m.x+m.w*col,y=m.y+dy;
+      if(document.elementFromPoint(x,y)?.matches('#map canvas'))return {x,y};
+    }
+  },m);
+  assert.ok(wheel,'exposed canvas for zoom');
+  await page.mouse.move(wheel.x,wheel.y);
+  await page.mouse.wheel({deltaY:-Math.log(zoom/m.z)/.0015});await new Promise(resolve=>setTimeout(resolve,100));
+  for(let i=0;i<16;i++){
+    m=await measure();
+    const dx=Math.max(-m.w*.35,Math.min(m.w*.35,m.w/2-m.cx));
+    const dy=Math.max(-m.h*.32,Math.min(m.h*.32,m.h/2-m.cy));
+    if(Math.hypot(dx,dy)<6)break;
+    // Use a clear part of the canvas as the drag handle.
+    const h=await page.evaluate(({m,dx,dy})=>{
+      for(const sy of [.45,.33,.56,.67,.22])for(const sx of [.5,.4,.6,.3,.7]){
+        const x=m.x+sx*m.w,y=m.y+sy*m.h;
+        if(x+dx>m.x && x+dx<m.x+m.w && y+dy>m.y && y+dy<m.y+m.h &&
+          document.elementFromPoint(x,y)?.matches('#map canvas'))return {x,y};
+      }
+    },{m,dx,dy});
+    assert.ok(h,'exposed map for camera pan');
+    await page.mouse.move(h.x,h.y);await page.mouse.down();
+    await page.mouse.move(h.x+dx,h.y+dy,{steps:4});await page.mouse.up();await frames(page);
+    const next=await measure();
+    if(Math.hypot(next.cx-m.cx,next.cy-m.cy)<1)break;
+  }
+  await page.mouse.move(1,1);await frames(page);
+  m=await measure();
+  assert.ok(m.cx>10 && m.cx<m.w-10 && m.cy>10 && m.cy<m.h-10,'opening visible');
+  return {x:Math.round(m.x),y:Math.round(m.y),width:Math.floor(m.w),height:Math.floor(m.h)};
+}

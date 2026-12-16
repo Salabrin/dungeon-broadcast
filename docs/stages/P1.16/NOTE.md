@@ -149,7 +149,52 @@ Enemies that break walls. Flight for Mara. A flyer out of reach over her head in
 
 ## Results
 
-(The builder writes here.)
+### Part one
+
+Started from 25fd39c with the corrected brief from d80a97d. Save version 19 stores the two local landings, bare opening, work, flight, patrol detour and stun. Side ways and generated ladders keep their original geometry. The two old wall test setups now give a free step for a vertical order. All their assertions and the movement limits stand.
+
+Each cell gives finishes, mean minutes and total knockouts on seeds 1–30. The last column compares complete floor lines with the starting commit. Rush includes the full 240 minutes on unfinished floors.
+
+| Player | 25fd39c | Stand-in | Bat trial | Combined | Lines changed |
+|---|---|---|---|---|---:|
+| careful | 30/30 · 12.7 · 1 | same | 30/30 · 12.7 · 1 | 30/30 · 12.7 · 1 | 11 |
+| hands | 30/30 · 11.8 · 3 | same | 30/30 · 11.8 · 3 | 30/30 · 11.8 · 3 | 15 |
+| tool | 30/30 · 13.6 · 1 | 30/30 · 14.0 · 1 | 30/30 · 13.5 · 1 | 30/30 · 13.6 · 4 | 22 |
+| builder | 30/30 · 26.9 · 10 | 30/30 · 27.7 · 6 | 30/30 · 27.3 · 7 | 30/30 · 27.2 · 5 | 25 |
+| bold | 30/30 · 9.1 · 7 | same | 30/30 · 9.3 · 11 | 30/30 · 9.3 · 11 | 11 |
+| rush | 8/30 · 178.0 · 4942 | — | — | 8/30 · 178.0 · 5087 | 8 |
+
+Combined changed 92/180 lines. The separate trials changed 33 and 68. The generated census (npm run floors) was byte-identical, SHA-256 a15a93c7bfac20dc10e335c0b8834455a636b1847f4d99c4fb5b8107241c15e4.
+
+The first whole run caught a 16-step crossing in one tick on seed 10 at 403 seconds, from room 10 to room 9. Enemies now travel one vertical step per tick until landing. It also caught a copied rat rejected by the text exchange. The two movement fields now round-trip in catalog text.
+
+npm test passed 548/548 in 40 files, including 23 new hole tests. All five gate policies passed the original limits. A second pass through play with event and edge counts on all tool and builder seeds found 21 tool holes and 20 completed ladders. On seed 14 the tool player began its ladder from room 10 to 11 at 326 seconds. A fight interrupted it at 333. Builder made 34 holes and finished 13 ladders. Bats used holes 13 times on builder floors. Neither policy dropped. There were no grounded enemy falls on those runs, so the dedicated encounters matter.
+
+### Game and editor
+
+- d1db3bd passed the part-one gate. 1295c4b adds the button and P key, snap-to-free aiming, work and burst at the chosen step, visible holes, the two-sided menu, short fall, stun and log. The no-tool browser check now verifies that the button and unbroken stone targets stay hidden and the actual order is refused. Found cracks keep their own targets.
+- bad0074 adds Flies and At a drop that would hurt it. The latter stays visible and disabled for flyers. Old sheets and their copies pick up the initial values. Editing, recovery, saved exchange and tuned play retain explicit overrides.
+- A separate check on seeds 1–200 counted 2,795 breakable pairs, 965 vertical. Heights from half to two storeys gave 164, 453, 196 and 152, matching the brief. Checking every local step above gave 5,060 valid choices and 7,229 refusals, including ends and positions outside the overlap. All 348 high ceilings refused the reverse cut. With groups removed and a pickaxe supplied, the last free step on each of the 965 pairs completed and both landing coordinates agreed.
+- An extra regression after the gate found that when another group knocked Mara out, a peaceful rat below a hole could forget its detour and never get back to its round. 4dbdd0c keeps the route for uninvolved patrols. Added coverage for that return, excluded side rooms, safe versus harmful routes home, reloading in midair, and lethal and unaffordable choices in the browser.
+- a7555ab and c172913 fix and exercise a false pending change when returning Flies to off on an older record. 87bae73 keeps a hunch clear of the enemy stun on the same landing. Review build stamp `87bae73 (2026-12-16 11:06 UTC)`.
+
+### Checks after the gate
+
+- npm test passed 558/558 in 40 files, including 32 hole checks and 14 content-editor checks. The whole bot log after the patrol correction matched the passing gate byte for byte (all 180 floor lines). The census still matched 25fd39c. No limit or seed changed.
+- Both production builds passed. With VITE_WORKBENCH=0 the built files contained none of the checked editor strings or styles.
+- The complete npm run shot on bad0074 passed 26 suites, 947 PNGs. In isolated software Chrome, rechecked the content and hole suites on c172913 (69 and 32 PNGs) and the hole suite again after the last view fix on 87bae73 (32 PNGs). No application warnings or errors. The harness separately counted 104 SwiftShader ReadPixels driver messages on the full run, eight and four on the repeat runs.
+- Inspected the map, wall and enemy-sheet captures and both sizes of the new sequence. On seed 6 with the pair 12–13 isolated, aimed at 5, 10 and 7. Cut at 7, checked the choices, dropped, lost 11 of 38, saw the stun and built from below. Also checked a lethal drop, no crate, the hound landing and bat rising. The new sizes are 1440×900 and 390×844.
+
+### Assumed by the builder
+
+- A cut uses an interior overlap step. The endpoints belong to the walls. Loose things occupy their actual steps once placed. A press between free steps snaps to the nearer one. When both sides are known the map prefers Mara’s room, then the nearer side by route.
+- A free drop is short. Any damage is a hard fall unless it would knock her out at current health. Mara takes 0.4 seconds to drop. Enemies travel one vertical step per tick. A group finishes a crossing it already started, even if a ladder is finished underneath it.
+- The players aim at the nearest free step. Building at once means issuing the order at the first opportunity. As with other work a fight can interrupt it, with no automatic second payment.
+- Copies in old stores inherit the original kind’s movement from their source drawing. The editor keeps the harmful-drop setting when flight is switched on so turning it off restores the choice.
+
+### Known wrong and remaining
+
+No unresolved failing check. Rush still finishes 8/30 and times out on 22 floors. The tool player took four knockouts where both trials had one. No tuning. Chrome used software rendering at desktop and phone widths. Physical-phone and hardware play remain unverified. When both land on exactly the same step, Mara can partly hide the enemy sprite. The stun label and log stay visible. Director acceptance remains open. The hosted artifact was left unchanged. No enemy excavation, player flight, changes to reach, extra ways or P1.15 follow-ups.
 
 ## Deliver
 

@@ -1,13 +1,20 @@
+declare const __WORKBENCH__:boolean;
+let workbenchOpen=false;
 import * as Phaser from 'phaser';
-import { advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
+import { SAVE_VERSION } from './saveVersion';
+import { usablePickaxe, observe,RULES,advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
 import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
 import { createViewerChip, floorViewers } from './ui/viewers';
+import {createCampControl} from './ui/campControl';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
 declare const __BUILD__: string;
+const bench=__WORKBENCH__?await import('./dev/workbench'):undefined;
+const resumed=bench?.restore();
+let run=resumed?.run;
 const SAVE_KEY = 'dungeon-broadcast-save-v1';
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
@@ -15,13 +22,19 @@ function load(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     const saved = raw ? (JSON.parse(raw) as { v: number; roomFix?:number; state: GameState }) : null;
-    if (saved?.v!==12 || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    if (saved?.v!==SAVE_VERSION || !saved.state?.gifts || !saved.state.viewers || !Array.isArray(saved.state.rooms)) return null;
+    delete saved.state.catalog;
     if(!saved.roomFix) resumeRoomSave(saved.state);
+    if((saved.roomFix ?? 0)<2 && saved.state.act.type==='camp') {
+      saved.state.hero.stamina+=RULES.campCost;
+    }
+    if((saved.roomFix ?? 0)<2) observe(saved.state);
     return saved.state;
   } catch { return null; }
 }
 function save(state: GameState): void {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 12, roomFix:1, state })); } catch { /* storage can be missing; the game still runs */ }
+  if(run) return bench!.store(run,state);
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION, roomFix:2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
 window.addEventListener('pagehide', () => save(state));
 for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -31,7 +44,9 @@ $('map').setAttribute('aria-label', mapHelp);
 document.querySelector('.speed')!.setAttribute('aria-label', shellText.speed);
 const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 
-let state = load() ?? createGame(freshSeed());
+let normal=load()??createGame(freshSeed());
+let state=resumed?.state??normal;
+let normalSpeed=1,normalPending:GameEvent[]=[],normalSelection:RoomId|null=null,normalTimer=0;
 const opening=createOpening();
 let selected: RoomId | null = null;
 let speed = 1;
@@ -40,26 +55,40 @@ let pending: GameEvent[] = [];
 
 const refreshViewers = createViewerChip();
 const hud = createHud({state:()=>state});
+const pick=$('pickaxe');
+function pickMode(on:boolean){
+  pick.hidden=!usablePickaxe(state);
+  pick.setAttribute('aria-pressed',String(on&&!pick.hidden));
+}
+const aiming=()=>pick.getAttribute('aria-pressed')==='true';
+pick.onclick=()=>pickMode(!aiming());
+pickMode(false);
+
 function mapOrder(order:Order) {
+  pickMode(false);
   const why=issue(state,order,pending);
   if(!why) scene.followHero();
   hud.refresh();
   return why;
 }
 
+const camp=createCampControl(()=>state,mapOrder);
 const pack = createPack({state:()=>state,order:o=>{
+  pickMode(false);
   const why=issue(state,o,pending);
   hud.refresh();
   return why;
 }});
 
 const scene = new FloorScene({
-  order: mapOrder,
+  order: mapOrder, aiming,
+  fitAll:()=>!!run?.reveal,
+  display:()=>run?.reveal?bench!.display(state):state,
   state: () => state,
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
-    if (opening.active()) return [];
+    if (workbenchOpen || opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
     for(const e of events) if(e.type==='crateOpened') {
@@ -69,6 +98,8 @@ const scene = new FloorScene({
     refreshViewers(state);
     hud.log(events);
     hud.refresh();
+    if(pick.hidden===!!usablePickaxe(state))pickMode(false);
+    camp.refresh();
     pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
@@ -91,14 +122,20 @@ function showWin(): void {
   $('win').classList.add('on');
 }
 function newFloor(): void {
-  state = createGame(freshSeed());
+  state = run?bench!.start(freshSeed(),run):createGame(freshSeed());
+  showFloor();
+  save(state);
+}
+function showFloor() {
   selected = null;
   $('win').classList.remove('on');
   pending=[];
-  scene.reset();
+  pickMode(false);
+  camp.dismiss();camp.refresh();
+  if(scene.sys.isActive()) scene.reset();
   hud.clearLog();
   hud.refresh();
-  save(state);
+  refreshViewers(state);
   stamp();
 }
 function setSpeed(n: number): void {
@@ -107,11 +144,19 @@ function setSpeed(n: number): void {
 }
 window.addEventListener('keydown',e=>{
   if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open],#win.on')) return;
+  if(workbenchOpen||opening.active())return;
+  if(e.key==='Escape')pickMode(false);
+  if(e.key.toLowerCase()==='p')pickMode(!aiming());
   if(e.key===' ' && !(e.target instanceof HTMLButtonElement)){e.preventDefault();setSpeed(speed?0:1);}
   if(e.key==='+' || e.key==='=') setSpeed(speed===0?1:Math.min(4,speed*2));
   if(e.key==='-') setSpeed(speed<=1?0:speed/2);
 });
-const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed); };
+const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed);bench?.footer(run,leave); };
+function leave() {
+  run=undefined;bench!.store(undefined,state);
+  state=normal;showFloor();
+  setSpeed(normalSpeed);pending=normalPending;selected=normalSelection;sinceSave=normalTimer;
+}
 
 document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
 $('find').addEventListener('click', () => scene.followHero());
@@ -137,6 +182,13 @@ async function start(): Promise<void> {
   });
 }
 void start();
+bench?.mount(state.seed,open=>{workbenchOpen=open;},(seed,next)=>{
+  if(!run) {
+    normal=state;normalSpeed=speed;normalPending=pending;normalSelection=selected;normalTimer=sinceSave;
+  }
+  run=next;state=bench.start(seed,run);sinceSave=0;
+  showFloor();setSpeed(1);save(state);
+});
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.
 if (location.hash === '#debug') {

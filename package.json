@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "floors": "tsx tools/floors.ts",
+    "sheet": "node tools/sheet.mjs",
     "bot": "tsx tools/bot.ts",
     "docs:check": "node tools/docs-check.mjs",
     "shot": "node tools/shot.mjs"

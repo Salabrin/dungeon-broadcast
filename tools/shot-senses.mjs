@@ -1,7 +1,8 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import {selectRoom,approach,searchSelector} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,issue,check,firstFit,perception,reachable,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,check,firstFit,perception,reachable,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {equipBest,chooseCareful}=await tsImport('./botlib.ts',import.meta.url);
 
 // Find reproducible checkpoints by playing fresh floors through real orders.
@@ -15,15 +16,30 @@ function checkpoints() {
         const ground=s.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id);
         const blocked=ground.find(i=>!firstFit(s,i));
         if(!result.full && blocked) result.full={save:structuredClone(s),id:blocked.id};
-        if(!result.search && !here.searched && here.searchDraught && here.searchRoll<RULES.searchChance[here.mark] &&
+        if(!result.search && !here.searched && here.containers.some(c=>c.holds?.kind==='draught') &&
           !check(s,{type:'search',room:here.id})) {
           const copy=structuredClone(s);
           issue(copy,{type:'search',room:here.id});
           const drops=advance(copy,14);
-          const neighbour=copy.edges.filter(e=>!e.obstacle && !e.barricade && e.kind!=='wall' && [e.a,e.b].includes(here.id))
-            .map(e=>copy.rooms[e.a===here.id?e.b:e.a]).find(r=>r.knowledge==='cleared' && !r.memory.present);
-          if(neighbour && drops.some(e=>e.type==='loot') && copy.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id).length>=2)
-            result.search=structuredClone(s);
+          const items=copy.hero.items.filter(i=>i.place.type==='floor' && i.place.room===here.id);
+          if(drops.some(e=>e.type==='loot') && items.length>=2) {
+            // A walking patrol can reach the landing during the pickup trip.
+            // Choose a played checkpoint where both clicks can finish.
+            for(const e of copy.edges) {
+              if(e.obstacle || e.barricade || e.kind==='wall' || e.door?.state==='shut' || ![e.a,e.b].includes(here.id)) continue;
+              const next=e.a===here.id?e.b:e.a;
+              if(copy.rooms[next].knowledge!=='cleared' || copy.rooms[next].memory.present) continue;
+              const trial=structuredClone(copy);
+              const complete=o=>{
+                if(issue(trial,o)) return false;
+                for(let i=0;i<240 && trial.act.type==='walk';i++) advance(trial,.1);
+                return trial.act.type==='idle';
+              };
+              if(!complete({type:'pickUp',item:items[0].id}) || !complete({type:'go',room:next,step:4}) ||
+                trial.hero.at!==next || !complete({type:'pickUp',item:items[1].id}) || trial.hero.at!==here.id) continue;
+              result.search=structuredClone(s);result.next=next;break;
+            }
+          }
         }
         const hard=s.passages[1];
         if(!result.secret && !hard.found && [hard.a,hard.b].includes(here.id) &&
@@ -41,7 +57,12 @@ function checkpoints() {
               if(advance(copy,14).some(e=>e.type==='passage')) {
                 const loose=copy.hero.items.find(i=>i.place.type==='floor' && i.place.room===here.id &&
                   !check(copy,{type:'pickUp',item:i.id}) && i.def!=='pouch' && !['health','tonic'].includes(i.def));
-                if(loose) result.secret={save:start,id:lamp.id,loose:loose.id};
+                if(loose) {
+                  // A roaming patrol can interrupt the pickup between the search step and the item.
+                  issue(copy,{type:'pickUp',item:loose.id});
+                  while(copy.act.type==='walk') advance(copy,.1);
+                  if(loose.place.type==='pack') result.secret={save:start,id:lamp.id,loose:loose.id};
+                }
               }
             }
           }
@@ -56,7 +77,7 @@ function checkpoints() {
           Math.abs(before.rooms[e.room].col-here.col)<=2);
         if(e) result.rustle={save:before,room:e.room};
       }
-      if(Object.keys(result).length===4) return result;
+      if(result.search && result.full && result.secret && result.rustle) return result;
     }
   }
   throw Error('Missing natural checkpoint; found '+Object.keys(result));
@@ -98,8 +119,7 @@ export async function inspectSenses({open,folder,summary}) {
   await drops.waitForFunction(id=>!document.querySelector('.ground-item[data-item="'+id+'"]'),{},id);
   const startRoom=found.search.hero.at;
   const remaining=await drops.$('.ground-item');
-  const next=found.search.edges.filter(e=>e.a===startRoom || e.b===startRoom)
-    .map(e=>e.a===startRoom?e.b:e.a).find(id=>found.search.rooms[id].knowledge==='cleared' && !found.search.rooms[id].memory.present);
+  const next=found.next;
   assert.ok(remaining && next!==undefined);
   const otherId=await drops.evaluate(room=>window.__game.state().hero.items.find(i=>i.place.type==='floor' && i.place.room===room).id,startRoom);
   await selectRoom(drops,next);

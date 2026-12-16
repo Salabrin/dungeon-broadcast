@@ -1,14 +1,17 @@
-import { knownFloorItems, ITEMS, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
+import {catalogOf} from '../sim/catalog';
+import { knownFloorItems, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, equipmentFigure } from '../view/looks';
 import { giftInk, icon, name, dimensions, showItemCard } from './itemCard';
-import { giftEffect, shortName, REFUSAL, ROOM, SLOT, packText as T } from './strings';
+import { giftEffect, markup, shortName, REFUSAL, roomLabel, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
-const tag=(i:Item)=>i.count>1?'×'+i.count:ITEMS[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
-const cells=(i:Item)=>footprint(i.def,i.turn);
 export function createPack(host:PackHost) {
+  const catalog=()=>catalogOf(host.state());
+  const tag=(i:Item)=>i.count>1?'×'+i.count:catalog().items[i.def]?.uses?String(i.usesLeft):i.level?'+'+i.level:'';
+  const cells=(i:Item)=>footprint(i.def,i.turn,catalog());
+
   const dialog=document.querySelector<HTMLDialogElement>('#inventory')!;
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
   opener.textContent=T.open+' [I]';
@@ -25,20 +28,20 @@ export function createPack(host:PackHost) {
   const itemById=(id:number)=>host.state().hero.items.find(i=>i.id===id);
   const itemElement=(target:EventTarget|null)=>(target instanceof Element?target.closest<HTMLElement>('[data-item]'):null);
   const cellSize=()=>rack.getBoundingClientRect().width/(RULES.packWidth+RULES.pouchWidth);
-  const place=(i:Item)=>`data-item="${i.id}" ${giftEffect[i.def]?'title="'+giftEffect[i.def]+'"':''} aria-label="${name(i)}${giftEffect[i.def]?' · '+giftEffect[i.def]:''}"`;
-  const badge=(i:Item,label=tag(i))=>`<i class="pack-icon">${icon(i)}<small>${label}</small></i>`;
+  const place=(i:Item)=>`data-item="${i.id}" ${giftEffect[i.def]?'title="'+giftEffect[i.def]+'"':''} aria-label="${markup(name(i,catalog()))}${giftEffect[i.def]?' · '+giftEffect[i.def]:''}"`;
+  const badge=(i:Item,label=tag(i))=>`<i class="pack-icon">${icon(i,catalog())}<small>${label}</small></i>`;
   function socket(slot:Slot,item:Item|undefined) {
     const family=slot==='ring2' ? 'ring1' : slot;
-    const shape=item ? cells(item) : Object.values(ITEMS).find(d=>d.slot===family)!.shape;
+    const shape=item ? cells(item) : Object.values(catalog().items).find(d=>d.slot===family)?.shape??[[0,0]];
     const [w,h]=dimensions(shape), anchor=Math.floor((shape.length-1)/2);
     return `<span class="socket" style="--cols:${w};--rows:${h}" aria-hidden="true">${shape.map(([x,y],n)=>
-      `<i style="grid-column:${x+1};grid-row:${y+1}">${item && n===anchor?icon(item):''}</i>`).join('')}</span>`;
+      `<i style="grid-column:${x+1};grid-row:${y+1}">${item && n===anchor?icon(item,catalog()):''}</i>`).join('')}</span>`;
   }
   function upgrade(i:Item) {
-    const s=host.state(),slot=slotFor(s,i),stat=headline(i);
+    const s=host.state(),slot=slotFor(s,i),stat=headline(i,catalog());
     if(!slot || !stat) return false;
     const worn=wornAt(s,slot);
-    return bonus(i,stat)>(worn?bonus(worn,stat):0);
+    return bonus(i,stat,catalog())>(worn?bonus(worn,stat,catalog()):0);
   }
   function shapeHtml(i:Item,loose:boolean) {
     const shape=cells(i), [w,h]=dimensions(shape);
@@ -46,7 +49,7 @@ export function createPack(host:PackHost) {
     const anchor=shape[Math.floor((shape.length-1)/2)]!;
     const blocks=shape.map(([x,y])=>{
       const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
-      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge};border-color:${giftInk(i.def)??''}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
+      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge};border-color:${giftInk(i.def,catalog())??''}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
     }).join('');
     // Use the longest unbroken row so a label never covers another piece's cells.
     let label = {x:0,y:0,width:0};
@@ -55,7 +58,7 @@ export function createPack(host:PackHost) {
       while (shape.some(([a,b])=>a===x+width && b===y)) width++;
       if (width > label.width) label = {x,y,width};
     }
-    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${shortName(i.def)} ${i.level?'<b>+'+i.level+'</b>':''}${upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':''}</span>`;
+    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${markup(shortName(i.def,catalog()))} ${i.level?'<b>+'+i.level+'</b>':''}${upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':''}</span>`;
     return `<div class="shape ${loose?'loose':''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
   }
   new ResizeObserver(()=>dialog.style.setProperty('--unit',cellSize()+'px')).observe(rack);
@@ -72,11 +75,11 @@ export function createPack(host:PackHost) {
       pack.map(i=>shapeHtml(i,false)).join('');
     const onFloor=knownFloorItems(s,s.hero.at);
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
-    el('floorName').textContent=ROOM[s.rooms[s.hero.at]!.name]!;
+    el('floorName').textContent=roomLabel(s.rooms[s.hero.at]!,s.catalog);
     el('bodySlots').innerHTML=slots.map(slot=>{
       const i=wornAt(s,slot);
-      const blocked=slot==='shield' && ITEMS[wornAt(s,'weapon')?.def ?? '']?.hands===2;
-      const hint=[SLOT[slot],i?name(i):blocked?T.bothHands:''].filter(Boolean).join(' · ');
+      const blocked=slot==='shield' && catalog().items[wornAt(s,'weapon')?.def ?? '']?.hands===2;
+      const hint=[SLOT[slot],i?markup(name(i,catalog())):blocked?T.bothHands:''].filter(Boolean).join(' · ');
       return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="grid-area:${slot}">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
@@ -121,12 +124,12 @@ export function createPack(host:PackHost) {
     const figureBox=el('bodyFigure');
     const equipped=host.state().hero.items.filter(item=>item.place.type==='body');
     const wide=equipped.some(item=>dimensions(cells(item))[0]>3) ||
-      !!held && dimensions(footprint(itemById(held.id)!.def,held.turn))[0]>3;
+      !!held && dimensions(footprint(itemById(held.id)!.def,held.turn,catalog()))[0]>3;
     figureBox.classList.toggle('wide-weapon',wide);
     if(!held) return;
     const i=itemById(held.id)!;
     dialog.querySelectorAll('[data-item="'+i.id+'"]').forEach(e=>e.classList.add('drag-source'));
-    const o=target(), shape=footprint(i.def,held.turn);
+    const o=target(), shape=footprint(i.def,held.turn,catalog());
     if(o?.type==='move') {
       const valid=fits(host.state(),i,o.x,o.y,o.turn) && !check(host.state(),o);
       ghost.innerHTML=shape.map(([x,y])=>`<i class="${valid?'fits':'blocked'}" style="--x:${x+o.x};--y:${y+o.y}"></i>`).join('');
@@ -153,7 +156,7 @@ export function createPack(host:PackHost) {
       left=box.left+o.x*unit; top=box.top+o.y*unit;
     }
     floating.style.left=left+'px';floating.style.top=top+'px';
-    floating.innerHTML=shape.map(([x,y])=>`<i style="left:${x*unit}px;top:${y*unit}px;width:${unit}px;height:${unit}px">${x===held!.ax&&y===held!.ay?icon(i):''}</i>`).join('');
+    floating.innerHTML=shape.map(([x,y])=>`<i style="left:${x*unit}px;top:${y*unit}px;width:${unit}px;height:${unit}px">${x===held!.ax&&y===held!.ay?icon(i,catalog()):''}</i>`).join('');
   }
   // Keep far-apart equipment and pack targets reachable during a touch drag.
   let scrollFrame=0;
@@ -169,7 +172,7 @@ export function createPack(host:PackHost) {
   }
   function rotate(dir:number) {
     if(!held) return;
-    const [w,h]=dimensions(footprint(itemById(held.id)!.def,held.turn));
+    const [w,h]=dimensions(footprint(itemById(held.id)!.def,held.turn,catalog()));
     const {ax,ay}=held;
     held.ax=dir>0?h-1-ay:ay;held.ay=dir>0?ax:w-1-ax;
     changed=true; held.turn=(held.turn+dir+4)%4;drawHeld();
@@ -207,7 +210,7 @@ export function createPack(host:PackHost) {
     if(held) return;
     const node=itemElement(e.target), i=node && itemById(Number(node.dataset.item));
     if(!i) return;
-    send({type:i.place.type==='body'||i.place.type==='pocket'?'takeOff':ITEMS[i.def]!.slot==='draught'?'pocket':'wear',item:i.id});
+    send({type:i.place.type==='body'||i.place.type==='pocket'?'takeOff':catalog().items[i.def]!.slot==='draught'?'pocket':'wear',item:i.id});
   });
   dialog.addEventListener('pointerdown',e=>{
     if(held && (e.button===1||e.button===2)) {e.preventDefault();rotate(1);return;}
@@ -240,7 +243,6 @@ export function createPack(host:PackHost) {
   window.addEventListener('blur',()=>{if(held) endDrag(false);});
   dialog.addEventListener('wheel',e=>{if(held){e.preventDefault();rotate(e.deltaY<0?-1:1);}}, {passive:false});
   dialog.addEventListener('focusin',e=>{const n=itemElement(e.target); if(n && !held){const b=n.getBoundingClientRect();focusId=Number(n.dataset.item);pointer={x:b.right,y:b.top};showCard(focusId,pointer.x,pointer.y);}});
-  dialog.addEventListener('dblclick',e=>{const n=itemElement(e.target),i=n&&itemById(Number(n.dataset.item));if(i?.place.type==='floor') send({type:'pickUp',item:i.id});else if(i && ITEMS[i.def]!.restore) send({type:'drink',item:i.id});});
+  dialog.addEventListener('dblclick',e=>{const n=itemElement(e.target),i=n&&itemById(Number(n.dataset.item));if(i?.place.type==='floor') send({type:'pickUp',item:i.id});else if(i && catalog().items[i.def]!.restore) send({type:'drink',item:i.id});});
   return {refresh};
 }
-

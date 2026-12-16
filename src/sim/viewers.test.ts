@@ -1,13 +1,14 @@
+import {openDoorFloor} from '../../tests/open-doors';
 import {edgeStep} from './positions';
 import { describe, expect, it } from 'vitest';
-import { createGame, issue, advance } from './game';
+import { issue, advance } from './game';
 import { grant } from './pack';
 import { maxHp } from './rules';
 import type { GameEvent, GameState } from './types';
 import { updateViewers } from './viewers';
 
 function arena() {
-  const s = createGame(7);
+  const s = openDoorFloor(7);
   const g = s.groups[0]!;
   s.groups = [g];
   g.at = 1; g.behaviour = 'sit'; g.estimate = null;
@@ -76,7 +77,7 @@ describe('other changes and the quiet clock', () => {
     }
   });
   it('knocking through a cracked wall uses the same floor allowance as a solid wall', () => {
-    const s = createGame(7); s.groups = [];
+    const s = openDoorFloor(7); s.groups = [];
     const wall = s.edges.find(e=>e.kind === 'wall')!;
     const from = s.rooms[wall.a]!.sealed ? wall.b : wall.a;
     const to = from === wall.a ? wall.b : wall.a;
@@ -89,7 +90,7 @@ describe('other changes and the quiet clock', () => {
     expect(changes(events).map(c=>[c.reasons,c.amount])).toEqual([[['laterWall'],1]]);
   });
   it('starts at 15 seconds, repeats on 5 seconds, stops at 10% including rounding', () => {
-    const s = createGame(1); s.groups = [];
+    const s = openDoorFloor(1); s.groups = [];
     s.viewers.count = s.viewers.peak = 179;
     expect(changes(advance(s,14.9))).toHaveLength(0);
     expect(changes(advance(s,0.1)).map(c=>c.amount)).toEqual([-1]);
@@ -134,6 +135,8 @@ describe('interrupted and saved fights', () => {
       const {s,g} = arena();
       const first = g.foes[0]!;
       g.foes = [first,{...first,kind:'bat'},{...first,kind:'bat'}];
+      // Keep the injured group beyond rat sight during recovery.
+      s.rooms[0].campStep=2;
       s.viewers.streak = 2;
       issue(s,{type:'go',room:1});
       expect(changes(advance(s,3)).map(c=>[c.kind,c.amount])).toEqual([['rat',2],['bat',2]]);
@@ -151,9 +154,12 @@ describe('interrupted and saved fights', () => {
       expect(changes(events).map(c=>c.amount)).toEqual([outcome === 'ko' ? -20 : outcome === 'retreat' ? -6 : -2]);
       expect(s.viewers.streak).toBe(0);
       expect(s.viewers.quietSteps).toBeLessThan(150);
-      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,12);
-      expect(issue(s,{type:'go',room:1})).toBeNull();
-      expect(changes(advance(s,3))).toHaveLength(0);
+      expect(issue(s,{type:'edge',from:0,to:1,method:'close'})).toBeNull();advance(s,4);
+      expect(issue(s,{type:'rest',room:s.hero.at})).toBeNull();advance(s,14);
+      expect(issue(s,{type:'edge',from:0,to:1,method:'open'})).toBeNull();advance(s,3.1);
+      expect(s.groups[0].opening).toBe('read');advance(s,.5);
+      expect(s.act.type).toBe('fight');
+      expect(changes(advance(s,1))).toHaveLength(0);
       const copy:GameState = JSON.parse(JSON.stringify(s));
       const pay = changes(advance(copy,8));
       expect(pay).toHaveLength(1);

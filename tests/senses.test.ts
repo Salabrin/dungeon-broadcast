@@ -1,10 +1,12 @@
+import {boxes,health} from './boxes';
+import {openDoorFloor} from './open-doors';
 import { openRubble } from './open-rubble';
 import { expect, it } from 'vitest';
-import { advance, carried, check, createGame, grant, hearing, issue, observe, roomThought, route, RULES, type GameEvent, type GameState } from '../src/sim';
+import { advance, carried, check, grant, hearing, issue, observe, roomThought, route, RULES, type GameEvent, type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 
 function quiet() {
-  const s = createGame(7);
+  const s = openDoorFloor(7);
   s.groups = [];
   return s;
 }
@@ -22,8 +24,7 @@ it('drops clear and search items individually, even beside a carried stack, and 
   issue(s,{type:'pickUp',item:carriedDose.id});
   room.loot = ['health','pot'];
   room.supplies = 3;
-  room.searchDraught = 'tonic';
-  room.searchRoll = 0;
+  boxes(room,[1,2],[undefined,{kind:'draught',item:'tonic'}]);
   issue(s,{type:'go',room:room.id});
   const clear = advance(s,RULES.walkTime);
   const searched = search(s);
@@ -55,7 +56,7 @@ it('keeps a full-pack refusal atomic and never picks up in combat', () => {
 });
 
 it.each([false,true])('revalidates collection on arrival; encounter interrupts it (%s)', (interrupted) => {
-  const s=createGame(7);
+  const s=openDoorFloor(7);
   const room=s.rooms[1]!;
   room.knowledge='cleared';
   if (interrupted) s.groups=s.groups.filter(g=>g.at===1);
@@ -76,21 +77,23 @@ it.each([false,true])('revalidates collection on arrival; encounter interrupts i
 });
 
 it.each([
-  [2,3,'patrol',[2,3]], [3,4,'patrol',[3,4]], [4,5,'patrol',[4]],
-  [5,6,'patrol',[]], [1,2,'patrol',[1,2]], [3,4,'sit',[]],
+  [2,3,'patrol',[3]], [3,4,'patrol',[3,4]], [4,5,'patrol',[4]],
+  [5,6,'patrol',[]], [1,2,'patrol',[]], [3,4,'sit',[]],
 ] as const)('only hears actual unidentified movement at %i to %i (%s)', (from,to,behaviour,expected) => {
-  const s=createGame(7), g=s.groups[0]!;
+  const s=openDoorFloor(7), g=s.groups[0]!;
   s.groups=[g];
   Object.assign(g,{at:from,home:from,behaviour,run:[from,to],direction:1,due:0});
+  s.hero.step=7;
+  if(behaviour==='patrol') {g.foes.forEach(f=>f.step=7);g.stroll={to,next:.1};}
     openRubble(s);
   observe(s);
   const before=structuredClone(s.rooms);
-  expect(advance(s,0.1)).toEqual(expected.map(room=>({type:'rustle',room})));
+  expect(advance(s,0.1)).toEqual([...(from<=2?[{type:'alert',kind:'squatter'}]:[]),...expected.map(room=>({type:'rustle',room}))]);
   for (const id of expected) expect(s.rooms[id]).toEqual(before[id]);
 });
 
 it('keeps a hidden link out of all senses and routes until a search opens it for Mara and hunters', () => {
-  const s=createGame(23), p=s.passages[0]!, a=s.rooms[p.a]!, b=s.rooms[p.b]!;
+  const s=openDoorFloor(23), p=s.passages[0]!, a=s.rooms[p.a]!, b=s.rooms[p.b]!;
   for (const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
   s.hero.at=a.id;
   const hunter=s.groups[0]!;
@@ -107,7 +110,8 @@ it('keeps a hidden link out of all senses and routes until a search opens it for
   expect(b.visible).toBe(true);
   expect(hearing(s)).toContain(b.id);
   expect(route(s,a.id,b.id)).toEqual([b.id]);
-  advance(s,2);
+  advance(s,2);expect(hunter.hunting).toBe(true);
+  advance(s,8);
   expect(hunter.at).toBe(a.id);
   expect(s.act.type).toBe('fight');
 });
@@ -116,7 +120,7 @@ it('retains a draught through reload, opens from either side and never repays lo
   function run(side:'a'|'b') {
     let s=quiet();
     const p=s.passages[1]!, room=s.rooms[p[side]]!;
-    room.knowledge='cleared'; room.searchRoll=0; room.searchDraught='health';
+    room.knowledge='cleared'; boxes(room,[1,2],[undefined,health]);
     s.hero.at=room.id; observe(s);
     expect(search(s)).toContainEqual({type:'draught',room:room.id});
     expect(room.draught).toBe(true);
@@ -127,7 +131,8 @@ it('retains a draught through reload, opens from either side and never repays lo
     expect(s).toEqual(beforeRetry);
     expect(s.passages[1]!.found).toBe(false);
     expect(issue(s,{type:'wear',item:grant(s,'lampcap').id})).toBeNull();
-    expect(search(s)).toEqual([{type:'passage',room:room.id},
+    expect(search(s)).toEqual([...(side==='b'?[{type:'hunchRoll',face:5,read:0,total:2}]:[]),
+      {type:'passage',room:room.id},
       expect.objectContaining({type:'viewers',room:room.id,reasons:['passage'],amount:3})]);
     expect([s.hero.nextItem-1,s.hero.supplies,s.hero.searchUses]).toEqual(paid);
     expect(s.rooms[room.id]!.draught).toBe(false);
@@ -137,24 +142,22 @@ it('retains a draught through reload, opens from either side and never repays lo
   for(const side of ['a','b'] as const) expect(run(side)).toEqual(run(side));
 });
 
-it('gives 30 floors two real shortcuts, truthful hunches and a playable gate with both doors hidden', () => {
-  for(let seed=1;seed<=30;seed++) {
-    const s=createGame(seed);
-    for(const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
-    expect(s.passages.map(p=>p.need)).toEqual([2,3]);
-    for(const p of s.passages) {
-      const [a,b]=[s.rooms[p.a]!,s.rooms[p.b]!];
-      expect(a.exit||b.exit||a.sealed||b.sealed||p.found).toBe(false);
-      expect(Math.abs(a.row-b.row)+Math.abs(a.col-b.col)).toBe(1);
-      expect(route(s,a.id,b.id)!.length-1).toBeGreaterThanOrEqual(3);
-      for(const room of [a,b]) {
-        room.searchRoll=1; s.rng.s=7;
-        const events:GameEvent[]=[];
-        roomThought(s,room,events);
-        expect(room.hunch).not.toBe('empty');
-      }
+it.each(Array.from({length:30},(_,i)=>i+1))('gives seed %i two real shortcuts, truthful hunches and a playable gate with both doors hidden', seed => {
+  const s=openDoorFloor(seed);
+  for(const r of s.rooms) if (!r.sealed) r.knowledge='cleared';
+  expect(s.passages.map(p=>p.need)).toEqual([2,3]);
+  for(const p of s.passages) {
+    const [a,b]=[s.rooms[p.a]!,s.rooms[p.b]!];
+    expect(a.exit||b.exit||a.sealed||b.sealed||p.found).toBe(false);
+    expect(Math.abs(a.row-b.row)+Math.abs(a.col-b.col)).toBe(1);
+    expect(route(s,a.id,b.id)!.length-1).toBeGreaterThanOrEqual(3);
+    for(const room of [a,b]) {
+      boxes(room,[]); s.rng.s=7;
+      const events:GameEvent[]=[];
+      roomThought(s,room,events);
+      expect(room.hunch).not.toBe('empty');
     }
-    const result=play(seed,'careful',45,false);
-    expect([result.won,result.passages], 'seed '+seed).toEqual([true,0]);
   }
+  const result=play(seed,'careful',45,false);
+  expect([result.won,result.passages], 'seed '+seed).toEqual([true,0]);
 });

@@ -1,6 +1,7 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,grant,issue,footprint}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,footprint}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 export async function inspectSlots({open,folder,summary}) {
   const s=createGame(4);

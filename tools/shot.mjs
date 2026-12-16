@@ -1,3 +1,4 @@
+import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
@@ -7,7 +8,7 @@ import {inspectSight} from './shot-sight.mjs';
 import {inspectShow} from './shot-show.mjs';
 import {inspectWalls} from './shot-walls.mjs';
 import {inspectSenses} from './shot-senses.mjs';
-const {createGame,advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,reachable,changeIfWorn,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {chooseCareful,equipBest}=await tsImport('./botlib.ts',import.meta.url);
 const legacy=process.env.OLD_SAVE ? JSON.parse(readFileSync(process.env.OLD_SAVE,'utf8')) : JSON.parse(readFileSync(new URL('../tests/fixtures/p07-save.json',import.meta.url),'utf8'));
 
@@ -36,6 +37,10 @@ function findPack(){
           const canStow=trial.hero.items.find(i=>i.id===axe.id).place.type==='pack';
           const pocket=copy.hero.items.some(i=>i.def==='health' && i.place.type==='pocket');
           if(canStow && pocket && oneHand && weapon.place.type==='pack' && delta?.atk>0 && delta.def<0){
+            // Present the two-hander upright. If held by its bottom-right
+            // cell it can actually fit the corner used for the refused drop.
+            if(weapon.turn!==0)
+              assert.equal(issue(copy,{type:'move',item:weapon.id,x:weapon.place.x,y:weapon.place.y,turn:0}),null);
             return {s:copy,axe:axe.id};
           }
         }
@@ -47,14 +52,26 @@ function findPack(){
   throw Error('no natural two-hand, shield and belt capture state');
 }
 for(const [name,inspect] of Object.entries({sight:inspectSight,slots:inspectSlots,show:inspectShow,walls:inspectWalls,senses:inspectSenses})) {
-  await capture('p08-'+name,12,legacy,inspect);
+  await capture('p08-'+name,19,legacy,inspect);
 }
-await capture('p08-pack-and-opening',12,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-pack-and-opening',19,legacy,async({open,folder,summary,clock})=>{
   const opening=await open(createGame(4));
   await opening.click('button[data-speed="4"]');
+  if(await opening.evaluate(()=>window.__game.state().edges[0].door?.state==='shut')) {
+    await opening.click('[data-thing="edge-0-1"]');
+    await opening.waitForSelector('.door-choices:not([hidden]) [aria-label="Open"]');
+    await opening.click('[aria-label="Open"]');
+    await opening.waitForFunction(()=>window.__game.state().edges[0].door.state==='open');
+  }
+  // Seed 4's rat now reaches Mara outside. A click during the fight
+  // is refused, and the room is only cleared when she actually walks in.
+  await opening.click('button[data-speed="1"]');
+  await opening.waitForFunction(()=>!window.__game.state().groups.some(g=>g.home===1 && g.foes.some(f=>f.hp>0)));
+  assert.equal(await opening.evaluate(()=>window.__game.state().hero.at),0);
   await selectRoom(opening,1);
   await opening.waitForFunction(()=>window.__game.state().stats.cleared>0);
   await opening.click('[data-thing="container-1-0"], [data-thing="bare-1"]');
+  await opening.click('button[data-speed="4"]');
   await opening.waitForFunction(()=>window.__game.state().rooms[1].searched);
   await opening.click('#openPack');
   await opening.waitForFunction(()=>window.__game.state().time>=60,{timeout:30000});
@@ -145,3 +162,18 @@ await import('./shot-on-the-floor.mjs');
 
 await import('./shot-room-steps.mjs');
 await import('./shot-fix-room.mjs');
+
+await import('./shot-doors.mjs');
+
+await import('./shot-play-notes.mjs');
+await import('./shot-second-play.mjs');
+await import('./shot-line.mjs');
+await import('./shot-generator.mjs');
+await import('./shot-hunch.mjs');
+await import('./shot-workbench.mjs');
+await import('./shot-content.mjs');
+await import('./shot-rooms.mjs');
+await import('./shot-budgets.mjs');
+await import('./shot-layouts.mjs');
+await import('./shot-holes.mjs');
+await import('./shot-patrols.mjs');

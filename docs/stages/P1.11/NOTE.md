@@ -55,7 +55,47 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+Started at `f1851bb` on P1.10. The [brief on main](https://github.com/Salabrin/dungeon-broadcast/blob/fdcad6c/docs/stages/P1.11/NOTE.md) links to the planner's review and background.
+
+- `baa36e9` addresses all five review items. Map, key, outline and Browser use the same 17 drawings. Neutral rooms show selection and totals, and both shaded layers include numbers. Editor checks run in Vitest. Sheets identify their source, hide Save and ignore Ctrl+S. Back closes a sheet and the Browser stays available for comparison. The problem count, reload seed and floor cards are fixed.
+- `d4f84f5` adds Room mix after Building. Twelve weighted rows have numeric controls, raw shares, measured frequency and mean, and any existing count bounds. Five placed kinds have counts and no remove button. Selecting a weighted room puts its row ahead of its size. Zero moves it out. Search brings it back. Both actions support Undo. A positive weight with no appearances gives a problem that opens the setting.
+- P1.9 and P1.10 floor types, recovery, Paste and the census CLI resolve old words. Copy changes still reads saved values and writes numeric overrides on the existing ids. No changes to simulation, defaults, play, packages or the later content and multi-floor tools.
+
+Try seed 12. Set kitchen to 6, then set At most to 0 and open the problem. Undo, remove kitchen and search for it in Add room type. Compare two enemies in the Browser, then press Back.
+
+## Results
+
+- Recorded `npm test`, `npm run bot 30` and `npm run floors` before editing. Tests rose from 402/402 in 26 files to 414/414 in 28, with four editor and eight mix cases. Every one of the 336 descriptions has one control and a generator read. The five legacy word inputs still have read probes. Two tests hit five seconds during a concurrent bot and capture run. The two files passed 21/21 on retry, then the full suite passed with `npm test -- --maxWorkers=3` and again with plain `npm test` after captures finished. No timeout or assertion was relaxed.
+- Bot and census logs match byte for byte, including all 215 and 161 lines respectively. Both runs gave the following results.
+
+| Check | P1.10 | A2 |
+|---|---|---|
+| Hands, finished and minutes | 30/30 · 11.8 | 30/30 · 11.8 |
+| Tool | 30/30 · 14.4 | 30/30 · 14.4 |
+| Builder | 30/30 · 27.3 | 30/30 · 27.3 |
+| Rush | 9/30 · 171.3 | 9/30 · 171.3 |
+| Careful, finished and end viewers | 30/30 · 126.3 | 30/30 · 126.3 |
+| Bold | 30/30 · 163.6 | 30/30 · 163.6 |
+| Census | Mean tries 1.09. Rebuilt 18/200. Emergency floors 0. Forced fallback 0/5193 boxes (0.00%). | Mean tries 1.09. Rebuilt 18/200. Emergency floors 0. Forced fallback 0/5193 boxes (0.00%). |
+
+- Before and after the conversion, hashed each complete serialized generated floor for seeds 1–200. Matched 1,000/1,000 across defaults, common = 5, kitchen using common, bunk room set to never, and a combined case with changed common, very rare, kitchen, bunk room and deep building. Vitest also loads both storage versions, compares full floors with numeric weights against the word inputs, and proves 200/200 after removing and restoring kitchen.
+- Old and numeric `--set` reports matched all 157 lines after the npm header with the input filename. Chrome loaded a v2 kitchen saved at 6 with a draft at 8, copied 6, then saved 8 by name without changing v2. An inactive type's missing kitchen appeared in Problems. With all 12 weights zero, every bar read 0% and plain rooms still filled the floor. Adding only kitchen gave it 100% of the weight. Chrome accepted 0.1 and 50 and refused 50.1.
+- `npm run build` and `npm run docs:check` passed. A separate build with `VITE_WORKBENCH=0` excluded the editor and stayed closed through #dev and backquote.
+- Full `npm run shot` passed 21/21 suites in Chrome on an RTX 3080 at 1×. The 677 captures include 196 workbench pictures. No warnings or console errors. Normal saves stayed byte-identical and the stale tuned run was rejected. Reviewed the workbench contact sheets and individual captures from clicks at 1440×900, 1280×720 and 820×700 and keyboard use at 390×844. Adjusted the plain room drawing and compact label spacing during review. On the captured Study floor type, kitchen at 6 showed 8.1% of the weight, 78.00% of floors and 1.20 per floor. At most 0 produced one problem.
+- Tested footer `Prototype build d4f84f5 (2026-12-13 17:52 UTC)`. Local evidence stays in `artifacts/a2/` (including `paired.md`, both floor hash lists and `captures.csv`) and `artifacts/shots/p19-workbench-2026-12-13T18-01-20-590Z/`. The shared play link still points to P1.10.
+
+## Assumed by the builder
+
+- All four planner assumptions stand. Room sizes and rules remain local to each floor type. Room mix starts open, then respects saved folds. A selected room shows its own controls. The floor view holds the full list, the searchable Add dialog and Always placed.
+- Drawings carry identity when names would be smaller than 10 pixels or another layer needs the space. The seed belongs to this tab across reloads. Comparing several sheets occupies one history step. Floor cards describe the current preview.
+- The tool stores sparse edits by room name for weight and mix bounds. The mix maps back to positional ids for exchange and generator data. Storage prefers v3, then v2, then v1 and leaves old stores intact. Resolve each saved set and recovery separately, using its complete word table regardless of line order. Explicit numbers win. Unchanged values inherit the game.
+- Remove and entering zero have the same effect on random choices. Add restores only the game weight, retaining bounds and other edits. Plain room can still fill unmatched space. Always placed shows configured counts or ranges and the actual seed count. Shaft follows packing.
+- Bars divide by the total before eligibility or neighbour rules. Measured means include all 200 floors, even those with zero. Count the active preview first and check other types in the background. The missing-room problem is advisory. The trace does not establish why all candidate sites failed, so the message states only what was observed.
+
+## Known wrong
+
+Drawings can be very small in the 12-seed gallery and on dense maps at Fit. Open a seed or frame a room for detail. Narrow screens stack the panes and need scrolling. Existing in-game phone label overlaps remain outside A2. The director has yet to judge how quickly the mix can be tuned.
+
 Verdict: not played yet

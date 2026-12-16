@@ -1,9 +1,10 @@
-import { ITEMS, slots, type Cell, type Slot } from './content';
+import {catalogOf,gameCatalog} from './catalog';
+import { slots, type Cell, type Slot } from './content';
 import { RULES, maxHp, maxStamina } from './rules';
 import type { GameState, Item, ItemOrder, Refusal, GameEvent } from './types';
 
 export const carried = (s: GameState) => s.hero.items.filter(i => i.place.type === 'pack');
-export const toolsInPack = (s: GameState) => carried(s).filter(i => ITEMS[i.def]?.slot === 'tool');
+export const toolsInPack = (s: GameState) => carried(s).filter(i => catalogOf(s).items[i.def]?.slot === 'tool');
 export const usablePickaxe = (s: GameState) => {
   const tools = toolsInPack(s).filter(i=>i.usesLeft > 0);
   return tools.find(i=>i.def === 'gildedPick') ?? tools.find(i=>i.def === 'pickaxe');
@@ -14,8 +15,8 @@ export const outfit = (s: GameState) => Object.fromEntries(slots.map(slot => [sl
 export const pockets = (s: GameState) => wornAt(s,'belt') ? RULES.beltPockets : 1;
 export const reachable = (s: GameState, i: Item) => i.place.type !== 'floor' || i.place.room === s.hero.at;
 
-export function footprint(def: string, turn: number): Cell[] {
-  let cells = ITEMS[def]!.shape;
+export function footprint(def: string, turn: number,c=gameCatalog): Cell[] {
+  let cells = c.items[def]!.shape;
   for (let n = 0; n < turn; n++) {
     const bottom = Math.max(...cells.map(c => c[1]));
     cells = cells.map(([x,y]) => [bottom-y,x]);
@@ -26,11 +27,11 @@ export function footprint(def: string, turn: number): Cell[] {
 const validTurn = (n: number) => Number.isInteger(n) && n >= 0 && n < 4;
 export function fits(s: GameState, item: Item, x: number, y: number, turn: number) {
   if (!validTurn(turn) || !Number.isInteger(x) || !Number.isInteger(y)) return false;
-  const cells = footprint(item.def,turn);
+  const cells = footprint(item.def,turn,s.catalog);
   if (cells.some(([a,b])=>x+a<0 || x+a>=packWidth(s) || y+b<0 || y+b>=RULES.packHeight)) return false;
   return !s.hero.items.some(other => {
     const p = other.place;
-    return other.id !== item.id && p.type === 'pack' && footprint(other.def,other.turn).some(([a,b]) =>
+    return other.id !== item.id && p.type === 'pack' && footprint(other.def,other.turn,s.catalog).some(([a,b]) =>
       cells.some(([c,d]) => p.x+a === x+c && p.y+b === y+d));
   });
 }
@@ -59,7 +60,7 @@ function stow(s: GameState, item: Item, events: GameEvent[]) {
 }
 
 export function grant(s: GameState, def: string, events: GameEvent[] = []) {
-  const item: Item={id:s.hero.nextItem++,step:s.hero.step,def,level:0,turn:0,count:1,usesLeft:ITEMS[def]?.uses ?? 0,place:{type:'floor',room:s.hero.at}};
+  const item: Item={id:s.hero.nextItem++,step:s.hero.step,def,level:0,turn:0,count:1,usesLeft:catalogOf(s).items[def]?.uses ?? 0,place:{type:'floor',room:s.hero.at}};
   s.hero.items.push(item);
   events.push({type:'loot',item:def,id:item.id});
   return item;
@@ -67,32 +68,32 @@ export function grant(s: GameState, def: string, events: GameEvent[] = []) {
 
 export const statKeys=['atk','def','sight','stamina'] as const;
 export type GearStat=typeof statKeys[number];
-export const headline = (item: Item) => statKeys.find(key=>!!ITEMS[item.def]![key]) ??
+export const headline = (item: Item,c=gameCatalog) => statKeys.find(key=>!!c.items[item.def]![key]) ??
   (item.def==='ribbon' && item.level>0 ? 'stamina' : undefined);
-export function bonus(item: Item, stat: GearStat) {
-  return (ITEMS[item.def]![stat] ?? 0) + (headline(item) === stat ? item.level : 0);
+export function bonus(item: Item, stat: GearStat,c=gameCatalog) {
+  return (c.items[item.def]![stat] ?? 0) + (headline(item,c) === stat ? item.level : 0);
 }
-export const gearStat = (s: GameState, stat: GearStat) => s.hero.items.reduce((sum,i)=>sum+(i.place.type==='body'?bonus(i,stat):0),0);
-export const staminaLimit = (s: GameState) => maxStamina(s.hero.level)+gearStat(s,'stamina');
+export const gearStat = (s: GameState, stat: GearStat) => s.hero.items.reduce((sum,i)=>sum+(i.place.type==='body'?bonus(i,stat,s.catalog):0),0);
+export const staminaLimit = (s: GameState) => maxStamina(s.hero.level,s.catalog)+gearStat(s,'stamina');
 
 export function slotFor(s: GameState, item: Item): Slot | null {
-  const slot=ITEMS[item.def]!.slot;
+  const slot=catalogOf(s).items[item.def]!.slot;
   if (slot==='draught' || slot==='tool' || slot==='pouch') return null;
   if (slot==='ring1' && wornAt(s,'ring1') && !wornAt(s,'ring2')) return 'ring2';
   return slot;
 }
 function displaced(s: GameState, item: Item, slot: Slot) {
   const fromSlots=[slot];
-  if (slot==='weapon' && ITEMS[item.def]!.hands===2) fromSlots.push('shield');
+  if (slot==='weapon' && catalogOf(s).items[item.def]!.hands===2) fromSlots.push('shield');
   const weapon=wornAt(s,'weapon');
-  if (slot==='shield' && weapon && ITEMS[weapon.def]!.hands===2) fromSlots.push('weapon');
+  if (slot==='shield' && weapon && catalogOf(s).items[weapon.def]!.hands===2) fromSlots.push('weapon');
   return fromSlots.map(k=>wornAt(s,k)).filter((i):i is Item=>!!i && i.id!==item.id)
-    .sort((a,b)=>ITEMS[b.def]!.shape.length-ITEMS[a.def]!.shape.length);
+    .sort((a,b)=>catalogOf(s).items[b.def]!.shape.length-catalogOf(s).items[a.def]!.shape.length);
 }
 export function changeIfWorn(s: GameState, item: Item, slot=slotFor(s,item)) {
   if (!slot || item.place.type==='body') return null;
   const removed=displaced(s,item,slot);
-  const delta=Object.fromEntries(statKeys.map(k=>[k,bonus(item,k)-removed.reduce((v,i)=>v+bonus(i,k),0)])) as Record<GearStat,number>;
+  const delta=Object.fromEntries(statKeys.map(k=>[k,bonus(item,k,s.catalog)-removed.reduce((v,i)=>v+bonus(i,k,s.catalog),0)])) as Record<GearStat,number>;
   return {delta,removed};
 }
 
@@ -102,7 +103,7 @@ function freePocket(s: GameState) {
 export function checkItem(s: GameState, order: ItemOrder): Refusal | null {
   const i=s.hero.items.find(i=>i.id===order.item);
   if (!i || !reachable(s,i)) return 'outOfReach';
-  const p=i.place, kind=ITEMS[i.def]!.slot;
+  const p=i.place, kind=catalogOf(s).items[i.def]!.slot;
   if (order.type==='drink') {
     if (kind!=='draught' || (p.type!=='pack' && p.type!=='pocket')) return 'notDraught';
     return s.act.type==='fight' && p.type!=='pocket' ? 'packInFight' : null;
@@ -154,7 +155,7 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
       i.step=s.hero.step; i.source={kind:'feet'}; i.place={type:'floor',room:s.hero.at};
       events.push({type:'floorDrop',id:i.id});break;
     case 'pickUp': {
-      const stack = ITEMS[i.def]!.slot === 'draught' && items.find(other =>
+      const stack = catalogOf(s).items[i.def]!.slot === 'draught' && items.find(other =>
         other.def === i.def && other.place.type === 'pack' && other.count + i.count <= RULES.stackCap);
       if (stack) { stack.count += i.count; remove(); }
       else stow(s,i,events);
@@ -163,19 +164,19 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
     case 'takeOff': stow(s,i,events); break;
     case 'merge': {
       const other=items.find(o=>o.id===order.target)!;
-      if (ITEMS[i.def]!.slot==='draught') {
+      if (catalogOf(s).items[i.def]!.slot==='draught') {
         const n=Math.min(RULES.stackCap-other.count,i.count);
         other.count+=n; i.count-=n;
         if (!i.count) remove();
       } else {
         const level=Math.min(RULES.mergeCap,other.level+i.level+1);
-        if (ITEMS[other.def]?.uses) other.usesLeft+=level-other.level;
+        if (catalogOf(s).items[other.def]?.uses) other.usesLeft+=level-other.level;
         other.level=level; remove();
       }
       break;
     }
     case 'drink':
-      if (ITEMS[i.def]!.restore==='hp') s.hero.hp=Math.min(maxHp(s.hero.level),s.hero.hp+RULES.healthDrink);
+      if (catalogOf(s).items[i.def]!.restore==='hp') s.hero.hp=Math.min(maxHp(s.hero.level,s.catalog),s.hero.hp+RULES.healthDrink);
       else s.hero.stamina=Math.min(staminaLimit(s),s.hero.stamina+RULES.staminaDrink);
       if (!--i.count) remove();
       s.stats.drunk++;
@@ -190,4 +191,3 @@ export function applyItem(s: GameState, order: ItemOrder, events: GameEvent[]) {
   for (const old of items) if (old.place.type==='pocket' && old.place.index>=pockets(s)) stow(s,old,events);
   s.hero.stamina=Math.min(s.hero.stamina,staminaLimit(s));
 }
-

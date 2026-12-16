@@ -1,17 +1,20 @@
+import {boxes,five,pouch,health,belt} from './capture.mjs';
+import {fixedFloor as createGame} from './capture.mjs';
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {inspectAwards} from './shot-gift-awards.mjs';
 import {capture,frames,selectRoom,approach} from './capture.mjs';
 
-const {createGame,grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {rewardGain}=await tsImport('../src/sim/gifts.ts',import.meta.url);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const state=p=>p.evaluate(()=>window.__game.state());
 function crateState(count) {
   const s=createGame(4);s.time=95;s.viewers.count=s.viewers.peak=count;rewardGain(s,false);return s;
 }
-const old=createGame(5);delete old.gifts;
-await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})=>{
+const old=openDoorFloor(5);delete old.gifts;
+await capture('p11-gifts',19,{v:10,state:old},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,stage)=>p.waitForSelector('.gift-opening[open][data-phase='+stage+']',{visible:true});
   const fresh=await open(createGame(4));await shot(fresh,'01-gift-bar');await clock(fresh);await fresh.close();
@@ -57,9 +60,11 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
   assert.deepEqual((await state(mark)).gifts,surge.gifts);await mark.evaluate(()=>window.__game.advance(90));
   await frames(mark);assert.equal(await mark.$('.surge-bar'),null);await shot(mark,'surge-ended');await mark.close();
 
-  const fight=createGame(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
+  const fight=openDoorFloor(7),g=fight.groups[0];fight.groups=[g];g.at=1;g.behaviour='sit';g.estimate=null;
   Object.assign(g.foes[0],{hp:1,maxHp:1,atk:1,level:2});g.foes=g.foes.slice(0,1);
-  issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});issue(fight,{type:'go',room:1});
+  fight.edges.find(e=>e.a===0 && e.b===1).door.state='shut';
+  issue(fight,{type:'wear',item:grant(fight,'sequinVest').id});
+  issue(fight,{type:'edge',from:0,to:1,method:'open'});
   const pill=await open(fight);await pill.evaluate(()=>window.__game.advance(3));await frames(pill);
   assert.equal(await pill.$('.viewer-pill .gift-mark'),null);
   await pill.evaluate(()=>window.__game.advance(2));await pill.waitForSelector('.viewer-pill .gift-mark');
@@ -86,8 +91,8 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
   let search;
   for(let seed=1;!search && seed<=100;seed++) {
     const s=createGame(seed);s.groups=[];s.hero.at=2;s.hero.step=1;
-    Object.assign(s.rooms[2],{knowledge:'cleared',visited:true,mark:'cluttered',opened:0,searched:false,
-      searchRoll:0,pouchCache:true,searchDraught:'health',camp:false});
+    Object.assign(s.rooms[2],{knowledge:'cleared',visited:true,opened:0,searched:false,camp:false});
+    boxes(s.rooms[2],[...five],[pouch,health,belt]);
     observe(s);const trial=structuredClone(s);issue(trial,{type:'search',room:2});advance(trial,12);
     if(trial.hero.items.filter(i=>i.source?.kind==='container').length===3) search=s;
   }
@@ -127,7 +132,8 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
     assert.equal(await q.$('.ground-item.hop'),null);await wait(300);assert.deepEqual(await positions(),resting);
     await shot(q,tag+'-reload-still');await q.close();
   }
-  const entry=createGame(5);entry.groups=[];const loose=grant(entry,'pot');loose.place={type:'floor',room:1};
+  const entry=createGame(7);entry.groups=[];entry.hero.step=8;
+  const loose=grant(entry,'pot');loose.place={type:'floor',room:1};observe(entry);
   const first=await open(entry);assert.equal(await first.$('.ground-item'),null);
   await first.evaluate(()=>{
     window.firstLootFrame=new Promise(resolve=>{
@@ -135,8 +141,11 @@ await capture('p11-gifts',12,{v:10,state:old},async({open,folder,summary,clock})
         .observe(document.querySelector('.floor-layer'),{childList:true});
     });
   });
-  await selectRoom(first,1);await first.evaluate(()=>window.__game.advance(3));
+  await first.click('[data-thing="edge-0-1"]');await approach(first);
+  await first.click('.door-choices [aria-label="Open"]');await first.evaluate(()=>window.__game.advance(.75));
   assert.equal(await first.evaluate(()=>window.firstLootFrame),0);
+  await selectRoom(first,1);await first.evaluate(()=>window.__game.advance(3));await frames(first);
+  assert.equal(await first.$eval('.ground-item',el=>el.getAnimations().length),0);
   await shot(first,'entry-first-frame-still');await first.close();
   summary.controls='Map crate, click flip, key skip, pack tile, clutter search and room entry';
 });

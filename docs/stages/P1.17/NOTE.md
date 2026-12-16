@@ -95,7 +95,55 @@ Factions, territories, enemies fighting enemies. A limit on how many groups shar
 
 ## Results
 
-(The builder writes here.)
+### Part one
+
+Started at eeef0d6 with the docs from 9124620. Baseline npm test passed 558/558. The first implementation passed 566/567. It lost the lone opponent when restoring a fight from before individual positions. The existing dismantling check caught that. Restored the ongoing fight and reran that check, then the whole gate. No automated player, limit or seed changed. Only the four existing checks named above changed.
+
+- A single occupancy decision in living.ts admits patrols and roaming hunters, including on return and side trips. Before dropping, a grounded patrol checks the ordinary route back both when departing and at the lip. A chase still ignores occupancy.
+- Rounds exclude rubble. A patrol kind with no second room guards instead. Sightings retain group boundaries and behaviour. One paid look uses one roll for all the groups, with a reading for each. A blind opening counts once and tracks which groups were unread. The existing joined fight awards each group's experience, carried item and payout separately.
+- Before changing either fingerprint, saved complete generated floors and outgoing RNG at eeef0d6 for seeds 1–200, both standard and repeat divisor 1. Reproduced both old digests. Compared the new objects seed by seed. Each set had 253 changed round lists, 256 changed door states where round membership changed and 64 patrol-to-guard changes on one-room runs. All other fields, deals, hidden contents and RNG matched exactly.
+- Five minutes at the start, sampling once a second over 200 seeds. Before, 133/848 completed a round of at least two. After, 781/784 completed one and 64 guarded. The other three met Mara on seeds 36, 120 and 178. Hunters leaving home rose from 161/489 to 374/489. Both completion counts match the stand-in. Of 814,729 occupied room-seconds, 93,932 held two groups (11.53%) and 9,723 held three or more (1.19%). Maximum five.
+- Extra hole probe across 200 seeds, placing one eligible opening at a time with the finish routine and leaving Mara at the start for five minutes. Rats entered 9/34 and returned in all nine. Bats entered 345/350 and returned in 344. The one exception encountered Mara. The rat on seed 153 now has round 12–11 and refused to drop to room 13 behind the shut door.
+
+Each cell gives finishes, mean minutes and total knockouts over seeds 1–30. Rush includes timeouts.
+
+| Player | eeef0d6 | Trial | Built |
+|---|---|---|---|
+| Careful | 30/30 · 12.7 · 1 | 30/30 · 12.9 · 14 | 30/30 · 12.8 · 14 |
+| Hands | 30/30 · 11.8 · 3 | 30/30 · 12.3 · 20 | 30/30 · 12.2 · 20 |
+| Tool | 30/30 · 13.6 · 4 | 30/30 · 13.5 · 21 | 30/30 · 13.5 · 16 |
+| Builder | 30/30 · 27.2 · 5 | 30/30 · 26.1 · 13 | 30/30 · 25.7 · 13 |
+| Bold | 30/30 · 9.3 · 11 | 30/30 · 10.2 · 24 | 30/30 · 10.2 · 24 |
+| Rush | 8/30 · 178.0 · 5,087 | — | 8/30 · 179.9 · 4,456 |
+
+176 of 180 floor lines changed. Fastest careful was seed 1 at 6.2 minutes, six paid looks and no blind entry. Careful joined fights rose from 0.1 to 1.0 per floor, against 1.1 in the trial.
+
+Gate passed 567/567 in 41 files. All five required players finished within the original limits. The repeat bot log after the restoration fix matched the first run byte for byte. The census was identical to eeef0d6 before adding its three new lines.
+
+### Part two
+
+Rules and gate in 923e8ea. Display, census, captures and regression checks in ff09e4c.
+
+- The resident keeps its feet. Visitors use a separate resting spot near the entrance and walk between that spot and the actual openings. The labels stack by their measured bounds. Clicks still aim at the simulated step. A remembered room uses the saved groups, without querying their current positions.
+- Full npm test passed 569/569 in 41 files, up from 558. The new five-minute checks advanced each seed 1–30 one second at a time. All 129 patrols completed their rounds and 63/74 hunters left home (85.1%).
+- npm run floors over seeds 1–200 added only three lines. There were 3.92 patrols and 0.32 patrol kinds left guarding per floor. The mean round covered 2.75 rooms (2,159 rooms across 784 rounds). No other line changed.
+- The before probe counted 118 partial rounds and 597 stationary patrols, against the brief's 114 and 601. It counted the home room at time zero and sampled every second. The 133 whole rounds, 848 patrols and 161 mobile hunters matched. I did not establish the cause of that four-group split.
+- Production build and VITE_WORKBENCH=0 build passed. Checked the latter's output for workbench strings and styles. Save version remains 19.
+- Read the six p117-patrols captures of arrival, the doorway and the joined fight at 1440×900 and 390×844. In the first pass the arriving rat was already at its resting mark. Fixed the interpolation and added a movement assertion. The slime stayed put at both sizes. Clicking it brought both groups into the fight. Also inspected generated rooms with Mara placed at the doorway on seeds 54 (two groups in a shaft at 224 seconds) and 187 (four in a guard post at 59 seconds).
+- Full npm run shot completed all 27 suites. 26 passed and p08-pack-and-opening timed out waiting for the refused footprint. It reproduced alone. After the approved setup change in 216070f, reran only that suite against the identical ff09e4c production build. It passed. The 27 passing results contain 953 images, zero application warnings or errors and 108 SwiftShader ReadPixels driver diagnostics counted separately by the existing harness. Result index in artifacts/p17/verified-shots.csv, local only.
+- The old capture search at eeef0d6 first found an upright axe on seed 11. With roaming and patrols, the same search now reaches its first qualifying pack on seed 14 in room 11 at 802.5 seconds. Fireaxe 26 is at (6,0) with turn 2. Its first cell is (1,2), so dragging that cell to (7,5) puts the axe at (6,3), which fits. Confirmed with the actual move order. As approved, the fixture issues one move at (6,0) setting turn 0 before opening the pack. The first cell is now (0,0) and the same drag goes out of bounds. Inspected the green and red footprints. No change to seed selection, captured actions, original assertions, limits or automated players.
+
+### Known wrong and scope
+
+An extra npm run docs:check failed on the Windows checkout. CRLF adds 42 bytes to STATUS and 60 to DECISIONS. They are unchanged from 9124620. Ran the same checker on the archived LF files and it passed (4,088/4,096 and 12,250/12,288 bytes). Left both files untouched.
+
+Rush still ran out of time on 22 floors. It was outside the five required policies and also finished only eight before. Careful knockouts increased from one to fourteen in thirty floors. The movement results support the planner's concern about difficulty. Whether watching the door makes that feel fair needs play. There is no cap on visitors and space can be tight, especially in a shaft. The captures are a sample.
+
+No factions, territories, fights between enemies, budget changes or unrelated review fixes. No change to player policies or limits.
+
+### Assumed by the builder
+
+Kept all eight planner assumptions. A whole round means visiting every room on a route of at least two, counting the start. The mean weights each actual round equally. A grounded patrol needs a usable ordinary path to any room on its round. The paid reading uses one shared offset applied to each group's lead level. A blind door costs one blind opening even when several groups are unread. Drawing extra space between visitors and residents changes neither reach nor the destination of a click.
 
 ## Deliver
 

@@ -1,7 +1,8 @@
 import { floorIcon, tierLight } from './floorArt';
 import { crateX } from './gifts';
-import { stepX } from '../view/roomScale';
-import { ITEMS, knowsContents, type GameEvent, type GameState, type Item, type Room } from '../sim';
+import { stepX,roomWidth,roomHeight } from '../view/roomScale';
+import {catalogOf} from '../sim/catalog';
+import { knowsContents, type GameEvent, type GameState, type Item, type Room } from '../sim';
 import { name } from './itemCard';
 import { senses } from './strings';
 
@@ -10,12 +11,12 @@ export type MapBox = {left:number;right:number;top:number;bottom:number};
 type Projection = (room:Room) => {x:number;y:number};
 
 // Only the picture travels. Inventory and the floor already reflect the order.
-function flyToPack(item:Item,source:HTMLButtonElement) {
+function flyToPack(s:GameState,item:Item,source:HTMLButtonElement) {
   const pack=document.querySelector<HTMLElement>('#openPack')!;
   const a=source.getBoundingClientRect(), b=pack.getBoundingClientRect();
   const flight=document.createElement('span');
   flight.className='pickup-flight'; flight.setAttribute('aria-hidden','true');
-  flight.innerHTML=floorIcon(item);
+  flight.innerHTML=floorIcon(item,s.catalog);
   Object.assign(flight.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
   // A modal Pack is in the browser's top layer. Its backdrop would cover a body child.
   (document.querySelector('#inventory[open]') ?? document.body).append(flight);
@@ -52,12 +53,12 @@ export function createFloorItems() {
     void node.offsetWidth;
     node.classList.add('hop');
   }
-  function makeItem(i:Item) {
+  function makeItem(s:GameState,i:Item) {
     const node=document.createElement('button');
     node.className='ground-item'; node.dataset.item=String(i.id);
-    node.setAttribute('aria-label',name(i));
-    const tier=ITEMS[i.def]!.giftTier;
-    node.innerHTML=(tier ? tierLight(node,tier) : '') + floorIcon(i);
+    node.setAttribute('aria-label',name(i,s.catalog));
+    const tier=catalogOf(s).items[i.def]!.giftTier;
+    node.innerHTML=(tier ? tierLight(node,tier) : '') + floorIcon(i,s.catalog);
     node.tabIndex=-1;
     node.onanimationend=e=>{if(e.target===node){node.classList.remove('hop');delete node.dataset.feedback;}};
     layer.append(node);
@@ -71,7 +72,7 @@ export function createFloorItems() {
     if(collectedRooms.size) for(const [id,from] of previous) {
       if(!collectedRooms.has(from.room)) continue;
       const now=s.hero.items.find(i=>i.id===id);
-      if(now?.place.type!=='floor' || now.count<from.count) flyToPack(from.item,from.node);
+      if(now?.place.type!=='floor' || now.count<from.count) flyToPack(s,from.item,from.node);
     }
     previous.clear();
     const bounds:MapBox[]=[];
@@ -87,8 +88,8 @@ export function createFloorItems() {
       const room=s.rooms[id]!, center=project(room);
       const rows=new Map<number,Map<string,number>>();
       for(const i of pile) {
-        const x=stepX(i.step ?? 4);
-        const types=rows.get(x) ?? new Map<string,number>(), key=i.def+'/'+i.level;
+        const x=stepX(i.step ?? 4,room);
+        const types=rows.get(x) ?? new Map<string,number>(), key=catalogOf(s).items[i.def]!.slot==='draught'?i.def+'/'+i.level:String(i.id);
         let row=types.get(key);
         if(row===undefined) {
           const taken=new Set<number>();
@@ -107,7 +108,7 @@ export function createFloorItems() {
       }
       for(const stack of grouped.values()) {
         const i=stack[0]!, rest=rests.get(i.id)!, size=rest.size;
-        const node=items.get(i.id) ?? makeItem(i);
+        const node=items.get(i.id) ?? makeItem(s,i);
         const count=stack.reduce((total,item)=>total+item.count,0);
         for(const item of stack) {
           representative.set(item.id,i.id);
@@ -116,11 +117,11 @@ export function createFloorItems() {
         if(stack.length>1) node.dataset.members=stack.map(item=>item.id).join(' ');
         else delete node.dataset.members;
         node.dataset.count=count>1 ? String(count) : '';
-        node.setAttribute('aria-label',count>1 ? senses.stack(name(i),count) : name(i));
+        node.setAttribute('aria-label',count>1 ? senses.stack(name(i,s.catalog),count) : name(i,s.catalog));
         active.add(i.id);
-        const left=center.x+(rest.x-size/2-115)*zoom, bottom=center.y+(67-rest.row*(size+2))*zoom, width=size*zoom;
+        const left=center.x+(rest.x-size/2-roomWidth(room)/2)*zoom, bottom=center.y+(roomHeight(room)/2-8-rest.row*(size+2))*zoom, width=size*zoom;
         bounds.push({left,right:left+width,top:bottom-width,bottom});
-        node.style.setProperty('--ceiling',(bottom-center.y+74*zoom)+'px');
+        node.style.setProperty('--ceiling',(bottom-center.y+(roomHeight(room)/2-1)*zoom)+'px');
         node.style.left=left+'px';
         node.style.top=(bottom-width)+'px';
         node.style.width=node.style.height=width+'px';
@@ -135,7 +136,7 @@ export function createFloorItems() {
     const screen=new Set(s.rooms.filter(r=>{
       if (!knowsContents(r)) return false;
       const p=project(r);
-      return p.x+115*zoom>0 && p.y+75*zoom>0 && p.x-115*zoom<layer.clientWidth && p.y-75*zoom<layer.clientHeight;
+      return p.x+roomWidth(r)/2*zoom>0 && p.y+roomHeight(r)/2*zoom>0 && p.x-roomWidth(r)/2*zoom<layer.clientWidth && p.y-roomHeight(r)/2*zoom<layer.clientHeight;
     }).map(r=>r.id));
     for(const [itemId,node] of items) {
       const room=rests.get(itemId)?.room;
@@ -149,10 +150,10 @@ export function createFloorItems() {
           if (e.type!=='noRoom' && (!item || item.place.type!=='floor' || !onScreen.has(item.place.room) || !screen.has(item.place.room))) continue;
           let dx=0, dy=0;
           if(e.type!=='noRoom' && item?.source && item.place.type==='floor') {
-            const p=project(s.rooms[item.place.room]!);
+            const room=s.rooms[item.place.room],p=project(room);
             const height=item.source.kind==='crate' ? 16+crateX(s,item.source.index).rise : item.source.kind==='foe' ? 27 : 16;
-            dy=p.y+(67-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
-            dx=p.x+(stepX(item.step ?? 4)-115)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
+            dy=p.y+(roomHeight(room)/2-8-height)*zoom-parseFloat(node.style.top)-parseFloat(node.style.height)/2;
+            dx=p.x+(stepX(item.step ?? 4,room)-roomWidth(room)/2)*zoom-parseFloat(node.style.left)-parseFloat(node.style.width)/2;
           }
           node.style.setProperty('--from-y',dy+'px');
           node.style.setProperty('--from-x',dx+'px');
