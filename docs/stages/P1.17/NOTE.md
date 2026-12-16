@@ -120,6 +120,31 @@ Each cell gives finishes, mean minutes and total knockouts over seeds 1–30. Ru
 
 Gate passed 567/567 in 41 files. All five required players finished within the original limits. The repeat bot log after the restoration fix matched the first run byte for byte. The census was identical to eeef0d6 before adding its three new lines.
 
+### Part two
+
+Rules and gate in 923e8ea. Display, census, captures and regression checks in ff09e4c.
+
+- The resident keeps its feet. Visitors use a separate resting spot near the entrance and walk between that spot and the actual openings. The labels stack by their measured bounds. Clicks still aim at the simulated step. A remembered room uses the saved groups, without querying their current positions.
+- Full npm test passed 569/569 in 41 files, up from 558. The new five-minute checks advanced each seed 1–30 one second at a time. All 129 patrols completed their rounds and 63/74 hunters left home (85.1%).
+- npm run floors over seeds 1–200 added only three lines. There were 3.92 patrols and 0.32 patrol kinds left guarding per floor. The mean round covered 2.75 rooms (2,159 rooms across 784 rounds). No other line changed.
+- The before probe counted 118 partial rounds and 597 stationary patrols, against the brief's 114 and 601. It counted the home room at time zero and sampled every second. The 133 whole rounds, 848 patrols and 161 mobile hunters matched. I did not establish the cause of that four-group split.
+- Production build and VITE_WORKBENCH=0 build passed. Checked the latter's output for workbench strings and styles. Save version remains 19.
+- Read the six p117-patrols captures of arrival, the doorway and the joined fight at 1440×900 and 390×844. In the first pass the arriving rat was already at its resting mark. Fixed the interpolation and added a movement assertion. The slime stayed put at both sizes. Clicking it brought both groups into the fight. Also inspected generated rooms with Mara placed at the doorway on seeds 54 (two groups in a shaft at 224 seconds) and 187 (four in a guard post at 59 seconds).
+- Full npm run shot completed all 27 suites. 26 passed and p08-pack-and-opening timed out waiting for the refused footprint. It reproduced alone. After the approved setup change in 216070f, reran only that suite against the identical ff09e4c production build. It passed. The 27 passing results contain 953 images, zero application warnings or errors and 108 SwiftShader ReadPixels driver diagnostics counted separately by the existing harness. Result index in artifacts/p17/verified-shots.csv, local only.
+- The old capture search at eeef0d6 first found an upright axe on seed 11. With roaming and patrols, the same search now reaches its first qualifying pack on seed 14 in room 11 at 802.5 seconds. Fireaxe 26 is at (6,0) with turn 2. Its first cell is (1,2), so dragging that cell to (7,5) puts the axe at (6,3), which fits. Confirmed with the actual move order. As approved, the fixture issues one move at (6,0) setting turn 0 before opening the pack. The first cell is now (0,0) and the same drag goes out of bounds. Inspected the green and red footprints. No change to seed selection, captured actions, original assertions, limits or automated players.
+
+### Known wrong and scope
+
+An extra npm run docs:check failed on the Windows checkout. CRLF adds 42 bytes to STATUS and 60 to DECISIONS. They are unchanged from 9124620. Ran the same checker on the archived LF files and it passed (4,088/4,096 and 12,250/12,288 bytes). Left both files untouched.
+
+Rush still ran out of time on 22 floors. It was outside the five required policies and also finished only eight before. Careful knockouts increased from one to fourteen in thirty floors. The movement results support the planner's concern about difficulty. Whether watching the door makes that feel fair needs play. There is no cap on visitors and space can be tight, especially in a shaft. The captures are a sample.
+
+No factions, territories, fights between enemies, budget changes or unrelated review fixes. No change to player policies or limits.
+
+### Assumed by the builder
+
+Kept all eight planner assumptions. A whole round means visiting every room on a route of at least two, counting the start. The mean weights each actual round equally. A grounded patrol needs a usable ordinary path to any room on its round. The paid reading uses one shared offset applied to each group's lead level. A blind door costs one blind opening even when several groups are unread. Drawing extra space between visitors and residents changes neither reach nor the destination of a click.
+
 ## Deliver
 
 One report: what changed, what was checked and how, the numbers against the trial table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
