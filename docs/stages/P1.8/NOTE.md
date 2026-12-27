@@ -311,3 +311,5 @@ The die tumbles over Mara for the one-second window. At close the sim checks one
 - Reduced motion waits through the same window, then shows the face, verdict and marks together. The first test framing left the enemy off screen at phone zoom 1.55. The final fight pictures centre on the second container to show both actors, with separate views of the far end.
 
 **For play review.** The plate fits and stays clear of Mara in the captures. At phone zoom 0.62 the lingering “Open door” label overlaps the lower edge of the die. The number and verdict are still legible. In the fight the slime stands over the second container and obscures its glint. At phone zoom 1.55, the new mark can be well outside the frame showing Mara. The one-die rule and one-second window worked in these runs. The extra one-container rolls are worth judging in play. Director acceptance is pending.
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md). This replaces the earlier verdict line above.

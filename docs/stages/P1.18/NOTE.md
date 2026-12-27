@@ -88,3 +88,5 @@ Built on `stage/p1.18-watch` from `dced4aa` plus the docs-only main merge `2929d
 ## Deliver
 
 One report: what changed, what was checked and how, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

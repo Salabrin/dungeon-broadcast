@@ -141,4 +141,4 @@ Old local placement or size overrides on the six special roles cannot become ord
 
 The existing play link is unchanged. To review this build locally open Dev, set seed 121 and press kitchen #4 twice. Follow exit 1 and use Back. To review a copy, save kitchen as Galley on a clean Standard floor, set its weight to 40, save the floor and try seed 7. Director review is pending.
 
-Verdict: not played yet
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

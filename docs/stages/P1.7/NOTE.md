@@ -80,7 +80,7 @@ Candidate on `stage/p1.7-line-of-sight` from P1.6 `a565242`, with seven hunches 
 - SwiftShader issued 68 “GPU stall due to ReadPixels” warnings. Chrome produced the same four on a blank WebGL canvas with no game loaded. No suppression added. Separate default attempts missed the gift fill phase and measured a 0.99× slot clock. Both passed unchanged on repeat. An earlier wall fixture needed its attacker placed at the boards.
 - The eye made the first catch understandable. The second interruption after waking felt harsh. At 0.62 the one-second ? was easy to miss. Two rats crowded their level labels on the same step and Mara covered much of the tent. The phone at 1.55 needed panning between the warning and camp. No timing or gameplay adjustment made.
 
-Verdict: director play and acceptance pending.
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).
 
 ## Fix round 1
 

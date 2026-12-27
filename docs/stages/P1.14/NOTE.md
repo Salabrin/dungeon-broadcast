@@ -438,3 +438,5 @@ The shaft crossing still skips four steps horizontally. On the standard floor se
 - Browser tests use the current save version, new content locations and the actual number of census warnings. For the existing Star pickup route the controls reserve Star near the start and request 16 groups. Galley first proves its inherited maximum of 2, then raises it explicitly for the original walk. These changes affect only test setup.
 
 The extra `npm run docs:check` failed on the Windows checkout only. CRLF made unchanged STATUS 4,112 bytes and DECISIONS 12,321 bytes, over their 4,096 and 12,288 byte caps. The same command passed on the `041ab55` export with Git's LF bytes (4,068 and 12,265). Neither protected file was edited.
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

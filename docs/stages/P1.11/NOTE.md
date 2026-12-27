@@ -98,4 +98,4 @@ Try seed 12. Set kitchen to 6, then set At most to 0 and open the problem. Undo,
 
 Drawings can be very small in the 12-seed gallery and on dense maps at Fit. Open a seed or frame a room for detail. Narrow screens stack the panes and need scrolling. Existing in-game phone label overlaps remain outside A2. The director has yet to judge how quickly the mix can be tuned.
 
-Verdict: not played yet
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

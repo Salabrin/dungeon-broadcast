@@ -199,3 +199,5 @@ No unresolved failing check. Rush still finishes 8/30 and times out on 22 floors
 ## Deliver
 
 One report: what changed, what was checked and how, the numbers against the trial table, what is not done, what is known to be wrong, the assumptions made. Push the branch. No merge, no pull request.
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

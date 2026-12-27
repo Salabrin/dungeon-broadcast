@@ -122,4 +122,4 @@ Branched at P1.11 `6cca88b` and merged main `f988840` for the docs. Kept the two
 - A replacement for a randomly generated find is a new draw. The editor cannot promise a particular item in a particular room. This follows the existing generation rules.
 - Director play and acceptance remain open. The shared play link has not been republished.
 
-Verdict: not played yet
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

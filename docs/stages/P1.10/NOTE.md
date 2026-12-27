@@ -92,4 +92,4 @@ Try seed 12. Duplicate Standard floor and select bunk room 2 of 3. Set frequency
 
 Dense layers at Fit and 12-seed thumbnails still have tiny unselected labels. Select a room for the fixed-size caption, press it again to frame, or open the seed. The narrow gallery scrolls. P1.9's existing phone door and revealed enemy label overlaps are outside A1. The speed and clarity judgment awaits the director.
 
-Verdict: not played yet
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md).

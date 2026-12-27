@@ -94,3 +94,5 @@ Merged main at `7a32941`, then P1.8 at `42eca70`. Footer `Prototype build fe0971
 - Census identical to `497f759` (161 lines). Bot 30 matched all 215 lines of “After at `3499bd1`” in [BOT.md](../P1.8/BOT.md).
 - Normal save byte-identical through tuned play, reload and exit at three sizes. Both rejected v15. Reloading mid-hunch matched uninterrupted play across 17 checks.
 - RTX 3080 and SwiftShader each passed 21/21 suites, 547 pictures, 1.00×, zero application warnings or errors. SwiftShader logged 84 driver readback notices. The GPU workbench suite passed on retry after the check paused normal play on exit before reloading. The known phone door label overlap remains.
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md). This replaces the earlier verdict line above.

@@ -173,3 +173,5 @@ No careful player reached intuition 3 on seeds 1–30 (27 did before). The highe
 ## Verdict
 
 (Gilad, after playing)
+
+**Verdict (2026-12-28)**: accepted by Gilad with P1.6 to P1.18 together ("Accept and merge to main"), after playing the build at `ce090bb`; his six notes for what comes next are in [PLAY-1](../P1.18/PLAY-1.md). This replaces the earlier verdict line above.

@@ -1,0 +1,24 @@
+# Decisions moved for space, 2026-12-28 (q)
+
+Moved from [DECISIONS](../DECISIONS.md) word for word when P1.6 to P1.18 were accepted; links are as they were written there, relative to `docs/`.
+
+## Decided by Gilad
+
+- 2026-12-16, 9:09 PM, a tool for himself ([P1.18](stages/P1.18/NOTE.md)): "Give me a dev tool that allows me to toggle the fog of war and move independetly of the character, I want to see the level move".
+- 2026-12-16, on patrols that stood still ([P1.17](stages/P1.17/NOTE.md), his words in full there): "Designating a group a patrol has intend behind it, if we're unable to fulfill this intent then that's a design issue"; his pick "Patrols walk through occupied rooms", "for now". Wanted eventually: "affiliations, territories, and interactions with those": a set number of enemy factions a floor, each holding a section, some neutral; enemies "usually patrol within their sections and can overlap friendly units"; "Some groups venture beyond their territory and fight opposing factions".
+- 2026-12-16, on holes ([P1.16](stages/P1.16/NOTE.md)). Enemies (in words, in place of the card): "height dependent. If a drop is too high and will do damage some enemies will avoid (and some enemies will always drop even if it kills them, like bloodthirsty monsters)". On the first brief: "A very high fall should cost more damage than that, I think we should also introduce a stun over a certain height, and a high fall should definetly be capable of killing the character"; "Bats should be considered "flying" and as such be able to fully utilize verticality, we'll probably also have unique items that will allow the player character to fly at some point"; "Enemies can use holes during patrols as well, I don't see a reason they shouldn't". For later: "enemies that have some capacity to knock holes in walls floors and ceilings so lets also keep that in mind".
+- 2026-12-12, after playing P1.6 at `a565242`: "There are some issues but let's move on to the next chunk and address all the issues together once we have the new map layout". So P1.6 gets no fix round now: played, not accepted, not merged; its issues (not yet listed) wait for the map layout. Then his pick "Line of sight, then the map layout": P1.7 next, and rooms of different sizes move ahead of locks and weapon reach.
+
+## Assumed (stands as built)
+
+- 2026-12-16, [P1.18](stages/P1.18/NOTE.md) brief (planner, told to Gilad): "move independently" means the camera; two switches, Fog and Free camera, that change the drawing only; orders, panels and enemies as before; eight in all, listed in the note. Builder assumed free panning can centre the outermost steps.
+- 2026-12-16, [P1.17](stages/P1.17/NOTE.md) brief (planner, told to Gilad): hunting kinds roam through occupied rooms too; no limit on groups in a room; a patrol kind with no round guards its room; eight in all, listed in the note.
+- 2026-12-16, [P1.16](stages/P1.16/NOTE.md) brief, corrected the same day (planner, told to Gilad): a fall costs a share of full health and a fall to 0 is a knock-out; flying is holes both ways, no harm from falls and striking from a ladder; "Drops anyway" only when coming for her; a patrol's round is not redrawn; eighteen in all, listed in the note.
+- 2026-12-15, [P1.15](stages/P1.15/NOTE.md) brief (planner, told to Gilad): twelve assumptions, listed in the note; the line is in [history](history/DECISIONS-2026-12-14-p.md).
+- 2026-12-14, [P1.14](stages/P1.14/NOTE.md) brief (planner, told to Gilad): its assumptions stand as built; the line is in [history](history/DECISIONS-2026-12-14-p.md).
+- 2026-12-12, [FIX-2](stages/P1.8/FIX-2.md), [FIX-3](stages/P1.8/FIX-3.md) and [P1.9](stages/P1.9/NOTE.md) (planner, told to Gilad): their assumptions stand as built; the line is in [history](history/DECISIONS-2026-12-14-p.md).
+- 2026-12-12, [P1.8](stages/P1.8/NOTE.md) brief (planner, told to Gilad): its assumptions stand as built; the line is in [history](history/DECISIONS-2026-12-14-p.md).
+- 2026-12-11, [P1.7](stages/P1.7/NOTE.md) brief (planner, told to Gilad): its numbers stand as built, except the eye for an unseen enemy, which he rejected on 2026-12-12; the line is in [history](history/DECISIONS-2026-12-10-n.md).
+- 2026-12-10 and 11, [FIX-3](stages/P1.6/FIX-3.md) and [FIX-4](stages/P1.6/FIX-4.md) (planner, told to Gilad): their assumptions stand as built, among them 7 hunches to a level of intuition; the line is in [history](history/DECISIONS-2026-12-10-n.md).
+- 2026-12-10, [FIX-2](stages/P1.6/FIX-2.md) (planner, told to Gilad): its assumptions stand as built; the line is in [history](history/DECISIONS-2026-12-10-n.md).
+- 2026-12-10, [P1.6](stages/P1.6/NOTE.md) brief and [FIX-1](stages/P1.6/FIX-1.md) (planner, told to Gilad): their assumptions stand as built; the line is in [history](history/DECISIONS-2026-12-10-n.md).
