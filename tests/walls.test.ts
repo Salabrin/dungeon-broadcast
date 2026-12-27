@@ -1,5 +1,6 @@
+import {fixedFloor as createGame} from './fixed-floor';
 import { expect, it } from 'vitest';
-import { edgeStep, advance, createGame, edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
+import { breakSteps, edgeStep, advance,  edgeBetween, grant, hearing, issue, neighbours, observe, route, solidWall,
   type GameState } from '../src/sim';
 import { play } from '../tools/botlib';
 
@@ -10,8 +11,9 @@ function equip(s: GameState) {
 }
 // These tests time the work itself, starting at the relevant face.
 const work = (s: GameState, to: number, method: string) => {
-  s.hero.step=edgeStep(s.rooms[s.hero.at],s.rooms[to]);
-  return issue(s,{type:'edge',from:s.hero.at,to,method});
+  const from=s.hero.at,step=solidWall(s,from,to)?breakSteps(s,s.rooms[from],s.rooms[to])[0]:undefined;
+  s.hero.step=step??edgeStep(s.rooms[from],s.rooms[to]);
+  return issue(s,{type:'edge',from,to,method,step});
 };
 
 it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either side using %s', (method,time,cost) => {
@@ -41,8 +43,10 @@ it.each([['hands',40,40],['pickaxe',10,20]] as const)('opens rubble from either 
     expect(s.edges.every(e=>!e.brokenThrough)).toBe(true);
     expect([s.rooms[far]!.visible,hearing(s).includes(far),route(s,here,far)]).toEqual([true,true,[far]]);
     expect(tool.usesLeft).toBe(method === 'hands' ? 3 : 2);
+    s.hero.step=0; // clear the landing so contact cannot interrupt the crossing
     patrol.due=s.time;
-    advance(s,.1);
+    advance(s,.1);expect(patrol.at).toBe(far);
+    advance(s,12);
     expect(patrol.at).toBe(here);
   }
 });
@@ -55,9 +59,13 @@ it('loses interrupted clearance and keeps tool wear for completion', () => {
   const neighbour = neighbours(s,edge.a)[0]!.room.id;
   const g = s.groups[0]!;
   s.groups = [g];
-  Object.assign(g,{at:neighbour,behaviour:'patrol',run:[neighbour,edge.a],direction:1,due:4});
+  Object.assign(g,{at:neighbour,behaviour:'patrol',run:[neighbour,edge.a],direction:1,due:1});
+  g.foes.forEach(f=>f.step=7);g.stroll={to:edge.a,next:.1};g.due=10.1;
+  observe(s);
   expect(work(s,edge.b,'pickaxe')).toBeNull();
-  expect(advance(s,4)).toContainEqual({type:'walkIn',room:edge.a});
+  expect(advance(s,1)).toEqual([{type:'alert',kind:'rat'},{type:'hunchRoll',face:2,read:0,total:9}]);
+  expect(g.at).toBe(edge.a);
+  expect(advance(s,8.5)).toContainEqual({type:'walkIn',room:edge.a});
   expect(s.act.type).toBe('fight');
   expect(tool.usesLeft).toBe(3);
   s.groups=[]; s.act={type:'idle'};
@@ -157,13 +165,16 @@ it.each([1,2])('Mara can dismantle from room %i exhausted, without gear or suppl
 
 it('turns patrols away; a pursuing hunter announces and breaks through after exactly 20 s', () => {
   const s=boarded(), edge=edgeBetween(s,1,2)!;
+  if(edge.door) {edge.door.state='broken';edge.door.hp=0;}
   const g=createGame(5).groups[0]!;
+  g.foes=g.foes.slice(0,1);
   s.groups=[g];
   Object.assign(g,{at:1,home:1,behaviour:'patrol',run:[1,2],direction:1,due:s.time});
   observe(s);
   expect([s.rooms[1]!.visible,hearing(s).includes(1),route(s,2,1)]).toEqual([false,false,null]);
   advance(s,.1);
   expect([g.at,g.direction]).toEqual([1,-1]);
+  g.foes[0].step=8;
   Object.assign(g,{behaviour:'hunt',hunting:true,trail:2,due:s.time});
   expect(advance(s,.1)).toContainEqual({type:'attackStart',room:1});
   expect(edge.barricade!.attack!.remaining).toBe(20);
@@ -204,18 +215,17 @@ it('places one multi-room pocket and two long-detour rubble edges off the entran
   }
 });
 
-it('finishes all 30 seeds with no pickaxe and after spending crates and tools at the first opportunity', () => {
-  for(let seed=1;seed<=30;seed++){
-    const hands=play(seed,'hands',60);
-    expect([hands.won,hands.pick,hands.knocks],String(seed)).toEqual([true,0,0]);
-    const builder=play(seed,'builder',120);
-    expect(builder.won,String(seed)).toBe(true);
-    expect(builder.barricades).toBeGreaterThan(0);
-  }
+it.each(Array.from({length:30},(_,i)=>i+1))('finishes seed %i with no pickaxe and after spending crates and tools at the first opportunity', seed => {
+  const hands=play(seed,'hands',60);
+  expect([hands.won,hands.pick,hands.knocks],String(seed)).toEqual([true,0,0]);
+  const builder=play(seed,'builder',120);
+  expect(builder.won,String(seed)).toBe(true);
+  expect(builder.barricades).toBeGreaterThan(0);
 },30000);
 
 it('sends nearby hunters to the excavation room only along open routes', () => {
   const s=createGame(2);
+  for(const edge of s.edges) if(edge.door) edge.door.state='open';
   const pocket=s.edges.find(e=>e.obstacle && e.kind==='ladder')!;
   s.hero.at=pocket.a;
   const distances=new Map([[s.hero.at,0]]);
@@ -228,7 +238,7 @@ it('sends nearby hunters to the excavation room only along open routes', () => {
   expect(s.groups.map(g=>g.trail)).toEqual([s.hero.at,undefined,undefined]);
   const hunter=s.groups[0]!;
   hunter.due=s.time;
-  advance(s,.1);
+  advance(s,1.6);
   expect(distances.get(hunter.at)).toBe(2);
 });
 

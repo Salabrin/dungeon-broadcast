@@ -7,6 +7,7 @@ export type RoomId = number;
 export type Knowledge = 'unknown' | 'detected' | 'scouted' | 'cleared';
 
 export interface Foe {
+  stunnedUntil?:number;
   step?: number;
   kind: string;
   level: number;
@@ -16,10 +17,24 @@ export interface Foe {
   xp: number;
 }
 
-export type SearchMark = 'bare' | 'ordinary' | 'cluttered';
 
 export interface Group {
+  fallen?:true;
+  excursion?:{origin:number};
+  notice?:number;
+  noticed?:boolean;
+  lostAt?:number;
+  returning?:boolean;
+  lastStep?:number;
+  lastLadder?:{to:number;rung:number};
+  ladder?:{to:number;rung:number;airborne?:true};
+  engaged?:boolean;
+  retreating?:boolean;
+  payout?:{gap:number;boss:boolean;blind:boolean};
   blindEntry?: boolean;
+  opening?:'peep'|'blind'|'read';
+  stroll?:{to:RoomId;next:number;checked?:boolean};
+  previous?:{at:RoomId;steps:number[];ladder?:{to:RoomId;rung:number};duration:number};
   home: RoomId;
   at: RoomId;
   foes: Foe[];
@@ -27,6 +42,8 @@ export interface Group {
   run: RoomId[];
   direction: number;
   hunting: boolean;
+  searchRoom?:RoomId;
+  lostBehindDoor?:boolean;
   trail?: RoomId;
   due: number;
   from: RoomId;
@@ -36,6 +53,7 @@ export interface Group {
 
 export interface Sighting {
   foes: Foe[];
+  groups?: {home:number;from:number;count:number;behaviour:Group['behaviour']}[];
 
   present: boolean;
   kind: string;
@@ -44,7 +62,17 @@ export interface Sighting {
   hi: number;
 }
 
+export type Hidden =
+  | {kind:'find';item:string;table:string;tier:number}
+  | {kind:'supply'} | {kind:'pouch'|'pickaxe'|'draught';item:string};
+export interface Container {
+  spot:number; drawing:import('./roomTypes').Spot['drawing']; holds?:Hidden;
+}
 export interface Room {
+  // Local step of a player-made opening, keyed by the room across it.
+  landings?:Record<number,number>;
+  containers:Container[];
+  height?:number; // half storeys. col and row locate the left edge and floor in storeys.
   visible: boolean;
   containerSteps: number[];
   campStep: number;
@@ -53,13 +81,13 @@ export interface Room {
   wallSteps: {left:number;right:number;vertical:number};
   wallKnown: boolean;
   memory: Sighting;
-  searchRoll: number;
   visited: boolean;
   readOnApproach?: boolean;
+  hunchLogged?:boolean;
+  containerChecks?: {index:number; face:number; need:number; mark:'worth'|'empty'|null; at:number; rank:number}[];
   hunch: 'worth' | 'empty' | null;
   direction: RoomId | null;
   directionTarget?: { room:RoomId; wall:boolean };
-  mark: SearchMark;
   openOrder?: number[];
   opened: number;
   searchFound: boolean | null;
@@ -67,8 +95,6 @@ export interface Room {
   inSight: boolean;
   searched: boolean;
   draught: boolean;
-  pouchCache: boolean;
-  searchDraught: string | null;
   id: RoomId;
   col: number;
   row: number;
@@ -95,11 +121,18 @@ export interface Passage {
   found: boolean;
 }
 
+export interface BarrierAttack { started?:number; hunter:RoomId; from:RoomId; remaining:number }
+export interface Door { state:'open'|'shut'|'broken'; hp:number; attack?:BarrierAttack }
+
 export interface Edge {
+  // Vertical connection without rungs. It becomes walkable only after building.
+  hole?:true;
+  way?:import('./geometry').Way;
+  door?: Door;
   /** Display history. Absent on built passages and on saves from before P1.3. */
   brokenThrough?: true;
   obstacle?: import('./content').ObstacleKind;
-  barricade?: { attack?: { hunter: RoomId; from: RoomId; remaining: number } };
+  barricade?: { hp?:number; attack?:BarrierAttack };
   passage?: true;
   a: RoomId;
   b: RoomId;
@@ -108,19 +141,19 @@ export interface Edge {
 
 export type After = EdgeOrder | { type:'openCrate'; crate:number } | { type: 'pickUp'; item: number } | { type: 'scout'; room: RoomId } | { type: 'dig'; room: RoomId } | { type: 'rest' } | { type: 'camp' } | { type: 'search'; container?:number } | null;
 
-export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string };
+export type EdgeOrder = { type: 'edge'; from: RoomId; to: RoomId; method: string; step?:number; unreadGroup?:number; unreadHomes?:number[] };
 
 export interface EdgeWork { type: 'work'; order: EdgeOrder; t: number; duration: number; toolId?:number }
 
 export type Activity =
   | EdgeWork
   | { type: 'idle' } | { type: 'rest' }
-  | { type: 'walk'; targetStep?:number; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
+  | { type: 'walk'; targetStep?:number; top?:RoomId; ladderProgress?:number; leavingFight?:boolean; blind?: boolean; path: RoomId[]; t: number; after: After; via: RoomId | null }
   | { type: 'scout'; room: RoomId; t: number }
   | { type: 'dig'; room: RoomId; t: number }
   | { type: 'search'; container?:number; t: number }
   | { type: 'camp'; t: number }
-  | { type: 'fight'; t: number; removal?: EdgeWork }
+  | { type: 'fight'; t: number; backDown?:boolean; target?:{home:number;index:number}; joined?:boolean; removal?: EdgeWork }
   | { type: 'ko'; t: number };
 
 export type Place =
@@ -151,6 +184,8 @@ export type ItemOrder =
   | {type:'merge'; item:number; target:number};
 
 export interface Hero {
+  stunnedUntil?:number;
+  stride?: {to:number; fraction:number; travelled:number; across?:RoomId};
   ladder?: { to:RoomId; rung:number; travelled:number };
   step:number;
   level: number;
@@ -171,7 +206,23 @@ export interface Hero {
   foundSparePickaxe: boolean;
 }
 
+export type HunchSpot={room:RoomId;index:number};
+export type HunchResult={type:'hunchRoll';face:number;read:number;total:number};
+export interface HunchBatch {
+  at:number;
+  spots:HunchSpot[];
+  result?:HunchResult;
+  waiting:HunchSpot[];
+}
+
 export interface GameState {
+  budget?:import('./floorData').FloorData['budget'];
+  /** Absent from normal saves. A tuned run owns an immutable snapshot. */
+  catalog?:import('./catalog').Catalog;
+  hunchBatch?:HunchBatch;
+  building?:{plan:string; width:number; depth:number; walk:number; direction:'left'|'right'|'below'};
+  stoppedAtDoor?: RoomId;
+  swing?:{from:RoomId; to:RoomId; method:'open'|'close'; blind?:boolean; unreadHomes?:number[]; end:number};
   gifts: import('./gifts').Gifts;
   viewers: import('./viewers').Viewers;
   seed: number;
@@ -186,14 +237,14 @@ export interface GameState {
   hero: Hero;
   act: Activity;
   won: boolean;
-  stats: { drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
+  stats: { notices?:number; reached?:number; joined?:number; brokenRests?:number; lostChases?:number; peeps?:number; drunk: number; kills: number; knockouts: number; cleared: number; scouted: number; blind: number };
 }
 
 export type Order =
   | { type:'openCrate'; crate:number }
   | { type: 'stop' }
   | EdgeOrder
-  | { type: 'go'; room: RoomId; step?:number; through?:RoomId }
+  | { type: 'go'; room: RoomId; step?:number; hatch?:RoomId; through?:RoomId }
   | { type: 'scout'; room: RoomId; from?:RoomId }
   | { type: 'dig'; room: RoomId }
   | { type: 'search'; room: RoomId; container?:number }
@@ -203,19 +254,26 @@ export type Order =
 
 /** Why an order was refused. The UI turns these into sentences. */
 export type Refusal =
+  | 'blockedStep' | 'highCeiling' | 'stunned'
   | 'nothingRunning'
   | 'sharperSenses' | 'invalidEdge' | 'wrongMethod' | 'needTool'
   | 'won' | 'knockedOut' | 'unknownRoom' | 'alreadyThere' | 'noRoute' | 'sealed' | 'fightFirst' | 'committed'
-  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'noSupplies'
+  | 'alreadyCleared' | 'tooTired' | 'noPickaxe' | 'pickaxeBroken' | 'notSealed' | 'notCleared' | 'alreadyCamp' | 'campAtOpening' | 'noSupplies'
   | 'alreadySearched' | 'searchUnderway' | 'searchStamina'
   | 'noFit' | 'wrongSlot' | 'outOfReach' | 'notTwins' | 'atCap' | 'notDraught' | 'packInFight' | 'toolBusy'
   | 'notInPack' | 'busyFighting';
 
 export type GameEvent =
+  | {type:'fall';room:number;kind?:string;damage:number;stun:number}
+  | {type:'wayBuilt';room:number}
   | ({ type: 'viewers' } & import('./viewers').ViewerChange)
-  | { type: 'fightWon' | 'pickedUp'; room: RoomId }
+  | { type: 'fightWon'; room:RoomId; payout?:Group['payout'] }
+  | { type:'alert'|'coming'|'lost'; kind:string }
+  | { type:'joined'; room:RoomId }
+  | { type: 'pickedUp'; room: RoomId }
   | { type: 'edgeOpened'; room: RoomId; wall?: boolean; gilded?:boolean }
-  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId }
+  | {type:'doorStop'; room:RoomId}
+  | { type: 'patrolTurn' | 'attackStart' | 'barricadeBroken' | 'barricadeBuilt' | 'barricadeRemoved'; room: RoomId; face?:'door'|'hatch' }
   | { type: 'enter'; room: RoomId; foes: number; kind: string; blind: boolean }
   | { type: 'hit'; kind: string; dmg: number; index: number }
   | { type: 'kill'; kind: string; dmg: number; xp: number; index: number }
@@ -229,9 +287,10 @@ export type GameEvent =
   | { type: 'rustle' | 'passage' | 'draught'; room: RoomId }
   | { type: 'supplies'; n: number }
   | { type: 'levelup'; level: number }
-  | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string }
+  | { type: 'scouted'; room: RoomId; lo: number; hi: number; foes: number; kind: string; kinds?:string[] }
   | { type:'lookFailed'; room:RoomId }
   | { type: 'noticed'; room: RoomId }
+  | HunchResult
   | { type: 'hunch'; room: number; thought: 'worth' | 'empty' | 'direction' }
   | { type: 'walkIn'; room: number }
   | { type: 'toolBroke'; tool: string }

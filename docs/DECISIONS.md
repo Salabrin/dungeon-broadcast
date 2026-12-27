@@ -35,7 +35,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
-- 2026-12-16, [P1.18](stages/P1.18/NOTE.md) brief (planner, told to Gilad): "move independently" means the camera; two switches, Fog and Free camera, that change the drawing only; orders, panels and enemies as before; eight in all, listed in the note.
+- 2026-12-16, [P1.18](stages/P1.18/NOTE.md) brief (planner, told to Gilad): "move independently" means the camera; two switches, Fog and Free camera, that change the drawing only; orders, panels and enemies as before; eight in all, listed in the note. Builder assumed free panning can centre the outermost steps.
 - 2026-12-16, [P1.17](stages/P1.17/NOTE.md) brief (planner, told to Gilad): hunting kinds roam through occupied rooms too; no limit on groups in a room; a patrol kind with no round guards its room; eight in all, listed in the note.
 - 2026-12-16, [P1.16](stages/P1.16/NOTE.md) brief, corrected the same day (planner, told to Gilad): a fall costs a share of full health and a fall to 0 is a knock-out; flying is holes both ways, no harm from falls and striking from a ladder; "Drops anyway" only when coming for her; a patrol's round is not redrawn; eighteen in all, listed in the note.
 - 2026-12-15, [P1.15](stages/P1.15/NOTE.md) brief (planner, told to Gilad): twelve assumptions, listed in the note; the line is in [history](history/DECISIONS-2026-12-14-p.md).

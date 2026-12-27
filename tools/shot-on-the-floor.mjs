@@ -1,8 +1,11 @@
+import {boxes,five,pouch,health,belt} from './capture.mjs';
+import {fixedFloor as createGame} from './capture.mjs';
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,selectRoom,approach} from './capture.mjs';
 
-const {createGame,grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const chip='#viewer-chip',card='#viewer-history';
 const bounds=(p,selector)=>p.$eval(selector,el=>el.getBoundingClientRect().toJSON());
@@ -11,11 +14,12 @@ const step=(p,t)=>p.evaluate(t=>window.__game.advance(t),t);
 function workshop() {
   const s=createGame(7);s.hero.at=2;s.hero.step=1;s.groups=[];
   Object.assign(s.rooms[2],{name:'workshop',knowledge:'cleared',visited:true,camp:false,
-    searched:false,opened:0,mark:'cluttered',searchRoll:0,pouchCache:true,searchDraught:'health'});
+    searched:false,opened:0});
+  boxes(s.rooms[2],[...five],[pouch,health,belt]);
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());
@@ -139,6 +143,8 @@ await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
   await p.tap(chip);await clock(p);assert.equal(await p.$eval(card,e=>e.hidden),false);await p.close();
 
   const tired=workshop();
+  // This capture times an exhausted walk to camp along an open corridor.
+  tired.edges.find(e=>e.a===1 && e.b===2).door.state='open';
   tired.hero.stamina=0;tired.rooms[1].visited=true;tired.rooms[1].knowledge='cleared';tired.rooms[1].camp=true;observe(tired);
   const walk=await open(tired);
   assert.equal(await walk.evaluate(()=>window.__game.issue({type:'go',room:1})),null);
@@ -152,8 +158,8 @@ await capture('p14-on-the-floor',12,{v:9},async({open,folder,summary,clock})=>{
   await walk.click('[data-thing="camp-1"]');await approach(walk);await step(walk,.5);await frames(walk);
   assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
 
-  const entry=createGame(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
-  const q=await open(entry);assert.equal(await q.$('.ground-item'),null);
+  const entry=openDoorFloor(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
+  const q=await open(entry);assert.ok(await q.$('.ground-item'));
   await selectRoom(q,1);await step(q,3);await frames(q);
   assert.equal(await q.evaluate(()=>window.__game.state().hero.at),1);
   const rest=()=>q.$eval('.ground-item',el=>{

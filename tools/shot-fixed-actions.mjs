@@ -1,3 +1,4 @@
+import {boxes,five} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 const {grant,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
@@ -44,7 +45,7 @@ async function pickup(page,id,reduced,snap) {
   return flight;
 }
 export async function inspectFixedActions(open,base,folder,summary) {
-  const room=structuredClone(base);room.rooms[1].mark='cluttered';room.rooms[1].opened=0;
+  const room=structuredClone(base);boxes(room.rooms[1],[...five]);room.rooms[1].opened=0;
   const item=grant(room,'ring');observe(room);
   const snap=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const p=await open(room);

@@ -1,6 +1,6 @@
 import {hoverArt} from './hoverArt';
 import type * as Phaser from 'phaser';
-import type { Edge, Room } from '../sim';
+import { knowsContents,RULES,type Edge,type Room } from '../sim';
 
 type Brush = CanvasRenderingContext2D;
 const ink = '#101319', wood = '#795835', grain = '#c09865';
@@ -30,7 +30,7 @@ function planks(c:Brush,side:number) {
   shape(c,'M13 -1l9-41 4 1-8 41Z','#a17b4e',grain,1);c.restore();
 }
 
-type Face = {slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
+type Face = {run:number;farSeen:boolean; farRemembered:boolean; closedSide:'upper'|'lower'|null; leaf:boolean; slab:boolean; upper:boolean; lower:boolean; frame:string; spill:number; broken:boolean; blocked:boolean; rubble:boolean; side:number};
 function opening(c:Brush,f:Face) {
   const rim=f.frame;
   if(!f.slab) {
@@ -52,19 +52,24 @@ function opening(c:Brush,f:Face) {
     const sides=f.broken?'M-19 -1l5 6-6 8 4 6-5 8 M18 -1l4 8-6 5 5 7-4 8':'M-17 -1v28 M17 -1v28';
     const outline=f.broken?'M-19 -1l5 6-6 8 4 6-5 8h38l4-8-5-7 6-5-4-8Z':'M-17 -1h34v28h-34Z';
     c.save();c.translate(-3,0);c.scale(.8,1);
-    shape(c,outline,ink);shape(c,sides,'',rim,2.5);c.restore();
-    const top=f.upper && !f.blocked && !f.rubble?-22:24;
-    const bottom=f.lower?166:24;
-    if(top<bottom) {
+    if(!f.closedSide){shape(c,outline,ink);shape(c,sides,'',rim,2.5);}
+    c.restore();
+    const top=f.closedSide!=='lower' && f.upper && !f.blocked && !f.rubble?-22:24;
+    const bottom=f.closedSide==='upper'?0:f.lower?f.run:24;
+    function railsBetween(top:number,bottom:number,remembered=false) {
+      if(top>=bottom) return;
       const rails=new Path2D();rails.moveTo(-9,top);rails.lineTo(-9,bottom);
       rails.moveTo(9,top);rails.lineTo(9,bottom);
       for(let y=top+9;y<bottom-3;y+=13){rails.moveTo(-9,y);rails.lineTo(9,y);}
-      c.strokeStyle=f.blocked?'#907549':'#d5ab62';c.lineWidth=3;c.stroke(rails);
+      c.strokeStyle=remembered?'#83785f':f.blocked?'#907549':'#d5ab62';c.lineWidth=3;c.stroke(rails);
     }
-    if(!f.broken && !f.blocked && !f.rubble && f.upper)
+    railsBetween(top,bottom);
+    if(f.farSeen && f.closedSide==='upper' && f.lower) railsBetween(24,f.run,f.farRemembered);
+    if(f.farSeen && f.closedSide==='lower' && f.upper) railsBetween(-22,0,f.farRemembered);
+    if(!f.leaf && !f.broken && !f.blocked && !f.rubble && f.upper)
       shape(c,'M-17 -1l-24-18 -3 4L-20 3Z',wood,grain,1.5);
     if(f.rubble) pile(c,-5,2,.7);
-    if(f.broken && f.lower) pile(c,-16,166,.58);
+    if(f.broken && f.lower) pile(c,-16,f.run,.58);
   }
 }
 
@@ -84,13 +89,19 @@ export class Openings {
   private used=0;
   constructor(private scene:Phaser.Scene) {}
   begin(){this.used=0;}
-  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean) {
+  draw(edge:Edge,first:Room,last:Room,x:number,y:number,side:number,jolt:number,hover:number,grow:boolean,closed:number,ladderHover:number,near:Room) {
     const lit=first.knowledge==='cleared', farLit=last.knowledge==='cleared';
     const known=(r:Room)=>r.knowledge!=='unknown' && !r.sealed;
-    const f:Face={slab:first.row!==last.row,upper:known(first),lower:known(last),
+    const slab=edge.way?edge.way==='ladder':first.row!==last.row;
+    const lowerFace=slab && (near===last || !known(first));
+    const closedSide=edge.door?.state==='shut' && slab && !edge.obstacle
+      ? lowerFace?'lower':'upper' : null;
+    const lidY=lowerFace?24:0;
+    const far=lowerFace?first:last;
+    const f:Face={run:(last.height??2)*83,closedSide,farSeen:!!closedSide && knowsContents(far),farRemembered:!!closedSide && !far.inSight,leaf:!!edge.door,slab,upper:known(first),lower:known(last),
       frame:edge.passage?'#65cdc1':lit || farLit?'#a6b4ce':'#657188',
       broken:!!edge.brokenThrough,blocked:!!edge.barricade,rubble:!!edge.obstacle,side:edge.barricade?side:0,
-      spill:!edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
+      spill:first.row===last.row && edge.door?.state!=='shut' && !edge.obstacle && !edge.barricade && known(first) && known(last) && lit!==farLit?(lit?1:-1):0};
     if(f.spill) this.sprite('opening-light:'+f.spill,x,y,f.spill<0?-80:0,-47,f.spill<0?0:80,1,c=>{
       c.save();c.scale(f.spill,1);
       const gradient=c.createLinearGradient(12,0,77,0);
@@ -100,9 +111,41 @@ export class Openings {
     const key='opening:'+Object.values(f).join('/');
     const left=f.slab ? -46 : f.spill<0 ? -80 : -23;
     const right=f.slab ? 16 : f.spill>0 ? 80 : f.broken ? 36 : 24;
-    this.sprite(key,x,y,left,f.slab?-25:-70,right,f.slab?(f.lower?169:30):6,c=>opening(c,f),f.rubble || f.blocked?0:hover,grow);
+    this.sprite(key,x,y,left,f.slab?-25:-70,right,f.slab?(f.lower?f.run+3:30):6,c=>opening(c,f),f.rubble || f.blocked?0:f.slab?ladderHover:f.leaf?0:hover,grow);
+    if(edge.door && !edge.obstacle) {
+      const damage=Math.ceil(3*(1-edge.door.hp/RULES.doorHp)-1e-8);
+      const frame=Math.round(12*closed);
+      const broken=edge.door.state==='broken';
+      const key='leaf:'+f.slab+'/'+lowerFace+'/'+broken+'/'+damage+'/'+frame;
+      this.sprite(key,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),f.slab?-47:-24,f.slab?-32:-65,24,f.slab && lowerFace?34:10,c=>{
+        // Match the slab rims and boards; preserve the walkable strip beside the arch.
+        if(f.slab) {c.translate(-3,0);c.scale(.8,1);}
+        if(broken) {
+          if(f.slab) {
+            shape(c,'M-18 -7l12 2-5 3 6 1-13 5Z M11 1l9 4-3 5-13-6 8 1Z','#be8854','#4c301e',1.5);
+            shape(c,'M-15 -4l6 1 M8 6l7 2','','#ffe1a2',2);
+          } else {
+            shape(c,'M-11 0v-29l5 8 1-5 4 16-4-2 4 12Z M1 1l16-12 5 5-17 9Z','#c58e50','#452d20',1.5);
+            shape(c,'M-10 -28l5 10 M4 0l13-9','','#ffe1a2',2.4);
+          }
+          return;
+        }
+        if(f.slab) {c.translate(-16,1);c.rotate((lowerFace?1:-1)*Math.PI*(1-frame/12));}
+        else {c.translate(-12,0);c.scale(.18+.82*frame/12,1);}
+        const outline=f.slab?'M0 -6h32v10H0Z':'M0 1v-47q0-17 12-17t12 17V1Z';
+        shape(c,outline,f.slab?'#795333':'#382a21','#211913',2);
+        shape(c,f.slab?'M3 -4h26 M3 1h26':'M1 -40h22 M1 -15h22','',f.slab?'#d8a363':'#91795d',f.slab?1.5:4);
+        shape(c,f.slab?'M13 -7v-3h6v3':'M13 -28h6v4h-6Z','#f4d296','#45321e',1);
+        for(let i=0;i<damage;i++){
+          c.save();
+          if(f.slab){c.translate(6+i*9,-5);shape(c,'M0 0l-1 4 3-1-2 6','','#261913',2);}
+          else {c.translate(4+i*5,-46+i*9);shape(c,'M0 0l3 8-4-2 3 14','','#25170d',2.2);}
+          c.restore();
+        }
+      },f.blocked?0:hover,grow);
+    }
     if(f.rubble && hover) this.sprite('hover-rubble:'+f.slab,x,y,-30,-34,30,5,c=>{if(f.slab) pile(c,-5,2,.7);else {c.scale(.72,1);pile(c,0,1,1.12);}},hover,grow);
-    if(f.blocked) this.sprite('boards:'+f.slab+'/'+side,x+(f.slab?0:jolt),y+(f.slab?jolt:0),
+    if(f.blocked) this.sprite('boards:'+f.slab+'/'+side,x+(f.slab?0:jolt),y+lidY+(f.slab?jolt:0),
       -22,f.slab?-10:-53,21,f.slab?10:3,c=>barricade(c,f),hover,grow);
   }
   private sprite(key:string,x:number,y:number,left:number,top:number,right:number,bottom:number,paint:(c:Brush)=>void,hover=0,grow=true) {

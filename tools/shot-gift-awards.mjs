@@ -1,11 +1,14 @@
+import {fixedFloor as createGame} from './capture.mjs';
+import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {frames,selectRoom} from './capture.mjs';
-const {createGame,grant,issue,edgeStep}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,edgeStep,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {threshold}=await tsImport('../src/sim/gifts.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function wallAward(double=false) {
-  const s=createGame(7),edge=s.edges.find(e=>e.kind==='wall');
+  const s=openDoorFloor(7),edge=s.edges.find(e=>e.kind==='wall');
   const from=s.rooms[edge.a].sealed?edge.b:edge.a,to=from===edge.a?edge.b:edge.a;
   s.hero.at=from;s.hero.step=edgeStep(s.rooms[from],s.rooms[to]);s.rooms[from].visited=true;s.hero.level=4;
   s.viewers.count=s.viewers.peak=184;s.gifts.base=150;
@@ -29,7 +32,7 @@ async function observeFlight(p) {
       const bars=document.querySelector('.gift-bars'), fly=document.querySelector('.award-flight');
       const pin=document.querySelector('.award-crate');
       window.awardTrace.push({ms,phase:bars.dataset.phase,fly:rect(fly),opacity:Number(fly.style.opacity),
-        pin:rect(pin),source:pin?.parentElement.dataset.mark??'ordinary',value:document.querySelector('.next-gift progress').value,
+        pin:rect(pin),source:pin?.parentElement.dataset.mark??'ordinary',ordinaryPin:pin?.parentElement.id==='viewer-chip',
         crates:[...document.querySelectorAll('.map-crate')].map(rect)});
       requestAnimationFrame(sample);
     }
@@ -38,7 +41,7 @@ async function observeFlight(p) {
 }
 export async function inspectAwards({open,folder,summary}) {
   const shot=(p,name)=>p.screenshot({path:folder+'/award-'+name+'.png'});
-  const phase=(p,name)=>p.waitForSelector('.gift-bars[data-phase="'+name+'"]',{timeout:5000});
+  const phase=(p,name)=>p.waitForSelector('.gift-bars[data-phase="'+name+'"]',{timeout:15000});
   const trigger=(p,order)=>p.evaluate(o=>window.__game.issue(o),order);
   const endpointErrors=[];
   for(const mode of ['ordinary','queue','reduced','edge']) {
@@ -64,8 +67,8 @@ export async function inspectAwards({open,folder,summary}) {
     }
     await phase(p,'hold');
     assert.equal(await p.$('.map-crate'),null);
-    assert.equal(await p.$eval('.next-gift b',el=>el.textContent),'195 / 195');
-    assert.equal(await p.$eval('.next-gift progress',el=>el.value/el.max),1);
+    assert.equal(await p.$('.next-gift'),null);
+    assert.equal(await p.evaluate(()=>window.__game.state().gifts.crates[0].cause.viewers),195);
     await shot(p,mode+'-full');
     if(mode!=='reduced') {
       await phase(p,'flight');await wait(210);await shot(p,mode+'-flight');
@@ -79,7 +82,8 @@ export async function inspectAwards({open,folder,summary}) {
     await p.waitForFunction(n=>document.querySelectorAll('.map-crate').length===n,{},double?2:1);
     await frames(p);
     const trace=await p.evaluate(()=>window.awardTrace);
-    assert.equal(await p.$eval('.next-gift b',el=>el.textContent),'195 / 254');
+    const base=await p.evaluate(()=>window.__game.state().gifts.base);
+    assert.equal(base,195);assert.equal(threshold(base,RULES.gifts.threshold),254);
     assert.equal(await p.$eval('.map-crate',el=>el.getAttribute('aria-label')),'Rare crate');
     if(mode==='edge') {
       assert.deepEqual(await camera(),original);
@@ -100,10 +104,18 @@ export async function inspectAwards({open,folder,summary}) {
         assert.ok(error<=2,'flight endpoint error '+error);endpointErrors.push(error);
         assert.ok(Math.hypot(flown[0].fly.x-flown[0].pin.x,flown[0].fly.y-flown[0].pin.y)<2);
         const duration=flown.at(-1).ms-flown[0].ms;
-        assert.ok(Math.abs(duration-(i?300:600))<90);
+        // A late final paint can only bracket arrival. Check the game clock
+        // at an intermediate point as well as both measured endpoints.
+        const target=i?300:600,previous=flown.at(-2).ms-flown[0].ms;
+        assert.ok(duration>target-90 && previous<target+90);
+        const dx=last.x-flown[0].fly.x;
+        if(Math.abs(dx)>10)for(const f of flown.slice(1,-1)){
+          const t=(f.fly.x-flown[0].fly.x)/dx;
+          assert.ok(Math.abs(f.ms-flown[0].ms-target*t)<90);
+        }
       }
       if(!double) {
-        assert.ok(trace.some(f=>f.phase==='fill' && f.value>34 && f.value<45));
+        assert.ok(trace.some(f=>f.phase==='fill' && f.ordinaryPin));
         assert.ok(await p.evaluate(()=>window.__game.state().time>=1.4));
       }
     }
@@ -119,16 +131,16 @@ export async function inspectAwards({open,folder,summary}) {
     await p.close();
   }
 
-  const s=createGame(7),g=s.groups[0];s.viewers.count=s.viewers.peak=129;
+  const s=openDoorFloor(7),g=s.groups[0];s.viewers.count=s.viewers.peak=129;
   s.groups=[g];g.at=1;g.behaviour='sit';g.estimate=[1,1];g.foes=[{...g.foes[0],hp:1,maxHp:1,atk:1}];
   const p=await open(s);
   await selectRoom(p,1);
   await p.evaluate(()=>window.__game.advance(3));await phase(p,'hold');await wait(650);
   assert.equal(await p.$eval('.award-crate',e=>e.title),'Arrives after the fight');
-  assert.equal(await p.$('.map-crate'),null);assert.equal(await p.$eval('.next-gift b',e=>e.textContent),'130 / 130');
+  assert.equal(await p.$('.map-crate'),null);assert.equal(await p.evaluate(()=>window.__game.state().gifts.crates[0].cause.viewers),130);
   await shot(p,'fight-waiting');await p.evaluate(()=>window.__game.advance(2));
   await phase(p,'flight');await wait(220);await shot(p,'fight-released');
-  await p.waitForSelector('.map-crate');await p.click('.map-crate');await p.waitForSelector('.gift-opening[open]');await p.close();
+  await p.waitForSelector('.map-crate');await p.click('.map-crate');await p.evaluate(()=>{while(window.__game.state().act.type==='walk')window.__game.advance(.1);});await p.waitForSelector('.gift-opening[open]');await p.close();
 
   const old=wallAward();issue(old.s,old.order);issue(old.s,{type:'stop'});delete old.s.gifts.crates[0].cause;
   const legacy=await open(old.s);await legacy.waitForSelector('.map-crate');

@@ -20,5 +20,18 @@ Nothing in `src/` for items 1 and 2. No fingerprint, limit or seed.
 
 ---
 
-Built: not yet
-Results:
+Built in two steps. The gate commit changes only the test fixture and this record.
+
+## Results
+
+The frozen generator now owns its historical room type. Only the handoff to startFloor converts the records. All 30 historical fingerprints and door states matched the archived generator. No game source, expected hash, draw, limit, seed or door assertion changed.
+
+The unchanged door suite passed 26/26. The whole gate passed 521/521 in 38 files, including the historical play checks. All 180 floor lines matched db86094. The complete bot logs also matched byte for byte (SHA-256 9f4bae16203dc096c27066c078b213a89d7020f0cb0a4b0f00d6321b63598b54).
+
+The gate opened at `8b373db`. Workbench, review and view changes are in `81f6be8`. Containers use the spot drawing. The progress ring uses Mara's current search price and fractional tick. At Searching 5 both a locker search and bare-ground search showed 50% at half their interval. Empty layouts have no container target. The bare-ground action avoids camp and loose items where possible.
+
+Final `npm test` passed 525/525 in 39 files. Normal and disabled-editor builds passed. The 200 visible floor projections still matched `47faddf`. The v4 CLI round trip matched direct generation. Tuned play reloaded a hand-placed guaranteed find and preserved the normal save byte for byte at all three sizes.
+
+Full `npm run shot` ran 25 suites. Three needed reruns. A loose item covered the bare search target in p08-show. In p16-play-notes, the fixture removed boxes after observation, leaving two queued hunches for missing spots on seed 7. In p18-hunch, rebuilding the preview during a page load produced a 404, a storage exception and a timeout. Each affected suite passed in full on rerun. Across the final results 25/25 passed with 912 PNGs and zero application warnings or errors. The existing harness separately reported 100 SwiftShader ReadPixels stalls, four per suite. No change to the harness or its allowances.
+
+See [the stage results](NOTE.md#results) for census, policy comparisons, assumptions and remaining limitations.

@@ -77,7 +77,68 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+### Part one
+
+Started from `5e9dd4c` and merged main `9c21f7e` for the docs in `440bc16`. Catalog v2 contains 17 room types in cast order and nine undirected rules. A floor binds counts and weights by id. The running catalog owns the name and drawing. Version 1 libraries, text and tuned runs still load. The normal game keeps save version 16 and has no catalog in its save.
+
+### Part two · `08a7971` through `6c6bbbc`
+
+- Shared sheets for names, drawings, scaled size limits, placement and neighbour rules. Save or discard a rule from either end. The sheet links to each floor's mix, occurrences on this seed and a count across 200 seeds. Floor types keep the mix and the fixed counts.
+- One press selects the room, its mix and its summary. A second opens the room map and the sheet. The frame button still zooms. The Browser compares types and opens an empty sample. Actual rooms have numbered exits, container positions, camp or gate, enemies, finds and supplies.
+- Save as new and Duplicate make an ordinary room and link it to one floor in a single write. Delete shows floor, rule and seed dependencies. The six roles explain why they must stay. Added migration, Problems and v2 exchange through Paste and `npm run floors -- --set`.
+- P1.12 findings 14–18 are in. Game names and typed names are used throughout the editor. Browser rename, delete and undo keep the table open and up to date. The confirmation names the replacement and affected floors. Out-of-range edits restore the previous value and explain the limit at the field. Content alone adds no floor.
+- No room contents editor, map edits, building layout changes, new art, dependencies or changes to the game's own values.
+
+## Results
+
+### Part one · `0563805` (committed before the sheet)
+
+- P1.12 baseline 462/462. Gate 475/475 tests in 31 files, with 13 new checks. Production and flag-off builds passed. Checked the flag-off bundle and Chrome for workbench markers, Dev and the backquote route.
+- `npm run bot 30` matched all 215 lines byte for byte. Hands, tool, builder and rush finished 30, 30, 30 and 9 of 30 in 11.8, 14.4, 27.3 and 171.3 minutes. Careful and bold both finished 30/30 with 126.3 and 163.6 end viewers. `npm run floors` matched all 161 lines. Mean tries 1.09. Rebuilt 18/200, emergency 0, forced fallback 0/5193.
+- Seeds 1–200 matched all 200 SHA-256 hashes of complete generated floors and random state. Compared normal game states with an archive of the P1.12 commit at creation and eight seconds later, 400/400 identical. Four P1.12 stores and matching texts gave 1,600/1,600 matching floors before the editor migration.
+- Chrome resumed an archived P1.12 v1 tuned run at seed 121, then reloaded it with the same rooms, health and time. The normal seed 12 save was identical through Leave, all 24,440 bytes.
+- Full `npm run shot` passed 22/22 suites, 740 pictures, no warnings or console errors. Inspected samples from the suites. Evidence stays local in `artifacts/c/` including `comparisons.md`, `captures.csv` and `archive.png`.
+
+### Part two · `6c6bbbc`
+
+- `npm test` passed 492/492 in 32 files. Both builds passed. The flag-off bundle contains no editor markers. The final bot and census matched the starting commit byte for byte again, 215 and 161 lines. All 200 floor and random-state hashes still match.
+- Old store **and** paste, seeds 1–200 each. Kitchen minimum width 3, kitchen dead-end only and the kitchen to dining hall multiplier 11 each matched 200/200 per route. Compared entire generated floors after substituting only the old ids for their new copy ids. Also compared archived P1.12 output for the width, shared weights and the rule. P1.12 exposed the dead-end switch only on the already dead-end sealed room. Turning that off is the separate exception below. Verified v1 paste into a library with an existing copy and a draft rule.
+- Renaming, sorting all five columns in both directions and making then deleting a copy preserved 200/200 draws. Protected deletes refused for all six reasons. Replacement validated on both floors. Saved v2 text round-tripped 200/200. The CLI read old and new text. Galley appeared 283 times on 146 floors in the CLI fixture.
+- Kitchen occurred on 141/200 floors. Raising minimum width to 3 gave 104, lowering maximum width to 3 gave 126, lowering minimum height to 1 gave 152 and raising maximum height to 3 gave 172. Dead ends gave 54 and minimum distance 8 gave 76. Weight 12 gave 187. Kitchen–closet edges went from 19 to 0 with never and to 101 at ×7. Setting stores to three raised the count from 400 to 600. Renaming or switching drawings changed all 204 kitchen labels or looks respectively. Local evidence in `artifacts/c/controls.json`.
+- `npm run shot` on the final code ran the three editor suites. All passed, 196 workbench + 66 content + 69 rooms = 331 PNGs, no warnings or console errors. Inspected the room captures from 1440×900, 1280×720 and 820×700. The workbench also passed the 390×844 keyboard route. The footer read `Prototype build 6c6bbbc (2026-12-14 14:26 UTC)`. Local results are in `artifacts/c/finalRooms.log` and `artifacts/shots/`.
+- Seed 121, kitchen #4 to plain room #5 by hatch, Back and path with the same floor view box. Checked every exit and hidden passage at both ends across 200 seeds. Seed 7, copied kitchen as Galley, raised weight from 4 to 40, saved, entered room #5 in tuned play and reloaded there with its name and kitchen look. Leave restored the normal game without a catalog. Its save stayed byte-identical.
+- Extra docs check passed on a Git archive with LF. In this Windows checkout the same check reports two byte caps because CRLF adds 44 bytes to STATUS and 55 to DECISIONS. Both files match main.
+
+## Assumed by the builder
+
+- Keep the six original roles tied to their ids. A drawing controls appearance only. Width and height use the generator's existing integer ranges. A rule with identical endpoints is allowed. A reversed duplicate is refused.
+- Validation against the game's possible boxes belongs to the catalog. The particular floor type's layout gets a separate check. Emergency floors use the game's original geometry and the running catalog for enemies and finds.
+
+- A sheet owns all incident rules. Save as new takes the draft and restores the source. Duplicate takes the saved source. A source with a positive weight passes it on. For a fixed or disabled source I used 1 so the copy actually joins this floor. A self-rule stays a self-rule on the copy. Counts stay on the floor. Made rooms default to zero minimum and no effective cap up to the floor editor's 60-room limit.
+- On delete, existing replacement weights and rules win conflicts. A disabled replacement inherits the old weight. A copied room can also inherit counts when disabled. Preview and saved dependencies both count. Undo restores the whole change. Replacements come from the weighted mix, including the plain room.
+- Older local settings get copies immediately after the source's draw slot with its old count limits. A changed pair gets copies of both ordinary ends. The source's weight is zeroed on that floor. V1 text leaves existing shared room records and draft rules in place. V2 carries the ordered room array and pair array when changed, so the CLI can reproduce draw order. Machine ids remain in exchange data.
+- A floor-specific mismatch is a problem if that floor uses the type. A size impossible everywhere, an invalid catalog or a change that exhausts seed 1 is refused. A shaft is packed by the building. Start distance is always zero. Those controls are omitted where they would have no effect.
+- Map units are four steps per cell and eight per storey. Floor exits have a matching numbered key. Enemies use the game's first frame on a detached floor. A shared position gets a count. Finds and supplies without a step are listed separately. Sample dimensions start at the minimum, change only the view and carry no seed or inhabitants.
+- Editor ranges below apply to new edits. Older valid catalogs keep their stored values. Levels, tiers, hands and group share retain their existing limits. Room size uses width 1–6 and height 1–12 subject to fit. Distance is 0–34 and neighbour strength 0–20.
+
+| Field | Allowed |
+| --- | --- |
+| Equipment attack, defence, stamina / sight / tool uses | 0–50 / 0–32 / 1–50 |
+| Enemy health × / attack × | 0.01–5 / 0–5 in hundredths |
+| Reach / difficulty | 0–64 / 0–20 |
+| Mara and enemy health base / gain | 0–200 / 0–50 |
+| Mara and enemy XP base / gain | 0–200 / 0–100 |
+| Mara stamina / gain / supplies | 1–200 / 0–50 / 0–30 |
+| Enemy attack base / gain | 0–50 / 0–20 |
+
+Enemy base lines use tenths, group share hundredths. The other new limits use whole numbers. The existing positive totals and dependent checks still apply.
+
+## Known wrong
+
+Old local placement or size overrides on the six special roles cannot become ordinary copies and retain the role. They appear as “no longer applies” with the old value. In the archived sealed-room example, `kinds.3.deadEnd = false` matched only 1/200 seeds after migration on each route. This is not an exact conversion. The switch remains editable on the shared sheet.
+
+The existing play link is unchanged. To review this build locally open Dev, set seed 121 and press kitchen #4 twice. Follow exit 1 and use Back. To review a copy, save kitchen as Galley on a clean Standard floor, set its weight to 40, save the floor and try seed 7. Director review is pending.
+
 Verdict: not played yet

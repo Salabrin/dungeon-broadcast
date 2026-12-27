@@ -62,7 +62,34 @@ Push the branch, fill in the section below, report. Do not merge, and do not edi
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+2026-12-13 on `stage/p1.10-workbench-editor`, from P1.9 `a388e4b`. Footer `Prototype build aa5786b (2026-12-13 16:40 UTC)`. The brief and its background links live on [main at df2f9cf](https://github.com/Salabrin/dungeon-broadcast/blob/df2f9cf6d3b5e5b79f2b2f8e3cd43b2f59a08fb3/docs/stages/P1.10/NOTE.md).
+
+A1 covers opening, navigation, outline and totals, the floor-owned inspector and Save row, Map, 12 seeds, Census, status, Browser, saved exchange and tuned play. The only change under `src/sim` exports the existing `makeFoe` so the sheet uses the same rounding. No play logic, defaults, dependency or save version changed. Shared room types and the mix wait for the next build. No new content editors, budgets, room layouts or multi-floor dungeon.
+
+Try seed 12. Duplicate Standard floor and select bunk room 2 of 3. Set frequency to uncommon, then Undo. Try rare, Undo, then Delete the duplicate and Undo. Check the path, the two lines, both highlights and the message at each step. Compare a draft with saved, copy it and play it. Judge whether the owner stays clear and tuning is quicker.
+
+## Results
+
+- Before changes and on the finished editor, `npm test` passed 402/402 in 26 files, including every generator read. `node --import tsx tools/test-editor.mjs` separately checked migration, recovery, saved-only exchange, refusal, history including a whole drag, selection and exactly one section per description (341/341).
+- `npm run bot 30` matched all 215 lines byte for byte. In both runs hands, tool, builder, careful and bold finished 30/30 each. Rush finished 9/30. `npm run floors` matched all 161 lines byte for byte. Both had 1.09 mean tries, 18/200 rebuilt, 0 emergency and 0/5193 forced fallback. Old and labelled `--set` text for deep weight 2 gave identical reports (19 rebuilt, 5197 boxes).
+- The editor matched the game census and a saved 2 versus draft 3 run on seeds 1–200, including means and first-floor rows. Dragging cleared stale figures. The rejected minimum of 50 left 20 applied. The second bunk moved to the only bunk at uncommon and cleared at rare. Undo, deletion, Back and Forward kept Viewing, map and outline together.
+- Chrome verified recovery after reload, discard, Save, Save as new, copy before and after Save first, both paste formats, jump and reset, read-only sheets and return from an unsaved tuned run through reload. Normal save bytes stayed identical and an old tuned version was rejected. Checked rat alone and paired against `makeFoe`, gear against `bonus`, Mara at 38 health at level 1 and 94 at level 8.
+- Both builds passed. With `VITE_WORKBENCH=0` the bundle had no editor markers, button or response to backquote or `#dev`. Trimming a trailing blank line reproduced all three build files apart from the stamp.
+- Full `npm run shot` passed 21/21 on RTX 3080 Chrome. I rebuilt after the long-name fix and repeated the first 12 suites to check all 21 on aa5786b. 649 PNGs, clock 1.00× throughout, zero warnings or console errors. I inspected the 168 editor images in `artifacts/shots/p19-workbench-2026-12-13T16-44-01-131Z` via contact sheets and checked individual screens at full size. Mouse and keyboard runs covered 1440×900, 1280×720, 820×700 and 390×844. The game suite played the opening minute. Local `artifacts/a1/` holds paired.md and captures.csv. No software-renderer or human speed comparison this time.
+- Early checks caught keyboard focus loss after Rename, the pack shortcut intercepting typing, selection text during map drag, hover resembling selection and long names overlapping the totals. Fixed and recaptured. The reload check also needed to restore its debug URL and pause on the actual leave button.
+
+## Assumed by the builder
+
+- All six planner assumptions stand. Standard is a browser override. New starts at game values. Duplicate copies saved values. Save as new takes the preview and restores its source. Reset means game value. Throw away edits means saved values. Deleting the active type goes to Standard.
+- One local `floor-workbench-v2` record separates saved data and draft recovery per type, leaving v1 intact. Names must be unique, with numeric suffixes for import collisions. Navigation and Undo each retain 100 entries in this session. Save itself can be undone. A slider drag is one edit. Folds persist separately for floor and room sections.
+- Same generated room number and type means same selection. Otherwise take the first generated match and announce it, or clear with a reason. Outline order and ordinals use walking distance with room number breaking ties. Search keeps the selected row. Gallery and inspector content can scroll independently. Totals switch to the filled map. Enemy totals include the gatekeeper. Finds include hidden finds. The census keeps its own labelled definitions.
+- Status counts previews by type and differences by value across types, using current previews. Problems include rejected entries and storage failures. Weight bars show raw shares before eligibility rules. Observed shares use the 200 census seeds. Gallery starts at the shown seed. Gear uses merge levels, enemies their level range capped at the game limit, and Mara the base values without gear.
+- Panes stack below 1280 pixels. The map fits at 100% and stops at 4800%. Use the outline for keyboard selection, Enter again to frame, and arrows on the map to pan.
+
+## Known wrong
+
+Dense layers at Fit and 12-seed thumbnails still have tiny unselected labels. Select a room for the fixed-size caption, press it again to frame, or open the seed. The narrow gallery scrolls. P1.9's existing phone door and revealed enemy label overlaps are outside A1. The speed and clarity judgment awaits the director.
+
 Verdict: not played yet

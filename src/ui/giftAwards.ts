@@ -13,13 +13,11 @@ interface Award {
 export function createGiftAwards() {
   const bars=document.createElement('div');
   bars.className='gift-bars';
-  bars.innerHTML=`<div class="next-gift"><label><span></span><b></b><progress></progress></label></div>
-    <section class="surge-bar" hidden><header><strong>${T.surge}</strong><time></time></header><span></span>
+  bars.innerHTML=`<section class="surge-bar" hidden><header><strong>${T.surge}</strong><time></time></header><span></span>
     <progress></progress><div>${RULES.gifts.marks.map(n=>`<b data-mark="${n}" style="left:${n*100/RULES.gifts.marks[2]}%">${n}%</b>`).join('')}</div></section>`;
   document.getElementById('viewer-chip')!.after(bars);
-  const ordinary=bars.querySelector<HTMLElement>('.next-gift')!, surge=bars.querySelector<HTMLElement>('.surge-bar')!;
-  const label=ordinary.querySelector('span')!, counts=ordinary.querySelector('b')!;
-  const meter=ordinary.querySelector('progress')!, surgeMeter=surge.querySelector('progress')!;
+  const ordinary=document.getElementById('viewer-chip')!, surge=bars.querySelector<HTMLElement>('.surge-bar')!;
+  const surgeMeter=surge.querySelector('progress')!;
   const marks=[...surge.querySelectorAll<HTMLElement>('[data-mark]')];
   const timer=surge.querySelector('time')!, gained=surge.querySelector('span')!;
   const badge=document.createElement('span'), flight=document.createElement('span');
@@ -66,16 +64,6 @@ export function createGiftAwards() {
         if(t===1) a.arrived=true;
       } else phase=fill<1?'fill':'hold';
     }
-    // Keep the ordinary threshold visible even when its award is waiting behind a surge.
-    const next=queue.find(q=>q.crate.cause?.mark===undefined);
-    const base=next?.crate.cause?.base??s.gifts.base, target=threshold(base,RULES.gifts.threshold);
-    const ordinaryActive=!!a && a===next;
-    const count=ordinaryActive?target:next?next.from:s.viewers.count;
-    const drawn=ordinaryActive?next.from+(target-next.from)*fill:count;
-    display(label,ordinaryActive && phase!=='fill'?T.earned:T.next);
-    display(counts,count+' / '+target);
-    meter.max=target-base; meter.value=Math.max(0,drawn-base);
-
     const activeMark=cause?.mark, surgeBase=activeMark!==undefined?cause!.base:s.gifts.surge?.base;
     if(surgeBase===undefined) surge.remove();
     else {
@@ -98,10 +86,9 @@ export function createGiftAwards() {
       }
     }
     bars.dataset.phase=phase;
-    ordinary.classList.toggle('earned',ordinaryActive && fill===1);
     if(!a) {badge.remove();flight.hidden=true;return;}
     const ink=tierInk[a.crate.tier];
-    bars.style.setProperty('--ink',ink);
+    bars.style.setProperty('--ink',ink);badge.style.setProperty('--ink',ink);
     const anchor=activeMark===undefined?ordinary:marks.find(m=>Number(m.dataset.mark)===activeMark)!;
     if(badge.parentElement!==anchor) anchor.append(badge);
     badge.title=a.crate.pending?T.waiting:T.earned;

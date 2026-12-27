@@ -2,7 +2,7 @@ import { RULES, type GameState } from '../sim';
 import { biggestChanges, leaking, type ViewerChange } from '../sim/viewers';
 import { crateArt } from './giftAwards';
 import { markIcon, tierInk } from './itemCard';
-import { giftText, viewerText as copy, viewerReason } from './strings';
+import { giftText, viewerText as copy, viewerReason,markup } from './strings';
 
 export const viewerEye = '<svg width="18" height="14" viewBox="0 0 24 16" aria-hidden="true"><path d="M1.5 8Q12 -5 22.5 8Q12 21 1.5 8Z"/><circle cx="12" cy="8" r="3"/></svg>';
 export const signedCount = (n:number) => (n < 0 ? '−' : '+') + Math.abs(n).toLocaleString('en-US');
@@ -19,17 +19,17 @@ function recentHistory(s:GameState) {
       entries.push(`<li><b class="history-crate" style="--ink:${tierInk[crate.tier]}">${crateArt}</b><span>${text}</span></li>`);
       i--;
     }
-    if(n>0) entries.push(rows([s.viewers.changes[n-1]!]));
+    if(n>0) entries.push(rows(s,[s.viewers.changes[n-1]!]));
   }
   return entries.slice(0,V.recent).join('');
 }
-function rows(changes: ViewerChange[]) {
-  return changes.map(c => `<li><b class="${c.amount < 0 ? 'loss' : 'gain'}">${signedCount(c.amount)}${c.marks?.map(markIcon).join('')??''}</b><span>${viewerReason(c)}</span></li>`).join('');
+function rows(s:GameState,changes: ViewerChange[]) {
+  return changes.map(c => `<li><b class="${c.amount < 0 ? 'loss' : 'gain'}">${signedCount(c.amount)}${c.marks?.map(id=>markIcon(id,s.catalog)).join('')??''}</b><span>${markup(viewerReason(c,s.catalog))}</span></li>`).join('');
 }
 export function floorViewers(s: GameState) {
   const v = s.viewers;
   return `<dl><div><dt>${copy.end}</dt><dd>${v.count}</dd></div><div><dt>${copy.peak}</dt><dd>${v.peak}</dd></div></dl>
-    <h3>${copy.biggest}</h3><ol>${rows(biggestChanges(v))}</ol>`;
+    <h3>${copy.biggest}</h3><ol>${rows(s,biggestChanges(v))}</ol>`;
 }
 const floorTime=(time:number)=>Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
 
@@ -45,7 +45,7 @@ function fullGraph(s:GameState) {
     const px=x(c.time), py=y(c.total);
     line+=` H${px} V${py}`;
     if(c.big) {
-      const reason=floorTime(c.time)+' · '+signedCount(c.amount)+' · '+viewerReason(c);
+      const reason=floorTime(c.time)+' · '+signedCount(c.amount)+' · '+markup(viewerReason(c,s.catalog));
       dots+=`<circle tabindex="0" role="img" aria-label="${reason}" cx="${px}" cy="${py}" r="4" class="${c.amount<0?'loss':'gain'}"/>`;
     }
   }

@@ -68,7 +68,58 @@ Push the branch, fill in the section below (part one's results first, with its c
 
 ---
 
-Built: not yet
-Results:
-Known wrong:
+## Built
+
+### Part one · `cea6fad`
+
+Branched at P1.11 `6cca88b` and merged main `f988840` for the docs. Kept the two completed stage notes where main had placeholders. The shared version 1 catalog contains the eight ordinary enemies, gatekeeper, 35 equipment entries, enemy base lines and Mara. Simulation, generation, reporting, automated play and rendering read the corresponding definitions. Catalog order controls draws. A normal save still uses version 16 and carries no catalog. A tuned state owns a deep-frozen snapshot, including across reloads and New floor.
+
+### Part two
+
+- `1727f8d` — equipment, shape grid, merge preview, where to find it, and the route from a copy to wearing it. Also the four A2 review fixes, including the room tag above the drawing and the one-decimal display for floor shares.
+- `1d10ade` — enemy and gatekeeper sheets with the game's drawings and solo and group stats. `db0d590` — Mara and the enemy base lines with levels 1–8.
+- `3f5c5ed` — copies, rename, protected ids, dependent uses and undo. `d1826e7` — Group enemy rows by id, including old positional input. `198ccb6` — draft recovery, single-sheet saves and frozen tuned runs.
+- `1ea85f4` — versioned content in Copy changes, Paste and the floors command. `5964131` — sortable Browser tables. `1e6882b` — replacement wording, occurrence counts on the twelve seeds, compact table layout and the content suite in `npm run shot`.
+- No simulation changes after part one. Room types remain read-only sheets. Loot and enemy table editors, budgets, layouts, drops, the room map and art remain outside this stage. Dependencies and the game’s own numbers are unchanged.
+
+## Results
+
+### Part one · `cea6fad`
+
+- Recorded P1.11 before editing. `npm test` rose from 414/414 to 450/450 with 36 catalog cases. Production build passed. With `VITE_WORKBENCH=0` the bundle had no workbench markers, Dev button or backquote route.
+- `npm run bot 30` matched all 215 lines byte for byte. Hands, tool, builder and rush finished 30, 30, 30 and 9 of 30 in 11.8, 14.4, 27.3 and 171.3 minutes respectively. Careful and bold both finished 30/30 with 126.3 and 163.6 end viewers. `npm run floors` matched all 161 lines. Mean tries 1.09. Rebuilt 18/200. Emergency floors 0. Forced fallback 0/5193 boxes (0.00%).
+- Seeds 1–200 matched 200/200 SHA-256 hashes of the entire floor and final random state, contents and rejected attempts included. Checked all 200 initial normal game states against an archive of `6cca88b`. Also compared every floor in a cloned catalog against the game for all 200 floors.
+- Chrome resumed a 24,440-byte P1.11 normal save after 7.3 simulated seconds. A changed rat, ladle and Mara survived two tuned reloads and later changes to the source. The original save matched byte for byte through Leave. The ordinary game used its own numbers.
+- Full `npm run shot` passed 21/21. Repeated the first seven suites after tightening emergency catalog handling. All 21 on the 20:38 UTC build gave 677 captures including 196 workbench images, zero warnings or errors, 1× clock, unchanged saves at all four widths. Reviewed representative captures. Logs, paired lines, hashes and capture index stay uncommitted in `artifacts/b/`.
+
+### Part two
+
+- `npm test` passed 462/462 in 30 files. Starting point 414, part one 450, part two another 12. Two attempts timed out on the careful-player test at 5.49 and 5.05 seconds. The entire suite passed with three workers and again at the default worker count in 42.87 seconds. No timeouts, tests or assertions were relaxed.
+- Repeated `npm run bot 30`, `npm run floors` and full floor hashing. Identical to `6cca88b` on all 215 lines, 161 lines and 200 floors respectively. Both production builds passed. Rechecked the flag-off bundle and both browser entry paths. Enabled footer stamp `1e6882b (2026-12-13 21:20 UTC)`.
+- On seeds 1–200, compared each of the three old store versions and positional text with the old weighted table. All 800 floor pairs matched. Rename, removal of copies, saved-content text round trip and sorting each matched 200/200. Protected ids refuse deletion. A used enemy can be replaced across floor types. A bad recovery preserves the saved catalog. A conflicting single-sheet save is refused.
+- `npm run floors -- --set artifacts/b/edited.txt` matched the in-memory 200-floor report exactly. The copied enemy appeared on 200 floors and the copied weapon on 160. The normal report was unchanged.
+- Chrome content route passed at 1440×900, 1280×720 and 820×700. Reviewed the 63 final captures in `artifacts/shots/p112-content-2026-12-13T21-16-31-798Z/` including both tables, sheet previews, split refusal, creation, deletion with dependents, the twelve seeds, text, combat and worn gear. Fixed horizontal overflow on the level slider, made room for four table rows at 820, and clarified how a generated room redraws. Additional gatekeeper check in `artifacts/b/boss.png`.
+- Seed 121, closet #6. Made Star with 19 attack. Saved rat health at 1.25×, drafted reach 10 and checked that Copy excluded the draft. Played the preview and saw “unsaved”. Edited Star to 28 and the rat to 2× while the run existed. Reloaded into the original frozen run. The rat had 24 health as previewed, Mara found and wore Star for 25 attack, and the normal save still matched after Leave. Reopening showed the later edits. Pasting restored 19 and 1.25×.
+- The existing workbench suite also passed all four sizes including 390×844 by keyboard, with 196 captures. No warnings or console errors. Part one's full run covered 21 suites. The content suite is now part of the default shot command. Part two reran the affected browser suites separately.
+- The extra `npm run docs:check` passed on a clean LF archive. On the Windows checkout CRLF adds 54 bytes to the unchanged `docs/DECISIONS.md` and the check fails by 48 bytes. The Git blob is identical to main (12,282 bytes). STATUS and DECISIONS are untouched.
+
+## Assumed by the builder
+
+- Keep the existing ids, generation order, save version and immutable game definitions. A missing catalog in an older tuned session means the original game catalog. Optional display names and source drawing ids travel with copies.
+- The pack limit for one shape is the unexpanded 6×6 grid, with edge connectivity. A tier with only guaranteed opening pieces has no other gear to draw. Search previously assumed an exact tier existed. For an empty authored tier it uses the existing lower-tier fallback and grants no gear if none qualifies. Emergency geometry uses the original settings and resolves content against the running catalog.
+- The level formulas retain their original origins. Health and XP use the level, stamina uses level minus one. Level-up healing uses Mara's health increment. Gatekeeper bounds constrain the exit level, which still respects the floor cap.
+- Browser storage v4 keeps the saved library and draft recovery together. Older stores remain intact. A broken recovery leaves the saved version in use and reports the refusal. A damaged store is left untouched. Edits are checked against every floor type, including saved and draft combinations. A dependent change may need saving first.
+- Save changes only the open sheet. Save as new uses its draft and restores the source. Browser Duplicate uses the saved source. Rename and delete take effect immediately, with undo. Names are unique across the library, up to 60 characters. Copies take increasing custom ids, keep the original drawing and append in draw order.
+- Copies of ordinary gear keep the tier. Wearable gifts and tier-zero weapons make ordinary tier-one finds. Copies of the gatekeeper join ordinary enemies, capped at level 8. The original gatekeeper retains the game's upper bound of 99. Table stats compare at the chosen level, with ineligible enemies dimmed. Sheet previews stay within the actual range.
+- Replacement keeps an existing enemy weight. If the deleted type was enabled and the replacement was disabled, the latter returns to 1. A choice that would leave no eligible enemy is refused. Mara's slot is rewritten directly. Generated rooms draw again from the remaining catalog. No fixed room overrides.
+- “Where it turns up” counts home rooms and opening or hidden finds, once per census floor. It excludes later gifts and random events during play. Gallery counts are enemies or rooms containing the piece.
+- Text uses a catalog v1 header, sparse fields by id, a full definition for each copy and null for deletions. Pasting a different versioned library replaces shared content and its drafts together, after a warning, with undo. An unchanged catalog or legacy floor-only text preserves existing content drafts. Invalid imports leave the current library in place.
+
+## Known wrong
+
+- The five-second natural play test is sensitive to CPU contention. The Windows CRLF documentation check also has the pre-existing size issue above.
+- The pouch, draughts and tools have fixed roles and no random gear tier. Their sheets support tuning and renaming. They have no Duplicate or Save as new action. Giving a second id those roles would need pick-up or tool rules beyond this build.
+- A replacement for a randomly generated find is a new draw. The editor cannot promise a particular item in a particular room. This follows the existing generation rules.
+- Director play and acceptance remain open. The shared play link has not been republished.
+
 Verdict: not played yet

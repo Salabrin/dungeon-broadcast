@@ -24,5 +24,37 @@ Crossing the foot of a shaft costs no steps, since P1.8: its doorways on both si
 
 ---
 
-Built: not yet
-Results:
+Built both movement items before part two.
+
+## Results
+
+### Fix 2 · movement gate passed
+
+- `f291e3b` guards the start of a climb during walking and save resumption. A direct regression checks the foot, elapsed time and stamina, including both directions of the interrupted step. It failed before the change and passed after.
+- The walking check now measures both open edges, both climbs and all three horizontal distances for a tick with one intervening room. Its new test accepts the shaft crossing and rejects excess travel, either shut door and two intervening rooms. No limit, geometry or player policy changed.
+- `npm test` passed **503/503 in 35 files**, including walking and walls, in 140.06 s with one worker. A separate replay of 90 careful, bold and builder runs at 0.1 s per tick found zero simultaneous strides and climbs. Builder 22 still crossed rooms 19 → 20 → 24 at 1373.9 s.
+- `npm run floors` matched FIX-1 byte for byte. Seeds 1–200 averaged 14.595 groups, 481.24 XP, 14.01 pieces (8.855 carried, 2.805 lying, 2.35 sealed, 3 guaranteed near), 12.08 distinct, 1.93 extra copies and 16.09 crates. Eligible occupancy was 89.81%, 78.48% and 66.29% by increasing size band. Seeds 4, 13 and 32 each lacked one group slot. All other budgets filled.
+- `npm run bot 30` matched FIX-1 line for line, including all 23 rush losses described in [NOTE.md](NOTE.md). Each cell gives wins, mean minutes including timeouts, and total knockouts.
+
+| Player | FIX-1 | FIX-2 |
+|---|---:|---:|
+| careful | 30/30 · 13.2 · 1 | 30/30 · 13.2 · 1 |
+| hands | 30/30 · 11.9 · 3 | 30/30 · 11.9 · 3 |
+| tool | 30/30 · 13.9 · 2 | 30/30 · 13.9 · 2 |
+| builder | 30/30 · 27.8 · 6 | 30/30 · 27.8 · 6 |
+| bold | 30/30 · 9.8 · 2 | 30/30 · 9.8 · 2 |
+| rush | 7/30 · 185.5 · 5164 | 7/30 · 185.5 · 5164 |
+
+**Known wrong.** A shaft's two doorways meet at the centre. Crossing that four-step cell costs no horizontal distance. Kept for director review.
+
+**Assumed by the builder.** The additional path measurement is for player ticks between rooms without a partial climb at either end. The earlier last-rung case remains intact.
+
+### Part two
+
+The passing gate was committed in `65a3923` before starting the editor. `041ab55` implements NOTE items 6–18 and FIX-1 item 4. See [the workbench results and builder assumptions](NOTE.md#part-two) for the full account.
+
+- Final `npm test` passed 508/508 in 36 files. Both builds passed, including a scan of the disabled build. The complete Chrome suite passed 24/24 with 866 captures and zero warnings or console errors. All ten requested views were read at all three sizes. A separate private-drop fight and reload kept the normal save byte-identical.
+- No change to the six player lines or the earlier census rows. Placed 2,919 of 2,922 groups, 2,802 of 2,802 finds and 3,218 of 3,218 supplies. P1.13 custom enemy shares matched in all 5,193 rooms on seeds 1–200. No change to shaft geometry, player policy, simulation limits or game values.
+- The shaft crossing remains for director review. Human play and acceptance are pending.
+
+The extra `npm run docs:check` failed on the Windows checkout only. CRLF made unchanged STATUS 4,112 bytes and DECISIONS 12,321 bytes, over their 4,096 and 12,288 byte caps. The same command passed on the `041ab55` export with Git's LF bytes (4,068 and 12,265). Neither protected file was edited.

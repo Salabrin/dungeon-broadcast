@@ -1,11 +1,14 @@
+import {boxes,five} from './capture.mjs';
+import {fixedFloor as createGame} from './capture.mjs';
+import {openDoorFloor} from './capture.mjs';
 import {edgeSelector,approach} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,grant,issue,observe,neighbours,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,observe,neighbours,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 export async function inspectSight({open,folder,summary}) {
   // Two copies of the same junction, observed for the first time with and without rubble.
-  const base=createGame(7);
+  const base=openDoorFloor(7);
   base.hero.at=1;
   base.rooms[1].knowledge='cleared';
   base.rooms[1].visited=true;
@@ -15,7 +18,7 @@ export async function inspectSight({open,folder,summary}) {
   base.groups=[g];
   Object.assign(g,{at:target,from:target,behaviour:'sit',foes:[{...g.foes[0],kind:'warden',level:4}]});
   assert.equal(issue(base,{type:'wear',item:grant(base,'lampcap').id}),null);
-  base.rooms[target].mark='ordinary';
+  boxes(base.rooms[target],five.slice(0,2));
   const helm=grant(base,'pot');
   helm.place={type:'floor',room:target};
   base.rng.s=1; // A successful scout, for the before/after pair.
@@ -48,15 +51,15 @@ export async function inspectSight({open,folder,summary}) {
     assert.ok(end.x < (await (await p.$('#map canvas')).boundingBox()).width);
     const at=await point(p,target,14,48);
     await p.mouse.move(at.x,at.y);await settle(p);
-    assert.equal(await p.$('[data-thing="foe-2-0"]'),null);
+    assert.ok(await p.$('[data-thing="foe-2-0"]'));
     await shot(p,rubble?'junction-rubble':'junction-open');
     if(!rubble){
       const where=await point(p,target,0,-24);
-      assert.equal(await p.$('[data-thing^="container-2-"]'),null);
+      assert.ok(await p.$('[data-thing^="container-2-"]'));
       await p.hover(edgeSelector(1,2));
       assert.doesNotMatch(await p.$eval('.thing-name',e=>e.textContent),/warden|helm|clutter/i);
       await p.mouse.move(where.x,where.y);
-      assert.equal(await p.$(floorHelm),null);
+      assert.ok(await p.$(floorHelm));
       await shot(p,'seen-only-hover-panel');
       await p.click('#openPack');
       assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
@@ -87,7 +90,7 @@ export async function inspectSight({open,folder,summary}) {
         const s=window.__game.state(),r=s.rooms[id],next=s.rooms[id+1];
         return [r.inSight,r.scouted,r.memory.present,next.knowledge,next.inSight];
       },target);
-      assert.deepEqual(memory,[false,true,true,'detected',false]);
+      assert.deepEqual(memory,[false,true,true,'scouted',false]);
       assert.ok(await scout.$(floorHelm+'.remembered'));
       await shot(scout,'remembered-beside-seen-only');
       await scout.close();
@@ -97,9 +100,9 @@ export async function inspectSight({open,folder,summary}) {
   const crowded=structuredClone(base);
   crowded.hero.at=target;
   const room=crowded.rooms[target];
-  Object.assign(room,{visited:true,mark:'cluttered',opened:5,searched:true});
+  boxes(room,[...five]);Object.assign(room,{visited:true,opened:5,searched:true});
   crowded.act={type:'fight',t:0};
-  for(const def of ['ring','gloves','belt','ring','pot','health','tonic']) grant(crowded,def);
+  for(const def of ['ring','gloves','belt','ring','pot','health','health','tonic']) grant(crowded,def);
   observe(crowded);
   const p=await open(crowded);await settle(p);
   const count=await p.$eval('.ground-item[data-count]:not([data-count=""])',e=>Number(e.dataset.count));

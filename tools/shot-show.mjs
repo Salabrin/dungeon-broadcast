@@ -1,7 +1,9 @@
+import {fixedFloor as createGame} from './capture.mjs';
+import {openDoorFloor} from './capture.mjs';
 import {searchSelector,edgeSelector,frames} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-const {createGame,advance,issue,observe,neighbours,readLevel,check}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {advance,issue,observe,neighbours,readLevel,check}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {FAMILY}=await tsImport('../src/sim/content.ts',import.meta.url);
 const {equipBest,chooseCareful}=await tsImport('./botlib.ts',import.meta.url);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -15,14 +17,18 @@ function playedRooms(){
         const r=s.rooms[s.hero.at], family=FAMILY[r.name];
         if(family && !result.family[family]) result.family[family]=structuredClone(s);
         if(s.stats.cleared>=14 && !result.wide && s.rooms.filter(r=>r.scouted && r.memory.present).some(n=>Math.abs(r.col-n.col)<=1)) result.wide=structuredClone(s);
-        if(!result.search[r.mark] && !check(s,{type:'search',room:r.id})){
+        if(!result.search[r.containers.length] && !check(s,{type:'search',room:r.id})){
           const copy=structuredClone(s);
           issue(copy,{type:'search',room:r.id});advance(copy,15);
-          if(copy.rooms[r.id].searched) result.search[r.mark]=structuredClone(s);
+          if(copy.rooms[r.id].searched) result.search[r.containers.length]=structuredClone(s);
         }
-        if(!r.searched && r.hunch && r.mark!=='bare' && !result.hunch[r.hunch]) result.hunch[r.hunch]=structuredClone(s);
+        for(const roll of r.containerChecks ?? []) {
+          if(!roll.mark || result.hunch[roll.mark] || r.searched || r.openOrder?.includes(roll.index)) continue;
+          const sample=structuredClone(s);advance(sample,4);
+          if(sample.hero.at===r.id && sample.act.type!=='fight') result.hunch[roll.mark]=sample;
+        }
         if(r.direction!==null && !result.hunch.direction) result.hunch.direction=structuredClone(s);
-        if(!result.drop && r.mark==='cluttered' && !check(s,{type:'search',room:r.id})){
+        if(!result.drop && r.containers.length===5 && !check(s,{type:'search',room:r.id})){
           const copy=structuredClone(s);issue(copy,{type:'search',room:r.id});
           for(let i=1;i<100;i++) {
             const loot=advance(copy,.1).find(e=>e.type==='loot');
@@ -30,7 +36,7 @@ function playedRooms(){
           }
         }
         if(!result.crack && neighbours(s,r.id,true).some(n=>n.edge.kind==='wall' && !check(s,{type:'edge',from:r.id,to:n.room.id,method:'pickaxe'}))) result.crack=structuredClone(s);
-        if(Object.keys(result.family).length===6 && Object.keys(result.search).length===3 && Object.keys(result.hunch).length===3 && result.wide && result.drop && result.crack) return result;
+        if(Object.keys(result.family).length===6 && [0,2,5].every(count=>result.search[count]) && Object.keys(result.hunch).length===3 && result.wide && result.drop && result.crack) return result;
         equipBest(s);chooseCareful(s,true,'tool');
       }
       advance(s,.5);
@@ -91,7 +97,7 @@ export async function inspectShow({open,folder,summary}){
   await crack.close();
   // Arrange three controlled sightings around a single junction to compare the
   // thresholds on the same screen. Each group is stationary during inspection.
-  const s=createGame(1);s.edges.forEach(e=>delete e.obstacle);
+  const s=openDoorFloor(1);s.edges.forEach(e=>delete e.obstacle);
   s.hero.at=1;s.hero.scoutSkill=1;s.hero.level=3;
   const spots=neighbours(s,1).filter(n=>!n.room.entrance).slice(0,3);
   assert.equal(spots.length,3);

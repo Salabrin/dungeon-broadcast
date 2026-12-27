@@ -1,4 +1,5 @@
-import { giftTiers, ITEMS } from './content';
+import {catalogOf} from './catalog';
+import { giftTiers } from './content';
 import type { GiftTier } from './content';
 import { firstFit, grant } from './pack';
 import { pick, type Rng } from './rng';
@@ -28,7 +29,7 @@ export function tierAt(count:number, steps=0) {
 }
 function earn(s:GameState,steps:number,base:number,mark?:number) {
   const g=s.gifts, tier=tierAt(s.viewers.count,steps);
-  const def=pick(g.rng,Object.values(ITEMS).filter(i=>i.giftTier===tier)).id;
+  const def=pick(g.rng,Object.values(catalogOf(s).items).filter(i=>i.giftTier===tier)).id;
   const cause:GiftCause={base,viewers:s.viewers.count,change:s.viewers.changes.length,...(mark===undefined?{}:{mark})};
   g.crates.push({step:s.hero.step,cause,id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
 }
