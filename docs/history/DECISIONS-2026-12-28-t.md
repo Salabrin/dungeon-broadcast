@@ -6,6 +6,7 @@
 - 2026-12-28, the floor's end, in his words: "This will need more proper planning. The idea overall is to borrow the "collapse" concept from DCC, so let's do some research into how DCC does it and see how it translates to what we're building".
 - 2026-12-28, whether a crate can come out better than it looked: his pick "Yes, now and then" (one tier, decided at the award). Briefed as [UI.2](../stages/UI.2/NOTE.md) with six planner assumptions, chiefly the chance (0.12) and no sound.
 - 2026-12-28, what it costs when the floor's clock runs out: his pick "The run ends" (she starts over from the first floor), over "Thrown out, keeps what she carries", which the planner had recommended. Not briefed; the floor on a clock is still being planned.
+- 2026-12-28, UI.2, the gift opening: accepted (his word "Approved" after playing `478bbad`). During play he asked: "Give me an option in the dev menu to gift myself the different gifts" (built as [fix round 1](../stages/UI.2/FIX-1.md)). The planner's six assumptions in the brief stand as built, among them the 12% chance and no sound.
 - Research and mocks: [gifts and collapse](../reference/RESEARCH-2026-12-28-gifts-and-collapse.md), [the windows](../reference/PLAN-2026-12-28-windows.md).
 
 Assumed by the planner, told to Gilad: one frame for every window; pack, worn things and numbers in one window (the Sheet button goes); pressing a thing shows what can be done with it and dragging stays; from the books only principles are taken (a gift names its reason, crates open lowest first, a floor on a clock).

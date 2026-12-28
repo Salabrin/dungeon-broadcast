@@ -5,7 +5,7 @@ One line each, newest first per section. Decided records Gilad's words. Assumed 
 ## Decided by Gilad
 
 - 2026-12-28, P1.19 after playing `1acc3d8`: "Seems OK for now, we can keep going and I'll give further notes on this when we fold the other fixes in as well". Read by the planner as good enough to build on and not his last word; merged to main (`1178d54`) as the base for sight.
-- 2026-12-28, the windows ([his words](history/DECISIONS-2026-12-28-t.md)): Mara's window sits "Beside the map"; every gift opens as "a proper lootbox experience", muted for common, louder with rarity, and a crate can come out a tier better "now and then" ([UI.2](stages/UI.2/NOTE.md)); a floor collapses on a clock and if it runs out "The run ends"; that part needs "more proper planning".
+- 2026-12-28, the windows ([his words](history/DECISIONS-2026-12-28-t.md)): Mara's window sits "Beside the map"; every gift opens as "a proper lootbox experience", muted for common, louder with rarity, and a crate can come out a tier better "now and then" ([UI.2](stages/UI.2/NOTE.md), accepted: "Approved" after `478bbad`); a floor collapses on a clock and if it runs out "The run ends"; that part needs "more proper planning".
 - 2026-12-28, the player's screen: [UI.1](stages/UI.1/NOTE.md), the frame, is accepted (his pick "Accepted" after playing `3346895`); what stands behind it is in [history](history/DECISIONS-2026-12-28-s.md) and the [rules](reference/SCREEN-RULES.md).
 - 2026-12-28, his pick "A second link for the proving floor" allowed [one temporary exception](https://claude.ai/artifact/HxUQiDPYhjSbFUQgkCSAj2) while UI.1 held the play link. Both merged that day. One link again.
 - 2026-12-28, [play notes during P1.19](stages/P1.19/PLAY-1.md), on the old floor: she works "right on" a blocker, not from the foot of the stairs; what an enemy drops lies "at the spot where they died"; and "everything is vision dependent, if you can't see it you can't roll for it": a door does not reveal a room, only what she has seen goes on the map, and perception rolls only for what she sees.
@@ -39,7 +39,6 @@ One line each, newest first per section. Decided records Gilad's words. Assumed 
 
 ## Assumed, waiting for Gilad
 
-- 2026-12-28, [UI.2 fix 1](stages/UI.2/FIX-1.md#results) cycles desk gifts per real tier.
 - 2026-12-28, [UI.2 builder choices](stages/UI.2/NOTE.md#results) include the upgrade timing and pack focus.
 - 2026-12-28, [P1.20](stages/P1.20/NOTE.md) (told to Gilad): eight planner assumptions in the brief, checked against named games at his ask ([research](reference/RESEARCH-2026-12-28-sight.md)): the cone's numbers (120 degrees, 3 round, 14 ahead, fields to change them) and planks stopping sight are still guesses; doors on a round start open, the rest shut (changed, after his earlier picks). The old floor is not patched for his three notes.
 - 2026-12-28, [P1.19 builder choices](stages/P1.19/NOTE.md#results): 0.1 s ticks, one speed on all ways, shortest clear route at the press, stop at contact and press again. Patrols wait one second and reverse in file. Leave the low tunnels and high gallery clear through the blocks. The proving button opens a temporary run with its own controls, seed 13 and no saves. Sizes, placements, timing and controls are in the note.

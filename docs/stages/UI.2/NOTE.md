@@ -82,4 +82,4 @@ The mock he pressed through is the reference for feel, not for code: https://cla
 - Builder choices. Keep `tier` for the map and `realTier` for the prize. Roll 12% on a separate seeded stream. Use the shown press count, then change colour at 45% of the real breath. Name the first matching viewer event alongside the award count. Focus the exact item in the pack or its floor strip on overflow.
 - Known limits. Old progress restarts. Common and Uncommon breath stills use a second take with Chrome time held after the click. Full interactions run at normal browser speed. The local mock needed the sibling window images to show its backdrop. The feel of the wait and surprise awaits Gilad’s playthrough.
 
-**Verdict**: not played yet
+**Verdict**: accepted by Gilad on 2026-12-28 (his word "Approved" after playing `478bbad`, with fix round 1).
