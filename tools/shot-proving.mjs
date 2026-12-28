@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames} from './capture.mjs';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
-const {barracks,hall,boss,exit,level,pitch}=await tsImport('../src/sim/provingFloor.ts',import.meta.url);
+const {barracks,hall,boss,exit,level,pitch,items}=await tsImport('../src/sim/provingFloor.ts',import.meta.url);
+const {provingText}=await tsImport('../src/ui/strings.ts',import.meta.url);
 
 await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   const p=await open(createGame(13));
@@ -46,6 +47,9 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
     await p.mouse.move(box.width/2+dx,box.y+box.height/2+dy,{steps:5});await p.mouse.up();
     await aim(x,y);
     await snap(name);
+    if(['entry','barracks','hall','warrens','boss','exit'].includes(name)){
+      assert.equal(await p.$eval(root+'strong',e=>e.textContent.trim()),provingText[name]);
+    }
   };
   await enter();await snap('whole');
   await close(6,-1,'entry');
@@ -72,7 +76,6 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
     }
   }
   await close(hall+9,-level-1,'standing');
-  await close(barracks+43,-pitch-1,'file');
   async function untilBlocked(){
     await speed(4);
     await p.waitForFunction(()=>!window.__proving.state.path.length,{timeout:30000});
@@ -82,6 +85,9 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
   await go(hall+6,-level);
   await untilBlocked();
   await close(hall+8,-level-1,'contact');
+  const file=await p.evaluate(()=>window.__proving.state.patrols[0].members);
+  assert.ok(file.every(b=>b.motion.length>0));
+  await close(file[0].x,-pitch-1,'file');
   await go(boss+12,pitch);
   await speed(4);
   await p.waitForFunction(()=>!window.__proving.state.path.length,{timeout:30000});
@@ -113,7 +119,7 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
 // but before scaling the existing figure. Observe every animation frame in
 // the page so a slow round trip to the test driver can't hide a missed one.
 async function trace(p,rate){
-  return p.evaluate(async rate=>{
+  return p.evaluate(async(rate,crates)=>{
     const d=window.__proving,s=d.state;
     const ctx=document.querySelector('#proving-floor canvas').getContext('2d');
     const scale=ctx.scale,transform=ctx.setTransform;
@@ -140,7 +146,7 @@ async function trace(p,rate){
       while(d.ms-start<50000/rate){
         await frame();
         const now=d.ms;
-        const points=painted.slice(4,4+bodies.length);
+        const points=painted.slice(crates,crates+bodies.length);
         if(points.length!==bodies.length)throw Error('Missing figures '+painted.length);
         const poses=bodies.map((b,i)=>{
           const at=points[i];
@@ -192,5 +198,5 @@ async function trace(p,rate){
       ctx.scale=scale;ctx.setTransform=transform;
       document.querySelector('#proving-floor [data-speed="0"]').click();
     }
-  },rate);
+  },rate,items.filter(i=>i.look==='crate').length);
 }
