@@ -23,3 +23,9 @@ Met: the scene fills the window; the floor chip and Pause, Follow Mara, Menu top
 ## For the director
 
 The fun question: with the bar, the column and the log gone, is watching her the main thing on screen, and can you still find everything in one look? Finding 1 will get in the way of judging it during a fight; the rest can be judged now.
+
+## FIX-1, reviewed 2026-12-28 at `3346895`
+
+The play link shows this build (footer `3346895 (2026-12-28 09:43 UTC)`). `npm run build` passes, 570 of 570 tests, `src/sim` untouched. The planner ran the `ui1-frame` suite (passes) and read its fight pictures at both sizes: one red alert, "An enemy catches Mara.", through the fight, her line reading "Fighting", and no red alert after the win. Alerts are now chosen from a table by event (`alertByEvent` in `src/ui/strings.ts`) that the compiler forces every event to appear in. Finding 2 is answered: she was "Fighting" during the hits; the stale red alerts made it look otherwise.
+
+Carried to UI.2: after a won fight each dropped item raises its own plain alert ("... landed on the floor"), four at once in the capture. They fade, but one grouped line would be quieter.
