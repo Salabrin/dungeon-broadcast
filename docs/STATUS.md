@@ -6,7 +6,7 @@ Updated 2026-12-28. One screen. Replace lines; do not append history.
 
 **P0 to P1.19 and UI.1 are on main** (P1.2 was replaced by P1.7). Gilad accepted P1.6 to P1.18 together on 2026-12-28 after playing, as the base for his six [play notes](stages/P1.18/PLAY-1.md): smooth, physical movement with nothing stacking; line of sight as a cone; much bigger rooms and floors with more room types; a redesign of the player's screen; an art face lift. Since then: [UI.1](stages/UI.1/NOTE.md), the new frame (accepted), and [P1.19](stages/P1.19/NOTE.md), the proving floor ("Seems OK for now, we can keep going"; [review](stages/P1.19/REVIEW.md)).
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (main: footer `7b5859b (2026-12-28 10:02 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (main plus UI.2, built, not accepted: footer `62891cb (2026-12-28 15:01 UTC)`; saves restart at version 20).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
