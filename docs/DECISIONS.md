@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-28, space, how to start (his pick "One hand-built floor first" on the card): free movement, bodies and the sight cone are built on one fixed floor of areas like the mock's; he plays that floor until the generator learns to make areas. First stage: [P1.19](stages/P1.19/NOTE.md).
 - 2026-12-28, space, construction (his words on the mock's chamber of 200 steps by 11 storeys): "This size could be fine for some areas yes, but the idea is to really mix and match and have some areas that are "barracks" and thus have a bunch of smaller room, bigger halls where clans live, a boss room that has a size that corresponds to the boss and a gimmick, etc. So we're getting there in size for some areas, yes, but far on construction". Read by the planner as: a floor is built from areas, each with a purpose that sets its size and its construction.
 - 2026-12-28, space, scale (his words, in place of a pick on the room size card, after the mock's hall of 46 steps by 3 storeys): "For room sizes, still bigger. Again, imagine chambers, not rooms, halls, etc. Take inspiration from DCC. Think way bigger in scale. Obviously, some rooms will still be on the smaller end, but the scale should be way bigger." The numbers are not decided; a chamber several times the hall goes into the mock for him to judge. Inspiration is taken as principles only ([limits on content](../AGENTS.md)).
 - 2026-12-28, space, her sight (his pick "Cone plus a short reach" on the card): Mara sees the way she faces and a few steps all round, stopped by walls, floors and shut doors; what is behind her goes dim, so facing matters and things can come up behind her. The angle, reach and range are not decided.
@@ -37,6 +38,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-28, [P1.19](stages/P1.19/NOTE.md) (told to Gilad): seven planner assumptions listed in the brief, chiefly that the new model of space is built beside the old game and takes over stage by stage (walking and bodies, then sight, then fights, then the rest, then a generator of areas), and that the proving floor has no fog, no enemy awareness and open doorways until the sight stage. Sizes there are in steps: Mara about 0.85 by 1.95, a level 2.7, today's storey 5.4.
 - 2026-12-28 (planner's reading of the play notes, told to Gilad): notes 1 to 4 are one rework of how space is modelled, proposed as one model with cards before any stage; the player's screen and the art face lift are two separate planning conversations.
 - Every rule and number chosen by an agent for P1.6 to P1.18 stands as built, on the same terms: [P1.6 to P1.18](history/DECISIONS-2026-12-28-q.md).
 - 2026-12-09 (planner's reading of the P1.3 play notes, told to Gilad): bags get slots on the figure and each worn bag adds cells to a small starting pack; acting on things follows [the proposal](reference/RESEARCH-2026-12-09-room-interaction.md) and goes into P1.5.

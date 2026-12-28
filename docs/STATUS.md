@@ -28,13 +28,13 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). He picked friends pass, foes block and a cone plus a short reach; the chamber is the right size "for some areas" and he wants floors mixed from areas with a purpose (barracks, clan halls, a boss room sized to its boss). The mock has such a floor and the note a model; how to start building is with him as a card. No stage is briefed before he answers.
-- Two planning conversations are proposed and wait for his go: the player's screen (UI/UX) and the art face lift.
+- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is briefed for the builder. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
+- Two planning conversations are open in the project: the player's screen (UI/UX) and the art face lift.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- His go on the two separate conversations.
+- Which other kinds of area he pictures beyond barracks, clan halls and boss rooms.
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
 - The "+N" label on pack tiles.

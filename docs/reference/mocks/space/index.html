@@ -83,7 +83,8 @@ function buildBar(){
 function save(){try{window.claude?.hot?.snapshot?.(()=>({...OPT}));}catch{}}
 
 // ---------- world ----------
-// Lengths are in steps. One step is about one body wide. A storey is 2.7 steps, as in the game today.
+// Lengths are in steps, the game's own unit (30.75 px there). Mara is about 0.9 wide and 1.9 tall. ST is one level of 2.7 steps:
+// half a storey of today's game, whose rooms are 5.4 steps tall.
 const ST=2.7, WALL=0.6, BODY={w:0.9,h:1.9};
 const KIND={
   mara:{name:'Mara',col:'#d9a066',w:.9,h:1.9,speed:2.7,side:'her'},
@@ -115,10 +116,10 @@ function makeWorld(size){
   const wall=(x,y1,y2,gaps,hidden)=>{let parts=[[y1,y2]];for(const [h1,h2] of gaps||[]){const n=[];for(const [p,q] of parts){if(h2<=p||h1>=q){n.push([p,q]);continue;}if(h1>p)n.push([p,h1]);if(h2<q)n.push([h2,q]);}parts=n;}w.walls.push({x,parts,hidden});};
   const rock=(x1,x2,y,y2)=>{w.rocks.push({x1,x2,y,y2});};
   if(size==='today'){
-    // twelve rooms, each 12 steps wide and one storey tall, as a floor is built today
-    const cw=12+WALL,rh=ST+WALL;let id=0;
-    for(let r=0;r<3;r++)for(let c=0;c<4;c++)room(id++,1+c*cw,1+r*rh,12,ST,['cell','work','store','bunk'][(r+c)%4]);
-    const fy=r=>1+r*rh+ST;
+    // twelve rooms, each 12 steps wide and one storey (5.4 steps) tall, as a floor is built today
+    const S=2*ST,cw=12+WALL,rh=S+WALL;let id=0;
+    for(let r=0;r<3;r++)for(let c=0;c<4;c++)room(id++,1+c*cw,1+r*rh,12,S,['cell','work','store','bunk'][(r+c)%4]);
+    const fy=r=>1+r*rh+S;
     door(0,1,fy(0));door(1,2,fy(0),true);door(2,3,fy(0));
     door(4,5,fy(1));door(5,6,fy(1));door(6,7,fy(1),true);
     door(8,9,fy(2));door(9,10,fy(2));door(10,11,fy(2));
@@ -132,7 +133,7 @@ function makeWorld(size){
     ent('bat',8,fy(0)-1.6,{loop:{cx:6.5,cy:fy(0)-1.5,rx:4.5,ry:.5}});
     prop('crate',10,fy(1));prop('crate',41,fy(1));prop('item',26,fy(2));prop('item',26.9,fy(2));prop('item',27.8,fy(2));
     w.w=1+4*cw+.4;w.h=1+3*rh+.4;
-    w.note="Today's floor: every room is <b>12 bodies wide and one storey tall</b>. Walking across a room takes <b>"+(12/2.7).toFixed(1)+" seconds</b>. Three rooms and two walls fit across the picture where one great hall fits in the other layout.";
+    w.note="Today's floor: every room is <b>12 steps wide and 5.4 tall</b> (she is about 1 wide and 2 tall). Walking across a room takes <b>"+(12/2.7).toFixed(1)+" seconds</b>. Nearly four of them fit across the hall of the next layout.";
   }else if(size==='big'){
     // a great hall three storeys tall with things at several heights, and smaller rooms around it
     const top=1,H=3*ST;
@@ -164,7 +165,7 @@ function makeWorld(size){
     prop('crate',3,gy);prop('crate',4.3,gy);prop('crate',hx+44,gy-1.2);prop('table',hx+25,gy);prop('table',hx+9,gy);
     prop('item',hx+12.5,gy);prop('item',hx+13.4,gy);prop('item',hx+14.3,gy);prop('chand',hx+23,top);prop('crate',hx+10,gy+WALL+ST);
     w.w=tx+11+1;w.h=top+H+WALL+ST+.6;
-    w.note="The great hall here is <b>46 bodies wide and three storeys tall</b>, with a balcony, a dais, a high gallery and four groups in it. Walking across its floor takes <b>"+(46/2.7).toFixed(0)+" seconds</b>; today's room takes "+(12/2.7).toFixed(1)+".";
+    w.note="The great hall here is <b>46 steps wide and 8 tall</b>, with a balcony, a dais, a high gallery and four groups in it. Walking across its floor takes <b>"+(46/2.7).toFixed(0)+" seconds</b>; today's room takes "+(12/2.7).toFixed(1)+".";
   }else if(size==='huge'){
     // a chamber: one space many times the hall, with buildings and heights of its own inside it, and small rooms at its ends
     const G=1+9*ST,cx=1+12+WALL,CW=200,B=G+2*ST;
@@ -203,7 +204,7 @@ function makeWorld(size){
     prop('crate',cx+166,G);prop('crate',cx+167.3,G);prop('table',cx+157,G);prop('crate',kx+2,G-ST);prop('crate',cx+3,G-2*ST);prop('table',kx+14,G);
     prop('item',cx+70.5,G);prop('item',cx+71.4,G);prop('item',cx+72.3,G);prop('item',tx+4,G-4*ST);prop('crate',cx+197,G-4*ST);
     w.w=cx+CW+WALL+12+1;w.h=1+11*ST+.6;w.box={x:cx+3,y:2};
-    w.note="This chamber is <b>200 bodies wide and 11 storeys tall</b>: nearly 17 of today's rooms side by side and 11 high, with a keep, a tower, a high bridge, a chasm, terraces, a camp and ten groups inside, and a small room at each end. Walking across it takes <b>"+(200/2.7).toFixed(0)+" seconds</b>; the hall takes 17 and today's room 4.4.";
+    w.note="This chamber is <b>200 steps wide and 30 tall</b>: nearly 17 of today's rooms side by side and over 5 high, with a keep, a tower, a high bridge, a chasm, terraces, a camp and ten groups inside, and a small room at each end. Walking across it takes <b>"+(200/2.7).toFixed(0)+" seconds</b>; the hall takes 17 and today's room 4.4.";
   }else{
     // a floor built from areas, each with a purpose and a construction of its own
     const G=1+6*ST,RH=ST+WALL,bx=1+12+WALL,RW=11,CW=RW+WALL,hx=bx+5*CW,HW=70,ox=hx+HW+WALL,BW=90,D=G+RH;
@@ -251,7 +252,7 @@ function makeWorld(size){
     prop('item',ox+44,D);prop('item',ox+45,D);prop('item',ox+46,D);prop('crate',ox+2,G);prop('crate',ox+88,G);
     w.areas=[{name:'Barracks',x:bx,y:G-ST-2*RH},{name:'Clan hall',x:hx,y:G-4*ST},{name:'Warrens',x:bx,y:G+WALL},{name:'Boss chamber',x:ox,y:G-6*ST}];
     w.w=ox+BW+WALL+12+1;w.h=D+.6;
-    w.note="A floor built from <b>areas</b>, each with a purpose and a construction of its own: <b>barracks</b> (15 small rooms on three storeys), <b>a clan hall</b> (70 steps by 4 storeys, dwellings on tiers, a bridge), <b>warrens</b> underneath, and <b>a boss chamber</b> sized to its boss (90 by 7 storeys for a brute 5 bodies wide; its chain reaches 20 steps, a gallery goes round it). End to end it is "+(w.w-2).toFixed(0)+" steps, "+((w.w-2)/2.7).toFixed(0)+" seconds on foot.";
+    w.note="A floor built from <b>areas</b>, each with a purpose and a construction of its own: <b>barracks</b> (15 small low rooms on three levels), <b>a clan hall</b> (70 steps by 11, dwellings on tiers, a bridge), <b>warrens</b> underneath, and <b>a boss chamber</b> sized to its boss (90 steps by 19 for a brute 5 wide and 6 tall; its chain reaches 20 steps, a gallery goes round it). End to end it is "+(w.w-2).toFixed(0)+" steps, "+((w.w-2)/2.7).toFixed(0)+" seconds on foot.";
   }
   buildNav(w);buildWalls(w);
   return w;
@@ -589,7 +590,7 @@ function frame(now){
   if(W.box&&OPT.view!=='close'){ // for scale: today's room and the hall, drawn at the chamber's scale
     cx.setLineDash([5,4]);cx.lineWidth=1.5*dpr;cx.font=Math.round(11*dpr)+'px system-ui';cx.textAlign='left';cx.textBaseline='top';
     const b=W.box,bx=(x,y,ww,hh,name,col)=>{cx.strokeStyle=col;cx.strokeRect(X(x),Y(y),ww*cam.z,hh*cam.z);cx.fillStyle=col;cx.fillText(name,X(x)+3*dpr,Y(y+hh)+3*dpr);};
-    bx(b.x,b.y+8.1-ST,12,ST,"today's room",'#ffd27b');bx(b.x+16,b.y,46,8.1,'the hall','#9fd8cb');cx.setLineDash([]);}
+    bx(b.x,b.y+8.1-2*ST,12,2*ST,"today's room",'#ffd27b');bx(b.x+16,b.y,46,8.1,'the hall','#9fd8cb');cx.setLineDash([]);}
   caption(m);
   requestAnimationFrame(frame);
 }
