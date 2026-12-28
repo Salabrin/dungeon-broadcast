@@ -28,7 +28,7 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is briefed for the builder. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
+- [P1.19](stages/P1.19/NOTE.md) is built on `stage/p1.19-proving-floor` for planner review and director play. The link above still serves the accepted game. In the branch's workbench build, press Proving floor beside Dev or use `#proving`. Try the hall stairs, the tunnel under the clan and the gallery above the brute. After it come sight, fights, the rest of the game and a generator of areas ([model and mock](reference/RESEARCH-2026-12-28-space.md)).
 - Two planning conversations are open in the project: the player's screen (UI/UX) and the art face lift.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 

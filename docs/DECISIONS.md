@@ -38,6 +38,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-28, [P1.19 builder choices](stages/P1.19/NOTE.md#results): 0.1 s ticks, one speed on all ways, shortest clear route at the press, stop at contact and press again. Patrols wait one second and reverse in file. Leave the low tunnels and high gallery clear through the blocks. The proving button opens a temporary run with its own controls, seed 13 and no saves. Sizes, placements, timing and controls are in the note.
 - 2026-12-28, [P1.19](stages/P1.19/NOTE.md) (told to Gilad): seven planner assumptions listed in the brief, chiefly that the new model of space is built beside the old game and takes over stage by stage (walking and bodies, then sight, then fights, then the rest, then a generator of areas), and that the proving floor has no fog, no enemy awareness and open doorways until the sight stage. Sizes there are in steps: Mara about 0.85 by 1.95, a level 2.7, today's storey 5.4.
 - 2026-12-28 (planner's reading of the play notes, told to Gilad): notes 1 to 4 are one rework of how space is modelled, proposed as one model with cards before any stage; the player's screen and the art face lift are two separate planning conversations.
 - Every rule and number chosen by an agent for P1.6 to P1.18 stands as built, on the same terms: [P1.6 to P1.18](history/DECISIONS-2026-12-28-q.md).
