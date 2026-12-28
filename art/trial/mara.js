@@ -25,7 +25,9 @@ function puppet(ctx, sprites, phase, walking, seconds) {
     const a=Math.atan2(dx,dy)+Math.acos(Math.min(1,(d*d+22**2-25**2)/(44*d)));
     const kx=hx+22*Math.sin(a), ky=hip+22*Math.cos(a);
     part('thigh',hx,hip,0.5,0.15,-a);
-    part('boot',ax,ay,0.31,0.89,Math.atan2(kx-ax,ay-ky)*0.8);
+    const tilt = Math.atan2(kx-ax,ay-ky)*0.8;
+    const sole = Math.sin(tilt)*(tilt>0 ? 14 : -6);
+    part('boot',ax,ay-sole,0.31,0.89,tilt);
   }
   leg(-1);
   leg(1);

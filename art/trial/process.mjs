@@ -13,13 +13,20 @@ const browser = await puppeteer.launch({
 // Sheet cells in source pixels. Dimensions exclude the ink margin. A is 3x
 // room units for rotation, B is one sample per three room units.
 const sheets = {
+  'a-wall': [['wall',0,0,1254,1254,576,480]],
+  'b-wall': [['wall',0,0,1254,1254,64,56]],
+  'b-objects': [
+    ['slime',0,0,625,620,25,15], ['goblin',625,0,1254,620,27,36],
+    ['door',0,620,625,1254,13,36], ['crate',625,620,1254,1254,19,19]
+  ],
   'a-objects': [
     ['slime',0,0,625,620,225,135], ['goblin',625,0,1254,620,243,324],
     ['door',0,620,625,1254,114,321], ['crate',625,620,1254,1254,171,171]
   ],
+  'b-stride': [['walk3',1024,0,1536,512,31,40]],
   'b-mara': [
     ['walk1',0,0,510,512,28,40], ['walk2',510,0,1024,512,23,40],
-    ['walk3',1024,0,1536,512,28,40], ['walk4',0,512,510,1024,23,40],
+    ['walk4',0,512,510,1024,23,40],
     ['idle1',510,512,1024,1024,23,40], ['idle2',1024,512,1536,1024,23,39]
   ],
   'a-mara': [
@@ -38,7 +45,8 @@ try {
     mkdirSync(new URL(dir, root), {recursive:true});
     const data = readFileSync(new URL('source/' + sheet + '.png', root)).toString('base64');
     const results = await page.evaluate(processSheet, {data, cells, dir});
-    for (const [name, png, bounds] of results) {
+    for (const [name, png, bounds, eye] of results) {
+      if (eye) writeFileSync(new URL(dir + '/eye.png', root), Buffer.from(eye, 'base64'));
       console.log(dir, name, bounds);
       writeFileSync(new URL(dir + '/' + name + '.png', root), Buffer.from(png, 'base64'));
     }
@@ -56,7 +64,14 @@ async function processSheet({data, cells, dir}) {
   const pixels = src.getImageData(0, 0, img.width, img.height);
   const rgba = pixels.data;
   const palette = Object.values(PAL).map(hex);
-  function snap(r, g, b) {
+  const ink = [...hex(PAL.ink),255];
+  function snap(name, r, g, b) {
+    // Keep the warm olive guard and the blue-green jelly in their PAL
+    // families even when RGB distance favours wood or navy.
+    if (name==='goblin' && g>60 && g>r*0.78 && b<g*0.64 && r<205)
+      return hex(g>128 ? PAL.gob : PAL.gobDark);
+    if (name==='slime' && g>60 && g>r*1.35)
+      return hex(g>222 ? PAL.slimeLight : g>155 ? PAL.slime : PAL.slimeDark);
     let best, dist = Infinity;
     for (const p of palette) {
       const d = (p[0]-r)**2 + (p[1]-g)**2 + (p[2]-b)**2;
@@ -86,13 +101,28 @@ async function processSheet({data, cells, dir}) {
     for (let y=line; y<line+h; y++) for (let x=line; x<line+w; x++) {
       if (scaled[(y*width+x)*4+3]<128) continue;
       for (let dy=-line; dy<=line; dy++) for (let dx=-line; dx<=line; dx++) {
-        if (dx*dx+dy*dy<=line*line) result.data.set([...hex(PAL.ink),255], ((y+dy)*width+x+dx)*4);
+        if (dx*dx+dy*dy<=line*line) result.data.set(ink, ((y+dy)*width+x+dx)*4);
       }
     }
     for (let i=0; i<scaled.length; i+=4) {
-      if (scaled[i+3]>=128) result.data.set([...snap(scaled[i],scaled[i+1],scaled[i+2]),255],i);
+      if (scaled[i+3]>=128) result.data.set([...snap(name,scaled[i],scaled[i+1],scaled[i+2]),255],i);
     }
     out.putImageData(result,0,0);
-    return [name,out.canvas.toDataURL().split(',')[1],[l,t,r,b]];
+    const encode = () => out.canvas.toDataURL().split(',')[1];
+    const png = encode();
+    let eye;
+    if (name==='goblin') {
+      // Derive an emissive mask from the sprite, without painting an eye
+      // in a fixed room position or requiring canvas readback on file://.
+      for (let i=0; i<result.data.length; i+=4) {
+        const [r,g,b] = result.data.subarray(i,i+3);
+        if (i < width*height*2 && r>=230 && g>=180 && b<110)
+          result.data.set([...hex(PAL.eye),255],i);
+        else result.data.fill(0,i,i+4);
+      }
+      out.putImageData(result,0,0);
+      eye = encode();
+    }
+    return [name,png,[l,t,r,b],eye];
   });
 }
