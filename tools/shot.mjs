@@ -2,7 +2,7 @@ import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
-import {capture, selectRoom} from './capture.mjs';
+import {capture, selectRoom, showStrip} from './capture.mjs';
 import {inspectSlots} from './shot-slots.mjs';
 import {inspectSight} from './shot-sight.mjs';
 import {inspectShow} from './shot-show.mjs';
@@ -56,6 +56,7 @@ for(const [name,inspect] of Object.entries({sight:inspectSight,slots:inspectSlot
 }
 await capture('p08-pack-and-opening',19,legacy,async({open,folder,summary,clock})=>{
   const opening=await open(createGame(4));
+  await showStrip(opening);
   await opening.click('button[data-speed="4"]');
   if(await opening.evaluate(()=>window.__game.state().edges[0].door?.state==='shut')) {
     await opening.click('[data-thing="edge-0-1"]');
@@ -178,6 +179,7 @@ await import('./shot-layouts.mjs');
 await import('./shot-holes.mjs');
 await import('./shot-patrols.mjs');
 await import('./shot-watch.mjs');
+await import('./shot-frame.mjs');
 
 // Standalone art study, opt-in only. Does not load a game build.
 if (process.env.SHOT_SUITE==='art0') await import('../art/trial/shot.mjs');

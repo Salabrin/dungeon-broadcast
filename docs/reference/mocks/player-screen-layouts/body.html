@@ -1,0 +1,69 @@
+<body>
+<div id="chrome">
+  <h1>Player screen · grey layouts</h1>
+  <div class="grp"><span class="lbl">Layout</span>
+    <button data-layout="A">A · Corners</button><button data-layout="B">B · Bottom strip</button><button data-layout="C">C · Slim column</button></div>
+  <div class="grp"><span class="lbl">Size</span>
+    <button data-size="desk">Desk</button><button data-size="phone">Phone</button></div>
+  <div class="grp"><span class="lbl">Try a moment</span>
+    <button data-moment="fight">A fight</button><button data-moment="tired">She tires</button><button data-moment="gift">A gift</button><button data-moment="breach">Off camera</button><button data-moment="ko">Knocked out</button><button data-moment="end">Floor ends</button><button data-moment="back">Come back</button></div>
+</div>
+<div id="fit"><div id="scaler"><div id="stage" class="A">
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg"><g id="world"></g></svg>
+
+  <div id="floorchip" class="panel chip" role="button" tabindex="0" title="Floor details"><b>Floor 1</b><span class="muted">The Undercroft</span><span id="rooms">2 of 12 rooms</span></div>
+  <div id="session" class="panel">
+    <button id="pause" title="Pause (space)" aria-pressed="false">❚❚</button>
+    <button id="zout" title="Zoom out (-)">−</button><button id="zin" title="Zoom in (+)">+</button>
+    <button id="follow" title="Follow Mara" aria-pressed="true">◎</button>
+    <button id="menu" title="Menu">≡</button>
+  </div>
+  <div id="viewers" class="panel chip" role="button" tabindex="0" title="Viewer history"><span class="dot"></span><span class="muted">LIVE</span><b id="vcount">101</b><span id="vtrend" class="muted">→</span></div>
+  <div id="alerts" aria-live="polite"></div>
+  <div id="aimbar" class="panel">Aiming the pickaxe. Press a wall. <kbd>Esc</kbd> cancels.</div>
+  <div id="pausedtag" class="panel">PAUSED</div>
+
+  <div id="mara" class="panel">
+    <button id="portrait" title="Open the pack (I)"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="10" r="8" fill="#9aa1a8"/><rect x="9" y="20" width="22" height="24" rx="4" fill="#7b8289"/><rect x="11" y="44" width="7" height="16" fill="#62686e"/><rect x="22" y="44" width="7" height="16" fill="#62686e"/></svg></button>
+    <div id="who"><b>Mara</b><br><span class="muted">Level 1 Scavenger · Power 59</span></div>
+    <div id="doingrow"><div id="doing">Waiting</div><button id="stop" hidden>Stop</button></div>
+    <div id="bars">
+      <div class="bar" id="hp" title="Health"><i style="background:var(--good)"></i></div>
+      <div class="bar" id="st" title="Stamina"><i style="background:var(--accent)"></i></div>
+      <div class="bar xp" id="xp" title="Experience"><i style="background:var(--info)"></i></div>
+    </div>
+    <div id="carry"><span title="Supplies. A camp takes 2."><i class="crate"></i><b id="sup">2</b></span><button id="tool" title="Aim the pickaxe (P)">Pickaxe · <span id="uses">3</span></button></div>
+    <div id="acts"><button id="bpack">Pack <kbd>I</kbd></button><button id="bsheet">Sheet</button></div>
+  </div>
+  <div id="hoverpanel" class="panel"><span class="muted">Point at a thing or a room to read about it here.</span></div>
+
+  <div id="tip"></div>
+  <div id="pop"></div>
+  <button id="devmark" title="Testing aids and dev tools (backquote)">` dev</button>
+  <div id="devstrip">
+    <div class="grp"><span class="lbl">TESTING</span><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button id="newfloor">New floor</button><span class="muted">seed 2531409</span></div>
+    <div class="grp"><span class="lbl">DEV</span><button id="dWork">Workbench</button><button id="dFog" aria-pressed="true">Fog</button><button id="dFree" aria-pressed="false">Free camera</button><button id="dWhole">Whole floor</button></div>
+  </div>
+  <div id="stamp">mock · not the game</div>
+
+  <div class="win" id="wPack"><div>
+    <div class="tabs"><button data-tab="pack" aria-pressed="true">Pack</button><button data-tab="sheet">Sheet</button></div>
+    <div id="tPack"><h2>Mara's pack</h2><p class="muted">Stands in for today's pack window, unchanged by this work.</p><div class="grid" id="packgrid"></div></div>
+    <div id="tSheet" hidden><h2>Mara</h2><div class="kv"><span>Attack</span><b>7</b><span>Armour</span><b>0</b><span>Sight</span><b>2</b><span>Scouting skill</span><b>0 of 3</b><span>Searching skill</span><b>0 of 10</b><span>Intuition</span><b>0 of 3</b></div><p class="muted">Numbers that change a few times a floor live here, one click from her card.</p></div>
+    <div class="row"><button data-close>Close <kbd>Esc</kbd></button></div>
+  </div></div>
+  <div class="win" id="wMenu"><div><h2>Menu</h2>
+    <div class="kv"><span>Time on this floor</span><b id="clock">0:00</b></div>
+    <h3 style="margin:0;font-size:14px">History</h3><ul id="history"></ul>
+    <p class="muted">Progress is kept in this browser only.</p>
+    <div class="row"><button data-close>Close <kbd>Esc</kbd></button></div></div></div>
+  <div class="win" id="wViewers"><div><h2>Viewers</h2><ul id="vhist"></ul><div class="row"><button data-close>Close</button></div></div></div>
+  <div class="win" id="wGift"><div><h2>An audience gift</h2><p><b>Rare crate.</b> For: first wall knocked through.</p><div class="grid" style="grid-template-columns:repeat(3,64px)"><i></i><i></i><i></i></div><div class="row"><button data-close>Place in the pack</button></div></div></div>
+  <div class="win" id="wEnd"><div><h2>The Undercroft is cleared</h2><p>Mara reached level 3 and cleared 12 of 12 rooms in 14 minutes.</p><div class="kv"><span>Peak viewers</span><b>412</b><span>Gifts</span><b>3</b><span>Knock-outs</span><b>1</b></div><div class="row"><button data-close id="next">Next floor</button></div></div></div>
+  <div class="win" id="wBack"><div><h2>While you were away</h2><p class="muted">42 minutes</p><ul><li>Mara cleared 3 rooms and reached level 2.</li><li>She camped once and has 1 crate of supplies left.</li><li>Viewers fell from 180 to 96.</li></ul><p><b>Waiting for you:</b> 1 gift to open. Mara is resting at camp.</p><div class="row"><button data-close>Carry on</button></div></div></div>
+  <div class="win" id="wWork"><div><h2>Workbench</h2><p class="muted">The dev workbench opens here. Its screens are outside this work.</p><div class="row"><button data-close>Back to the game</button></div></div></div>
+</div></div></div>
+<div id="notes"></div>
+<script src="game.js"></script>
+</body>
+</html>

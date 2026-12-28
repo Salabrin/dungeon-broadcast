@@ -19,8 +19,13 @@ import './workbench.css';
 const typing=(target:EventTarget|null)=>target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target instanceof HTMLSelectElement;
 export function mount(seed:number,pause:(open:boolean)=>void,begin:(seed:number,run:Run)=>void) {
   const dev=document.createElement('button');
-  dev.id='dev';dev.textContent=ui.dev;dev.className='ghost';dev.setAttribute('aria-keyshortcuts','`');
-  document.querySelector('.app>header')!.append(dev);
+  dev.id='dev';dev.textContent=ui.dev;dev.className='ghost';
+  const controls=document.createElement('div');
+  controls.id='dev-tools';
+  const label=document.createElement('strong');
+  label.textContent=ui.strip;
+  controls.append(label,dev);
+  document.getElementById('strip')!.append(controls);
   const dialog=document.createElement('dialog');
   dialog.id='workbench';dialog.setAttribute('aria-label',ui.title);
   document.body.append(dialog);
@@ -37,9 +42,6 @@ export function mount(seed:number,pause:(open:boolean)=>void,begin:(seed:number,
     if(location.hash==='#dev')history.replaceState(null,'',location.pathname+location.search);
   };
   dev.onclick=open;
-  window.addEventListener('keydown',event=>{
-    if(event.code==='Backquote'&&!event.repeat&&!typing(event.target)&&!document.querySelector('dialog[open],#win.on'))open();
-  });
   window.addEventListener('hashchange',()=>{if(location.hash==='#dev')open();});
   if(location.hash==='#dev')open();
 }

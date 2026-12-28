@@ -1,45 +1,53 @@
-import {check,type GameState,type Order} from '../sim';
+import {check,type GameState,type Order,type Refusal} from '../sim';
 import {campControl as copy,REFUSAL} from './strings';
 
-export function createCampControl(state:()=>GameState,order:(o:Order)=>void){
-  const root=document.querySelector<HTMLElement>('#camp-control')!;
-  const button=root.querySelector<HTMLButtonElement>('#camp-button')!;
-  const question=document.querySelector<HTMLElement>('#camp-question')!;
-  const reason=root.querySelector<HTMLElement>('#camp-reason')!;
-  const make=question.querySelector<HTMLButtonElement>('#make-camp')!;
-  const cancel=question.querySelector<HTMLButtonElement>('#cancel-camp')!;
-  question.querySelector('strong')!.textContent=copy.question;
-  make.textContent=copy.make;cancel.textContent=copy.cancel;
+// Borrow the doorway menu until the player moves or presses another thing.
+export function createCampControl(menu:HTMLElement,state:()=>GameState,order:(o:Order)=>Refusal|null){
   let asked:{room:number;step:number}|undefined;
-  function dismiss(){asked=undefined;question.hidden=true;button.setAttribute('aria-expanded','false');}
-  function refresh(){
-    const s=state(),building=s.act.type==='camp',why=check(s,building?{type:'stop'}:{type:'camp',room:s.hero.at});
-    const text=building?copy.stop:copy.button;
-    if(button.textContent!==text) button.textContent=text;
-    button.disabled=!!why;root.tabIndex=why?0:-1;
-    const message=why?REFUSAL[why]:'';
-    if(reason.textContent!==message) reason.textContent=message;
-    if(why) root.setAttribute('aria-describedby','camp-reason');else root.removeAttribute('aria-describedby');
-    if(asked && (why || building || s.hero.at!==asked.room || s.hero.step!==asked.step)) dismiss();
+  function dismiss(){
+    if(!asked) return;
+    asked=undefined;
+    menu.hidden=true;
+    menu.classList.remove('camp-choices');
+    menu.replaceChildren();
   }
-  function press(){
-    refresh();if(button.disabled) return;
+  function choice(id:string,label:string,type:'rest'|'camp'){
+    const button=document.createElement('button'),reason=document.createElement('small');
+    button.id=id;button.textContent=label;button.append(reason);
+    reason.id=type+'-reason';
+    menu.append(button);
+    const action={type,room:state().hero.at};
+    button.onclick=()=>{
+      const why=order(action);
+      if(!why) dismiss();
+      else reason.textContent=REFUSAL[why];
+    };
+    return ()=>{
+      const why=check(state(),action);
+      button.disabled=!!why;
+      const text=why==='noRoute'&&type==='rest'?copy.noCamp:why?REFUSAL[why]:'';
+      if(reason.textContent!==text) reason.textContent=text;
+    };
+  }
+  let refresh=()=>{};
+  function open(){
     const s=state();
-    if(s.act.type==='camp') order({type:'stop'});
-    else if(asked){dismiss();order({type:'camp',room:s.hero.at});}
-    else {asked={room:s.hero.at,step:s.hero.step};question.hidden=false;
-      button.setAttribute('aria-expanded','true');make.focus({preventScroll:true});}
-    refresh();
+    asked={room:s.hero.at,step:s.hero.step};
+    menu.replaceChildren();
+    menu.className='door-choices camp-choices';
+    const rest=choice('rest',copy.rest,'rest'),make=choice('make-camp',copy.make,'camp');
+    const cancel=document.createElement('button');
+    cancel.id='cancel-camp';cancel.textContent=copy.cancel;cancel.onclick=dismiss;
+    menu.append(cancel);
+    refresh=()=>{rest();make();};
+    refresh();menu.hidden=false;
   }
-  button.onclick=()=>{if(!asked) press();};
-  make.onclick=press;
-  cancel.onclick=()=>{dismiss();button.focus();};
-  document.querySelector('#map')!.addEventListener('pointerdown',dismiss,true);
-  window.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){dismiss();return;}
-    if(e.key.toLowerCase()!=='c' || e.repeat || e.ctrlKey || e.altKey || e.metaKey ||
-        document.querySelector('dialog[open],#win.on')) return;
-    e.preventDefault();press();
-  });
-  refresh();return {refresh,dismiss};
+  function update(){
+    const h=state().hero;
+    if(!asked) return false;
+    if(h.at!==asked.room || h.step!==asked.step){dismiss();return false;}
+    refresh();
+    return true;
+  }
+  return {open,update,dismiss};
 }

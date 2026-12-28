@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames,boxes,fixedFloor,frameEdge,approach} from './capture.mjs';
+import {capture,showStrip,frames,boxes,fixedFloor,frameEdge,approach} from './capture.mjs';
 const {createGame,observe,searchPrice}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 await capture('p115-layouts',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
@@ -41,7 +41,7 @@ await capture('p115-layouts',19,{v:15,state:createGame(1)},async({open,folder,su
     };
     const ready=()=>p.waitForFunction(()=>document.querySelector('#progress').textContent==='200/200');
     await p.evaluate(()=>{localStorage.removeItem('floor-workbench-v4');localStorage.removeItem('floor-editor-sections');});
-    await click('#dev');await ready();
+    await showStrip(p);await click('#dev');await ready();
     assert.match(await text('#changed'),/0 problems/);
     await click('#changed');assert.match(await text('#status'),/Notes.*short on 3\/200/s);
     await p.keyboard.press('Escape');await frames(p);
@@ -109,7 +109,7 @@ await capture('p115-layouts',19,{v:15,state:createGame(1)},async({open,folder,su
     await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.wb-leave');await p.waitForSelector('#map canvas');
     assert.deepEqual((await state()).rooms[3].containers,before.rooms[3].containers);assert.equal(await normal(),raw);
     await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
-    await click('.wb-leave');assert.equal((await state()).catalog,undefined);assert.equal(await normal(),raw);
+    await showStrip(p);await click('.wb-leave');assert.equal((await state()).catalog,undefined);assert.equal(await normal(),raw);
     summary.sizes.push({width,height,box,normalUnchanged:true});await p.close();
   }
 });

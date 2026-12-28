@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames} from './capture.mjs';
+import {capture,showStrip,frames} from './capture.mjs';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
 await capture('p114-budgets',19,{v:16,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
@@ -29,7 +29,7 @@ await capture('p114-budgets',19,{v:16,state:createGame(1)},async({open,folder,su
       await click('#cards [data-open]');await click('#closeDrawer');
     };
     await p.evaluate(()=>localStorage.removeItem('floor-workbench-v4'));
-    await click('#dev');await ready();
+    await showStrip(p);await click('#dev');await ready();
     const input=key=>'[data-id="budget.'+key+'"] input[type=number]';
     const scroll=async s=>{await p.$eval(s,e=>e.scrollIntoView({block:'center'}));await frames(p);};
     const top=async()=>{await p.$eval('#groups',e=>e.scrollTop=0);await frames(p);};

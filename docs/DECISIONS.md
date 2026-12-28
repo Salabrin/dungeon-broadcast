@@ -4,6 +4,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Decided by Gilad
 
+- 2026-12-28, the player's screen: [UI.1](stages/UI.1/NOTE.md), the frame, is accepted (his pick "Accepted" after playing `3346895`). Behind it, his picks of the same day: the four pillars, "Pause only", "One switch, one strip" for testing aids and dev tools, and the layout "A · Corners" ([rules](reference/SCREEN-RULES.md)). The lines and what was assumed are in [history](history/DECISIONS-2026-12-28-s.md).
 - 2026-12-28, where P1.19 is played (his pick "A second link for the proving floor" on the card, while UI.1 from the player screen work holds the play link): the proving floor has [its own link](https://claude.ai/artifact/HxUQiDPYhjSbFUQgkCSAj2) until the stages merge; then one link again. An exception to "do not mint new links", for this case.
 - 2026-12-28, [play notes during P1.19](stages/P1.19/PLAY-1.md), on the old floor: she works "right on" a blocker, not from the foot of the stairs; what an enemy drops lies "at the spot where they died"; and "everything is vision dependent, if you can't see it you can't roll for it": a door does not reveal a room, only what she has seen goes on the map, and perception rolls only for what she sees.
 - 2026-12-28, space, five answers ([in full](history/DECISIONS-2026-12-28-r.md)): friends pass and foes block, nobody rests on another body; she sees by a cone plus a short reach; rooms far bigger, "chambers", mixed with small ones; a floor is built from areas with a purpose (barracks, clan halls, a boss room sized to its boss); one hand-built floor first ([P1.19](stages/P1.19/NOTE.md)).
@@ -51,6 +52,5 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 - Every rule and number chosen by an agent for P1.0 stands as built, on the same terms as the line below: [P1.0](history/DECISIONS-2026-12-09-e.md).
 - Every rule and number chosen by an agent for P0 to P0.8 stands as built. Gilad accepted those stages by playing them and has not ruled on the lines one by one: [P0 to P0.4](history/DECISIONS-2026-12-08.md), [P0.5 and P0.6](history/DECISIONS-2026-12-08-b.md), [P0.7 and P0.8](history/DECISIONS-2026-12-09-d.md).
 - 2026-12-08: Fights resolve by themselves; the player's only input during one is to retreat.
-- 2026-12-08: Pause, 1×, 2× and 4× speed buttons exist as a testing aid. Whether the real game has them is open.
 - 2026-12-08: "Mara", "The Undercroft", all room, enemy and item names, and the repository name are stand-ins.
 - 2026-12-08: Phaser 4 draws the map, ordinary HTML draws the panels.

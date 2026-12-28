@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames,selectRoom} from './capture.mjs';
+import {capture,showStrip,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
 await capture('p113-rooms',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
@@ -27,7 +27,7 @@ await capture('p113-rooms',19,{v:15,state:createGame(1)},async({open,folder,summ
     };
     const ready=()=>p.waitForFunction(()=>document.querySelector('#progress').textContent==='200/200');
     await p.evaluate(()=>localStorage.removeItem('floor-workbench-v4'));
-    await click('#dev');
+    await showStrip(p);await click('#dev');
     const browser=async()=>{await click('#browser');await click('[data-category="1"]');};
     const sheet=async id=>{await browser();await click('[data-open="'+id+'"]');await click('#closeDrawer');};
     await sheet('kitchen');await ready();
@@ -101,7 +101,7 @@ await capture('p113-rooms',19,{v:15,state:createGame(1)},async({open,folder,summ
     await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.wb-leave');await p.waitForSelector('#map canvas');
     assert.equal((await state()).hero.at,4);assert.equal((await state()).catalog.rooms.at(-1).name,'Galley');
     await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
-    await click('.wb-leave');assert.equal((await state()).catalog,undefined);
+    await showStrip(p);await click('.wb-leave');assert.equal((await state()).catalog,undefined);
     await browser();
     const action=async (key,action)=>{
       const row=await p.$('[data-open="'+key+'"]');

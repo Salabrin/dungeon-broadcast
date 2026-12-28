@@ -1,4 +1,5 @@
 import {fallCost,maxHp,isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {createCampControl} from './campControl';
 import {dropChoice,roomLabel,failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
@@ -7,6 +8,7 @@ export interface Thing extends Point {
 }
 type Host={
   state:()=>GameState; order:(o:Order)=>Refusal|null;
+  hero:()=>Point; roomBody:(p:Point)=>boolean;
   project:(p:Point)=>Point; floor:(p:Point)=>Order|null;
   pan:(dx:number,dy:number)=>void; zoom:()=>number;
 };
@@ -86,6 +88,22 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!refusal) door=t;
   }
   function hide(){message='';choiceName='';refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
+  const camp=createCampControl(menu,host.state,host.order);
+  function offerCamp(){
+    hide();door=undefined;menuKey='';floorPoint=undefined;
+    camp.open();
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){camp.dismiss();return;}
+    if(e.key.toLowerCase()!=='c'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||
+      document.querySelector('dialog[open],#win.on')) return;
+    e.preventDefault();
+    if(camp.update()) menu.querySelector<HTMLButtonElement>('#make-camp')!.click();
+    else offerCamp();
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.contains(e.target as Node)) camp.dismiss();
+  },true);
   map.addEventListener('pointerdown',e=>{
     if(e.button!==0 || (e.target as Element).closest('.door-choices')) return;
     const p=coords(e),key=hit(e.target);
@@ -113,11 +131,25 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     else {
       hide();door=undefined;
       const p=coords(e),o=host.floor(p);
-      if(o){refusal=host.order(o);if(refusal) refusedFloor=p;}
+      const h=host.state().hero;
+      if(o?.type==='go' && o.room===h.at && (o.step===h.step || host.roomBody(p))) offerCamp();
+      else if(o){refusal=host.order(o);if(refusal) refusedFloor=p;}
     }
     if(!mouse && !refusal) selected='';
   });
   map.addEventListener('contextmenu',e=>e.preventDefault());
+  // Both kinds of choice share the same space between the floating controls.
+  function placeMenu(x:number,bottom:number){
+    const half=menu.offsetWidth/2+5;
+    const left=Math.max(half,Math.min(map.clientWidth-half,x));
+    const session=document.getElementById('session')!.getBoundingClientRect();
+    const side=document.getElementById('side')!.getBoundingClientRect();
+    const chip=document.getElementById('viewer-chip')!.getBoundingClientRect();
+    const top=left-half<session.right?session.bottom:left+half>chip.left?chip.bottom:0;
+    const limit=left+half>side.left?side.top:map.clientHeight;
+    menu.style.left=left+'px';
+    menu.style.top=Math.max(menu.offsetHeight+top+5,Math.min(limit-5,bottom))+'px';
+  }
   function update(all:Thing[],job:{key:string;p:Point;progress:number}|null,events:GameEvent[]) {
     const s=host.state(),zoom=host.zoom();
     things=new Map(all.map(t=>[t.key,t]));
@@ -126,7 +158,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       selected=key;message=failedLook;
     } else if(e.type==='doorStop') {
       const key='edge-'+Math.min(s.hero.at,e.room)+'-'+Math.max(s.hero.at,e.room);
-      door=things.get(key);selected=key;refusal=null;message='';choiceName='';
+      camp.dismiss();door=things.get(key);selected=key;refusal=null;message='';choiceName='';
     }
     for(const t of all) {
       let el=nodes.get(t.key);
@@ -176,6 +208,12 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       line.style.left=Math.max(3,Math.min(map.clientWidth-line.offsetWidth-3,refusedFloor.x-line.offsetWidth/2))+'px';
       line.style.top=Math.max(2,refusedFloor.y-line.offsetHeight-4)+'px';
     }
+    if(camp.update()){
+      const p=host.hero();
+      line.hidden=true;
+      placeMenu(p.x,p.y-62*zoom);
+      return;
+    }
     if(door) {
       const current=things.get(door.key);
       if(!current || s.act.type==='fight' && !fightingHere(door) || s.act.type==='ko') door=undefined;
@@ -184,11 +222,6 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     menu.hidden=!ready;
     if(ready && door){
       const d=door,from=d.room,to=d.to!,dest=s.rooms[to]!,p=host.project(d);
-      menu.style.left=Math.max(58,Math.min(map.clientWidth-58,p.x))+'px';menu.style.top=Math.max(42,p.y-d.h*zoom/2-4)+'px';
-      if(!line.hidden && selected===d.key) {
-        const top=menu.getBoundingClientRect().top-map.getBoundingClientRect().top;
-        line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
-      }
       const edge=s.edges.find(e=>e.a===from && e.b===to || e.a===to && e.b===from)!;
       const key=[from,to,edge.hole&&[s.hero.hp,s.hero.supplies,s.hero.level],!!edge.barricade,edge.door?.state,dest.knowledge,dest.memory.lo,dest.memory.kind,s.hero.scoutSkill].join('/');
       if(menuKey!==key){menuKey=key;menu.replaceChildren();
@@ -216,10 +249,12 @@ export function createRoomInput(map:HTMLElement,host:Host) {
         for(const choice of doorwayChoices(s,from,to)) option(choice.label,choice.symbol,choice.order);
       }
       menu.classList.toggle('hole-choices',!!edge.hole);
+      placeMenu(p.x,p.y-d.h*zoom/2-4);
+      if(!line.hidden && selected===d.key) {
+        const top=menu.getBoundingClientRect().top-map.getBoundingClientRect().top;
+        line.style.top=Math.max(2,top-line.offsetHeight-4)+'px';
+      }
       if(edge.hole){
-        const half=menu.offsetWidth/2+4;
-        menu.style.left=Math.max(half,Math.min(map.clientWidth-half,p.x))+'px';
-        menu.style.top=Math.max(menu.offsetHeight+4,p.y-d.h*zoom/2-4)+'px';
         line.hidden=true;
       }else if(choiceName) {
         line.hidden=false;line.textContent=choiceName;
@@ -230,5 +265,5 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     } else menuKey='';
 
   }
-  return {update,selected:()=>selected,reset(){hide();door=undefined;menu.hidden=true;}};
+  return {update,selected:()=>selected,reset(){camp.dismiss();hide();door=undefined;menu.hidden=true;}};
 }

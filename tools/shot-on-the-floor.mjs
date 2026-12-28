@@ -116,7 +116,7 @@ await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
   summary.lighting=light;
   await shot(p,'04-tiers-and-wood');await p.hover(beltSelector);await shot(p,'05-belt-hover');
   await p.hover('.map-badge');await p.waitForSelector('.exhausted-tip:not([hidden])');
-  assert.ok(await p.$('.name .exhaustion-badge:not([hidden])'));await shot(p,'06-exhausted');
+  assert.ok(await p.$('#activity #tired:not([hidden])'));await shot(p,'06-exhausted');
   await p.mouse.move(1,1);
   for(const phone of [false,true]){
     if(phone)await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
@@ -156,7 +156,7 @@ await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
   await step(walk,.5);await frames(walk);
   assert.ok(await walk.$('.map-badge:not([hidden])'));
   await walk.click('[data-thing="camp-1"]');await approach(walk);await step(walk,.5);await frames(walk);
-  assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('.name .exhaustion-badge[hidden]'));await walk.close();
+  assert.ok(await walk.$('.map-badge[hidden]'));assert.ok(await walk.$('#activity #tired[hidden]'));await walk.close();
 
   const entry=openDoorFloor(5);entry.groups=[];const item=grant(entry,'pot');item.place={type:'floor',room:1};
   const q=await open(entry);assert.ok(await q.$('.ground-item'));
