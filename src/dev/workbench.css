@@ -1,4 +1,16 @@
 #dev{background:#31281b;color:#ffd27b;border-color:#906c32;font-weight:600}
+#dev-tools{flex-wrap:wrap}
+#dev-gifts,.gift-tiers{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#dev-gifts{padding-left:10px;margin-left:5px;border-left:1px solid #906c32;gap:7px}
+#strip .gift-tiers button{background:#191c22;border-color:currentColor}
+#strip .gift-tiers button:hover{background:#37404b}
+#gift-better{display:flex;gap:6px;align-items:center}
+#gift-better:before{content:"";box-sizing:border-box;width:24px;height:14px;border-radius:8px;background:radial-gradient(circle at 7px,#fff 4px,transparent 5px) #545965}
+#gift-better[aria-checked=true]:before{background:radial-gradient(circle at 17px,#231b0d 4px,transparent 5px) var(--accent)}
+@media(max-width:700px){
+  #dev-gifts{margin:0;padding:0;border:0;gap:3px 8px}
+  .gift-tiers{gap:3px}
+}
 .watch{display:flex;flex-wrap:wrap;gap:4px}
 .watch [aria-pressed]{display:flex;gap:4px;align-items:center}
 .watch span{font-size:12px;font-weight:600}

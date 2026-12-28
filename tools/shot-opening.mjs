@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {capture,fixedFloor,frames,shortBreath} from './capture.mjs';
 const {updateViewers}=await tsImport('../src/sim/viewers.ts',import.meta.url);
-const {grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {grant,issue,ITEMS}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 function award(seed,count) {
   const s=fixedFloor(seed);
@@ -22,6 +22,70 @@ await capture('ui2-opening',20,{v:19,roomFix:2,state:old},async({open,folder,sum
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   const phase=(p,name,tier)=>p.waitForSelector(root+'[data-phase="'+name+'"][data-tier="'+tier+'"]',{visible:true});
   const saved=p=>p.evaluate(()=>window.__game.state());
+  async function inspectStrip(phone) {
+    const p=await open(fixedFloor(21));
+    const width=phone?390:1440;
+    if(phone) await p.setViewport({width,height:844,isMobile:true,hasTouch:true});
+    const press=sel=>phone?p.tap(sel):p.click(sel);
+    await press('#mark');await frames(p);
+    assert.equal(await p.$eval('#gift-better',e=>e.ariaChecked),'false');
+    assert.ok(await p.evaluate(()=>{
+      const bar=document.querySelector('#strip').getBoundingClientRect();
+      const group=document.querySelector('#dev-gifts').getBoundingClientRect();
+      return bar.top>document.querySelector('#side').getBoundingClientRect().bottom &&
+        group.top>=bar.top && group.bottom<=bar.bottom && group.left>=bar.left && group.right<=bar.right &&
+        [...document.querySelectorAll('#dev-gifts button')].every(b=>{
+          const r=b.getBoundingClientRect();
+          return r.width>0 && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        });
+    }),'gift controls fit and leave Mara clear');
+    await shot(p,width+'-strip-off');
+    if(phone) await press('#gift-better');
+    const names=Object.keys(tiers);
+    for(const [id,tier] of names.entries()){
+      const real=phone ? names[id+1]??tier : tier;
+      const before=await saved(p);
+      const button='#gift-'+tier;
+      assert.equal(await p.$eval(button,e=>e.textContent.toLowerCase()),tier);
+      await press(button);
+      const sel='.map-crate[data-tier="'+tier+'"]';
+      await p.waitForSelector(sel,{visible:true});await wait(400);
+      const given=await saved(p);
+      assert.equal(given.gifts.crates.length,id+1);
+      const c=given.gifts.crates[id];
+      assert.deepEqual([c.tier,c.realTier,c.room,c.step,c.opened,c.pending,c.cause],
+        [tier,real,before.hero.at,before.hero.step,false,false,undefined]);
+      assert.equal(ITEMS[c.def].giftTier,real);
+      assert.deepEqual(given.viewers,before.viewers);
+      assert.deepEqual({...given.gifts,crates:before.gifts.crates},before.gifts);
+      const ink=sel=>p.$eval(sel,e=>getComputedStyle(e).color);
+      assert.equal(await ink(sel),await ink(button));
+      if(tier==='epic') await shot(p,width+'-strip-given');
+      if(tier==='legendary'){
+        if(phone) await press('#gift-better');
+        assert.equal(await p.$eval('#gift-better',e=>e.ariaChecked),'false');
+        await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector(sel,{visible:true});
+        assert.deepEqual((await saved(p)).gifts,given.gifts);
+      }
+      await press(sel);await phase(p,'wait',tier);
+      assert.equal(await p.$eval(root+' header div',e=>e.textContent),'');
+      for(let i=0;i<tiers[tier][1];i++) await press('.big-crate');
+      await phase(p,'card',real);await wait(400);
+      assert.equal(await p.$eval('.gift-card p',e=>e.textContent),'Placed in her pack');
+      const after=await saved(p);
+      assert.equal(after.hero.items.length,before.hero.items.length+1);
+      assert.equal(after.hero.items.at(-1).def,c.def);
+      assert.ok(after.gifts.crates[id].opened);
+      await shot(p,width+'-given-'+tier);
+      await press('.gift-continue');await frames(p);
+      assert.equal(await p.$(root+',.map-crate'),null);
+    }
+    await p.close();
+  }
+  if(process.env.VITE_WORKBENCH!=='0'){
+    await inspectStrip(false);await inspectStrip(true);
+    summary.strip='Five desktop presses as shown, five touch presses with upgrade, switch on and off, reload and open';
+  }
   async function inspect(tier,{phone=false,reduced=false,upgrade=false,full=false}={}) {
     const [count,n]=tiers[tier], s=award(upgrade?21:4,count);
     const tag=(phone?'phone-':'')+(reduced?'reduced-':'')+(upgrade?'upgrade-':'')+(full?'full-':'')+tier;
@@ -48,6 +112,7 @@ await capture('ui2-opening',20,{v:19,roomFix:2,state:old},async({open,folder,sum
     await shot(p,tag+'-wait');
     await p.mouse.click(8,8);await p.keyboard.press('Escape');
     for(let i=0;i<n;i++){
+      if(tier==='legendary') assert.equal(await p.$eval('.gift-rays',e=>e.getClientRects().length),0);
       assert.equal(await p.$eval('.gift-theatre span',e=>e.innerText),['Press the crate','Again','Once more'][i]);
       await click('.big-crate');
       if(i<n-1) {
@@ -70,6 +135,7 @@ await capture('ui2-opening',20,{v:19,roomFix:2,state:old},async({open,folder,sum
       await shot(p,tag+'-turned');
     }
     if(real==='legendary'){
+      assert.ok(await p.$eval('.gift-rays',e=>e.offsetWidth && Number(getComputedStyle(e).opacity)>0));
       await p.keyboard.press('Enter');await p.keyboard.press('Space');await p.mouse.click(12,12);
       await phase(p,'breath',real);
     }
@@ -98,6 +164,7 @@ await capture('ui2-opening',20,{v:19,roomFix:2,state:old},async({open,folder,sum
     assert.deepEqual(await saved(p),before);
     const item=before.hero.items.at(-1);
     assert.equal(item.def,c.def);assert.equal(item.place.type,full?'floor':'pack');
+    assert.equal(await p.$eval('.gift-card p',e=>e.textContent),full?'Her pack is full · Left by the crate':'Placed in her pack');
     const shortcut=['rare','epic','legendary'].includes(real);
     assert.equal(await p.$eval('.gift-show',e=>!e.hidden),shortcut);
     if(shortcut && !upgrade && !reduced){
