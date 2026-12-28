@@ -5,6 +5,7 @@ export type Point={x:number;y:number};
 export type Space=Point & {area:Area;w:number;h:number};
 export type Kind='floor'|'platform'|'bridge'|'ledge'|'door'|'stairs'|'ladder'|'hatch';
 export type Line={kind:Kind;a:Point;b:Point;lanes?:1};
+export const hatchWidth=1.1,doorHeight=2.2;
 export const level=2.7, wall=.6, pitch=level+wall, cell=11+wall;
 export const barracks=12+wall, hall=barracks+5*cell, boss=hall+70+wall, exit=boss+90+wall;
 export const chain={x:boss+45,y:pitch,radius:20};
@@ -103,7 +104,7 @@ for(const r of spaces){
     let y=r.y;
     for(const door of lines.filter(l=>l.kind==='door'&&Math.abs(l.a.x-x)<1e-8&&
       l.a.y>r.y&&l.a.y<=r.y+r.h+1e-8).sort((a,b)=>a.a.y-b.a.y)){
-      solids.push({x,y,w:wall,h:door.a.y-2.2-y});
+      solids.push({x,y,w:wall,h:door.a.y-doorHeight-y});
       y=door.a.y;
     }
     if(r.y+r.h>y+1e-8)solids.push({x,y,w:wall,h:r.y+r.h-y});
@@ -112,8 +113,8 @@ for(const r of spaces){
     let x=r.x-wall;
     for(const hatch of lines.filter(l=>l.kind==='hatch'&&Math.abs(l.a.y-y)<1e-8&&
       l.a.x>r.x&&l.a.x<r.x+r.w).sort((a,b)=>a.a.x-b.a.x)){
-      solids.push({x,y,w:hatch.a.x-.55-x,h:wall});
-      x=hatch.a.x+.55;
+      solids.push({x,y,w:hatch.a.x-hatchWidth/2-x,h:wall});
+      x=hatch.a.x+hatchWidth/2;
     }
     solids.push({x,y,w:r.x+r.w+wall-x,h:wall});
   }

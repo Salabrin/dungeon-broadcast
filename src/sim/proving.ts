@@ -1,13 +1,14 @@
 import {RULES,provingPace} from './rules';
 import {next} from './rng';
-import {orbits,parties,sizes,start,type Line,type Look,type Point} from './provingFloor';
-import {between,clearance,distance,route,type Box} from './provingPaths';
+import {doorHeight,lines,orbits,parties,sizes,start,wall,type Line,type Look,type Point} from './provingFloor';
+import {between,clearance,distance,nearest,project,route,type Box} from './provingPaths';
+import {knownWays,patch,rays,refresh,sightState,visible} from './provingSight';
 
 export const speed=RULES.steps/RULES.walkTime;
 type Motion={to:Point;until:number;kind:Line['kind']|'air'};
 export type Body=Box & {look:Look;face:number;before:Point;motion:Motion[]};
 type Patrol={members:Body[];left:number;right:number;dir:number;wait:number;rounds:number;far:boolean;pace:number};
-export type Order={type:'go';to:Point};
+export type Order={type:'go'|'press';to:Point}|({type:'sight'} & State['sight']);
 export type Event={type:'blocked'|'arrived'};
 const point=({x,y}:Point)=>({x,y});
 function body(look:Look,p:Point,face:number):Body{
@@ -29,15 +30,51 @@ export function createGame(seed:number){
     enemies.push(bat);
     return {circle,angle,bat};
   });
-  return {seed,hero:body('mara',start,1),enemies,patrols,bats,path:[] as Line[],ticks:0,carry:0};
+  const sight=sightState();
+  for(const d of sight.doors)d.open=patrols.some(p=>p.members[0].y===d.y&&
+    d.x>=p.left&&d.x<=p.right+(p.members.length-1)*provingPace.file);
+  const opening=undefined as {door:typeof sight.doors[number];left:number}|undefined;
+  const s={...sight,opening,seed,hero:body('mara',start,1),enemies,patrols,bats,path:[] as Line[],ticks:0,carry:0};
+  refresh(s);
+  return s;
 }
 export type State=ReturnType<typeof createGame>;
 
 export function issue(s:State,order:Order,_events:Event[]=[]){
-  // Prefer the shortest clear path. If hemmed in, walk up to the block.
-  const path=route(s.hero,order.to,s.enemies)??route(s.hero,order.to);
+  if(order.type==='sight'){
+    const {reach,range,half}=order;
+    if(![reach,range,half].every(n=>Number.isFinite(n)&&n>=0)||half>180)return 'invalid';
+    s.sight={reach,range,half};refresh(s);return null;
+  }
+  const p=order.to;
+  if(order.type==='go'&&!lines.some(l=>distance(project(l,p),p)<1e-8))return 'unreachable';
+  const door=s.doors.find(d=>!d.open&&d.lastOpen===false&&Math.abs(p.x-d.x)<=wall/2+1e-8&&
+    p.y<=d.y+1e-8&&p.y>=d.y-doorHeight);
+  const ways=knownWays(s);
+  const test=rays(s).sees;
+  const standing=s.enemies.filter(e=>e.look!=='bat'&&!s.patrols.some(p=>p.members.includes(e))&&visible(s,e,test));
+  const plan=(to:Point)=>route(s.hero,to,standing,ways)??route(s.hero,to,[],ways);
+  // Both sides may be known via another hatch. Try the near side
+  // first and use the opposite jamb if that is the reachable one.
+  const side=door&&s.hero.x>door.x?1:-1;
+  const jamb=(d:Point,sign:number)=>({x:d.x+sign*s.hero.w/2,y:d.y});
+  let to=nearest(door?jamb(door,side):p,ways);
+  if(!to)return 'unreachable';
+  let path=plan(to);
+  // She can see disconnected stretches across a gap. A blind press
+  // needs the nearest one she can actually walk to, not a hidden link.
+  if(door&&(!path||distance(door,to)>s.hero.w/2+1e-8)){
+    to=jamb(door,-side);path=plan(to);
+  }else if(!path&&!patch(s,p)){
+    const candidates=ways.map(l=>project(l,p)).sort((a,b)=>distance(a,p)-distance(b,p));
+    for(const q of candidates){
+      path=plan(q);
+      if(path){to=q;break;}
+    }
+  }
   if(!path)return 'unreachable';
   s.path=path;
+  s.opening=door&&distance(door,to)<=s.hero.w/2+1e-8?{door,left:RULES.doorTime}:undefined;
   return null;
 }
 
@@ -67,11 +104,20 @@ function walk(s:State,events:Event[]){
     for(const enemy of s.enemies)fraction=Math.min(fraction,clearance(h,target,enemy));
     const stop=fraction===1?target:between(h,target,fraction);
     used+=distance(h,stop);
+    if(distance(h,stop)>1e-10)
+      s.look=kind==='ladder'||kind==='hatch'?(stop.y<h.y?'up':'down'):(stop.x<h.x?'left':'right');
     move(h,stop,used/budget,kind);
-    if(fraction<1){s.path=[];events.push({type:'blocked'});return;}
+    if(fraction<1){s.path=[];s.opening=undefined;events.push({type:'blocked'});return;}
     if(distance(h,b)<1e-9)s.path.shift();
   }
-  if(!s.path.length)events.push({type:'arrived'});
+  if(!s.path.length){
+    if(s.opening){
+      s.opening.left-=RULES.step-used/speed;
+      if(s.opening.left>1e-9)return;
+      s.opening.door.open=true;s.opening=undefined;
+    }
+    events.push({type:'arrived'});
+  }
 }
 function patrol(p:Patrol,h:Body){
   if(p.wait>0){
@@ -116,7 +162,10 @@ export function advance(s:State,seconds:number):Event[]{
     for(const b of [s.hero,...s.enemies]){
       b.before=point(b);b.motion=[];
     }
-    if(s.path.length)walk(s,events);
+    if(s.path.length||s.opening){
+      walk(s,events);
+      if(s.hero.motion.length||events.at(-1)?.type==='arrived')refresh(s);
+    }
     for(const p of s.patrols)patrol(p,s.hero);
     for(const flight of s.bats){
       flight.angle+=RULES.step*provingPace.fly/flight.circle.r;

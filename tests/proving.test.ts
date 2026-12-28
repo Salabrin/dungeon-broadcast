@@ -5,6 +5,14 @@ import {barracks,chain,hall,items,level,lines,pitch,spaces,wall} from '../src/si
 import {RULES} from '../src/sim/rules';
 import {walk} from '../tools/proving';
 
+// Isolate the P1.19 motion and timing contracts with the original
+// open, fully surveyed floor. The ten-minute tour starts in the dark.
+function surveyed(seed:number){
+  const s=createGame(seed);
+  for(const d of s.doors)d.open=d.lastOpen=true;
+  s.map.fill(1);
+  return s;
+}
 const dt=RULES.step;
 const overlap=(a:Box,b:Box)=>Math.abs(a.x-b.x)<(a.w+b.w)/2-1e-8 &&
   a.y>b.y-b.h+1e-8 && b.y>a.y-a.h+1e-8;
@@ -20,7 +28,7 @@ it('connects all 21 spaces and routes to fractional places, never through open a
 });
 
 it('spends the same distance each tick across floor, door, stairs and ladder, including turns',()=>{
-  const s=createGame(1),kinds=new Set<string>();
+  const s=surveyed(1),kinds=new Set<string>();
   const goal={x:hall+10,y:-2*level};
   expect(issue(s,{type:'go',to:goal})).toBeNull();
   const length=s.path.reduce((sum,l)=>sum+distance(l.a,l.b),0);
@@ -50,7 +58,7 @@ it('spends the same distance each tick across floor, door, stairs and ladder, in
 
 it('reverses within the first doorway from the exact foot and replays by seed and orders',()=>{
   function run(seed:number){
-    const s=createGame(seed);
+    const s=surveyed(seed);
     issue(s,{type:'go',to:{x:hall+1,y:0}});
     advance(s,2.7);
     const x=s.hero.x;
@@ -90,13 +98,17 @@ it('walks the floor by orders alone and checks every tick for ten minutes',()=>{
 });
 
 it('stops at contact, holds the file still, then reverses it',()=>{
-  const s=createGame(1),p=s.patrols[0];
+  const s=surveyed(1),p=s.patrols[0];
   issue(s,{type:'go',to:{x:barracks+38.8,y:-pitch}});
   expect(advance(s,12)).toEqual([{type:'blocked'}]);
   expect(s.hero.y-s.hero.h).toBeCloseTo(-pitch);
   issue(s,{type:'go',to:{x:barracks+38.8,y:-pitch}});
   advance(s,10);
   expect(s.hero.y).toBeCloseTo(-pitch);
+  // She no longer detours around the moving file. Meet it head-on
+  // on its return leg to exercise the same wait and reversal.
+  advance(s,19);
+  expect(p.dir).toBe(-1);
   issue(s,{type:'go',to:{x:p.members[0].x,y:-pitch}});
   let contact=false;
   for(let i=0;i<800;i++){

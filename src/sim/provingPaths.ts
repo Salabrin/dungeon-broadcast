@@ -3,14 +3,14 @@ import {lines,type Point,type Line} from './provingFloor';
 const epsilon=1e-8;
 export const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.y-a.y);
 export const between=(a:Point,b:Point,t:number)=>({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)});
-function project({a,b}:Line,p:Point){
+export function project({a,b}:Line,p:Point){
   const dx=b.x-a.x,dy=b.y-a.y;
   const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy);
   return between(a,b,Math.max(0,Math.min(1,t)));
 }
-export function nearest(p:Point){
-  let best=Infinity,point=p;
-  for(const line of lines){
+export function nearest(p:Point,ways:Line[]){
+  let best=Infinity,point:Point|undefined;
+  for(const line of ways){
     const q=project(line,p),d=distance(q,p);
     if(d<best){best=d;point=q;}
   }
@@ -40,7 +40,7 @@ export function clearance(body:Box,to:Point,other:Box){
 
 // Split at real landings and the two arbitrary places in this order. No
 // rounding to cells, no cost for changing segments, no links across gaps.
-export function route(from:Box,to:Point,blockers:Box[]=[]):Line[]|null{
+export function route(from:Box,to:Point,blockers:Box[]=[],ways:Line[]=lines):Line[]|null{
   const points:Point[]=[];
   function add(p:Point){
     let found=points.find(q=>distance(p,q)<epsilon);
@@ -48,9 +48,9 @@ export function route(from:Box,to:Point,blockers:Box[]=[]):Line[]|null{
     return found;
   }
   const start=add(from),goal=add(to);
-  for(const {a,b} of lines){add(a);add(b);}
+  for(const {a,b} of ways){add(a);add(b);}
   const edges=new Map(points.map(p=>[p,[] as Line[]]));
-  for(const line of lines){
+  for(const line of ways){
     const cuts=points.filter(p=>distance(project(line,p),p)<epsilon)
       .sort((a,b)=>distance(line.a,a)-distance(line.a,b));
     for(let i=1;i<cuts.length;i++){
