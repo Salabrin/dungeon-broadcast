@@ -1,6 +1,6 @@
 # ART.1: one real asset set in the running game
 
-**Held** until Gilad has played [P1.19](../P1.19/NOTE.md) and given his verdict on how movement feels, so new figures do not change what he is judging. For a NEW builder conversation when released, cut from `stage/p1.19-proving-floor`, or from main once that is merged.
+**Released 2026-12-28.** Gilad on the proving floor: "Seems OK for now, we can keep going and I'll give further notes on this when we fold the other fixes in as well". For a NEW builder conversation, cut from main once main holds both this brief with `art/trial2/` and the proving floor (`src/view/proving.ts`). If either is missing from main, stop and say so.
 
 Fun question: with Mara, one enemy and one area in the chosen look, lit, does the game stop looking like a prototype, both with a whole chamber on screen and up close?
 
