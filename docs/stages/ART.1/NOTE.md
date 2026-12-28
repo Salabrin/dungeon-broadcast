@@ -1,6 +1,6 @@
 # ART.1: one real asset set in the running game
 
-**Held.** This stage draws on the proving floor of [P1.19](../P1.19/NOTE.md) and starts only when that stage is built, so the two do not change the same scene at once. For a NEW builder conversation when released.
+**Held** until Gilad has played [P1.19](../P1.19/NOTE.md) and given his verdict on how movement feels, so new figures do not change what he is judging. For a NEW builder conversation when released, cut from `stage/p1.19-proving-floor`, or from main once that is merged.
 
 Fun question: with Mara, one enemy and one area in the chosen look, lit, does the game stop looking like a prototype, both with a whole chamber on screen and up close?
 
@@ -12,6 +12,8 @@ Scope:
 - One area dressed: a wall texture, a floor edge, a door, a ladder, a crate and a hanging lamp, in the muted palette.
 - The light layer: dark laid over the world with soft-stepped pools round lamps and a warm glow on a lit lamp. A switch in the watch tool turns the layer off.
 - Everything else on the floor keeps today's looks. Nothing in `src/sim` changes.
+
+Where it is drawn (from the P1.19 review): the proving floor is not drawn by the Phaser scene. It is a plain 2D canvas painter, `src/view/proving.ts`, opened from `src/dev/proving.ts`. Bodies are boxes in steps with feet at the bottom centre, sized in `src/sim/provingFloor.ts` (Mara 0.85 by 1.95, the guard 0.85 by 1.6); close zoom is 30.75 px a step; places come from `sample()` in `src/sim/proving.ts` on every frame. Keep to `src/view/proving.ts` and assets. The light layer is therefore a canvas layer here, a second canvas laid over with a multiply blend; whether it later moves to the Phaser scene is a question for when the proving floor does.
 
 Out of scope: sight and fog (the layer must leave room for seen, remembered and unseen, but this stage lights by lamps only); other enemy kinds, bosses, other body types; fights, gear shown on the figure; the old floor; the player's screen; sound.
 
