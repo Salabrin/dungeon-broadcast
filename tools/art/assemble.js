@@ -27,10 +27,13 @@ function drawDummy(c) {
   }
 }
 
-// Atlas cells are in paint order. Both the check and the player use this blit.
-function assemble(c, atlas, pose) {
+// In the extended bind pose the coat overlaps the shoulder. Once folded,
+// the near arm swings in front of the coat.
+function assemble(c, atlas, pose, folded=false) {
   const s=frame.side;
-  bones.forEach(({name,x,y},i)=>{
+  const order=folded?[...bones].sort((a,b)=>Number(['sleeve','glove'].includes(a.name))-Number(['sleeve','glove'].includes(b.name))):bones;
+  order.forEach(bone=>{
+    const {name,x,y}=bone,i=bones.indexOf(bone);
     const [u,v,a]=pose[name];
     c.save();
     c.translate(u,v); c.rotate(a);

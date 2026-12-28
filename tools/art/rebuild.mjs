@@ -8,7 +8,7 @@ const layout=JSON.parse(readFileSync(path('layout.json')));
 const browser=await launch();
 try {
   const page=await browser.newPage();
-  for(const file of ['../../art/proving/people','assemble','cut','fit','motion','palette','poses'])
+  for(const file of ['../../art/proving/people','assemble','cut','fit','motion','palette','poses','sheet'])
     await page.addScriptTag({path:fileURLToPath(new URL(file+'.js',import.meta.url))});
   const guide=await page.evaluate(()=>{
     const c=surface(frame.side*2,frame.side*2);
@@ -16,7 +16,7 @@ try {
     return c.canvas.toDataURL().split(',')[1];
   });
   const outputs={mannequin:guide};
-  for(const id of ['mara']){
+  for(const id of ['mara','goblin']){
     const data=readFileSync(path('source/'+id+'.png')).toString('base64');
     const result=await page.evaluate(async({data,guide,layout})=>{
       async function decode(base64){
@@ -43,6 +43,12 @@ try {
     console.log(id,result.registration,result.check);
     outputs[id]=result.png;
   }
+  Object.assign(outputs,await page.evaluate(async data=>{
+    const image=new Image();
+    image.src='data:image/png;base64,'+data;
+    await image.decode();
+    return dressing(image);
+  },readFileSync(path('source/barracks.png')).toString('base64')));
   mkdirSync(path('built'),{recursive:true});
   for(const [name,png] of Object.entries(outputs))
     writeFileSync(path('built/'+name+'.png'),Buffer.from(png,'base64'));

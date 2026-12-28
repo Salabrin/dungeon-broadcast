@@ -1,4 +1,7 @@
-import {drawParts2d,heroParts,foeParts,type Part} from './looks';
+import {drawParts2d,foeParts,type Part} from './looks';
+import layout from '../../art/proving/layout.json';
+import mara from '../../art/proving/built/mara.png';
+import goblin from '../../art/proving/built/goblin.png';
 import {closedContainer} from './roomArt';
 import {floorIcon} from '../ui/floorArt';
 import {provingText as text} from '../ui/strings';
@@ -8,8 +11,29 @@ import {RULES} from '../sim/rules';
 
 type Context=CanvasRenderingContext2D;
 const colours={entry:'#313849',exit:'#313849',barracks:'#44343a',hall:'#33354a',warrens:'#213b42',boss:'#282d3d'};
-const hero=heroParts({head:null,body:'boilersuit',hands:null,weapon:null,neck:null,belt:null,
-  legs:null,feet:null,shield:null,ring1:null,ring2:null});
+function picture(src:string){
+  const image=new Image();
+  image.src=src;
+  return image;
+}
+const people={mara:picture(mara),armour:picture(goblin)};
+
+function person(ctx:Context,strip:HTMLImageElement,b:Body,p:Point,s:State){
+  if(!strip.naturalWidth)return;
+  const {width,height,columns,walk,idle,stride}=layout;
+  const moving=b.motion.some(m=>m.until>s.carry/RULES.step);
+  // A planted foot moves back one stride in image space per world stride.
+  // Sample the actual path, including on pause, without a second game clock.
+  const distance=p.x*b.face+(b.x===b.before.x?p.y:0);
+  const phase=moving?distance*2*width/(b.w*stride):(s.ticks*RULES.step+s.carry)/2;
+  const i=(moving?idle:0)+Math.floor((phase-Math.floor(phase))*(moving?walk:idle));
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  ctx.scale(b.face,1);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(strip,i%columns*width,Math.floor(i/columns)*height,width,height,-b.w/2,-b.h,b.w,b.h);
+  ctx.restore();
+}
 
 // Fit the existing ink exactly inside the physical rectangle, including
 // the rat's tail and the bat's airborne origin.
@@ -24,10 +48,11 @@ function extent(parts:Part[]){
   return {parts,mid:(left+right)/2,bottom,w:right-left,h:bottom-top};
 }
 const figures=new Map<string,ReturnType<typeof extent>>();
-function figure(ctx:Context,b:Body,p:Point){
+function figure(ctx:Context,b:Body,p:Point,s:State){
+  if(b.look==='mara'||b.look==='armour')return person(ctx,people[b.look],b,p,s);
   let ink=figures.get(b.look);
   if(!ink){
-    ink=extent(b.look==='mara'?hero:foeParts(b.look));
+    ink=extent(foeParts(b.look));
     figures.set(b.look,ink);
   }
   ctx.save();
@@ -105,7 +130,7 @@ export function painter(canvas:HTMLCanvasElement){
         stroke(ctx,'#c2b69e',.14,chain.x,chain.y,pos.x,pos.y-2);
         ctx.setLineDash([]);
       }
-      figure(ctx,b,pos);
+      figure(ctx,b,pos,s);
     }
     // Keep names readable when the entire floor fits in the window.
     if(z<12){
