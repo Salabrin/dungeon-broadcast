@@ -6,6 +6,8 @@ Taken from main at 0595752. The raw list of what exists is in the project's file
 
 ## 1. Pillars
 
+**Adopted by Gilad on 2026-12-28 ("Adopt all four").**
+
 Four sentences that every later choice is tested against. The first three come from what he has already said; the fourth is the one the top bar was missing.
 
 1. **The map is the show.** She is what he came to watch. The frame around the map shrinks before the map does, and nothing covers her unless he asked for it.
