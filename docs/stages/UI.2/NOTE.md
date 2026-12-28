@@ -1,6 +1,6 @@
 # UI.2: The gift opening
 
-For a new builder conversation. Branch `stage/ui.2-gift-opening`, cut from `main`.
+For a new builder conversation. Branch `stage/ui.2-gift-opening`, cut from `origin/claude/project-thread-1jsd9k` (main at `96f93e4` plus this brief and its research).
 
 ## Fun question
 
