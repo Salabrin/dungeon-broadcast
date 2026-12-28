@@ -10,7 +10,7 @@ On one floor built from areas with a purpose, does moving feel like bodies in a 
 
 Play notes of 2026-12-28 ([PLAY-1](../P1.18/PLAY-1.md)): "Movement isn't smooth. Feels like there's a lot of stuttering and teleporting"; "when you walk into a room you get teleported inside instead of walking through the door"; "I don't want node based, stilted movement, stacking items and enemies, etc. I want physical behavior." On scale and construction ([DECISIONS](../../DECISIONS.md), same day): "imagine chambers, not rooms"; "mix and match": barracks with "a bunch of smaller room", "bigger halls where clans live", "a boss room that has a size that corresponds to the boss and a gimmick". His picks: "Friends pass, foes block", and "One hand-built floor first". Research, the model and the mock: [RESEARCH-2026-12-28-space](../../reference/RESEARCH-2026-12-28-space.md).
 
-## Today, checked against the code on main
+## Today, checked against the code on main (the game at `ce090bb`)
 
 - A place is a room and a whole step: `hero.at`, `hero.step`, with `hero.stride` for the part of a step under way (`src/sim/positions.ts`, the walk in `tick()` in `src/sim/game.ts`). A room has one floor. Routes run from room to room (`distances` in `src/sim/geometry.ts`).
 - The rules move every `RULES.step` (0.1 s). The scene draws her where the last tick left her, so her drawn place changes ten times a second.
