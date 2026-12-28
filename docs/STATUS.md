@@ -29,13 +29,8 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-<<<<<<< HEAD
-- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is briefed for the builder. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
-- Art face lift: he picked the inked look with frame-built figures ([trials](stages/ART.0b/NOTE.md)). [ART.1](stages/ART.1/NOTE.md) is briefed and held until P1.19 is built. The player's screen has its own planning conversation.
-=======
 - Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is built on `stage/p1.19-proving-floor` and [reviewed](stages/P1.19/REVIEW.md); not played, not accepted. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
-- Two planning conversations are open in the project: the player's screen (UI/UX) and the art face lift.
->>>>>>> origin/main
+- Art face lift: he picked the inked look with frame-built figures ([trials](stages/ART.0b/NOTE.md)); [ART.1](stages/ART.1/NOTE.md) is briefed and held until he has played P1.19. The player's screen has its own planning conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
