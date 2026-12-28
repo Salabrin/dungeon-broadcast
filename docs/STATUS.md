@@ -29,12 +29,11 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 ## Next
 
 - The planner researches and proposes one model of space for notes 1 to 4 (free positions, bodies that do not overlap, sight by rays, room and floor scale). Its choices go to Gilad as cards before any stage is briefed.
-- Art face lift: [ART.0b](stages/ART.0b/NOTE.md) compares three whole figures on one frame with a low-resolution painted room. [Local trial](../art/trial2/room.html) ready for review. The player's screen has its own planning conversation.
+- Art face lift: he picked the inked look with frame-built figures ([trials](stages/ART.0b/NOTE.md)). [ART.1](stages/ART.1/NOTE.md) is briefed and held until P1.19 is built. The player's screen has its own planning conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- An art direction, after ART.0b ([mocks](https://claude.ai/artifact/QQ8z4EPZCi7mzHw4ueVfiH)).
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
 - The "+N" label on pack tiles.

@@ -35,6 +35,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 - 2026-12-28 ([ART.0b](stages/ART.0b/NOTE.md) only) — One profile and upright pole grip. Reject above 2% changed foreground pixels at rest. Reuse the same whole figures and room painting across both treatments.
 
+- 2026-12-28, his pick on the card "Pick the art direction now that both trials are in": "A. Inked, frame-built figures". Outlined flat art; figures generated whole and cut by one frame ([ART.0b](stages/ART.0b/NOTE.md)); the muted palette and quiet painted rooms of direction D are the model for backgrounds ([research](reference/RESEARCH-2026-12-28-art-directions.md)).
 - 2026-12-28 (art face lift, his words in [ART.0](stages/ART.0/NOTE.md)): all art is made with generative tools and code, no hand-drawing; pixel art is acceptable only in the manner of Sword & Sworcery, not plain pixel art; figures built from parts need one construction frame that works every time before that route is taken. No direction is chosen yet.
 - 2026-12-28 ([ART.0](stages/ART.0/NOTE.md) only) — Compare the same timed walk in both rooms, mirror the return and reuse generated frame sections where the pixel poses drift. No game art direction chosen.
 

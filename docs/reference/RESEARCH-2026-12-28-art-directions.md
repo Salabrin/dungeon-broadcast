@@ -40,7 +40,7 @@ For: most atmosphere; makes the most of engine lighting. Against: weakest far ou
 
 For a cutaway building managed from a distance, an outlined flat-shaded drawing over a dark back wall is the common answer (Oxygen Not Included, Fallout Shelter, This War of Mine; memory for the generalisation). Pixel art is the small-team standard for action seen close up; painted light for mood-led exploration with a near camera. Our camera pulls back to a whole floor.
 
-## Planner's recommendation (not decided)
+## Planner's first recommendation (before the trials)
 
 A, with real light laid over it and one thing borrowed from C: a soft warm glow around a lit lamp.
 
@@ -70,9 +70,31 @@ What went wrong in ART.0, and how games avoid it:
 
 The planner's proposed frame (not decided, to be proven in ART.0b): one skeleton per body type written once in code; generate the figure whole over that skeleton's mannequin, limbs clear of the body; cut by the skeleton's joints with fixed overlapping shapes; reassemble and compare with the original as an automatic pass or fail; draw the outline round the assembled figure, not round each part.
 
-## First facts on lighting in Phaser 4 (the deeper dive waits for his pick)
+## Decided
 
-From [Phaser's own note](https://phaser.io/news/2026/05/phaser-4-dynamic-lighting): "Call setLighting(true) on any game object and it responds to lights in your scene"; "A normal map is a special image you create alongside your sprite art"; "With self-shadows enabled, the engine simulates shadows cast by the features of your sprite's own texture"; and the cost: "enabling lighting changes the shader used to render an object, which breaks sprite batching", so "enable lighting only on the objects that actually need it". Not yet checked: the number of lights, the cost on a phone, and how light is blocked by walls.
+Gilad picked A on 2026-12-28 after both trials ([DECISIONS](../DECISIONS.md)). What follows is the planner's plan for carrying it out. It is a proposal until [ART.1](../stages/ART.1/NOTE.md) proves it in the running game.
+
+## Lighting for the inked look
+
+What the engine offers, from Phaser's own note and the skills shipped in `node_modules/phaser/skills/`: "Call setLighting(true) on any game object and it responds to lights in your scene"; "A normal map is a special image you create alongside your sprite art"; the cost, "enabling lighting changes the shader used to render an object, which breaks sprite batching", so "enable lighting only on the objects that actually need it" ([Phaser](https://phaser.io/news/2026/05/phaser-4-dynamic-lighting)). Lighting is "WebGL only". Version 4 also has filters (Glow, Blend, Mask, Blur), tint modes including MULTIPLY and SCREEN, and textures the game can draw into.
+
+Proposed: do not use per-object lighting. Flat art has no surface for a light to catch, a second image per sprite doubles what must be generated, and it is the costly path. Use one light layer instead, as the sketches and both trials did:
+
+- The world is drawn flat and fully bright.
+- One texture the size of the view is filled with the dark colour, and each lamp and the hero's sight cut soft-stepped shapes out of it. It is laid over the world with a multiply blend. One extra full-screen draw, whatever the number of sprites.
+- A lit lamp adds a small warm glow sprite on top (the one thing borrowed from direction C).
+- Sight has three states, from the space rework: seen is the world under the light layer; remembered is the room dressing only, dimmed and greyed, with no figures; unseen is solid rock. Eyes of an unseen-but-heard thing are a later question.
+- The outline of a jointed figure is drawn round the assembled figure, by drawing the figure into its own small texture and stamping its silhouette in ink behind it.
+
+Not checked, and for ART.1 to measure: frame time on a phone with the layer on and off; how the layer behaves at the far zoom; whether the silhouette stamp or the engine's Glow filter gives the cleaner line.
+
+## How assets get made and kept
+
+- Made by the builder's built-in image tool, never drawn by hand. Its terms: "you (a) retain your ownership rights in Input and (b) own the Output", with the caution that "output may not be unique and other users may receive similar output" ([OpenAI terms](https://openai.com/policies/row-terms-of-use/)). SpriteCook stays a fallback: its pricing page says commercial use is allowed "on every plan, including Free" ([pricing](https://www.spritecook.ai/pricing)). Bought packs are not planned.
+- Every kept picture is recorded in a `SOURCES.md` beside it: tool, date, the full prompt, attempts. No prompt names an existing game, studio or artist.
+- Sources are kept; everything the game loads is rebuilt from them by one script, the same way every time: trim, harden the edge, snap to the shared palette, and for figures cut by the frame. Nothing is edited by hand after generation.
+- A figure is accepted by two automatic checks (cutting loses nothing; the picture fits the mannequin) and then by eye at the far and the close zoom.
+- One skeleton per body type. People first; blobs need none; four-legged and winged things each need their own before any such creature is made.
 
 ## Assumptions
 
