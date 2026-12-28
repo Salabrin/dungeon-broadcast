@@ -29,8 +29,8 @@ Backquote opens the test strip. Proving floor: press a floor, stair or ladder; H
 
 ## Next
 
-- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. Next on the proving floor: P1.20, what she sees (being briefed, with his [three notes](stages/P1.19/PLAY-1.md)), then enemies that see, fights, the rest of the game, a generator of areas.
-- The player's screen: UI.1 is on main; UI.2 (alerts that take him there) is next ([rules and stages](reference/SCREEN-RULES.md)). Art: [ART.1](stages/ART.1/NOTE.md) is released.
+- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. Next on the proving floor: [P1.20](stages/P1.20/NOTE.md), what she sees, is briefed for the builder (his [three notes](stages/P1.19/PLAY-1.md) placed); then enemies that see, fights, the rest of the game, a generator of areas.
+- The player's screen: UI.1 is on main; UI.2 (alerts that take him there) is next ([rules and stages](reference/SCREEN-RULES.md)). Art: its own conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
