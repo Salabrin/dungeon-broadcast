@@ -108,3 +108,9 @@ A model to propose (nothing here is decided):
 The mock has a fourth layout, **a floor of areas** (244 steps end to end, 90 seconds on foot, 36 enemies): barracks of 15 small rooms on three storeys with a watch walking the middle one; a clan hall of 70 steps by 4 storeys with tiers, tents and a bridge under the roof; warrens under both; a boss chamber of 90 steps by 7 storeys for a brute 5 bodies wide on a chain that reaches 20 steps, with two ledges, an arena below them and a gallery that goes round. The area names are drawn in the two wider views. It is one row of areas; a real plan would spread in both directions. Checked with `t6.cjs`: every area is reached on foot, the brute never passes the end of its chain, no frame over 17 ms, no console errors; two standing bodies overlapped in 7 of 4155 frames (enemies between two route requests).
 
 How to start building, put to him as a card: one floor built by hand first (recommended: movement, bodies, surfaces and sight are proven on a fixed floor of areas before the generator learns to make them); the generator first; or free movement on today's floors first.
+
+## Correction on heights (2026-12-28, 2:55 AM)
+
+Where this note and the first versions of the mock say "storey", the mock's unit was 2.7 steps. That is half of a storey in today's game, which is 5.4 steps (166 px at 30.75 px a step; Mara is drawn about 0.85 steps wide and 1.95 tall). So the mock first drew today's rooms half as tall as they are. The mock now draws them at 12 by 5.4 steps and gives every size in steps: the hall 46 by 8, the chamber 200 by 30, the clan hall 70 by 11, the boss chamber 90 by 19. The planner's error; his judgements were made by eye against the figures, which were drawn to scale throughout.
+
+His pick on how to start, the same night: "One hand-built floor first". The first stage is [P1.19](../stages/P1.19/NOTE.md).
