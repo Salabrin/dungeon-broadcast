@@ -157,6 +157,9 @@ export class FloorScene extends Phaser.Scene {
     this.actors = this.add.graphics().setDepth(5);
     this.fitCamera('initial');
     this.scale.on('resize', () => this.fitCamera());
+    const margins=new ResizeObserver(()=>this.fitCamera());
+    for(const id of ['side','strip']) margins.observe(document.getElementById(id)!);
+    this.events.once('shutdown',()=>margins.disconnect());
 
     this.controls=createRoomInput(this.map,{
       hero:()=>this.heroPoint(this.host.state()),
@@ -251,7 +254,10 @@ export class FloorScene extends Phaser.Scene {
     const height = free ? worldH+cam.displayHeight : Math.max(worldH + 2 * MARGIN, cam.displayHeight);
     this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
     this.stoneOrigin='';
-    cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height);
+    // The bottom row must still be reachable behind the floating card.
+    // Use its measured footprint, independent of the floor's room sizes.
+    const inset=free?0:Math.max(0,(cam.height-document.getElementById('side')!.getBoundingClientRect().top)/cam.zoom-MARGIN);
+    cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height+inset);
   }
 
   /** Canvas coordinates for capture tools to click a known room in the current camera. */

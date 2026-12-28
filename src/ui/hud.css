@@ -80,7 +80,6 @@ button{font-family:inherit;color:inherit;font-size:13px}
 .exhaustion-badge{display:inline-block;vertical-align:middle;width:22px;height:22px;cursor:help}
 .exhaustion-badge[hidden]{display:none}
 .exhaustion-badge svg{width:100%;height:100%}
-.name .exhaustion-badge{margin-left:6px}
 .map-badge{position:absolute;transform:translate(-50%,-100%);z-index:6}
 @media (any-pointer:coarse){.map-badge{pointer-events:none}}
 h3{margin:6px 0 0;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -187,12 +186,12 @@ h3{margin:6px 0 0;font-size:12px;font-weight:500;letter-spacing:.08em;text-trans
   #actions{flex-direction:column;align-items:stretch}
   #actions button,#stop{padding-inline:6px}
   #doing{font-size:16px}
-  #mark{min-width:40px;padding:0 3px}
+  #mark{min-height:40px;min-width:40px;padding:0 3px}
   #strip{padding-left:46px;gap:3px}
   .testing,#dev-tools{gap:3px;flex-wrap:wrap}
   #strip button{font-size:12px;padding-inline:5px}
   #strip strong,#floor-seed{font-size:11px}
   #build{max-width:calc(100vw - 56px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-  .app:not(:has(#strip:not([hidden]))) #side{left:46px}
+  .app:has(#strip[hidden]) #side{left:46px}
   .door-choices button{min-width:40px}
 }
