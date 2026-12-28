@@ -25,3 +25,12 @@ Built, not accepted. Play link build stamp: `62891cb (2026-12-28 15:01 UTC)`.
 ## Not checked
 
 The full `npm run shot` (the builder reports the three gift suites), `npm run floors`, and the feel of the timing, which only playing shows.
+
+## FIX-1, reviewed 2026-12-28 at `478bbad`
+
+Play link build stamp: `478bbad (2026-12-28 16:01 UTC)`.
+
+- `npm run build`: pass. `npm test`: 588 of 588. `SHOT_SUITE=ui2-opening`: pass. Bot and floors not rerun by the planner; the builder reports both identical to `62891cb`.
+- Rules diff read: `giveDevGift` in `src/sim/gifts.ts` places a real crate through the same `placeCrate` as an award, picks its item by cycling the real tier's items, and draws from no stream. Desk crates carry no cause, so no "why" line and no meter movement.
+- Pictures read at 1440 and 390: the Gift group (the switch, then five buttons in tier colours) sits at the end of the strip; on the phone it wraps to its own row and Mara's card moves up clear of it; an epic crate stands at her feet after a press.
+- Review findings 1 and 2 are covered by the builder's new capture checks ("her pack" on both lines, legendary rays from the breath); not looked at separately by the planner.
