@@ -89,7 +89,7 @@ Tiers: **Always** (on screen at rest), **In its moment** (appears when it applie
 
 **What this does to the top bar:** of its sixteen parts, two stay as small readouts (floor, rooms cleared), four move onto Mara or the place (Pack, Pickaxe, Camp, Find Mara), one goes behind a click (time), and nine leave the player's screen for the testing and dev layers (Pause and the three speeds, New floor, Dev, Fog, Free camera, Whole floor), fewer if he keeps Pause or the speeds. Whether a "top bar" remains at all is a layout question for step 5.
 
-## His three choices (sent as cards)
+## His three choices (answered 2026-12-28: "Adopt all four", "Pause only", "One switch, one strip")
 
 1. Whether these four pillars are the pillars.
 2. Whether the real game has Pause and speed buttons. Recommended: Pause for the player, speeds as a testing aid. Colony games give the player pause and three speeds (Oxygen Not Included, RimWorld: from memory, to be checked with pictures in step 4), but there time is the player's tool for building. Here his rule is that crossing a floor "should take time", and idle games usually sell speed as a reward. A speed the player can press freely gives that away.
