@@ -1,5 +1,11 @@
 # ART.0b · source ledger
 
+Open [room.html](room.html) directly in Chrome. From the repository root with Node 24, the locked packages (`npm ci`) and Chrome installed, rebuild everything in [built](built/) with **`node art/trial2/process.mjs`**. Set `CHROME` to the executable path if it is outside the Windows or Linux defaults in [browser.mjs](browser.mjs). No network or generator is used in the build. The five PNGs in [source](source/) are unchanged copies.
+
+The [frame](frame.js) supplies the mannequin, pivots, lengths from endpoints, circular overlaps, drawing order and threshold. [Cutting](cut.js) uses a white paper key, propagates interior colour to the edge, partitions a 512 square by the joints and clips each region to its finite bone capsule. Hidden sleeve, thigh and grip pixels come from adjacent source samples. The [check](process.mjs) compares the reassembled atlas with the keyed original before ink, then deliberately displaces the head to test rejection. [Reduction](reduce.js) uses the same head, torso and tool windows for everybody. D draws only the links and feet from code. The room painting supplies both backgrounds. See the [trial note](../../docs/stages/ART.0b/NOTE.md) for differences and limitations.
+
+## Generation
+
 Generated 2026-12-28 with OpenAI’s built-in Codex `image_gen.imagegen`. The tool did not report a model ID or version. Transparency off throughout. No paint edits. Times are wall seconds per call including queue time (both guard calls submitted together). One call per entry, attempt 1 kept in each case. The complete submitted prompts follow.
 
 ## [mara.png](source/mara.png) · 20 s

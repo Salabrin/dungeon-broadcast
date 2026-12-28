@@ -29,7 +29,7 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 ## Next
 
 - The planner researches and proposes one model of space for notes 1 to 4 (free positions, bodies that do not overlap, sight by rays, room and floor scale). Its choices go to Gilad as cards before any stage is briefed.
-- Art face lift: [ART.0](stages/ART.0/NOTE.md) showed generated objects hold together and figures built from parts do not; [ART.0b](stages/ART.0b/NOTE.md) is briefed. The player's screen has its own planning conversation.
+- Art face lift: [ART.0b](stages/ART.0b/NOTE.md) compares three whole figures on one frame with a low-resolution painted room. [Local trial](../art/trial2/room.html) ready for review. The player's screen has its own planning conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
