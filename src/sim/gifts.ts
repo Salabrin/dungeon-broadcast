@@ -28,13 +28,31 @@ export const threshold = (base:number, percent:number) => Math.ceil(base*(100+pe
 export function tierAt(count:number, steps=0) {
   return giftTiers[Math.min(giftTiers.length-1,G.tierBounds.filter(n=>count>=n).length+steps)]!;
 }
+function itemsFor(s:GameState,tier:GiftTier) {
+  return Object.values(catalogOf(s).items).filter(i=>i.giftTier===tier);
+}
+function placeCrate(s:GameState,tier:GiftTier,realTier:GiftTier,def:string,cause?:GiftCause) {
+  const crates=s.gifts.crates;
+  crates.push({id:crates.length,room:s.hero.at,step:s.hero.step,tier,realTier,def,
+    ...(cause?{cause}:{}),pending:s.act.type==='fight',opened:false});
+}
+
+// Desk only. Cycle through each real tier without using any of the game's streams.
+// No viewer cause means no meter fill, history entry or invented reason.
+export function giveDevGift(s:GameState,tier:GiftTier,better:boolean) {
+  const realTier=better ? giftTiers[giftTiers.indexOf(tier)+1]??tier : tier;
+  const choices=itemsFor(s,realTier);
+  const given=s.gifts.crates.filter(c=>!c.cause && c.realTier===realTier).length;
+  placeCrate(s,tier,realTier,choices[given%choices.length]!.id);
+}
+
 function earn(s:GameState,steps:number,base:number,mark?:number) {
   const g=s.gifts, tier=tierAt(s.viewers.count,steps);
   const upgrade=chance(g.upgradeRng,G.upgradeChance);
   const realTier=upgrade ? tierAt(s.viewers.count,steps+1) : tier;
-  const def=pick(g.rng,Object.values(catalogOf(s).items).filter(i=>i.giftTier===realTier)).id;
+  const def=pick(g.rng,itemsFor(s,realTier)).id;
   const cause:GiftCause={base,viewers:s.viewers.count,change:s.viewers.changes.length,...(mark===undefined?{}:{mark})};
-  g.crates.push({step:s.hero.step,cause,id:g.crates.length,room:s.hero.at,tier,realTier,def,pending:s.act.type==='fight',opened:false});
+  placeCrate(s,tier,realTier,def,cause);
 }
 export function releaseCrates(s:GameState) {
   for (const crate of s.gifts.crates) crate.pending=false;
