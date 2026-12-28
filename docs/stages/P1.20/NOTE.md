@@ -1,6 +1,6 @@
 # P1.20: What she sees (sight on the proving floor)
 
-For a NEW builder conversation. Branch `stage/p1.20-sight`, cut from `main`. P0 to P1.19 and UI.1 are on main.
+For a NEW builder conversation. Branch `stage/p1.20-sight`, cut from `main`. P0 to P1.19, UI.1 and UI.2 are on main.
 
 ## Fun question
 
