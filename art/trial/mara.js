@@ -12,7 +12,7 @@ function puppet(ctx, sprites, phase, walking, seconds) {
   }
   const stride = walking ? Math.cos(phase) : 0;
   const breath = Math.sin(seconds*3);
-  const hip = -49 + (walking ? 2*Math.cos(phase*2) : breath*0.6);
+  const hip = -51 + (walking ? 1.6*Math.cos(phase*2) : breath*0.6);
   // Thigh and shin reach a target ankle. The planted foot moves backwards
   // at the speed of the root while the other clears the floor.
   function leg(side) {
@@ -36,11 +36,14 @@ function puppet(ctx, sprites, phase, walking, seconds) {
   part('pack',-12,y+7,0.91,0.2,0.08+sway*0.05);
   part('coat',0,y,0.5,0.08,0.065+sway*0.025);
   part('head',3,y+1,0.57,0.96,0.02+sway*0.04);
-  const angle=0.31-0.27*stride;
+  const angle=0.48-0.23*stride;
   const ex=1+19*Math.sin(angle), ey=y+10+19*Math.cos(angle);
   const bend=-0.17+0.09*sway;
   const handX=ex+18.5*Math.cos(bend), handY=ey+18.5*Math.sin(bend);
   part('sleeve',1,y+10,0.5,0.22,-angle);
-  part('staff',handX,handY,0.5,1+(handY+2)/128,walking ? 0.06*stride : 0);
+  // Lift the tip on the recovery. During contact it tilts back as the
+  // body passes, rather than dragging the tip forward with the hand.
+  const lift = walking ? 6*(1-Math.cos(phase)) : 0;
+  part('staff',handX,handY,0.5,1+(handY+2+lift)/128,walking ? 0.055+0.10*sway : 0);
   part('hand',ex,ey,0.12,0.5,bend);
 }

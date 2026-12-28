@@ -23,12 +23,13 @@ const sheets = {
     ['slime',0,0,625,620,225,135], ['goblin',625,0,1254,620,243,324],
     ['door',0,620,625,1254,114,321], ['crate',625,620,1254,1254,171,171]
   ],
-  'b-stride': [['walk3',1024,0,1536,512,31,40]],
+  // The alternate stride is processed after walk1 for registration.
   'b-mara': [
     ['walk1',0,0,510,512,28,40], ['walk2',510,0,1024,512,23,40],
     ['walk4',0,512,510,1024,23,40],
     ['idle1',510,512,1024,1024,23,40], ['idle2',1024,512,1536,1024,23,39]
   ],
+  'b-stride': [['walk3',1024,0,1536,512,31,40]],
   'a-mara': [
     ['head', 0,0,420,510, 150,114], ['coat', 420,0,770,510, 105,174],
     ['sleeve', 770,0,1110,510, 44,84], ['hand', 1110,0,1536,470, 78,36],
@@ -94,7 +95,28 @@ async function processSheet({data, cells, dir}) {
     const width=w+2*line, height=h+2*line;
     const out = layer(width,height).getContext('2d');
     out.imageSmoothingQuality = 'high';
+    // Sample cluster interiors instead of blending neighbouring colours.
+    if (dir==='b' && !wall) out.imageSmoothingEnabled=false;
     out.drawImage(src.canvas,l,t,r-l+1,b-t+1,line,line,w,h);
+    // Register the same generated head in the passing poses. Otherwise
+    // the eye blinks out on every other step at this resolution.
+    if (name==='walk1') window.contact=out.getImageData(0,0,width,height);
+    if (name==='walk2' || name==='walk4') {
+      out.clearRect(0,0,width,16);
+      out.putImageData(window.contact,-2,0,0,0,30,16);
+    }
+    // The second generation moved the arm to the opposite side of the
+    // staff. Reuse frame one's upper body and shaft down to the boot,
+    // registered at the belt. Keep the new coat hem, stride and feet.
+    if (name==='walk3') {
+      out.clearRect(0,0,width,24);
+      out.putImageData(window.contact,3,0,0,0,30,24);
+      out.clearRect(25,24,8,10);
+      out.putImageData(window.contact,3,0,22,24,8,10);
+      // The rear boot lands lower in this pose. Carry the last three
+      // shaft samples down to meet it.
+      out.putImageData(window.contact,3,3,23,31,3,3);
+    }
     const scaled = out.getImageData(0,0,width,height).data;
     const result = out.createImageData(width,height);
     // Disk dilation of the hardened alpha, then the original fill on top.

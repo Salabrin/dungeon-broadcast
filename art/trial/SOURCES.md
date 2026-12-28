@@ -4,6 +4,12 @@ Every source below was generated on 2026-12-28 with OpenAI’s built-in `image_g
 
 From the repository root with the locked dependencies installed (`npm ci`, Node 24) and Chrome available, run `node art/trial/process.mjs`. Set `CHROME` to the executable if outside the usual Windows or Linux location. The script uses the existing Puppeteer dependency, reads PAL from the mock and writes [A](a/) and [B](b/), including an eye highlight extracted from each guard. Open [room.html](room.html) directly. The PNGs are already built.
 
+### Processing notes
+
+The wall fills its tile, so it has no outer stroke. A uses seven source pixels of ink at triple resolution for figures and four for furniture. B uses one grid pixel. Both cut alpha below 225 before scaling, harden at 128 after scaling and snap to the mock palette, with colour ranges for the guard and slime. The source sheets include the unused margins and partial transparency. The original cutout sheet has a conspicuous pale matte if viewed without processing.
+
+B uses nearest samples for the foreground. The first contact supplies the head for both passing frames. The corrected contact uses that same first frame down to the belt and reuses its staff, combined with the second sheet's new lower body. The two idle frames come directly from the first sheet. These are deterministic sheet crops and composites in the processor. No hand-painted pixels. The room uses the original sketch's dressing, with the six generated subjects replacing their sketch equivalents.
+
 ## A · Mara · eight parts
 
 Kept [a-mara.png](source/a-mara.png). Attempt 1 of 1. 00:12:41–00:13:08 UTC (27 s). Transparency on. No image input.
