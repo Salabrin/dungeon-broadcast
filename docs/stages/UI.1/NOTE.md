@@ -65,7 +65,7 @@ Moved capture assertions and inputs:
 
 Known wrong: Repeated damage and missed hunches each leave a red row. They can crowd out older alerts until dismissed. Floating controls can cover scenery and items away from Mara, requiring a pan. Reload clears history and dismissals, rebuilding live breach warnings. Ranking, return summary, other alert actions, player zoom controls and the full touch pass remain for UI.2–4.
 
-Verdict: not played yet
+Verdict: accepted by Gilad on 2026-12-28 (his pick "Accepted" after playing `3346895`, with fix round 1).
 
 ## FIX-1
 

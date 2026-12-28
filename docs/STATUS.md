@@ -6,18 +6,17 @@ Updated 2026-12-28. One screen. Replace lines; do not append history.
 
 **P0 to P1.18 are accepted and on main** (P1.2 was replaced by P1.7). Gilad accepted P1.6 to P1.18 together on 2026-12-28 after playing, as the base for his six [play notes](stages/P1.18/PLAY-1.md): smooth, physical movement with nothing stacking; line of sight as a cone; much bigger rooms and floors with more room types; a redesign of the player's screen; an art face lift. The last stage, [P1.18](stages/P1.18/NOTE.md), a watch tool for him, is [reviewed](stages/P1.18/REVIEW.md).
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently main's game, footer stamp `ce090bb (2026-12-27 23:09 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (shows [UI.1](stages/UI.1/NOTE.md), the new frame, accepted 2026-12-28 and not yet on main: footer `3346895 (2026-12-28 09:43 UTC)`; main's game is `ce090bb`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
-[UI.1](stages/UI.1/NOTE.md) is on `stage/ui.1-frame` for review. The shared link still shows main. On the branch, try pressing Mara's room, stopping a search and opening Menu. Backquote shows TESTING and DEV.
-
-## What to try (for Gilad, on the shared link)
+## What to try (for Gilad)
 
 The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees the camera, arrows or W A S D pan. With a pickaxe: P, press a step of a floor. Dev (or backquote): Room types, Budgets, an enemy's sheet.
 
 ## Known wrong
 
 - His six play notes above come first: movement teleports and stutters, things stack, a room is seen whole or not at all, rooms are cramped, the top bar overflows, the art is code drawn.
+- P1.19 ([review](stages/P1.19/REVIEW.md)): she goes a long way round a walking file instead of waiting; only the layout keeps two enemies off one spot.
 - P1.18 ([review](stages/P1.18/REVIEW.md)): space after pressing Fog with the mouse switches it again; a new floor keeps a freed camera's old view.
 - P1.17 ([review](stages/P1.17/REVIEW.md)): harder; up to five groups can meet in a room.
 - P1.15 ([review](stages/P1.15/REVIEW.md)): a shaft's foot costs no steps; the start room often hides something.
@@ -30,13 +29,14 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). Four choices are with Gilad as cards (passing, her sight, room size, order); no stage is briefed before he answers.
-- Review the player's frame and republish after review. The art face lift awaits his go.
+- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is built on `stage/p1.19-proving-floor` and [reviewed](stages/P1.19/REVIEW.md); not accepted. He plays it on its own link, https://claude.ai/artifact/HxUQiDPYhjSbFUQgkCSAj2 (footer `1acc3d8 (2026-12-28 08:20 UTC)`, slug `89510466-3a73-44a1-bb0d-45addd0c3b81`): press Proving floor. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
+- The player's screen: UI.1 is accepted and waits to be merged to main with the space work; UI.2 (alerts that take him there) is next ([rules and stages](reference/SCREEN-RULES.md)). Art: its own conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- His verdict on the frame after playing, and his go on art.
+- His verdict on P1.19 after playing.
+- Which other kinds of area he pictures beyond barracks, clan halls and boss rooms.
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
 - The "+N" label on pack tiles.
