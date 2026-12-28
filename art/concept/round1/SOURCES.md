@@ -36,7 +36,7 @@ One very rough colour key on a completely plain, smooth, solid mid-grey ground (
 
 ## [a3-ink.png](source/a3-ink.png)
 
-Kept for the recoil at top middle. It opens a window between face and light. Rejected both lower left and lower middle for the colour study because the head, pole or braid joins are confused.
+Superseded after the top middle recoil was used for colour. It opens a window between face and light. At lower left and lower middle the head, pole and braid joins are confused.
 
 ```text
 Rough character designer's black thumbnail sheet. Landscape 3:2 white page. Exactly SIX separate SOLID BLACK silhouettes, three columns and two rows, generous clean white gutters. One complete person with all her props per cell. The SAME adult woman in six radically different full-body side or three-quarter stances. Pure filled black including face, clothes, hair and tools. Read only by outer contour and negative spaces between limbs or equipment. Fast bold brush, funny, graphic caricature anatomy, legible even as a tiny smudge. No ground, shadows, lighting effects, outlines, internal decoration, labels, lettering, numbers, panels, scenery or extras. No armour. Keep every foot and prop inside the page. The lantern bearer. An impossibly lanky, stooped, heron-like woman with a long curved bare neck, a high bald domed head, long hooked nose and a single very long trailing braid. Drowned in a vast high-collared bell coat, tall flared triangular sweep to the floor, two matchstick ankles with tiny pointed feet. One enormous angular hand emerges to carry a tall, skinny shepherd-hook pole with a large SQUARE lantern hanging from it, well out in front with clear white air all around the box. The pole is taller than her head. Try peering forward suspiciously, pulling back appalled, taking a long low stride, stooping, lifting the light, waiting regally. Keep the distinctive bent neck.
@@ -68,7 +68,7 @@ One very rough colour key on a completely plain, smooth, solid mid-grey ground (
 
 ## [a5-ink.png](source/a5-ink.png)
 
-Kept. Top left puts clean air between her arms, tuft and legs. The lower left is almost a repeat. The bent stretch loses her tiny torso.
+Superseded after the top left stride was used for colour. Top left puts clean air between her arms, tuft and legs. Top middle has an extra arm and lower left repeats the stride.
 
 ```text
 Rough character designer's black thumbnail sheet. Landscape 3:2 white page. Exactly SIX separate SOLID BLACK silhouettes, three columns and two rows, generous clean white gutters. One complete person with all her props per cell. The SAME adult woman in six radically different full-body side or three-quarter stances. Pure filled black including face, clothes, hair and tools. Read only by outer contour and negative spaces between limbs or equipment. Fast bold brush, funny, graphic caricature anatomy, legible even as a tiny smudge. No ground, shadows, lighting effects, outlines, internal decoration, labels, lettering, numbers, panels, scenery or extras. No armour. Keep every foot and prop inside the page. The runner. A whippy human road-runner caricature, tiny wedge face with a racing jaw. Two absurdly LONG angular spring legs make up FOUR FIFTHS of her entire height, with knobbly high knees, thick scythe calves, skinny ankles, long sharp slippers. A comically SHORT bean torso in a fitted track suit. Single enormous solid swept tuft of hair that sticks UP then bends sharply back like a waving rectangular flag, a clear bold shape taller than the head in every pose. Nose forward. Sprinting airborne, screeching halt, on tiptoe, taking a huge stride, stretching, high-knee run. Keep those elastic legs and tuft well separated from the arms. No gear.
@@ -128,4 +128,76 @@ Rejected. A second sentry appeared between the ladder and the table. Retained he
 
 ```text
 Single wide landscape 3:2 image, a very ROUGH thumbnail for a lighting and style exploration. Straight SIDE ELEVATION cutaway into an underground guard barracks. Front wall gone, look square-on, both whole storeys visible at once edge to edge, no isometric or overhead view. Upstairs is the sleeping loft with stacked bunks at left and right. One rung ladder just to left of centre connects both floors through a hatch. Downstairs a mess table right of centre, a rack of pole weapons at the left end and another at the far right, one small lone caricature guard for scale, ONE hanging lamp over the table. No other people. Dark stone frames it. Group the details at the light, let at least half of the image fall into real darkness. Depth, soft light and weight. Very loose early sketch with big economical marks, deliberately unresolved areas, no fine detail. No letters, text, borders or interface. An oil pastel study on coarse dark brown board. Massive, blunt, rounded, toy-like volumes, dramatic foreshortening of thickness only, each stroke as wide as a pillow. Sculpt the dungeon out of stacked enormous ochre salt blocks with bulging corners. Big rubbed patches of terracotta, near black chocolate purple and mustard. Soft warm bounced light, gritty wax scuffs, no outlines, absolutely no little masonry lines. One bright slanting wedge of hot afternoon sunlight from a slit high at the far RIGHT of the loft hits a red check blanket and sprays crumbs of gold down the side of a monumental fat support pillar. The lamp downstairs is unlit. One small square sentry on the loft tries to tuck in the enormous blanket. Beneath, spare blocky furniture and a few fork shadows emerge from the darkness. A quick experiment with mass, resting weight and grain.
+```
+
+## [b4-v2.png](source/b4-v2.png)
+
+Reference image [b4.png](source/b4.png). Kept. The corrected pastel has a single upstairs guard. The warm diagonal, bulky blocks and texture survive. The entire bottom floor feels safe.
+
+```text
+Use the attached rough oil pastel sketch as the edit target. Remove only the extra short standing guard downstairs between the ladder and the table. Leave that spot empty with the same dark brown wall and floor there. There must be exactly ONE person in this whole picture, the little guard upstairs holding the blanket. Preserve the entire two-storey side-on cutaway composition, the golden ray across the red checked blanket, unlit hanging lamp, weapons on both racks, ladder, bunks, the table, all the warm blocky volumes and the gritty loose pastel strokes. Do not refine the sketch. Keep the same wide 3:2 framing, no lettering.
+```
+
+## [b5.png](source/b5.png)
+
+Kept. The tiny hot grille and reflection work against the cold wash. Some of the smallest frost marks and both pairs of socks disappear at reduced size.
+
+```text
+Single wide landscape 3:2 image, a very ROUGH thumbnail for a lighting and style exploration. Straight SIDE ELEVATION cutaway into an underground guard barracks. Front wall gone, look square-on, both whole storeys visible at once edge to edge, no isometric or overhead view. Upstairs is the sleeping loft with stacked bunks at left and right. One rung ladder just to left of centre connects both floors through a hatch. Downstairs a mess table right of centre, a rack of pole weapons at the left end and another at the far right, one small lone caricature guard for scale, ONE hanging lamp over the table. No other people. Dark stone frames it. Group the details at the light, let at least half of the image fall into real darkness. Depth, soft light and weight. Very loose early sketch with big economical marks, deliberately unresolved areas, no fine detail. No letters, text, borders or interface. An icebox with one scarlet coal stove. Thin graphite scratching over wet-on-wet Prussian blue watercolour, salt crystals, tide marks, sharp flicks of white chalk on unfriendly icicles. Cold empty air upstairs, beds carved into deep cracks of the ice, damp socks frozen stiff standing up. A tiny fat shivering guard wrapped like a dumpling thaws his feet against a small round belly stove on the lower RIGHT beside the table. A single intense vermilion crimson fire glows through the stove grille, its bright red light smeared along the frozen floor underneath the kitchen bench and lick of red on his nose is the focus. Long soot flue. A dark extinguished lamp. Asymmetric, biting cold, huge blue-black washes with only a few spider-thin broken details. Absolutely no global warm light.
+```
+
+## [b6.png](source/b6.png)
+
+Rejected. Strong backlight but two guards again. The guard upstairs is also handling bedding, as in B4.
+
+```text
+Single wide landscape 3:2 image, a very ROUGH thumbnail for a lighting and style exploration. Straight SIDE ELEVATION cutaway into an underground guard barracks. Front wall gone, look square-on, both whole storeys visible at once edge to edge, no isometric or overhead view. Upstairs is the sleeping loft with stacked bunks at left and right. One rung ladder just to left of centre connects both floors through a hatch. Downstairs a mess table right of centre, a rack of pole weapons at the left end and another at the far right, one small lone caricature guard for scale, ONE hanging lamp over the table. No other people. Dark stone frames it. Group the details at the light, let at least half of the image fall into real darkness. Depth, soft light and weight. Very loose early sketch with big economical marks, deliberately unresolved areas, no fine detail. No letters, text, borders or interface. A monochrome nocturne. ONLY deep cobalt blue, through foggy blue to white-blue. Rough soft charcoal rubbed into blue pigment, big soft eraser marks, heavily backlit silhouette staging. A great circular ventilation fan like a moon fills the back wall of the upper RIGHT loft behind the bunks, blades stopped against brilliant light from the mineshaft. One tiny sentry on the upper gallery silhouetted in front, struggling with a billowing bedsheet. A fan of soft slanted dusty light shafts crosses behind the ladder down to the table. Unlit lamp a simple black droplet. Distinct depth planes with almost black near objects, ghostly ones behind, soft-edged rock. A study of darkness and one gigantic circle of light. No other light source, no other hue.
+```
+
+## [b7.png](source/b7.png)
+
+Kept. The gate and long shadows carry alarm across both levels. The fleeing guard is much darker than the doorway.
+
+```text
+Single wide landscape 3:2 image, a very ROUGH thumbnail for a lighting and style exploration. Straight SIDE ELEVATION cutaway into an underground guard barracks. Front wall gone, look square-on, both whole storeys visible at once edge to edge, no isometric or overhead view. Upstairs is the sleeping loft with stacked bunks at left and right. One rung ladder just to left of centre connects both floors through a hatch. Downstairs a mess table right of centre, a rack of pole weapons at the left end and another at the far right, one small lone caricature guard for scale, ONE hanging lamp over the table. No other people. Dark stone frames it. Group the details at the light, let at least half of the image fall into real darkness. Depth, soft light and weight. Very loose early sketch with big economical marks, deliberately unresolved areas, no fine detail. No letters, text, borders or interface. A violent red alarm. Draw with a blunt gouge, a scratchboard print study over black ink and red chalk rubbed into the paper. Furious slashing strokes, long parallel cuts and black wedges, theatrical red mist and soft crimson bounce. A barred gate flung open at the extreme left of the ground floor blasts a nearly white red wedge horizontally across the floor to the ladder, flinging long barred shadows across the table like claws. One tiny startled guard racing right away from it in an absurdly tall hat, spear behind. Long swags of black banners upstairs, three quick pale scratches to suggest a pillow. Lamp swinging dark, no warm glow. Radical diagonal graphic composition within the two horizontal storeys, drastic lost edges, real volumes emerging from the dark. Keep dense marks only near the gate. No orange or blue.
+```
+
+## [b8.png](source/b8.png)
+
+Kept. The tilted lamp yields to the mushrooms. The left rack and bed get very dark and the central cluster swallows much of the table.
+
+```text
+Single wide landscape 3:2 image, a very ROUGH thumbnail for a lighting and style exploration. Straight SIDE ELEVATION cutaway into an underground guard barracks. Front wall gone, look square-on, both whole storeys visible at once edge to edge, no isometric or overhead view. Upstairs is the sleeping loft with stacked bunks at left and right. One rung ladder just to left of centre connects both floors through a hatch. Downstairs a mess table right of centre, a rack of pole weapons at the left end and another at the far right, one small lone caricature guard for scale, ONE hanging lamp over the table. No other people. Dark stone frames it. Group the details at the light, let at least half of the image fall into real darkness. Depth, soft light and weight. Very loose early sketch with big economical marks, deliberately unresolved areas, no fine detail. No letters, text, borders or interface. Lush damp dark green cavern. Draw this as a ghostly botanical night study in loose sweeping strokes of green and pale citron chalk on black paper. The barracks is built INSIDE the hollow fossil ribcage of an immense extinct animal, ribs curving from ground floor to arch over the loft as structural supports. Thick velvet moss on the bunk planks. One glowing cluster of great pale lemon mushroom caps sprouts THROUGH the mess table, pushing the lamp aside. Their luminous undersides throw an eerie diffuse uplight onto one tiny scowling sentry chopping a mushroom like firewood, the undersides of the bunks and a few bone arches. Emerald spore dust in the central light dies into pitch dark bottle-green shadows. Strong organic curves, rough powdery smears. Huge impenetrable still areas, spend the few sharp marks near the fungi. No sky or daylight.
+```
+
+## [b6-v2.png](source/b6-v2.png)
+
+Reference image [b6.png](source/b6.png). Rejected. The generator removed the extra figure but the windswept pose reads as three legs against the rail. Returned to the first image for a simpler correction.
+
+```text
+The attached blue charcoal thumbnail is the edit target. Remove the downstairs guard and the spear in his hand completely, leaving mist and the shaft of light there between the weapons rack and ladder. Keep exactly ONE guard in this picture, upstairs. Show this one as a funny dark silhouette clinging with both hands to the railing as the great fan blows his legs and long scarf sideways to the left, lose the bedsheet in his hands. Preserve the huge round fan backlighting him, soft crossing shafts of light, both bunks, both weapon racks, ladder, unlit lamp and table. No other people anywhere. Keep the same two-storey side-on composition and 3:2 aspect. Rough charcoal block-in in cobalt, deep blue-black and blue white only. Keep the drawing loose. No text.
+```
+
+## [b6-v3.png](source/b6-v3.png)
+
+Reference image [b6.png](source/b6.png). Kept. One clear silhouette against the fan. This and B4 both use bedding in the upper right. The cool beams and backlit outline take the place of B4's reflected warmth and soft volumes.
+
+```text
+Correct the number of people in the reference. Erase the silhouetted man downstairs and the spear in his hand. Leave empty blue mist in that space, between the left weapon rack and the ladder. Keep the ONE person upstairs holding a billowing white sheet exactly as is. Keep everything else as it is, including the rough blue charcoal texture, dramatic shafts of blue light, huge ventilation fan and the whole two-storey side-on composition in 3:2. No other changes. No words.
+```
+
+## [a3-ink-v2.png](source/a3-ink-v2.png)
+
+Reference image [a3-ink.png](source/a3-ink.png). The lower row now reads as kneel, reach and wait. In the upper row the hair still seems to grow from the neck or shoulder.
+
+```text
+Repair the two confused poses in this rough black silhouette sheet. Same six solid black thumbnail figures in two rows of three on white. TOP MIDDLE recoil pose is the key, keep it exactly as-is. Every pose has one domed head with a long beaked nose, a single long braid attached to the back of her HEAD, a very long skinny neck emerging from a high collar, long bell coat, two tiny feet and one continuous tall shepherd's crook with square lantern hanging from it. Keep her nose well away from the pole. In the BOTTOM LEFT replace the broken pose with her kneeling hunched low on one knee, peering up at the square lantern on the end of her tall upright crook. In BOTTOM MIDDLE keep her raising the light, but attach the braid cleanly to her head, well away from the other arm. Keep all six stances different, two arms and one head each, all full bodies and props in frame with white margin. Black shapes only, no text, no panels or internal detail. Landscape page.
+```
+
+## [a5-ink-v2.png](source/a5-ink-v2.png)
+
+Reference image [a5-ink.png](source/a5-ink.png). The braking pose has two arms now, and there is a new crouch. The crouching legs line up into one shape.
+
+```text
+Fix this rough black silhouette sheet. Exactly six silhouettes, same two rows of three in the same slots against pure white. Keep the TOP LEFT running pose exactly as it is, that one is essential. Correct the TOP MIDDLE pose, which has an extra arm: show her braking with exactly two arms, one on either side of her torso, one hand behind her and one in front, knees bent, heels down. Change the BOTTOM LEFT pose to a compact deep crouch, poised to launch, both hands planted on ground. Retain the other silhouettes, the big solid single flag of hair, ridiculously long legs with huge curved calves, minuscule torsos. All poses are the same adult female athlete in full tracksuit. Exactly two arms and two legs each. Pure filled black brush shapes, no interior details, clear white gaps, no numbers or letters. Wide page, all limbs in frame.
 ```
