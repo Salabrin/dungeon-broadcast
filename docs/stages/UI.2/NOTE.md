@@ -73,4 +73,13 @@ The mock he pressed through is the reference for feel, not for code: https://cla
 
 ## Results
 
+2026-12-28 · Game commit `a4b487f` · Footer `a4b487f (2026-12-28 11:11 UTC)`. Built for director review. No sound.
+
+- Build and docs check passed. 581/581 tests across runs. The workbench generator probe timed out alongside Chrome, then its file passed 10/10 alone with the original timeout. Save 20 rejects v19. Tests cover a single award roll, the cap, both saved tiers, the real item, one payout through retreat, knockout and reload, and eight exact seed 4 awards from main with upgrades off.
+- Against main `96f93e4`, no summary lines moved. Both complete logs matched byte for byte. Bot 30 had 215 lines and 158/180 finishes (Rush 8/30, all others 30/30). Gift counts report shown tiers. Floors had 198 lines, 200 seeds, 18 rebuilds and zero emergency floors.
+- Chrome at 1440×900 and 390×844. All three suites passed at 1.00× with zero console errors and four SwiftShader ReadPixels diagnostics per suite. Inspected 97 PNGs under `artifacts/shots/` in `ui2-opening-2026-12-28T11-13-24-350Z`, `p11-gifts-2026-12-28T11-12-24-017Z` and `p08-pack-and-opening-2026-12-28T11-11-32-114Z`. Real presses, the first minute, five tiers, Epic turning Legendary across reload, reduced motion and pack focus passed. Cards and actions fit both widths. Fixed shine overflow, a tooltip covering the prize and a landing alert revealing it early.
+- `p11-gifts` moved dim to wait, leak to breath, card-back concealment to the breath, flip/reveal to automatic card after 1 or 3 presses, and close to Continue. On the full phone pack, X now leaves wait and breath alone. Space, Enter, Space crack the crate and only Skip jumps to the card. `p08-pack-and-opening` had no gift phases. Only its save expectation moved from 19 to 20, as in the other captures and the tuned-save check.
+- Builder choices. Keep `tier` for the map and `realTier` for the prize. Roll 12% on a separate seeded stream. Use the shown press count, then change colour at 45% of the real breath. Name the first matching viewer event alongside the award count. Focus the exact item in the pack or its floor strip on overflow.
+- Known limits. Old progress restarts. Common and Uncommon breath stills use a second take with Chrome time held after the click. Full interactions run at normal browser speed. The local mock needed the sibling window images to show its backdrop. The feel of the wait and surprise awaits Gilad’s playthrough.
+
 **Verdict**: not played yet
