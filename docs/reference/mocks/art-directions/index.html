@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art face lift: three directions</title>
+<meta name="claude:search" content="Three art direction sketches for a side-view dungeon game, each showing the same room with a hero, two enemies, a door, a ladder and containers. A switch turns the lantern on and off, and a small strip shows each direction zoomed far out. Dark page with named reference games and links for each direction: inked storybook, lit pixel art, soft painted light.">
+<style>
+  :root { --bg:#14151c; --panel:#1c1e28; --line:#2c2f3d; --text:#e6e7ee; --dim:#a3a7b8; --accent:#e6b450; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:28px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; text-wrap:balance; }
+  h2 { font-size:21px; margin:0; }
+  p { margin:8px 0; max-width:74ch; }
+  .dim { color:var(--dim); }
+  a { color:#9cc4ff; }
+  .bar { position:sticky; top:0; z-index:2; background:rgba(20,21,28,.94); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bar span { color:var(--dim); font-size:14px; }
+  button { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 14px; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--accent); color:#1b1505; border-color:var(--accent); font-weight:600; }
+  section { margin-top:34px; border-top:1px solid var(--line); padding-top:22px; }
+  .tag { display:inline-block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:2px; }
+  canvas, img { display:block; width:100%; height:auto; border-radius:6px; border:1px solid var(--line); background:#000; }
+  .scene { margin:14px 0 12px; }
+  .cols { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+  .cols h3 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--dim); margin:0 0 4px; }
+  .cols ul { margin:0; padding-left:18px; }
+  .cols li { margin:4px 0; }
+  .far { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin-top:14px; }
+  .far figure, .today figure { margin:0; }
+  .far canvas { width:auto; max-width:100%; }
+  figcaption { font-size:13px; color:var(--dim); margin-top:6px; }
+  .today { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:22px; align-items:start; margin-top:16px; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin-top:16px; }
+  .pick { border-color:var(--accent); }
+  @media (max-width:820px) { .cols, .far, .today { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>Lantern</span>
+  <button id="on" aria-pressed="true">Lit</button>
+  <button id="off" aria-pressed="false">Unlit</button>
+  <span>Switches all three scenes. Unlit leaves only cold light from the grate.</span>
+</div>
+<main>
+  <h1>Art face lift: three directions for the same room</h1>
+  <p class="dim">One room, drawn three ways: Mara, a slime, a goblin guard in the dark, a door, a ladder through a hatch, a chest, crates and a barrel. Same layout each time so only the manner changes.</p>
+  <div class="note">
+    <strong>What these are.</strong> Sketches I drew in code to show a manner of drawing and lighting, not finished art. The real thing would be drawn or generated sprites, and better than this. Judge the manner: line or no line, flat or soft, how light and dark read. Do not judge the figure design, the room dressing or the colours; those are stand-ins.
+  </div>
+
+  <div class="today">
+    <figure>
+      <img src="today.jpg" alt="Today's game: rooms drawn in code with flat colours and no light">
+      <figcaption>Today, from the build on main. Flat fills, no outline, one brightness everywhere. A lit room and a dark room differ only by a tint.</figcaption>
+    </figure>
+    <div>
+      <h2>What a face lift has to fix</h2>
+      <p>Three things make today's screen look like a prototype: shapes have no edge treatment, nothing is lit by anything, and figures are the same visual weight as furniture. Each direction below answers all three in a different way.</p>
+      <p class="dim">Your standing rules still hold in all three: nothing written on the map, states are drawn, and it must read when the whole floor is on screen. The far-out strip at the bottom tests that.</p>
+    </div>
+  </div>
+
+  <section>
+    <span class="tag">Direction A</span>
+    <h2>Inked storybook</h2>
+    <p>Heavy dark outlines, flat colour with one shadow tone, and light that falls in hard-edged pools. Figures get the heaviest line, furniture a lighter one, the wall almost none.</p>
+    <canvas class="scene" data-style="ink" width="1920" height="1040"></canvas>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Darkest Dungeon.</strong> Its art director: "Hard lines and edges reflect the uncompromising gameplay", "pooling blacks create the impression of being lost in the dark", "Like you were playing a (horrific) storybook" (<a href="https://80.lv/articles/red-hook-studios-talks-about-the-creation-of-darkest-dungeon">80.lv</a>).</li>
+        <li><strong>Oxygen Not Included.</strong> A fan's analysis of its outlines: "they increase in weight with the density/presence of the object they are outlining" (<a href="https://forums.kleientertainment.com/forums/topic/118425-visual-traits-of-the-oxygen-not-included-art-style/">Klei forum</a>, a player's post, not Klei's).</li>
+        <li><strong>This War of Mine.</strong> "a contrasty message with some form of simplification and a bit of washed colors" (<a href="https://techraptor.net/content/art-war-mine-interview-11-bit-studios">TechRaptor interview</a>).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>Reads best far out: an outline survives shrinking, a gradient does not.</li>
+        <li>Closest to your taste so far: quiet, flat, the important thing has the strongest edge.</li>
+        <li>Forgiving. A flat sprite with a line still looks right with no lighting at all, so the engine's light is a bonus and not a crutch.</li>
+        <li>Scales to any zoom and any screen without blur.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Line weight has to stay consistent across every asset or it looks like a collage. That is the main risk with generated art.</li>
+        <li>Soft engine lighting can fight a hard-edged drawing; light has to be kept simple.</li>
+        <li>The most common look for a cutaway management game, so the least surprising.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Direction B</span>
+    <h2>Lit pixel art</h2>
+    <p>Small sprites on a coarse grid, a limited palette, and light that steps down in bands from warm to cold. The picture is drawn at a third of the size and enlarged.</p>
+    <canvas class="scene" data-style="pixel" width="1920" height="1040"></canvas>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Dead Cells.</strong> "the background of the levels and the collisions have to contrast as much as possible"; threats get "high levels of saturation, contrast and brightness" (<a href="https://gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-">Game Developer</a>). Its sprites carry a second image that tells the light which way each surface faces (<a href="https://80.lv/articles/case-study-dead-cells-character-art-pipeline">80.lv</a>).</li>
+        <li><strong>Dome Keeper.</strong> "beautifully crafted pixel art alien planets" (<a href="https://godotengine.org/showcase/dome-keeper/">Godot showcase</a>; <a href="https://store.steampowered.com/app/1637320">Steam page</a>).</li>
+        <li><strong>Sheltered.</strong> A pixel bunker seen in cutaway, the nearest in layout to ours (<a href="https://store.steampowered.com/app/356040/Sheltered">Steam page</a>; described from memory).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>Light looks best here. Banded light on small sprites is a known, cheap trick and hides rough art.</li>
+        <li>Small sprites are the fastest to make and to animate, and the easiest to keep alike.</li>
+        <li>The sprite tools in this workspace are built for it.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Does not survive free zoom. Pixels only look right at whole multiples; your whole-floor view and smooth camera would shimmer or blur.</li>
+        <li>Fine detail is gone: a worn item or a room state must read in a handful of pixels.</li>
+        <li>Sets the tone as "retro". Hard to grow out of later without redrawing everything.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Direction C</span>
+    <h2>Soft painted light</h2>
+    <p>No outlines. Shapes are shaded smoothly, edges are found by light and dark, and the lantern glows into haze. Mood first.</p>
+    <canvas class="scene" data-style="paint" width="1920" height="1040"></canvas>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Hollow Knight</strong> and <strong>Ori</strong>: layered, hand-painted, lit by glow and haze (memory; no page fetched).</li>
+        <li><strong>Fallout Shelter</strong>: a cutaway building of softly shaded rooms, each lit from inside (memory for the look; layout facts in <a href="https://fallout-archive.fandom.com/wiki/Vault_(Fallout_Shelter)">the wiki</a>).</li>
+        <li><strong>MIO: Memories in Orbit</strong>, a recent hand-painted example (<a href="https://www.creativebloq.com/3d/video-game-design/mio-memories-in-orbits-stunning-hand-drawn-art-direction-explained-by-its-creators">Creative Bloq</a>).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>The most atmosphere, and the most "finished" look in a screenshot.</li>
+        <li>Makes the most of the engine's lighting: the room really is dark where there is no light.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Weakest far out. Without a line, a goblin in the dark is two dots; look at the strip below.</li>
+        <li>Leans on lighting to look good at all. On a phone that is the costliest part.</li>
+        <li>The hardest to keep consistent, and the hardest for anyone but a painter to fix by hand.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Far out: the whole-floor test</h2>
+    <p class="dim">The same three scenes at about a fifth of the size, as a room looks with the whole floor on screen. Ask of each: can you still tell the figure, the two enemies and the way out?</p>
+    <div class="far">
+      <figure><canvas data-far="ink" width="384" height="208"></canvas><figcaption>A. Inked</figcaption></figure>
+      <figure><canvas data-far="pixel" width="384" height="208"></canvas><figcaption>B. Pixel (not a whole multiple, so it smears)</figcaption></figure>
+      <figure><canvas data-far="paint" width="384" height="208"></canvas><figcaption>C. Painted</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Is there a standard way?</h2>
+    <p>For a cutaway building you manage from a distance, yes: an outlined, flat-shaded drawing with a dark back wall is the common answer (Oxygen Not Included, Fallout Shelter's rooms, This War of Mine's sketch). Pixel art is the standard for small teams making action games seen close up. Painted light is the standard for mood-led exploration games where the camera stays near the hero. Our camera pulls back to a whole floor, which is why I lean the way I do.</p>
+    <div class="note pick">
+      <strong>My recommendation: A, inked storybook, with real light laid over it.</strong> It keeps reading at every zoom, it suits the quiet look you have asked for all along, and it is the only one of the three that still looks right if lighting has to be turned down on a weak phone. I would borrow one thing from C: a soft warm glow around a lit lamp, so light feels like light and not only a lighter patch.
+    </div>
+    <p class="dim">Assumptions, to correct if wrong: figures are about a quarter of the room's height here, taken as a guess until the space rework fixes the real scale; the goblin and slime are stand-ins; one hanging lantern is the only lamp. Nothing here is specific to any one book.</p>
+  </section>
+</main>
+<script src="scene.js"></script>
+<script>
+  let lit = true;
+  const big = [...document.querySelectorAll('canvas[data-style]')], far = [...document.querySelectorAll('canvas[data-far]')];
+  function draw() {
+    for (const c of big) RENDER[c.dataset.style](c, lit);
+    for (const f of far) {
+      const src = big.find(c => c.dataset.style === f.dataset.far), x = f.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, f.width, f.height);
+    }
+    document.getElementById('on').setAttribute('aria-pressed', String(lit));
+    document.getElementById('off').setAttribute('aria-pressed', String(!lit));
+  }
+  document.getElementById('on').addEventListener('click', () => { lit = true; draw(); });
+  document.getElementById('off').addEventListener('click', () => { lit = false; draw(); });
+  draw();
+</script>
+</body>
+</html>
