@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Space mock: free movement, bodies and a sight cone</title>
-<meta name="claude:search" content="An operable sketch of a side-view dungeon building for a game in development. Click a floor to walk a character through rooms while enemies patrol; switches compare step-based movement with free movement, bodies that block each other, sight by room with a sight cone, and small rooms with large multi-storey rooms. Dark, cut-open building drawn with simple shapes.">
+<meta name="claude:search" content="An operable sketch of a side-view dungeon building for a game in development. Click a floor to walk a character through rooms while enemies patrol; switches compare step-based movement with free movement, bodies that block each other, sight by room with a sight cone, and three sizes of place: small rooms, a great hall, and a huge chamber with a keep, a tower and a bridge inside. Dark, cut-open building drawn with simple shapes.">
 <style>
 :root{--bg:#12151c;--panel:#1b2029;--line:#2e3644;--ink:#e8e6df;--mute:#9aa3b2;--accent:#ffd27b;--on:#193633;--onb:#498a80}
 *{box-sizing:border-box}
@@ -33,26 +33,27 @@ canvas{display:block;width:100%;touch-action:none;cursor:pointer}
 <body>
 <header>
   <h1>Space mock: free movement, bodies and a sight cone</h1>
-  <p>A sketch to choose from, not the game. Press a floor, a platform or a ladder to walk Mara there. Press a door to open or shut it.</p>
+  <p>A sketch to choose from, not the game. Press a floor, a platform, a bridge or a ladder to walk Mara there. Press a door to open or shut it.</p>
 </header>
 <div class="bar" id="bar"></div>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="cap"></div>
 <div id="help">
-  <b>What to look for.</b> Movement "Today" shows the faults as they are in the game now: whole steps, ten moves a second, a group standing on one spot, a doorway crossed in a blink. "Free" is the proposal.
+  <b>What to look for.</b> Rooms sets the scale: today's rooms, a hall, or a chamber with buildings inside it; in the chamber the two dashed boxes are today's room and the hall at the same scale. Fog starts lifted so the size can be seen; switch it on to see by her cone. Movement "Today" shows the faults as they are in the game now: whole steps, ten moves a second, a group standing on one spot, a doorway crossed in a blink. "Free" is the proposal.
   Passing decides whether a doorway can be held. Sight "By room" is today's rule; the other two are worked out with rays that walls, floors and shut doors stop. An enemy that sees her fills its eye, then comes for her and stops when the bodies touch. There is no fight in this sketch: three seconds of contact stands in for one, and the enemy goes down.
 </div>
 <script>
 'use strict';
 // ---------- options ----------
-const OPT={move:'free',pass:'friends',sight:'cone',size:'big',cones:'on',speed:1,range:14,view:'close'};
+const OPT={move:'free',pass:'friends',sight:'cone',size:'huge',cones:'on',fog:'off',speed:1,range:14,view:'wide'};
 const CONTROLS=[
-  ['size','Rooms',[['today',"Today's size"],['big','Bigger']]],
+  ['size','Rooms',[['today',"Today's size"],['big','A hall'],['huge','A chamber']]],
   ['move','Movement',[['today','Today (steps)'],['free','Free']]],
   ['pass','Passing',[['none','Nobody passes'],['friends','Friends pass, foes block'],['all','Everybody passes']]],
   ['sight','Her sight',[['room','By room (today)'],['round','All round'],['cone','Cone + short reach']]],
   ['cones','Enemy sight',[['on','Shown'],['off','Hidden']]],
-  ['view','View',[['close','Follow Mara'],['whole','Whole building']]],
+  ['fog','Fog',[['on','On'],['off','Lifted']]],
+  ['view','View',[['close','Follow, close'],['wide','Follow, wide'],['whole','Whole place']]],
   ['speed','Speed',[[0,'Pause'],[1,'1×'],[2,'2×'],[4,'4×']]],
 ];
 const bar=document.getElementById('bar');
@@ -72,7 +73,7 @@ function buildBar(){
   }
   const g=document.createElement('div');g.className='grp';
   g.innerHTML='<span>Sight range: <b id="rv"></b> steps</span>';
-  const r=document.createElement('input');r.type='range';r.min=6;r.max=30;r.step=1;r.value=OPT.range;r.id='range';r.setAttribute('aria-label','Sight range in steps');
+  const r=document.createElement('input');r.type='range';r.min=6;r.max=60;r.step=1;r.value=OPT.range;r.id='range';r.setAttribute('aria-label','Sight range in steps');
   r.oninput=()=>{OPT.range=+r.value;document.getElementById('rv').textContent=r.value;save();};
   g.append(r);bar.append(g);document.getElementById('rv').textContent=OPT.range;
   const g2=document.createElement('div');g2.className='grp';g2.innerHTML='<span>&nbsp;</span>';
@@ -95,7 +96,7 @@ const KIND={
 let W; // the loaded world
 const REF={w:74.2,h:13.2}; // the larger layout: both are drawn at its scale
 function makeWorld(size){
-  const w={rooms:[],lines:[],links:[],doors:[],plats:[],props:[],ents:[],w:0,h:0,name:size};
+  const w={rooms:[],lines:[],links:[],doors:[],plats:[],props:[],walls:[],rocks:[],ents:[],w:0,h:0,name:size};
   const room=(id,x,y,rw,rh,kind,label)=>{const r={id,x,y,w:rw,h:rh,kind,label,open:[]};w.rooms.push(r);w.lines.push({x1:x+.45,x2:x+rw-.45,y:y+rh,room:id});return r;};
   // an opening in a wall between two rooms that sit side by side, at floor height fy
   const door=(a,b,fy,shut)=>{const A=w.rooms[a],B=w.rooms[b];const xa=A.x+A.w,xb=B.x;const d={x:(xa+xb)/2,y1:fy-2.3,y2:fy,shut:!!shut,a,b,xa,xb};w.doors.push(d);
@@ -109,6 +110,9 @@ function makeWorld(size){
   const ladder=(x,ay,by)=>{w.links.push({ax:x,ay,bx:x,by,type:'ladder'});w.props.push({t:'ladder',x,y1:ay,y2:by});};
   const ent=(kind,x,y,extra)=>{const k=KIND[kind];const e=Object.assign({kind,x,y,face:1,path:[],notice:0,state:'idle',blocked:0,home:{x,y},seen:kind==='mara',ghost:null,dx:x,dy:y},extra||{});w.ents.push(e);return e;};
   const prop=(t,x,y,o)=>w.props.push(Object.assign({t,x,y},o||{}));
+  // a wall standing inside a room, with openings; it stops sight, and is drawn unless it is the face of a rock
+  const wall=(x,y1,y2,gaps,hidden)=>{let parts=[[y1,y2]];for(const [h1,h2] of gaps||[]){const n=[];for(const [p,q] of parts){if(h2<=p||h1>=q){n.push([p,q]);continue;}if(h1>p)n.push([p,h1]);if(h2<q)n.push([h2,q]);}parts=n;}w.walls.push({x,parts,hidden});};
+  const rock=(x1,x2,y,y2)=>{w.rocks.push({x1,x2,y,y2});};
   if(size==='today'){
     // twelve rooms, each 12 steps wide and one storey tall, as a floor is built today
     const cw=12+WALL,rh=ST+WALL;let id=0;
@@ -128,7 +132,7 @@ function makeWorld(size){
     prop('crate',10,fy(1));prop('crate',41,fy(1));prop('item',26,fy(2));prop('item',26.9,fy(2));prop('item',27.8,fy(2));
     w.w=1+4*cw+.4;w.h=1+3*rh+.4;
     w.note="Today's floor: every room is <b>12 bodies wide and one storey tall</b>. Walking across a room takes <b>"+(12/2.7).toFixed(1)+" seconds</b>. Three rooms and two walls fit across the picture where one great hall fits in the other layout.";
-  }else{
+  }else if(size==='big'){
     // a great hall three storeys tall with things at several heights, and smaller rooms around it
     const top=1,H=3*ST;
     room(0,1,top+ST,14,2*ST,'store','Store room');            // left, two storeys
@@ -160,6 +164,45 @@ function makeWorld(size){
     prop('item',hx+12.5,gy);prop('item',hx+13.4,gy);prop('item',hx+14.3,gy);prop('chand',hx+23,top);prop('crate',hx+10,gy+WALL+ST);
     w.w=tx+11+1;w.h=top+H+WALL+ST+.6;
     w.note="The great hall here is <b>46 bodies wide and three storeys tall</b>, with a balcony, a dais, a high gallery and four groups in it. Walking across its floor takes <b>"+(46/2.7).toFixed(0)+" seconds</b>; today's room takes "+(12/2.7).toFixed(1)+".";
+  }else{
+    // a chamber: one space many times the hall, with buildings and heights of its own inside it, and small rooms at its ends
+    const G=1+9*ST,cx=1+12+WALL,CW=200,B=G+2*ST;
+    room(0,1,G-ST,12,ST,'cell','Way in');
+    room(1,cx,1,CW,11*ST,'cavern','Chamber');
+    room(2,cx+CW+WALL,G-7*ST,12,ST,'cell','Way out');
+    w.lines[1].x1=cx+90.45;w.lines[1].x2=cx+109.55; // the chamber's lowest floor is the bottom of the chasm
+    plat(1,cx,cx+CW,G);rock(cx,cx+90,G,B);rock(cx+110,cx+CW,G,B); // the ground, and a plank bridge over the chasm
+    wall(cx+90,G,B,[],true);wall(cx+110,G,B,[],true);
+    stairs(cx+89.5,G,cx+93,B);stairs(cx+110.5,G,cx+107,B);
+    door(0,1,G);door(1,2,G-6*ST,true);
+    // terraces up the near wall
+    plat(1,cx,cx+22,G-2*ST);stairs(cx+21.8,G-2*ST,cx+34,G);plat(1,cx,cx+14,G-4*ST);stairs(cx+13.8,G-4*ST,cx+21,G-2*ST);
+    // a keep of three storeys; its roof runs on as a high bridge to the tower
+    const kx=cx+46,tx=cx+130;
+    plat(1,kx,kx+24,G-ST);plat(1,kx,kx+24,G-2*ST);plat(1,kx,tx+8,G-3*ST);
+    wall(kx,G-3*ST,G,[[G-2.3,G]]);wall(kx+24,G-3*ST,G,[[G-2.3,G]]);
+    stairs(kx+4,G,kx+10,G-ST);ladder(kx+20,G-2*ST,G-ST);ladder(kx+4,G-3*ST,G-2*ST);
+    // a tower of five storeys
+    plat(1,tx,tx+8,G-ST);plat(1,tx,tx+8,G-2*ST);plat(1,tx,tx+8,G-4*ST);plat(1,tx,tx+8,G-5*ST);
+    wall(tx,G-5*ST,G,[[G-2.3,G],[G-3*ST-2.3,G-3*ST]]);wall(tx+8,G-5*ST,G,[[G-2.3,G]]);
+    ladder(tx+2,G-ST,G);ladder(tx+6,G-2*ST,G-ST);ladder(tx+2,G-3*ST,G-2*ST);ladder(tx+6,G-4*ST,G-3*ST);ladder(tx+2,G-5*ST,G-4*ST);
+    // scaffolds up the far wall to the way out
+    plat(1,cx+176,cx+CW,G-2*ST);ladder(cx+178,G-2*ST,G);plat(1,cx+184,cx+CW,G-4*ST);ladder(cx+186,G-4*ST,G-2*ST);plat(1,cx+190,cx+CW,G-6*ST);ladder(cx+192,G-6*ST,G-4*ST);
+    ent('mara',6,G);
+    [0,1,2].map(i=>ent('rat',cx+20,G,{group:'p1',idx:i})).forEach(e=>{e.route=[{x:cx+8,y:G},{x:cx+40,y:G}];e.n=3;});
+    ent('sentry',cx+10,G-4*ST,{face:1});
+    [0,1].forEach(i=>ent('squatter',kx+16,G-ST,{group:'k1',idx:i,face:-1}));
+    [0,1].forEach(i=>ent('squatter',kx+12,G-2*ST,{group:'k2',idx:i,face:1}));
+    [0,1].map(i=>ent('sentry',kx+30,G-3*ST,{group:'p2',idx:i})).forEach(e=>{e.route=[{x:kx+6,y:G-3*ST},{x:tx-4,y:G-3*ST}];e.n=2;});
+    ent('sentry',tx+4,G-5*ST,{face:-1});
+    [0,1].forEach(i=>ent('slime',cx+100,B,{group:'s2',idx:i}));
+    [0,1].map(i=>ent('rat',cx+120,G,{group:'p3',idx:i})).forEach(e=>{e.route=[{x:cx+114,y:G},{x:cx+150,y:G}];e.n=2;});
+    [0,1,2].forEach(i=>ent('squatter',cx+162,G,{group:'c1',idx:i,face:-1}));
+    ent('bat',cx+60,5,{loop:{cx:cx+60,cy:6,rx:30,ry:2}});ent('bat',cx+140,8,{loop:{cx:cx+150,cy:9,rx:24,ry:3}});ent('bat',cx+100,G-6,{loop:{cx:cx+100,cy:G-6,rx:14,ry:1.5}});
+    prop('crate',cx+166,G);prop('crate',cx+167.3,G);prop('table',cx+157,G);prop('crate',kx+2,G-ST);prop('crate',cx+3,G-2*ST);prop('table',kx+14,G);
+    prop('item',cx+70.5,G);prop('item',cx+71.4,G);prop('item',cx+72.3,G);prop('item',tx+4,G-4*ST);prop('crate',cx+197,G-4*ST);
+    w.w=cx+CW+WALL+12+1;w.h=1+11*ST+.6;w.box={x:cx+3,y:2};
+    w.note="This chamber is <b>200 bodies wide and 11 storeys tall</b>: nearly 17 of today's rooms side by side and 11 high, with a keep, a tower, a high bridge, a chasm, terraces, a camp and ten groups inside, and a small room at each end. Walking across it takes <b>"+(200/2.7).toFixed(0)+" seconds</b>; the hall takes 17 and today's room 4.4.";
   }
   buildNav(w);buildWalls(w);
   return w;
@@ -194,6 +237,7 @@ function buildWalls(w){
     if(up){seg(k.ax-.7,k.ay,k.ax-.7,k.ay+WALL);seg(k.ax+.7,k.ay,k.ax+.7,k.ay+WALL);}
   }
   for(const p of w.plats)seg(p.x1,p.y,p.x2,p.y);
+  for(const k of w.walls)for(const [p,q] of k.parts)seg(k.x,p,k.x,q);
   seg(0,0,w.w,0);seg(w.w,0,w.w,w.h);seg(w.w,w.h,0,w.h);seg(0,w.h,0,0);
   w.segs=S;
 }
@@ -362,20 +406,21 @@ let cam={z:20,x:0,y:0,snap:true},dpr=1,time=0,tick=0,ZC=40;
 function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);
   const wpx=cv.clientWidth;ZC=Math.max(wpx/36,22); // close view: 36 steps across, never under 22 px a step
-  const hpx=Math.round(Math.max(280,Math.min(window.innerHeight*.72,OPT.view==='close'?REF.h*ZC:wpx*REF.h/REF.w)));cam.snap=true;
+  const RW=Math.max(REF.w,W.w),RH=Math.max(REF.h,W.h);
+  const hpx=Math.round(Math.max(280,Math.min(window.innerHeight*.72,OPT.view==='whole'?wpx*RH/RW:REF.h*ZC)));cam.snap=true;
   cv.style.height=hpx+'px';cv.width=Math.round(wpx*dpr);cv.height=Math.round(hpx*dpr);
   fog.width=cv.width;fog.height=cv.height;
 }
 function fit(){
   const m=W.ents[0];
-  if(OPT.view==='whole'){const z=Math.min(cv.width/REF.w,cv.height/REF.h); // one scale for both layouts, so sizes can be compared
+  if(OPT.view==='whole'){const z=Math.min(cv.width/Math.max(REF.w,W.w),cv.height/Math.max(REF.h,W.h)); // today's rooms and the hall share one scale
     cam.z=z;cam.x=(W.w-cv.width/z)/2;cam.y=(W.h-cv.height/z)/2;return;}
-  cam.z=ZC*dpr;const vw=cv.width/cam.z,vh=cv.height/cam.z;
+  cam.z=(OPT.view==='wide'?ZC*.36:ZC)*dpr;const vw=cv.width/cam.z,vh=cv.height/cam.z;
   const tx=vw>=W.w?(W.w-vw)/2:Math.max(0,Math.min(W.w-vw,m.dx-vw/2)),ty=vh>=W.h?(W.h-vh)/2:Math.max(0,Math.min(W.h-vh,m.dy-1-vh/2));
   if(cam.snap){cam.x=tx;cam.y=ty;cam.snap=false;}else{cam.x+=(tx-cam.x)*.1;cam.y+=(ty-cam.y)*.1;}
 }
 const X=x=>(x-cam.x)*cam.z,Y=y=>(y-cam.y)*cam.z;
-const ROOMCOL={hall:'#313a54',store:'#3d352a',shaft:'#2b3c3d',cellar:'#293546',cell:'#373142',work:'#2f4239',bunk:'#3a3148'};
+const ROOMCOL={cavern:'#2b3247',hall:'#313a54',store:'#3d352a',shaft:'#2b3c3d',cellar:'#293546',cell:'#373142',work:'#2f4239',bunk:'#3a3148'};
 function drawWorld(){
   cx.fillStyle='#474e5d';cx.fillRect(X(0),Y(0),W.w*cam.z,W.h*cam.z);
   // stone courses
@@ -391,7 +436,9 @@ function drawWorld(){
   for(const d of W.doors){cx.fillStyle='#1a1e27';cx.fillRect(X(d.xa),Y(d.y1),(d.xb-d.xa)*cam.z,(d.y2-d.y1)*cam.z);
     if(d.shut){cx.fillStyle='#7a5433';cx.fillRect(X(d.x)-cam.z*.14,Y(d.y1),cam.z*.28,(d.y2-d.y1)*cam.z);cx.fillStyle='#d8b36a';cx.fillRect(X(d.x)-cam.z*.05,Y(d.y2-1.1),cam.z*.1,cam.z*.16);}
     else{cx.fillStyle='#7a5433';cx.fillRect(X(d.xa)+1,Y(d.y1),cam.z*.1,(d.y2-d.y1)*cam.z);}}
+  for(const k of W.rocks){cx.fillStyle='#474e5d';cx.fillRect(X(k.x1),Y(k.y),(k.x2-k.x1)*cam.z,(k.y2-k.y)*cam.z+1);cx.strokeStyle='rgba(0,0,0,.18)';cx.lineWidth=1;for(let y=k.y+.6;y<k.y2;y+=.6){cx.beginPath();cx.moveTo(X(k.x1),Y(y));cx.lineTo(X(k.x2),Y(y));cx.stroke();}}
   for(const p of W.plats){cx.fillStyle='#6b563c';cx.fillRect(X(p.x1),Y(p.y),(p.x2-p.x1)*cam.z,cam.z*.22);cx.fillStyle='#8a7150';cx.fillRect(X(p.x1),Y(p.y),(p.x2-p.x1)*cam.z,2*dpr);}
+  for(const k of W.walls)if(!k.hidden)for(const [p,q] of k.parts){cx.fillStyle='#596173';cx.fillRect(X(k.x-.3),Y(p),.6*cam.z,(q-p)*cam.z);}
   for(const p of W.props){
     if(p.t==='ladder'){cx.strokeStyle='#caa652';cx.lineWidth=Math.max(1.5,cam.z*.08);const a=Y(p.y1),b=Y(p.y2);
       cx.fillStyle='#1a1e27';if(!W.plats.some(q=>Math.abs(q.y-p.y1)<.05))cx.fillRect(X(p.x-.7),Y(p.y1)-1,1.4*cam.z,WALL*cam.z+2);
@@ -445,13 +492,14 @@ function shapePath(c,S,scale,ox,oy){ // her field of view as a path on canvas co
 function drawFog(S){
   // remember what she has seen
   const mc=mem.getContext('2d');mc.fillStyle='#fff';const cl=shapePath(mc,S,memScale,0,0);mc.fill();if(cl)mc.restore();
+  if(OPT.fog==='on'){
   const f=fog.getContext('2d');f.globalCompositeOperation='source-over';f.clearRect(0,0,fog.width,fog.height);
-  f.fillStyle='rgba(6,8,12,.93)';f.fillRect(0,0,fog.width,fog.height);
+  f.fillStyle='rgba(6,8,12,.88)';f.fillRect(0,0,fog.width,fog.height);
   f.globalCompositeOperation='destination-out';f.globalAlpha=.4;f.imageSmoothingEnabled=true;
   f.drawImage(mem,X(0),Y(0),W.w*cam.z,W.h*cam.z);
   f.globalAlpha=1;f.filter='blur('+Math.round(cam.z*.18)+'px)';
   f.save();f.translate(X(0),Y(0));const c2=shapePath(f,S,cam.z,0,0);f.fillStyle='#fff';f.fill();if(c2)f.restore();f.restore();f.filter='none';
-  cx.drawImage(fog,0,0);
+  cx.drawImage(fog,0,0);}
   cx.save();cx.globalCompositeOperation='screen';cx.fillStyle='rgba(255,224,160,.07)';cx.translate(X(0),Y(0));const c3=shapePath(cx,S,cam.z,0,0);cx.fill();if(c3)cx.restore();cx.restore();
 }
 function drawPos(e){ // where a body is drawn
@@ -476,7 +524,7 @@ function frame(now){
   drawWorld();
   const S=herSight();
   // who she sees now, and where she last saw the others
-  for(const e of W.ents){if(e===m)continue;const p=drawPos(e),k=KIND[e.kind];const v=sees(S,p.x,p.y-k.h*.5);e.vis=v;if(v){e.seen=true;e.ghost={x:p.x,y:p.y};}else if(e.ghost&&sees(S,e.ghost.x,e.ghost.y-k.h*.5))e.ghost=null;}
+  for(const e of W.ents){if(e===m)continue;const p=drawPos(e),k=KIND[e.kind];const v=OPT.fog==='off'||sees(S,p.x,p.y-k.h*.5);e.vis=v;if(v){e.seen=true;e.ghost={x:p.x,y:p.y};}else if(e.ghost&&sees(S,e.ghost.x,e.ghost.y-k.h*.5))e.ghost=null;}
   if(OPT.cones==='on')for(const e of W.ents)if(e!==m&&e.vis&&!e.down)cone(e,S);
   for(const e of W.ents)if(e.down&&e.vis)body(e,e.x,e.y,1);
   for(const e of W.ents){const p=drawPos(e);if(e===m||(e.vis&&!e.down))body(e,p.x,p.y,1);}
@@ -484,6 +532,10 @@ function frame(now){
   for(const e of W.ents)if(e!==m&&!e.vis&&e.seen&&e.ghost&&!e.down)body(e,e.ghost.x,e.ghost.y,.75,true);
   for(const e of W.ents){const p=drawPos(e);if(e!==m&&e.vis&&!e.down)marks(e,p.x,p.y);}
   if(target&&m.path.length){cx.strokeStyle='rgba(255,210,123,.8)';cx.lineWidth=1.5*dpr;cx.beginPath();cx.arc(X(target.x),Y(target.y),5*dpr,0,6.3);cx.stroke();}
+  if(W.box&&OPT.view!=='close'){ // for scale: today's room and the hall, drawn at the chamber's scale
+    cx.setLineDash([5,4]);cx.lineWidth=1.5*dpr;cx.font=Math.round(11*dpr)+'px system-ui';cx.textAlign='left';cx.textBaseline='top';
+    const b=W.box,bx=(x,y,ww,hh,name,col)=>{cx.strokeStyle=col;cx.strokeRect(X(x),Y(y),ww*cam.z,hh*cam.z);cx.fillStyle=col;cx.fillText(name,X(x)+3*dpr,Y(y+hh)+3*dpr);};
+    bx(b.x,b.y+8.1-ST,12,ST,"today's room",'#ffd27b');bx(b.x+16,b.y,46,8.1,'the hall','#9fd8cb');cx.setLineDash([]);}
   caption(m);
   requestAnimationFrame(frame);
 }
