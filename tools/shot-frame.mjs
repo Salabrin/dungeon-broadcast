@@ -76,7 +76,7 @@ await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summa
     await key('Backquote');
     assert.equal(await p.$('#workbench[open]'),null);
     assert.deepEqual(await p.$$eval('#strip button',bs=>bs.map(b=>b.id||b.dataset.speed)),
-      ['1','2','4','newfloor',...(dev?['dev','fog','free','whole']:[])]);
+      ['1','2','4','newfloor',...(dev?['proving','dev','fog','free','whole']:[])]);
     assert.ok((await text('#floor-seed')).includes(String(s.seed)));
     assert.ok(await bottom()<base && await p.evaluate(()=>document.querySelector('#side').getBoundingClientRect().bottom<
       document.querySelector('#strip').getBoundingClientRect().top));

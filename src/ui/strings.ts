@@ -228,6 +228,11 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
   }
 }
 
+export const provingText={
+  title:'Proving floor',leave:'Back to game',help:'Press a floor, stair or ladder to walk. Drag to pan. Scroll to zoom.',
+  entry:'Way in',barracks:'Barracks',hall:'Clan hall',warrens:'Warrens',boss:'Boss chamber',exit:'Way out',
+  blocked:'Blocked',stamp:(build:string)=>'Prototype build '+build+' · Proving floor · No saving'
+};
 export const shellText = {
   hero:ui.hero, stop:'Stop', tired:'Tired', aiming:'Aiming · Press a wall or floor. Esc cancels.',
   menu:'Menu', sheet:'Sheet', history:'History', saving:'Progress is kept in this browser only.',
