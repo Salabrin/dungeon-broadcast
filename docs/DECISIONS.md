@@ -41,8 +41,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 ## Assumed, waiting for Gilad
 
 - 2026-12-28, [P1.19](stages/P1.19/NOTE.md) (told to Gilad): seven planner assumptions listed in the brief, chiefly that the new model of space is built beside the old game and takes over stage by stage (walking and bodies, then sight, then fights, then the rest, then a generator of areas), and that the proving floor has no fog, no enemy awareness and open doorways until the sight stage. Sizes there are in steps: Mara about 0.85 by 1.95, a level 2.7, today's storey 5.4.
-- 2026-12-28 ([ART.0b](stages/ART.0b/NOTE.md) only) — One profile and upright pole grip. Reject above 2% changed foreground pixels at rest. Reuse the same whole figures and room painting across both treatments.
-- 2026-12-28 ([ART.0](stages/ART.0/NOTE.md) only) — Compare the same timed walk in both rooms, mirror the return and reuse generated frame sections where the pixel poses drift. No game art direction chosen.
+- 2026-12-28: what the builder chose for the two art trials alone: [ART.0 and ART.0b](history/DECISIONS-2026-12-28-art.md).
 - 2026-12-28 (planner's reading of the play notes, told to Gilad): notes 1 to 4 are one rework of how space is modelled, proposed as one model with cards before any stage; the player's screen and the art face lift are two separate planning conversations.
 - Every rule and number chosen by an agent for P1.6 to P1.18 stands as built, on the same terms: [P1.6 to P1.18](history/DECISIONS-2026-12-28-q.md).
 - 2026-12-09 (planner's reading of the P1.3 play notes, told to Gilad): bags get slots on the figure and each worn bag adds cells to a small starting pack; acting on things follows [the proposal](reference/RESEARCH-2026-12-09-room-interaction.md) and goes into P1.5.
