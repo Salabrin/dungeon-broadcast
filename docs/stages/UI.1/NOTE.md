@@ -66,3 +66,12 @@ Moved capture assertions and inputs:
 Known wrong: Repeated damage and missed hunches each leave a red row. They can crowd out older alerts until dismissed. Floating controls can cover scenery and items away from Mara, requiring a pan. Reload clears history and dismissals, rebuilding live breach warnings. Ranking, return summary, other alert actions, player zoom controls and the full touch pass remain for UI.2–4.
 
 Verdict: not played yet
+
+## FIX-1
+
+Implemented [FIX-1](FIX-1.md) on `2543ad6 (2026-12-28 09:35 UTC)` after merging the [review](REVIEW.md). The table beside `logLine` assigns each event a place. Hits and all hunch rolls stay in history. Repeats refresh a single row and keep both history entries with their original colours. Caught and joined clear at the end of combat, knockout on waking. Breach controls and checks are unchanged.
+
+- Build and `npm test -- --maxWorkers=2` passed (570/570 in 41 files). No changes under `src/sim`. The 215 lines from `npm run bot 30` and 198 from `npm run floors` matched the pre-fix and main logs byte for byte (SHA-256, local `artifacts/fix1-*.log`).
+- Chrome passed `ui1-frame`, `p11-gifts`, `p08-walls` and `p16-doors` with 1.00× clocks and zero console errors or warnings. Read the 1440×900 and 390×844 fight PNGs in `artifacts/shots/ui1-frame-2026-12-28T09-37-09-781Z`. One red row through 20 exchanges, none after victory. A failed hunch and damage stayed in history. Two identical finds refreshed one fading row, two gifts shared one row. Also checked dismissal, waking, the four/two display caps and two reinforcements sharing one alert until the last group fell.
+
+**Item 4.** The review gives no seed. Replayed seed 434 at 4× on both builds. Both hits (18 and 19.5 game seconds) occurred in `fight` with “Fighting” on the card. Victory at 21 s returned Mara to `idle` and “Waiting”. At 36 s the old build still showed both damage alerts. The fix showed no red rows. Floating damage numbers can also outlast combat briefly at 4×. Both activity labels were accurate. No change to her line or rules.
