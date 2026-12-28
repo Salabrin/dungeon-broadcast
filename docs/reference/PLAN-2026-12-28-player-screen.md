@@ -81,8 +81,8 @@ Tiers: **Always** (on screen at rest), **In its moment** (appears when it applie
 | Find Mara | Top bar | Always, in a small camera group | See assumptions |
 | Pan by dragging | Map | Stays | |
 | Open a gift | Over the map | In its moment | Already right |
-| Pause | Top bar | **His choice (card)** | Changes how the game feels |
-| 1×, 2×, 4× | Top bar | **His choice (card)**; Testing until he rules | Recorded as a testing aid |
+| Pause | Top bar | Always, for the player (his pick "Pause only", 2026-12-28) | He ruled |
+| 1×, 2×, 4× | Top bar | Testing (his pick "Pause only") | He ruled |
 | New floor | Top bar and the end screen | Testing on the bar; stays on the end screen for the player | Recorded as a testing aid |
 | Dev (workbench) | Top bar | Dev | |
 | Fog, Free camera, Whole floor | Top bar | Dev | Whole floor may get a player's version, see assumptions |
