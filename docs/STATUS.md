@@ -28,7 +28,7 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). He picked friends pass, foes block and a cone plus a short reach, and wants chambers far bigger than the hall; the mock now has one (200 steps by 11 storeys) for him to judge. No stage is briefed until the scale is agreed.
+- Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). He picked friends pass, foes block and a cone plus a short reach; the chamber is the right size "for some areas" and he wants floors mixed from areas with a purpose (barracks, clan halls, a boss room sized to its boss). The mock has such a floor and the note a model; how to start building is with him as a card. No stage is briefed before he answers.
 - Two planning conversations are proposed and wait for his go: the player's screen (UI/UX) and the art face lift.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 

@@ -83,3 +83,28 @@ What the scale changes in the model, as the planner reads it (not decided):
 - **Counted on today's game** (`artifacts/zz-space.ts` in the review worktree, 200 floors at `ce090bb`): 3119 groups, 15.6 a floor, 1918 of one and 1201 of two; 1049 of the 1201 pairs start with both members on one step, and over 120 seconds on 30 floors members share a step in 18112 of 19965 group-seconds; rooms are 4 to 24 steps wide (2111 of 5193 are 12), all one or two storeys; two or more groups share a room in 6377 of 48286 room-seconds, four at most. A fight already begins by reach (`RULES.engage` 3 steps), so "foes block" changes little until fights are by contact.
 - **Walking time grows with the place**: 74 seconds across the chamber at today's speed (2.7 steps a second) against 4.4 for today's room. How long a floor should take is his to decide once he has played in one.
 - **The floor generator** packs rooms of 4 to 24 steps today; making chambers with insides is its own later stage. A first stage can prove movement, bodies and surfaces in one chamber built by hand before the generator learns to make them.
+
+## Construction: a floor of areas (2026-12-28, 2:41 AM)
+
+His words on the chamber: "This size could be fine for some areas yes, but the idea is to really mix and match and have some areas that are "barracks" and thus have a bunch of smaller room, bigger halls where clans live, a boss room that has a size that corresponds to the boss and a gimmick, etc. So we're getting there in size for some areas, yes, but far on construction".
+
+How other games build a level from parts with a purpose (quotes are from the pages as fetched):
+
+| Game | Source | What it does |
+| --- | --- | --- |
+| Dead Cells | [deepnight.net](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | Hand-made pieces placed by a plan: "each tile has a specific layout of platforms designed for a specific purpose"; a plan for each kind of level sets "length of the level, number of specials tiles, how much of the biome will be a labyrinthine"; "each biome has a different graph to make it consistent". |
+| Unexplored | [boristhebrave.com](https://www.boristhebrave.com/?p=798) | The plan comes first, as a graph: "Each level is designed on a 5×5 (or similar) grid of graph nodes"; the kind of loop chosen "defines the narrative ebb and flow of the level"; then "Each room is tagged with a specific type according to what is in it, such as a library, forge, store room and so on." |
+| Dungeon Crawl Stone Soup | [its level design introduction](https://raw.githubusercontent.com/crawl/crawl/master/crawl-ref/docs/develop/levels/introduction.txt) | Hand-made set pieces inside generated levels: "Simple pre-made pieces of maps are called "vaults", these can provide challenge, loot, flavour"; "These vaults come in all sizes, from mere 3x3 to level encompassing maps."; a floating vault "may be placed before the rest of the level layout is generated, and the rest of the level may be built around" it. |
+| Brogue-style "machines" | [a design note](https://drwjf.github.io/roc/notes/machine.html) | A gimmick as a unit the generator places: "A machine is essentially a procedural mini-event embedded inside the dungeon."; "Each machine type is defined by a template describing what should appear and how it should be arranged." |
+
+A model to propose (nothing here is decided):
+
+1. **A floor is a plan of areas.** A handful of areas, each with a purpose and (later) an owner, joined by a main way and side ways. The plan is made first.
+2. **Each kind of area has its own construction.** Barracks: many small rooms on a few storeys. A clan hall: one great space with dwellings on tiers and things happening at several heights. Warrens: long low tunnels that go under and round. A boss chamber: one space whose size comes from the boss's body and whose shape comes from its gimmick. Today's generator (pack small rooms, then cast them) becomes the construction of one kind of area, not of the floor.
+3. **Size follows purpose**: who lives there, how many, and what the place is for.
+4. **Hand-made where it matters, generated elsewhere**: a boss chamber and its gimmick are made by hand as a set piece and placed first; the plan and the common areas are generated round them.
+5. His wish of 2026-12-16 (factions, territories, patrols inside a territory, raids on rivals) fits this directly: an area is a territory.
+
+The mock has a fourth layout, **a floor of areas** (244 steps end to end, 90 seconds on foot, 36 enemies): barracks of 15 small rooms on three storeys with a watch walking the middle one; a clan hall of 70 steps by 4 storeys with tiers, tents and a bridge under the roof; warrens under both; a boss chamber of 90 steps by 7 storeys for a brute 5 bodies wide on a chain that reaches 20 steps, with two ledges, an arena below them and a gallery that goes round. The area names are drawn in the two wider views. It is one row of areas; a real plan would spread in both directions. Checked with `t6.cjs`: every area is reached on foot, the brute never passes the end of its chain, no frame over 17 ms, no console errors; two standing bodies overlapped in 7 of 4155 frames (enemies between two route requests).
+
+How to start building, put to him as a card: one floor built by hand first (recommended: movement, bodies, surfaces and sight are proven on a fixed floor of areas before the generator learns to make them); the generator first; or free movement on today's floors first.
