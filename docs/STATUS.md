@@ -28,7 +28,7 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- The planner researches and proposes one model of space for notes 1 to 4 (free positions, bodies that do not overlap, sight by rays, room and floor scale). Its choices go to Gilad as cards before any stage is briefed.
+- Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). Four choices are with Gilad as cards (passing, her sight, room size, order); no stage is briefed before he answers.
 - Two planning conversations are proposed and wait for his go: the player's screen (UI/UX) and the art face lift.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
