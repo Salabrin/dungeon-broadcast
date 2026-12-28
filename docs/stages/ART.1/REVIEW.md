@@ -24,3 +24,19 @@ Play link for this stage only: https://claude.ai/artifact/6Ap5T4wc7FsaVnDgpTVUk7
 4. Climbing a ladder reuses the walk. Crossing boots merge. Both named by the builder.
 5. Not yet seen with P1.20's fog, which was not on main.
 6. The fit bar of 65% is loose: the goblin passed at 77%. Keep an eye on it as body types are added.
+
+## Verdict: not accepted (Gilad, 2026-12-28, after playing)
+
+His words:
+
+1. Figures: "No. These are all very bland and don't have much character. Also the construction is entirely physically wrong, with the arms sticking out in a weird way and a bunch of layering issues."
+2. Room: "Looks fine, again very generic. A bit too busy."
+3. Light: "Light looks OK overall, would like more shadows, and to gauge how good it is we also need more dynamic lighting, fog of war, etc. but overall it looks fine for this stage"
+4. Far out: "Far out you can't tell where Mara is. You can tell there's something there but not that it's Mara."
+5. "Too quiet, but then again the layout is very barebones without props, more room types, etc."
+
+"Overall I feel like we went into production too quickly and we need to go back to the drawing board to nail the concept art. We went from general direction to implementation." He asked for a concept process drawn from known art direction methods, worked tightly with references, covering the level, props, the character and enemies.
+
+Consequences: `stage/art.1-first-assets` stays unmerged as a record. No art stage goes to the builder until a look is approved through the concept process (a Claude Doc, "Finding the art style: a concept process": https://claude.ai/artifact/9g7wUqtAxbrEwFgcMiQcGL). The earlier pick "A. Inked, frame-built figures" chose a rendering technique, not a design; it is open again, and so is how figures are built.
+
+Planner's lesson: a direction mock is not concept art. The frame's two automatic checks passed on figures he calls physically wrong, so they do not measure what he sees. A play link whose build loads pictures as separate files shows no art; build with the pictures inlined.
