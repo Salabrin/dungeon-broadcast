@@ -4,6 +4,8 @@ The built-in `image_gen.imagegen` tool made every picture. Each entry below reco
 
 [Brief](../../../docs/stages/ART.C1/ROUND-3.md) · [Round 2 sources](../round2/SOURCES.md) · [Round 1 sources](../round1/SOURCES.md)
 
+There were 35 calls in round 3. The four sheets use 21 of those pictures and the unchanged D1. All 14 rejected attempts are alongside the selections. Entries are grouped by subject. Some early colour attempts supplied the poses for silhouettes before the 12 px comparison prompted a second pass on F3, F4 and F6.
+
 ## Assembly
 
 From the repository root with Node 24, the locked dependencies (`npm ci`) and local Chrome, run `node art/concept/round3/pick.mjs`. Set `CHROME` to the executable path if needed. The script reads the selected PNGs, places whole images at their original aspect ratios and labels the comparisons. Each G row is a single generated picture. H shows the same room at 648 × 432 and 162 × 108. I leads with the far view at 1:1.
@@ -90,7 +92,7 @@ Square full body rough colour character sketch, ONE single figure on plain mid g
 
 ## [f3.png](source/f3.png)
 
-Kept. Long coat, bowed shoulders, spindly ankles and a bright cyan tail. His nose, grey streak and trailing scarf tread very close to F1.
+Rejected for colour after the first assembled sheet. The cyan survived the reduction but the plum coat almost vanished into the ground. Kept as the pose reference.
 
 Inputs in order — [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
 
@@ -108,9 +110,19 @@ Inputs in order — [f3.png](source/f3.png).
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same man in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's distinctive exaggerated proportions, head, leg length and signature outline in all SIX. TOP ROW: three different stances in his regular clothes, no added gear. Keep the rangy middle aged man's stoop, scruffy hair, angular nose, long tails of the coat, large shoes and slender ankles. A flapping scarf trails back in one broad zigzag. Left striding in wind, centre standing hands in pockets facing us, right tiptoeing forward looking back. BOTTOM ROW: repeat his first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours.
 ```
 
+## [f3-v2.png](source/f3-v2.png)
+
+Kept. The lighter coat separates from the dark ground and the cyan has room to read. He still shares a streak, stoop and scarf with F1.
+
+Inputs in order — [f3.png](source/f3.png), [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
+
+```text
+Rough square full-body colour sketch on even mid-grey of the very same washed-up veteran in image one. Keep his exact face, stubble, stoop, tired eyes, hair, hands in pockets, rumpled long coat blowing in the wind and rangy cartoon walk, thin ankles and huge scuffed shoes. Just refine the light and colour so he reads against dark scenery when reduced to a tiny mark. Very high-key, big bright pool of sunlight across shoulder, high cheek, sleeve and one side of the long coat, which is now faded dusty lilac lined dark plum. Make the single zigzag strip of his scarf big and brilliant clear electric CYAN across his shoulders and his neck, also the tail. Keep his trousers soft light tan. Punchy confidence of line, suggest detail very loosely. A little warmth around those resigned eyes. Last two images only to guide cartoon proportions and drawing. Uniform plain medium grey background edge to edge. No ground or shadow or words. Just one entire man from hair to toes inside the picture.
+```
+
 ## [f4.png](source/f4.png)
 
-Kept. He has the right frozen stare and folders-under-arm tension in the grip. The crowbar is held more upright than planned.
+Rejected for colour after the first assembled sheet. At 12 px the lime shirt went mustard, close to F2. He also held the bar like a weapon. Used for the silhouettes and for his expression.
 
 Inputs in order — [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
 
@@ -126,6 +138,26 @@ Inputs in order — [f4.png](source/f4.png).
 
 ```text
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same man in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's distinctive exaggerated proportions, head, leg length and signature outline in all SIX. TOP ROW: three different stances in his regular clothes, no added gear. Keep those commanding shoulders, square jaw, little tuft of hair, glasses, short, squeezed-in neck, protruding loose tie, dinky feet and chunky hooked crowbar. Left clutching the hooked bar upright, centre walking hunched clutching it to chest, right squatting with the bar held forward. Crowbar hook clear against white in every outfit. BOTTOM ROW: repeat his first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours.
+```
+
+## [f4-v2.png](source/f4-v2.png)
+
+Rejected. The pencil on the bar is a much better office gesture. The wide eyes and marks over his head announce the joke.
+
+Inputs in order — [f4.png](source/f4.png), [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
+
+```text
+A second ROUGH square colour sketch of the FIRST man, the same overworked night clerk. Keep everything that makes him himself: same squat build, rectangular head, messy hair, anxious sideways glance yet deadpan mouth, sweat, little glasses low down that nose, short dark trousers, shoes, pen pocket, loose purple tie. One specific acting change. Make him carry his red crowbar like a clipboard at work. Tuck the ONLY crowbar diagonally across his chest in the crook of ONE folded arm, elbow cradling the bottom, curved hook sticking up over his shoulder. His FREE hand is poised with a short pencil as if about to take notes on the bare bar, and he's just realised. There is no actual clipboard. He's attending a meeting very seriously. Shirt rolled to elbows in a bold bright saturated emerald green, very clearly GREEN, broad light catching the shoulders. Full figure, complete head to toe inside a uniform mid-grey field. Preserve the chunky cartoon drawing and lively scribbly warm light of the supplied references. No letters, floor or shadow. One man only.
+```
+
+## [f4-v3.png](source/f4-v3.png)
+
+Kept. He is taking notes on his crowbar and trying to act as if nothing is wrong. The green separates him from F2. His other poses keep the bar and lose the pencil.
+
+Inputs in order — [f4-v2.png](source/f4-v2.png), [f4.png](source/f4.png).
+
+```text
+Keep the FIRST full body rough square sketch exactly, green shirt, loosened violet tie, sweating, bracing a red crowbar like a clipboard, his one pencil poised to take notes on the metal. Only adjust the expression to the exhausted, DEADPAN SIDE-EYE with lowered lids exactly as in the SECOND reference. His weary, faintly worried look is the whole point. Remove the three exclamation marks by his head entirely. Unbroken plain mid-grey behind the single full figure from hair down to shoes. No words, symbols or graphics on that grey. Do not change his body, clothes, colour, proportions or pose.
 ```
 
 ## [f5.png](source/f5.png)
@@ -150,7 +182,7 @@ Use the attached colour study as the exact identity reference. A ROUGH black sil
 
 ## [f6.png](source/f6.png)
 
-Kept. The sloping tangerine brim gives her a distinct profile. The sideways grin is close to smug.
+Rejected for colour after the first assembled sheet. Her shirt, trousers and boots almost vanished at 12 px. The smile was close to smug. Used as the pose reference.
 
 Inputs in order — [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
 
@@ -166,6 +198,16 @@ Inputs in order — [f6.png](source/f6.png).
 
 ```text
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same woman in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's distinctive exaggerated proportions, head, leg length and signature outline in all SIX. TOP ROW: three different stances in her regular clothes, no added gear. Lean wiry woman. Keep her long, VERY wide asymmetrical hat brim and thin dangly braid, bent posture and oversize shoes. Left long stride hands in pockets, centre standing with her heel up, right crouching on one knee and peering under the brim. Keep the wide brim even under the colander like a colander with a HUGE floppy brim. No face detail. BOTTOM ROW: repeat her first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours.
+```
+
+## [f6-v2.png](source/f6-v2.png)
+
+Kept. The lighter shirt gives the orange brim a body beneath it and the sidelong glance has more doubt in it. The hat nearly touches the top.
+
+Inputs in order — [f6.png](source/f6.png), [c2.png](../round2/source/c2.png), [c3.png](../round2/source/c3.png).
+
+```text
+Rough colour sketch on a square of uniform medium grey. Absolutely keep the first drawing's exact wiry woman, slender exaggerated cartoon proportions, choppy hair with braid, hands in pockets, long loping stride, gigantic wide-brim tangerine hat and sharp nose. A little less smug. One eyebrow raised, weary dry half-smile as though mildly disappointed by another setback. Change the distribution of light and dark so she stands out at a distance. Increase the pure bright orange expanse of her hat's crown and put warm strong sun across the whole top of that brim. Her rolled-sleeve work shirt is now a very light faded duck egg blue, with the sleeve and back catching plenty of light. Washed-out blue-violet work trousers, old leather worker's boots. Keep loose rough energetic cartoon strokes with dark line and the same hand as the last two pictures. No ornate details. One woman only fully inside the frame including hat and boots, narrow breathing room all around. No ground or shadow or writing.
 ```
 
 ## [g1.png](source/g1.png)

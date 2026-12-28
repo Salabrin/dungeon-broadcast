@@ -9,8 +9,8 @@ const sheets = {
     hint: 'View at 100% for true size',
     names: ['C2  /  The tired professional', 'C3  /  Out of her depth', 'The veteran',
             'The night shift', 'The careful one', 'The wide brim'],
-    ids: ['f1','f1-ink-v2','f2-v2','f2-ink-v2','f3','f3-ink',
-          'f4','f4-ink','f5','f5-ink','f6','f6-ink']
+    ids: ['f1','f1-ink-v2','f2-v2','f2-ink-v2','f3-v2','f3-ink',
+          'f4-v3','f4-ink','f5','f5-ink','f6-v2','f6-ink']
   },
   gear: {
     title: 'Same face, different kit', letter: 'G', size: [1692, 1396],
