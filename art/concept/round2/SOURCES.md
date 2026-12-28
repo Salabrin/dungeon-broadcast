@@ -2,6 +2,19 @@
 
 The built-in `image_gen.imagegen` tool made every picture. Each entry below records one call, its ordered image inputs, complete submitted prompt and disposition. Opaque output throughout (`transparent_background: false`). No seed, model version or quality setting was reported. The [source](source/) files are byte copies of the generator outputs. No hand edits.
 
+## Reading and rebuilding the sheets
+
+Run `node art/concept/round2/pick.mjs` from the repository root after `npm ci`. This extends the Round 1 script locally. Tested with Node 24.22.1, the repository’s locked puppeteer-core and local Chrome on Windows. Set `CHROME` to the executable outside the default Windows or Linux locations. All PNGs needed to rebuild are in this round's source folder. No network, regeneration or game build is involved in assembly.
+
+- [C · Leads](pick-lead.png) uses the starting outfit for the 12 px test. View at 100%. The script keeps the Round 1 method. It ignores pixels within 18 of mid-grey in each channel for the small copies only, fits the full remaining outline with hair and props to 12 rows, averages colour and coverage, and repeats each pixel four times per axis for inspection. Grey marks inside the figure can disappear too. All six little figures share the same ground. The gear labels describe the lower row of each generated silhouette sheet. White seams and occasional internal gaps come from the generator.
+- [D · Biomes](pick-biomes.png) shows each room at 648 × 432 and 162 × 108. The first input to each initial generation was B5. B7 also informed the forge and B8 the cellar.
+- [E · Cast](pick-cast.png) places two full 1080 × 720 views side by side. I used the original B5 room for both. E2 takes the selected E1 as its first input. Both are full generated paintings, so texture and edge details also vary.
+- [Review and limitations](../../../docs/stages/ART.C1/ROUND-2.md) are in the stage brief. No character or style is approved by inclusion here.
+
+## Generation record
+
+2026-12-28. There are 24 outputs, 18 used and six rejected. Unversioned files are the first attempt for that study. Later attempts have a version suffix. Each lead's colour sketch used A1, A2 and A4 together. Each silhouette pass used the corresponding new design or a previous generated sheet. I added the asymmetric horns to C6 so she would have a permanent outline if her gloves or light changed.
+
 ## [c1.png](source/c1.png)
 
 Kept. The triple crest, long low fist and missing tooth make a brawler who looks back at you. The wraps almost match the brightness of her hair.
@@ -54,12 +67,32 @@ One rough full-body colour sketch for an original lead character. Square canvas,
 
 ## [c3-ink.png](source/c3-ink.png)
 
-The axe and curls are clear, but the head stays square to us even in the march. Tried a turn to expose the glasses in profile.
+Rejected. The axe and curls are clear but the head stays square to us even in the march. Tried a turn to expose the glasses in profile and a lower crouch.
 
 Inputs in order — [c3.png](source/c3.png).
 
 ```text
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same woman in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's wildly compact proportions, tiny legs and signature outline in all SIX. TOP ROW: three different stances in her regular clothes, no added gear. First square and braced holding the fire axe with both hands, next warily peering around a corner with axe raised, then a determined march with it over one shoulder. Big angular bob with two hair wings curling UP at the ends, distinctive glasses, big head and wide little body. Keep BOTH big flared hair wings and projecting round glasses in all six. Leave the axe behind for the bottom row to test recognition. BOTTOM ROW: repeat her first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours. Keep all forms boldly filled in black, avoid interior decoration.
+```
+
+## [c3-ink-v2.png](source/c3-ink-v2.png)
+
+Rejected. The crouch is good, but adding big white glasses and teeth to all six faces gives away who she is.
+
+Inputs in order — [c3-ink.png](source/c3-ink.png), [c3.png](source/c3.png).
+
+```text
+Adjust the angles on the first rough silhouette sheet using the second image as the woman's design. Preserve six BLACK full-body silhouettes, two rows of three on white, each in its own equal cell, no lines between. Change the top middle, top right, lower left and lower right poses into a definite three-quarter view facing right so we see the outline of her nose, big glasses bulging past her forehead and her jutting determined chin. Preserve the thick black bob with the enormous kicked-out curls on both ends, chunky square torso and short wide legs. Keep the first row's three stances distinct: standing defiantly braced gripping axe in two hands, squatting low ready to spring with axe angled down to the ground, striding with the axe on one shoulder. Hold axe proud of the outline as much as possible. On the second row keep heavy mismatched armour, robe with colander and huge pack respectively and no axe. Keep the silhouettes simple, filled black with just a few narrow white separations for gear and glasses. Landscape 3:2 no lettering, no border.
+```
+
+## [c3-ink-v3.png](source/c3-ink-v3.png)
+
+Kept. Clearer change of stance without face markings. The two wing tips survive all three changes even after the axe goes. In silhouette the bob can read as a pair of horns.
+
+Inputs in order — [c3-ink-v2.png](source/c3-ink-v2.png).
+
+```text
+Fill all six faces entirely black. Remove the white teeth, all white glasses and all face details. Hair, glasses and faces must be seamless black silhouettes with NO interior marks inside the head at all. Keep the curl of the bob sticking up and out on either side exactly as it is. Keep colander holes on the helmet and the thin white negative spaces between the equipment, otherwise everything solid black ink. Do not change any poses, body types or the layout of these six rough silhouettes. Exact same six different full-body figures, three with axes in the top row and bottom row the armour, bathrobe with colander and giant pack. Pure black on white. No text, no grid lines. Same 3:2 page.
 ```
 
 ## [c4.png](source/c4.png)
@@ -94,12 +127,22 @@ One rough full-body colour sketch for an original lead character. Square canvas,
 
 ## [c5-ink.png](source/c5-ink.png)
 
-The white hand reads like a cutout and the colander slips behind her hair. Tried to keep the curl and hat legible at once.
+Rejected. The white hand reads like a cutout and the colander slips behind her hair. Tried to keep the curl and hat legible at once.
 
 Inputs in order — [c5.png](source/c5.png).
 
 ```text
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same woman in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's wildly compact proportions, tiny legs and signature outline in all SIX. TOP ROW: three different stances in her regular clothes, no added gear. First bowing with one big palm outstretched as in the picture, then a broad strut waving, finally low curtsey with a hand behind her back. Keep the gigantic high forward-curling single roll of hair sweeping right over that little forehead, curvy solid stocky body, chunky boots and one splayed hand in all SIX, hair well clear of the hand and escaping from the colander's front edge. BOTTOM ROW: repeat her first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours. Keep all forms boldly filled in black, avoid interior decoration.
+```
+
+## [c5-ink-v2.png](source/c5-ink-v2.png)
+
+Kept. The forward curl and lifted chin stand clear even with a pack. The exaggerated hook is more open than the curl in the colour study.
+
+Inputs in order — [c5-ink.png](source/c5-ink.png), [c5.png](source/c5.png).
+
+```text
+First image is a rough six-silhouette page to correct, second is the woman's original painted design as a head shape and attitude reference. Keep same exact grid, same stances, all six whole solid-black silhouettes on white, same three outfits in bottom row. Fix these: the big curly crest of hair should visibly CURL out past the forehead and back like a breaking wave, preserve a gap between her face and tip of the curl. Show the bold outline of her nose and chin under the curl. Her chest hand must be BLACK, no white glove: just a tiny white seam to separate it. The kitchen colander on the bottom centre silhouette must be ON TOP of her head, with two handles, upside down bowl with white holes and the crest pouring out from underneath. In the back pack pose ensure a gap of white sky between the hair crest and the roll. Keep the stocky legs and theatrical bow. No lettering, no grey, no rendering, no added figures, no borders. 3:2 landscape.
 ```
 
 ## [c6.png](source/c6.png)
@@ -114,12 +157,22 @@ One rough full-body colour sketch for an original lead character. Square canvas,
 
 ## [c6-ink.png](source/c6-ink.png)
 
-The hood acquired pot handles on the top row. A white mark inside the face stands in for a broken horn. Tried to move it to the edge.
+Rejected. The hood acquired pot handles on the top row. A white mark inside the face stands in for a broken horn. Tried to move it to the edge.
 
 Inputs in order — [c6.png](source/c6.png).
 
 ```text
 Use the attached colour study as the exact identity reference. A ROUGH black silhouette test on a white landscape 3:2 page, exactly SIX separate full-body figures in a perfectly aligned 3 column x 2 row grid. Centre one in each equal cell, white margin on all sides. NO TEXT, no numbers, no dividers, no ground, no shadows. Six SOLID BLACK ink silhouettes of that same woman in profile or three-quarter view. Every part including face and hair is opaque black, no interior lines or shaded areas. Only sparing white negative space between limbs, props and straps. Keep all six complete from toe to hair. Preserve the reference's wildly compact proportions, tiny legs and signature outline in all SIX. TOP ROW: three different stances in her regular clothes, no added gear. First stepping right with the little hanging lamp held out, next crouching and shielding it, third looking back with it stretched up above her. Little broad pebble, huge round hood, one stubby broken horn and one long hooked side horn poking through the hood, two giant mittens as big as her head with a big single thumb each, short thick legs. All six must have both hood and distinctive protruding asymmetrical horns and enormous mittens. The colander sits on the hood between the horns. Put the light aside for the three changes in the lower row. BOTTOM ROW: repeat her first standing or walking pose in three very different OUTFITS. Read the changes entirely from outer shape. BOTTOM LEFT: heavy mismatched armour with one gigantic spiky pauldron, one small pauldron, layered plate skirt and slab greaves, head bare. BOTTOM CENTRE: ridiculous bathrobe with sash ends, slippers and an upside-down metal colander as helmet, visible side handles and a few holes. Leave signature hair or head shape sticking out below or through it. BOTTOM RIGHT: a huge, unmistakable tall camping backpack with rolled bedroll lashed on top, no armour or helmet. Keep the head in front of the pack against white. Clear separation between neighbours. Keep all forms boldly filled in black, avoid interior decoration.
+```
+
+## [c6-ink-v2.png](source/c6-ink-v2.png)
+
+Kept. Only the centre gear change has a colander. The projection of the horn stub varies. It disappears into the pack in the last pose.
+
+Inputs in order — [c6-ink.png](source/c6-ink.png), [c6.png](source/c6.png).
+
+```text
+Correct the FIRST image, an ink silhouette study of the little hooded woman in the SECOND image. Exactly six solid black silhouettes, same six poses and gear, same order and layout. FIX the heads. Each has the same simple dark fabric HOOD with a smooth dome top, clear point at back and TWO unmistakable black horns in the outer contour like a very uneven pair of parentheses: short broken horn sticking OUT to the left, curved long horn sticking OUT to the right. Absolutely solid black inside the head, no white hole, eye, face marks, tufts or hair. NO helmet, loops or cookware on any head EXCEPT bottom centre. ONLY bottom centre has the perforated colander sitting astride the hood between horns. Keep giant mitten thumbs, huge puffy hands clear of body with white gaps. Keep top row striding, crouching, raising lamp. Lower row armoured, bathrobe with colander, and huge pack respectively. Big black shapes, minimal white gaps for equipment. Page 3:2 landscape, white background, full body, no writing, no borders, same grid as first picture.
 ```
 
 ## [d1.png](source/d1.png)
