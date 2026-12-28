@@ -191,6 +191,8 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
   }
   const saved=()=>p.evaluate(()=>localStorage.getItem('dungeon-broadcast-save-v1'));
   const raw=await saved();
+  // Let the last few pixels of the follow tween finish before measuring modal input.
+  await wait(1200);
   const idle=await camera();
   await click('#openPack');
   await p.waitForSelector('#inventory[open]');

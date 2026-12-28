@@ -138,6 +138,9 @@ export async function inspectWalls({open,folder,summary}) {
   const alert=await open(attacked);await wait(400);await step(alert,7);
   const warning='.breach .show';
   await alert.waitForSelector(warning);
+  await wait(9500);
+  assert.equal(await alert.$eval('#alerts .breach.bad .show',b=>b.textContent),'Show me');
+  assert.equal(await alert.$$eval('.breach button:not(.dismiss)',bs=>bs.length),1);
   await alert.click(warning);await wait(200);
   assert.match(await alert.$eval('.breach span',b=>b.textContent),/Barricade under attack/);
   assert.match(await alert.$eval('#log',e=>e.textContent),/under attack/);
@@ -159,11 +162,14 @@ export async function inspectWalls({open,folder,summary}) {
   await alert.setViewport({width:420,height:800,isMobile:true,hasTouch:true});
   await alert.tap(warning);await wait(350);
   await snap(alert,'24-phone-attack');
+  await alert.tap('.breach .dismiss');await wait(350);
+  assert.equal(await alert.$('.breach'),null);
   await alert.reload({waitUntil:'domcontentloaded'});
   await alert.waitForSelector(warning);
   await step(alert,14);
   assert.equal(await alert.$('.breach:not([hidden])'),null);
   assert.match(await alert.$eval('#log',e=>e.textContent),/breaks/);
+  assert.ok(await alert.$$eval('#alerts .bad span',es=>es.some(e=>e.offsetHeight && /breaks/.test(e.textContent))));
   await snap(alert,'25-breached');
   await alert.close();
   summary.walls={checkpoints:Object.fromEntries(Object.entries(found).map(([key,v])=>[key,[v.s.seed,v.from,v.to]])),
