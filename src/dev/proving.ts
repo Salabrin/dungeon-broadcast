@@ -23,6 +23,7 @@ export function mountProving(pause:(on:boolean)=>void){
       <div class="speed" aria-label="${shellText.speed}"></div>
       <button class="ghost find">${shellText.find}</button>
       <div class="watch"><button class="ghost free" aria-keyshortcuts="V"></button>
+      <button class="ghost lights"></button>
       <button class="ghost whole" aria-keyshortcuts="Home">${watchText.whole}</button></div>
       <button class="ghost leave">${t.leave}</button></header>
       <canvas aria-label="${t.help}"></canvas><footer><strong></strong> ${t.help}<br>${t.stamp(__BUILD__)}</footer>`;
@@ -55,11 +56,16 @@ export function mountProving(pause:(on:boolean)=>void){
     }
     const whole=()=>{follow=false;z=fit();camera={...mid};};
     const toggle=dialog.querySelector<HTMLButtonElement>('.free')!;
+    const lights=dialog.querySelector<HTMLButtonElement>('.lights')!;
+    let lit=true;
     const refresh=()=>{
+      lights.textContent='Lights '+(lit?watchText.on:watchText.off);
+      lights.setAttribute('aria-pressed',String(lit));
       toggle.textContent=watchText.free+' '+(free?watchText.on:watchText.off);
       toggle.setAttribute('aria-pressed',String(free));
     };
     toggle.onclick=()=>{free=!free;refresh();};
+    lights.onclick=()=>{lit=!lit;refresh();};
     dialog.querySelector<HTMLButtonElement>('.find')!.onclick=find;
     dialog.querySelector<HTMLButtonElement>('.whole')!.onclick=whole;
     const speeds=dialog.querySelector('.speed')!;
@@ -140,7 +146,7 @@ export function mountProving(pause:(on:boolean)=>void){
         camera.x+=(p.x-camera.x)*k;camera.y+=(p.y-1.45-camera.y)*k;
       }
       bounds();
-      paint(state,camera,z);
+      paint(state,camera,z,lit);
       if(debug)debug.ms=ms;
       const p=hover?world(hover):hero();
       const room=spaces.find(r=>r.x<=p.x&&r.x+r.w>=p.x&&r.y<=p.y&&r.y+r.h>=p.y-1e-8);

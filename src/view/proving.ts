@@ -2,11 +2,17 @@ import {drawParts2d,foeParts,type Part} from './looks';
 import layout from '../../art/proving/layout.json';
 import mara from '../../art/proving/built/mara.png';
 import goblin from '../../art/proving/built/goblin.png';
+import wallArt from '../../art/proving/built/wall.png';
+import edge from '../../art/proving/built/edge.png';
+import door from '../../art/proving/built/door.png';
+import ladder from '../../art/proving/built/ladder.png';
+import box from '../../art/proving/built/crate.png';
+import lamp from '../../art/proving/built/lamp.png';
 import {closedContainer} from './roomArt';
 import {floorIcon} from '../ui/floorArt';
 import {provingText as text} from '../ui/strings';
 import {sample,type Body,type State} from '../sim/proving';
-import {items,lines,spaces,solids,chain,type Point} from '../sim/provingFloor';
+import {items,lines,spaces,solids,chain,barracks,hall,wall,pitch,type Space,type Line,type Point} from '../sim/provingFloor';
 import {RULES} from '../sim/rules';
 
 type Context=CanvasRenderingContext2D;
@@ -67,8 +73,86 @@ function stroke(ctx:Context,colour:string,w:number,x:number,y:number,u:number,v:
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
 }
 
+const art={wall:picture(wallArt),edge:picture(edge),door:picture(door),
+  ladder:picture(ladder),crate:picture(box),lamp:picture(lamp)};
+const rooms=spaces.filter(r=>r.area==='barracks');
+const lamps=rooms.map(r=>({x:r.x+r.w/2,y:r.y+.78}));
+function backdrop(ctx:Context,r:Space){
+  for(let i=0;i<2;i++)ctx.drawImage(art.wall,r.x+i*r.w/2,r.y,r.w/2,r.h);
+  ctx.drawImage(art.lamp,r.x+r.w/2-.17,r.y,.34,1.02);
+}
+
+function dressedSurface(ctx:Context,{kind,a,b}:Line){
+  if(a.y>0||a.x<barracks-wall||a.x>=hall)return false;
+  if(kind==='door'){
+    ctx.drawImage(art.door,a.x-.25,a.y-2.55,b.x-a.x+.5,2.55);
+    stroke(ctx,'#efd49e',.075,a.x,a.y,b.x,b.y);
+  }else if(kind==='hatch'||kind==='ladder'){
+    // One ladder runs through the opening and down to the lower sill.
+    if(kind==='hatch')ctx.drawImage(art.ladder,a.x-.5,a.y,1,b.y<=0?pitch:b.y-a.y);
+  }else if(kind==='floor'){
+    const room=rooms.find(r=>a.x>=r.x&&a.x<r.x+r.w&&Math.abs(a.y-r.y-r.h)<1e-6)!;
+    let x=room.x;
+    for(const opening of lines){
+      if(opening.kind!=='hatch'||opening.a.y!==a.y||opening.a.x<x||opening.a.x>=room.x+room.w)continue;
+      ctx.drawImage(art.edge,x,a.y,opening.a.x-.55-x,.48);
+      x=opening.a.x+.55;
+    }
+    ctx.drawImage(art.edge,x,a.y,room.x+room.w-x,.48);
+  }else return false;
+  return true;
+}
+
+function lightLayer(){
+  const layer=document.createElement('canvas'),c=layer.getContext('2d')!;
+  let previous='';
+  return (ctx:Context,camera:Point,z:number)=>{
+    const {width:w,height:h}=ctx.canvas;
+    const key=[w,h,camera.x,camera.y,z].join('/');
+    if(key!==previous){
+      previous=key;
+      if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
+      c.resetTransform();
+      c.fillStyle='#8996b5';
+      c.fillRect(0,0,w,h);
+      c.setTransform(ctx.getTransform());
+      for(const {x,y} of lamps){
+        if(Math.abs(x-camera.x)>w/(2*z)+5||Math.abs(y-camera.y)>h/(2*z)+3)continue;
+        c.save();
+        c.translate(x,y);
+        c.scale(1.65,1);
+        const pool=c.createRadialGradient(0,0,0,0,0,3);
+        for(const [i,colour] of ['#fffadf','#fff2cf','#fbe7c8','#ecdcc4','#d5cdbf','#b7b8bd','#9aa3b8','#8996b500'].entries()){
+          if(i)pool.addColorStop((i-.38)/7,colour);
+          pool.addColorStop(i/7,colour);
+        }
+        c.fillStyle=pool;
+        c.fillRect(-3,-3,6,6);
+        c.restore();
+      }
+    }
+    ctx.save();
+    ctx.resetTransform();
+    ctx.globalCompositeOperation='multiply';
+    ctx.drawImage(layer,0,0);
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    for(const {x,y} of lamps){
+      const glow=ctx.createRadialGradient(x,y,0,x,y,1.15);
+      glow.addColorStop(0,'#ffbd54eb');
+      glow.addColorStop(.3,'#ff942e66');
+      glow.addColorStop(1,'#ff872000');
+      ctx.fillStyle=glow;
+      ctx.fillRect(x-1.15,y-1.15,2.3,2.3);
+    }
+    ctx.restore();
+  };
+}
+
 export function painter(canvas:HTMLCanvasElement){
   const ctx=canvas.getContext('2d')!;
+  const light=lightLayer();
   const pictures=items.map(item=>{
     const image=new Image();
     if(item.look!=='crate'){
@@ -78,18 +162,21 @@ export function painter(canvas:HTMLCanvasElement){
     return image;
   });
   const crate=closedContainer('crate').map(([d,fill,line])=>({path:new Path2D(d),fill,line}));
-  return (s:State,camera:Point,z:number)=>{
+  return (s:State,camera:Point,z:number,lit=true)=>{
     const w=canvas.width,h=canvas.height;
     ctx.setTransform(z,0,0,z,w/2-z*camera.x,h/2-z*camera.y);
     ctx.fillStyle='#101319';ctx.fillRect(camera.x-w/z/2,camera.y-h/z/2,w/z,h/z);
     for(const r of spaces){
       ctx.fillStyle=colours[r.area];ctx.fillRect(r.x,r.y,r.w,r.h);
+      if(r.area==='barracks'){backdrop(ctx,r);continue;}
       for(let x=r.x+1;x<r.x+r.w;x+=2)
         stroke(ctx,'#ffffff09',.05,x,r.y,x,r.y+r.h);
     }
     ctx.fillStyle='#515361';
     for(const r of solids)ctx.fillRect(r.x,r.y,r.w,r.h);
-    for(const {kind,a,b} of lines){
+    for(const line of lines){
+      if(dressedSurface(ctx,line))continue;
+      const {kind,a,b}=line;
       if(kind==='ladder'||kind==='hatch'){
         for(const dx of [-.44,.44])stroke(ctx,'#d1a757',.1,a.x+dx,a.y,a.x+dx,b.y);
         for(let y=a.y+.16;y<b.y;y+=.36)stroke(ctx,'#d1a757',.075,a.x-.44,y,b.x+.44,y);
@@ -110,7 +197,9 @@ export function painter(canvas:HTMLCanvasElement){
     }
     items.forEach(({x,y,w,h,look},i)=>{
       if(look==='crate'){
-        ctx.save();ctx.translate(x,y);ctx.scale(w/26,h/20);ctx.translate(-14,-28);
+        ctx.save();ctx.translate(x,y);ctx.scale(w/26,h/20);
+        if(x>=barracks&&x<hall){ctx.drawImage(art.crate,-13,-20,26,20);ctx.restore();return;}
+        ctx.translate(-14,-28);
         ctx.lineWidth=1.5;
         for(const {path,fill,line} of crate){
           if(fill){ctx.fillStyle=fill;ctx.fill(path);}
@@ -132,6 +221,7 @@ export function painter(canvas:HTMLCanvasElement){
       }
       figure(ctx,b,pos,s);
     }
+    if(lit)light(ctx,camera,z);
     // Keep names readable when the entire floor fits in the window.
     if(z<12){
       ctx.font='600 12px system-ui';
