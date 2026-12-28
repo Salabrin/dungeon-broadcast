@@ -1,0 +1,98 @@
+// Run from any directory with Node 24, npm ci and Chrome (or set CHROME).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const root = new URL('./', import.meta.url);
+const scene = new URL('../../docs/reference/mocks/art-directions/scene.js', root);
+const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME ?? (existsSync(chrome) ? chrome : '/usr/bin/google-chrome')
+});
+
+// Sheet cells in source pixels. Dimensions exclude the ink margin. A is 3x
+// room units for rotation, B is one sample per three room units.
+const sheets = {
+  'a-objects': [
+    ['slime',0,0,625,620,225,135], ['goblin',625,0,1254,620,243,324],
+    ['door',0,620,625,1254,114,321], ['crate',625,620,1254,1254,171,171]
+  ],
+  'b-mara': [
+    ['walk1',0,0,510,512,28,40], ['walk2',510,0,1024,512,23,40],
+    ['walk3',1024,0,1536,512,28,40], ['walk4',0,512,510,1024,23,40],
+    ['idle1',510,512,1024,1024,23,40], ['idle2',1024,512,1536,1024,23,39]
+  ],
+  'a-mara': [
+    ['head', 0,0,420,510, 150,114], ['coat', 420,0,770,510, 105,174],
+    ['sleeve', 770,0,1110,510, 44,84], ['hand', 1110,0,1536,470, 78,36],
+    ['thigh', 0,510,380,1024, 46,93], ['boot', 380,510,750,1024, 67,105],
+    ['pack', 750,510,1130,1024, 88,132], ['staff', 1130,470,1536,1024, 39,384]
+  ]
+};
+
+try {
+  const page = await browser.newPage();
+  await page.addScriptTag({path: fileURLToPath(scene)});
+  for (const [sheet, cells] of Object.entries(sheets)) {
+    const dir = sheet[0];
+    mkdirSync(new URL(dir, root), {recursive:true});
+    const data = readFileSync(new URL('source/' + sheet + '.png', root)).toString('base64');
+    const results = await page.evaluate(processSheet, {data, cells, dir});
+    for (const [name, png, bounds] of results) {
+      console.log(dir, name, bounds);
+      writeFileSync(new URL(dir + '/' + name + '.png', root), Buffer.from(png, 'base64'));
+    }
+  }
+} finally {
+  await browser.close();
+}
+
+async function processSheet({data, cells, dir}) {
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + data;
+  await img.decode();
+  const src = layer(img.width, img.height).getContext('2d', {willReadFrequently:true});
+  src.drawImage(img, 0, 0);
+  const pixels = src.getImageData(0, 0, img.width, img.height);
+  const rgba = pixels.data;
+  const palette = Object.values(PAL).map(hex);
+  function snap(r, g, b) {
+    let best, dist = Infinity;
+    for (const p of palette) {
+      const d = (p[0]-r)**2 + (p[1]-g)**2 + (p[2]-b)**2;
+      if (d < dist) { best = p; dist = d; }
+    }
+    return best;
+  }
+  // Some nominally transparent sheets contain a translucent white matte.
+  for (let i=3; i<rgba.length; i+=4) rgba[i] = rgba[i] >= 225 ? 255 : 0;
+  src.putImageData(pixels, 0, 0);
+  return cells.map(([name, left, top, right, bottom, w, h]) => {
+    let l=right, t=bottom, r=left, b=top;
+    for (let y=top; y<bottom; y++) for (let x=left; x<right; x++) {
+      if (!rgba[(y*img.width+x)*4+3]) continue;
+      l=Math.min(l,x); t=Math.min(t,y); r=Math.max(r,x); b=Math.max(b,y);
+    }
+    if (l>=r || t>=b) throw Error('Empty crop ' + name);
+    const wall = name === 'wall';
+    const line = wall ? 0 : dir==='b' ? 1 : ['door','crate'].includes(name) ? 4 : 7;
+    const width=w+2*line, height=h+2*line;
+    const out = layer(width,height).getContext('2d');
+    out.imageSmoothingQuality = 'high';
+    out.drawImage(src.canvas,l,t,r-l+1,b-t+1,line,line,w,h);
+    const scaled = out.getImageData(0,0,width,height).data;
+    const result = out.createImageData(width,height);
+    // Disk dilation of the hardened alpha, then the original fill on top.
+    for (let y=line; y<line+h; y++) for (let x=line; x<line+w; x++) {
+      if (scaled[(y*width+x)*4+3]<128) continue;
+      for (let dy=-line; dy<=line; dy++) for (let dx=-line; dx<=line; dx++) {
+        if (dx*dx+dy*dy<=line*line) result.data.set([...hex(PAL.ink),255], ((y+dy)*width+x+dx)*4);
+      }
+    }
+    for (let i=0; i<scaled.length; i+=4) {
+      if (scaled[i+3]>=128) result.data.set([...snap(scaled[i],scaled[i+1],scaled[i+2]),255],i);
+    }
+    out.putImageData(result,0,0);
+    return [name,out.canvas.toDataURL().split(',')[1],[l,t,r,b]];
+  });
+}
