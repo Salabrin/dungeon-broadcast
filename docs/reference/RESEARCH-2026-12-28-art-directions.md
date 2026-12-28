@@ -44,6 +44,16 @@ For a cutaway building managed from a distance, an outlined flat-shaded drawing 
 
 A, with real light laid over it and one thing borrowed from C: a soft warm glow around a lit lamp.
 
+## Can it be made with generative tools and code alone
+
+Gilad, 2026-12-28: "I'm executing all of this with generative elements for now, so let's make sure what ever you suggest can actually be done to a high quality level purely with generative tools and code". The planner's judgment, not tested (no generator was connected):
+
+- A: doable, and code carries most of the quality. Generate flat-coloured parts, then in code snap them to one palette, draw the outer line from the sprite's edge so line weight is identical, light them with a layer, and move figures as jointed parts.
+- B: the most push-button (fixed palette, small grid, generated walk and attack frames), but the far-out view problem remains.
+- C: not safely doable. Each picture bakes in its own light and brushwork, generated frames flicker, and code cannot repair either.
+
+From the sprite tool's guide (SpriteCook plugin): pixel art up to 256 px and detailed art above; up to ten own images as a style guide and a fixed colour list; a still animated into 2 to 16 frames (pixel) or 2 to 24 (detailed). Proposed proof before the pick is final: the same six things in A and B (Mara as parts, slime, goblin, door, crate, wall texture) put into the mock room.
+
 ## First facts on lighting in Phaser 4 (the deeper dive waits for his pick)
 
 From [Phaser's own note](https://phaser.io/news/2026/05/phaser-4-dynamic-lighting): "Call setLighting(true) on any game object and it responds to lights in your scene"; "A normal map is a special image you create alongside your sprite art"; "With self-shadows enabled, the engine simulates shadows cast by the features of your sprite's own texture"; and the cost: "enabling lighting changes the shader used to render an object, which breaks sprite batching", so "enable lighting only on the objects that actually need it". Not yet checked: the number of lights, the cost on a phone, and how light is blocked by walls.
@@ -52,4 +62,4 @@ From [Phaser's own note](https://phaser.io/news/2026/05/phaser-4-dynamic-lightin
 
 - Figures are about a quarter of a room's height in the mocks. The real scale comes from the space rework in the main planning thread.
 - The slime and the goblin guard are stand-ins. Nothing is specific to any one book.
-- No real screenshots of other games are in the mock yet: this workspace could not reach an image host. None may be committed here in any case.
+- The mock page shows official Steam store screenshots of the named games. They live only in the artifact and the project files, never in this repository, so the copy of the page here shows them as missing.
