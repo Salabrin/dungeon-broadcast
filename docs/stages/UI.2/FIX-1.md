@@ -41,3 +41,12 @@ Giving a chosen item, giving several at once, changing viewers from the strip, s
 - Read the PNGs at 1440 and 390: the group fits the strip and does not cover Mara's card.
 
 ## Results
+
+2026-12-28 · Game commit `092966c` · Footer `092966c (2026-12-28 15:18 UTC)`.
+
+- Both builds passed. 588/588 tests across runs. The workbench generator probe timed out in the full run, then its file passed 10/10 alone at the original timeout. All 49 gift tests passed, including fight deferral, one payout across reloads and matching natural awards with and without desk gifts.
+- Against `62891cb`, both logs matched byte for byte. No summary lines moved. Bot 30 had 215 lines and 158/180 finishes. Floors had 198 lines over 200 seeds.
+- Chrome passed `ui2-opening` and `ui1-frame`, plus `ui1-frame` with `VITE_WORKBENCH=0`. All clocks read 1.00× with zero errors or warnings. Inspected 98 PNGs. The strip fits at 1440 and 390 without covering Mara’s card. The disabled build has no Gift group.
+- The only moved assertion was the exact `ui1-frame` strip button list. After Whole floor it now expects the switch and Common, Uncommon, Rare, Epic and Legendary in workbench builds. Strengthened the flag-off absence check. Added real presses and openings for all five tiers with the switch off on desktop and on by touch, plus checks for both “her pack” lines and Legendary rays starting at the breath.
+- Builder choices. The workbench calls `giveDevGift` in `src/sim/gifts.ts`. It cycles items per real tier without drawing randomness, shares normal crate placement and saves immediately. Desk gifts have no viewer cause or meter animation. The switch starts off and resets on reload.
+- No known unmet fix requirement. Director play review is pending.
