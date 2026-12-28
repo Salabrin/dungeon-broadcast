@@ -4,6 +4,14 @@ The built-in `image_gen.imagegen` tool made every picture. Each entry below reco
 
 [Round 4 brief](../../../docs/stages/ART.C1/ROUND-4.md) · [Round 3 sources](../round3/SOURCES.md) · [Round 2 sources](../round2/SOURCES.md)
 
+Of 29 new generations, 12 appear on the sheets. The other 17 are retained so the attempts, including intermediate references, can be compared.
+
+## Assembly
+
+From the repository root after `npm ci`, run `node art/concept/round4/pick.mjs`. Used Node 24 and local Chrome via the existing Puppeteer dependency. Set `CHROME` to the browser executable if installed elsewhere. The script uses this folder's sources only. It labels and fits the whole pictures, pairing each 648 × 432 room view with a 162 × 108 reduction. The pair is at original size.
+
+On L the extra samples use the Round 3 reduction method. Only for those samples, the script drops pixels within 18 levels of mid-grey (128) in every colour channel, then groups connected areas by the quarter containing their mean horizontal position. This keeps an overhanging scarf with its owner. It ignores specks under 32 pixels. It averages the bounding box of each figure including its kit down to 12 pixels high on the dark strip, then repeats each pixel in a 4 × 4 block beside it. Thin details and near-grey highlights can be lost. View at 100% to judge the small copies.
+
 ## Unchanged inputs
 
 These two files are included for a self-contained rebuild. Neither required a new call. Their original prompts follow.
@@ -116,12 +124,22 @@ Precise continuity pass on the FIRST colour sketch. Keep the same 3:1 extra wide
 
 ## [l3.png](source/l3.png)
 
-Kept. He maintains his weary stoop, thin ankles, long jaw and blue scarf even inside the chicken suit. His crescent staff is close to his face. The comb is very close to the top of the sheet.
+Rejected. The red comb on the chicken suit grazes the top of the page and the crescent staff is too close to his nose.
 
 Inputs in order — [f3-v2.png](../round3/source/f3-v2.png), [g1-v2.png](../round3/source/g1-v2.png).
 
 ```text
 Very wide horizontal 3:1 colour wardrobe lineup. Exactly FOUR full body figures of ONE person, side by side in a single row at the same scale, all shoes on one baseline, eyes at one level. Wide enough to fit four equal cells, each whole figure INCLUDING trailing scarf and all equipment fits comfortably within its own quarter with grey space around, no touching. The same head, face, gaze, silhouette of hair, expression, pose and proportions four times, slight three-quarter towards right. Make each class read by an unmistakable different outer shape. Keep all faces, hair streaks and scarves in full view. No hoods or masks. Exact rangy older male veteran in the first reference. Slumped narrow shoulders, stoop, scruffy black hair swept back with loose cowlick over forehead and strong white-grey streak at temple. Same very long angular human face, large down-pointing nose, dark under-eye pockets, dark stubble, and his broad brilliant CYAN BLUE scarf trailing back in a single zigzag. Keep those features in every single study. Stay in the hand of the reference, same exaggerated proportions and restrained human acting. A rough colour study with confident broken dark lines, stray strokes, patches of warm rim light and lively opaque brush colour. No extra ornament or smooth plastic finish. Plain uniform medium grey #808080 everywhere behind the figures, no floor lines, panels, shadows, symbols, movement graphics, labels or text. Reference two is the exact 3:1 layout template, humour and drawing ONLY. Replace the woman by the rangy older MAN from the first reference in ALL FOUR positions. No red scarves. Keep his muted, weathered, unimpressed expression, worn-out stride, the thin ankles, big shoes, stubble, swooping forelock and the vivid blue scarf everywhere. ONE: starting clothes, Same long rumpled faded lilac trench coat with flapping tails, tan trousers cuffed above thin ankles, oversized worn brown shoes in every pose. TWO: mismatched heavy fighter in massive scrounged plate, an oversized rusted fluted iron shoulder plate with blunt spikes, other side smooth brass, cracked enamel chest plate, odd metal boots, never a helmet. THREE: caster wrapped in sweeping dark plum robes with sage lining clutching a fat leather grimoire, big crescent at tip of tall twisted staff. FOUR: the absurd outfit he pulled out of a crate, a comically voluminous bright butter-yellow quilted chicken suit with folded wings and tail feathers above the rump, heavy orange webbed slippers. A little floppy red comb on a thin headband, whole human head and hair unchanged and uncovered. Still his BLUE SCARF OVER the chicken suit and the same weary long face with nothing to say about it. Keep plain grey gaps between the figures.
+```
+
+## [l3-v2.png](source/l3-v2.png)
+
+Kept. The comb fits inside the frame and there is air between the crescent and his nose. The blue scarf, stoop and stubble hold, though the yellow suit swallows his lanky shape.
+
+Inputs in order — [l3.png](source/l3.png), [f3-v2.png](../round3/source/f3-v2.png).
+
+```text
+Identical four full body drawings to the FIRST image, a single extra wide 3:1 grey page, with a little more breathing room. Scale all four people down uniformly just 6 percent within the same page so the full red chicken comb fits well INSIDE the grey frame with space above, all feet still in an even line. Move the caster staff slightly away from his nose. Make no changes to gear, colours or poses. Same stooped tired man with the long face, grey hair streak, stubble and bright blue scarf in all four, even the fourth chicken suit. Same scale, long lilac coat, mismatched fighter plate, plum caster robes with crescent staff and leather spellbook, goofy yellow chicken suit with red comb headband, fully visible human face and bare hair. Keep the same lively rough colourful brush and dark drawing quality. Pure uniform medium grey #808080 background, no words, ground or shadows.
 ```
 
 ## [l4.png](source/l4.png)
@@ -292,4 +310,14 @@ Inputs in order — [m3-v3.png](source/m3-v3.png), [n1.png](source/n1.png), [f1.
 
 ```text
 Use picture ONE as the exact stone hall. Match its architecture, its repaired upstairs railing, WIDE hatch and wide ladder and entire lighting scheme exactly. Re-create the interaction of picture TWO here instead of the guard. The TWO leads from the last three character references stand in front of the mess table on the same lower floor line, a little smaller than in image two. Height of the woman including hair 245 pixels, of man 265 pixels in a 1024 tall image, both half the clear lower storey. Keep them STANDING. Left, under the golden lamp, a short slouched stout woman in teal and yellow patchwork, dark bun, visible silver streak, gold hoop, flowing red scarf, smirking at her companion. Right on the EDGE of the lamplight the rangier taller man in rumpled lilac trench coat from the final reference, long angular face, visible stubble, grey streak, stooping posture, bright cyan blue scarf, hands in pockets and a very tired glare back towards her. His head is just below the leftmost pink sock where a drop of water has splashed him. Clear separation. One pool of light. Warm top light on her, cool dark shadow on his coat with warm left edge, crisp dark ink contour on both figures, firm contact and long cast shadows. They must belong in the room. Preserve the rough strokes on chipped arches, textured wood, props, colour palette and both full storeys of picture ONE, exact wide 3:2 side elevation. No other figures, no letters.
+```
+
+## [n1-v3.png](source/n1-v3.png)
+
+Kept. The drip from the first sock now hits his head. Both leads stand at about a quarter of the room height. Her red scarf and face catch the pool of light, his forehead and coat catch its edge. He is only a little taller and his coat is shorter than in J2. F1 obscures the spot where the blue jug sat in M3.
+
+Inputs in order — [n1-v2.png](source/n1-v2.png), [m3-v3.png](source/m3-v3.png), [f1.png](../round3/source/f1.png), [f3-v2.png](../round3/source/f3-v2.png).
+
+```text
+Keep exactly the painterly 3:2 room composition of the FIRST picture and make a small continuity fix. Make the woman slightly smaller, by about 15%, and the man slightly smaller, by about 8%, so he is taller than her and both are a quarter of picture height or half a storey. Keep boots planted on this same lower floor. Move the man half a head-width to the right so his head is directly BELOW the first wet pink sock. A single vertical line of drops should connect that sock to a tiny splash on his head. She is under the lamp and he is at the edge of the light. Preserve their firm dark outlines, lighting, cast shadows, the little smile of the slouching woman, her hoop earring, white streak and red scarf, and the grumpy sidelong glance of the stooping long stubbled man with grey streak and blue scarf. Keep both figures in their starting clothes, standing hands in pockets, no extra props. Keep every detail and surface of the first room including the clear wide open ladder hatch and intact railing. Second reference for architecture only, no guard. Last two for identity only. No lettering.
 ```
