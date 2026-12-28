@@ -119,8 +119,9 @@ export async function inspectAwards({open,folder,summary}) {
         assert.ok(await p.evaluate(()=>window.__game.state().time>=1.4));
       }
     }
-    assert.equal(await p.$$eval('#alerts .alert:not(.bad) span',els=>
-      els.filter(e=>e.textContent==='A gift arrived from the audience.').length),double?2:1);
+    const arrivals=sel=>p.$$eval(sel,els=>els.filter(e=>e.textContent==='A gift arrived from the audience.').length);
+    assert.equal(await arrivals('#log li.gold'),double?2:1);
+    assert.equal(await arrivals('#alerts .alert:not(.bad) span'),1);
     await shot(p,mode+'-landed');
     if(double) {
       assert.equal(await p.$eval('[data-crate="1"]',e=>e.getAttribute('aria-label')),'Rare crate');

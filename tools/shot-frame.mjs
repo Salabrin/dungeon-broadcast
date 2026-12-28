@@ -9,7 +9,7 @@ function storeRoom(){
   s.groups=[];
   Object.assign(s.hero,{at:1,step:3,supplies:3});
   Object.assign(s.rooms[1],{visited:true,knowledge:'cleared',camp:false,searched:false,opened:0});
-  boxes(s.rooms[1],[4],[belt]);
+  boxes(s.rooms[1],[4,6],[belt,belt]);
   assert.equal(issue(s,{type:'pickUp',item:grant(s,'pickaxe').id}),null);
   observe(s);
   return s;
@@ -112,9 +112,16 @@ await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summa
     assert.equal((await state()).act.type,'search');assert.match(await text('#doing'),/Searching · \d+\s+s/);
     await shot('search');await press('#stop');assert.equal((await state()).act.type,'idle');
     assert.ok(await p.$('#stop[hidden]'));assert.equal((await state()).rooms[1].searched,false);
-    await press(crate);await approach(p);await tick(15);
-    const find=await text('#alerts .alert:not(.bad) span');assert.match(find,/belt.*landed/i);
-    await shot('find');await wait(7500);
+    await press(crate);await approach(p);await tick(RULES.searchTime/2);
+    const plain='#alerts .alert:not(.bad) span';
+    const find=await text(plain);assert.match(find,/belt.*landed/i);
+    const first=await p.$(plain);
+    await shot('find');await wait(2500);
+    await tick(15);
+    assert.deepEqual(await p.$$eval(plain,es=>es.map(e=>e.textContent)),[find]);
+    assert.ok(await first.evaluate(e=>e.isConnected),'refresh the existing row');
+    assert.equal(await p.$$eval('#log li.gold',(es,msg)=>es.filter(e=>e.textContent===msg).length,find),2);
+    await wait(7500); // Past the first find's lifetime but within the second's.
     assert.equal(await text('#alerts .alert:not(.bad) span'),find);await wait(1900);
     assert.equal(await p.$('#alerts .alert:not(.bad)'),null);
     await press('#menu');const log=await text('#log');
@@ -134,17 +141,64 @@ await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summa
     await shot('ko');await press(red+' .dismiss');assert.ok(!(await text('#alerts')).includes(knockout));
     await press('#floor-chip');assert.equal(await text('#log li'),knockout);
     await p.close();
-    // A long fight exercises both display caps and the history boundary.
+    p=await start(drop());
+    await press('[data-thing="edge-12-13"]');await press('.hole-choices button');await tick(.5);
+    assert.equal(await text(red+' span'),knockout);
+    await tick(RULES.koTime);
+    assert.equal((await state()).act.type,'rest');assert.equal(await p.$(red),null);
+    await p.close();
+
+    // Let the enemy make contact so the real walkIn precedes the damage.
     const fight=createGame(6),group=fight.groups[0];
-    Object.assign(group,{at:fight.hero.at,behaviour:'sit',engaged:true});
-    group.foes=[{...group.foes[0],kind:'rat',step:fight.hero.step,atk:1,hp:500,maxHp:500}];
-    fight.groups=[group];fight.act={type:'fight',t:0};observe(fight);
-    p=await start(fight);await tick(20*RULES.roundTime);
+    Object.assign(group,{at:fight.hero.at,behaviour:'sit'});
+    group.foes=[{...group.foes[0],kind:'rat',step:fight.hero.step,atk:1,hp:165,maxHp:165}];
+    fight.rooms[group.home].loot=['belt','health','pot','pickaxe'];
+    fight.groups=[group];observe(fight);
+    p=await start(fight);
+    const caught=async()=>{
+      assert.equal((await state()).act.type,'fight');
+      assert.equal(await text('#doing'),'Fighting');
+      assert.deepEqual(await p.$$eval('#alerts .alert',es=>es.map(e=>[e.classList.contains('bad'),
+        e.offsetHeight>0,e.querySelector('span').textContent])),[[true,true,'An enemy catches Mara.']]);
+    };
+    await tick(RULES.step);await caught();
+    await tick(RULES.hunchWindow);await caught();
+    assert.match(await text('#log li.bad'),/Hunch .*nothing stands out/);
+    await tick(RULES.roundTime);await caught();
+    assert.match(await text('#log li.bad'),/Mara takes/);
+    assert.match(await text('#log'),/Hunch .*nothing stands out/);
+    await tick(19*RULES.roundTime);await caught();
     const lines=await p.$$eval('#log li',es=>es.map(e=>e.textContent));
     assert.equal(lines.length,30);assert.match(lines[0],/Mara takes/);assert.match(lines[1],/Mara hits/);
-    assert.equal(await p.$$eval(red,es=>es.filter(e=>e.offsetHeight).length),phone?2:4);
     assert.equal(await p.$('#alerts .show'),null);
-    await shot('fight');await p.close();
-    summary[width]={camp:true,stop:true,find,knockout,history:lines.length};
+    await shot('fight');
+    await tick(6);
+    assert.equal((await state()).act.type,'idle');assert.equal(await p.$(red),null);
+    assert.equal(await text('#doing'),'Waiting');
+    assert.match(await text('#log'),/Mara takes/);
+    // Exercise the same display caps with four different finds after victory.
+    assert.equal(await p.$$eval(plain,es=>es.filter(e=>e.offsetHeight).length),phone?2:4);
+    await shot('won-fight');await p.close();
+
+    // Two reinforcements, one joined row. Defeating a group isn't the end of the fight.
+    const crowd=createGame(6);
+    crowd.groups=crowd.groups.slice(0,3);
+    for(const g of crowd.groups){
+      Object.assign(g,{at:crowd.hero.at,behaviour:'sit'});
+      g.foes=[{...g.foes[0],kind:'rat',step:crowd.hero.step,atk:1,hp:2,maxHp:2}];
+      crowd.rooms[g.home].loot=[];
+    }
+    observe(crowd);
+    p=await start(crowd);await tick(RULES.step);
+    const joined='Another group joins the fight!';
+    assert.equal(await p.$$eval('#log li.bad',(es,msg)=>es.filter(e=>e.textContent===msg).length,joined),2);
+    for(let groups=3;groups;groups--){
+      assert.equal((await state()).groups.length,groups);
+      assert.deepEqual(await p.$$eval(red+' span',es=>es.map(e=>e.textContent)),[joined,'An enemy catches Mara.']);
+      await tick(RULES.roundTime);
+    }
+    assert.equal((await state()).act.type,'idle');assert.equal(await p.$(red),null);
+    await p.close();
+    summary[width]={camp:true,stop:true,find,knockout,history:lines.length,joined:true};
   }
 });
