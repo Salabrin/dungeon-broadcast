@@ -57,5 +57,27 @@ Branch `stage/art.c1-concept`. Everything under `art/concept/round1/`: `source/`
 The script rebuilds both pick sheets from `source/`. Look at both pick sheets yourself before reporting and say plainly which options you think fail and why (for example two that look alike, or one that is not readable at 12 pixels). `npm run docs:check` passes.
 
 ---
-Built: not yet
-Results:
+Built: 2026-12-28, concept sheets ready for Gilad to choose from. No direction accepted.
+
+## Results
+
+- [A · Who is Mara?](../../../art/concept/round1/pick-mara.png) Six people, six black poses each and one colour study per person. Open at 100% and look at the bottom strip first. Which one can you find again without the props? The 4× views repeat the same pixels.
+- [B · One barracks, eight ways](../../../art/concept/round1/pick-place.png) Compare the small copies first, then the guard and the source of light in the large ones. Which room would you want to explore?
+- [Sources and full prompts](../../../art/concept/round1/SOURCES.md) cover 29 built-in generations, including nine superseded attempts. [The script](../../../art/concept/round1/pick.mjs) assembles the sheets from untouched files. No hand edits.
+
+### My picks
+
+**A4, grandmother.** The pale spiral above the round body still reads on the strip. She looks offended that the dungeon exists. The stance sells that even in black. Her umbrella disappears at 12 px. **A5** is my second choice. The red flag of hair and the huge gap between the legs survive. I would want to see her standing still before relying on that stride.
+
+**B8, the mushrooms.** The glow under the caps, bent lamp and guard with a hatchet tell one joke. The ribs carry the light upstairs and the dark middle gives the eye a rest. The left rack nearly vanishes. **B6** has the clearest guard against light at quarter size. It shares the upstairs bedding scene with B4, but the backlight does much more for the figure.
+
+### Where they fail
+
+- **A3 and A6** fail for me at 12 px. The lantern looks detached from a dark wedge. The cook becomes a pale patch of apron with no readable pan or head. Up close A3's raised hand seems to start at the collar. A1's wrench loses its fork and A2 reads mostly as luggage. Changing equipment could erase both identities.
+- **B4** feels too safe for a dangerous dungeon. **B7** directs the eye to the gate so strongly that I lose the fleeing guard in the small view. B3 has the funniest structure but the chains and restless floor compete with the figure. B1 leaves the loft nearly empty, B2 splits attention between water and lamp, and B5 loses the frozen-sock joke at a distance.
+
+### Checks and limits
+
+I inspected both assembled PNGs. A clean copy of just the script and source folder rebuilt both byte-for-byte with Node 24 and Chrome. I checked all 29 originals against the generator files and all 29 prompts against the submitted text. Pixel checks confirmed six 12-row figures, identical bottom copies, solid 4×4 repeats and eight 648 × 432 rooms paired with 162 × 108 views. `npm run docs:check` passed.
+
+Each reduction fits the whole painted outline including hair and equipment. The shared grey key can lose grey brush marks. These are static comparisons on one ground. Motion, gear changes, game lighting, fog and recognition in a crowd remain untested. No game changes. The next decision is Gilad's pick of a person and a place, or which to discard.
