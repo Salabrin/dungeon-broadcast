@@ -45,7 +45,8 @@ export async function inspectSight({open,folder,summary}) {
     assert.equal(bend.visited,false);
     assert.equal(s.rooms[bend.id].knowledge,'unknown');
     const p=await open(s); await settle(p);
-    await p.mouse.move(680,390);
+    // Zoom toward the junction so the entire sight line fits beside the new edge margin.
+    await p.mouse.move(240,390);
     await p.mouse.wheel({deltaY:300}); await settle(p);
     const end=await point(p,far,114,0);
     assert.ok(end.x < (await (await p.$('#map canvas')).boundingBox()).width);
@@ -74,7 +75,7 @@ export async function inspectSight({open,folder,summary}) {
       assert.ok(await p.$(floorHelm));
       // Scout the same occupied room from the original junction without entering.
       const scout=await open(s); await settle(scout);
-      await scout.mouse.move(680,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
+      await scout.mouse.move(240,390); await scout.mouse.wheel({deltaY:300}); await settle(scout);
       await scout.click(edgeSelector(1,2));await approach(scout);
       await scout.click('[aria-label="Look first"]');
       await settle(scout);

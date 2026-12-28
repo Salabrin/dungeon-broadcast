@@ -2,7 +2,7 @@ import {boxes,five} from './capture.mjs';
 import {fixedFloor as createGame} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames,frameEdge,edgeSelector,approach,selectRoom} from './capture.mjs';
+import {capture,pressRoom,frames,frameEdge,edgeSelector,approach,selectRoom} from './capture.mjs';
 const {grant,observe,RULES}=await tsImport('../src/sim/index.ts',import.meta.url);
 const state=p=>p.evaluate(()=>window.__game.state());
 const advance=async(p,t)=>{await p.evaluate(t=>window.__game.advance(t),t);await frames(p);};
@@ -71,35 +71,35 @@ await capture('p16-play-notes',19,{v:12,state:createGame(7)},async({open,folder,
     const p=await open(room()),phone=mode==='phone',tap=sel=>phone?p.tap(sel):p.click(sel);
     if(phone)await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
     await frames(p);await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);
-    const first=()=>mode==='key'?p.keyboard.press('c'):tap('#camp-button');
+    const first=()=>mode==='key'?p.keyboard.press('c'):pressRoom(p,phone);
     const second=()=>mode==='key'?p.keyboard.press('c'):tap('#make-camp');
-    assert.equal(await p.$eval('#camp-button',b=>b.disabled),false);await shot(p,'camp-'+mode+'-enabled');
-    await first();await frames(p);assert.equal((await state(p)).hero.supplies,3);
-    const [question,chip,map]=await Promise.all(['#camp-question','#viewer-chip','#map'].map(async selector=>
+    await first();assert.equal(await p.$eval('#make-camp',b=>b.disabled),false);await shot(p,'camp-'+mode+'-enabled');
+    await frames(p);assert.equal((await state(p)).hero.supplies,3);
+    const [question,chip,map]=await Promise.all(['.door-choices','#viewer-chip','#map'].map(async selector=>
       (await p.waitForSelector(selector,{visible:true})).boundingBox()));
     assert.ok(question.y>=chip.y+chip.height,mode+' camp question covers the viewer count');
     assert.ok(question.x>=map.x && question.x+question.width<=map.x+map.width &&
       question.y>=map.y && question.y+question.height<=map.y+map.height,mode+' camp question leaves the map');
     await shot(p,'camp-'+mode+'-question');
-    await tap('#camp-button');assert.equal((await state(p)).hero.supplies,3);assert.equal(await p.$eval('#camp-question',e=>e.hidden),false);
-    await tap('#cancel-camp');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
-    await first();await p.keyboard.press('Escape');assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
-    await first();await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);assert.equal(await p.$eval('#camp-question',e=>e.hidden),true);
+    await pressRoom(p,phone);assert.equal((await state(p)).hero.supplies,3);assert.equal(await p.$eval('.door-choices',e=>e.hidden),false);
+    await tap('#cancel-camp');assert.equal(await p.$eval('.door-choices',e=>e.hidden),true);
+    await first();await p.keyboard.press('Escape');assert.equal(await p.$eval('.door-choices',e=>e.hidden),true);
+    await first();await selectRoom(p,1,2);await approach(p);await selectRoom(p,1,3);await approach(p);assert.equal(await p.$eval('.door-choices',e=>e.hidden),true);
     await first();await second();await advance(p,1);
     assert.equal((await state(p)).act.type,'camp');await shot(p,'camp-'+mode+'-stop');
-    await first();assert.equal((await state(p)).hero.supplies,3);
+    await tap('#stop');assert.equal((await state(p)).hero.supplies,3);
     await first();await second();await advance(p,RULES.campTime);
     assert.equal((await state(p)).rooms[1].campStep,3);
     await selectRoom(p,1,6);await approach(p);await shot(p,'camp-'+mode+'-finished');
     await tap('[data-thing="camp-1"]');await approach(p);assert.equal((await state(p)).act.type,'rest');
     await shot(p,'camp-'+mode+'-tent');
-    if(phone)await tap('#camp-control');else await p.hover('#camp-control');
-    assert.equal(await p.$eval('#camp-button',n=>n.disabled),true);
+    await first();
+    assert.equal(await p.$eval('#make-camp',n=>n.disabled),true);
     await p.waitForSelector('#camp-reason',{visible:true});await shot(p,'camp-'+mode+'-disabled');await p.close();
   }
   {
     const p=await open(room());await selectRoom(p,1,2);await approach(p);
-    await p.click('#camp-button');await p.click('#make-camp');await advance(p,RULES.campTime);
+    await pressRoom(p);await p.click('#make-camp');await advance(p,RULES.campTime);
     await selectRoom(p,1,3);await approach(p);await frame(p,0,1,1.55);
     await shot(p,'camp-shared-step');await p.click('[data-thing="camp-1"]');await approach(p);
     assert.equal((await state(p)).act.type,'rest');

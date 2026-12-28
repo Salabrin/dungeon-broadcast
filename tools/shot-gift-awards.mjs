@@ -53,8 +53,8 @@ export async function inspectAwards({open,folder,summary}) {
       const b=await (await p.$('#map')).boundingBox();
       const left=s.rooms[s.hero.at].col>=4;
       for(let i=0;i<7;i++) {
-        await p.mouse.move(b.x+b.width*(left?.12:.88),b.y+32);await p.mouse.down();
-        await p.mouse.move(b.x+b.width*(left?.88:.12),b.y+32,{steps:3});await p.mouse.up();
+        await p.mouse.move(b.x+b.width*(left?.12:.88),b.y+b.height*.4);await p.mouse.down();
+        await p.mouse.move(b.x+b.width*(left?.88:.12),b.y+b.height*.4,{steps:3});await p.mouse.up();
       }
     }
     const camera=()=>p.evaluate(()=>window.__game.roomPoint(window.__game.state().hero.at));
@@ -119,6 +119,9 @@ export async function inspectAwards({open,folder,summary}) {
         assert.ok(await p.evaluate(()=>window.__game.state().time>=1.4));
       }
     }
+    const arrivals=sel=>p.$$eval(sel,els=>els.filter(e=>e.textContent==='A gift arrived from the audience.').length);
+    assert.equal(await arrivals('#log li.gold'),double?2:1);
+    assert.equal(await arrivals('#alerts .alert:not(.bad) span'),1);
     await shot(p,mode+'-landed');
     if(double) {
       assert.equal(await p.$eval('[data-crate="1"]',e=>e.getAttribute('aria-label')),'Rare crate');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames,selectRoom} from './capture.mjs';
+import {capture,showStrip,frames,selectRoom} from './capture.mjs';
 const {createGame,heroAtk}=await tsImport('../src/sim/index.ts',import.meta.url);
 await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,summary})=>{
   summary.sizes=[];
@@ -33,7 +33,7 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
       await click('#cards [data-open]');await click('#closeDrawer');
     };
     await p.evaluate(()=>localStorage.removeItem('floor-workbench-v4'));
-    await click('#dev');await ready();
+    await showStrip(p);await click('#dev');await ready();
     await click('#tree [data-equipment="cleaver"]');
     assert.match(await text('#editing'),/Rusty cleaver · shared/);
     await click('#past');
@@ -141,7 +141,7 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
     const reload=async()=>{
       await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#map canvas');await frames(p);
     };
-    await reload();await click('#dev');await openSheet(2,'rat');await ready();
+    await reload();await showStrip(p);await click('#dev');await openSheet(2,'rat');await ready();
     assert.equal(await value(num('hp')),'1.25');assert.match(await text('#state'),/Preview/);
     await click('#save');await type(num('reach'),10);await ready();
     await click('#copy');const rawText=await value('#exchange textarea');
@@ -153,7 +153,7 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
     await click('#play');
     await new Promise(r=>setTimeout(r,380));
     assert.match(await text('#build'),/unsaved/);
-    await click('#dev');await type(num('hp'),2);await click('#save');
+    await showStrip(p);await click('#dev');await type(num('hp'),2);await click('#save');
     await openSheet(3,'Star');await type(num('atk'),28);await click('#save');
     await reload();await p.waitForSelector('.wb-leave');
     const frozen=(await state()).catalog;
@@ -175,7 +175,7 @@ await capture('p112-content',19,{v:15,state:createGame(1)},async({open,folder,su
     await shot('worn',null);await click('#closePack');
     assert.equal(await normal(),raw);
     await p.$eval('.wb-leave',b=>b.addEventListener('click',()=>window.__game.setSpeed(0),{once:true}));
-    await click('.wb-leave');
+    await showStrip(p);await click('.wb-leave');
     assert.equal(await normal(),raw);
     assert.equal((await state()).catalog,undefined);
     await openSheet(3,'Star');assert.equal(await value(num('atk')),'28');

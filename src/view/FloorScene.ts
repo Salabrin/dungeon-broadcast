@@ -19,6 +19,7 @@ declare const __WORKBENCH__:boolean;
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
+  gift():void;
   aiming():boolean;
   state(): GameState;
   display?():GameState;
@@ -118,7 +119,7 @@ export class FloorScene extends Phaser.Scene {
       : {x:ladderX(up,up===a?b:a),y:groundY(up)+FLOOR+GAP/2};
   }
   private viewerFlights = createViewerFlights();
-  private crates=createCrateLayer();
+  private crates=createCrateLayer(()=>this.host.gift());
   giftsSettled(){return this.crates.settled(this.host.state());}
   private floorItems=createFloorItems();
   private g!: Phaser.GameObjects.Graphics;
@@ -156,8 +157,17 @@ export class FloorScene extends Phaser.Scene {
     this.actors = this.add.graphics().setDepth(5);
     this.fitCamera('initial');
     this.scale.on('resize', () => this.fitCamera());
+    const margins=new ResizeObserver(()=>this.fitCamera());
+    for(const id of ['side','strip']) margins.observe(document.getElementById(id)!);
+    this.events.once('shutdown',()=>margins.disconnect());
 
     this.controls=createRoomInput(this.map,{
+      hero:()=>this.heroPoint(this.host.state()),
+      // The open body of her room offers choices. The floor still targets a step.
+      roomBody:p=>{
+        const s=this.host.state();
+        return this.cameras.main.getWorldPoint(p.x,p.y).y<groundY(s.rooms[s.hero.at])-48;
+      },
       state:this.host.state,order:this.host.order,project:p=>this.project(p),zoom:()=>this.cameras.main.zoom,
       pan:(dx,dy)=>this.pan(dx,dy),
       floor:p=>{
@@ -238,13 +248,18 @@ export class FloorScene extends Phaser.Scene {
     const fit = Math.min(cam.width / (worldW + 2 * MARGIN), cam.height / (worldH + 2 * MARGIN), 1.6);
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     this.map.style.setProperty('--map-zoom',String(cam.zoom));
-    // Leave room to centre even the outermost steps in the free camera.
-    const free=__WORKBENCH__ && this.host.free?.();
-    const width = free ? worldW+cam.displayWidth : Math.max(worldW + 2 * MARGIN, cam.displayWidth);
-    const height = free ? worldH+cam.displayHeight : Math.max(worldH + 2 * MARGIN, cam.displayHeight);
     this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
     this.stoneOrigin='';
-    cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height);
+    // Leave scroll room at the outer steps for the floating corners. Reserve
+    // a steady top margin so incoming alerts never push the camera around.
+    const free=__WORKBENCH__ && this.host.free?.();
+    const side=document.getElementById('side')!.getBoundingClientRect();
+    const xPad=free?cam.displayWidth/2:Math.max(MARGIN,(cam.displayWidth-worldW)/2,
+      Math.min(side.width,cam.width/4)/cam.zoom);
+    const yPad=Math.max(MARGIN,(cam.displayHeight-worldH)/2);
+    const top=free?cam.displayHeight/2:Math.max(yPad,Math.min(260,cam.height*.3)/cam.zoom);
+    const bottom=free?cam.displayHeight/2:Math.max(yPad,(cam.height-side.top)/cam.zoom);
+    cam.setBounds(-xPad,-top,worldW+2*xPad,worldH+top+bottom);
   }
 
   /** Canvas coordinates for capture tools to click a known room in the current camera. */

@@ -200,6 +200,7 @@ export function createPack(host:PackHost) {
   dialog.addEventListener('close',()=>{endDrag(false);card.hidden=true;focusId=null;opener.focus();});
   window.addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
+    if(!dialog.open && document.querySelector('dialog[open],#win.on')) return;
     if(k==='i'&&!e.repeat && !e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();dialog.open?dialog.close():open();return;}
     if(!dialog.open) return;
     if(held && ['r','e',' ','q'].includes(k)){e.preventDefault();if(!e.repeat) rotate(k==='q'?-1:1);}

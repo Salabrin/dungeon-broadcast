@@ -3,11 +3,10 @@ let workbenchOpen=false;
 import * as Phaser from 'phaser';
 import { SAVE_VERSION } from './saveVersion';
 import { usablePickaxe, observe,RULES,advance, createGame, issue, resumeRoomSave, type GameEvent, type GameState, type Order, type RoomId } from './sim';
-import { giftText, shellText, buildStamp, winText, mapHelp } from './ui/strings';
+import { giftText, shellText, seedLabel, winText, mapHelp } from './ui/strings';
 import { createOpening } from './ui/gifts';
 import { createPack } from './ui/packView';
 import { createViewerChip, floorViewers } from './ui/viewers';
-import {createCampControl} from './ui/campControl';
 import { createHud } from './ui/hud';
 import { FloorScene } from './view/FloorScene';
 
@@ -58,7 +57,8 @@ const hud = createHud({state:()=>state});
 const pick=$('pickaxe');
 function pickMode(on:boolean){
   pick.hidden=!usablePickaxe(state);
-  pick.setAttribute('aria-pressed',String(on&&!pick.hidden));
+  $('aiming').hidden=!on||pick.hidden;
+  pick.setAttribute('aria-pressed',String(!$('aiming').hidden));
 }
 const aiming=()=>pick.getAttribute('aria-pressed')==='true';
 pick.onclick=()=>pickMode(!aiming());
@@ -72,7 +72,7 @@ function mapOrder(order:Order) {
   return why;
 }
 
-const camp=createCampControl(()=>state,mapOrder);
+$('stop').onclick=()=>mapOrder({type:'stop'});
 const pack = createPack({state:()=>state,order:o=>{
   pickMode(false);
   const why=issue(state,o,pending);
@@ -81,7 +81,7 @@ const pack = createPack({state:()=>state,order:o=>{
 }});
 
 const scene:FloorScene = new FloorScene({
-  order: mapOrder, aiming,
+  order: mapOrder, aiming, gift:hud.gift,
   ...(__WORKBENCH__ && {
     free:()=>!!watch?.free,
     display:()=>watch && !watch.fog?bench!.display(state):state,
@@ -91,7 +91,7 @@ const scene:FloorScene = new FloorScene({
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
     if(__WORKBENCH__) watch?.frame(seconds);
-    if (workbenchOpen || opening.active()) return [];
+    if (workbenchOpen || opening.active() || document.querySelector('.window[open]')) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
     pending = [];
     for(const e of events) if(e.type==='crateOpened') {
@@ -102,7 +102,6 @@ const scene:FloorScene = new FloorScene({
     hud.log(events);
     hud.refresh();
     if(pick.hidden===!!usablePickaxe(state))pickMode(false);
-    camp.refresh();
     pack.refresh();
     sinceSave += seconds;
     if (sinceSave > 5 || events.some((e) => e.type === 'win')) { sinceSave = 0; save(state); }
@@ -134,27 +133,45 @@ function showFloor() {
   $('win').classList.remove('on');
   pending=[];
   pickMode(false);
-  camp.dismiss();camp.refresh();
   if(scene.sys.isActive()) scene.reset();
   hud.clearLog();
   hud.refresh();
   refreshViewers(state);
   stamp();
 }
+const strip=$('strip'),mark=$('mark');
+mark.title=shellText.toggle;
+function sizeStrip(){
+  strip.parentElement!.style.setProperty('--strip',strip.offsetHeight+'px');
+}
+new ResizeObserver(sizeStrip).observe(strip);
+mark.onclick=()=>{
+  strip.hidden=!strip.hidden;
+  mark.setAttribute('aria-expanded',String(!strip.hidden));
+  sizeStrip();
+};
+let resumeSpeed=1;
+$('pause').onclick=()=>setSpeed(speed?0:resumeSpeed);
 function setSpeed(n: number): void {
+  if(n) resumeSpeed=n;
+  $('pause').textContent=n?shellText.pause:shellText.resume;
+  $('pause').setAttribute('aria-pressed',String(!n));
   speed = n;
   document.querySelectorAll<HTMLButtonElement>('.speed button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === n)));
 }
 window.addEventListener('keydown',e=>{
+  if(e.key===' ' && e.repeat && !document.querySelector('dialog[open]')) e.preventDefault();
   if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open],#win.on')) return;
   if(workbenchOpen||opening.active())return;
   if(e.key==='Escape')pickMode(false);
   if(e.key.toLowerCase()==='p')pickMode(!aiming());
-  if(e.key===' ' && !(e.target instanceof HTMLButtonElement)){e.preventDefault();setSpeed(speed?0:1);}
+  if(e.key===' '){e.preventDefault();$('pause').click();}
+  if(e.code==='Backquote'){e.preventDefault();mark.click();}
+  if(strip.hidden) return;
   if(e.key==='+' || e.key==='=') setSpeed(speed===0?1:Math.min(4,speed*2));
   if(e.key==='-') setSpeed(speed<=1?0:speed/2);
 });
-const stamp = (): void => { $('build').textContent = buildStamp(__BUILD__, state.seed);bench?.footer(run,leave); };
+const stamp = (): void => { $('build').textContent = __BUILD__; $('floor-seed').textContent=seedLabel(state.seed);bench?.footer(run,leave); };
 function leave() {
   watch!.leave();
   run=undefined;bench!.store(undefined,state);
