@@ -62,6 +62,7 @@ body:has(.gift-opening[open]:not([data-phase=card])) :is(#alerts,#tools,.ground-
 .gift-rays{opacity:var(--rays);mask-image:radial-gradient(ellipse,#000 10%,transparent 74%)}
 .gift-rays:before{content:"";position:absolute;inset:-25vmax;background:repeating-conic-gradient(currentColor 0deg,transparent 9deg,transparent 16deg)}
 [data-phase=wait] .gift-rays{opacity:calc(var(--rays)*.32)}
+[data-tier=legendary][data-phase=wait] .gift-rays{display:none}
 .gift-card{position:relative;overflow:hidden;margin:18px auto 0;padding:20px;
   background:linear-gradient(152deg,color-mix(in srgb,var(--ink) 16%,#151921),#141820 64%);
   border:1px solid var(--ink);border-radius:10px;text-align:left;box-shadow:0 0 var(--glow) color-mix(in srgb,var(--ink) 54%,transparent),0 18px 55px #0008}

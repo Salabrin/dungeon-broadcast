@@ -216,6 +216,7 @@ bench?.mount(state.seed,open=>{workbenchOpen=open;},(seed,next)=>{
   if(next.reveal)scene.fitCamera('whole');
 });
 const watch=bench?.watchFloor(scene);
+bench?.mountGifts(()=>state,save);
 bench?.mountProving(active=>{proving=active;});
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.

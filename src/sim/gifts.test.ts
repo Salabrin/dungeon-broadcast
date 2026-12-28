@@ -5,10 +5,10 @@ import {edgeStep} from './positions';
 import { solidWall } from './obstacles';
 import { bonus, usablePickaxe } from './pack';
 import { advance, issue } from './game';
-import { rewardGain, threshold, tickSurge, tierAt } from './gifts';
+import { giveDevGift, rewardGain, threshold, tickSurge, tierAt } from './gifts';
 import { grant } from './pack';
 import { updateViewers } from './viewers';
-import { ITEMS } from './content';
+import { giftTiers, ITEMS } from './content';
 import { next } from './rng';
 import { maxHp, RULES } from './rules';
 import type { GameEvent, GameState } from './types';
@@ -235,4 +235,66 @@ it('matches every seed 4 award on main (96f93e4) with upgrades disabled',()=>{
     id,room:0,step:4,cause:{base:counts[id-1]??100,viewers,change:0},tier:tiers[id],realTier:tiers[id],
     def:defs[id],pending:false,opened:false,
   })));
+});
+
+it.each(giftTiers)('gives a real %s desk crate with an explicit upgrade and one payout across reloads',tier=>{
+  for(const better of [false,true]){
+    const s=openDoorFloor(21); // A normal first award on this seed would upgrade.
+    const before=reload(s);
+    const realTier=better ? giftTiers[giftTiers.indexOf(tier)+1]??tier : tier;
+    giveDevGift(s,tier,better);
+    const saved=reload(s);
+    const [crate]=saved.gifts.crates;
+    expect(crate).toMatchObject({id:0,room:s.hero.at,step:s.hero.step,tier,realTier,opened:false,pending:false});
+    expect(crate!.cause).toBeUndefined();
+    expect(ITEMS[crate!.def]!.giftTier).toBe(realTier);
+    expect({...saved,gifts:{...saved.gifts,crates:[]}}).toEqual(before);
+    const order={type:'openCrate',crate:0} as const;
+    expect(issue(saved,order)).toBeNull();
+    const again=reload(saved);
+    expect(issue(again,order)).toBeTruthy();
+    expect(again.hero.items.slice(before.hero.items.length).map(i=>i.def)).toEqual([crate!.def]);
+  }
+});
+
+it('leaves the surge, viewers, meters, streams and subsequent awards intact between desk gifts',()=>{
+  function run(withGifts:boolean){
+    const s=openDoorFloor(21);
+    s.gifts.surge={base:118,paid:0,ends:60};
+    for(const viewers of [130,150,180,250,500,1000]){
+      if(withGifts){
+        const before=reload(s);
+        giveDevGift(s,'epic',true);
+        giveDevGift(s,'common',false);
+        const after=reload(s);
+        after.gifts.crates.splice(before.gifts.crates.length);
+        expect(after).toEqual(before);
+      }
+      s.viewers.count=viewers;
+      rewardGain(s,false);
+    }
+    // Only the array indices of the natural awards shift.
+    return s.gifts.crates.filter(c=>c.cause).map(({id,...award})=>award);
+  }
+  const natural=run(false);
+  expect(natural.length).toBeGreaterThan(5);
+  expect(run(true)).toEqual(natural);
+});
+
+it('holds a desk gift through a fight, then releases it on the original step',()=>{
+  const s=openDoorFloor(7), group=s.groups[0]!;
+  group.at=1;group.behaviour='sit';group.estimate=null;
+  group.foes=[{...group.foes[0]!,hp:1,maxHp:1,atk:1}];s.groups=[group];
+  expect(issue(s,{type:'go',room:1})).toBeNull();advance(s,3);
+  expect(s.act.type).toBe('fight');
+  const step=s.hero.step;
+  giveDevGift(s,'rare',true);
+  const order={type:'openCrate',crate:0} as const;
+  expect(s.gifts.crates[0]).toMatchObject({pending:true,room:1,step,realTier:'epic'});
+  expect(issue(s,order)).toBeTruthy();
+  advance(s,4);
+  expect(s.gifts.crates[0]).toMatchObject({pending:false,opened:false,room:1,step});
+  expect(issue(s,order)).toBeNull();advance(s,4);
+  expect(s.gifts.crates[0]!.opened).toBe(true);
+  expect(issue(s,order)).toBeTruthy();
 });
