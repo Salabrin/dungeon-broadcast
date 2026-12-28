@@ -1,3 +1,6 @@
+// Only the proving floor uses these paces (steps/s), spacing and pause.
+export const provingPace={walk:1,brute:2,fly:2.5,file:1.6,gap:.3,pause:1};
+
 // Index by height in half storeys, capped at five.
 export const falls=[
   {share:0,stun:0},{share:0,stun:0},{share:.1,stun:0},
