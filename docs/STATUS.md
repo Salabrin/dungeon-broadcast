@@ -9,7 +9,9 @@ Updated 2026-12-28. One screen. Replace lines; do not append history.
 - Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (currently main's game, footer stamp `ce090bb (2026-12-27 23:09 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
-## What to try (for Gilad)
+[UI.1](stages/UI.1/NOTE.md) is on `stage/ui.1-frame` for review. The shared link still shows main. On the branch, try pressing Mara's room, stopping a search and opening Menu. Backquote shows TESTING and DEV.
+
+## What to try (for Gilad, on the shared link)
 
 The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees the camera, arrows or W A S D pan. With a pickaxe: P, press a step of a floor. Dev (or backquote): Room types, Budgets, an enemy's sheet.
 
@@ -29,12 +31,12 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 ## Next
 
 - Space, notes 1 to 4: [research and a first model](reference/RESEARCH-2026-12-28-space.md) and [a mock he can operate](https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb) (free movement, bodies, a sight cone, a big room). Four choices are with Gilad as cards (passing, her sight, room size, order); no stage is briefed before he answers.
-- Two planning conversations are proposed and wait for his go: the player's screen (UI/UX) and the art face lift.
+- Review the player's frame and republish after review. The art face lift awaits his go.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- His go on the two separate conversations.
+- His verdict on the frame after playing, and his go on art.
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
 - The "+N" label on pack tiles.

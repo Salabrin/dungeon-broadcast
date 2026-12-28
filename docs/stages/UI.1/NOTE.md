@@ -48,7 +48,21 @@ This stage moves and regroups what exists. It adds no rule to the game: no file 
 - A build with `VITE_WORKBENCH=0` has the strip with TESTING only.
 
 ---
-Built: not yet
+Built: 2026-12-28 on `stage/ui.1-frame` from the amended brief `548f4cd`. Game stamp `94779aa (2026-12-28 00:57 UTC)`. Later commits cover captures and docs only. Corners, room choices, the strip and the breach exception are in. Extra scroll room keeps outer steps reachable. See [assumptions](../../DECISIONS.md#assumed-waiting-for-gilad).
+
 Results:
-Known wrong:
+
+- Operated A on Desk and Phone first. Both builds passed. The TESTING-only build passed the same frame suite with DEV absent. Read all 20 frame PNGs, the TESTING-only strip and selected opening, pack, breach, loot, gift, camp and viewer shots. Played seed 1 for 60 s at 1× by browser input with the strip hidden, including a search, the pack, opening the hatch, Follow, Sheet, Rest and Menu. The first replay exposed alerts over Mara. Checked the fix on the same seed.
+- 570/570 in 41 files with one worker and again with two on the final build. Default parallel runs on both main and branch timed out on the same workbench probe (569/570, main rerun 10/10 in that file). No timeouts changed. No diff in `src/sim`. SHA-256 matched the pre-edit `1f31819` logs byte for byte in `artifacts/{main,frame}-{30,floors}.log` (215 and 198 lines). Five policies finished 30/30 each, rush 8/30. Of 200 floors, 18 rebuilt, zero emergency.
+- 29/29 `npm run shot` suites on `94779aa` after targeted retries, 987 PNGs, all clocks 1.00×, zero console warnings or errors (Chrome, RTX 3080). p112-content read 0.99× under concurrent load and passed on rerun. Initial failures also caught corner hits, bottom-row reach, a short phone target, Follow clamping and moving click targets. Local `artifacts/shots.csv` indexes the final runs in `artifacts/shots/`, including `ui1-frame-2026-12-28T00-58-38-034Z`. The extra 1× replay is `opening-1x-2026-12-28T00-57-26-415Z`. TESTING-only shots are under `artifacts/testing/artifacts/shots/`. `npm run docs:check` passed.
+
+Moved capture assertions and inputs:
+
+- p16-play-notes and p16-second-play check the room or C, Make camp and the shared choices for enabled, blocked doorway, cost, refusal, no early spend, bounds below viewers and inside the map, repeat press, Cancel, Escape, movement, tent and completion. Stop on the card checks supplies and stamina refunds. p08-actions and p16-doors set up camp via C and Make camp.
+- p08-walls and p16-doors use the red breach text and Show me for the live countdown, offscreen attack, open pack, close and centre within 3 px, phone, reload and break. Added persistence, one action, dismissal and red break checks. p14-on-the-floor checks Tired shown and hidden on the card, keeping the map badge checks.
+- p118-watch checks header order and reachability on the session group, card and strip, including the phone pickaxe and Dev neighbour titles. p08-pack-and-opening exposes speeds. p19-workbench and p112-content through p115-layouts expose Dev and tuned return, including keyboard and reload paths.
+- Same targets and limits. selectRoom, p18-generator and p118-watch click the walking surface. Pan clear of overlays for selectRoom, shafts, walls and p11-gifts (also checks arrivals). Zoom toward the p08-sight junction. Allow follow to settle before p15-fix-1 touch hold and p118-watch modal checks.
+
+Known wrong: Repeated damage and missed hunches each leave a red row. They can crowd out older alerts until dismissed. Floating controls can cover scenery and items away from Mara, requiring a pan. Reload clears history and dismissals, rebuilding live breach warnings. Ranking, return summary, other alert actions, player zoom controls and the full touch pass remain for UI.2–4.
+
 Verdict: not played yet
