@@ -231,13 +231,22 @@
       </tbody>
     </table></div>
     <p class="dim">What stays hard: the far arm and leg hidden behind the body in a side view. The frame has to ask for a pose that shows them, or reuse the near limb, darkened, for the far one. And direction D avoids most of this, because its limbs are drawn by code.</p>
+    <h2 style="margin-top:28px">Second trial: the frame, and direction D, from generated art</h2>
+    <p>Codex ran both. Three different people were each generated whole over one mannequin and cut by the same frame, with no number set for any one of them, each on the first attempt.</p>
+    <figure style="margin:12px 0"><img src="trial/b2-stride.png" alt="Three figures built through the same frame, mid-stride"><figcaption>Mara, a goblin guard and an armoured guard, mid-stride, all through one frame. Compare with the first Mara above: the sizes agree and no lines cross the joints.</figcaption></figure>
+    <div class="two">
+      <figure><img src="trial/b2-d3.png" alt="Direction D from generated art at three times size" style="image-rendering:pixelated"><figcaption>Direction D from generated art, at three times its drawn size. The room is one generated painting reduced by code; the limbs are drawn by code.</figcaption></figure>
+      <figure><img src="trial/b2-d1.png" alt="Direction D at its drawn size" style="image-rendering:pixelated;width:384px;max-width:100%"><figcaption>The same at its drawn size, where a figure is about 30 pixels tall. The three people are hard to tell apart.</figcaption></figure>
+    </div>
+    <p><strong>My reading.</strong> The frame works for people of similar build, which answers your question about consistency for the common case. Codex is clear about what it cannot yet do: very different builds, long coats, overlapping limbs, other weapon grips, and clothing hidden behind a limb. One caution on its numbers: the reassembly figure proves that cutting loses nothing, not that a figure fits the frame, so a wrongly proportioned figure would still pass. That check needs a second test against the mannequin before it is trusted. D is better than I expected, and the painted room is the strongest single picture in either trial.</p>
+    <p><strong>What decides between A and D is zoom.</strong> The space rework now says a figure will often be 10 to 15 pixels tall with a large chamber on screen, and up to a third of the screen height up close. That is a range of about twenty to one. A is drawn from shapes and holds across it. D is drawn at one size: its figure is already hard to read at 30 pixels, would be a smudge at 12, and close up would be blocks the size of a fingernail.</p>
   </section>
 
   <section>
     <h2>Is there a standard way?</h2>
     <p>For a cutaway building you manage from a distance, yes: an outlined, flat-shaded drawing with a dark back wall is the common answer (Oxygen Not Included, Fallout Shelter's rooms, This War of Mine's sketch). Pixel art is the standard for small teams making action games seen close up. Painted light is the standard for mood-led exploration games where the camera stays near the hero. Our camera pulls back to a whole floor, which is why I lean the way I do.</p>
     <div class="note pick">
-      <strong>My recommendation: A, inked storybook, with real light laid over it.</strong> It keeps reading at every zoom, it suits the quiet look you have asked for all along, and it is the only one of the three that still looks right if lighting has to be turned down on a weak phone. I would borrow one thing from C: a soft warm glow around a lit lamp, so light feels like light and not only a lighter patch. It is also the direction where code, not the generator, carries most of the quality, which matters now that everything is generated.
+      <strong>My recommendation after both trials: A, inked storybook, with figures built through the frame.</strong> It is now shown to be makeable from generated art, three people came out consistent with nothing tuned by hand, and it is the only direction that reads both when a figure is 12 pixels tall and when it fills a third of the screen. From D I would keep two things: its muted palette, and the way its room is one quiet painting with soft light, as the model for A's backgrounds.
     </div>
     <p class="dim">Assumptions, to correct if wrong: figures are about a quarter of the room's height here, taken as a guess until the space rework fixes the real scale; the goblin and slime are stand-ins; one hanging lantern is the only lamp. Nothing here is specific to any one book.</p>
   </section>
