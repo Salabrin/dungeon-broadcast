@@ -28,7 +28,44 @@ Checks: `npm run docs:check`. Processing reproduces from a clean checkout. The p
 Report, plainly: did all three people pass through the frame with no per-character number; attempts and rejections per figure; what the frame cannot handle; whether D reads at each multiple; and the builder's verdict on each part.
 
 ---
-Built: not yet
-Results:
-Known wrong:
-Verdict: not seen yet
+Built 2026-12-28 on `stage/art.0b-frame` from `d123d76`. Trial only. Awaiting Gilad’s review.
+
+Open [The cistern](../../../art/trial2/room.html) locally. Watch the two seconds of idle and four seconds of walking each way. Pause and drag across 3–4 seconds, then compare the three close views with **Show start pose**. Switch the lamp off. Try D at 3× and 5× at browser zoom 100%. The larger views scroll horizontally on narrow screens.
+
+## Part 1 · One frame
+
+**All three passed without a per-character number.** One whole picture apiece, each generated over [the same guide](../../../art/trial2/built/mannequin.png). No separate part generations, manual paint, special pivots, colour overrides or individual scaling. All three walk in step so differences are visible. The return mirrors the entire figure, including the equipment.
+
+| Figure and close view | Attempts | Rejected | Changed / union | Difference |
+|---|---:|---:|---:|---:|
+| [Mara](mara.png) | 1 | 0 | 87 / 48,599 | 0.179% |
+| [Goblin guard](goblin.png) | 1 | 0 | 86 / 45,435 | 0.189% |
+| [Armoured guard](knight.png) | 1 | 0 | 84 / 48,467 | 0.173% |
+
+[Start pose](bind.png) · [Crossing stride](stride.png) · [Lit](a-lit.png) · [Unlit](a-unlit.png)
+
+The [frame](../../../art/trial2/frame.js) fixes the lengths by endpoints, pivots, layer order, finite capsule widths and circular overlaps. The [cut](../../../art/trial2/cut.js) assigns the visible regions, duplicates joint caps of radius 16–23 on a 512 square and extends hidden sleeve, thigh and grip material from nearby pixels. The torso covers the upper ends of the arms and legs. The fist covers the shaft. The page inks the combined silhouette once per pose.
+
+The processor puts the actual atlas back at the original joints before outlining. A pixel counts once if any RGBA channel differs from the whole keyed, edge-cleaned 512-square source. Divide by the pixels opaque in either image. **Reject above 2%** and regenerate the whole figure. I set that allowance before generation to tolerate small contour losses while catching a missing substantial piece. A deliberately shifted head failed for each figure. Three first tries establish feasibility for this pose only.
+
+**What I saw.** Head, legs and pack stay in proportion. There are no separate black rings around elbows or knees. The first cut passed yet showed paper fringes, wedges at the hips and daylight at the grip. I changed the common edge treatment, overlap, hidden material and stride, and padded the moving silhouette. The table reports the final cut. Up close a triangular scrap of clothing can move with a thigh, the plated shoulder has a diagonal seam and the ankles can kink or merge when the feet cross. The free hand can vanish behind the hip or pack. The gait looks like a synchronized patrol. The pole lifts and travels with the wrist. It does not plant under load.
+
+**Verdict.** A is substantially better than ART.0 for relative size and joint lines, usable here at room scale. I would keep the frame for this narrow family. It cannot recover the real material behind a bag, understand which side of a cut owns a garment or catch a wrong layer that happens to line up at rest. A different build, hunched stance, long coat, crossed limbs or another grip falls outside the evidence. I would not promise consistent close-up animation from an arbitrary generation.
+
+## Part 2 · Painted haze
+
+The same generated hall backs both panels. D reduces it to 384 × 208 with a 36-colour palette, warm stepped lamp light and a diagonal cold shaft from the grille. Code draws thin limbs from the shared motion. The small heads, torsos and gear come from the same whole sources. The slime has its own image. One attempt each for hall and slime, zero rejections. No outlines in D.
+
+| Scale | Lit | Unlit | My read |
+|---|---|---|---|
+| 5× | [Lamp](d-lit-5.png) | [Grate](d-unlit-5.png) | Clear silhouettes, stride and room depth. The helmet crest and hammer stand out. Large pixels expose the lost facial detail, one-pixel limbs and abrupt lamp bands. Needs 1920 pixels across. |
+| 3× | [Lamp](d-lit-3.png) | [Grate](d-unlit-3.png) | Best balance. I can track the orange coat, green face, steel and slime against the arches. The dark guard loses some contrast with the lamp out. |
+| 1× | [Lamp](d-lit-1.png) | [Grate](d-unlit-1.png) | The light, route, moving figures and low mound survive. I cannot reliably read weapon type, expression or small gear. The spear shaft fades into the cool background. |
+
+**Verdict.** D carries the quiet painted room and tiny moving people well at 3×. I would use 1× for an overview only. Enlarging the same grid to 5× adds no information. The similar heights and upright weapons limit enemy recognition. The slime stays still and can overlap a passing figure. The bottom of the painting leaves a deep, empty strip.
+
+## Verification and limits
+
+- [Sources, prompts and build instructions](../../../art/trial2/SOURCES.md). After `npm ci`, run `node art/trial2/process.mjs`. In a clean clone of `356eb04` with the entire built directory moved aside, all 11 rebuilt files matched byte for byte. Windows, Node 24.22.1 and Chrome 159.0.8154.113. Other versions unverified.
+- PowerShell `$env:SHOT_SUITE='art0b'; npm run shot` opened the local file, compared two idle samples and seven walk samples per person in both views, checked light restoration, pause and resume, exact grid sizes and page width at 390. Zero console errors, warnings or failed requests. All 13 linked PNGs matched the clean clone. Inspected both light states, each scale, start pose, crossing legs and return by eye.
+- `npm run docs:check` passed. No changes under `src/`. No fights, gear swapping, climbing, game camera, engine lighting, performance claim, game publication or direction choice. Gilad’s judgment on construction in motion and the look at each scale is still open.
