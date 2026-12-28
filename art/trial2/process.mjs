@@ -17,6 +17,7 @@ try {
   mkdirSync(path('built'),{recursive:true});
   writeFileSync(path('built/mannequin.png'),Buffer.from(dummy,'base64'));
   await page.addScriptTag({path:path('cut.js')});
+  await page.addScriptTag({path:path('reduce.js')});
   const checks={};
   for(const id of ['mara','goblin','knight','hall','slime']) {
     const data=readFileSync(path('source/'+id+'.png')).toString('base64');
@@ -28,7 +29,15 @@ try {
       function save(name,ctx) {
         images[name]=ctx.canvas.toDataURL().split(',')[1];
       }
-      if(id==='hall' || id==='slime') return {images};
+      if(id==='hall') {
+        save('lit',hall(image,true));
+        save('unlit',hall(image,false));
+        return {images};
+      }
+      if(id==='slime') {
+        save('slime',jelly(image));
+        return {images};
+      }
       const source=isolate(image,frame.side,frame.side);
       const atlas=cut(source);
       const pose=bindPose(), check=difference(source,atlas,pose);
@@ -36,6 +45,7 @@ try {
       pose.head[0]+=60;
       if(!(difference(source,atlas,pose).rate>frame.limit)) throw Error('Missed displaced head');
       save(id,atlas);
+      save(id+'-small',mini(source,atlas));
       return {images,check};
     },{data,id});
     if(check) checks[id]=check;

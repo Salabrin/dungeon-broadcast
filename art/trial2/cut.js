@@ -16,6 +16,15 @@ function isolate(image,w,h) {
     if(Math.min(d[i],d[i+1],d[i+2])>205 && Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<28)
       d.fill(0,i,i+4);
   }
+  // Remove paper contamination by propagating the closest opaque interior
+  // colour onto edge pixels. Keep the keyed silhouette for the comparison.
+  const old=new Uint32Array(d.buffer).slice(), out=new Uint32Array(d.buffer);
+  const dirs=[-1,1,-w,w];
+  for(let i=w;i<old.length-w;i++) {
+    if(!old[i] || dirs.every(k=>old[i+k])) continue;
+    const step=dirs.find(k=>!old[i-k] && old[i+2*k] && old[i+k]);
+    if(step) out[i]=old[i+2*step];
+  }
   c.putImageData(p,0,0);
   return c;
 }
@@ -37,11 +46,12 @@ function region(x,y) {
   const rear=x<hip[0];
   if(y>hip[1]+17) {
     const [kx,ky]=rear?frame.joint.backKnee:frame.joint.knee;
-    if(y>=frame.joint.ankle[1]-5) return rear?'rearFoot':'foot';
+    if(y>=frame.joint.ankle[1]) return rear?'rearFoot':'foot';
     if(y-ky+(x-kx)*(rear?-1:1)*0.52>=0) return rear?'rearBoot':'boot';
     return rear?'rearLeg':'leg';
   }
-  if(x>=shoulder[0]-63 && x<=shoulder[0]+40) return 'body';
+  const taper=Math.min(16,Math.max(0,(y-164)*0.6, (155-y)*0.6));
+  if(x>=shoulder[0]-63 && x<=shoulder[0]+40-taper || y>236 && Math.abs(x-hip[0])<66) return 'body';
   const [ex,ey]=rear?frame.joint.backElbow:frame.joint.elbow;
   return (x-ex)*(rear?-1:1)+(y-ey)*0.4>0 ? (rear?'rearGlove':'glove') : (rear?'rearSleeve':'sleeve');
 }
@@ -74,6 +84,23 @@ function cut(source) {
       const at=r=>Math.round(b.y+r*(b.v-b.y)/Math.abs(b.u-b.x)+d)*s+b.x+r*dir;
       if(cells.body[at(t)]) cells[id][at(t)]=input[at(reach+3)] || input[at(t)];
     }
+  }
+  // Under the belt, extend each thigh up to its pivot. Sample only its
+  // own side of the split. Visible pixels in the original pose stay on top.
+  const [cx,cy]=frame.joint.hip;
+  for(const dir of [-1,1]) {
+    const leg=cells[dir>0?'leg':'rearLeg'];
+    for(let y=cy-12;y<=cy+17;y++) for(let dx=0;dx<46;dx++) {
+      const i=y*s+cx+dir*dx;
+      if(cells.body[i] && (dx-19)**2+(y-cy-14)**2<27**2)
+        leg[i]=input[(cy+31)*s+cx+dir*(dx+3)] || input[i];
+    }
+  }
+  // Let the shaft tuck into the rotating fist on both sides.
+  const [gx,gy]=frame.joint.hand;
+  for(let y=gy-24;y<=gy+21;y++) for(let x=gx-8;x<=gx+8;x++) {
+    const i=y*s+x;
+    if(cells.glove[i]) cells.pole[i]=input[(gy-30)*s+x];
   }
   const atlas=surface(4*s,Math.ceil(bones.length/4)*s);
   bones.forEach(({name},i)=>{
