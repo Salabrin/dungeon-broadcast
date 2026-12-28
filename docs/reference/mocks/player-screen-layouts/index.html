@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player screen grey layouts</title>
+<meta name="claude:search" content="An operable grey-box mock of a side-view dungeon game's player screen. A switch changes between three layouts (Corners, Bottom strip, Slim column) and between desk and phone size, and buttons trigger moments such as a fight, a gift, an alert off camera, the end of a floor and coming back after being away. Everything is drawn in plain greys with no art; it is a wireframe prototype of a game HUD.">
+<style>
+/* Layout idea: page chrome (mock controls) on top, then one fixed-size game stage scaled to fit; inside it the scene runs under floating grey panels whose places change with the layout class. Single dark-grey theme by choice: it stands in for a game screen. */
+:root{
+  --bg:#17191b; --stage:#0e0f10; --panel:#2a2d30; --panel2:#34383c; --ink:#e8eaec; --muted:#9aa1a8; --line:#474c52;
+  --accent:#e8b84a; --bad:#e2604f; --warn:#e0a13c; --good:#7cc08a; --info:#7fb0d8;
+  --body:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 var(--body)}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:600}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--muted)}
+#chrome{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+#chrome h1{font-size:16px;margin:0;font-weight:600}
+#chrome .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#chrome .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+#fit{padding:14px 16px 0;display:flex;justify-content:center}
+#scaler{transform-origin:top left}
+#stage{position:relative;width:1440px;height:810px;background:var(--stage);overflow:hidden;border:1px solid var(--line);user-select:none}
+#stage.phone{width:390px;height:780px}
+#scene{position:absolute;left:0;top:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#scene.drag{cursor:grabbing} #scene.aim{cursor:crosshair}
+svg text{font-family:var(--body)}
+.panel{position:absolute;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:6px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px}
+.chip b{font-weight:600}
+.muted{color:var(--muted)}
+/* shared parts, default places = layout A (corners) */
+#floorchip{left:12px;top:12px;cursor:pointer}
+#session{left:12px;top:52px;display:flex;gap:4px;padding:4px}
+#session button{min-width:34px;padding:5px 8px}
+#viewers{right:12px;top:12px;cursor:pointer}
+#viewers .dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+#alerts{position:absolute;right:12px;top:54px;width:290px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.alert{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:5px;padding:7px 8px;font-size:13px}
+.alert.urgent{border-left-color:var(--bad);background:#3a2623}
+.alert span{flex:1}
+.alert button{padding:3px 8px;font-size:12px}
+.alert .x{background:none;border:0;color:var(--muted);padding:2px 4px}
+#mara{right:12px;bottom:12px;width:348px;padding:10px;display:grid;grid-template-columns:64px 1fr;grid-template-areas:"por who" "por doing" "bars bars" "carry acts";gap:8px 10px;align-items:center}
+#portrait{grid-area:por;width:64px;height:76px;padding:0;background:var(--panel2);display:grid;place-items:center}
+#who{grid-area:who;line-height:1.25} #who b{font-size:16px}
+#doingrow{grid-area:doing;display:flex;gap:8px;align-items:center}
+#doing{flex:1;font-size:15px;font-weight:600;color:var(--ink)}
+#doing.badstate{color:var(--bad)} #doing small{display:block;font-weight:400;font-size:12px;color:var(--warn)}
+#stop{padding:3px 9px;font-size:12px}
+#bars{grid-area:bars;display:flex;flex-direction:column;gap:5px}
+.bar{height:8px;background:#1b1d1f;border-radius:4px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%}
+.bar.xp{height:4px}
+#carry{grid-area:carry;display:flex;gap:10px;align-items:center;font-size:13px;white-space:nowrap}
+#acts{grid-area:acts;display:flex;gap:6px;justify-content:flex-end}
+.crate{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);vertical-align:-2px;margin-right:4px}
+#hoverpanel{display:none}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;max-width:240px;z-index:9;display:none}
+#pop{position:absolute;z-index:8;background:var(--panel);border:1px solid var(--muted);border-radius:6px;padding:6px;display:none;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 6px 18px #0008}
+#pop .t{font-size:12px;color:var(--muted);padding:0 4px 2px}
+#pop button{text-align:left;display:flex;justify-content:space-between;gap:14px}
+#pop button small{color:var(--muted)}
+#pop button:disabled{opacity:.45;cursor:default}
+#stamp{position:absolute;right:8px;bottom:2px;font-size:10px;color:#666c;pointer-events:none;z-index:1}
+#devmark{position:absolute;left:0;bottom:0;font-size:10px;padding:1px 6px;border-radius:0 5px 0 0;background:#0008;color:var(--muted);border:0;z-index:7}
+#devstrip{position:absolute;left:0;right:0;bottom:0;display:none;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px 6px 44px;background:#3b3320;border-top:1px solid var(--accent);z-index:6;font-size:12px}
+#devstrip.on{display:flex}
+#stage.dev.A #mara,#stage.dev.B #mara{bottom:46px}
+#stage.dev.C #hoverpanel{bottom:46px}
+#stage.phone.dev #mara{bottom:76px}
+#devstrip .lbl{color:var(--accent);letter-spacing:.08em;font-size:11px}
+#devstrip button{padding:2px 8px;font-size:12px}
+#devstrip .grp{display:flex;gap:4px;align-items:center}
+#aimbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 12px;display:none;z-index:5;border-color:var(--accent)}
+#pausedtag{position:absolute;left:50%;top:50px;transform:translateX(-50%);padding:3px 12px;font-size:12px;letter-spacing:.12em;display:none;color:var(--muted)}
+.win{position:absolute;inset:0;background:#000a;display:none;place-items:center;z-index:20}
+.win.on{display:grid}
+.win>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;width:min(560px,92%);max-height:88%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.win h2{margin:0;font-size:18px}
+.win .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.win ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tabs{display:flex;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.grid i{aspect-ratio:1;background:var(--panel2);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+/* B: bottom strip */
+#stage.B #mara{left:12px;right:12px;bottom:12px;width:auto;grid-template-columns:64px minmax(180px,1.1fr) minmax(200px,1.4fr) auto auto;grid-template-areas:"por who bars carry acts" "por doing bars carry acts";gap:4px 18px}
+#stage.B #alerts{top:54px}
+/* C: slim column */
+#stage.C #scene{width:calc(100% - 272px)}
+#stage.C::after{content:"";position:absolute;right:0;top:0;bottom:0;width:272px;background:var(--panel);border-left:1px solid var(--line)}
+#stage.C #floorchip{left:auto;right:12px;top:12px;width:248px;z-index:2;border:0;background:none;padding:4px 2px}
+#stage.C #viewers{right:12px;top:44px;width:248px;z-index:2}
+#stage.C #mara{right:12px;top:92px;bottom:auto;width:248px;z-index:2;border:0;background:none;padding:0;grid-template-columns:64px 1fr;grid-template-areas:"por who" "doing doing" "bars bars" "carry carry" "acts acts"}
+#stage.C #acts{justify-content:flex-start}
+#stage.C #hoverpanel{display:block;right:12px;top:330px;bottom:12px;width:248px;z-index:2;padding:10px;font-size:13px;border-style:dashed}
+#stage.C #alerts{right:auto;left:12px;top:98px}
+#stage.C #stamp{z-index:3}
+/* phone: every layout folds to a top line and a bottom strip */
+#stage.phone #scene{width:100%}
+#stage.phone::after{display:none}
+#stage.phone #floorchip{left:8px;right:auto;top:8px;width:auto;font-size:12px;padding:5px 8px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line)}
+#stage.phone #session{left:8px;top:44px}
+#stage.phone #viewers{right:8px;top:8px;width:auto}
+#stage.phone #alerts{left:auto;right:8px;top:86px;width:250px}
+#stage.phone #mara{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);grid-template-columns:48px 1fr auto;grid-template-areas:"por doing acts" "por bars acts" "carry carry acts";gap:4px 10px}
+#stage.phone #portrait{width:48px;height:56px}
+#stage.phone #who,#stage.phone #hoverpanel{display:none}
+#stage.phone #alerts .alert:nth-child(n+3){display:none}
+#stage.phone #acts{flex-direction:column}
+#stage.phone #acts button,#stage.phone #session button{min-height:40px;min-width:44px}
+#notes{max-width:1100px;margin:14px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#notes div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+#notes h3{margin:0 0 6px;font-size:14px}
+#notes p,#notes ul{margin:0;color:var(--muted);font-size:13px}
+#notes ul{padding-left:18px}
+</style>
+</head>
+<body>
+<div id="chrome">
+  <h1>Player screen · grey layouts</h1>
+  <div class="grp"><span class="lbl">Layout</span>
+    <button data-layout="A">A · Corners</button><button data-layout="B">B · Bottom strip</button><button data-layout="C">C · Slim column</button></div>
+  <div class="grp"><span class="lbl">Size</span>
+    <button data-size="desk">Desk</button><button data-size="phone">Phone</button></div>
+  <div class="grp"><span class="lbl">Try a moment</span>
+    <button data-moment="fight">A fight</button><button data-moment="tired">She tires</button><button data-moment="gift">A gift</button><button data-moment="breach">Off camera</button><button data-moment="ko">Knocked out</button><button data-moment="end">Floor ends</button><button data-moment="back">Come back</button></div>
+</div>
+<div id="fit"><div id="scaler"><div id="stage" class="A">
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg"><g id="world"></g></svg>
+
+  <div id="floorchip" class="panel chip" role="button" tabindex="0" title="Floor details"><b>Floor 1</b><span class="muted">The Undercroft</span><span id="rooms">2 of 12 rooms</span></div>
+  <div id="session" class="panel">
+    <button id="pause" title="Pause (space)" aria-pressed="false">❚❚</button>
+    <button id="zout" title="Zoom out (-)">−</button><button id="zin" title="Zoom in (+)">+</button>
+    <button id="follow" title="Follow Mara" aria-pressed="true">◎</button>
+    <button id="menu" title="Menu">≡</button>
+  </div>
+  <div id="viewers" class="panel chip" role="button" tabindex="0" title="Viewer history"><span class="dot"></span><span class="muted">LIVE</span><b id="vcount">101</b><span id="vtrend" class="muted">→</span></div>
+  <div id="alerts" aria-live="polite"></div>
+  <div id="aimbar" class="panel">Aiming the pickaxe. Press a wall. <kbd>Esc</kbd> cancels.</div>
+  <div id="pausedtag" class="panel">PAUSED</div>
+
+  <div id="mara" class="panel">
+    <button id="portrait" title="Open the pack (I)"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="10" r="8" fill="#9aa1a8"/><rect x="9" y="20" width="22" height="24" rx="4" fill="#7b8289"/><rect x="11" y="44" width="7" height="16" fill="#62686e"/><rect x="22" y="44" width="7" height="16" fill="#62686e"/></svg></button>
+    <div id="who"><b>Mara</b><br><span class="muted">Level 1 Scavenger · Power 59</span></div>
+    <div id="doingrow"><div id="doing">Waiting</div><button id="stop" hidden>Stop</button></div>
+    <div id="bars">
+      <div class="bar" id="hp" title="Health"><i style="background:var(--good)"></i></div>
+      <div class="bar" id="st" title="Stamina"><i style="background:var(--accent)"></i></div>
+      <div class="bar xp" id="xp" title="Experience"><i style="background:var(--info)"></i></div>
+    </div>
+    <div id="carry"><span title="Supplies. A camp takes 2."><i class="crate"></i><b id="sup">2</b></span><button id="tool" title="Aim the pickaxe (P)">Pickaxe · <span id="uses">3</span></button></div>
+    <div id="acts"><button id="bpack">Pack <kbd>I</kbd></button><button id="bsheet">Sheet</button></div>
+  </div>
+  <div id="hoverpanel" class="panel"><span class="muted">Point at a thing or a room to read about it here.</span></div>
+
+  <div id="tip"></div>
+  <div id="pop"></div>
+  <button id="devmark" title="Testing aids and dev tools (backquote)">` dev</button>
+  <div id="devstrip">
+    <div class="grp"><span class="lbl">TESTING</span><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button id="newfloor">New floor</button><span class="muted">seed 2531409</span></div>
+    <div class="grp"><span class="lbl">DEV</span><button id="dWork">Workbench</button><button id="dFog" aria-pressed="true">Fog</button><button id="dFree" aria-pressed="false">Free camera</button><button id="dWhole">Whole floor</button></div>
+  </div>
+  <div id="stamp">mock · not the game</div>
+
+  <div class="win" id="wPack"><div>
+    <div class="tabs"><button data-tab="pack" aria-pressed="true">Pack</button><button data-tab="sheet">Sheet</button></div>
+    <div id="tPack"><h2>Mara's pack</h2><p class="muted">Stands in for today's pack window, unchanged by this work.</p><div class="grid" id="packgrid"></div></div>
+    <div id="tSheet" hidden><h2>Mara</h2><div class="kv"><span>Attack</span><b>7</b><span>Armour</span><b>0</b><span>Sight</span><b>2</b><span>Scouting skill</span><b>0 of 3</b><span>Searching skill</span><b>0 of 10</b><span>Intuition</span><b>0 of 3</b></div><p class="muted">Numbers that change a few times a floor live here, one click from her card.</p></div>
+    <div class="row"><button data-close>Close <kbd>Esc</kbd></button></div>
+  </div></div>
+  <div class="win" id="wMenu"><div><h2>Menu</h2>
+    <div class="kv"><span>Time on this floor</span><b id="clock">0:00</b></div>
+    <h3 style="margin:0;font-size:14px">History</h3><ul id="history"></ul>
+    <p class="muted">Progress is kept in this browser only.</p>
+    <div class="row"><button data-close>Close <kbd>Esc</kbd></button></div></div></div>
+  <div class="win" id="wViewers"><div><h2>Viewers</h2><ul id="vhist"></ul><div class="row"><button data-close>Close</button></div></div></div>
+  <div class="win" id="wGift"><div><h2>An audience gift</h2><p><b>Rare crate.</b> For: first wall knocked through.</p><div class="grid" style="grid-template-columns:repeat(3,64px)"><i></i><i></i><i></i></div><div class="row"><button data-close>Place in the pack</button></div></div></div>
+  <div class="win" id="wEnd"><div><h2>The Undercroft is cleared</h2><p>Mara reached level 3 and cleared 12 of 12 rooms in 14 minutes.</p><div class="kv"><span>Peak viewers</span><b>412</b><span>Gifts</span><b>3</b><span>Knock-outs</span><b>1</b></div><div class="row"><button data-close id="next">Next floor</button></div></div></div>
+  <div class="win" id="wBack"><div><h2>While you were away</h2><p class="muted">42 minutes</p><ul><li>Mara cleared 3 rooms and reached level 2.</li><li>She camped once and has 1 crate of supplies left.</li><li>Viewers fell from 180 to 96.</li></ul><p><b>Waiting for you:</b> 1 gift to open. Mara is resting at camp.</p><div class="row"><button data-close>Carry on</button></div></div></div>
+  <div class="win" id="wWork"><div><h2>Workbench</h2><p class="muted">The dev workbench opens here. Its screens are outside this work.</p><div class="row"><button data-close>Back to the game</button></div></div></div>
+</div></div></div>
+<div id="notes"></div>
+<script>
+// Grey-box mock of the player's screen. Nothing here is the game's rules: it only makes the moments operable.
+const $=id=>document.getElementById(id);
+const stage=$('stage'), scene=$('scene'), world=$('world');
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;};
+
+// ---- the floor: three storeys of large rooms -------------------------------------------------
+const H=420, GAP=40, rows=[[700,520,900,640],[520,820,620,800],[900,520,700,640]];
+const names=[['Store room','Wash house','Great hall','Armoury'],['Lift landing','Bunk room','Pantry','Cistern'],['Boiler room','Coal hole','Workshop','Gate room']];
+const rooms=[];
+rows.forEach((ws,r)=>{let x=0;ws.forEach((w,c)=>{rooms.push({id:rooms.length,r,c,x,y:r*(H+GAP),w,h:H,name:names[r][c],state:'unknown',things:[]});x+=w+GAP;});});
+const R=(r,c)=>rooms.find(o=>o.r===r&&o.c===c);
+R(1,0).state='cleared';R(1,1).state='cleared';R(0,0).state='seen';R(1,2).state='seen';R(2,0).state='seen';
+R(1,0).things.push({kind:'lift',x:80,label:'The lift she came down in'});
+R(1,1).things.push({kind:'bed',x:200,label:'Bunks'},{kind:'crate',x:520,label:'A crate, not searched'},{kind:'barrel',x:660,label:'A barrel, searched'});
+R(1,2).things.push({kind:'foe',x:360,label:'Something moves in here',lvl:'2'},{kind:'crate',x:140,label:'A crate'});
+R(0,0).things.push({kind:'crate',x:300,label:'A crate'},{kind:'sack',x:520,label:'A sack'});
+R(2,0).things.push({kind:'foe',x:600,label:'Two shapes by the boiler',lvl:'1–3'},{kind:'barrel',x:240,label:'A barrel'});
+R(1,2).barricade=true;
+const doors=[];
+rooms.forEach(a=>{const b=R(a.r,a.c+1);if(b)doors.push({a:a.id,b:b.id,x:a.x+a.w,y:a.y+a.h-150,open:a.r===1&&a.c===0});});
+const ladders=[{x:R(1,1).x+90,r0:0},{x:R(1,0).x+400,r0:1},{x:R(1,3).x+300,r0:0},{x:R(1,2).x+500,r0:1}];
+const WORLD={w:rooms.reduce((m,o)=>Math.max(m,o.x+o.w),0),h:3*H+2*GAP};
+
+// ---- state ------------------------------------------------------------------------------------
+const S={dev:false,layout:'A',size:'desk',paused:false,speed:1,follow:true,aim:false,fog:true,free:false,
+  cam:{x:0,y:0,z:.62},t:0,
+  hero:{room:R(1,1).id,x:R(1,1).x+340,y:0,hp:38,hpMax:38,st:100,xp:6,sup:2,uses:3},
+  act:{type:'idle'},viewers:101,vhist:[],hist:[],cleared:2};
+const hero=S.hero;
+const floorY=o=>o.y+o.h-12;
+hero.y=floorY(rooms[hero.room]);
+try{const p=JSON.parse(localStorage.getItem('screen-mock-v1')||'{}');if('ABC'.includes(p.layout||'A'))S.layout=p.layout||'A';if(p.size==='phone')S.size='phone';}catch{}
+
+// ---- drawing ----------------------------------------------------------------------------------
+function drawWorld(){
+  world.replaceChildren();
+  world.append(el('rect',{x:-600,y:-500,width:WORLD.w+1200,height:WORLD.h+1000,fill:'#141516'}));
+  for(const o of rooms){
+    const known=o.state!=='unknown'||!S.fog;
+    const g=el('g',{class:'room','data-room':o.id});
+    g.append(el('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:!known?'#1b1c1e':o.state==='cleared'?'#3b3f44':'#2c2f33',stroke:'#55595f','stroke-width':3}));
+    if(known){
+      g.append(el('rect',{x:o.x,y:o.y+o.h-12,width:o.w,height:12,fill:'#5d636a'}));
+      for(const th of o.things) g.append(thing(o,th));
+      if(o.camp) g.append(el('path',{d:`M${o.x+o.w/2-50} ${floorY(o)} l50 -70 l50 70 z`,fill:'#6f8f77',class:'thing','data-tip':'Camp'}));
+    }
+    if(o.id===hero.room&&S.act.type!=='walk') g.append(el('rect',{x:o.x+5,y:o.y+5,width:o.w-10,height:o.h-10,fill:'none',stroke:'#e8b84a','stroke-width':3,'pointer-events':'none'}));
+    world.append(g);
+  }
+  for(const l of ladders){const y0=l.r0*(H+GAP)+H-12;const g=el('g',{'pointer-events':'none'});
+    g.append(el('rect',{x:l.x,y:y0-40,width:46,height:GAP+H+40-150,fill:'none',stroke:'#7b8289','stroke-width':5,'stroke-dasharray':'2 22'}),el('rect',{x:l.x,y:y0,width:46,height:GAP+12,fill:'#141516'}));world.append(g);}
+  for(const [i,d] of doors.entries()){
+    const g=el('g',{class:'door','data-door':i});
+    g.append(el('rect',{x:d.x-4,y:d.y,width:GAP+8,height:138,fill:d.open?'#141516':'#6b5f4d',stroke:'#8a8f96','stroke-width':3}));
+    if(rooms[d.b].barricade&&!d.open) g.append(el('path',{d:`M${d.x-10} ${d.y+30} h${GAP+20} M${d.x-10} ${d.y+80} h${GAP+20}`,stroke:'#a58d5e','stroke-width':10}));
+    world.append(g);
+  }
+  const m=el('g',{id:'heroG',transform:`translate(${hero.x} ${hero.y})`,'pointer-events':'none'});
+  m.append(el('circle',{cx:0,cy:-118,r:20,fill:'#d9dde1'}),el('rect',{x:-24,y:-96,width:48,height:60,rx:8,fill:'#b6bcc2'}),el('rect',{x:-20,y:-36,width:16,height:36,fill:'#8f959b'}),el('rect',{x:4,y:-36,width:16,height:36,fill:'#8f959b'}));
+  world.append(m);
+}
+function thing(o,th){
+  const x=o.x+th.x,y=floorY(o);let n;
+  if(th.kind==='crate') n=el('rect',{x:x-32,y:y-64,width:64,height:64,fill:'#7a756b',stroke:'#a39d90','stroke-width':3});
+  else if(th.kind==='barrel') n=el('rect',{x:x-26,y:y-80,width:52,height:80,rx:16,fill:'#6d6a66',stroke:'#98948d','stroke-width':3});
+  else if(th.kind==='sack') n=el('path',{d:`M${x-30} ${y} q30 -90 60 0 z`,fill:'#77726a'});
+  else if(th.kind==='bed') n=el('rect',{x:x-110,y:y-70,width:220,height:70,fill:'#50555b',stroke:'#7b8289','stroke-width':3});
+  else if(th.kind==='lift') n=el('rect',{x:x-60,y:y-260,width:120,height:260,fill:'#25272a',stroke:'#7b8289','stroke-width':4});
+  else {n=el('g');n.append(el('ellipse',{cx:x,cy:y-50,rx:44,ry:50,fill:'#8a5f58'}),el('rect',{x:x-30,y:y-142,width:60,height:30,rx:4,fill:'#111'}),el('text',{x,y:y-120,'text-anchor':'middle',fill:'#e8eaec','font-size':22,'font-weight':700},th.lvl));}
+  n.setAttribute('class','thing');n.setAttribute('data-tip',th.label);if(th.kind!=='foe'&&th.kind!=='lift'&&th.kind!=='bed')n.setAttribute('data-search',o.id);
+  return n;
+}
+function applyCam(){world.setAttribute('transform',`translate(${-S.cam.x*S.cam.z+vw()/2} ${-S.cam.y*S.cam.z+vh()/2}) scale(${S.cam.z})`);}
+const vw=()=>scene.clientWidth, vh=()=>scene.clientHeight;
+const toScreen=(x,y)=>[(x-S.cam.x)*S.cam.z+vw()/2,(y-S.cam.y)*S.cam.z+vh()/2];
+
+// ---- what she is doing -------------------------------------------------------------------------
+const secs=n=>Math.max(0,Math.ceil(n))+' s';
+function doingText(){
+  const a=S.act, tired=hero.st<25?'Tired':'', hurt=hero.hp<hero.hpMax*.4?'Hurt':'';
+  const state=[tired,hurt].filter(Boolean).join(' · ');
+  const line={idle:'Waiting',walk:()=>'Walking to the '+rooms[a.to].name.toLowerCase()+' · '+secs(a.left),search:()=>'Searching a crate · '+secs(a.left),
+    rest:'Resting',camp:()=>'Making camp · '+secs(a.left),fight:'Fighting a cellar rat',ko:()=>'Out cold · wakes in '+secs(a.left),open:()=>'Opening a door · '+secs(a.left),dig:()=>'Knocking through a wall · '+secs(a.left)}[a.type];
+  return [typeof line==='function'?line():line,state];
+}
+function refresh(){
+  const [line,state]=doingText();
+  $('doing').innerHTML=line+(state?`<small>${state}</small>`:'');
+  $('doing').classList.toggle('badstate',S.act.type==='ko'||S.act.type==='fight');
+  $('stop').hidden=['idle','ko','fight'].includes(S.act.type);
+  $('hp').firstChild.style.width=100*hero.hp/hero.hpMax+'%';$('hp').title='Health '+Math.round(hero.hp)+' of '+hero.hpMax;
+  $('st').firstChild.style.width=hero.st+'%';$('st').title='Stamina '+Math.round(hero.st)+' of 100';
+  $('xp').firstChild.style.width=100*hero.xp/40+'%';$('xp').title='Experience '+hero.xp+' of 40';
+  $('sup').textContent=hero.sup;$('uses').textContent=hero.uses;$('tool').hidden=hero.uses<=0;
+  $('rooms').textContent=S.cleared+' of '+rooms.length+' rooms';
+  $('vcount').textContent=Math.round(S.viewers);
+  $('pause').setAttribute('aria-pressed',S.paused);$('pausedtag').style.display=S.paused?'block':'none';
+  $('follow').setAttribute('aria-pressed',S.follow);
+  $('aimbar').style.display=S.aim?'block':'none';scene.classList.toggle('aim',S.aim);
+  $('clock').textContent=Math.floor(S.t/60)+':'+String(Math.floor(S.t%60)).padStart(2,'0');
+}
+function note(text){S.hist.unshift(text);S.hist.length=Math.min(S.hist.length,30);$('history').innerHTML=S.hist.map(t=>`<li>${t}</li>`).join('');}
+function setAct(a){S.act=a;drawWorld();refresh();}
+
+// ---- alerts -------------------------------------------------------------------------------------
+function alertUser(text,{urgent=false,action,label}={}){
+  note(text);
+  const d=document.createElement('div');d.className='alert'+(urgent?' urgent':'');
+  d.innerHTML=`<span>${text}</span>`;
+  if(action){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{action();d.remove();};d.append(b);}
+  const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Dismiss';x.onclick=()=>d.remove();d.append(x);
+  $('alerts').prepend(d);while($('alerts').children.length>4)$('alerts').lastChild.remove();
+  if(!urgent&&!action)setTimeout(()=>d.remove(),9000);
+}
+function lookAt(o){S.follow=false;S.cam.x=o.x+o.w/2;S.cam.y=o.y+o.h/2;applyCam();refresh();}
+
+// ---- orders (mock) -------------------------------------------------------------------------------
+function go(o,then){closePop();const from=rooms[hero.room];const tx=Math.min(o.x+o.w-120,Math.max(o.x+120,hero.x)),ty=floorY(o);
+  const dist=Math.abs(tx-hero.x)+Math.abs(ty-hero.y)*1.5+(o.id!==from.id?400:0);
+  setAct({type:'walk',to:o.id,x0:hero.x,y0:hero.y,x1:o.id===from.id?tx:o.x+o.w/2,y1:ty,dur:dist/260,left:dist/260,then});}
+function arrive(o){hero.room=o.id;if(o.state!=='cleared'){o.state='cleared';S.cleared++;hero.xp=Math.min(40,hero.xp+8);note('Mara cleared the '+o.name.toLowerCase()+'.');}}
+function tick(dt){
+  S.t+=dt;const a=S.act;
+  if('left' in a){a.left-=dt;
+    if(a.type==='walk'){const k=1-Math.max(0,a.left)/a.dur;hero.x=a.x0+(a.x1-a.x0)*k;hero.y=a.y0+(a.y1-a.y0)*k;hero.st=Math.max(0,hero.st-dt*2.2);$('heroG').setAttribute('transform',`translate(${hero.x} ${hero.y})`);}
+    if(a.left<=0){
+      if(a.type==='walk'){arrive(rooms[a.to]);const then=a.then;setAct({type:'idle'});then&&then();}
+      else if(a.type==='search'){hero.sup++;alertUser('Mara found a crate of supplies.');setAct({type:'idle'});}
+      else if(a.type==='camp'){rooms[hero.room].camp=true;hero.sup-=2;note('Mara made camp.');setAct({type:'rest'});}
+      else if(a.type==='ko'){hero.hp=10;setAct({type:'rest'});}
+      else if(a.type==='open'){doors[a.door].open=true;const d=doors[a.door];const o=rooms[d.a].id===hero.room?rooms[d.b]:rooms[d.a];if(o.state==='unknown')o.state='seen';setAct({type:'idle'});}
+      else if(a.type==='dig'){hero.uses--;S.viewers+=30;alertUser('Mara knocked through a wall. The audience liked that.');setAct({type:'idle'});}
+    }
+  }
+  if(a.type==='rest'){hero.st=Math.min(100,hero.st+dt*(rooms[hero.room].camp?9:4));hero.hp=Math.min(hero.hpMax,hero.hp+dt*(rooms[hero.room].camp?1.5:.4));}
+  if(a.type==='fight'){hero.hp-=dt*2.4;a.foe-=dt*3;hero.st=Math.max(0,hero.st-dt*3);S.viewers+=dt*4;
+    if(hero.hp<=6){hero.hp=1;S.viewers-=20;alertUser('Mara is knocked out.',{urgent:true,action:()=>{S.follow=true;},label:'Show me'});setAct({type:'ko',left:12});}
+    else if(a.foe<=0){hero.xp=Math.min(40,hero.xp+10);note('Mara beat the cellar rat.');setAct({type:'idle'});}}
+  S.viewers=Math.max(20,S.viewers+(Math.sin(S.t/7)*.6-.05)*dt);
+  if(S.follow&&!S.free){S.cam.x+=(hero.x-S.cam.x)*Math.min(1,dt*3);S.cam.y+=(hero.y-150-S.cam.y)*Math.min(1,dt*3);applyCam();}
+  if(Math.floor(S.t)!==Math.floor(S.t-dt)){if(Math.floor(S.t)%15===0){S.vhist.unshift(Math.round(S.viewers)+' viewers at '+$('clock').textContent);S.vhist.length=Math.min(8,S.vhist.length);}refresh();}
+  else if('left' in a) refresh();
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!S.paused&&!document.querySelector('.win.on'))tick(dt*S.speed);requestAnimationFrame(frame);}
+
+// ---- choices on a place -------------------------------------------------------------------------
+const pop=$('pop');
+function closePop(){pop.style.display='none';}
+function openPop(title,items,sx,sy){
+  pop.innerHTML=`<div class="t">${title}</div>`;
+  for(const [label,cost,fn,off] of items){const b=document.createElement('button');b.innerHTML=`<span>${label}</span><small>${cost||''}</small>`;b.disabled=!!off;b.onclick=()=>{closePop();fn();};pop.append(b);}
+  pop.style.display='flex';tip.style.display='none';
+  const r=scene.getBoundingClientRect(),k=r.width/scene.clientWidth;
+  pop.style.left=Math.max(6,Math.min(stage.clientWidth-pop.offsetWidth-6,sx/k+10))+'px';
+  pop.style.top=Math.max(6,Math.min(stage.clientHeight-pop.offsetHeight-6,sy/k-10))+'px';
+}
+function roomChoices(o,sx,sy){
+  const here=o.id===hero.room, busy=S.act.type==='ko';
+  if(S.act.type==='fight'){openPop(o.name,[['Retreat here','',()=>{note('Mara backs out of the fight.');go(o);},o.state!=='cleared'||here]],sx,sy);return;}
+  if(here) openPop(o.name+' · she is here',[['Rest','',()=>setAct({type:'rest'}),busy],['Make camp','2 crates',()=>setAct({type:'camp',left:8}),busy||hero.sup<2||o.camp]],sx,sy);
+  else if(o.state==='unknown'&&S.fog) openPop('Not seen yet',[['Go in blind','',()=>go(o),busy]],sx,sy);
+  else openPop(o.name+(o.state==='seen'?' · seen, not cleared':''),[['Go here','',()=>go(o),busy],['Scout it first','6 stamina',()=>{hero.st=Math.max(0,hero.st-6);o.state=o.state==='unknown'?'seen':o.state;alertUser('Mara scouted the '+o.name.toLowerCase()+'.');drawWorld();refresh();},busy||o.state==='cleared']],sx,sy);
+}
+function doorChoices(i,sx,sy){const d=doors[i],near=[d.a,d.b].includes(hero.room);
+  openPop(d.open?'An open door':rooms[d.b].barricade?'A barricaded door':'A shut door',d.open?[['Close it','',()=>{d.open=false;drawWorld();},!near]]:
+    [['Open it','',()=>setAct({type:'open',door:i,left:2}),!near],['Listen at it','3 stamina',()=>alertUser('Mara hears scratching behind the door.'),!near]],sx,sy);}
+
+// ---- pointer on the scene ------------------------------------------------------------------------
+let drag=null;const tip=$('tip');
+const local=e=>{const r=scene.getBoundingClientRect(),k=r.width/scene.clientWidth;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k,k];};
+scene.addEventListener('pointerdown',e=>{closePop();drag={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y,moved:false,target:e.target};scene.setPointerCapture(e.pointerId);});
+scene.addEventListener('pointermove',e=>{
+  if(pop.style.display==='flex'){tip.style.display='none';return;}
+  if(drag){const k=local(e)[2];const dx=(e.clientX-drag.x)/k,dy=(e.clientY-drag.y)/k;if(Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;S.follow=false;scene.classList.add('drag');S.cam.x=drag.cx-dx/S.cam.z;S.cam.y=drag.cy-dy/S.cam.z;applyCam();refresh();tip.style.display='none';}return;}
+  const t=e.target.closest?.('.thing,.door,.room');let text='';
+  if(t?.classList.contains('thing'))text=t.dataset.tip;
+  else if(t?.classList.contains('door'))text=doors[t.dataset.door].open?'An open door':'A shut door';
+  else if(t){const o=rooms[t.dataset.room];text=o.state==='unknown'&&S.fog?'Not seen yet':o.name+(o.state==='cleared'?' · cleared':' · seen, not cleared');}
+  if(S.layout==='C'&&S.size==='desk'){$('hoverpanel').innerHTML=text?`<b>${text}</b><p class="muted" style="margin:6px 0 0">In this layout the words about whatever is under the pointer are read here, in one fixed place.</p>`:'<span class="muted">Point at a thing or a room to read about it here.</span>';tip.style.display='none';}
+  else if(text&&e.pointerType==='mouse'){const [x,y]=local(e);const r=scene.getBoundingClientRect(),sr=stage.getBoundingClientRect();tip.textContent=text;tip.style.display='block';tip.style.left=x+(r.left-sr.left)/local(e)[2]+14+'px';tip.style.top=y+16+'px';}
+  else tip.style.display='none';
+});
+scene.addEventListener('pointerleave',()=>tip.style.display='none');
+scene.addEventListener('pointerup',e=>{
+  const d=drag;drag=null;scene.classList.remove('drag');if(!d||d.moved)return;
+  const [sx,sy]=local(e);const t=d.target.closest?.('.thing,.door,.room');if(!t)return;
+  if(S.aim){S.aim=false;if(t.classList.contains('room')||t.classList.contains('door')){note('Mara starts on a wall.');setAct({type:'dig',left:6});}else refresh();return;}
+  if(t.classList.contains('door'))return doorChoices(+t.dataset.door,sx,sy);
+  if(t.dataset.search!=null){const o=rooms[t.dataset.search];
+    return openPop(t.dataset.tip,[['Search it','',()=>{const s=()=>setAct({type:'search',left:5});o.id===hero.room?s():go(o,s);},S.act.type==='ko'||S.act.type==='fight']],sx,sy);}
+  roomChoices(rooms[t.closest('.room').dataset.room],sx,sy);
+});
+scene.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12);},{passive:false});
+function zoom(f){S.cam.z=Math.max(.2,Math.min(1.3,S.cam.z*f));applyCam();closePop();}
+
+// ---- controls --------------------------------------------------------------------------------------
+const win=id=>{closePop();document.querySelectorAll('.win.on').forEach(w=>w.classList.remove('on'));if(id)$(id).classList.add('on');};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>win());
+document.querySelectorAll('.win').forEach(w=>w.addEventListener('pointerdown',e=>{if(e.target===w)win();}));
+function tab(n){$('tPack').hidden=n!=='pack';$('tSheet').hidden=n!=='sheet';document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===n));}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('packgrid').innerHTML='<i></i>'.repeat(48);
+$('bpack').onclick=$('portrait').onclick=()=>{tab('pack');win('wPack');};
+$('bsheet').onclick=()=>{tab('sheet');win('wPack');};
+$('menu').onclick=()=>{refresh();win('wMenu');};$('floorchip').onclick=()=>{refresh();win('wMenu');};
+$('viewers').onclick=()=>{$('vhist').innerHTML=(S.vhist.length?S.vhist:['Nothing yet. A line is added every 15 seconds.']).map(t=>`<li>${t}</li>`).join('');win('wViewers');};
+$('pause').onclick=()=>{S.paused=!S.paused;refresh();};
+$('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
+$('follow').onclick=()=>{S.follow=true;refresh();};
+$('stop').onclick=()=>{note('Mara stops.');setAct({type:'idle'});};
+$('tool').onclick=()=>{S.aim=!S.aim;refresh();};
+const dev=()=>{S.dev=!S.dev;$('devstrip').classList.toggle('on',S.dev);stage.classList.toggle('dev',S.dev);};
+$('devmark').onclick=dev;
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+$('dFog').onclick=()=>{S.fog=!S.fog;$('dFog').setAttribute('aria-pressed',S.fog);drawWorld();};
+$('dFree').onclick=()=>{S.free=!S.free;$('dFree').setAttribute('aria-pressed',S.free);};
+$('dWhole').onclick=()=>{S.follow=false;S.cam.z=Math.min(vw()/(WORLD.w+200),vh()/(WORLD.h+200));S.cam.x=WORLD.w/2;S.cam.y=WORLD.h/2;applyCam();refresh();};
+$('dWork').onclick=()=>win('wWork');
+$('newfloor').onclick=$('next').onclick=()=>location.reload();
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='escape'){if(document.querySelector('.win.on'))win();else if(pop.style.display==='flex')closePop();else if(S.aim){S.aim=false;refresh();}return;}
+  if(k==='`'){dev();return;}
+  if(document.querySelector('.win.on'))return;
+  if(k===' '&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();S.paused=!S.paused;refresh();}
+  else if(k==='i'){tab('pack');win('wPack');}
+  else if(k==='p'&&hero.uses>0){S.aim=!S.aim;refresh();}
+  else if(k==='c'){const o=rooms[hero.room];const [x,y]=toScreen(hero.x,hero.y-160);S.act.type==='walk'||roomChoices(o,x,y);}
+  else if(k==='+'||k==='=')zoom(1.2);else if(k==='-')zoom(1/1.2);
+});
+
+// ---- moments ----------------------------------------------------------------------------------------
+const moments={
+  fight(){win();if(S.act.type==='ko')return;S.follow=true;alertUser('A cellar rat catches Mara.',{urgent:true,action:()=>{S.follow=true;refresh();},label:'Show me'});setAct({type:'fight',foe:18});},
+  tired(){win();hero.st=14;alertUser('Mara is tired. She walks slowly until she rests.');refresh();},
+  gift(){alertUser('A gift arrived from the audience.',{action:()=>win('wGift'),label:'Open'});},
+  breach(){const o=R(1,2);alertUser('A hunter is at the pantry barricade.',{urgent:true,action:()=>lookAt(o),label:'Show me'});},
+  ko(){win();hero.hp=1;S.viewers=Math.max(20,S.viewers-20);alertUser('Mara is knocked out.',{urgent:true,action:()=>{S.follow=true;refresh();},label:'Show me'});setAct({type:'ko',left:12});},
+  end(){win('wEnd');},
+  back(){win('wBack');},
+};
+document.querySelectorAll('[data-moment]').forEach(b=>b.onclick=()=>moments[b.dataset.moment]());
+
+// ---- layout and size ---------------------------------------------------------------------------------
+const NOTES={
+ A:['A · Corners','After This War of Mine and Sheltered. The scene runs to every edge.',['Top left: the floor and its progress; under it pause, zoom, follow, menu','Top right: viewers, with alerts stacking under them','Bottom right: Mara, what she is doing, her bars, supplies, her tool, the pack','Risk: little room once there are several parties']],
+ B:['B · Bottom strip','After Craft The World and RimWorld. Everything about Mara is one strip along the bottom.',['Same top corners as A','Bottom: portrait, what she is doing with Stop beside it, bars, supplies and tool, pack and sheet','Grows sideways when parties arrive','Risk: costs height on a wide, low dungeon']],
+ C:['C · Slim column','After Loop Hero, closest to today. One column on the right, no top bar.',['Column: floor, viewers, Mara, then a fixed place for words about whatever is pointed at','Pause, zoom and follow float over the map, top left; alerts under them','Risk: the column is mostly empty at rest, and it has no phone form: on a phone it folds to the same strip as B']],
+};
+const SHARED=['In every layout','Press a room, a door or a crate for its choices: Go, Scout, Search, Open, Rest, Make camp (press the room she is in, or C). Press her tool, or P, to aim the pickaxe. Space pauses. Drag to pan, wheel or + and − to zoom, ◎ follows her again.',['The log is gone from the screen: ≡ or the floor chip opens the history and the clock','Backquote or the small "dev" mark, bottom left, shows the strip with speeds, New floor and the dev tools','Numbers on her bars appear on hover']];
+function layout(){
+  stage.className=S.layout+(S.size==='phone'?' phone':'')+(S.dev?' dev':'');
+  document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===S.layout));
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===S.size));
+  const sw=S.size==='phone'?390:1440, avail=document.documentElement.clientWidth-32;
+  const k=Math.min(1,avail/sw);$('scaler').style.transform=`scale(${k})`;$('scaler').style.width=sw+'px';$('scaler').style.height=(S.size==='phone'?780:810)*k+2+'px';$('fit').style.height=(S.size==='phone'?780:810)*k+16+'px';
+  $('scaler').style.marginLeft=Math.max(0,(avail-sw*k)/2)+'px';$('fit').style.justifyContent='flex-start';
+  if(S.size==='phone')S.cam.z=Math.min(S.cam.z,.5);
+  $('notes').innerHTML=[NOTES[S.layout],SHARED].map(([h,p,l])=>`<div><h3>${h}</h3><p>${p}</p><ul style="margin-top:6px">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  try{localStorage.setItem('screen-mock-v1',JSON.stringify({layout:S.layout,size:S.size}));}catch{}
+  closePop();applyCam();
+}
+document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{S.layout=b.dataset.layout;layout();});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{S.size=b.dataset.size;layout();});
+addEventListener('resize',layout);
+
+S.cam.x=hero.x;S.cam.y=hero.y-150;
+note('Mara steps out of the lift into the Undercroft.');
+drawWorld();layout();refresh();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
