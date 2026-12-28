@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core';
 
 const people = ['Lift mechanic', 'Courier', 'Lantern bearer', 'Grandmother', 'Runner', 'Cook'];
 const rooms = ['b1', 'b2', 'b3', 'b4-v2', 'b5', 'b6-v3', 'b7', 'b8'];
-const poses = ['a1-ink', 'a2-ink', 'a3-ink-v2', 'a4-ink', 'a5-ink-v2', 'a6-ink'];
+const poses = ['a1-ink', 'a2-ink', 'a3-ink-v3', 'a4-ink-v2', 'a5-ink-v3', 'a6-ink-v2'];
 const sketches = poses.flatMap((sheet, i) => ['a' + (i+1), sheet]);
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME ?? (process.platform === 'win32'
@@ -104,9 +104,9 @@ async function compose({images, people}) {
       label('12 px', x+45, y+700, 17, paper);
       label('4×', x+258, y+700, 17, paper);
       const tile = reduce(colour);
-      const foot = x+151 - Math.floor(tile.width/2), centre = 502 + 144*i;
+      const left = x+151 - Math.floor(tile.width/2), centre = 502 + 144*i;
       board.imageSmoothingEnabled = false;
-      board.drawImage(tile, foot, y+688);
+      board.drawImage(tile, left, y+688);
       board.drawImage(tile, x+365-2*tile.width, y+670, 4*tile.width, 48);
       board.drawImage(tile, centre-Math.floor(tile.width/2), 1636);
       board.imageSmoothingEnabled = true;
