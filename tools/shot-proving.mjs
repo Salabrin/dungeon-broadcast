@@ -5,7 +5,7 @@ const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {barracks,hall,boss,exit,level,pitch,items}=await tsImport('../src/sim/provingFloor.ts',import.meta.url);
 const {provingText}=await tsImport('../src/ui/strings.ts',import.meta.url);
 
-await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p119-proving',20,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   const p=await open(createGame(13));
   const root='#proving-floor ';
   const snap=async name=>{

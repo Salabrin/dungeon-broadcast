@@ -19,7 +19,7 @@ function workshop() {
   observe(s);return s;
 }
 
-await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
+await capture('p14-on-the-floor',20,{v:9},async({open,folder,summary,clock})=>{
   const shot=(p,name)=>p.screenshot({path:folder+'/'+name+'.png'});
   for(const reduced of [false,true]) {
     const p=await open(workshop());
@@ -90,7 +90,7 @@ await capture('p14-on-the-floor',19,{v:9},async({open,folder,summary,clock})=>{
   const belt=loose('belt',145,2);
   loose('headlineHalberd',207);loose('pot',80);loose('ring',39);
   for(const [tier,def] of [['rare','crowdCleaver'],['common','ribbon']])
-    s.gifts.crates.push({id:s.gifts.crates.length,tier,def,step:tier==='rare'?3:5,room:2,pending:false,opened:false});
+    s.gifts.crates.push({id:s.gifts.crates.length,tier,realTier:tier,def,step:tier==='rare'?3:5,room:2,pending:false,opened:false});
   s.hero.stamina=0;s.time=71;
   s.viewers.changes=[
     {time:12,room:2,total:114,amount:14,reasons:['blind','win'],big:true},

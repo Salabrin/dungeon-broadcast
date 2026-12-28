@@ -17,7 +17,7 @@ export const RULES = {
   weights:{common:10,uncommon:4,rare:1.5,'very rare':.4,never:0},
   groupShare:.65, cell:4, floor:{tries:50,minRooms:20,maxRooms:34,minWidth:64,maxWidth:160,minDepth:5,maxDepth:12,minWalk:72},
   gifts: {
-    threshold:30, tierBounds:[150,250,500,1000], quick:90, revealSeconds:[1,1,2,3,3],
+    threshold:30, tierBounds:[150,250,500,1000], quick:90, upgradeChance:.12, revealSeconds:[1,1,2,3,3],
     surgeGains:3, surgeWindow:60, surgeDuration:60, surgeExtension:20, surgeRest:300, marks:[10,25,50],
     ribbonDelay:20, potBonus:1, gloveBonus:0.5, vestBonus:2, cleaverBonus:2, buckleMultiplier:2,
     halberdMultiplier:1.5, gildedWall:5, gildedUses:6, spike:[1,2,4,6],

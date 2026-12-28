@@ -23,7 +23,7 @@ function fixture(){
   return s;
 }
 
-await capture('p117-patrols',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p117-patrols',20,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   for(const width of [1440,390]){
     const p=await open(fixture());
     await p.setViewport({width,height:width===390?844:900});

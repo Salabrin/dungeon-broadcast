@@ -28,7 +28,7 @@ function drop(){
   return s;
 }
 
-await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
+await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   const dev=process.env.VITE_WORKBENCH!=='0';
   summary.dev=dev;
   for(const width of [1440,390]){

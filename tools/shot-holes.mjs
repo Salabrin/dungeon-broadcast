@@ -23,7 +23,7 @@ function chase(kind){
   observe(s);
   return s;
 }
-await capture('p116-holes',19,{v:18,state:createGame(6)},async({open,folder,summary})=>{
+await capture('p116-holes',20,{v:18,state:createGame(6)},async({open,folder,summary})=>{
   for(const width of [1440,390]){
     const page=async s=>{
       const p=await open(s);

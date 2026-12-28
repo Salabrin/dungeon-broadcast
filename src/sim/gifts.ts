@@ -2,7 +2,7 @@ import {catalogOf} from './catalog';
 import { giftTiers } from './content';
 import type { GiftTier } from './content';
 import { firstFit, grant } from './pack';
-import { pick, type Rng } from './rng';
+import { chance, pick, type Rng } from './rng';
 import { RULES } from './rules';
 import type { GameEvent, GameState } from './types';
 
@@ -12,15 +12,16 @@ export interface GiftCause { base:number; viewers:number; change:number; mark?:n
 export interface Crate {
   step?:number;
   cause?:GiftCause;
-  id:number; room:number; tier:GiftTier; def:string; pending:boolean; opened:boolean;
+  id:number; room:number; tier:GiftTier; realTier:GiftTier; def:string; pending:boolean; opened:boolean;
 }
 export interface Gifts {
-  base:number; last:number; rng:Rng; crates:Crate[]; wallSpikes:string[];
+  base:number; last:number; rng:Rng; upgradeRng:Rng; crates:Crate[]; wallSpikes:string[];
   surge:{base:number; ends:number; paid:number} | null;
   surges:number; restUntil:number; gains:number[];
 }
 export function createGifts(seed:number):Gifts {
-  return {base:RULES.viewers.entry,last:0,rng:{s:seed},crates:[],wallSpikes:[],
+  // Salt the new stream with "GIFT". Keep the original item stream exactly as seeded.
+  return {base:RULES.viewers.entry,last:0,rng:{s:seed},upgradeRng:{s:seed^0x47494654},crates:[],wallSpikes:[],
     surge:null,surges:0,restUntil:0,gains:[]};
 }
 export const threshold = (base:number, percent:number) => Math.ceil(base*(100+percent)/100);
@@ -29,9 +30,11 @@ export function tierAt(count:number, steps=0) {
 }
 function earn(s:GameState,steps:number,base:number,mark?:number) {
   const g=s.gifts, tier=tierAt(s.viewers.count,steps);
-  const def=pick(g.rng,Object.values(catalogOf(s).items).filter(i=>i.giftTier===tier)).id;
+  const upgrade=chance(g.upgradeRng,G.upgradeChance);
+  const realTier=upgrade ? tierAt(s.viewers.count,steps+1) : tier;
+  const def=pick(g.rng,Object.values(catalogOf(s).items).filter(i=>i.giftTier===realTier)).id;
   const cause:GiftCause={base,viewers:s.viewers.count,change:s.viewers.changes.length,...(mark===undefined?{}:{mark})};
-  g.crates.push({step:s.hero.step,cause,id:g.crates.length,room:s.hero.at,tier,def,pending:s.act.type==='fight',opened:false});
+  g.crates.push({step:s.hero.step,cause,id:g.crates.length,room:s.hero.at,tier,realTier,def,pending:s.act.type==='fight',opened:false});
 }
 export function releaseCrates(s:GameState) {
   for (const crate of s.gifts.crates) crate.pending=false;

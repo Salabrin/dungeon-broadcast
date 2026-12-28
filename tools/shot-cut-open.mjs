@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const state=()=>{const s=openDoorFloor(7);s.groups=[];return s;};
 function known(s){for(const r of s.rooms)if(!r.sealed)r.knowledge='cleared';}
 
-await capture('p13-cut-open',19,legacy,async({open,folder,summary,clock})=>{
+await capture('p13-cut-open',20,legacy,async({open,folder,summary,clock})=>{
   const snap=(p,name,clip)=>p.screenshot({path:folder+'/'+name+'.png',clip});
   const s=state();known(s);
   const door=s.edges.find(e=>e.kind==='door' && !e.obstacle && e.a>=3 && e.b===e.a+1);
@@ -81,7 +81,7 @@ await capture('p13-cut-open',19,legacy,async({open,folder,summary,clock})=>{
     for(const [r,x,def] of [[left,203,'pickaxe'],[right,27,'ring']]){
       const item=grant(s,def);item.place={type:'floor',room:r.id};item.step=(x-27)/22;
       layout.push({id:item.id,room:r.id,x,row:0,size:24});
-      s.gifts.crates.push({id:s.gifts.crates.length,room:r.id,tier:'common',def:'pot',pending:false,opened:false});
+      s.gifts.crates.push({id:s.gifts.crates.length,room:r.id,tier:'common',realTier:'common',def:'pot',pending:false,opened:false});
     }
     const q=await open(s,layout);
     const box=await frameEdge(q,left.id,right.id);
