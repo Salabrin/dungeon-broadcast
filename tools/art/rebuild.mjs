@@ -38,10 +38,13 @@ try {
       const [x,y]=frame.joint.knee;
       broken.clearRect(x-18,y-18,36,36);
       if(fit(broken,dummy).ok)throw Error('Missed absent knee');
-      return {registration,check,png:strip(atlas,layout).canvas.toDataURL().split(',')[1]};
+      const full=strip(atlas,layout),small=overview(full,layout);
+      const png=c=>c.canvas.toDataURL().split(',')[1];
+      return {registration,check,png:png(full),small:png(small)};
     },{data,guide,layout});
     console.log(id,result.registration,result.check);
     outputs[id]=result.png;
+    outputs[id+'-far']=result.small;
   }
   Object.assign(outputs,await page.evaluate(async data=>{
     const image=new Image();

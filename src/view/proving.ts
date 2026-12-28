@@ -2,6 +2,8 @@ import {drawParts2d,foeParts,type Part} from './looks';
 import layout from '../../art/proving/layout.json';
 import mara from '../../art/proving/built/mara.png';
 import goblin from '../../art/proving/built/goblin.png';
+import maraFar from '../../art/proving/built/mara-far.png';
+import goblinFar from '../../art/proving/built/goblin-far.png';
 import wallArt from '../../art/proving/built/wall.png';
 import edge from '../../art/proving/built/edge.png';
 import door from '../../art/proving/built/door.png';
@@ -23,6 +25,7 @@ function picture(src:string){
   return image;
 }
 const people={mara:picture(mara),armour:picture(goblin)};
+const overview={mara:picture(maraFar),armour:picture(goblinFar)};
 
 function person(ctx:Context,strip:HTMLImageElement,b:Body,p:Point,s:State){
   if(!strip.naturalWidth)return;
@@ -36,8 +39,11 @@ function person(ctx:Context,strip:HTMLImageElement,b:Body,p:Point,s:State){
   ctx.save();
   ctx.translate(p.x,p.y);
   ctx.scale(b.face,1);
+  const w=strip.naturalWidth/columns;
+  const cellH=strip.naturalHeight/Math.ceil((idle+walk)/columns);
   ctx.imageSmoothingQuality='high';
-  ctx.drawImage(strip,i%columns*width,Math.floor(i/columns)*height,width,height,-b.w/2,-b.h,b.w,b.h);
+  if(cellH<height)ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(strip,i%columns*w,Math.floor(i/columns)*cellH,w,cellH,-b.w/2,-b.h,b.w,b.h);
   ctx.restore();
 }
 
@@ -54,8 +60,8 @@ function extent(parts:Part[]){
   return {parts,mid:(left+right)/2,bottom,w:right-left,h:bottom-top};
 }
 const figures=new Map<string,ReturnType<typeof extent>>();
-function figure(ctx:Context,b:Body,p:Point,s:State){
-  if(b.look==='mara'||b.look==='armour')return person(ctx,people[b.look],b,p,s);
+function figure(ctx:Context,b:Body,p:Point,s:State,z:number){
+  if(b.look==='mara'||b.look==='armour')return person(ctx,(z<12?overview:people)[b.look],b,p,s);
   let ink=figures.get(b.look);
   if(!ink){
     ink=extent(foeParts(b.look));
@@ -76,10 +82,18 @@ function stroke(ctx:Context,colour:string,w:number,x:number,y:number,u:number,v:
 const art={wall:picture(wallArt),edge:picture(edge),door:picture(door),
   ladder:picture(ladder),crate:picture(box),lamp:picture(lamp)};
 const rooms=spaces.filter(r=>r.area==='barracks');
-const lamps=rooms.map(r=>({x:r.x+r.w/2,y:r.y+.78}));
-function backdrop(ctx:Context,r:Space){
+const lamps=rooms.map((r,i)=>{
+  const x=r.x+r.w*(i%2?.75:.25);
+  const obstructed=lines.some(l=>l.kind==='ladder'&&Math.abs(l.a.x-x)<1&&Math.abs(l.a.y-r.y)<.01);
+  return {x:obstructed?2*r.x+r.w-x:x,y:r.y+.78};
+});
+function backdrop(ctx:Context,r:Space,z:number){
+  ctx.save();
+  ctx.imageSmoothingQuality='high';
+  ctx.globalAlpha=Math.min(.85,.18+z*.017);
   for(let i=0;i<2;i++)ctx.drawImage(art.wall,r.x+i*r.w/2,r.y,r.w/2,r.h);
-  ctx.drawImage(art.lamp,r.x+r.w/2-.17,r.y,.34,1.02);
+  ctx.restore();
+  ctx.drawImage(art.lamp,lamps[rooms.indexOf(r)].x-.17,r.y,.34,1.02);
 }
 
 function dressedSurface(ctx:Context,{kind,a,b}:Line){
@@ -113,7 +127,7 @@ function lightLayer(){
       previous=key;
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
       c.resetTransform();
-      c.fillStyle='#8996b5';
+      c.fillStyle='#a5b2ca';
       c.fillRect(0,0,w,h);
       c.setTransform(ctx.getTransform());
       for(const {x,y} of lamps){
@@ -122,7 +136,7 @@ function lightLayer(){
         c.translate(x,y);
         c.scale(1.65,1);
         const pool=c.createRadialGradient(0,0,0,0,0,3);
-        for(const [i,colour] of ['#fffadf','#fff2cf','#fbe7c8','#ecdcc4','#d5cdbf','#b7b8bd','#9aa3b8','#8996b500'].entries()){
+        for(const [i,colour] of ['#fffadf','#fff2cf','#fbe7c8','#ecdcc4','#d5cdbf','#c8c5c3','#b5bbc6','#a5b2ca00'].entries()){
           if(i)pool.addColorStop((i-.38)/7,colour);
           pool.addColorStop(i/7,colour);
         }
@@ -165,10 +179,10 @@ export function painter(canvas:HTMLCanvasElement){
   return (s:State,camera:Point,z:number,lit=true)=>{
     const w=canvas.width,h=canvas.height;
     ctx.setTransform(z,0,0,z,w/2-z*camera.x,h/2-z*camera.y);
-    ctx.fillStyle='#101319';ctx.fillRect(camera.x-w/z/2,camera.y-h/z/2,w/z,h/z);
+    ctx.fillStyle='#101319';ctx.fillRect(camera.x-w/z/2-1,camera.y-h/z/2-1,w/z+2,h/z+2);
     for(const r of spaces){
       ctx.fillStyle=colours[r.area];ctx.fillRect(r.x,r.y,r.w,r.h);
-      if(r.area==='barracks'){backdrop(ctx,r);continue;}
+      if(r.area==='barracks'){backdrop(ctx,r,z);continue;}
       for(let x=r.x+1;x<r.x+r.w;x+=2)
         stroke(ctx,'#ffffff09',.05,x,r.y,x,r.y+r.h);
     }
@@ -219,7 +233,7 @@ export function painter(canvas:HTMLCanvasElement){
         stroke(ctx,'#c2b69e',.14,chain.x,chain.y,pos.x,pos.y-2);
         ctx.setLineDash([]);
       }
-      figure(ctx,b,pos,s);
+      figure(ctx,b,pos,s,z);
     }
     if(lit)light(ctx,camera,z);
     // Keep names readable when the entire floor fits in the window.

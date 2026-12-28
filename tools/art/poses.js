@@ -29,3 +29,32 @@ function strip(atlas,layout){
   }
   return reduce(out);
 }
+
+// At whole-floor scale a character is only a few pixels across. Pool the
+// inked pixels within each output pixel, weighting bright colours so that
+// a small area of coat survives the dark outline. Never sample across cells.
+function overview(full,{columns,width,height,idle,walk}){
+  const w=6,h=12;
+  const out=surface(columns*w,Math.ceil((idle+walk)/columns)*h);
+  const dst=pixels(out),src=pixels(full);
+  for(let y=0;y<dst.height;y++)for(let x=0;x<dst.width;x++){
+    const x0=Math.round(x*width/w),x1=Math.round((x+1)*width/w);
+    const y0=Math.round(y*height/h),y1=Math.round((y+1)*height/h);
+    let total=0,count=0;
+    const rgb=[0,0,0];
+    for(let v=y0;v<y1;v++)for(let u=x0;u<x1;u++){
+      const i=4*(v*src.width+u),d=src.data;
+      if(!d[i+3])continue;
+      const weight=Math.max(d[i],d[i+1],d[i+2])**3;
+      total+=weight;
+      count++;
+      for(let j=0;j<3;j++)rgb[j]+=weight*d[i+j];
+    }
+    const coverage=count/((x1-x0)*(y1-y0));
+    if(coverage<.21)continue;
+    const gain=coverage<.36?.65:1.92;
+    dst.data.set([...rgb.map(v=>v*gain/total),255],4*(y*dst.width+x));
+  }
+  out.putImageData(dst,0,0);
+  return reduce(out);
+}
