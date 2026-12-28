@@ -320,7 +320,8 @@ export const giftText = {
   surgeMark:(mark:number)=>'surge +'+mark+'%',
   surgeEarned:(mark:number)=>'Gift earned · surge +'+mark+'%',
   next:'Next gift', surge:'Surge', gained:'viewers gained', crate:'crate', open:'Open',
-  flip:'Flip the card', skip:'Click or press any key to reveal', close:'Continue',
+  press:['Press the crate','Again','Once more'], skip:'Skip', close:'Continue', show:'Show it in her pack',
+  why:(count:number,event?:string)=>[event,count.toLocaleString('en-US')+' viewers'].filter(Boolean).join(' · '),
   pack:'Placed in your pack', floor:'Pack full · Left by the crate', contents:'Audience gift',
 };
 export const surgeSeconds=(n:number)=>n+' s';

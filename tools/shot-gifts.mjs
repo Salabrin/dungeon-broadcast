@@ -4,7 +4,7 @@ import {openDoorFloor} from './capture.mjs';
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
 import {inspectAwards} from './shot-gift-awards.mjs';
-import {capture,frames,selectRoom,approach} from './capture.mjs';
+import {capture,frames,selectRoom,approach,shortBreath} from './capture.mjs';
 
 const {grant,issue,advance,observe}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {rewardGain}=await tsImport('../src/sim/gifts.ts',import.meta.url);
@@ -25,19 +25,22 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
     await p.waitForSelector(crate,{visible:true});await shot(p,'room-'+tier);
     if(tier==='common'||tier==='legendary') {
       await p.evaluate(()=>window.__game.setSpeed(1));await p.click(crate);
-      await phase(p,'dim');const before=await state(p);
-      await shot(p,tier+'-dim');await phase(p,'leak');await shot(p,tier+'-leak');
-      await phase(p,'back');await wait(300);await shot(p,tier+'-back');
+      await phase(p,'wait');const before=await state(p);
+      await shot(p,tier+'-wait');
+      for(let i=0;i<(tier==='common'?1:3);i++) await p.click('.big-crate');
+      await phase(p,'breath');
       assert.equal(await p.$eval('.gift-card',e=>e.getClientRects().length),0);
-      await p.click('.gift-stage button');await phase(p,'reveal');
+      if(tier==='legendary') await shot(p,tier+'-breath');
+      await phase(p,'card');await wait(400);
       await shot(p,tier+'-item');const after=await state(p);
       assert.deepEqual([after.time,after.carry,after.viewers.quietSteps],[before.time,before.carry,before.viewers.quietSteps]);
       assert.equal(after.hero.items.at(-1).def,s.gifts.crates[0].def);
-      await p.click('.gift-stage button');await p.click('#openPack');
+      await p.click('.gift-continue');await p.click('#openPack');
       const tile='#items .piece[data-item="'+after.hero.items.at(-1).id+'"]';
       await p.hover(tile);await p.waitForSelector('#itemCard:not([hidden])');await shot(p,tier+'-tile-card');
     }
     await p.close();
+    if(tier==='common') await shortBreath(open,s,folder+'/common-breath.png');
   }
   const full=crateState(500);
   for(let i=0;i<36;i++) issue(full,{type:'pickUp',item:grant(full,'ring').id});
@@ -45,8 +48,11 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
   await p.locator('.map-crate').click();
   // The simulation opens the crate on this step. Its dialog takes focus on the next game frame.
   await p.waitForFunction(()=>document.activeElement?.matches('.gift-opening[open] button'));
-  await p.keyboard.press('x');await phase(p,'reveal');await shot(p,'phone-skip-full');
-  await p.click('.gift-stage button');await frames(p);
+  await p.keyboard.press('x');await phase(p,'wait');
+  for(const key of ['Space','Enter','Space']) await p.keyboard.press(key);
+  await phase(p,'breath');await p.keyboard.press('x');await phase(p,'breath');
+  await p.click('.gift-skip');await phase(p,'card');await wait(300);await shot(p,'phone-skip-full');
+  await p.click('.gift-continue');await frames(p);
   const overflow=(await state(p)).hero.items.at(-1);
   assert.deepEqual(overflow.source,{kind:'crate',index:0});await p.waitForSelector('.ground-item');
   await wait(900);await shot(p,'phone-crate-overflow');await p.close();
@@ -147,5 +153,5 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
   await selectRoom(first,1);await first.evaluate(()=>window.__game.advance(3));await frames(first);
   assert.equal(await first.$eval('.ground-item',el=>el.getAnimations().length),0);
   await shot(first,'entry-first-frame-still');await first.close();
-  summary.controls='Map crate, click flip, key skip, pack tile, clutter search and room entry';
+  summary.controls='Map crate, crate presses, keyboard presses, explicit Skip, pack tile, clutter search and room entry';
 });

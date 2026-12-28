@@ -158,6 +158,7 @@ await capture('p08-pack-and-opening',20,legacy,async({open,folder,summary,clock}
 await import('./shot-actions.mjs');
 await import('./shot-viewers.mjs');
 await import('./shot-gifts.mjs');
+await import('./shot-opening.mjs');
 await import('./shot-cut-open.mjs');
 await import('./shot-on-the-floor.mjs');
 

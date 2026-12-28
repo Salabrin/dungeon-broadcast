@@ -91,6 +91,23 @@ export async function capture(stage, version, legacy, inspect) {
 }
 
 
+// The 200/400 ms breaths can end mid-screenshot on software Chrome.
+// Freeze only a second take after the real clicks. The full playthrough
+// (including payout, timing and card assertions) uses normal browser time.
+export async function shortBreath(open,state,path) {
+  const page=await open(state);
+  await page.waitForSelector('.map-crate',{visible:true});
+  await page.click('.map-crate');
+  await page.waitForSelector('.big-crate',{visible:true});
+  const session=await page.createCDPSession();
+  await page.click('.big-crate');
+  await new Promise(resolve=>setTimeout(resolve,65));
+  await session.send('Emulation.setVirtualTimePolicy',{policy:'pause'});
+  await page.screenshot({path});
+  assert.equal(await page.$eval('.gift-opening',d=>d.dataset.phase),'breath');
+  await page.close();
+}
+
 export const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 
 export async function showStrip(p) {

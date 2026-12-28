@@ -48,7 +48,7 @@ const freshSeed = (): number => Math.floor(Math.random() * 1e9) + 1;
 let normal=load()??createGame(freshSeed());
 let state=resumed?.state??normal;
 let normalSpeed=1,normalPending:GameEvent[]=[],normalSelection:RoomId|null=null,normalTimer=0;
-const opening=createOpening();
+const opening=createOpening(id=>pack.showItem(id));
 let selected: RoomId | null = null;
 let speed = 1;
 let sinceSave = 0;

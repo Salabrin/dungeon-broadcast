@@ -45,6 +45,7 @@
 #rack .shape {position:absolute;left:calc(var(--col)*var(--unit));top:calc(var(--row)*var(--unit))}
 .piece,#ghost i {position:absolute;left:calc(var(--x)*var(--unit));top:calc(var(--y)*var(--unit));width:var(--unit);height:var(--unit)}
 .piece {border:solid #73869a;background:#293847;pointer-events:auto;color:#e3eaf0;padding:1px;cursor:grab;touch-action:none;display:grid;place-items:center}
+.shape:has(.piece:focus) .piece{background-color:#465369}
 .shape:has(.piece:hover) .piece,.body-slot[data-item]:hover,.pocket[data-item]:hover {background-color:#374859;border-color:#f0b64a}
 .pack-icon {position:relative;display:grid;place-items:center;width:80%;height:80%;pointer-events:none}
 .pack-icon small {position:absolute;bottom:-2px;right:-2px;color:#f3c77b;font:600 12px var(--body);text-shadow:0 1px 3px #000}
