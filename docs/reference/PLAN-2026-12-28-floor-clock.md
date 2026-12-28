@@ -28,4 +28,4 @@ Mock to operate, on a capture of a whole floor: https://claude.ai/artifact/DN15b
 
 ## Open, his to choose
 
-How the floor closes (in from the lift, recommended, or all at once); how long a floor's clock is (assumed: generous at first, about twice what a careful floor takes today, then tuned by play); whether leaving early is free (assumed: yes, the cost is what she leaves behind); whether the gate needs the Gatekeeper beaten (assumed: yes, as today); what the clock does while he is away (assumed: it stops, as everything does today); the word for it (the planner's working word is "the floor closes"; the books' word stays theirs).
+Decided on 2026-12-28: the floor closes "In from the lift". Still open: how long a floor's clock is (assumed: generous at first, about twice what a careful floor takes today, then tuned by play); whether leaving early is free (assumed: yes, the cost is what she leaves behind); whether the gate needs the Gatekeeper beaten (assumed: yes, as today); what the clock does while he is away (assumed: it stops, as everything does today); the word for it (the planner's working word is "the floor closes"; the books' word stays theirs).
