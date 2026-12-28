@@ -13,6 +13,7 @@ import { FloorScene } from './view/FloorScene';
 
 declare const __BUILD__: string;
 const bench=__WORKBENCH__?await import('./dev/workbench'):undefined;
+let proving=__WORKBENCH__ && location.hash==='#proving';
 const resumed=bench?.restore();
 let run=resumed?.run;
 const SAVE_KEY = 'dungeon-broadcast-save-v1';
@@ -33,6 +34,7 @@ function load(): GameState | null {
   } catch { return null; }
 }
 function save(state: GameState): void {
+  if(proving)return;
   if(run) return bench!.store(run,state);
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION, roomFix:2, state })); } catch { /* storage can be missing; the game still runs */ }
 }
@@ -90,6 +92,7 @@ const scene:FloorScene = new FloorScene({
   selected: () => selected,
   select: (id) => { selected = id; hud.refresh(); },
   frame: (seconds) => {
+    if(proving)return [];
     if(__WORKBENCH__) watch?.frame(seconds);
     if (workbenchOpen || opening.active()) return [];
     const events = [...pending, ...(speed ? advance(state, seconds * speed) : [])];
@@ -196,6 +199,7 @@ bench?.mount(state.seed,open=>{workbenchOpen=open;},(seed,next)=>{
   if(next.reveal)scene.fitCamera('whole');
 });
 const watch=bench?.watchFloor(scene);
+bench?.mountProving(active=>{proving=active;});
 
 // Opt-in handle for tooling (`#debug` in the address). It never acts by itself.
 if (location.hash === '#debug') {

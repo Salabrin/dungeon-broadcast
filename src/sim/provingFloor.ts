@@ -109,13 +109,13 @@ for(const r of spaces){
     if(r.y+r.h>y+1e-8)solids.push({x,y,w:wall,h:r.y+r.h-y});
   }
   for(const y of [r.y-wall,r.y+r.h]){
-    let x=r.x;
+    let x=r.x-wall;
     for(const hatch of lines.filter(l=>l.kind==='hatch'&&Math.abs(l.a.y-y)<1e-8&&
       l.a.x>r.x&&l.a.x<r.x+r.w).sort((a,b)=>a.a.x-b.a.x)){
       solids.push({x,y,w:hatch.a.x-.55-x,h:wall});
       x=hatch.a.x+.55;
     }
-    solids.push({x,y,w:r.x+r.w-x,h:wall});
+    solids.push({x,y,w:r.x+r.w+wall-x,h:wall});
   }
 }
 

@@ -3,6 +3,7 @@ import {editable,changed,title,canCopy,record} from './libraryContent';
 import {roomName,gameCatalog} from '../sim/catalog';
 export * from './run';
 export {watchFloor} from './watch';
+export {mountProving} from './proving';
 import type {Run} from './run';
 import {library,preview} from './sets';
 import {apply} from './tuning';

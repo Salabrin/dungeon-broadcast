@@ -210,6 +210,11 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
   }
 }
 
+export const provingText={
+  title:'Proving floor',leave:'Back to game',help:'Press a floor, stair or ladder to walk. Drag to pan. Scroll to zoom.',
+  entry:'Way in',barracks:'Barracks',hall:'Clan hall',warrens:'Warrens',boss:'Boss chamber',exit:'Way out',
+  blocked:'Blocked',stamp:(build:string)=>'Prototype build '+build+' · Proving floor · No saving'
+};
 export const shellText = {
   pickaxe:'Pickaxe [P]',
   title: 'Dungeon Broadcast Prototype', floor: 'Floor 1: The Undercroft', speed: 'Game speed',
