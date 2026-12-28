@@ -16,7 +16,7 @@ Backquote opens the test strip. Proving floor: press a floor, stair or ladder; H
 ## Known wrong
 
 - His six play notes above come first: movement teleports and stutters, things stack, a room is seen whole or not at all, rooms are cramped, the top bar overflows, the art is code drawn.
-- P1.19 ([review](stages/P1.19/REVIEW.md)): she goes a long way round a walking file instead of waiting; only the layout keeps two enemies off one spot.
+- P1.19 ([review](stages/P1.19/REVIEW.md)): only the layout keeps two enemies off one spot. The detour around walking files is fixed on the P1.20 branch.
 - P1.18 ([review](stages/P1.18/REVIEW.md)): space after pressing Fog with the mouse switches it again; a new floor keeps a freed camera's old view.
 - P1.17 ([review](stages/P1.17/REVIEW.md)): harder; up to five groups can meet in a room.
 - P1.15 ([review](stages/P1.15/REVIEW.md)): a shaft's foot costs no steps; the start room often hides something.
@@ -29,7 +29,7 @@ Backquote opens the test strip. Proving floor: press a floor, stair or ladder; H
 
 ## Next
 
-- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. Next on the proving floor: [P1.20](stages/P1.20/NOTE.md), what she sees, is approved for testing and with the builder (his [three notes](stages/P1.19/PLAY-1.md) placed); then enemies that see, fights, the rest of the game, a generator of areas.
+- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)). [P1.20](stages/P1.20/NOTE.md#results), sight on the proving floor, is on `stage/p1.20-sight` for planner review, publication and play. His [three notes](stages/P1.19/PLAY-1.md) are placed. Next come enemies that see, fights, the rest of the game and a generator of areas.
 - The player's screen: UI.1 and UI.2 (the gift opening) are accepted and on main ([rules and stages](reference/SCREEN-RULES.md)). Art: its own conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 

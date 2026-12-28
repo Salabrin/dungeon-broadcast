@@ -40,6 +40,7 @@ One line each, newest first per section. Decided records Gilad's words. Assumed 
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-28, [P1.20 choices](stages/P1.20/NOTE.md#results) include fifth-step patches and stopping at the near face of a shut door.
 - 2026-12-28, [UI.2 builder choices](stages/UI.2/NOTE.md#results) include the upgrade timing and pack focus.
 - 2026-12-28, [P1.19 builder choices](stages/P1.19/NOTE.md#results): 0.1 s ticks, one speed on all ways, shortest clear route at the press, stop at contact and press again. Patrols wait one second and reverse in file. Leave the low tunnels and high gallery clear through the blocks. The proving button opens a temporary run with its own controls, seed 13 and no saves. Sizes, placements, timing and controls are in the note.
 - 2026-12-28, [P1.19](stages/P1.19/NOTE.md) (told to Gilad): seven planner assumptions listed in the brief, chiefly that the new model of space is built beside the old game and takes over stage by stage (walking and bodies, then sight, then fights, then the rest, then a generator of areas), and that the proving floor has no fog, no enemy awareness and open doorways until the sight stage. Sizes there are in steps: Mara about 0.85 by 1.95, a level 2.7, today's storey 5.4.
