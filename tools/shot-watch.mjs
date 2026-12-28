@@ -163,7 +163,7 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
     assert.ok(travel>140&&travel<330,'held key pans at screen speed');
     await wait(250);assert.deepEqual(await camera(),offset,'stopped on release');
     const map=await (await p.$('#map canvas')).boundingBox();
-    // Step 11 lies inside the normal follow bounds. Step 10 is clamped at the left edge.
+    // Step 11 must stay inside the normal follow bounds with the full-width canvas.
     await p.mouse.click(map.x+offset.x+140.75*offset.z,map.y+offset.y+32*offset.z);
     await frames(p);
     assert.deepEqual(await p.evaluate(()=>{const a=window.__game.state().act;return [a.type,a.targetStep];}),['walk',11]);

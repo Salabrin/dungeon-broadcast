@@ -248,16 +248,18 @@ export class FloorScene extends Phaser.Scene {
     const fit = Math.min(cam.width / (worldW + 2 * MARGIN), cam.height / (worldH + 2 * MARGIN), 1.6);
     cam.setZoom(Phaser.Math.Clamp(value, fit, 1.6));
     this.map.style.setProperty('--map-zoom',String(cam.zoom));
-    // Leave room to centre even the outermost steps in the free camera.
-    const free=__WORKBENCH__ && this.host.free?.();
-    const width = free ? worldW+cam.displayWidth : Math.max(worldW + 2 * MARGIN, cam.displayWidth);
-    const height = free ? worldH+cam.displayHeight : Math.max(worldH + 2 * MARGIN, cam.displayHeight);
     this.map.parentElement!.style.backgroundSize=(128*cam.zoom)+'px '+(48*cam.zoom)+'px';
     this.stoneOrigin='';
-    // The bottom row must still be reachable behind the floating card.
-    // Use its measured footprint, independent of the floor's room sizes.
-    const inset=free?0:Math.max(0,(cam.height-document.getElementById('side')!.getBoundingClientRect().top)/cam.zoom-MARGIN);
-    cam.setBounds((worldW - width) / 2, (worldH - height) / 2, width, height+inset);
+    // Leave scroll room at the outer steps for the floating corners. Reserve
+    // a steady top margin so incoming alerts never push the camera around.
+    const free=__WORKBENCH__ && this.host.free?.();
+    const side=document.getElementById('side')!.getBoundingClientRect();
+    const xPad=free?cam.displayWidth/2:Math.max(MARGIN,(cam.displayWidth-worldW)/2,
+      Math.min(side.width,cam.width/4)/cam.zoom);
+    const yPad=Math.max(MARGIN,(cam.displayHeight-worldH)/2);
+    const top=free?cam.displayHeight/2:Math.max(yPad,Math.min(260,cam.height*.3)/cam.zoom);
+    const bottom=free?cam.displayHeight/2:Math.max(yPad,(cam.height-side.top)/cam.zoom);
+    cam.setBounds(-xPad,-top,worldW+2*xPad,worldH+top+bottom);
   }
 
   /** Canvas coordinates for capture tools to click a known room in the current camera. */
