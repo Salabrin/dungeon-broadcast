@@ -39,7 +39,7 @@ The scene fills the window. Small groups float over it, and nothing is docked to
 
 ## Stages
 
-1. [UI.1](../stages/UI.1/NOTE.md): the frame. Corners with today's content, the strip, simple alerts, history in the menu.
-2. UI.2: alerts that take him there ("Show me"), ranked; the summary on coming back.
-3. UI.3: the player's camera (zoom, a far view that keeps the fog). Waits for the room and floor scale from the space work.
-4. UI.4: the phone and touch pass.
+1. [UI.1](../stages/UI.1/NOTE.md): the frame. Corners with today's content, the strip, simple alerts, history in the menu. Accepted.
+2. [UI.2](../stages/UI.2/NOTE.md): the gift opening, five intensities and a crate that can come out better. Accepted.
+3. [UI.3](../stages/UI.3/NOTE.md): Mara's window beside the map (pack, worn, numbers in one).
+4. Later, in no fixed order: the floor on a clock and the floor's end ([proposal](PLAN-2026-12-28-floor-clock.md); needs floors in a row); alerts that take him there, ranked, with grouped drops; the player's camera (waits for the space work's scale); the phone and touch pass.
