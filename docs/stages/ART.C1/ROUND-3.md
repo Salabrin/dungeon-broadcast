@@ -72,5 +72,32 @@ Redo D2 lava forge, D3 fungus cellar and D4 stone hall with the room rules above
 `art/concept/round3/` on `stage/art.c1-concept`. Append results to this file under the line below. No changes to `src/`, the shared documents or `tools/shot.mjs`. No pull request. `npm run docs:check` passes. Look at all four pick sheets before reporting and say plainly which fail.
 
 ---
-Built: not yet
-Results:
+Built: 2026-12-29 on `stage/art.c1-concept`. Concept sheets ready for Gilad's review. No lead or room selected by the director yet.
+
+### [I · The leads in place](../../../art/concept/round3/pick-place.png)
+
+Start with the top picture at 100% before scrolling to the pair below. Which figure do you find first?
+
+**I3** — I saw C2 before any of the four guards. In seven rooms over three storeys she measures about 52 px from hair to sole out of 1024. Her red scarf stands out, but the beam of light and the dimmed lamps help a lot. I knew the location from an earlier attempt. When the generator moved her I still saw her first, though she was larger in that version. This needs a fresh pair of eyes.
+
+**I1** works best up close. The stove lights their faces and the ice throws blue back into the shadows. In **I2** the outlines hold against the lamp and C3 seems ready to take the axe to the dripping socks. The neat oval foot shadows make them feel less grounded. C3 looks angrier in both scenes than on F. The figures stand roughly 24–27% of the picture height.
+
+### [F · Six leads](../../../art/concept/round3/pick-lead2.png)
+
+I would take **F1** forward. She looks like she knows what is coming and has already decided it is worth the walk. **F2** is the other strong choice. Her raised brows and planted feet pull in opposite directions. Of the men, **F4** gets my vote for trying to take notes on a crowbar.
+
+At 100%, compare the bottom strip. The first pass lost F3's coat and F6's body against the dark ground, and F4's lime shirt shrank to almost the same yellow as F2. A lighter coat, pale shirt and greener sleeves helped. **F3** still borrows too much from F1 in the streak, scarf and stoop. **F5** keeps his size and pink shoulders but loses the cup that explains his caution. **F6** has the clearest brim and the weakest identity when the armour or colander replaces it. F4's pencil disappears too. Some black gear studies rely on white seams.
+
+### [G · Starting clothes and three builds](../../../art/concept/round3/pick-gear.png)
+
+Both keep their faces. **G1** keeps the red scarf through mismatched plate, caster robes and the duck bathrobe. The heavy boots change her stride. **G2** keeps the curls, glasses and work pass, even over the carrot bathrobe. Her yellow shoulders vanish with the cardigan, so I trust her silhouette more than her colour across builds. Each row is one generated picture at a common scale. The feet and eyes vary slightly in height.
+
+### [H · Rooms and quarter-size comparisons](../../../art/concept/round3/pick-rooms.png)
+
+**H1** comes closest to D1's light contrast. The pots read as clay, the wheel as wood, and the fire picks out the guard. **H2** has the best colour change. The yellow-green gills survive reduction but the helmet mushroom and H1's marshmallow are easy to miss. **H3** gives the figures space at the cost of a nearly empty upper walk. **H4** has its own shape after the first market repeated the stone hall. At a quarter size the lanterns and cloth compete with the guard and I lose the frog.
+
+### Checks and limits
+
+I inspected all four assembled sheets. The built-in generator used C2 and C3 as character references and B5 and D1 for the rooms. [Sources](../../../art/concept/round3/SOURCES.md) include the full prompts, ordered references and reasons for keeping 21 and rejecting 14 attempts. All 35 files matched the generator originals byte for byte. D1 matched round 2. No hand edits.
+
+The [script](../../../art/concept/round3/pick.mjs) rebuilt all four PNGs identically from a clean copy of the script and sources. Pixel checks covered all six 12 px heights, strip copies and 4× enlargements, all five quarter-size comparisons and the far view at 1:1. `npm run docs:check` passed. The 12 px test covers starting clothes on one dark ground. Motion, changing light and gear at play scale remain untested.
