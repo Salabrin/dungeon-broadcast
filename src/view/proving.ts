@@ -83,7 +83,7 @@ const art={wall:picture(wallArt),edge:picture(edge),door:picture(door),
   ladder:picture(ladder),crate:picture(box),lamp:picture(lamp)};
 const rooms=spaces.filter(r=>r.area==='barracks');
 const lamps=rooms.map((r,i)=>{
-  const x=r.x+r.w*(i%2?.75:.25);
+  const x=r.x+r.w*(i%2 ? .75 : .25);
   const obstructed=lines.some(l=>l.kind==='ladder'&&Math.abs(l.a.x-x)<1&&Math.abs(l.a.y-r.y)<.01);
   return {x:obstructed?2*r.x+r.w-x:x,y:r.y+.78};
 });
@@ -103,16 +103,24 @@ function dressedSurface(ctx:Context,{kind,a,b}:Line){
     stroke(ctx,'#efd49e',.075,a.x,a.y,b.x,b.y);
   }else if(kind==='hatch'||kind==='ladder'){
     // One ladder runs through the opening and down to the lower sill.
-    if(kind==='hatch')ctx.drawImage(art.ladder,a.x-.5,a.y,1,b.y<=0?pitch:b.y-a.y);
+    if(b.y>0)return false; // Keep the hatch into the warrens with its original ladder.
+    if(kind==='hatch')ctx.drawImage(art.ladder,a.x-.5,a.y,1,pitch);
   }else if(kind==='floor'){
-    const room=rooms.find(r=>a.x>=r.x&&a.x<r.x+r.w&&Math.abs(a.y-r.y-r.h)<1e-6)!;
-    let x=room.x;
+    const room=rooms.find(r=>a.x>=r.x&&a.x<r.x+r.w&&Math.abs(a.y-r.y-r.h)<1e-6);
+    if(!room||!art.edge.naturalWidth)return false;
+    const scale=art.edge.naturalWidth/room.w;
+    // Crop at openings, keeping the same stone size even on a short ledge.
+    let start=room.x;
+    const span=(end:number)=>{
+      ctx.drawImage(art.edge,(start-room.x)*scale,0,(end-start)*scale,art.edge.naturalHeight,
+        start,a.y,end-start,.48);
+    };
     for(const opening of lines){
-      if(opening.kind!=='hatch'||opening.a.y!==a.y||opening.a.x<x||opening.a.x>=room.x+room.w)continue;
-      ctx.drawImage(art.edge,x,a.y,opening.a.x-.55-x,.48);
-      x=opening.a.x+.55;
+      if(opening.kind!=='hatch'||opening.a.y!==a.y||opening.a.x<start||opening.a.x>=room.x+room.w)continue;
+      span(opening.a.x-.55);
+      start=opening.a.x+.55;
     }
-    ctx.drawImage(art.edge,x,a.y,room.x+room.w-x,.48);
+    span(room.x+room.w);
   }else return false;
   return true;
 }

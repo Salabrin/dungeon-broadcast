@@ -52,7 +52,7 @@ function overview(full,{columns,width,height,idle,walk}){
     }
     const coverage=count/((x1-x0)*(y1-y0));
     if(coverage<.21)continue;
-    const gain=coverage<.36?.65:1.92;
+    const gain=coverage<.36 ? .65 : 1.92;
     dst.data.set([...rgb.map(v=>v*gain/total),255],4*(y*dst.width+x));
   }
   out.putImageData(dst,0,0);
