@@ -30,7 +30,7 @@ async function plates(p,image,id){
   },{image:Buffer.from(image).toString('base64'),id});
 }
 
-await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
+await capture('p118-watch',20,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   let p=await open(createGame(13));
   const snap=async name=>{
     await p.mouse.move(1,1);await frames(p);

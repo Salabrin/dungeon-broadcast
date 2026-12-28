@@ -28,7 +28,7 @@ function drop(){
   return s;
 }
 
-await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summary})=>{
+await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summary})=>{
   const dev=process.env.VITE_WORKBENCH!=='0';
   summary.dev=dev;
   for(const width of [1440,390]){
@@ -76,7 +76,8 @@ await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summa
     await key('Backquote');
     assert.equal(await p.$('#workbench[open]'),null);
     assert.deepEqual(await p.$$eval('#strip button',bs=>bs.map(b=>b.id||b.dataset.speed)),
-      ['1','2','4','newfloor',...(dev?['proving','dev','fog','free','whole']:[])]);
+      ['1','2','4','newfloor',...(dev?['proving','dev','fog','free','whole','gift-better',
+        'gift-common','gift-uncommon','gift-rare','gift-epic','gift-legendary']:[])]);
     assert.ok((await text('#floor-seed')).includes(String(s.seed)));
     assert.ok(await bottom()<base && await p.evaluate(()=>document.querySelector('#side').getBoundingClientRect().bottom<
       document.querySelector('#strip').getBoundingClientRect().top));
@@ -85,7 +86,7 @@ await capture('ui1-frame',19,{v:18,state:createGame(1)},async({open,folder,summa
       await press('#dev');await p.waitForSelector('#workbench[open] #exit');
       await press('#exit');await p.waitForSelector('#workbench',{hidden:true});
     }else{
-      assert.equal(await p.$('#dev-tools,#dev,.watch,#workbench'),null);
+      assert.equal(await p.$('#dev-tools,#dev,.watch,#workbench,#dev-gifts,#gift-better,.gift-tiers'),null);
       await key('f');await key('v');await key('Home');assert.equal(await p.$('#workbench'),null);
     }
     await key('=');await key('=');assert.ok(await p.$('[data-speed="2"][aria-pressed=true]'));

@@ -245,5 +245,21 @@ export function createPack(host:PackHost) {
   dialog.addEventListener('wheel',e=>{if(held){e.preventDefault();rotate(e.deltaY<0?-1:1);}}, {passive:false});
   dialog.addEventListener('focusin',e=>{const n=itemElement(e.target); if(n && !held){const b=n.getBoundingClientRect();focusId=Number(n.dataset.item);pointer={x:b.right,y:b.top};showCard(focusId,pointer.x,pointer.y);}});
   dialog.addEventListener('dblclick',e=>{const n=itemElement(e.target),i=n&&itemById(Number(n.dataset.item));if(i?.place.type==='floor') send({type:'pickUp',item:i.id});else if(i && catalog().items[i.def]!.restore) send({type:'drink',item:i.id});});
-  return {refresh};
+  function showItem(id:number) {
+    open();
+    const tile=dialog.querySelector<HTMLElement>(`.piece[data-item="${id}"][tabindex="0"]`);
+    if(!tile) return;
+    // Size the freshly opened rack before measuring it (ResizeObserver runs later).
+    dialog.style.setProperty('--unit',cellSize()+'px');
+    const shape=tile.closest<HTMLElement>('.shape')!;
+    shape.scrollIntoView({block:'center',inline:'nearest'});
+    tile.focus({preventScroll:true});
+    const box=shape.getBoundingClientRect();
+    const right=box.right+18+card.offsetWidth<innerWidth;
+    const left=box.left>card.offsetWidth+24;
+    pointer={x:right?box.right:box.left,y:box.top};
+    if(!right && !left) pointer.y=box.top>card.offsetHeight+24?box.top-card.offsetHeight-24:box.bottom;
+    showCard(id,pointer.x,pointer.y);
+  }
+  return {refresh,showItem};
 }

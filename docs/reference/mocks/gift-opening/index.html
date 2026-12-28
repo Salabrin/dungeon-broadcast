@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift opening by tier</title>
+<meta name="claude:search" content="An interactive mock of opening an audience gift crate in a side-view dungeon game, one opening for each of five rarity tiers from common to legendary, with presses, a colour tell, an optional upgrade, particles and sound, at desk and phone size.">
+<style>
+/* Layout idea: mock controls on top, one game-size stage scaled to fit (a capture of the real game as backdrop), the opening played above it with a canvas for particles; notes below. Dark only by choice: it stands in for a game screen. */
+:root{--panel:#191e27;--panel2:#222935;--line:#2d3644;--text:#e9ecf2;--mute:#a9b2c2;--accent:#f0b64a;--info:#62cfc4;
+  --display:'Chakra Petch','Trebuchet MS',ui-sans-serif,sans-serif;--body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;color-scheme:dark;--ink:#c9d1dc}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0d11;color:var(--text);font:14px/1.4 var(--body)}
+button{font:inherit;font-size:13px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:700}
+#chrome{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#12151b;position:sticky;top:0;z-index:50}
+#chrome h1{font:700 16px var(--display);margin:0}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#fit{padding:14px 16px 0;display:flex;justify-content:center}
+#scaler{transform-origin:top left}
+#stage{position:relative;width:1440px;height:900px;overflow:hidden;border:1px solid var(--line);background:#262b37;user-select:none}
+#stage.phone{width:390px;height:844px}
+#bg{position:absolute;inset:0;background:url(img/bg-1440.png) 0 0/1440px 900px no-repeat}
+#stage.phone #bg{background-image:url(img/bg-390.png);background-size:390px 844px}
+.piece{position:absolute}
+#p-floor{left:12px;top:12px}#p-viewers{right:12px;top:12px}#p-side{right:12px;bottom:18px}
+#stage.phone #p-floor{left:8px;top:8px}#stage.phone #p-viewers{right:8px;top:8px}#stage.phone #p-side{right:8px;bottom:18px}
+#p-viewers.pulse{animation:pulse .5s 3}
+@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.6)}}
+#dim{position:absolute;inset:0;background:#05070b;opacity:0;transition:opacity .5s;pointer-events:none}
+#glow{position:absolute;left:50%;top:46%;width:1300px;height:1300px;margin:-650px;border-radius:50%;background:radial-gradient(circle,var(--ink) 0,transparent 60%);opacity:0;transition:opacity .4s,background .3s;pointer-events:none;mix-blend-mode:screen}
+#rays{position:absolute;left:50%;top:46%;width:1800px;height:1800px;margin:-900px;opacity:0;transition:opacity .4s;pointer-events:none;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg,var(--ink) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash var(--fl,.5s) ease-out}
+@keyframes flash{0%{opacity:var(--fo,.7)}100%{opacity:0}}
+#play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:70px}
+#stage.shake #play,#stage.shake #bg{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,4px)}}
+#why{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-align:center;text-shadow:0 1px 6px #000;min-height:34px;transition:color .3s}
+#why small{display:block;letter-spacing:0;text-transform:none;font-size:13px;color:var(--mute)}
+#crate{position:relative;width:150px;height:118px;border:0;padding:0;background:none;cursor:pointer;animation:bob 2.4s ease-in-out infinite;transition:transform .5s}
+#crate svg{width:100%;height:100%;overflow:visible}
+#crate .lid{transition:transform .25s;transform-origin:20px 34px}
+#crate[data-crack="1"] .lid{transform:rotate(-3deg) translateY(-3px)}
+#crate[data-crack="2"] .lid{transform:rotate(-7deg) translateY(-7px)}
+#crate[data-crack="3"] .lid{transform:rotate(-12deg) translateY(-12px)}
+#crate .leak{opacity:0;transition:opacity .25s}
+#crate[data-crack="1"] .leak{opacity:.45}#crate[data-crack="2"] .leak{opacity:.75}#crate[data-crack="3"] .leak{opacity:1}
+#crate.hit{animation:hit .22s}
+#crate.rattle{animation:rattle .09s linear infinite}
+#crate.lift{transform:translateY(-46px) scale(1.12);animation:rattle .06s linear infinite}
+#crate.gone{visibility:hidden}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes hit{30%{transform:scale(1.13,.9)}70%{transform:scale(.95,1.06)}}
+@keyframes rattle{25%{margin-left:-4px}75%{margin-left:4px}}
+#prompt{font-size:13px;color:var(--mute);min-height:20px;text-shadow:0 1px 6px #000}
+#card{width:330px;background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 16%,var(--panel)),var(--panel) 60%);border:2px solid var(--ink);border-radius:12px;padding:16px 18px;display:none;flex-direction:column;gap:8px;box-shadow:0 0 var(--halo,10px) color-mix(in srgb,var(--ink) 70%,transparent),0 12px 30px #000c;position:relative;overflow:hidden}
+#card.on{display:flex;animation:pop var(--pop,.3s) cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotateY(90deg);opacity:0}}
+#card.sheen::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 45%,#fff8 50%,transparent 55%);animation:sheen 2.4s 0.3s infinite}
+@keyframes sheen{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+#card .tier{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:700}
+#card b{font:700 22px var(--display)}
+#card .kind{font-size:12px;color:var(--mute)}
+#card .big{font:700 26px var(--display);margin-right:6px}
+#card .fx{font-size:13px;color:var(--text)}
+#card .placed{font-size:13px;color:var(--ink);font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+#card .acts{display:flex;gap:8px;justify-content:flex-end}
+#skip{position:absolute;right:14px;bottom:200px;font-size:12px;opacity:.7}
+#stage.phone #skip{bottom:130px}
+@media (prefers-reduced-motion:reduce){#crate,#rays,#card.on,#card.sheen::after,#stage.shake #play,#stage.shake #bg,#flash.go,#p-viewers.pulse{animation:none}}
+main{max-width:1100px;margin:18px auto 60px;padding:0 16px;display:flex;flex-direction:column;gap:22px}
+main h2{font:700 18px var(--display);margin:0 0 4px}
+main p{margin:0 0 8px;color:var(--mute);max-width:80ch}
+main strong{color:var(--text);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="chrome">
+  <h1>Opening a gift</h1>
+  <div class="grp" id="tiers"><span class="lbl">Tier</span></div>
+  <div class="grp"><span class="lbl">The crate</span>
+    <button data-up="off" aria-pressed="true">Is what it looks like</button>
+    <button data-up="on">Comes out one tier better</button>
+  </div>
+  <div class="grp"><span class="lbl">Waiting</span>
+    <button data-queue="1" aria-pressed="true">One crate</button>
+    <button data-queue="3">Three in a row</button>
+  </div>
+  <div class="grp"><button id="sound" aria-pressed="false">Sound</button><button id="replay">Play again</button></div>
+  <div class="grp"><span class="lbl">Size</span><button data-size="desk" aria-pressed="true">Desk</button><button data-size="phone">Phone</button></div>
+</div>
+<div id="fit"><div id="scaler"><div id="stage">
+  <div id="bg"></div>
+  <img class="piece" id="p-floor" alt="" src="img/floor-chip-1440.png">
+  <img class="piece" id="p-viewers" alt="Viewers chip" src="img/viewer-chip-1440.png">
+  <img class="piece" id="p-side" alt="" src="img/side-1440.png">
+  <div id="dim"></div><div id="rays"></div><div id="glow"></div>
+  <canvas id="fx" width="1440" height="900"></canvas>
+  <div id="play">
+    <div id="why"></div>
+    <button id="crate" aria-label="Open the crate"><svg viewBox="0 0 150 118">
+      <rect class="leak" x="16" y="30" width="118" height="10" rx="4" fill="var(--ink)" filter="drop-shadow(0 0 12px var(--ink))"/>
+      <g stroke="var(--ink)" stroke-width="4" fill="#3b2f20"><rect x="14" y="38" width="122" height="72" rx="5"/><path d="M14 38 L136 110 M136 38 L14 110" stroke-width="3" opacity=".6" fill="none"/></g>
+      <g class="lid" stroke="var(--ink)" stroke-width="4" fill="#4a3a26"><rect x="8" y="14" width="134" height="26" rx="5"/><rect x="64" y="22" width="22" height="22" rx="3" fill="var(--ink)" stroke="none"/></g>
+    </svg></button>
+    <div id="prompt"></div>
+    <div id="card"></div>
+  </div>
+  <div id="flash"></div>
+  <button id="skip" hidden>Skip</button>
+</div></div></div>
+
+<main>
+  <section>
+    <h2>How to try it</h2>
+    <p>Pick a tier and press the crate. Better crates take more presses, hold their breath longer before they give, and give more loudly. Turn Sound on to hear it: the tones are placeholders made in the page. "Comes out one tier better" plays the case where a crate turns out better than it looked while it opens. "Three in a row" shows crates opened in a line, lowest first.</p>
+    <p>Every item, number, name and "why" line is invented for the mock. The backdrop and the frame's pieces are captures of the game.</p>
+  </section>
+  <section>
+    <h2>What changes from tier to tier</h2>
+    <div class="scroll"><table id="ladder"><thead><tr><th>Tier</th><th>Presses</th><th>The breath before</th><th>The screen</th><th>The burst</th><th>After</th><th>About</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>The parts, and where each comes from</h2>
+    <p><strong>A press to start.</strong> A pack opening should begin with the player's own gesture (N3TWORK's "Start"); Hearthstone's art director: "We don't immediately flip them, we let player agency take a seat".</p>
+    <p><strong>A tell before the reveal.</strong> Overwatch: "Seeing purple or gold you start to think about what specific legendary or epic you've unlocked." Its team also found that showing the colour too early "killed your anticipation", so here the crate's light only shows once it starts to give.</p>
+    <p><strong>Common is short but not nothing.</strong> Hearthstone: "As much ceremony as we want to put into the pack opening, we need to keep it concise." Halo 5: "You don't want to make anything too long because some users open multiple in a row." Overwatch: "We let those moments be fun at every level".</p>
+    <p><strong>It can come out better.</strong> Brawl Stars' Starr Drop "opens at 'Rare' and may 'upgrade' up the ladder"; the result is "locked the moment the drop is awarded". That is the luck-of-the-draw beat. It would be a new rule in this game.</p>
+    <p><strong>Lowest first.</strong> In the books the genre draws on, boxes line up by tier and open one at a time, lowest to highest. The order is a plain crescendo and is used here; nothing else of theirs is.</p>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), stage=$('stage');
+const T=[
+ {id:'common',name:'Common',ink:'#c9d1dc',presses:1,hold:150,dim:.3,glow:.0,rays:0,n:10,flash:0,shake:0,halo:8,pop:.25,sheen:0,pulse:0,
+  item:['Tonic','Draught','+12','stamina',''],why:'180 viewers chipped in',screen:'Barely dims; the room stays lit',burst:'A puff, ten sparks',after:'Card, Continue',secs:'1 s'},
+ {id:'uncommon',name:'Uncommon',ink:'#6fcf8a',presses:1,hold:350,dim:.42,glow:.12,rays:0,n:22,flash:0,shake:0,halo:14,pop:.3,sheen:0,pulse:0,
+  item:['Padded vest','Body','4','armour',''],why:'260 viewers chipped in',screen:'Dims a little; a soft green light',burst:'A ring of sparks',after:'Card, Continue',secs:'1.5 s'},
+ {id:'rare',name:'Rare',ink:'#62a8ff',presses:2,hold:700,dim:.58,glow:.25,rays:.10,n:45,flash:.25,shake:0,halo:22,pop:.4,sheen:0,pulse:0,
+  item:['Lineman\'s axe','Weapon, one hand','11','attack','▲ 4 against the club she holds'],why:'For walking in blind · 520 viewers',screen:'Dims; slow rays in blue',burst:'A flash, sparks that fall',after:'Card with the comparison',secs:'3 s'},
+ {id:'epic',name:'Epic',ink:'#b58cf0',presses:3,hold:1000,dim:.74,glow:.35,rays:.18,n:90,flash:.45,shake:1,halo:34,pop:.5,sheen:0,pulse:1,
+  item:['Warden\'s buckle','Belt','×2','gift meter while worn','Three pockets'],why:'For a win against the odds · 1,040 viewers',screen:'Dark; rays; the screen kicks',burst:'A flash, a shake, sparks that rain',after:'Card; the viewers chip jumps',secs:'4.5 s'},
+ {id:'legendary',name:'Legendary',ink:'#f0b64a',presses:3,hold:1700,dim:.88,glow:.5,rays:.3,n:200,flash:.85,shake:1,halo:60,pop:.7,sheen:1,pulse:1,lift:1,
+  item:['Gilded pickaxe','Tool','6','uses','Each wall opened with it gains 5% viewers'],why:'For felling the Gatekeeper · 2,300 viewers',screen:'Black but for the crate; it lifts and goes silent first',burst:'White-out, a long shake, gold rain',after:'A card that shines; the viewers chip jumps',secs:'7 s'},
+];
+const S={tier:'common',up:'off',queue:'1',size:'desk',sound:false};
+let run=0,left=0,timers=[],parts=[],raf=0,cur=null,cracks=0,phase='wait';
+const wait=(ms,f)=>timers.push(setTimeout(f,ms));
+// sound: placeholder tones
+let ac;function tone(f,d=.15,type='triangle',g=.12,when=0){if(!S.sound)return;ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime+when;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);}
+const chord=(i)=>{const base=[262,294,330,392,523][i];for(let k=0;k<=i;k++){tone(base*[1,1.26,1.5,2,2.52][k],.5+i*.25,'triangle',.1,k*.07);}if(i>=3)tone(base/2,1.2,'sawtooth',.06);};
+function setInk(t){document.documentElement.style.setProperty('--ink',t.ink);}
+function burst(t){
+  const W=stage.offsetWidth,H=stage.offsetHeight,cx=W/2,cy=H*.46;
+  for(let i=0;i<t.n;i++){const a=Math.random()*Math.PI*2,sp=(2+Math.random()*7)*(1+t.n/90);parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:50+Math.random()*50*(1+t.n/100),c:Math.random()<.25?'#fff':t.ink,s:2+Math.random()*3});}
+  if(t.n>=90)for(let i=0;i<t.n/2;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*300,vx:(Math.random()-.5),vy:2+Math.random()*3,life:160+Math.random()*120,c:t.ink,s:2+Math.random()*3,rain:1});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  const c=$('fx'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(!p.rain){p.vy+=.18;p.vx*=.985;}p.life--;g.globalAlpha=Math.min(1,p.life/30);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s,p.s);}
+  raf=parts.length?requestAnimationFrame(tick):0;
+}
+function reset(){
+  timers.forEach(clearTimeout);timers=[];parts=[];run++;cracks=0;phase='wait';
+  cur=T.find(t=>t.id===S.tier);
+  if(S.queue==='3'&&left){const i=T.indexOf(cur);cur=T[Math.max(0,i-left)];} // lowest first
+  setInk(cur);$('why').style.opacity=1;
+  const cr=$('crate');cr.className='';cr.dataset.crack=0;
+  $('card').className='';$('card').innerHTML='';$('dim').style.opacity=cur.dim*.5;$('glow').style.opacity=0;$('rays').style.opacity=0;
+  $('why').innerHTML=`${cur.name} gift<small>${cur.why}</small>`;
+  $('prompt').textContent=(left?`${left+1} crates waiting · `:'')+'Press the crate';
+  $('skip').hidden=true;stage.classList.remove('shake');
+}
+function press(){
+  if(phase!=='wait')return;
+  const cr=$('crate');cracks++;cr.dataset.crack=Math.round(cracks/cur.presses*3);
+  cr.classList.remove('hit');void cr.offsetWidth;cr.classList.add('hit');
+  tone(180+cracks*60,.08,'square',.08);
+  $('dim').style.opacity=cur.dim*(.5+.5*cracks/cur.presses);
+  if(cracks<cur.presses){$('prompt').textContent=cur.presses-cracks===1?'Once more':'Again';return;}
+  phase='tell';$('prompt').textContent='';$('skip').hidden=cur.hold<600;
+  cr.classList.remove('hit');cr.classList.add(cur.lift?'lift':'rattle');if(cur.lift)$('why').style.opacity=0;
+  $('glow').style.opacity=cur.glow;$('rays').style.opacity=cur.rays*.5;
+  for(let k=0;k<cur.hold/120;k++)tone(300+k*40,.05,'sine',.05,k*.12);
+  const my=run;
+  if(S.up==='on'&&T.indexOf(cur)<4){
+    wait(cur.hold*.7,()=>{if(my!==run)return;const nx=T[T.indexOf(cur)+1];cur=nx;setInk(nx);tone(700,.25,'square',.1);tone(1050,.3,'square',.08,.1);
+      $('why').innerHTML=`${nx.name}!<small>It came out better than it looked</small>`;$('dim').style.opacity=nx.dim;$('glow').style.opacity=nx.glow;$('rays').style.opacity=nx.rays*.5;
+      cr.classList.remove('hit');void cr.offsetWidth;cr.classList.add('hit');
+      wait(nx.hold*.8+300,()=>my===run&&reveal());});
+  }else wait(cur.hold,()=>my===run&&reveal());
+}
+function reveal(){
+  phase='card';const t=cur,i=T.indexOf(t);$('why').style.opacity=1;$('skip').hidden=true;
+  $('crate').classList.add('gone');$('rays').style.opacity=t.rays;$('glow').style.opacity=t.glow*.7;
+  const f=$('flash');f.style.setProperty('--fo',t.flash);f.style.setProperty('--fl',(.3+i*.15)+'s');f.classList.remove('go');void f.offsetWidth;if(t.flash)f.classList.add('go');
+  if(t.shake){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');}
+  if(t.pulse){const v=$('p-viewers');v.classList.remove('pulse');void v.offsetWidth;v.classList.add('pulse');}
+  burst(t);chord(i);
+  const c=$('card'),[n,k,big,unit,fx]=t.item;c.style.setProperty('--halo',t.halo+'px');c.style.setProperty('--pop',t.pop+'s');
+  c.innerHTML=`<div class="tier">${t.name}</div><div><b>${n}</b><div class="kind">${k}</div></div><div><span class="big">${big}</span>${unit}</div>${fx?`<div class="fx">${fx}</div>`:''}<div class="placed">Placed in her pack</div><div class="acts">${i>=2?'<button data-a="pack">Show it in her pack</button>':''}<button class="primary" data-a="next">${left?`Next crate (${left})`:'Continue'}</button></div>`;
+  c.className='on'+(t.sheen?' sheen':'');
+  c.querySelector('[data-a="next"]').focus();
+  c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(left){left--;reset();}else{left=S.queue==='3'?2:0;reset();}});
+}
+$('crate').onclick=press;
+$('skip').onclick=()=>{timers.forEach(clearTimeout);timers=[];reveal();};
+$('replay').onclick=()=>{left=S.queue==='3'?2:0;reset();};
+$('sound').onclick=()=>{S.sound=!S.sound;$('sound').setAttribute('aria-pressed',S.sound);if(S.sound)tone(440,.1);};
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(phase==='wait'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();press();}}});
+for(const t of T){const b=document.createElement('button');b.dataset.tier=t.id;b.textContent=t.name;$('tiers').append(b);
+  const r=document.createElement('tr');r.innerHTML=`<td><i style="background:${t.ink}"></i>${t.name}</td><td>${t.presses}</td><td>${(t.hold/1000).toFixed(1)} s${t.lift?', lifted and silent':''}</td><td>${t.screen}</td><td>${t.burst}</td><td>${t.after}</td><td>${t.secs}</td>`;document.querySelector('#ladder tbody').append(r);}
+function chrome(){for(const b of document.querySelectorAll('#chrome button[data-tier],#chrome button[data-up],#chrome button[data-queue],#chrome button[data-size]')){const k=Object.keys(b.dataset)[0];b.setAttribute('aria-pressed',String(S[k]===b.dataset[k]));}}
+function size(){stage.classList.toggle('phone',S.size==='phone');const w=S.size==='phone'?390:1440;for(const [id,f] of [['p-floor','floor-chip'],['p-viewers','viewer-chip'],['p-side','side']])$(id).src=`img/${f}-${w}.png`;$('fx').width=stage.offsetWidth;$('fx').height=stage.offsetHeight;fit();}
+function fit(){const w=stage.offsetWidth+2,h=stage.offsetHeight+2,k=Math.min(1,(innerWidth-32)/w);$('scaler').style.transform=`scale(${k})`;$('scaler').style.width=w*k+'px';$('scaler').style.height=h*k+'px';}
+document.querySelectorAll('#chrome button[data-tier],#chrome button[data-up],#chrome button[data-queue],#chrome button[data-size]').forEach(b=>b.onclick=()=>{const k=Object.keys(b.dataset)[0];S[k]=b.dataset[k];left=S.queue==='3'?2:0;chrome();size();reset();});
+addEventListener('resize',fit);
+chrome();size();reset();
+</script>
+</body>
+</html>

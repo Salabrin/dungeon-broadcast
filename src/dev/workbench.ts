@@ -15,7 +15,41 @@ import {panel} from './panel';
 import {census} from './census';
 import {actions} from './actions';
 import {ui,editor as t,nav} from './words';
+import type {GameState} from '../sim';
+import {giftTiers} from '../sim/content';
+import {giveDevGift} from '../sim/gifts';
+import {devGiftText,giftText} from '../ui/strings';
+import {tierInk} from '../ui/itemCard';
 import './workbench.css';
+
+export function mountGifts(current:()=>GameState,save:(s:GameState)=>void) {
+  const group=document.createElement('div');
+  group.id='dev-gifts';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label',devGiftText.group);
+  group.innerHTML=`<strong>${devGiftText.group}</strong>
+    <button id="gift-better" class="ghost" role="switch" aria-checked="false">${devGiftText.better}</button>
+    <div class="gift-tiers"></div>`;
+  const better=group.querySelector('button')!;
+  better.onclick=()=>better.setAttribute('aria-checked',String(better.ariaChecked!=='true'));
+  // Space activates the focused control without also pausing the game.
+  group.onkeydown=e=>{if(e.key===' ') e.stopPropagation();};
+  const tiers=group.querySelector('.gift-tiers')!;
+  for(const tier of giftTiers){
+    const button=document.createElement('button');
+    button.className='ghost';
+    button.id='gift-'+tier;
+    button.textContent=giftText.tiers[tier];
+    button.style.color=tierInk[tier];
+    button.onclick=()=>{
+      const s=current();
+      giveDevGift(s,tier,better.ariaChecked==='true');
+      save(s);
+    };
+    tiers.append(button);
+  }
+  document.getElementById('dev-tools')!.append(group);
+}
 
 const typing=(target:EventTarget|null)=>target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target instanceof HTMLSelectElement;
 export function mount(seed:number,pause:(open:boolean)=>void,begin:(seed:number,run:Run)=>void) {
