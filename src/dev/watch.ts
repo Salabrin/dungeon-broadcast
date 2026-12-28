@@ -6,7 +6,7 @@ export function watchFloor(scene:FloorScene) {
   let current=normal;
   const bar=document.createElement('div');
   bar.className='watch';
-  document.querySelector('.app>header')!.append(bar);
+  document.querySelector('#dev-tools')!.append(bar);
 
   const shortcuts=new Map<string,HTMLButtonElement>();
   function button(id:string,label:string,key:string,action:()=>void) {

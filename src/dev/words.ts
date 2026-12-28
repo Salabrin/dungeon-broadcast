@@ -103,7 +103,7 @@ export const words={
 
 
 export const ui={
-  dev:'Dev',title:'Floor workbench',back:'Back to the game',reset:'Reset all',was:'was',changed:'changed',resetOne:'Reset',
+  strip:'DEV',dev:'Dev',title:'Floor workbench',back:'Back to the game',reset:'Reset all',was:'was',changed:'changed',resetOne:'Reset',
   search:'Find a value, room or rule…',defaults:'Standard floor',none:'No matching values',
   tune:'Tune',yes:'Yes',no:'No'
 };

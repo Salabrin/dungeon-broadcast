@@ -1,4 +1,5 @@
 import {fallCost,maxHp,isUpperHatch,atTop,readLevel,check,edgeBetween,edgeStep,type GameEvent,type GameState,type Order,type Refusal} from '../sim';
+import {createCampControl} from './campControl';
 import {dropChoice,roomLabel,failedLook,REFUSAL,roomThings as names} from './strings';
 
 type Point={x:number;y:number};
@@ -7,6 +8,7 @@ export interface Thing extends Point {
 }
 type Host={
   state:()=>GameState; order:(o:Order)=>Refusal|null;
+  hero:()=>Point; roomBody:(p:Point)=>boolean;
   project:(p:Point)=>Point; floor:(p:Point)=>Order|null;
   pan:(dx:number,dy:number)=>void; zoom:()=>number;
 };
@@ -86,6 +88,22 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     if(!refusal) door=t;
   }
   function hide(){message='';choiceName='';refusedFloor=undefined;selected='';refusal=null;clearTimeout(timer);}
+  const camp=createCampControl(menu,host.state,host.order);
+  function offerCamp(){
+    hide();door=undefined;menuKey='';floorPoint=undefined;
+    camp.open();
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){camp.dismiss();return;}
+    if(e.key.toLowerCase()!=='c'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||
+      document.querySelector('dialog[open],#win.on')) return;
+    e.preventDefault();
+    if(camp.update()) menu.querySelector<HTMLButtonElement>('#make-camp')!.click();
+    else offerCamp();
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.contains(e.target as Node)) camp.dismiss();
+  },true);
   map.addEventListener('pointerdown',e=>{
     if(e.button!==0 || (e.target as Element).closest('.door-choices')) return;
     const p=coords(e),key=hit(e.target);
@@ -113,7 +131,9 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     else {
       hide();door=undefined;
       const p=coords(e),o=host.floor(p);
-      if(o){refusal=host.order(o);if(refusal) refusedFloor=p;}
+      const h=host.state().hero;
+      if(o?.type==='go' && o.room===h.at && (o.step===h.step || host.roomBody(p))) offerCamp();
+      else if(o){refusal=host.order(o);if(refusal) refusedFloor=p;}
     }
     if(!mouse && !refusal) selected='';
   });
@@ -126,7 +146,7 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       selected=key;message=failedLook;
     } else if(e.type==='doorStop') {
       const key='edge-'+Math.min(s.hero.at,e.room)+'-'+Math.max(s.hero.at,e.room);
-      door=things.get(key);selected=key;refusal=null;message='';choiceName='';
+      camp.dismiss();door=things.get(key);selected=key;refusal=null;message='';choiceName='';
     }
     for(const t of all) {
       let el=nodes.get(t.key);
@@ -175,6 +195,13 @@ export function createRoomInput(map:HTMLElement,host:Host) {
       line.hidden=false;line.textContent=REFUSAL[refusal];
       line.style.left=Math.max(3,Math.min(map.clientWidth-line.offsetWidth-3,refusedFloor.x-line.offsetWidth/2))+'px';
       line.style.top=Math.max(2,refusedFloor.y-line.offsetHeight-4)+'px';
+    }
+    if(camp.update()){
+      const p=host.hero(),half=menu.offsetWidth/2+5;
+      line.hidden=true;
+      menu.style.left=Math.max(half,Math.min(map.clientWidth-half,p.x))+'px';
+      menu.style.top=Math.max(menu.offsetHeight+108,Math.min(map.clientHeight-205,p.y-49*zoom))+'px';
+      return;
     }
     if(door) {
       const current=things.get(door.key);
@@ -230,5 +257,5 @@ export function createRoomInput(map:HTMLElement,host:Host) {
     } else menuKey='';
 
   }
-  return {update,selected:()=>selected,reset(){hide();door=undefined;menu.hidden=true;}};
+  return {update,selected:()=>selected,reset(){camp.dismiss();hide();door=undefined;menu.hidden=true;}};
 }

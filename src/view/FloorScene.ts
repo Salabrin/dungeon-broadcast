@@ -19,6 +19,7 @@ declare const __WORKBENCH__:boolean;
 
 /** What the scene needs from the rest of the game. It reads state and reports clicks; nothing more. */
 export interface SceneHost {
+  gift():void;
   aiming():boolean;
   state(): GameState;
   display?():GameState;
@@ -118,7 +119,7 @@ export class FloorScene extends Phaser.Scene {
       : {x:ladderX(up,up===a?b:a),y:groundY(up)+FLOOR+GAP/2};
   }
   private viewerFlights = createViewerFlights();
-  private crates=createCrateLayer();
+  private crates=createCrateLayer(()=>this.host.gift());
   giftsSettled(){return this.crates.settled(this.host.state());}
   private floorItems=createFloorItems();
   private g!: Phaser.GameObjects.Graphics;
@@ -158,6 +159,12 @@ export class FloorScene extends Phaser.Scene {
     this.scale.on('resize', () => this.fitCamera());
 
     this.controls=createRoomInput(this.map,{
+      hero:()=>this.heroPoint(this.host.state()),
+      // The open body of her room offers choices. The floor still targets a step.
+      roomBody:p=>{
+        const s=this.host.state();
+        return this.cameras.main.getWorldPoint(p.x,p.y).y<groundY(s.rooms[s.hero.at])-48;
+      },
       state:this.host.state,order:this.host.order,project:p=>this.project(p),zoom:()=>this.cameras.main.zoom,
       pan:(dx,dy)=>this.pan(dx,dy),
       floor:p=>{

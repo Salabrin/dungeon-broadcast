@@ -14,41 +14,66 @@
 </head>
 <body>
 <div class="app">
-  <div id="breaches" aria-live="polite" hidden></div>
-  <header>
-    <h1 data-copy="floor"></h1>
-    <span class="stat" id="clock"></span>
-    <span class="stat" id="count"></span>
-    <div class="speed" role="group">
-      <button type="button" data-speed="0" data-copy="pause"></button>
-      <button type="button" data-speed="1" data-copy="normal"></button>
-      <button type="button" data-speed="2" data-copy="double"></button>
-      <button type="button" data-speed="4" data-copy="fast"></button>
+  <div id="map"></div>
+  <div id="session">
+    <button id="floor-chip" class="panel" aria-haspopup="dialog"><strong data-copy="floor"></strong> <span id="count"></span></button>
+    <div class="panel">
+      <button class="ghost" id="pause" data-speed="0" aria-keyshortcuts="Space"></button>
+      <button class="ghost" id="find" data-copy="find"></button>
+      <button class="ghost" id="menu" data-copy="menu" aria-haspopup="dialog"></button>
     </div>
-    <button type="button" class="ghost" id="openPack" aria-keyshortcuts="I" aria-haspopup="dialog"></button>
-    <button type="button" class="ghost" id="pickaxe" aria-keyshortcuts="P" data-copy="pickaxe" hidden></button>
-    <div id="camp-control"><button type="button" class="ghost" id="camp-button" aria-keyshortcuts="C" aria-expanded="false" aria-controls="camp-question"></button>
-      <span id="camp-reason" role="tooltip"></span>
-    </div>
-    <button type="button" class="ghost" id="find" data-copy="find"></button>
-    <button type="button" class="ghost" id="newfloor" data-copy="fresh"></button>
-  </header>
-  <div class="main">
-    <div class="mapcol">
-      <div id="viewer-rail">
-        <button type="button" id="viewer-chip" aria-expanded="false" aria-controls="viewer-history"></button>
-        <section id="viewer-history" hidden></section>
-        <div id="camp-question" hidden><strong></strong><div><button type="button" id="make-camp"></button><button type="button" id="cancel-camp"></button></div></div>
-      </div>
-      <div id="map"></div>
-      <div class="under">
-        <ol id="log" aria-live="polite"></ol>
-      </div>
-    </div>
-    <aside id="side"></aside>
   </div>
-  <footer><span id="build"></span></footer>
+  <div id="viewer-rail">
+    <button id="viewer-chip" aria-expanded="false" aria-controls="viewer-history"></button>
+    <section id="viewer-history" hidden></section>
+    <div id="alerts" aria-live="polite"></div>
+  </div>
+  <section id="side" class="panel">
+    <button id="portrait-pack" class="ghost" aria-haspopup="dialog"><canvas id="portrait" width="184" height="236"></canvas></button>
+    <div id="who"><strong data-copy="hero"></strong> <span id="cls"></span> · <span id="power"></span></div>
+    <div id="activity">
+      <div><strong id="doing"></strong><div id="tired" data-copy="tired" hidden></div><div id="aiming" data-copy="aiming" hidden></div></div>
+      <button id="stop" class="ghost" data-copy="stop" hidden></button>
+    </div>
+    <div id="bars">
+      <div class="track" id="hp"><i></i></div>
+      <div class="track" id="st"><i></i></div>
+      <div class="track" id="xp"><i></i></div>
+    </div>
+    <div id="carry"><span id="supplies"></span><div id="tools"><button class="ghost" id="pickaxe" aria-keyshortcuts="P" hidden></button></div></div>
+    <div id="actions">
+      <button class="ghost" id="openPack" aria-keyshortcuts="I" aria-haspopup="dialog"></button>
+      <button class="ghost" id="sheet" data-copy="sheet" aria-haspopup="dialog"></button>
+    </div>
+  </section>
+  <button id="mark" aria-controls="strip" aria-expanded="false" aria-keyshortcuts="`" data-copy="mark"></button>
+  <div id="strip" hidden>
+    <div class="testing">
+      <strong data-copy="testing"></strong>
+      <div class="speed" role="group">
+        <button data-speed="1" data-copy="normal"></button>
+        <button data-speed="2" data-copy="double"></button>
+        <button data-speed="4" data-copy="fast"></button>
+      </div>
+      <button id="newfloor" class="ghost" data-copy="fresh"></button>
+      <span id="floor-seed"></span>
+    </div>
+  </div>
+  <span id="build"></span>
 </div>
+<dialog class="panel window" id="session-window" aria-labelledby="menu-title">
+  <h2 id="menu-title" data-copy="menu"></h2>
+  <div><span data-copy="time"></span> <strong id="clock"></strong></div>
+  <h3 data-copy="history"></h3>
+  <ol id="log"></ol>
+  <p data-copy="saving"></p>
+  <form method="dialog"><button class="ghost" data-copy="close"></button></form>
+</dialog>
+<dialog class="panel window" id="sheet-window" aria-labelledby="sheet-title">
+  <h2 id="sheet-title" data-copy="hero"></h2>
+  <dl id="stats"></dl>
+  <form method="dialog"><button class="ghost" data-copy="close"></button></form>
+</dialog>
 <dialog id="inventory" aria-labelledby="packTitle"></dialog>
 <div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><section id="win-viewers"></section><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
 <script type="module" src="./src/main.ts"></script>

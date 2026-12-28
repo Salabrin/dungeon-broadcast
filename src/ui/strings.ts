@@ -80,7 +80,7 @@ export const ui = {
   estimate: (lo: number, hi: number) => 'About ' + level(lo, hi),
   scoutFacts: (kind: string, count: number, lo: number, hi: number, hero: number) =>
     'Scouted: ' + foes(kind, count) + ', about ' + level(lo, hi) + '. Mara is level ' + hero + '.',
-  cleared: (n: number, total: number) => 'Rooms cleared ' + n + ' of ' + total,
+  cleared: (n: number, total: number) => n + '/' + total + ' cleared',
   supplyGain: (n: number) => '+' + n + ' supplies',
 };
 export const searchText = {
@@ -94,7 +94,7 @@ export const failedLook="Look failed · Mara learned nothing.";
 export const noticedBeat = 'Spotted!';
 export const scoutRisk = (skill: number): string => 'If enemies are here, they have a ' + Math.round(RULES.scoutNotice[skill] * 100) + '% chance to spot Mara and strike first.';
 export const supplyCache = 'Supply cache';
-export const mapHelp = 'Tap the floor to walk. Tap a thing to use it. Walking away ends work. Scroll to zoom and drag to pan.';
+export const mapHelp = 'Tap the floor to walk. Press above Mara’s floor or use C for camp choices. Tap a thing to use it. Walking away ends work. Scroll to zoom and drag to pan.';
 export const FOE: Record<string, [string, string]> = {
   rat: ['Tunnel rat', 'Tunnel rats'], squatter: ['Bunk squatter', 'Bunk squatters'], bat: ['Shaft bat', 'Shaft bats'],
   slime: ['Drain slime', 'Drain slimes'], armour: ['Rattling armour', 'Rattling armours'], imp: ['Steam imp', 'Steam imps'],
@@ -142,7 +142,7 @@ export const REFUSAL: Record<Refusal, string> = {
 };
 
 export const campControl={
-  button:'Camp [C]',stop:'Stop [C]',question:'Make camp here · '+RULES.campSupplies+' crates',make:'Make camp',cancel:'Cancel'
+  rest:'Rest', noCamp:'No camp in this room.', make:ui.makeCamp, cancel:'Cancel'
 };
 
 const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : 'level ' + lo + ' to ' + hi);
@@ -211,12 +211,16 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
 }
 
 export const shellText = {
-  pickaxe:'Pickaxe [P]',
+  hero:ui.hero, stop:'Stop', tired:'Tired', aiming:'Aiming · Press a wall or floor. Esc cancels.',
+  menu:'Menu', sheet:'Sheet', history:'History', saving:'Progress is kept in this browser only.',
+  time:'Time on this floor', close:'Close', resume:'Resume', testing:'TESTING', mark:'` Test',
+  toggle:'Testing strip (backquote)', dismiss:'Dismiss', show:'Show me', gift:'A gift arrived from the audience.',
+  sight:'Sight', armour:'Armour', scout:'Scouting skill',
   title: 'Dungeon Broadcast Prototype', floor: 'Floor 1: The Undercroft', speed: 'Game speed',
-  pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Find Mara', fresh: 'New floor',
+  pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Follow Mara', fresh: 'New floor',
   won: 'Floor 1 cleared',
 };
-export const buildStamp = (build: string, seed: number): string => `Prototype build ${build} · floor seed ${seed} · progress is kept in this browser only`;
+export const seedLabel = (seed:number) => 'Seed '+seed;
 export function winText(state: GameState): string {
   const s = state.stats;
   const mins = Math.round(state.time / 60);

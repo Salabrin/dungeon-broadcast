@@ -1,91 +1,122 @@
-/** The panels around the map, in ordinary HTML. They read state and send orders; no rules live here. */
-import { exhaustionBadge } from './exhaustion';
 import {catalogOf} from '../sim/catalog';
-import { obstacleAt, perception, exhausted, fighting, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit, toolsInPack, xpNeed, type GameEvent, type GameState } from '../sim';
-import { drawParts2d, heroParts } from '../view/looks';
-import { roomLabel, walls, living, TITLE, ui, toolName, searchText, logLine } from './strings';
-
-export interface HudHost {
-  state(): GameState;
-
-}
+import {check, obstacleAt, perception, exhausted, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit,
+  toolsInPack, usablePickaxe, searchPrice, RULES, xpNeed, type GameEvent, type GameState} from '../sim';
+import {drawParts2d, heroParts} from '../view/looks';
+import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, shellText, exhaustedHelp} from './strings';
+import {alertLine} from './mapEdges';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
-const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const clock = (t: number): string => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
-export function createHud(host: HudHost): { refresh(): void; log(events: GameEvent[]): void; clearLog(): void } {
-  const side = $('side');
-  side.innerHTML = `
-    <div class="who"><canvas id="portrait" width="184" height="236" role="img" aria-label="${ui.portrait}"></canvas>
-      <div><h2 class="name">${ui.hero}</h2><div class="sub" id="cls"></div><div class="power" id="power"></div><div class="sub" id="stats"></div></div></div>
-    ${meter('hp', ui.health, 'var(--good)')}${meter('st', ui.stamina, 'var(--accent)')}${meter('xp', ui.experience, 'var(--info)')}
-    <h3>${ui.carried}</h3><ul class="slots" id="carried"></ul>`;
-  const tired=exhaustionBadge();
-  side.querySelector('.name')!.append(tired.badge);
-  const portrait = ($('portrait') as HTMLCanvasElement).getContext('2d')!;
-  const lines: [string, string][] = [];
-  let sideKey = '', gearKey = '';
-
-  function meter(id: string, label: string, color: string): string {
-    return `<div class="meter"><div><span>${label}</span><span id="${id}t"></span></div><div class="track"><i id="${id}b" style="background:${color}"></i></div></div>`;
+function activity(s:GameState) {
+  const a=s.act;
+  const timed=(name:string,left:number)=>name+' · '+Math.ceil(Math.max(0,left-1e-8))+' s';
+  if(s.swing) return timed(s.swing.method==='open'?ui.openingDoor:ui.closingDoor,s.swing.end-s.time);
+  switch(a.type) {
+    case 'work': return timed(walls.working(a.order.method,obstacleAt(s,a.order.from,a.order.to)!=='rubble'),a.duration-a.t);
+    case 'search': return timed(searchText.active,searchPrice(s).time-a.t);
+    case 'camp': return timed(ui.settingCamp,RULES.campTime-a.t);
+    case 'ko': return timed(ui.knockedOut,RULES.koTime-a.t);
+    case 'dig': return timed(ui.dig,RULES.digTime-a.t);
+    case 'fight': return a.removal?timed(walls.working('remove',false),a.removal.duration-a.removal.t):ui.fighting;
+    case 'walk': return ui.walk;
+    case 'idle': return ui.waiting;
+    case 'scout': return ui.scout;
+    case 'rest': return ui.rest;
   }
-  function setMeter(id: string, value: number, max: number): void {
-    $(id + 't').textContent = Math.floor(value) + ' / ' + max;
-    ($(id + 'b') as HTMLElement).style.width = Math.min(100, (100 * value) / max) + '%';
-  }
-  const roomName = (id: number): string => roomLabel(host.state().rooms[id]!,host.state().catalog);
+}
 
-  function refreshSide(s: GameState): void {
-    const h = s.hero;
-    tired.display(exhausted(s));
-    setMeter('hp', h.hp, maxHp(h.level,s.catalog));
-    setMeter('st', h.stamina, staminaLimit(s));
-    setMeter('xp', h.xp, xpNeed(h.level,s.catalog));
-    const work = s.act.type === 'work' ? s.act : null;
-    const doing = { work:s.swing ? (s.swing.method==='open'?ui.openingDoor:ui.closingDoor) : work ? walls.working(work.order.method,obstacleAt(s,work.order.from,work.order.to)!=='rubble')+' · '+walls.remaining(work.duration-work.t) : '', search: searchText.active, rest:ui.rest, idle:ui.waiting, walk: exhausted(s) ? ui.exhaustedWalk : ui.walk, scout: ui.scout, dig: ui.dig, camp: ui.settingCamp, fight: ui.fighting, ko: ui.knockedOut }[s.act.type];
-    const key = [h.level, heroAtk(s), heroDef(s), h.supplies, h.scoutSkill, h.searchSkill, h.intuition, toolsInPack(s).map(t => t.usesLeft).join(), Object.values(outfit(s)).join(), doing, fighting(s)].join('|');
-    if (key === sideKey) return;
-    sideKey = key;
-    $('cls').textContent = ui.level + h.level + ' ' + (TITLE[h.level] ?? ui.floorBreaker) + ' · ' + doing;
-    $('power').textContent = ui.power + heroPower(s);
-    $('stats').textContent = ui.attack + heroAtk(s) + ui.armour + heroDef(s) + living.perception + perception(s);
-    $('carried').innerHTML =
-      `<li><span class="k">${ui.supplies}</span><span>${ui.carriedSupplies(h.supplies)}</span></li>` +
-      `<li><span class="k">${ui.scout}</span><span>${ui.scoutingSkill(h.scoutSkill)}</span></li>` +
-      `<li><span class="k">${searchText.skill}</span><span>${h.searchSkill} / ${catalogOf(s).mara.searchLimit}</span></li>` +
-      `<li><span class="k">${living.intuition}</span><span>${h.intuition} / 3</span></li>` +
-      (toolsInPack(s).length ? toolsInPack(s).map((t) => `<li><span class="k">${ui.tool}</span><span>${esc(toolName(t.usesLeft,t.def,s.catalog))}</span></li>`).join('') : `<li><span class="k">${ui.tool}</span><span class="none">${ui.noneYet}</span></li>`);
-    const g = Object.values(outfit(s)).join();
-    if (g !== gearKey) {
-      gearKey = g;
-      portrait.clearRect(0, 0, 184, 236);
-      drawParts2d(portrait, heroParts(outfit(s),s.catalog), 84, 222, 2.5);
+export function createHud(host:{state():GameState}) {
+  const portrait=($('portrait') as HTMLCanvasElement).getContext('2d')!;
+  const roomName=(id:number)=>roomLabel(host.state().rooms[id]!,host.state().catalog);
+  const set=(id:string,value:string)=>{if($(id).textContent!==value) $(id).textContent=value;};
+  const menu=$('session-window') as HTMLDialogElement;
+  $('floor-chip').onclick=$('menu').onclick=()=>{menu.showModal();$('log').scrollTop=0;};
+  $('sheet').onclick=()=>($('sheet-window') as HTMLDialogElement).showModal();
+  $('portrait-pack').title=ui.portrait+' · '+ui.pack;
+  $('portrait-pack').onclick=()=>$('openPack').click();
+  $('tired').title=exhaustedHelp;
+  let gearKey='',toolKey='',statsKey='';
+
+  function meter(id:string,label:string,value:number,max:number) {
+    const bar=$(id);
+    bar.title=label+' '+Math.floor(value)+' / '+max;
+    bar.setAttribute('aria-label',bar.title);
+    bar.querySelector('i')!.style.width=Math.max(0,Math.min(100,100*value/max))+'%';
+  }
+
+  function refreshSide(s:GameState) {
+    const h=s.hero;
+    set('doing',activity(s));
+    $('doing').classList.toggle('danger',s.act.type==='fight'||s.act.type==='ko');
+    $('tired').hidden=!exhausted(s);
+    $('stop').hidden=!!check(s,{type:'stop'});
+    meter('hp',ui.health,h.hp,maxHp(h.level,s.catalog));
+    meter('st',ui.stamina,h.stamina,staminaLimit(s));
+    meter('xp',ui.experience,h.xp,xpNeed(h.level,s.catalog));
+    set('cls',ui.level+h.level+' '+(TITLE[h.level]??ui.floorBreaker));
+    set('power',ui.power+heroPower(s));
+    set('supplies',ui.supplies+' '+h.supplies);
+    const stats=[
+      [ui.attack,heroAtk(s)],[shellText.armour,heroDef(s)],[shellText.sight,perception(s)],
+      [shellText.scout,h.scoutSkill+' / '+RULES.maxScoutSkill],
+      [searchText.skill,h.searchSkill+' / '+catalogOf(s).mara.searchLimit],[living.intuition,h.intuition+' / 3'],
+    ];
+    const key=stats.join('|');
+    if(key!==statsKey){
+      statsKey=key;
+      $('stats').innerHTML=stats.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('');
+    }
+    const tools=toolsInPack(s), next=tools.map(t=>[t.id,t.def,t.usesLeft].join(':')).join('|');
+    if(next!==toolKey){
+      toolKey=next;
+      const pick=$('pickaxe'),usable=usablePickaxe(s);
+      $('tools').replaceChildren(pick);
+      for(const t of tools){
+        const node=t===usable?pick:document.createElement('span');
+        node.textContent=shortName(t.def,s.catalog)+' · '+t.usesLeft;
+        node.title=toolName(t.usesLeft,t.def,s.catalog)+(node===pick?' [P]':'');
+        if(node!==pick) $('tools').append(node);
+      }
+    }
+    const gear=outfit(s),g=Object.values(gear).join();
+    if(g!==gearKey){
+      gearKey=g;
+      portrait.clearRect(0,0,184,236);
+      drawParts2d(portrait,heroParts(gear,s.catalog),84,222,2.5);
     }
   }
+  function history(text:string,kind:string) {
+    const line=document.createElement('li'),log=$('log');
+    line.textContent=text;line.className=kind;
+    log.prepend(line);
+    if(log.childElementCount>30) log.lastElementChild!.remove();
+  }
   return {
-    refresh(): void {
-      const s = host.state();
+    refresh(){
+      const s=host.state();
       refreshSide(s);
-      $('clock').textContent = ui.time + clock(s.time);
-      $('count').textContent = ui.cleared(s.stats.cleared, s.rooms.length - 1);
+      set('clock',clock(s.time));
+      set('count',ui.cleared(s.stats.cleared,s.rooms.length-1));
     },
-    log(events: GameEvent[]): void {
-      let changed = false;
-      for (const [i,e] of events.entries()) {
+    log(events:GameEvent[]){
+      for(const [i,e] of events.entries()){
         const fallKO=e.type==='ko'?events[i-1]?.type==='fall':e.type==='fall'&&events[i+1]?.type==='ko';
-        const line = logLine(e, roomName,host.state().catalog,fallKO);
-        if (line) { lines.push(line); changed = true; }
+        const line=logLine(e,roomName,host.state().catalog,fallKO);
+        if(!line) continue;
+        const [text,kind]=line;
+        history(text,kind);
+        if(kind==='gold'||kind==='bad' && e.type!=='attackStart') alertLine(text,kind==='bad');
       }
-      if (!changed) return;
-      while (lines.length > 7) lines.shift();
-      $('log').innerHTML = lines.map(([t, k]) => `<li class="${k}">${esc(t)}</li>`).join('');
     },
-    clearLog(): void {
-      lines.length = 0;
-      lines.push([host.state().time > 0 ? ui.resumed : ui.opening(host.state().building?.direction), '']);
-      $('log').innerHTML = `<li>${esc(lines[0]![0])}</li>`;
-      sideKey = gearKey = '';
+    gift(){history(shellText.gift,'gold');alertLine(shellText.gift,false);},
+    clearLog(){
+      $('log').replaceChildren();
+      $('alerts').replaceChildren();
+      const s=host.state();
+      history(s.time>0?ui.resumed:ui.opening(s.building?.direction),'');
+      gearKey=statsKey='';
+      toolKey='reset';
     },
   };
 }
