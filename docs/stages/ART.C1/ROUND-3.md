@@ -1,0 +1,76 @@
+# ART.C1 round 3: narrowing the lead, calmer and more colourful rooms, the lead in place
+
+Concept work. Nothing under `src/` changes. Same builder conversation, same branch `stage/art.c1-concept`.
+
+## What Gilad said about round 2 (his words, 2026-12-29)
+
+Leads:
+
+- C2 tired professional: love. "Really like this one"
+- C3 out of her depth: love. "Love the coloring lines and proportions"
+- C1 scrapper: fine. "I like the character design overall but the facial expression and fit look very single track warrior"
+- C4 young mechanic: fine. "Really like the style, the character is a bit too happy go lucky"
+- C6 quiet one: fine. "Face is a bit too creatury and not human, otherwise cool"
+- C5 natural on camera: no. "Not a fan of the hair, something about this one isn't working for me"
+- "let's do another round here and show a couple more options, I'd also like to see some dudes and when it's narrow enough also how the base character would look vs how it'd look with different gear, builds, etc."
+
+Rooms:
+
+- D1 frozen: love. "really like the style, coloring, the contrast of the fire"
+- D2 lava forge: "Feels overly textured, like everything is made of metal, feels too noisy. I do like the character and props, and the room type is cool."
+- D3 fungus: "Love the room, the mushroom, the props, I'm missing some pop and variety on the colors ... The guard's face is a little too realistic"
+- D4 stone hall: "too much texture on everything that doesn't necessarily feels like it belongs"
+- All four: "My main issues are over texturing in rooms that don't call for that (the ice room does for instance, but in all the other ones it just makes them feel over noisy), and that I'm missing a bit more splashes of colors, the palette feels a bit muted"
+
+Cast in the place:
+
+- E1: fine. "I'd love a crisper outline on the characters so they pop more against the background"
+- E2: no. "the characters don't feel like they're in the same world as the room"
+
+## The planner's reading (the brief for this round)
+
+- **The lead has a temperament now.** He loved the two with a mixed attitude: weary but capable (C2), frightened but determined (C3). He turned down the single-note ones: all swagger (C1), all cheer (C4), all show (C5). So the lead is dry, a little worn, quietly competent, and funny because of how she or he reacts, never because of mugging. A human face.
+- **Men too**, and more than one build. Round 2's six shared one stocky body, and at 12 pixels they shrank to the same brownish mark. This round varies the build and gives every candidate one saturated signature placed high on the body (a scarf, a cardigan, a hat) that is still that colour at 12 pixels.
+- **Rooms: texture follows the material.** Ice may be rough. Stone, plaster, wood and metal get broad calm planes with texture only at edges, cracks and wear. No even grain over the whole picture. More splashes of saturated colour from things in the room (banners, bottles, cloth, painted doors, a second light of another hue). Guards have cartoon faces like the cast, not realistic ones.
+- **People in a room** take the room's light, as in E1, and get a crisp dark outline so they separate from the background.
+
+## What to make
+
+Built-in image generation only, no hand edits, no game, studio, film, book or artist named in a prompt, prompts in `SOURCES.md`, AGENTS.md content limits. Use reference images as in round 2: `round2/source/c2.png` and `c3.png` for how leads are drawn, `round1/source/b5.png` and `round2/source/d1.png` for rooms.
+
+### Sheet F: six leads, narrowed
+
+All in the drawing manner of C2 and C3, all with the temperament above, each with a clear signature colour high on the body. For each: one colour sketch, full body, on plain mid-grey, and one sheet of six black silhouettes (three stances, three changes of gear as in round 2).
+
+1. C2 again, refined, not redesigned: keep her face, hair streak, scarf and slouch.
+2. C3 again, refined, not redesigned: keep her hair, glasses, cardigan, lanyard and axe.
+3. A man: the washed-up veteran. Tall and rangy without being stretched, long rumpled coat, stubble, a bright scarf or tie, hands in pockets, has seen worse.
+4. A man: out of his depth. A night-shift office worker in shirt sleeves and a loosened tie, holding a crowbar like a clipboard, deadpan.
+5. A man: the big careful one. Very large and soft-spoken, small reading glasses, reluctant, carries something breakable carefully.
+6. A woman of a different build from C2 and C3: lean and wiry, a wide hat brim, dry half-smile, hands in pockets.
+
+### Sheet G: base and gear, in colour, for C2 and C3
+
+For each of the two: one picture with four full-body colour figures side by side at the same scale, same face and head: (a) the base character in starting clothes; (b) a heavy fighter build in mismatched plate; (c) a caster build in robes with a staff or book; (d) something absurd found in a crate, such as a bathrobe and a colander helmet. She must be recognisably the same person in all four.
+
+### Sheet H: rooms, corrected
+
+Redo D2 lava forge, D3 fungus cellar and D4 stone hall with the room rules above, and add one new room that is naturally colourful: a dungeon market stall hall with hanging cloth, lanterns of different colours and bottles. Keep D1 unchanged for comparison on the pick sheet. Same side-on cutaway, two storeys, a ladder, one small funny moment each.
+
+### Sheet I: the leads in place, close and far
+
+1. The frozen barracks with C2 and C3 in it, about a quarter of the picture's height each, in the room's light, with a crisp dark outline.
+2. The same in the corrected stone hall.
+3. A far view: a cutaway of six to eight connected rooms on three storeys in the stone look, drawn small, with C2 somewhere in it at about one twentieth of the picture's height and a few guards elsewhere. She must be the first figure the eye finds. Say honestly in the report whether she is.
+
+### Pick sheets (the script, extended)
+
+`pick-lead2.png` (six leads, as before, with all six at 12 pixels on one strip), `pick-gear.png` (the two gear line-ups), `pick-rooms.png` (D1 and the four new rooms with quarter-size copies), `pick-place.png` (the three pictures of sheet I).
+
+## Where it goes
+
+`art/concept/round3/` on `stage/art.c1-concept`. Append results to this file under the line below. No changes to `src/`, the shared documents or `tools/shot.mjs`. No pull request. `npm run docs:check` passes. Look at all four pick sheets before reporting and say plainly which fail.
+
+---
+Built: not yet
+Results:
