@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player screen grey layouts</title>
+<meta name="claude:search" content="An operable grey-box mock of a side-view dungeon game's player screen. A switch changes between three layouts (Corners, Bottom strip, Slim column) and between desk and phone size, and buttons trigger moments such as a fight, a gift, an alert off camera, the end of a floor and coming back after being away. Everything is drawn in plain greys with no art; it is a wireframe prototype of a game HUD.">
+<style>
+/* Layout idea: page chrome (mock controls) on top, then one fixed-size game stage scaled to fit; inside it the scene runs under floating grey panels whose places change with the layout class. Single dark-grey theme by choice: it stands in for a game screen. */
+:root{
+  --bg:#17191b; --stage:#0e0f10; --panel:#2a2d30; --panel2:#34383c; --ink:#e8eaec; --muted:#9aa1a8; --line:#474c52;
+  --accent:#e8b84a; --bad:#e2604f; --warn:#e0a13c; --good:#7cc08a; --info:#7fb0d8;
+  --body:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 var(--body)}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:600}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--muted)}
+#chrome{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+#chrome h1{font-size:16px;margin:0;font-weight:600}
+#chrome .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#chrome .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+#fit{padding:14px 16px 0;display:flex;justify-content:center}
+#scaler{transform-origin:top left}
+#stage{position:relative;width:1440px;height:810px;background:var(--stage);overflow:hidden;border:1px solid var(--line);user-select:none}
+#stage.phone{width:390px;height:780px}
+#scene{position:absolute;left:0;top:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#scene.drag{cursor:grabbing} #scene.aim{cursor:crosshair}
+svg text{font-family:var(--body)}
+.panel{position:absolute;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:6px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px}
+.chip b{font-weight:600}
+.muted{color:var(--muted)}
+/* shared parts, default places = layout A (corners) */
+#floorchip{left:12px;top:12px;cursor:pointer}
+#session{left:12px;top:52px;display:flex;gap:4px;padding:4px}
+#session button{min-width:34px;padding:5px 8px}
+#viewers{right:12px;top:12px;cursor:pointer}
+#viewers .dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+#alerts{position:absolute;right:12px;top:54px;width:290px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.alert{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:5px;padding:7px 8px;font-size:13px}
+.alert.urgent{border-left-color:var(--bad);background:#3a2623}
+.alert span{flex:1}
+.alert button{padding:3px 8px;font-size:12px}
+.alert .x{background:none;border:0;color:var(--muted);padding:2px 4px}
+#mara{right:12px;bottom:12px;width:348px;padding:10px;display:grid;grid-template-columns:64px 1fr;grid-template-areas:"por who" "por doing" "bars bars" "carry acts";gap:8px 10px;align-items:center}
+#portrait{grid-area:por;width:64px;height:76px;padding:0;background:var(--panel2);display:grid;place-items:center}
+#who{grid-area:who;line-height:1.25} #who b{font-size:16px}
+#doingrow{grid-area:doing;display:flex;gap:8px;align-items:center}
+#doing{flex:1;font-size:15px;font-weight:600;color:var(--ink)}
+#doing.badstate{color:var(--bad)} #doing small{display:block;font-weight:400;font-size:12px;color:var(--warn)}
+#stop{padding:3px 9px;font-size:12px}
+#bars{grid-area:bars;display:flex;flex-direction:column;gap:5px}
+.bar{height:8px;background:#1b1d1f;border-radius:4px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%}
+.bar.xp{height:4px}
+#carry{grid-area:carry;display:flex;gap:10px;align-items:center;font-size:13px;white-space:nowrap}
+#acts{grid-area:acts;display:flex;gap:6px;justify-content:flex-end}
+.crate{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);vertical-align:-2px;margin-right:4px}
+#hoverpanel{display:none}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;max-width:240px;z-index:9;display:none}
+#pop{position:absolute;z-index:8;background:var(--panel);border:1px solid var(--muted);border-radius:6px;padding:6px;display:none;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 6px 18px #0008}
+#pop .t{font-size:12px;color:var(--muted);padding:0 4px 2px}
+#pop button{text-align:left;display:flex;justify-content:space-between;gap:14px}
+#pop button small{color:var(--muted)}
+#pop button:disabled{opacity:.45;cursor:default}
+#stamp{position:absolute;right:8px;bottom:2px;font-size:10px;color:#666c;pointer-events:none;z-index:1}
+#devmark{position:absolute;left:0;bottom:0;font-size:10px;padding:1px 6px;border-radius:0 5px 0 0;background:#0008;color:var(--muted);border:0;z-index:7}
+#devstrip{position:absolute;left:0;right:0;bottom:0;display:none;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px 6px 44px;background:#3b3320;border-top:1px solid var(--accent);z-index:6;font-size:12px}
+#devstrip.on{display:flex}
+#stage.dev.A #mara,#stage.dev.B #mara{bottom:46px}
+#stage.dev.C #hoverpanel{bottom:46px}
+#stage.phone.dev #mara{bottom:76px}
+#devstrip .lbl{color:var(--accent);letter-spacing:.08em;font-size:11px}
+#devstrip button{padding:2px 8px;font-size:12px}
+#devstrip .grp{display:flex;gap:4px;align-items:center}
+#aimbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 12px;display:none;z-index:5;border-color:var(--accent)}
+#pausedtag{position:absolute;left:50%;top:50px;transform:translateX(-50%);padding:3px 12px;font-size:12px;letter-spacing:.12em;display:none;color:var(--muted)}
+.win{position:absolute;inset:0;background:#000a;display:none;place-items:center;z-index:20}
+.win.on{display:grid}
+.win>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;width:min(560px,92%);max-height:88%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.win h2{margin:0;font-size:18px}
+.win .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.win ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tabs{display:flex;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.grid i{aspect-ratio:1;background:var(--panel2);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+/* B: bottom strip */
+#stage.B #mara{left:12px;right:12px;bottom:12px;width:auto;grid-template-columns:64px minmax(180px,1.1fr) minmax(200px,1.4fr) auto auto;grid-template-areas:"por who bars carry acts" "por doing bars carry acts";gap:4px 18px}
+#stage.B #alerts{top:54px}
+/* C: slim column */
+#stage.C #scene{width:calc(100% - 272px)}
+#stage.C::after{content:"";position:absolute;right:0;top:0;bottom:0;width:272px;background:var(--panel);border-left:1px solid var(--line)}
+#stage.C #floorchip{left:auto;right:12px;top:12px;width:248px;z-index:2;border:0;background:none;padding:4px 2px}
+#stage.C #viewers{right:12px;top:44px;width:248px;z-index:2}
+#stage.C #mara{right:12px;top:92px;bottom:auto;width:248px;z-index:2;border:0;background:none;padding:0;grid-template-columns:64px 1fr;grid-template-areas:"por who" "doing doing" "bars bars" "carry carry" "acts acts"}
+#stage.C #acts{justify-content:flex-start}
+#stage.C #hoverpanel{display:block;right:12px;top:330px;bottom:12px;width:248px;z-index:2;padding:10px;font-size:13px;border-style:dashed}
+#stage.C #alerts{right:auto;left:12px;top:98px}
+#stage.C #stamp{z-index:3}
+/* phone: every layout folds to a top line and a bottom strip */
+#stage.phone #scene{width:100%}
+#stage.phone::after{display:none}
+#stage.phone #floorchip{left:8px;right:auto;top:8px;width:auto;font-size:12px;padding:5px 8px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line)}
+#stage.phone #session{left:8px;top:44px}
+#stage.phone #viewers{right:8px;top:8px;width:auto}
+#stage.phone #alerts{left:auto;right:8px;top:86px;width:250px}
+#stage.phone #mara{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);grid-template-columns:48px 1fr auto;grid-template-areas:"por doing acts" "por bars acts" "carry carry acts";gap:4px 10px}
+#stage.phone #portrait{width:48px;height:56px}
+#stage.phone #who,#stage.phone #hoverpanel{display:none}
+#stage.phone #alerts .alert:nth-child(n+3){display:none}
+#stage.phone #acts{flex-direction:column}
+#stage.phone #acts button,#stage.phone #session button{min-height:40px;min-width:44px}
+#notes{max-width:1100px;margin:14px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#notes div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+#notes h3{margin:0 0 6px;font-size:14px}
+#notes p,#notes ul{margin:0;color:var(--muted);font-size:13px}
+#notes ul{padding-left:18px}
+</style>
+</head>

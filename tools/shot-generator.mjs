@@ -83,13 +83,23 @@ await capture('p18-generator',19,{v:13,state:createGame(1)},async({open,summary,
       summary.cases.push(name+suffix);
       s.hero.at=r.id;s.hero.step=0;observe(s);
       const p=await start(s,r.id);
-      const spot=await p.evaluate(({id,z})=>{
+      // A tall shaft's middle can be visible while the floor is behind the card.
+      const ground=r.height*83/2-16;
+      const offset=await p.evaluate(({id,z,ground})=>{
+        const foot=window.__game.roomPoint(id).y+ground*z;
+        return foot-document.querySelector('#side').getBoundingClientRect().top;
+      },{id:r.id,z,ground});
+      if(offset>0){
+        await p.mouse.move(195,480);await p.mouse.down();
+        await p.mouse.move(195,480-offset-70,{steps:6});await p.mouse.up();await frames(p);
+      }
+      const spot=await p.evaluate(({id,z,ground})=>{
         const b=document.querySelector('#map canvas').getBoundingClientRect(),c=window.__game.roomPoint(id);
-        for(const dx of [0,20,-20,12,-12,30,-30]) for(const dy of [-18,0,-8,10,19]) {
+        for(const dx of [0,20,-20,12,-12,30,-30]) for(const dy of [ground-40,ground-30,ground-20,ground-5]) {
           const x=b.x+c.x+dx*z,y=b.y+c.y+dy*z;
           if(document.elementFromPoint(x,y)?.matches('#map canvas')) return {x,y};
         }
-      },{id:r.id,z});
+      },{id:r.id,z,ground});
       assert.ok(spot,name+' floor visible');
       if(phone) await p.touchscreen.tap(spot.x,spot.y);else await p.mouse.click(spot.x,spot.y);
       await frames(p);assert.equal((await read(p)).act.type,'walk');

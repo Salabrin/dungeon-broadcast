@@ -63,6 +63,9 @@ await capture('p15-fix-1',19,{v:11,state:room()},async({open,folder,summary,cloc
     const dark=room();dark.rooms[1].knowledge='unknown';
     const threshold=await page(dark);
     await tap(threshold,thing('edge-0-1'));await approach(threshold);
+    // A fast-forwarded walk can move the menu by more than a button
+    // width while a finger is held on it. Let the follow camera arrive.
+    if(touch) await wait(1100);
     const enter='[aria-label="Go in"]';
     await mark(threshold,enter);assert.equal(await threshold.$eval('.thing-name',e=>e.textContent),'Go in');
     assert.equal(await threshold.evaluate(()=>window.__game.state().hero.at),0);

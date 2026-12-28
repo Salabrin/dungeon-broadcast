@@ -12,7 +12,7 @@ export const crateX=(s:GameState,id:number)=>{
   const index=s.gifts.crates.slice(0,id).filter(other=>other.room===c.room && other.step===c.step && !other.opened && !other.pending).length;
   return {x:stepX(c.step ?? 4,s.rooms[c.room]), rise:index*26};
 };
-export function createCrateLayer() {
+export function createCrateLayer(arrived:()=>void) {
   const layer=document.createElement('div');
   layer.className='crate-layer';
   document.querySelector('#map')!.append(layer);
@@ -42,7 +42,7 @@ export function createCrateLayer() {
         el.style.setProperty('--ink',tierInk[c.tier]); el.tabIndex=-1;
         layer.append(el);nodes.set(c.id,el);
         if (visible.has(c.room) && onScreen.has(c.room)) el.classList.add('arriving');
-        if(awards.justLanded(c.id)) el.classList.add('delivered');
+        if(awards.justLanded(c.id)){el.classList.add('delivered');arrived();}
         el.onanimationend=()=>el!.classList.remove('arriving','delivered');
       }
       const p=position(c);

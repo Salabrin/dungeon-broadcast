@@ -53,5 +53,5 @@ export function footer(run:Run|undefined,leave:()=>void) {
   const build=document.getElementById('build')!;
   build.textContent+=' · '+play.tuned+' · '+run.name+(run.unsaved?' · '+editor.unsaved:'');
   const button=document.createElement('button');
-  button.className='wb-leave';button.textContent=play.leave;button.onclick=()=>{document.getElementById('dev')?.click();leave();};build.after(button);
+  button.className='wb-leave';button.textContent=play.leave;button.onclick=()=>{document.getElementById('dev')?.click();leave();};document.getElementById('strip')!.append(button);
 }
