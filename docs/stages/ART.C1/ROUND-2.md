@@ -73,5 +73,33 @@ Two pictures of the frozen barracks with the grandmother (A4), the mechanic (A1)
 `art/concept/round2/` on `stage/art.c1-concept`. Append results to this file under the line below. No changes to `src/`, the shared documents or `tools/shot.mjs`. No pull request. `npm run docs:check` passes. Look at all three pick sheets before reporting and say plainly which fail.
 
 ---
-Built: not yet
-Results:
+Built: 2026-12-28. Three concept sheets ready for Gilad's review. No lead or treatment chosen.
+
+## Results
+
+### [C · Who would you follow?](../../../art/concept/round2/pick-lead.png)
+
+Open at 100%. Start with the six at the bottom, then compare each person's three poses with the three gear changes below them.
+
+My pick for the lead is **C3**. She has kept her work badge on, looks scared and has planted both feet anyway. I want to see what she does next. The two flipped ends of her bob survive the gear changes. Her glasses and nerve disappear at 12 px. **C1** wins the distance test for me. The pale crest and two fists make a recognisable triangle even before I see the grin.
+
+- **C2** sells experience with one weary step. The pack swallows her hair and most of her scarf. I would worry about losing her if the scarf came off.
+- **C4** has a clear destination and the two puffs hold up in black. At 12 px I lose them against the stone. The pointing pose repeats across the gear tests, which helps recognition.
+- **C5** still feels like a host to me. The giant curl is stronger in black than in the painting. She and C4 are the hardest to tell apart on the strip.
+- **C6** has the most inviting gesture. I gave her two unequal horns to keep a head shape when the light or mittens change. The short one vanishes behind the pack, and at 12 px the lamp is easier to find than she is.
+
+### [D · Four guard rooms](../../../art/concept/round2/pick-biomes.png)
+
+**D4** is my pick for the everyday look. The upstairs walk stays quiet and the faces in the arches seem to judge the guard hanging his socks. **D1** keeps the warmth at the stove, though the fossil competes for first glance. **D2** holds the heat against a small cool shaft. The marshmallow joke fails at quarter size because the white tip merges with the fire. **D3** has the clearest colour separation but the barrels, bottles and roots make it the busiest. I'd keep the lit gills and simplify the loft.
+
+### [E · The cast in the frozen barracks](../../../art/concept/round2/pick-cast.png)
+
+I prefer **E1** as one picture. Look at the red edge on the dress and the dark side of the mechanic's suit. I lose some of the courier's legs against the wall. **E2** is easier to scan but the yellow pack and pink dress look lit independently of the room. Both use the original B5 with the same actions. Figures are roughly 26–28% of image height in these poses including the courier's pack. The generator also varied the background brushwork slightly.
+
+### Checks and limits
+
+I inspected all three assembled sheets. The built-in generator took A1, A2 and A4 as people references and B5 for the rooms. B7 and B8 also informed D2 and D3. [Sources](../../../art/concept/round2/SOURCES.md) record all 24 calls including six rejected attempts. The prompts match the submissions and the original files match the generator outputs byte for byte.
+
+The [script](../../../art/concept/round2/pick.mjs) rebuilt all three PNGs identically from a clean copy of the script and source folder. Pixel checks confirmed six 12-row figures, matching bottom copies, exact 4×4 repeats, four quarter-size room comparisons and two side-by-side cast views. `npm run docs:check` passed.
+
+The black studies include white equipment seams. The 12 px samples use only the starting outfits on one dark ground. No motion, live lighting, crowd or in-game gear test. Gilad's choices are still open.
