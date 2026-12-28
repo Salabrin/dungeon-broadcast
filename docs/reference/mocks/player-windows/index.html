@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player windows mock</title>
+<meta name="claude:search" content="An operable mock of a side-view dungeon game's windows over a capture of the real game: the pack and character window beside or over the map, a gift opening by tier, and the end of a floor, at desk and phone size, with reference pictures from named games.">
+<style>
+/* Layout idea: mock controls on top, one game-size stage scaled to fit (a real capture of the game as backdrop, the frame's pieces placed where the game puts them, the mocked windows above), then today's captures and reference pictures. Dark only by choice: it stands in for a game screen. */
+:root{
+  --ground:#101319; --panel:#191e27; --panel2:#222935; --line:#2d3644; --text:#e9ecf2; --mute:#a9b2c2;
+  --accent:#f0b64a; --good:#6fcf8a; --info:#62cfc4; --bad:#ff8d7c; --well:#11151b; --rare:#b58cf0;
+  --display:'Chakra Petch','Trebuchet MS',ui-sans-serif,sans-serif; --body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0d11;color:var(--text);font:14px/1.4 var(--body)}
+button{font:inherit;font-size:13px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+#chrome{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#12151b;position:sticky;top:0;z-index:50}
+#chrome h1{font:700 16px var(--display);margin:0}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#fit{padding:14px 16px 0;display:flex;justify-content:center}
+#scaler{transform-origin:top left}
+#stage{position:relative;width:1440px;height:900px;overflow:hidden;border:1px solid var(--line);background:#262b37;user-select:none}
+#stage.phone{width:390px;height:844px}
+#bg{position:absolute;inset:0;background:url(img/bg-1440.png) 0 0/1440px 900px no-repeat;transition:transform .25s}
+#stage.phone #bg{background-image:url(img/bg-390.png);background-size:390px 844px}
+#stage.side #bg{transform:translateX(-270px)}
+#stage.phone.side #bg{transform:translateY(-215px)}
+.piece{position:absolute;display:block}
+#p-floor{left:12px;top:12px}#p-session{left:12px;top:54px}#p-viewers{right:12px;top:12px}#p-side{right:12px;bottom:18px;cursor:pointer}
+#stage.phone #p-floor{left:8px;top:8px}#stage.phone #p-session{left:8px;top:55px}#stage.phone #p-viewers{right:8px;top:8px}#stage.phone #p-side{right:8px;bottom:18px}
+#stage.side #p-side{display:none}
+#hint{position:absolute;right:16px;bottom:196px;font-size:12px;color:var(--mute);background:#000a;padding:3px 8px;border-radius:4px}
+#stage.phone #hint{bottom:128px}
+#stage.open #hint{display:none}
+#dim{position:absolute;inset:0;background:#080c10c7;display:none;z-index:10}
+#stage.dim #dim{display:block}
+/* one window frame for every window */
+.win{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #000a;display:none;flex-direction:column}
+.win.on{display:flex}
+.win>header{display:flex;align-items:center;gap:10px;padding:12px 14px 10px 18px;border-bottom:1px solid var(--line)}
+.win>header h2{font:700 19px var(--display);margin:0;flex:1}
+.win>header h2 small{font:400 13px var(--body);color:var(--mute);margin-left:8px}
+.win>header .x{background:none;border-color:transparent;font-size:18px;line-height:1;padding:4px 9px;color:var(--mute)}
+.win>.body{padding:14px 18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.win>footer{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+h3{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between}
+h3 span{letter-spacing:0;text-transform:none;font-weight:400}
+/* the pack window */
+#pack.sidewin{right:12px;top:56px;bottom:18px;width:556px}
+#pack.overwin{left:170px;top:30px;width:1100px;height:840px}
+#stage.phone #pack.sidewin{left:0;right:0;top:auto;bottom:0;width:auto;height:560px;border-radius:14px 14px 0 0}
+#stage.phone #pack.overwin{left:8px;top:8px;width:374px;height:828px}
+.tabs{display:none;gap:4px}
+#stage.phone .tabs{display:flex}
+#stage.phone .win>header h2 small{display:none}
+#cols{display:grid;grid-template-columns:204px 1fr;gap:16px}
+#pack.overwin #cols{grid-template-columns:420px 1fr;gap:30px}
+#stage.phone #cols{display:block}
+#stage.phone [data-tab]{display:none}
+#stage.phone #pack[data-show="pack"] [data-tab~="pack"],#stage.phone #pack[data-show="worn"] [data-tab~="worn"],#stage.phone #pack[data-show="numbers"] [data-tab~="numbers"]{display:block}
+#figure{position:relative;height:330px;background:radial-gradient(ellipse at 50% 40%,#2a3344,#151a22 70%);border:1px solid var(--line);border-radius:8px}
+#pack.overwin #figure{height:520px}
+#figure svg{position:absolute;inset:0;width:100%;height:100%}
+.slot{position:absolute;width:44px;height:44px;margin:-22px;border:1px dashed #5c6b80;border-radius:5px;background:#11151bcc;font-size:10px;color:var(--mute);display:grid;place-items:center;text-align:center;line-height:1.1;padding:0;cursor:pointer}
+.slot.full{border:1px solid var(--accent);background:#5a4a2c;color:var(--text);font-weight:600}
+.slot.sel,.it.sel{outline:2px solid var(--info);outline-offset:1px}
+.slot.fits{border:2px solid var(--good)}
+#grid{position:relative;background:
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% var(--c),linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/var(--c) 100%,var(--well);
+  border:1px solid var(--line);--c:37px;width:calc(var(--c)*8 + 1px);height:calc(var(--c)*6 + 1px)}
+#pack.overwin #grid{--c:64px}
+#stage.phone #grid{--c:43px}
+.it{position:absolute;background:#2c3a4e;border:1px solid #6d7f99;border-radius:3px;font-size:11px;font-weight:600;display:grid;place-items:center;text-align:center;line-height:1.1;padding:0;cursor:pointer;color:var(--text)}
+.it[data-rar="legendary"]{border-color:var(--accent);color:var(--accent)}
+.it[data-rar="rare"]{border-color:var(--rare)}
+.it small{position:absolute;right:3px;top:1px;font-size:10px;color:var(--mute);font-weight:400}
+#pockets{display:flex;gap:6px}
+#pockets .slot,#tray .it{position:static;margin:0}
+#tray{min-height:54px;border:1px dashed #5c6b80;border-radius:6px;padding:6px;display:flex;gap:6px;align-items:center;color:var(--mute);font-size:12px;flex-wrap:wrap}
+#tray .it{width:74px;height:40px}
+#card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--well);min-height:96px}
+#card b{font:700 15px var(--display)}
+#card .kind{color:var(--mute);font-size:12px}
+#card .big{font:700 20px var(--display);margin-right:6px}
+#card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#card .quiet{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 16px;font-size:13px}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+#msg{font-size:12px;color:var(--warn,#e0a13c);min-height:16px}
+/* gift */
+#toast{position:absolute;z-index:15;left:560px;top:250px;width:250px;background:var(--panel);border:1px solid #6d7f99;border-radius:8px;padding:9px 12px;box-shadow:0 6px 18px #0009;display:none}
+#stage.phone #toast{left:70px;top:250px}
+#toast.on{display:block;animation:rise .3s}
+#toast .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+#toast b{font:700 15px var(--display)}
+#toast::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--panel);border:solid #6d7f99;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+#toast i{position:absolute;left:0;bottom:0;height:2px;background:var(--mute);width:100%;transform-origin:left;animation:drain 6s linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#toast.on,#toast i,#bg,.crate{animation:none;transition:none}}
+#gift{left:50%;top:50%;transform:translate(-50%,-50%);width:360px;border-color:var(--accent)}
+#stage.phone #gift{width:340px}
+#gift .tier{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-align:center}
+#gift .crate{width:92px;height:70px;margin:8px auto;border:3px solid var(--accent);border-radius:6px;display:grid;place-items:center;color:var(--accent);font:700 13px var(--display);background:#3a2f18;cursor:pointer}
+#gift .placed{color:var(--accent);font-weight:600;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+/* floor's end */
+#end{left:50%;top:50%;transform:translate(-50%,-50%);width:620px;max-height:820px;border-color:var(--accent)}
+#stage.phone #end{width:374px;max-height:820px}
+#end .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-block:1px solid var(--line);padding:12px 0}
+#stage.phone #end .nums{grid-template-columns:repeat(2,1fr)}
+#end .nums div{font-size:12px;color:var(--mute)}
+#end .nums b{display:block;font:700 24px var(--display);color:var(--text)}
+#end ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#end li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:13px}
+#end li b{text-align:right;color:var(--good);font-variant-numeric:tabular-nums}
+#end li b.dn{color:var(--bad)}
+#end .left{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+#banner{position:absolute;z-index:15;left:50%;top:12px;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:6px 8px 6px 14px;white-space:nowrap}
+#stage.phone #banner{top:112px}
+#banner.on{display:flex}
+#banner b{font:700 15px var(--display)}
+/* below the stage */
+main{max-width:1180px;margin:18px auto 60px;padding:0 16px;display:flex;flex-direction:column;gap:26px}
+main h2{font:700 18px var(--display);margin:0 0 4px}
+main p{margin:0 0 8px;color:var(--mute);max-width:78ch}
+main ul{margin:0;padding-left:18px;color:var(--mute);max-width:86ch}
+main li{margin:2px 0}
+main strong{color:var(--text);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;cursor:zoom-in}
+figcaption{padding:9px 12px;font-size:13px;color:var(--mute)}
+figcaption b{color:var(--text);display:block}
+figcaption a{color:var(--info)}
+#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:99;cursor:zoom-out}
+#zoom.on{display:grid}
+#zoom img{max-width:96vw;max-height:94vh}
+</style>
+</head>
+<body>
+<div id="chrome">
+  <h1>The windows</h1>
+  <div class="grp"><span class="lbl">Show</span>
+    <button data-win="none" aria-pressed="true">Just the map</button>
+    <button data-win="pack">Mara's window</button>
+    <button data-win="gift">A gift is opened</button>
+    <button data-win="end">The floor ends</button>
+  </div>
+  <div class="grp" id="g-pack"><span class="lbl">Her window sits</span>
+    <button data-pack="side" aria-pressed="true">Beside the map</button>
+    <button data-pack="over">Over the map (today)</button>
+  </div>
+  <div class="grp" id="g-gift"><span class="lbl">Gift</span>
+    <button data-tier="common" aria-pressed="true">Common</button>
+    <button data-tier="legendary">Legendary</button>
+    <span class="lbl">opens</span>
+    <button data-cer="tier" aria-pressed="true">Loud only when rare</button>
+    <button data-cer="always">Always on the stage (today)</button>
+  </div>
+  <div class="grp" id="g-end"><span class="lbl">The end is</span>
+    <button data-end="summary" aria-pressed="true">A summary</button>
+    <button data-end="banner">A line over the map</button>
+  </div>
+  <div class="grp"><span class="lbl">Size</span>
+    <button data-size="desk" aria-pressed="true">Desk</button>
+    <button data-size="phone">Phone</button>
+  </div>
+</div>
+<div id="fit"><div id="scaler"><div id="stage">
+  <div id="bg"></div>
+  <img class="piece" id="p-floor" alt="Floor chip" src="img/floor-chip-1440.png">
+  <img class="piece" id="p-session" alt="Pause, Follow Mara, Menu" src="img/session-1440.png">
+  <img class="piece" id="p-viewers" alt="Viewers chip" src="img/viewer-chip-1440.png">
+  <img class="piece" id="p-side" alt="Mara's card. Press to open her window." src="img/side-1440.png">
+  <div id="hint">Press her card to open her window</div>
+  <div id="dim"></div>
+  <div id="banner"><b>Floor 1 cleared</b><button data-act="summary">Summary</button><button class="primary" data-act="next">Next floor</button></div>
+  <div id="toast"><div class="t" id="toast-t"></div><b id="toast-n"></b><div id="toast-d" style="font-size:13px;color:var(--mute)"></div><i></i></div>
+
+  <section class="win" id="pack" data-show="pack" aria-label="Mara's window">
+    <header><h2>Mara <small>Level 1 Scavenger · Power 59</small></h2>
+      <div class="tabs"><button data-showtab="pack" aria-pressed="true">Pack</button><button data-showtab="worn">Worn</button><button data-showtab="numbers">Numbers</button></div>
+      <button class="x" data-act="close" aria-label="Close" title="Close (Esc)">×</button></header>
+    <div class="body">
+      <div id="cols">
+        <div data-tab="worn"><h3>Worn</h3><div id="figure"></div>
+          <h3 style="margin-top:12px">Belt pockets</h3><div id="pockets"></div></div>
+        <div>
+          <div data-tab="pack"><h3>Pack <span id="free"></span></h3><div id="grid"></div>
+            <h3 style="margin-top:12px">On the floor here <span>Barracks</span></h3><div id="tray"></div></div>
+          <div data-tab="numbers" style="margin-top:12px"><h3>Numbers</h3>
+            <div class="kv"><span>Attack</span><b id="n-atk">7</b><span>Armour</span><b id="n-arm">0</b><span>Sight</span><b>2</b><span>Scouting skill</span><b>0 / 3</b><span>Searching skill</span><b>0 / 10</b><span>Intuition</span><b>0 / 3</b></div></div>
+        </div>
+      </div>
+      <div id="card" data-tab="pack worn"></div>
+      <div id="msg"></div>
+    </div>
+  </section>
+
+  <section class="win" id="gift" aria-label="Gift">
+    <header><h2>A gift from the audience</h2></header>
+    <div class="body" id="gift-body"></div>
+    <footer id="gift-foot"></footer>
+  </section>
+
+  <section class="win" id="end" aria-label="Floor 1 cleared">
+    <header><h2>Floor 1 cleared <small>The Undercroft</small></h2></header>
+    <div class="body">
+      <div class="nums"><div><b>21:04</b>Time on the floor</div><div><b>27 / 31</b>Rooms cleared</div><div><b>3</b>Mara's level</div><div><b>1,240</b>Most viewers</div></div>
+      <div><h3>What the audience came for</h3><ol>
+        <li><b>+310</b><span>Won a fight against the odds in the Cells</span></li>
+        <li><b>+180</b><span>Walked into the Furnace room blind</span></li>
+        <li><b class="dn">−140</b><span>Knocked out in the Store room</span></li></ol></div>
+      <div><h3>Still on this floor</h3><div class="left"><span id="end-crates">2 gift crates unopened</span><button data-act="open-all">Open them</button><span style="color:var(--mute)">· 3 things left in rooms</span></div></div>
+    </div>
+    <footer><button data-act="look">Look at the floor</button><button class="primary" data-act="next">Next floor</button></footer>
+  </section>
+</div></div></div>
+
+<main>
+  <section>
+    <h2>What this is</h2>
+    <p>The backdrop and the four pieces of the frame are captures of the game as it is now. The three windows on top are the proposal. Every item, number and line of text in them is invented for the mock.</p>
+    <ul>
+      <li><strong>Her window.</strong> The pack, what she wears and her numbers become one window, opened from her card. Press a thing to read it; the buttons under it say what can be done with it (wear, take off, leave here, pick up). Dragging stays as it is in the game and is not rebuilt here.</li>
+      <li><strong>A gift.</strong> Pick the tier, then the way it opens. "Loud only when rare" opens a common crate where it stands with a small card that leaves by itself; a rare one still takes the stage.</li>
+      <li><strong>The floor's end.</strong> A summary with one button on, or a line over the map with the same button.</li>
+      <li><strong>One frame.</strong> Every window has its name top left, a close mark top right where closing is allowed, and its one main button bottom right in gold.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>The same windows today</h2>
+    <p>Four windows, four frames. The pack covers the whole map and time keeps running under it; the sheet, the menu and a gift stop time. On a phone the hint line names a drag, a right-click and the R key.</p>
+    <div class="figs">
+      <figure><img src="img/today-pack.png" alt="Today's pack window covering the map"><figcaption><b>Pack, desk</b>1,100 wide. Close is top right.</figcaption></figure>
+      <figure><img src="img/today-sheet.png" alt="Today's sheet: six numbers in a small window"><figcaption><b>Sheet</b>Six numbers in their own window. Close is bottom left.</figcaption></figure>
+      <figure><img src="img/today-gift.png" alt="Today's gift opening on a dimmed stage"><figcaption><b>Gift opening</b>Every crate, whatever its tier, takes the stage and waits for Continue.</figcaption></figure>
+      <figure><img src="img/today-end.png" alt="Today's end of floor window"><figcaption><b>Floor's end</b>A paragraph, two numbers and an empty "Biggest changes" heading. (Captured by forcing the end; the numbers are not from a real run.)</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>How named games do it</h2>
+    <p>Pictures are the games' own store screenshots on Steam. What is said about each is only what the picture shows.</p>
+    <div class="figs">
+      <figure><img src="img/ref-dredge.jpg" alt="Dredge: cargo grid in a panel at the right while the boat stays in view"><figcaption><b>Dredge</b>The cargo grid is a panel on the right. The boat and the water stay in view on the left. <em>Taken:</em> her window beside the map.</figcaption></figure>
+      <figure><img src="img/ref-backpackhero.jpg" alt="Backpack Hero: the pack floats above the corridor"><figcaption><b>Backpack Hero</b>The pack hangs over the scene and the corridor stays visible under it. <em>Taken:</em> the place she stands in stays on screen while the pack is open.</figcaption></figure>
+      <figure><img src="img/ref-loophero.jpg" alt="Loop Hero: equipment and numbers in a fixed column at the right"><figcaption><b>Loop Hero</b>Worn things, loose things and the numbers share one column at the right for the whole run. <em>Taken:</em> one place for all three. <em>Left:</em> keeping it open all the time.</figcaption></figure>
+      <figure><img src="img/ref-moonlighter-book.jpg" alt="Moonlighter: one book with the bag on the left page and the figure and numbers on the right"><figcaption><b>Moonlighter</b>One book: the bag on the left page, the figure, what he wears and five numbers on the right. It covers the middle of the screen. <em>Taken:</em> pack, worn and numbers together. This is the "over the map" option.</figcaption></figure>
+      <figure><img src="img/ref-darkest-sheet.jpg" alt="Darkest Dungeon: a hero's sheet as one large window"><figcaption><b>Darkest Dungeon</b>A hero's sheet is one large window: portrait, numbers, skills, what is worn. <em>Left:</em> this density; she has six numbers today.</figcaption></figure>
+      <figure><img src="img/ref-vampire-chest.jpg" alt="Vampire Survivors: Treasure Found window with an Open button"><figcaption><b>Vampire Survivors</b>"Treasure Found!" stops the game for one small window with one button, Open. <em>Taken:</em> the stage for a rare gift is this small and has one button.</figcaption></figure>
+      <figure><img src="img/ref-darkest-victory.jpg" alt="Darkest Dungeon: a small Victory window with loot beside the party"><figcaption><b>Darkest Dungeon</b>"Victory!" is a small window beside the party with the loot in it; the room stays lit. <em>Taken:</em> a result that does not black out the place.</figcaption></figure>
+      <figure><img src="img/ref-backpackbattles-won.jpg" alt="Backpack Battles: Round won with a Hide button at the top"><figcaption><b>Backpack Battles</b>"Round won!" with the score rows and one choice, and a "Hide" eye at the top that shows the board under it. <em>Taken:</em> "Look at the floor" on the summary.</figcaption></figure>
+      <figure><img src="img/ref-moonlighter-end.jpg" alt="Moonlighter: end of a run with what was carried and how far he got"><figcaption><b>Moonlighter</b>The end of a run: a title, how far he got, what he carried and what was lost, one button. <em>Taken:</em> the shape of the summary.</figcaption></figure>
+    </div>
+  </section>
+</main>
+<div id="zoom"><img alt=""></div>
+
+<script>
+const $=id=>document.getElementById(id), stage=$('stage');
+const S={win:'none',pack:'side',tier:'common',cer:'tier',end:'summary',size:'desk',sel:null,opened:false,cratesLeft:2};
+// Invented things. Rectangles only: the real pack has shapes.
+const items=[
+  {id:1,n:'Tonic',q:3,kind:'Draught',slot:'pocket',w:1,h:1,x:0,y:0,at:'pack',big:'+12',unit:'stamina'},
+  {id:2,n:'Belt',kind:'Belt',slot:'belt',w:2,h:1,x:1,y:0,at:'pack',big:'3',unit:'pockets'},
+  {id:3,n:'Heal',q:2,kind:'Draught',slot:'pocket',w:1,h:1,x:3,y:0,at:'pack',big:'+20',unit:'health'},
+  {id:4,n:'Axe',kind:'Weapon, one hand',slot:'hand',w:1,h:3,x:6,y:0,at:'pack',big:'11',unit:'attack',up:true,rar:'rare'},
+  {id:5,n:'Vest',kind:'Body',slot:'body',w:2,h:2,x:3,y:1,at:'pack',big:'4',unit:'armour'},
+  {id:6,n:'Pickaxe',kind:'Tool',slot:null,w:3,h:1,x:2,y:3,at:'pack',big:'3',unit:'uses left'},
+  {id:7,n:'Cap',kind:'Head',slot:'head',w:2,h:1,x:0,y:4,at:'pack',big:'1',unit:'armour'},
+  {id:8,n:'Club',kind:'Weapon, one hand',slot:'hand',w:1,h:2,at:'hand',big:'7',unit:'attack'},
+  {id:9,n:'Boots',kind:'Feet',slot:'feet',w:2,h:2,at:'feet',big:'1',unit:'armour'},
+  {id:10,n:'Ring',kind:'Ring',slot:'ring',w:1,h:1,at:'floor',big:'+1',unit:'sight'},
+];
+const slots=[['head','Head',50,10],['neck','Neck',50,25],['body','Body',50,43],['hand','Hand',17,40],['off','Off hand',83,40],['ring','Ring',17,60],['belt','Belt',50,61],['gloves','Gloves',83,60],['legs','Legs',50,77],['feet','Feet',50,92]];
+const worn=s=>items.find(i=>i.at===s);
+function gapFor(it){for(let y=0;y<=6-it.h;y++)for(let x=0;x<=8-it.w;x++){if(!items.some(o=>o!==it&&o.at==='pack'&&x<o.x+o.w&&o.x<x+it.w&&y<o.y+o.h&&o.y<y+it.h))return {x,y};}return null;}
+function say(t){$('msg').textContent=t||'';}
+function act(a,it){
+  say('');
+  if(a==='wear'){
+    const target=it.slot==='pocket'?['p1','p2','p3'].find(p=>!worn(p)):it.slot;
+    if(it.slot==='pocket'&&!worn('belt'))return say('Pockets need a belt.');
+    if(!target)return say('Every pocket is full.');
+    const old=worn(target);it.at=target;
+    if(old){const g=gapFor(old);if(g){old.at='pack';old.x=g.x;old.y=g.y;}else{old.at='floor';say(old.n+' did not fit in the pack and is on the floor here.');}}
+  }else if(a==='off'||a==='take'){
+    const g=gapFor(it);if(!g)return say('No room in the pack for it.');it.at='pack';it.x=g.x;it.y=g.y;
+  }else if(a==='leave'){it.at='floor';}
+  drawPack();
+}
+function drawPack(){
+  const fig=$('figure');
+  fig.innerHTML='<svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="#6b5a4a" opacity=".55"><circle cx="50" cy="20" r="11"/><rect x="33" y="34" width="34" height="56" rx="8"/><rect x="20" y="38" width="11" height="50" rx="5"/><rect x="69" y="38" width="11" height="50" rx="5"/><rect x="36" y="90" width="12" height="60" rx="5"/><rect x="52" y="90" width="12" height="60" rx="5"/></g></svg>';
+  const sel=items.find(i=>i.id===S.sel);
+  for(const [id,name,x,y] of slots){const it=worn(id),b=document.createElement('button');b.className='slot'+(it?' full':'')+(it&&it.id===S.sel?' sel':'')+(sel&&sel.at!==id&&sel.slot===id?' fits':'');b.style.left=x+'%';b.style.top=y+'%';b.textContent=it?it.n:name;b.title=name;
+    b.onclick=()=>{if(it){S.sel=it.id;drawPack();}else if(sel&&sel.slot===id)act('wear',sel);};fig.append(b);}
+  const pk=$('pockets');pk.innerHTML='';
+  for(const p of ['p1','p2','p3']){const it=worn(p),b=document.createElement('button');b.className='slot'+(it?' full':'')+(it&&it.id===S.sel?' sel':'');b.textContent=it?it.n:(worn('belt')?'Empty':'Needs a belt');b.onclick=()=>{if(it){S.sel=it.id;drawPack();}};pk.append(b);}
+  const g=$('grid');g.innerHTML='';let used=0;
+  for(const it of items.filter(i=>i.at==='pack')){used+=it.w*it.h;const b=document.createElement('button');b.className='it'+(it.id===S.sel?' sel':'');if(it.rar)b.dataset.rar=it.rar;
+    b.style.cssText=`left:calc(var(--c)*${it.x} + 1px);top:calc(var(--c)*${it.y} + 1px);width:calc(var(--c)*${it.w} - 1px);height:calc(var(--c)*${it.h} - 1px)`;
+    b.innerHTML=it.n+(it.q?'<small>×'+it.q+'</small>':'')+(it.up?'<small style="color:var(--good)">↑</small>':'');b.onclick=()=>{S.sel=it.id;drawPack();};g.append(b);}
+  $('free').textContent=(48-used)+' free cells';
+  const tr=$('tray');tr.innerHTML='';const fl=items.filter(i=>i.at==='floor');
+  if(!fl.length)tr.textContent='Nothing lies here.';
+  for(const it of fl){const b=document.createElement('button');b.className='it'+(it.id===S.sel?' sel':'');b.textContent=it.n;b.onclick=()=>{S.sel=it.id;drawPack();};tr.append(b);}
+  $('n-atk').textContent=worn('hand')?worn('hand').big:'2';
+  $('n-arm').textContent=['head','body','feet'].reduce((a,s)=>a+(worn(s)?+worn(s).big:0),0);
+  const c=$('card');
+  if(!sel){c.innerHTML='<div class="quiet">Press a thing to read it. What can be done with it appears here.</div>';return;}
+  const where=sel.at==='pack'?'In the pack':sel.at==='floor'?'On the floor here':'Worn';
+  const cmp=sel.at==='pack'&&sel.slot==='hand'&&worn('hand')?` <span style="color:var(--good)">▲ ${sel.big-worn('hand').big} against the ${worn('hand').n} she holds</span>`:'';
+  let acts='';
+  if(sel.at==='pack'){if(sel.slot)acts+=`<button class="primary" data-a="wear">${sel.slot==='pocket'?'Put in a pocket':sel.slot==='hand'?'Hold':'Wear'}</button>`;acts+='<button data-a="leave">Leave here</button>';}
+  else if(sel.at==='floor'){acts+='<button class="primary" data-a="take">Pick up</button>';}
+  else acts+='<button data-a="off">Take off</button><button data-a="leave">Leave here</button>';
+  c.innerHTML=`<b>${sel.n}</b> <span class="kind">${sel.kind} · ${where}</span><div style="margin-top:4px"><span class="big">${sel.big}</span>${sel.unit}${cmp}</div><div class="acts">${acts}</div>`;
+  c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,sel));
+}
+// Gift
+const gifts={common:{t:'Common gift',n:'Tonic',d:'Draught · +12 stamina',x:'Common'},legendary:{t:'Legendary gift',n:'Gilded pickaxe',d:'Tool · 6 uses · each wall opened with it gains 5% viewers',x:'Legendary'}};
+let toastTimer;
+function drawGift(){
+  const g=gifts[S.tier],loud=S.cer==='always'||S.tier==='legendary';
+  $('toast').classList.remove('on');clearTimeout(toastTimer);
+  $('gift').classList.toggle('on',S.win==='gift'&&loud);
+  stage.classList.toggle('dim',(S.win==='gift'&&loud)||(S.win==='end'&&S.end==='summary'&&!S.looking)||(S.win==='pack'&&S.pack==='over'));
+  if(S.win!=='gift')return;
+  if(!loud){$('toast-t').textContent=g.t+' · in her pack';$('toast-n').textContent=g.n;$('toast-d').textContent=g.d;void $('toast').offsetWidth;$('toast').classList.add('on');toastTimer=setTimeout(()=>$('toast').classList.remove('on'),6000);return;}
+  if(!S.opened){$('gift-body').innerHTML=`<div class="tier">${g.x}</div><button class="crate" id="crate">Open</button>`;$('gift-foot').innerHTML='';$('crate').onclick=()=>{S.opened=true;drawGift();};}
+  else{$('gift-body').innerHTML=`<div class="tier">${g.x}</div><div><b style="font:700 18px var(--display)">${g.n}</b><div style="color:var(--mute);font-size:13px">${g.d}</div></div><div class="placed">Placed in her pack</div>`;$('gift-foot').innerHTML='<button data-act="showpack">Show it in her pack</button><button class="primary" data-act="closegift">Continue</button>';}
+}
+function draw(){
+  stage.className=(S.size==='phone'?'phone ':'')+(S.win!=='none'?'open ':'')+(S.win==='pack'&&S.pack==='side'?'side ':'');
+  for(const [id,f] of [['p-floor','floor-chip'],['p-session','session'],['p-viewers','viewer-chip'],['p-side','side']])$(id).src=`img/${f}-${S.size==='phone'?390:1440}.png`;
+  $('pack').className='win '+(S.pack==='side'?'sidewin':'overwin')+(S.win==='pack'?' on':'');
+  $('end').classList.toggle('on',S.win==='end'&&S.end==='summary'&&!S.looking);
+  $('banner').classList.toggle('on',S.win==='end'&&(S.end==='banner'||S.looking));
+  $('end-crates').textContent=S.cratesLeft?S.cratesLeft+' gift crates unopened':'Every crate is opened';
+  document.querySelector('[data-act="open-all"]').hidden=!S.cratesLeft;
+  drawGift();drawPack();
+  for(const b of document.querySelectorAll('#chrome button')){const k=Object.keys(b.dataset)[0];b.setAttribute('aria-pressed',String(S[k]===b.dataset[k]));}
+  $('g-pack').style.opacity=S.win==='pack'?1:.45;$('g-gift').style.opacity=S.win==='gift'?1:.45;$('g-end').style.opacity=S.win==='end'?1:.45;
+  fit();
+}
+function fit(){const w=stage.offsetWidth+2,h=stage.offsetHeight+2,k=Math.min(1,(innerWidth-32)/w);$('scaler').style.transform=`scale(${k})`;$('scaler').style.width=w*k+'px';$('scaler').style.height=h*k+'px';$('fit').firstElementChild.style.overflow='visible';$('scaler').parentElement.style.height=h*k+14+'px';}
+document.querySelectorAll('#chrome button').forEach(b=>b.onclick=()=>{const k=Object.keys(b.dataset)[0];S[k]=b.dataset[k];if(k!=='size'){S.opened=false;S.looking=false;}if(k==='pack')S.win='pack';if(k==='tier'||k==='cer')S.win='gift';if(k==='end')S.win='end';draw();});
+$('p-side').onclick=()=>{S.win='pack';draw();};
+document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
+  if(a==='close'||a==='closegift'){S.win='none';}
+  if(a==='showpack'){S.win='pack';S.sel=6;}
+  if(a==='look'){S.looking=true;}
+  if(a==='summary'){S.looking=false;S.end='summary';}
+  if(a==='open-all'){S.cratesLeft=0;}
+  if(a==='next'){S.win='none';S.looking=false;}
+  draw();});
+document.querySelectorAll('[data-showtab]').forEach(b=>b.onclick=()=>{$('pack').dataset.show=b.dataset.showtab;document.querySelectorAll('[data-showtab]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.win==='pack'){S.win='none';draw();}if(e.key.toLowerCase()==='i'){S.win=S.win==='pack'?'none':'pack';draw();}});
+addEventListener('resize',fit);
+document.querySelectorAll('figure img').forEach(i=>i.onclick=()=>{$('zoom').firstElementChild.src=i.src;$('zoom').classList.add('on');});
+$('zoom').onclick=()=>$('zoom').classList.remove('on');
+draw();
+</script>
+</body>
+</html>

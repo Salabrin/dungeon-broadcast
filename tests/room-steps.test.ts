@@ -81,7 +81,7 @@ it('keeps a kill drop on the defeated enemy and an overflow on its crate through
     expect(ring.place.type).toBe('pack');
   }
   const id=s.gifts.crates.length;
-  s.gifts.crates.push({id,room:1,step:7,tier:'common',def:'ribbon',pending:false,opened:false});
+  s.gifts.crates.push({id,room:1,step:7,tier:'common',realTier:'common',def:'ribbon',pending:false,opened:false});
   expect(issue(s,{type:'openCrate',crate:id})).toBeNull();advance(s,4);
   const copy=JSON.parse(JSON.stringify(s)) as GameState;
   expect(copy.hero.items.find(i=>i.source?.kind==='foe')?.step).toBe(4);

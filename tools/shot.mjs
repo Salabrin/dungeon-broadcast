@@ -52,9 +52,9 @@ function findPack(){
   throw Error('no natural two-hand, shield and belt capture state');
 }
 for(const [name,inspect] of Object.entries({sight:inspectSight,slots:inspectSlots,show:inspectShow,walls:inspectWalls,senses:inspectSenses})) {
-  await capture('p08-'+name,19,legacy,inspect);
+  await capture('p08-'+name,20,legacy,inspect);
 }
-await capture('p08-pack-and-opening',19,legacy,async({open,folder,summary,clock})=>{
+await capture('p08-pack-and-opening',20,legacy,async({open,folder,summary,clock})=>{
   const opening=await open(createGame(4));
   await showStrip(opening);
   await opening.click('button[data-speed="4"]');
@@ -158,6 +158,7 @@ await capture('p08-pack-and-opening',19,legacy,async({open,folder,summary,clock}
 await import('./shot-actions.mjs');
 await import('./shot-viewers.mjs');
 await import('./shot-gifts.mjs');
+await import('./shot-opening.mjs');
 await import('./shot-cut-open.mjs');
 await import('./shot-on-the-floor.mjs');
 

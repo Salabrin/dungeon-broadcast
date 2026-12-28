@@ -228,6 +228,7 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
   }
 }
 
+export const devGiftText={group:'Gift',better:'Comes out better'};
 export const provingText={
   title:'Proving floor',leave:'Back to game',help:'Press a floor, stair or ladder to walk. Drag to pan. Scroll to zoom.',
   entry:'Way in',barracks:'Barracks',hall:'Clan hall',warrens:'Warrens',boss:'Boss chamber',exit:'Way out',
@@ -320,8 +321,9 @@ export const giftText = {
   surgeMark:(mark:number)=>'surge +'+mark+'%',
   surgeEarned:(mark:number)=>'Gift earned · surge +'+mark+'%',
   next:'Next gift', surge:'Surge', gained:'viewers gained', crate:'crate', open:'Open',
-  flip:'Flip the card', skip:'Click or press any key to reveal', close:'Continue',
-  pack:'Placed in your pack', floor:'Pack full · Left by the crate', contents:'Audience gift',
+  press:['Press the crate','Again','Once more'], skip:'Skip', close:'Continue', show:'Show it in her pack',
+  why:(count:number,event?:string)=>[event,count.toLocaleString('en-US')+' viewers'].filter(Boolean).join(' · '),
+  pack:'Placed in her pack', floor:'Her pack is full · Left by the crate', contents:'Audience gift',
 };
 export const surgeSeconds=(n:number)=>n+' s';
 export const giftEffect:Record<string,string> = {

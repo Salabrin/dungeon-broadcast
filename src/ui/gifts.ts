@@ -1,7 +1,7 @@
-import { RULES, type GameState, type Item } from '../sim';
-import { giftTiers } from '../sim/content';
+import { type GameState, type Item } from '../sim';
+import type { GiftTier } from '../sim/content';
 import type { Crate } from '../sim/gifts';
-import { giftText as T } from './strings';
+import { giftText as T, viewerReason } from './strings';
 import { icon, showItemCard, tierInk } from './itemCard';
 
 import { stepX,roomWidth,roomHeight } from '../view/roomScale';
@@ -57,42 +57,151 @@ export function createCrateLayer(arrived:()=>void) {
   return {update,reset,prime:awards.prime,settled:awards.settled};
 }
 
-export function createOpening() {
+// The shown tier sets the lock. The real tier sets the length of the breath and the payout effects.
+const beats = {
+  common:    {presses:1, ms:200,  dim:.34, rays:0,   flash:0,   shake:0,   sparks:10,  rain:0,  glow:0,  lift:0,  shine:false},
+  uncommon:  {presses:1, ms:400,  dim:.49, rays:0,   flash:0,   shake:0,   sparks:20,  rain:0,  glow:0,  lift:0,  shine:false},
+  rare:      {presses:2, ms:700,  dim:.68, rays:.10, flash:.22, shake:0,   sparks:45,  rain:0,  glow:22, lift:0,  shine:false},
+  epic:      {presses:3, ms:1000, dim:.85, rays:.21, flash:.55, shake:290, sparks:90,  rain:22, glow:40, lift:0,  shine:false},
+  legendary: {presses:3, ms:1700, dim:1,   rays:.38, flash:1,   shake:510, sparks:200, rain:80, glow:64, lift:36, shine:true},
+};
+
+// Split the familiar map silhouette at its seam so the lid can take each hit.
+const chest=`<svg viewBox="0 0 64 54" aria-hidden="true">
+  <path class="box" d="M4 23 33 33 60 22v22L33 51 4 40Z"/>
+  <path d="M33 33v18M14 33l8 3M42 36l9-4"/>
+  <path class="seam" d="M4 23 33 33 60 22 32 12Z"/>
+  <g class="lid"><path class="box" d="M4 16 31 5 60 15v7L33 33 4 23Z"/>
+    <path d="M4 16 33 26 60 15M33 26v7"/><path fill="currentColor" d="m16 11 29 10v9l-7 2v-8L10 14Z"/>
+  </g></svg>`;
+
+function scatter(field:HTMLElement,tier:GiftTier) {
+  const {sparks,rain}=beats[tier];
+  for(let i=0;i<sparks;i++){
+    const drop=i<rain, angle=Math.random()*2*Math.PI;
+    const radius=(.25+Math.random()*.75)*Math.min(70,16+sparks*.5);
+    const x=drop?Math.random()*100-50:0;
+    const particle=document.createElement('i');
+    field.append(particle);
+    const from=`translate(${x}vw,${drop?'-52vh':'0px'})`;
+    const to=drop?`translate(${x+4}vw,54vh)`:`translate(${radius*Math.cos(angle)}vmin,${radius*Math.sin(angle)}vmin)`;
+    particle.animate([{transform:from,opacity:1},{transform:to,opacity:0}],{
+      delay:drop?Math.random()*700:0,duration:(drop?1400:420)+Math.random()*620,
+      easing:drop?'ease-in':'cubic-bezier(.15,.6,.4,1)',fill:'backwards',
+    }).onfinish=()=>particle.remove();
+  }
+}
+
+export function createOpening(showItem:(id:number)=>void) {
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const dialog=document.createElement('dialog');
-  dialog.className='gift-opening'; dialog.setAttribute('aria-label',T.contents);document.body.append(dialog);
-  let timers:number[]=[];
-  function clear(){timers.forEach(clearTimeout);timers=[];}
+  dialog.className='gift-opening';
+  dialog.setAttribute('aria-label',T.contents);
+  dialog.oncancel=e=>e.preventDefault();
+  document.body.append(dialog);
   function open(s:GameState,c:Crate,item:Item) {
-    clear();
-    dialog.style.setProperty('--ink',tierInk[c.tier]);
-    dialog.scrollTop=0;
-    dialog.dataset.phase='dim';
-    dialog.innerHTML=`<div class="gift-stage"><header>${T.tiers[c.tier]} · ${T.contents}</header>
-      <div class="gift-theatre"><div class="gift-rays"></div><div class="big-crate">${crateArt}</div>
-      <div class="card-back" aria-hidden="true">✦</div></div>
-      <article class="gift-card"><div class="prize-glyph">${icon(item,s.catalog)}</div><div class="item-card"></div>
-      <p>${item.place.type==='floor'?T.floor:T.pack}</p></article>
-      <button type="button"></button></div>`;
-    const card=dialog.querySelector<HTMLElement>('.item-card')!;
-    showItemCard(card,s,item,0,0);
-    card.querySelector('footer')?.remove();card.style.removeProperty('top');card.style.removeProperty('left');
-    const button=dialog.querySelector('button')!;
-    button.textContent=T.skip;
-    const duration=1000*RULES.gifts.revealSeconds[giftTiers.indexOf(c.tier)]!;
-    function phase(name:string){dialog.dataset.phase=name;}
-    timers.push(window.setTimeout(()=>phase('leak'),duration*.2),
-      window.setTimeout(()=>{phase('back');button.textContent=T.flip;},duration));
-    const act=()=>{
-      clear();
-      if(dialog.dataset.phase==='reveal') dialog.close();
-      else {phase('reveal');button.textContent=T.close;button.focus();}
-    };
-    dialog.onclick=act;
+    const shown=beats[c.tier], real=beats[c.realTier];
+    dialog.dataset.phase='wait';
+    dialog.innerHTML=`<div class="gift-rays"></div><div class="gift-sparks"></div>
+      <div class="gift-stage">
+        <header><strong aria-live="polite"></strong><div></div></header>
+        <div class="gift-theatre"><button class="big-crate">${chest}</button>
+          <span aria-live="polite"></span><button class="gift-skip ghost" hidden>${T.skip}</button></div>
+        <article class="gift-card" hidden>
+          <div class="prize-glyph">${icon(item,s.catalog)}</div><div class="item-card"></div>
+          <p>${item.place.type==='floor'?T.floor:T.pack}</p>
+          <div class="gift-actions"><button class="ghost gift-show">${T.show}</button>
+            <button class="gift-continue">${T.close}</button></div>
+        </article>
+      </div><div class="gift-flash"></div>`;
+    const el=(selector:string)=>dialog.querySelector<HTMLElement>(selector)!;
+    const crate=el('.big-crate'), skip=el('.gift-skip'), next=el('.gift-continue');
+    if(c.cause){
+      const change=s.viewers.changes[c.cause.change-1];
+      el('header div').textContent=T.why(c.cause.viewers,change?.total===c.cause.viewers?
+        viewerReason({...change,reasons:change.reasons.slice(0,1)},s.catalog):undefined);
+    }
+    function light(tier:GiftTier){
+      const b=beats[tier];
+      dialog.dataset.tier=tier;
+      dialog.style.setProperty('--ink',tierInk[tier]);
+      dialog.style.setProperty('--dim',String(b.dim));
+      dialog.style.setProperty('--rays',String(b.rays));
+      dialog.style.setProperty('--glow',b.glow+'px');
+      el('header strong').textContent=T.tiers[tier]+' · '+T.contents;
+    }
+    let presses=0, turn=0, burst=0;
+    function prompt(){
+      const text=T.press[presses]!;
+      crate.setAttribute('aria-label',text);
+      el('.gift-theatre span').textContent=text;
+    }
+    function hit(){
+      if(!motion.matches) crate.animate([{scale:'1'},{scale:'.86'},{scale:'1.09'},{scale:'1'}],{duration:180});
+    }
+    function reveal(){
+      clearTimeout(turn);clearTimeout(burst);
+      if(dialog.dataset.tier!==c.realTier) light(c.realTier);
+      dialog.dataset.phase='card';
+      el('.gift-theatre').hidden=true;
+      el('.gift-card').hidden=false;
+      el('.gift-card').classList.toggle('shine',real.shine);
+      el('.gift-show').hidden=!real.glow;
+      const card=el('.item-card');
+      showItemCard(card,s,item,0,0);
+      card.querySelector('footer')?.remove();
+      next.focus({preventScroll:true});
+    }
+    function explode(){
+      reveal();
+      if(motion.matches) return;
+      scatter(el('.gift-sparks'),c.realTier);
+      if(real.flash) el('.gift-flash').animate([{opacity:real.flash},{opacity:0}],{duration:350,easing:'ease-out'});
+      if(real.shake){
+        const shake=['0','-8px 4px','6px -5px','-5px 3px','3px -1px','-2px','0'];
+        for(const target of [el('.gift-stage'),document.querySelector('.app')!])
+          target.animate({translate:shake},real.shake);
+        document.querySelector('#viewer-chip')!.animate([{scale:'1'},{scale:'1.12',translate:'-8px 7px',filter:'brightness(3)',color:tierInk[c.realTier]},{scale:'1'}],
+          {duration:460,delay:170});
+      }
+    }
+    function press(){
+      if(dialog.dataset.phase!=='wait') return;
+      presses++;
+      hit();
+      crate.style.setProperty('--crack',String(presses));
+      if(presses<shown.presses) return prompt();
+      dialog.dataset.phase='breath';
+      crate.setAttribute('aria-disabled','true');
+      el('.gift-theatre span').hidden=true;
+      skip.hidden=real.ms<=500;
+      function lift(duration:number){
+        if(real.lift && !motion.matches) crate.animate([{translate:'0'},{translate:'0 -'+real.lift+'px'}],
+          {duration,easing:'ease-out',fill:'forwards'});
+      }
+      if(c.tier!==c.realTier) {
+        const delay=real.ms*.45;
+        turn=window.setTimeout(()=>{light(c.realTier);hit();lift(real.ms-delay);},delay);
+      } else lift(real.ms);
+      burst=window.setTimeout(explode,real.ms);
+    }
+    crate.onclick=press;
+    skip.onclick=reveal;
+    next.onclick=()=>dialog.close();
+    el('.gift-show').onclick=()=>{dialog.close();showItem(item.id);};
     dialog.onkeydown=e=>{
-      e.preventDefault();e.stopPropagation();if(!e.repeat) act();
+      e.stopPropagation();
+      if(e.key!==' ' && e.key!=='Enter') return;
+      if(e.repeat || e.target===crate){
+        e.preventDefault();
+        if(!e.repeat) press();
+      }
     };
-    dialog.oncancel=e=>e.preventDefault();
-    dialog.showModal();button.focus();
+    light(c.tier);
+    prompt();
+    dialog.showModal();
+    dialog.scrollTop=0;
+    crate.focus({preventScroll:true});
   }
   return {open,active:()=>dialog.open};
 }
