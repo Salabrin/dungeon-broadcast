@@ -37,7 +37,7 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
   const close=async(x,y,name)=>{
     await p.keyboard.press('Home');await frames(p);
     await aim(x,y);
-    await p.mouse.wheel({deltaY:-1300});await frames(p);
+    await p.mouse.wheel({deltaY:name==='boss'?-840:-1300});await frames(p);
     const a=await at(x,y);
     const box=await (await p.$(root+'canvas')).boundingBox();
     await p.mouse.move(box.width/2,box.y+box.height/2);
@@ -55,8 +55,8 @@ await capture('p119-proving',19,{v:18,state:createGame(1)},async({open,folder,su
   await close(6,-1,'entry');
   await close(barracks+27,-4,'barracks');
   await close(hall+16,-4,'hall');
-  await close(hall+9,pitch-1,'warrens');
-  await close(boss+45,-4,'boss');
+  await close(barracks+13,pitch-1,'warrens');
+  await close(boss+34,-5,'boss');
   await close(exit+6,-1,'exit');
   await p.keyboard.press('v');
   assert.equal(await p.$eval(root+'.free',b=>b.getAttribute('aria-pressed')),'true');
