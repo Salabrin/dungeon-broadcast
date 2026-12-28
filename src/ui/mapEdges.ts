@@ -1,7 +1,7 @@
 import type {GameState} from '../sim';
 import {roomLabel, walls, shellText} from './strings';
 
-export function alertLine(text:string,urgent:boolean) {
+function newAlert(text:string,urgent:boolean) {
   const row=document.createElement('div'), words=document.createElement('span');
   row.className=urgent?'alert bad':'alert';
   words.textContent=text;
@@ -13,9 +13,19 @@ export function alertLine(text:string,urgent:boolean) {
   close.onclick=()=>row.remove();
   row.append(words,close);
   document.getElementById('alerts')!.prepend(row);
-  if(!urgent) window.setTimeout(()=>{
-    if(row.isConnected) row.animate([{opacity:1},{opacity:0}],350).onfinish=()=>row.remove();
-  },8700);
+  return row;
+}
+
+export function alertLine(text:string,urgent:boolean) {
+  const alerts=document.getElementById('alerts')!;
+  const existing=Array.from(alerts.children).find(row=>row.firstElementChild?.textContent===text);
+  const row=existing ?? newAlert(text,urgent);
+  if(existing) alerts.prepend(row);
+  if(!urgent){
+    // A repeat resets both the hold and the fade, even mid-animation.
+    for(const animation of row.getAnimations()) animation.cancel();
+    row.animate([{opacity:1},{opacity:0}],{delay:8700,duration:350}).onfinish=()=>row.remove();
+  }
   return row;
 }
 
@@ -35,7 +45,7 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
       const face=e.barricade?undefined:e.kind==='ladder'?'hatch':'door';
       let row=active.get(attack);
       if(!row){
-        row=alertLine('',true);
+        row=newAlert('',true);
         row.classList.add('breach');
         const show=document.createElement('button');
         show.className='ghost show';

@@ -149,6 +149,24 @@ const level = (lo: number, hi: number): string => (lo === hi ? 'level ' + lo : '
 
 export const hunchVerdict=(read:number,total:number)=>read?read+' of '+total+' read':'Nothing stands out';
 
+// Alert lifetime is independent of the history colour. Map edges own live breaches.
+type AlertPolicy = 'fight' | 'ko' | 'breach' | 'red' | 'plain' | 'history';
+export const alertByEvent = {
+  walkIn:'fight', joined:'fight', ko:'ko', attackStart:'breach', barricadeBroken:'red',
+  coming:'plain', noticed:'plain', exhausted:'plain', toolBroke:'plain', retreat:'plain',
+  // Gold lines and the arrival animation.
+  passage:'plain', draught:'plain', alert:'plain', hunch:'plain', left:'plain', pouch:'plain',
+  loot:'plain', supplies:'plain', levelup:'plain', searchSkill:'plain', scoutSkill:'plain',
+  dug:'plain', win:'plain', gift:'plain',
+
+  hurt:'history', hunchRoll:'history', hit:'history', kill:'history', enter:'history',
+  clear:'history', wake:'history', fall:'history', patrolTurn:'history', lost:'history',
+  barricadeBuilt:'history', barricadeRemoved:'history', wayBuilt:'history', edgeOpened:'history',
+  drank:'history', scouted:'history', searched:'history', lookFailed:'history', digStart:'history',
+  campBuilt:'history', viewers:'history', fightWon:'history', pickedUp:'history', crateOpened:'history',
+  doorStop:'history', floorDrop:'history', rustle:'history', noRoom:'history',
+} as const satisfies Record<GameEvent['type'] | 'gift', AlertPolicy>;
+
 /** One log line per event. Returns null for events that are shown some other way. */
 export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCatalog,fallKO=false): [string, '' | 'good' | 'bad' | 'gold'] | null {
   switch (e.type) {

@@ -2,7 +2,7 @@ import {catalogOf} from '../sim/catalog';
 import {check, obstacleAt, perception, exhausted, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit,
   toolsInPack, usablePickaxe, searchPrice, RULES, xpNeed, type GameEvent, type GameState} from '../sim';
 import {drawParts2d, heroParts} from '../view/looks';
-import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, shellText, exhaustedHelp, timedActivity} from './strings';
+import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, alertByEvent, shellText, exhaustedHelp, timedActivity} from './strings';
 import {alertLine} from './mapEdges';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
@@ -88,15 +88,31 @@ export function createHud(host:{state():GameState}) {
       drawParts2d(portrait,heroParts(gear,s.catalog),84,222,2.5);
     }
   }
+  // A fight can outlast several fightWon events, one per group. Follow
+  // the actual action so retreat, knockout and waking also clear its rows.
+  const activityAlerts=new Map<Element,GameState['act']>();
   function history(text:string,kind:string) {
     const line=document.createElement('li'),log=$('log');
     line.textContent=text;line.className=kind;
     log.prepend(line);
     if(log.childElementCount>30) log.lastElementChild!.remove();
   }
+  function record(event:GameEvent['type']|'gift',text:string,kind:string) {
+    history(text,kind);
+    const policy=alertByEvent[event];
+    if(policy==='history'||policy==='breach') return;
+    const act=host.state().act;
+    if(policy==='fight'||policy==='ko'){
+      if(act.type===policy) activityAlerts.set(alertLine(text,true),act);
+    }else alertLine(text,policy==='red');
+  }
   return {
     refresh(){
       const s=host.state();
+      for(const [row,act] of activityAlerts) if(s.act!==act || !row.isConnected){
+        row.remove();
+        activityAlerts.delete(row);
+      }
       refreshSide(s);
       set('clock',clock(s.time));
       set('count',ui.cleared(s.stats.cleared,s.rooms.length-1));
@@ -105,13 +121,10 @@ export function createHud(host:{state():GameState}) {
       for(const [i,e] of events.entries()){
         const fallKO=e.type==='ko'?events[i-1]?.type==='fall':e.type==='fall'&&events[i+1]?.type==='ko';
         const line=logLine(e,roomName,host.state().catalog,fallKO);
-        if(!line) continue;
-        const [text,kind]=line;
-        history(text,kind);
-        if(kind==='gold'||kind==='bad' && e.type!=='attackStart') alertLine(text,kind==='bad');
+        if(line) record(e.type,...line);
       }
     },
-    gift(){history(shellText.gift,'gold');alertLine(shellText.gift,false);},
+    gift(){record('gift',shellText.gift,'gold');},
     clearLog(){
       $('log').replaceChildren();
       $('alerts').replaceChildren();
