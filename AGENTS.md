@@ -35,6 +35,7 @@ Prefer the smallest complete loop a player can use over breadth. Use stand-in ar
 
 - `src/sim/` is the game. It is plain TypeScript with no browser, no Phaser and no `Math.random`. Everything that changes the game goes through `issue()` (an order) or `advance()` (time). It must replay exactly from a seed.
 - `src/view/` and `src/ui/` draw the state and send orders. They never award anything, never decide an outcome and never keep their own copy of the truth.
+- `src/dev/` is the workbench and the watch tool, desk tools for the director. `src/main.ts` loads it only in a workbench build, and a build made with `VITE_WORKBENCH=0` leaves it out; the game must run without it.
 - Tuning numbers live in `src/sim/rules.ts`, content tables in `src/sim/content.ts`, every word the player reads in `src/ui/strings.ts`.
 - `tools/` holds automated players and capture scripts. They are opt-in and never ship in the game or act for the player.
 - Add a dependency, an abstraction or a framework only for a need that exists today.
