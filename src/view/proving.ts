@@ -3,7 +3,8 @@ import {closedContainer} from './roomArt';
 import {floorIcon} from '../ui/floorArt';
 import {provingText as text} from '../ui/strings';
 import {sample,type Body,type State} from '../sim/proving';
-import {items,lines,spaces,solids,chain,type Point} from '../sim/provingFloor';
+import {doorHeight,items,lines,spaces,solids,chain,type Point} from '../sim/provingFloor';
+import {grid,patch,rays,visible} from '../sim/provingSight';
 import {RULES} from '../sim/rules';
 
 type Context=CanvasRenderingContext2D;
@@ -53,7 +54,26 @@ export function painter(canvas:HTMLCanvasElement){
     return image;
   });
   const crate=closedContainer('crate').map(([d,fill,line])=>({path:new Path2D(d),fill,line}));
-  return (s:State,camera:Point,z:number)=>{
+  // One texel per simulation patch. Reuse it through camera changes
+  // and interpolation frames. No blending into an unexplored neighbour.
+  const mask=document.createElement('canvas');
+  mask.width=grid.width;mask.height=grid.height;
+  const fog=mask.getContext('2d')!,pixels=fog.createImageData(grid.width,grid.height);
+  let revision=-1;
+  function cover(s:State){
+    if(s.revision!==revision){
+      for(let i=0;i<s.map.length;i++){
+        const j=i*4;
+        pixels.data[j]=16;pixels.data[j+1]=19;pixels.data[j+2]=25;
+        pixels.data[j+3]=s.map[i]===2?0:s.map[i]===1?146:255;
+      }
+      fog.putImageData(pixels,0,0);revision=s.revision;
+    }
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(mask,grid.left,grid.top,grid.width/grid.scale,grid.height/grid.scale);
+    ctx.imageSmoothingEnabled=true;
+  }
+  return (s:State,camera:Point,z:number,conceal:boolean)=>{
     const w=canvas.width,h=canvas.height;
     ctx.setTransform(z,0,0,z,w/2-z*camera.x,h/2-z*camera.y);
     ctx.fillStyle='#101319';ctx.fillRect(camera.x-w/z/2,camera.y-h/z/2,w/z,h/z);
@@ -76,14 +96,20 @@ export function painter(canvas:HTMLCanvasElement){
         }
       }else{
         if(kind==='door'){
-          ctx.fillStyle='#171b24';ctx.fillRect(a.x,a.y-2.2,b.x-a.x,2.2);
-          stroke(ctx,'#d4ac77',.09,a.x,a.y-2.2,b.x,a.y-2.2);
+          ctx.fillStyle='#171b24';ctx.fillRect(a.x,a.y-doorHeight,b.x-a.x,doorHeight);
+          stroke(ctx,'#d4ac77',.09,a.x,a.y-doorHeight,b.x,a.y-doorHeight);
         }
         stroke(ctx,'#655044',.18,a.x,a.y+.1,b.x,b.y+.1);
         stroke(ctx,kind==='door'?'#f1c269':'#ae9171',.075,a.x,a.y,b.x,b.y);
       }
     }
+    for(const d of s.doors)if(conceal?d.lastOpen===false:!d.open){
+      stroke(ctx,'#85573c',.3,d.x,d.y,d.x,d.y-doorHeight);
+      for(const dy of [.35,1.05,1.85])
+        stroke(ctx,'#f1c269',.1,d.x-.15,d.y-dy,d.x+.15,d.y-dy);
+    }
     items.forEach(({x,y,w,h,look},i)=>{
+      if(conceal&&!s.knownItems[i])return;
       if(look==='crate'){
         ctx.save();ctx.translate(x,y);ctx.scale(w/26,h/20);ctx.translate(-14,-28);
         ctx.lineWidth=1.5;
@@ -98,8 +124,10 @@ export function painter(canvas:HTMLCanvasElement){
       stroke(ctx,'#9f8b85',.17,x,chain.y,x,chain.y-1.4);
     const goal=s.path.at(-1)?.b;
     if(goal)stroke(ctx,'#8ce6d6',.14,goal.x-.38,goal.y,goal.x+.38,goal.y);
+    const test=rays(s).sees;
     for(const b of [...s.enemies,s.hero]){
       const pos=sample(b,s.carry/RULES.step);
+      if(conceal&&b!==s.hero&&!visible(s,{...pos,w:b.w,h:b.h},test))continue;
       if(b.look==='gatekeeper'){
         ctx.setLineDash([.36,.1]);
         stroke(ctx,'#c2b69e',.14,chain.x,chain.y,pos.x,pos.y-2);
@@ -107,14 +135,21 @@ export function painter(canvas:HTMLCanvasElement){
       }
       figure(ctx,b,pos);
     }
+    if(conceal)cover(s);
     // Keep names readable when the entire floor fits in the window.
     if(z<12){
       ctx.font='600 12px system-ui';
       ctx.fillStyle='#dfdfeb';
       for(const r of spaces){
         if(spaces.find(other=>other.area===r.area)!==r)continue;
+        let x=r.x;
+        if(conceal){
+          const end=Math.max(...spaces.filter(o=>o.area===r.area).map(o=>o.x+o.w));
+          while(x<end&&!patch(s,{x,y:r.y+r.h-1}))x+=1/grid.scale;
+          if(x>=end)continue;
+        }
         const top=Math.min(...spaces.filter(o=>o.area===r.area).map(o=>o.y));
-        ctx.save();ctx.translate(r.x,r.area==='warrens'?r.y+r.h:top);ctx.scale(1/z,1/z);
+        ctx.save();ctx.translate(x,r.area==='warrens'?r.y+r.h:top);ctx.scale(1/z,1/z);
         ctx.fillText(text[r.area],0,r.area==='warrens'?20:-10);
         ctx.restore();
       }

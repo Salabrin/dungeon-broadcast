@@ -25,6 +25,8 @@
 #proving-floor .stat{color:var(--mute);font-variant-numeric:tabular-nums}
 #proving-floor .speed{margin-left:auto}
 #proving-floor .speed [aria-pressed=true]{background:var(--accent);color:#1b1407}
+#proving-floor .sight{display:flex;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:12px}
+#proving-floor input{width:54px;background:var(--ground);color:var(--text);padding:5px 2px;border:1px solid var(--line);border-radius:4px}
 #proving-floor footer{padding:4px 16px;font-size:11px;color:var(--mute);background:var(--panel);border-top:1px solid var(--line)}
 #workbench{
   --edge:#323d4f;--muted:#afbbcc;--blue:#91baf7;--gold:#ffc35b;--bg:#141a24;--black:#0c1119;

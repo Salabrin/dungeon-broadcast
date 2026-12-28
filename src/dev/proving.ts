@@ -1,6 +1,6 @@
 import {advance,createGame,issue,sample} from '../sim/proving';
 import {exit,spaces,type Point} from '../sim/provingFloor';
-import {nearest} from '../sim/provingPaths';
+import {patch} from '../sim/provingSight';
 import {RULES} from '../sim/rules';
 import {painter} from '../view/proving';
 import {provingText as t,shellText} from '../ui/strings';
@@ -22,7 +22,9 @@ export function mountProving(pause:(on:boolean)=>void){
     dialog.innerHTML=`<header><h1>${t.title}</h1><span class="stat"></span>
       <div class="speed" aria-label="${shellText.speed}"></div>
       <button class="ghost find">${shellText.find}</button>
-      <div class="watch"><button class="ghost free" aria-keyshortcuts="V"></button>
+      <div class="sight"></div>
+      <div class="watch"><button class="ghost fog" aria-keyshortcuts="F"></button>
+      <button class="ghost free" aria-keyshortcuts="V"></button>
       <button class="ghost whole" aria-keyshortcuts="Home">${watchText.whole}</button></div>
       <button class="ghost leave">${t.leave}</button></header>
       <canvas aria-label="${t.help}"></canvas><footer><strong></strong> ${t.help}<br>${t.stamp(__BUILD__)}</footer>`;
@@ -55,7 +57,23 @@ export function mountProving(pause:(on:boolean)=>void){
     }
     const whole=()=>{follow=false;z=fit();camera={...mid};};
     const toggle=dialog.querySelector<HTMLButtonElement>('.free')!;
+    let fog=true;
+    const fogButton=dialog.querySelector<HTMLButtonElement>('.fog')!;
+    fogButton.onclick=()=>{fog=!fog;refresh();};
+    for(const name of ['reach','range','half'] as const){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='number';input.name=name;input.min='0';input.step='any';
+      if(name==='half')input.max='180';
+      input.value=String(state.sight[name]);
+      input.onchange=()=>{
+        issue(state,{type:'sight',...state.sight,[name]:input.valueAsNumber});
+        input.value=String(state.sight[name]);
+      };
+      label.append(t[name]+' ',input);dialog.querySelector('.sight')!.append(label);
+    }
     const refresh=()=>{
+      fogButton.textContent=watchText.fog+' '+(fog?watchText.on:watchText.off);
+      fogButton.setAttribute('aria-pressed',String(fog));
       toggle.textContent=watchText.free+' '+(free?watchText.on:watchText.off);
       toggle.setAttribute('aria-pressed',String(free));
     };
@@ -78,11 +96,16 @@ export function mountProving(pause:(on:boolean)=>void){
     window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()),options);
     dialog.onkeydown=e=>{
       e.stopPropagation();
+      if(e.target instanceof HTMLInputElement){
+        if(e.key==='Enter')e.target.blur();
+        return;
+      }
       if(e.altKey||e.metaKey||e.ctrlKey)return;
       const key=e.key.toLowerCase();
       if(['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(key))held.add(key);
       else if(!e.repeat){
         if(key==='home')whole();
+        else if(key==='f')fogButton.click();
         else if(key==='v')toggle.click();
         else if(key===' ')setSpeed(rate?0:1);
         else if(key==='='||key==='+')setSpeed(rate===0?1:Math.min(4,rate*2));
@@ -106,7 +129,7 @@ export function mountProving(pause:(on:boolean)=>void){
     };
     canvas.onpointerup=e=>{
       if(down&&!drag){
-        issue(state,{type:'go',to:nearest(world(local(e)))});
+        issue(state,{type:'press',to:world(local(e))});
         blocked=false;if(!free)follow=true;
       }
       down=undefined;
@@ -140,11 +163,11 @@ export function mountProving(pause:(on:boolean)=>void){
         camera.x+=(p.x-camera.x)*k;camera.y+=(p.y-1.45-camera.y)*k;
       }
       bounds();
-      paint(state,camera,z);
+      paint(state,camera,z,fog);
       if(debug)debug.ms=ms;
       const p=hover?world(hover):hero();
-      const room=spaces.find(r=>r.x<=p.x&&r.x+r.w>=p.x&&r.y<=p.y&&r.y+r.h>=p.y-1e-8);
-      const label=(room?t[room.area]+'  ':'')+(blocked?t.blocked:'');
+      const room=(!fog||patch(state,p))&&spaces.find(r=>r.x<=p.x&&r.x+r.w>=p.x&&r.y<=p.y&&r.y+r.h>=p.y-1e-8);
+      const label=(room?t[room.area]+'  ':'')+(blocked?t.blocked:state.opening?t.opening:'');
       if(status.textContent!==label)status.textContent=label;
       const secs=Math.floor(state.ticks*RULES.step);
       const time=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');

@@ -230,7 +230,8 @@ export function logLine(e: GameEvent, roomName: (id: number) => string,c=gameCat
 
 export const devGiftText={group:'Gift',better:'Comes out better'};
 export const provingText={
-  title:'Proving floor',leave:'Back to game',help:'Press a floor, stair or ladder to walk. Drag to pan. Scroll to zoom.',
+  title:'Proving floor',leave:'Back to game',help:'Press to walk or open a door. Drag to pan. Scroll to zoom. F toggles fog.',
+  reach:'Reach',range:'Range',half:'Half-angle (°)',opening:'Opening',
   entry:'Way in',barracks:'Barracks',hall:'Clan hall',warrens:'Warrens',boss:'Boss chamber',exit:'Way out',
   blocked:'Blocked',stamp:(build:string)=>'Prototype build '+build+' · Proving floor · No saving'
 };
