@@ -180,3 +180,4 @@ await import('./shot-holes.mjs');
 await import('./shot-patrols.mjs');
 await import('./shot-watch.mjs');
 await import('./shot-frame.mjs');
+await import('./shot-proving.mjs');

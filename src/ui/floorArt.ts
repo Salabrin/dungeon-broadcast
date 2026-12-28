@@ -42,7 +42,7 @@ const pictures:Record<string,string>={
   gildedPick:pick.replace(silver,brass),
 };
 
-export function floorIcon(item:Item,c?:import("../sim/catalog").Catalog) {
+export function floorIcon(item:Item|Pick<Item,'def'>,c?:import("../sim/catalog").Catalog) {
   const picture=pictures[c?.items[item.def]?.art??item.def];
   return `<svg class="floor-picture" viewBox="0 0 32 32" aria-hidden="true"><g>${picture}</g></svg>`;
 }
