@@ -1,6 +1,6 @@
 # P1.19 review (planner, 2026-12-28)
 
-Branch `stage/p1.19-proving-floor` at `1acc3d8` (the rules `e96a58f`, drawing between ticks `1d5d408`, captures `05526ad` and `7471f25`, results `1acc3d8`), cut from main at `023f252`. Reviewed as built. Not played by the director, not accepted, not merged.
+Branch `stage/p1.19-proving-floor` at `1acc3d8` (the rules `e96a58f`, drawing between ticks `1d5d408`, captures `05526ad` and `7471f25`, results `1acc3d8`), cut from main at `023f252`. Reviewed as built. The director played it the same day ("Seems OK for now, we can keep going and I'll give further notes on this when we fold the other fixes in as well") and it is merged into main (`1178d54`), where the merge commit says what meeting UI.1 needed.
 
 ## Verdict
 

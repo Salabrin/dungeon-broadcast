@@ -88,3 +88,5 @@ Built 2026-12-28 on `stage/p1.19-proving-floor` from `023f252`. Game commit `1d5
 - Docs check passed for all seven live files and their links on a clean LF export of the index. The unchanged ROADMAP is 8,180 bytes there. Windows CRLF adds 34 bytes and fails the 8,192-byte cap locally. No cap or roadmap edit.
 
 **Known limits.** Figures are tiny at whole-floor scale. Zoom in to judge contact. On a narrow phone at close zoom, centring Mara can crop the far side of the brute. Drawing trails the simulation by one tick. The authored patrol routes have separate resting ranges, so this floor does not exercise two patrols passing each other. No known unmet brief line. Movement feel awaits Gilad's verdict.
+
+**Verdict** (Gilad, 2026-12-28, after playing `1acc3d8`): "Seems OK for now, we can keep going and I'll give further notes on this when we fold the other fixes in as well". Merged to main (`1178d54`) as the base for the sight stage; his further notes are to come. His three notes on the old floor are in [PLAY-1](PLAY-1.md).
