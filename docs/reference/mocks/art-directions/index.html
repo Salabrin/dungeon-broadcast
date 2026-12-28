@@ -29,6 +29,9 @@
   .cols li { margin:4px 0; }
   .refs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin:4px 0 16px; }
   .refs figure { margin:0; }
+  .far4 { grid-template-columns:repeat(4, minmax(0,1fr)) !important; }
+  .two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin:12px 0; }
+  .two figure { margin:0; }
   .far { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin-top:14px; }
   .far figure, .today figure { margin:0; }
   .far canvas { width:auto; max-width:100%; }
@@ -41,7 +44,7 @@
   tbody th { color:var(--dim); font-weight:600; width:150px; }
   .note { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin-top:16px; }
   .pick { border-color:var(--accent); }
-  @media (max-width:820px) { .cols, .far, .today, .refs { grid-template-columns:1fr; } }
+  @media (max-width:820px) { .cols, .far, .today, .refs, .two { grid-template-columns:1fr; } .far4 { grid-template-columns:1fr !important; } }
 </style>
 </head>
 <body>
@@ -122,6 +125,36 @@
   </section>
 
   <section>
+    <span class="tag">Direction D, added after your note</span>
+    <h2>Painterly low resolution, in the manner of Sword &amp; Sworcery</h2>
+    <p>You said pixel art is fine if it is more like Sword &amp; Sworcery than the plain pixel art of B. This is what I take that to mean: big quiet painted shapes, no outlines, a few muted colours, light as soft steps and shafts, and figures that are tiny, tall and thin, read by silhouette and one warm colour. Tell me if I have the wrong idea of it.</p>
+    <canvas class="scene" data-style="haze" width="1920" height="1040"></canvas>
+    <div class="refs">
+      <figure><img src="refs/ss1.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>Superbrothers: Sword &amp; Sworcery EP. <a href="https://store.steampowered.com/app/204060">Steam store screenshot</a></figcaption></figure>
+      <figure><img src="refs/ss2.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>The same game: a figure is a few pixels wide in a large painted scene.</figcaption></figure>
+      <figure><img src="refs/ss3.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>The same game, indoors: steps, a doorway, soft lamps.</figcaption></figure>
+    </div>
+    <div class="cols">
+      <div><h3>How it was made</h3><ul>
+        <li>Its artist: "All of the environments are basically just paintings, 512&times;512 or 1024&times;512", then "a zillion entities – shrubs, tree trunks, objects, particles, twinkles" on top (<a href="https://cdm.link/inside-handheld-game-art-the-art-style-and-making-of-swords-sworcery-superbrothers-pixel-cinema/">CDM interview</a>).</li>
+        <li>"The visual style is as much an engineering decision as it is an artistic inclination", chosen so a team of three could finish it.</li>
+        <li>He describes his earlier work as "painterly colors, sparse patterning &amp; expressive stick figure characters".</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>It suits generation unusually well. A room is one small painting, which image models do well, and code then reduces it to our palette.</li>
+        <li>It sidesteps the figure problem. A figure this small has limbs one pixel wide, so code can draw the limbs itself and only the head, body and gear are pictures.</li>
+        <li>It suits the bigger rooms you asked for: small figures in a large space is the whole look.</li>
+        <li>Mood without leaning on engine lighting.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Little room to show what a figure wears or carries. Gear would read on the character sheet, not on the map.</li>
+        <li>Enemy kinds must differ by silhouette and one colour, or they blur together.</li>
+        <li>Still pixel art, so the camera must zoom in whole steps to stay sharp. That is a rule we can adopt, not a blocker.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
     <span class="tag">Direction C</span>
     <h2>Soft painted light</h2>
     <p>No outlines. Shapes are shaded smoothly, edges are found by light and dark, and the lantern glows into haze. Mood first.</p>
@@ -147,17 +180,18 @@
 
   <section>
     <h2>Far out: the whole-floor test</h2>
-    <p class="dim">The same three scenes at about a fifth of the size, as a room looks with the whole floor on screen. Ask of each: can you still tell the figure, the two enemies and the way out?</p>
-    <div class="far">
+    <p class="dim">The same scenes at about a fifth of the size, as a room looks with the whole floor on screen. Ask of each: can you still tell the figure, the two enemies and the way out?</p>
+    <div class="far far4">
       <figure><canvas data-far="ink" width="384" height="208"></canvas><figcaption>A. Inked</figcaption></figure>
       <figure><canvas data-far="pixel" width="384" height="208"></canvas><figcaption>B. Pixel (not a whole multiple, so it smears)</figcaption></figure>
       <figure><canvas data-far="paint" width="384" height="208"></canvas><figcaption>C. Painted</figcaption></figure>
+      <figure><canvas data-far="haze" width="384" height="208"></canvas><figcaption>D. Painterly low resolution (drawn at exactly this size, so it stays sharp)</figcaption></figure>
     </div>
   </section>
 
   <section>
     <h2>Can it be made with generative tools and code alone?</h2>
-    <p>You asked that whatever I recommend can be carried out to a high standard with no hand-drawing. This is my judgment of each direction against that, plus what the sprite tool's own guide says it can do. <strong>None of it is tested yet</strong>: no generator is connected to this conversation, so the proof is a small trial, described below.</p>
+    <p>You asked that whatever I recommend can be carried out to a high standard with no hand-drawing. This is my judgment of each direction against that, plus what the sprite tool's own guide says it can do. The table was written before any test; the trial results follow it.</p>
     <div class="tbl"><table>
       <thead><tr><th></th><th>A. Inked</th><th>B. Pixel</th><th>C. Painted</th></tr></thead>
       <tbody>
@@ -171,7 +205,32 @@
     </table></div>
     <p>So the constraint strengthens A and rules out C. It also changes how A should be made: generate flat-coloured parts with no reliance on the generator's own line, and let code add the outline, the palette and the light. That is where consistency comes from.</p>
     <p class="dim">From the sprite tool's guide: it makes pixel art up to 256 pixels and detailed art above that, takes up to ten of our own images as a style guide and a fixed colour list, and animates a still into 2 to 16 frames (pixel) or 2 to 24 (detailed). Whether its detailed mode holds a flat inked style across many assets is exactly what is unproven.</p>
-    <div class="note"><strong>The trial I propose before the pick is final.</strong> Generate the same six things in A and in B (Mara as parts, the slime, the goblin, the door, a crate, a wall texture), run them through the code steps above, and put them in this same room beside the sketches. If A's set matches and Mara moves well, A is confirmed. If not, B is the fallback and we solve its zoom problem instead.</div>
+    <h2 style="margin-top:28px">What the generation trial showed</h2>
+    <p>Codex generated the six assets in A and in B with its built-in image tool and processed them with one script. These are its results, placed in the same room. Total generation time was a little over three minutes.</p>
+    <div class="two">
+      <figure><img src="trial/a-lit.png" alt="Codex trial, direction A, lit"><figcaption>A from generated art. The objects and the goblin hold together as one set.</figcaption></figure>
+      <figure><img src="trial/b-lit.png" alt="Codex trial, direction B, lit"><figcaption>B from generated art. Good stills; Codex reports the coat and pack flicker when she walks.</figcaption></figure>
+    </div>
+    <p>So single objects and creatures are solved in both directions. The weak point is the one you named: the figure built from parts.</p>
+
+    <h2 style="margin-top:28px">Figures built from parts: why they come out wrong, and a frame that fixes it</h2>
+    <div class="two">
+      <figure><img src="trial/a-parts.jpg" alt="The eight parts as generated"><figcaption>What the generator returned: eight parts, each drawn on its own, each at its own scale and angle.</figcaption></figure>
+      <figure><img src="trial/a-close.png" alt="Mara assembled from those parts"><figcaption>Assembled. The head is too big for the legs, the pack is as large as the torso, and every part carries its own outline, so lines cross at the joints. Codex placed each joint with hand-tuned numbers.</figcaption></figure>
+    </div>
+    <p><strong>How games do it.</strong> Nobody draws parts separately. The standard is to draw the figure whole in one pose and cut it up: Toon Boom's guide says "The main breakdown technique shown here is to trace your model", with "a master peg which connects to all of its parts" and layer order deciding what is in front (<a href="https://docs.toonboom.com/help/harmony-22/advanced/getting-started/character-building.html">Toon Boom</a>). Then one skeleton is shared by many characters: Spine's skins "allow a skeleton's animations to be reused with different sets of attachments", through fixed named places, and can cover "characters with different proportions" (<a href="https://fr.esotericsoftware.com/spine-skins">Spine</a>). A team that built such a system settled on "a strict naming convention for all slots and attachments" (<a href="https://team-peachy.itch.io/dark-discard/devlog/909927/overcoming-challenges-in-creating-a-dynamic-2d-character-system-in-spine-unity">Team Peachy</a>).</p>
+    <p><strong>Is it possible with generated art?</strong> Yes, but only if the frame comes first and the picture is made to fit it. Tools that take one generated picture and split it already exist, and they are honest about limits: "Results vary from run to run: a character can come out clean on one try and with a misassigned limb on the next", and "Limbs that are almost fully hidden behind the body are not filled in" (<a href="https://ludo.ai/tools/sprite-to-spine">Ludo</a>). Another checks structure before it writes anything, and says plainly "A pass is a structural fact about the data, not a verdict on how the character looks" (<a href="https://rig-c.org/">rig-c</a>).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Step</th><th>What it does</th><th>Which fault it removes</th></tr></thead>
+      <tbody>
+        <tr><th>1. One frame per body type</th><td>A skeleton written once in code: bone lengths, joint positions, which part is in front. One for people, one for blobs, one for four-legged things.</td><td>Attachment points and layering stop being per-character guesses.</td></tr>
+        <tr><th>2. Generate the figure whole</th><td>One picture, side view, in a fixed pose with limbs held clear of the body, with the frame's mannequin given to the generator as the reference to draw over.</td><td>Relative sizes. Parts drawn together agree with each other.</td></tr>
+        <tr><th>3. Cut by the frame</th><td>Code cuts the picture at the frame's joints with fixed shapes, leaving a round overlap at each joint.</td><td>No hand-placed pivots. Every character is cut the same way.</td></tr>
+        <tr><th>4. Check by reassembly</th><td>Code puts the parts back in the start pose and compares with the original picture. A mismatch rejects the figure and asks for another.</td><td>Bad figures are caught by a test, not by your eye in the game.</td></tr>
+        <tr><th>5. Outline last</th><td>The line is drawn round the whole assembled figure each frame, not round each part.</td><td>No lines across elbows and knees.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="dim">What stays hard: the far arm and leg hidden behind the body in a side view. The frame has to ask for a pose that shows them, or reuse the near limb, darkened, for the far one. And direction D avoids most of this, because its limbs are drawn by code.</p>
   </section>
 
   <section>

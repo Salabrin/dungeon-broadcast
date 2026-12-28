@@ -62,3 +62,10 @@ The four objects shared one 29 s sheet in A and one 40 s sheet in B. Their indiv
 Both lose Mara against the back wall with the lamp out, especially at one fifth. The door gets very dark. The guard's ear touches the ladder. Mara walks in front of the slime and crate, temporarily hiding them. This trial has no collision rules. The lighting uses the mock's pools and bands with a small warm glow in A. The reused room dressing is sketch art. No engine integration, moving camera, sound, production performance test or director acceptance.
 
 **My verdict.** A reaches a high standard for the lit room and character design without hand-drawing. The puppet needs more convincing weight and both scales need a dark-room readability pass before I would call the whole result finished. B is coherent as a still at integer scale. I would not call its animation or distant view high-standard yet. I would take A forward for a further test. The choice stays with Gilad.
+
+### The director and the planner (2026-12-28)
+
+Gilad, on seeing both rooms: "I can live with the pixel art if it's more like Sword and Sorcery than what we see in the mocks which is more vanilla pixel art. Also note that all of these modularly built models like the player character have construction issues (layering relative sizes, attachment point, etc.). This is a recurring issue with generative building so if we want to go this route we need to figure out a framework that works for this consistently."
+
+Planner's review, by eye: objects and creatures hold together as one set in both directions. Mara in A shows the fault he names: the eight parts were drawn separately, so the head is too large for the legs, the pack is as large as the torso, each part carries its own outline so lines cross the joints, and every joint in `mara.js` is a hand-tuned number. No direction is chosen. The follow-up is [ART.0b](../ART.0b/NOTE.md).
+

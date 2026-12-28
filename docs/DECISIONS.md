@@ -33,6 +33,7 @@ One line each, newest first within a section. "Decided" came from Gilad in his o
 
 ## Assumed, waiting for Gilad
 
+- 2026-12-28 (art face lift, his words in [ART.0](stages/ART.0/NOTE.md)): all art is made with generative tools and code, no hand-drawing; pixel art is acceptable only in the manner of Sword & Sworcery, not plain pixel art; figures built from parts need one construction frame that works every time before that route is taken. No direction is chosen yet.
 - 2026-12-28 ([ART.0](stages/ART.0/NOTE.md) only) — Compare the same timed walk in both rooms, mirror the return and reuse generated frame sections where the pixel poses drift. No game art direction chosen.
 
 - 2026-12-28 (planner's reading of the play notes, told to Gilad): notes 1 to 4 are one rework of how space is modelled, proposed as one model with cards before any stage; the player's screen and the art face lift are two separate planning conversations.

@@ -255,3 +255,61 @@ function renderPixel(canvas, lightOn) {
 
 const RENDER = { ink: renderInk, pixel: renderPixel, paint: renderPaint };
 if (typeof module !== 'undefined') module.exports = { RENDER, W, H };
+
+// D: painterly low resolution. Big quiet shapes, no outlines, tiny tall figures, light as soft steps.
+function renderHaze(canvas, lightOn) {
+  const lw = 384, lh = 208, low = layer(lw, lh), c = low.getContext('2d');
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  // rock and the room's back wall, in broad vertical steps of colour
+  R(0, 0, lw, lh, '#0e1118');
+  const wallSteps = ['#27303a', '#2a3440', '#2d3845', '#2f3b48', '#2d3845', '#2a3440'];
+  for (let i = 0; i < 6; i++) R(24, 20 + i * 27, 336, 27, wallSteps[i]);
+  // large masonry blocks, barely there
+  for (let row = 0; row < 9; row++) for (let col = 0; col < 12; col++) {
+    const r = jit(col, row, 9); if (r < 0.12) continue;
+    R(24 + col * 28 + (row % 2) * 14, 20 + row * 18, 27, 17, r > 0.34 ? 'rgba(10,14,22,0.13)' : 'rgba(150,170,190,0.02)');
+  }
+  R(0, 0, 24, lh, '#0e1118'); R(360, 0, 24, lh, '#0e1118'); R(0, 0, lw, 20, '#0e1118');
+  // arches in the back wall, a far doorway, a banner
+  for (const x of [124, 248]) { R(x, 96, 34, 86, '#1e2630'); R(x + 3, 92, 28, 4, '#1e2630'); R(x + 7, 89, 20, 3, '#1e2630'); }
+  R(70, 52, 9, 30, '#5a2f3a'); R(70, 82, 3, 4, '#5a2f3a'); R(76, 82, 3, 4, '#5a2f3a'); R(73, 60, 3, 3, '#b08a4a');
+  // grate, with a shaft of cold light
+  R(322, 40, 16, 14, lightOn ? '#151b24' : '#9fb4c8'); for (let i = 0; i < 3; i++) R(325 + i * 5, 40, 1, 14, '#0e1118');
+  if (!lightOn) for (let i = 0; i < 128; i++) R(322 - i * 0.62, 54 + i, 16 + i * 0.36, 1, 'rgba(160,185,210,0.085)');
+  // floor, ladder, door, post
+  R(0, 182, lw, 6, '#46505a'); R(0, 188, lw, 20, '#11151c'); R(24, 182, 336, 1, '#66727c');
+  R(306, 8, 14, 12, '#06080c'); R(308, 8, 1, 174, '#5a4630'); R(317, 8, 1, 174, '#5a4630'); for (let y = 14; y < 182; y += 7) R(308, y, 10, 1, '#5a4630');
+  R(14, 146, 10, 36, '#06080c'); R(24, 148, 6, 34, '#4a3524'); R(24, 160, 6, 1, '#2a2f38');
+  R(176, 20, 4, 162, '#33291f');
+  // chest, crates, barrel: plain dark shapes with one lit edge
+  R(44, 174, 13, 8, '#4a3524'); R(44, 174, 13, 1, '#6a5038'); R(50, 177, 2, 2, '#b08a4a');
+  R(206, 166, 16, 16, '#4a3a28'); R(206, 166, 16, 1, '#6a5438'); R(222, 171, 11, 11, '#43341f'); R(222, 171, 11, 1, '#5a4830'); R(210, 157, 9, 9, '#43341f'); R(210, 157, 9, 1, '#6a5438');
+  R(238, 170, 9, 12, '#3f3022'); R(238, 173, 9, 1, '#2a2f38'); R(238, 170, 9, 1, '#5a4830');
+  // light: soft steps round the lantern
+  if (lightOn) for (const [r, a] of [[112, 0.04], [92, 0.045], [74, 0.05], [58, 0.05], [44, 0.055], [31, 0.06], [20, 0.07], [10, 0.09]]) {
+    c.save(); c.beginPath(); c.rect(24, 20, 336, 168); c.clip(); c.fillStyle = `rgba(255,214,150,${a})`; c.beginPath(); c.ellipse(102, 80, r * 1.15, r * 1.05, 0, 0, 7); c.fill(); c.restore();
+  }
+  R(102, 20, 1, 48, '#3a4048'); R(100, 68, 5, 6, lightOn ? '#ffe2a0' : '#3a4048'); if (lightOn) R(101, 69, 3, 4, '#fff6d8');
+  // slime: a low mound with two dark eyes and one light pixel
+  R(150, 176, 14, 6, '#3f9c8e'); R(152, 174, 10, 2, '#3f9c8e'); R(154, 173, 6, 1, '#3f9c8e'); R(153, 175, 2, 1, '#8fd8c8'); R(155, 178, 1, 2, '#0e1c1c'); R(159, 178, 1, 2, '#0e1c1c');
+  // goblin guard: hunched, long ears, spear, two bright eyes
+  R(276, 150, 1, 32, '#8c8672'); R(275, 148, 3, 2, '#aab0b8');
+  R(280, 174, 1, 8, '#3c4a2a'); R(284, 174, 1, 8, '#3c4a2a'); R(279, 164, 7, 10, '#4a2c34'); R(278, 158, 8, 6, '#55693a'); R(286, 157, 3, 2, '#55693a'); R(276, 159, 2, 1, '#55693a');
+  R(279, 160, 1, 1, '#ffe066'); R(282, 160, 1, 1, '#ffe066');
+  // Mara: tall and thin, read by silhouette and one warm colour
+  R(92, 156, 1, 26, '#9a8050'); R(91, 154, 3, 2, '#c8d4dc');
+  R(84, 168, 1, 14, '#232a3c'); R(87, 168, 1, 14, '#232a3c'); R(83, 181, 2, 1, '#1a1614'); R(87, 181, 2, 1, '#1a1614');
+  R(83, 156, 6, 12, '#a2583a'); R(80, 157, 3, 8, '#5c6840'); R(80, 155, 3, 2, '#a89060'); R(88, 160, 4, 1, '#a2583a');
+  R(84, 150, 4, 5, '#d8a880'); R(83, 149, 5, 2, '#2e201c'); R(82, 150, 2, 4, '#2e201c'); R(84, 155, 4, 1, '#b8742e');
+  // dark falls off toward the unlit side, and a vignette
+  const g = c.createLinearGradient(lightOn ? 150 : 250, 0, lightOn ? 384 : 0, 0); g.addColorStop(0, 'rgba(8,10,18,0)'); g.addColorStop(1, 'rgba(8,10,18,0.5)');
+  c.fillStyle = g; c.fillRect(0, 0, lw, lh);
+  R(279, 160, 1, 1, '#ffe066'); R(282, 160, 1, 1, '#ffe066');
+  // snap the soft blends to a few steps so it stays pixel art
+  const img = c.getImageData(0, 0, lw, lh), px = img.data;
+  for (let i = 0; i < px.length; i += 4) { px[i] = Math.round(px[i] / 7) * 7; px[i + 1] = Math.round(px[i + 1] / 7) * 7; px[i + 2] = Math.round(px[i + 2] / 7) * 7; }
+  c.putImageData(img, 0, 0);
+  const ctx = canvas.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(low, 0, 0, lw, lh, 0, 0, canvas.width, canvas.height);
+}
+RENDER.haze = renderHaze;
