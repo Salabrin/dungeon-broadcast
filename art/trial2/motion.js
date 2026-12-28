@@ -19,7 +19,7 @@ function animate(seconds) {
   const direction=seconds<6?1:-1;
   const stride=216, amplitude=stride/4;
   const breathe=Math.sin(tau*seconds/2);
-  const dy=walk?-7+4*Math.cos(tau*2*cycle):-4+4*breathe;
+  const dy=walk?-14+3*Math.cos(tau*2*cycle):-11+3*breathe;
   const p=bindPose();
   const [x,y]=frame.joint.hip, sy=frame.joint.shoulder[1]+dy;
   p.body[1]+=dy;
@@ -34,12 +34,12 @@ function animate(seconds) {
     p[rear?'rearFoot':'foot']=[fx,fy,0.22*Math.sin(tau*swing)];
   }
   const drive=walk?Math.cos(tau*cycle):1;
-  const hx=x+134-9*drive, hy=221+dy+(walk?5*Math.sin(tau*cycle):0);
+  const hx=x+132-8*drive, hy=walk?211+5*Math.sin(tau*cycle):221;
   reach(p,'sleeve','glove',x,sy,hx,hy,1);
   const tilt=walk?0.058*Math.sin(tau*cycle):0;
   const offset=frame.joint.hand[1]-frame.joint.tip[1];
   p.pole=[hx+offset*Math.sin(tilt),hy-offset*Math.cos(tilt),tilt];
-  reach(p,'rearSleeve','rearGlove',x,sy,x-63+42*drive,sy+125-12*Math.abs(drive),1);
+  reach(p,'rearSleeve','rearGlove',x,sy,x-68+38*drive,sy+121-12*Math.abs(drive),1);
   return {p,direction,walk,offset:(u-0.5)*direction*3*stride};
 }
 

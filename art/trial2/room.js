@@ -26,15 +26,17 @@ function paintHall(img,on) {
 
 // Dilate only the assembled alpha. No source part receives a stroke.
 function ink(c,raw,atlas,p) {
-  raw.clearRect(0,0,512,512);
+  raw.clearRect(0,0,512,544);
+  raw.save(); raw.translate(0,32);
   assemble(raw,atlas,p);
-  c.clearRect(0,0,512,512);
+  raw.restore();
+  c.clearRect(0,0,512,544);
   for(let i=0;i<16;i++) {
     const a=i*tau/16;
     c.drawImage(raw.canvas,Math.round(6*Math.cos(a)),Math.round(6*Math.sin(a)));
   }
   c.globalCompositeOperation='source-in';
-  c.fillStyle='#141522'; c.fillRect(0,0,512,512);
+  c.fillStyle='#141522'; c.fillRect(0,0,512,544);
   c.globalCompositeOperation='source-over';
   c.drawImage(raw.canvas,0,0);
 }
@@ -56,7 +58,7 @@ async function start() {
   });
   const a=$('#a').getContext('2d'), d=$('#d').getContext('2d');
   const sets=[paintHall(images.hall,false),paintHall(images.hall,true)];
-  const raw=layer(512,512), sprite=layer(512,512);
+  const raw=layer(512,544), sprite=layer(512,544);
   const slider=$('input');
   let time=0, on=true, playing=true, bind=false, prev=performance.now();
   function render() {
@@ -69,7 +71,7 @@ async function start() {
       ink(sprite,raw,images[id],p);
       a.save();
       a.translate(x,395); a.scale(direction*0.274,0.274);
-      a.drawImage(sprite.canvas,-226,-462);
+      a.drawImage(sprite.canvas,-226,-494);
       a.restore();
       d.save(); d.translate(Math.round(x*0.4),158); d.scale(direction,1);
       tiny(d,images[id+'-small'],p);
@@ -82,7 +84,7 @@ async function start() {
       if(!bind) {
         card.translate(256,0); card.scale(direction,1); card.translate(-226,0);
       }
-      card.drawImage(sprite.canvas,0,0);
+      card.drawImage(sprite.canvas,0,-32);
       card.restore();
     });
     if(!on) {

@@ -52,8 +52,10 @@ function mini(source,atlas) {
   // Compress values on the tiny figures so metal and wood stand out
   // against both the mist and lamp. Preserve bright highlights.
   return reduce(c,(x,y,r,g,b)=>{
-    const peak=Math.max(r,g,b), k=peak>181?1.12:0.68;
-    return [r*k,g*k,b*k];
+    const peak=Math.max(r,g,b), mean=(r+g+b)/3;
+    const k=peak>181?1.12:0.74;
+    if(x>=12 && y<5) return [r*1.35,g*1.35,b*1.35];
+    return [r,g,b].map(v=>v*k+(v-mean)*0.65);
   });
 }
 function jelly(image) {
