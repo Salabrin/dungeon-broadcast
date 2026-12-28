@@ -58,3 +58,17 @@ The planner's scripts and the full write-up are in the project files under `rese
 ## What it touches
 
 Nearly all of `src/sim` that holds a place: `positions.ts`, `living.ts`, `game.ts`, `sight.ts`, the automated players, the save, and most of the 570 tests, which speak in steps. It should be staged so that each stage ends in something he can play, and it starts from a mock, not from a brief.
+
+## The mock (2026-12-28)
+
+An operable sketch of the model: https://claude.ai/artifact/54avu6ibcNSUHtHoXffZpb (source in [mocks/space](mocks/space/index.html), one page, no libraries). It is a sketch to choose from, not a specification.
+
+- **Rooms**: today's size (twelve rooms of 12 steps by one storey) against a bigger layout (a great hall 46 steps wide and three storeys tall with a balcony, a dais, a high gallery, four groups and a bat; a store room two storeys tall; a stair tower; a cellar and cells below). Both are drawn at one scale.
+- **Movement**: "Today" redraws ten times a second, puts a group on one spot and crosses a doorway at 2.3 times walking speed, as the trace found; "Free" moves every frame, gives each body a width and each member of a group its own place.
+- **Passing**: nobody passes; friends pass and foes block (those coming for her keep in file); everybody passes. In every free mode nobody comes to rest on another body.
+- **Her sight**: by room (today); all round; a cone of 120 degrees with a short all-round reach of 3 steps. Range is a slider (14 steps to start). Rays stop at walls, floors, platforms and shut doors. Seen now is lit, seen before is dim with a dashed mark where an enemy was last seen, never seen is dark.
+- **Enemies** see by the same rule with their own cone and range; an eye fills, then they come for her and queue.
+
+Invented for the mock and decided by nobody: every number above, Mara's speed (2.7 steps a second, as today), the body widths, and a stand-in for a fight (three seconds of contact and the enemy goes down), which exists only so the sketch can be explored.
+
+Checked by pressing through it with a script (`t2.cjs`, `t4.cjs` beside the page): in "Free" her drawn place changes on every frame (301 of 301 at 1x, 0.045 steps at most) against 50 of 301 frames and jumps of up to 0.62 steps in "Today"; over a walk through the whole building under each passing rule no two standing bodies overlap except for three frames under "everybody passes"; no console errors.
