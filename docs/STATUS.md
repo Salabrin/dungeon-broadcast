@@ -29,13 +29,13 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 
 ## Next
 
-- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is built on `stage/p1.19-proving-floor` and [reviewed](stages/P1.19/REVIEW.md); not played, not accepted. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
+- Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. [P1.19](stages/P1.19/NOTE.md) (the proving floor: walking and bodies) is built on `stage/p1.19-proving-floor` and [reviewed](stages/P1.19/REVIEW.md); not accepted. He plays it on its own link, https://claude.ai/artifact/HxUQiDPYhjSbFUQgkCSAj2 (footer `1acc3d8 (2026-12-28 08:20 UTC)`, slug `89510466-3a73-44a1-bb0d-45addd0c3b81`): press Proving floor. After it: sight, fights, the rest of the game on the new floor, then a generator of areas.
 - Art face lift: he picked the inked look with frame-built figures ([trials](stages/ART.0b/NOTE.md)); [ART.1](stages/ART.1/NOTE.md) is briefed and held until he has played P1.19. The player's screen has its own planning conversation.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- Where he plays P1.19 while UI.1 holds the play link (a card), then his verdict on it.
+- His verdict on P1.19 after playing.
 - Which other kinds of area he pictures beyond barracks, clan halls and boss rooms.
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
