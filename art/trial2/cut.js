@@ -1,0 +1,96 @@
+// Browser-side build only. Every source uses the same absolute registration.
+function surface(w,h) {
+  const canvas=document.createElement('canvas');
+  canvas.width=w; canvas.height=h;
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  c.imageSmoothingQuality='high';
+  return c;
+}
+const pixels=c=>c.getImageData(0,0,c.canvas.width,c.canvas.height);
+function isolate(image,w,h) {
+  const c=surface(w,h);
+  c.drawImage(image,0,0,w,h);
+  const p=pixels(c), d=p.data;
+  for(let i=0;i<d.length;i+=4) {
+    // White paper. Keep the light yellow of the slime eyes.
+    if(Math.min(d[i],d[i+1],d[i+2])>205 && Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<28)
+      d.fill(0,i,i+4);
+  }
+  c.putImageData(p,0,0);
+  return c;
+}
+
+const byName=Object.fromEntries(bones.map(b=>[b.name,b]));
+function inCapsule(b,x,y) {
+  const dx=b.u-b.x, dy=b.v-b.y;
+  const t=Math.min(1,Math.max(0,((x-b.x)*dx+(y-b.y)*dy)/(b.length**2||1)));
+  return (x-b.x-t*dx)**2+(y-b.y-t*dy)**2<=b.radius**2;
+}
+
+// Decide visible ownership before duplicating circular caps. Keep the fist
+// with the forearm and split the pole above and below it.
+function region(x,y) {
+  const {hand,neck,hip,shoulder}=frame.joint;
+  if(x>hand[0]-34 && (y<hand[1]-24 || y>hand[1]+21)
+      && (y<100 || x>hand[0]-14)) return 'pole';
+  if(y<neck[1] && x<hand[0]-34) return 'head';
+  const rear=x<hip[0];
+  if(y>hip[1]+17) {
+    const [kx,ky]=rear?frame.joint.backKnee:frame.joint.knee;
+    if(y>=frame.joint.ankle[1]-5) return rear?'rearFoot':'foot';
+    if(y-ky+(x-kx)*(rear?-1:1)*0.52>=0) return rear?'rearBoot':'boot';
+    return rear?'rearLeg':'leg';
+  }
+  if(x>=shoulder[0]-63 && x<=shoulder[0]+40) return 'body';
+  const [ex,ey]=rear?frame.joint.backElbow:frame.joint.elbow;
+  return (x-ex)*(rear?-1:1)+(y-ey)*0.4>0 ? (rear?'rearGlove':'glove') : (rear?'rearSleeve':'sleeve');
+}
+
+function cut(source) {
+  const s=frame.side, input=new Uint32Array(pixels(source).data.buffer);
+  const cells=Object.fromEntries(bones.map(b=>[b.name,new Uint32Array(s*s)]));
+  // Each joint's child gives the cap radius. The cropped arms continue
+  // underneath the torso using the nearest exposed cross-section.
+  const links={head:'body',boot:'leg',rearBoot:'rearLeg',foot:'boot',
+    rearFoot:'rearBoot',glove:'sleeve',rearGlove:'rearSleeve',leg:'body',rearLeg:'body',
+    sleeve:'body',rearSleeve:'body'};
+  for(let i=0;i<input.length;i++) {
+    if(!input[i]) continue;
+    const x=i%s, y=Math.floor(i/s), id=region(x,y);
+    if(!inCapsule(byName[id],x,y)) continue;
+    cells[id][i]=input[i];
+    for(const [child,parent] of Object.entries(links)) {
+      if(id!==parent && id!==child) continue;
+      const b=byName[child];
+      if((x-b.x)**2+(y-b.y)**2<=b.overlap**2)
+        cells[id===parent?child:parent][i]=input[i];
+    }
+  }
+  for(const id of ['sleeve','rearSleeve']) {
+    const b=byName[id], dir=Math.sign(b.u-b.x);
+    const reach=dir>0?41:64;
+    for(let t=-15;t<reach;t++) for(let d=-15;d<=15;d++) {
+      if(t<0 && d*d+t*t>225) continue;
+      const at=r=>Math.round(b.y+r*(b.v-b.y)/Math.abs(b.u-b.x)+d)*s+b.x+r*dir;
+      if(cells.body[at(t)]) cells[id][at(t)]=input[at(reach+3)] || input[at(t)];
+    }
+  }
+  const atlas=surface(4*s,Math.ceil(bones.length/4)*s);
+  bones.forEach(({name},i)=>{
+    if(!cells[name].some(Boolean)) throw Error('Empty '+name);
+    atlas.putImageData(new ImageData(new Uint8ClampedArray(cells[name].buffer),s),i%4*s,Math.floor(i/4)*s);
+  });
+  return atlas;
+}
+
+function difference(source,atlas,pose) {
+  const c=surface(frame.side,frame.side);
+  assemble(c,atlas.canvas,pose);
+  const a=new Uint32Array(pixels(source).data.buffer), b=new Uint32Array(pixels(c).data.buffer);
+  let changed=0, union=0;
+  for(let i=0;i<a.length;i++) {
+    if(a[i]||b[i]) union++;
+    if(a[i]!==b[i]) changed++;
+  }
+  return {changed,union,rate:changed/union};
+}

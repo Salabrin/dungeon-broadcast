@@ -12,15 +12,17 @@ const frame = {
   bones:[
     ['rearSleeve','shoulder','backElbow',41,20,36],
     ['rearGlove','backElbow','backHand',35,16,28],
+    ['rearFoot','backAnkle','backAnkle',51,14,0],
     ['rearBoot','backKnee','backAnkle',51,18,38],
     ['rearLeg','hip','backKnee',44,23,46],
+    ['foot','ankle','ankle',51,14,0],
     ['boot','knee','ankle',51,18,38],
     ['leg','hip','knee',44,23,46],
-    ['body','neck','hip',67,16,76],
-    ['head','neck','crown',66,16,74],
     ['pole','tip','butt',34,0,10],
     ['sleeve','shoulder','elbow',41,20,36],
-    ['glove','elbow','hand',35,16,28]
+    ['glove','elbow','hand',35,16,28],
+    ['body','neck','hip',67,16,76],
+    ['head','neck','crown',66,16,74]
   ]
 };
 const bones = frame.bones.map(([name,start,end,radius,overlap,width])=>{
@@ -36,7 +38,10 @@ function drawDummy(c) {
     c.beginPath(); c.moveTo(x,y); c.lineTo(u,v);
     c.lineCap='round'; c.lineWidth=w; c.strokeStyle=color; c.stroke();
   }
-  for(const {name,x,y,u,v,width:w} of bones) {
+  // Keep the guide's pouch visible in front of the rear arm.
+  const order=['rearSleeve','rearGlove','rearBoot','rearLeg','boot','leg','body','head','pole','sleeve','glove'];
+  for(const {name,x,y,u,v,width:w} of order.map(id=>bones.find(b=>b.name===id))) {
+    if(!w) continue; // boot already draws its foot
     const color=name.startsWith('rear')?'#657482':'#94a4ae';
     if(name==='head') {
       line(x,84,x,92,w,color);
@@ -53,4 +58,19 @@ function drawDummy(c) {
       if(name==='pole') line(x,y,x,y+13,21,color);
     }
   }
+}
+
+// Atlas cells are in paint order. Both the check and the player use this blit.
+function assemble(c, atlas, pose) {
+  const s=frame.side;
+  bones.forEach(({name,x,y},i)=>{
+    const [u,v,a]=pose[name];
+    c.save();
+    c.translate(u,v); c.rotate(a);
+    c.drawImage(atlas,i%4*s,Math.floor(i/4)*s,s,s,-x,-y,s,s);
+    c.restore();
+  });
+}
+function bindPose() {
+  return Object.fromEntries(bones.map(b=>[b.name,[b.x,b.y,0]]));
 }
