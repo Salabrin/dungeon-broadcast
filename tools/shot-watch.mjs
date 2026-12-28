@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames} from './capture.mjs';
+import {capture,showStrip,frames} from './capture.mjs';
 const {createGame,grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 // Count actual level-plate ink columns in a room on the composited screenshot.
@@ -53,15 +53,15 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
   const known=()=>p.evaluate(()=>window.__game.state().rooms.filter(r=>r.knowledge!=='unknown').map(r=>r.id));
   const key=async k=>{await p.keyboard.press(k);await frames(p);};
   const click=async s=>{await p.click(s);await frames(p);};
-  const buttons=()=>p.$$eval('.app>header button:not([hidden])',buttons=>buttons.map(b=>{
+  const buttons=()=>p.$$eval(':is(#session,#side,#strip) button:not([hidden])',buttons=>buttons.map(b=>{
     const r=b.getBoundingClientRect();
-    const target=b.matches('#camp-button:disabled')?b.closest('#camp-control'):b;
-    if(r.left<0||r.right>innerWidth||r.bottom>innerHeight||!target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+    if(r.left<0||r.right>innerWidth||r.bottom>innerHeight||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
       throw Error('Unreachable '+b.outerHTML);
     return b.id||b.dataset.speed;
   }));
+  await showStrip(p);
   await switches(true,false);
-  assert.deepEqual(await p.$$eval('.app>header #dev + .watch button',els=>els.map(b=>b.title)),
+  assert.deepEqual(await p.$$eval('#strip #dev + .watch button',els=>els.map(b=>b.title)),
     ['Fog (F)','Free camera (V)','Whole floor (Home)']);
   summary.buttons=await buttons();
   await snap('01-normal');
@@ -126,7 +126,7 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
   await p.close();
 
   // Two single-member patrols in the generated floor, after both have landed.
-  p=await open(createGame(13));
+  p=await open(createGame(13));await showStrip(p);
   await click('#free');await click('#fog');await click('#whole');
   await p.evaluate(()=>window.__game.advance(143));
   const zoomIn=async id=>{
@@ -151,7 +151,7 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
     await p.keyboard.down(k);await wait(ms);await p.keyboard.up(k);await frames(p);
   }
   for(const free of [true,false]){
-    p=await open(createGame(13));
+    p=await open(createGame(13));await showStrip(p);
     await click('#fog');
     if(free)await click('#free');
     await zoomIn(0);
@@ -164,7 +164,7 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
     await wait(250);assert.deepEqual(await camera(),offset,'stopped on release');
     const map=await (await p.$('#map canvas')).boundingBox();
     // Step 11 lies inside the normal follow bounds. Step 10 is clamped at the left edge.
-    await p.mouse.click(map.x+offset.x+140.75*offset.z,map.y+offset.y-30);
+    await p.mouse.click(map.x+offset.x+140.75*offset.z,map.y+offset.y+32*offset.z);
     await frames(p);
     assert.deepEqual(await p.evaluate(()=>{const a=window.__game.state().act;return [a.type,a.targetStep];}),['walk',11]);
     await click('[data-speed="1"]');await wait(2050);await click('[data-speed="0"]');
@@ -216,7 +216,7 @@ await capture('p118-watch',19,{v:18,state:createGame(1)},async({open,folder,summ
 
   const equipped=createGame(13);
   assert.equal(issue(equipped,{type:'pickUp',item:grant(equipped,'pickaxe').id}),null);
-  p=await open(equipped);await p.setViewport({width:390,height:844});await wait(400);
+  p=await open(equipped);await showStrip(p);await p.setViewport({width:390,height:844});await wait(400);
   assert.deepEqual(await buttons(),[...summary.buttons.slice(0,5),'pickaxe',...summary.buttons.slice(5)]);
   await snap('12-phone-pick');await p.close();
 });

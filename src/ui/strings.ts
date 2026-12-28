@@ -220,6 +220,7 @@ export const shellText = {
   pause: 'Pause', normal: '1×', double: '2×', fast: '4×', find: 'Follow Mara', fresh: 'New floor',
   won: 'Floor 1 cleared',
 };
+export const timedActivity=(name:string,seconds:number)=>name+' · '+seconds+'\u00a0s';
 export const seedLabel = (seed:number) => 'Seed '+seed;
 export function winText(state: GameState): string {
   const s = state.stats;

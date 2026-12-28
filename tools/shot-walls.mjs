@@ -136,22 +136,22 @@ export async function inspectWalls({open,folder,summary}) {
   Object.assign(hunter,{at:to,home:to,behaviour:'hunt',hunting:true,trail:from,due:attacked.time});
   observe(attacked);
   const alert=await open(attacked);await wait(400);await step(alert,7);
-  const warning='#breaches button';
+  const warning='.breach .show';
   await alert.waitForSelector(warning);
   await alert.click(warning);await wait(200);
-  assert.match(await alert.$eval(warning,b=>b.textContent),/Barricade under attack/);
+  assert.match(await alert.$eval('.breach span',b=>b.textContent),/Barricade under attack/);
   assert.match(await alert.$eval('#log',e=>e.textContent),/under attack/);
   await snap(alert,'22-attack-on-camera');
   const map=await (await alert.$('#map canvas')).boundingBox();
   for(let i=0;i<4;i++){
-    await alert.mouse.move(map.x+map.width*.88,map.y+60);await alert.mouse.down();
-    await alert.mouse.move(map.x+map.width*.1,map.y+60,{steps:8});await alert.mouse.up();
+    await alert.mouse.move(map.x+map.width*.88,map.y+map.height*.45);await alert.mouse.down();
+    await alert.mouse.move(map.x+map.width*.1,map.y+map.height*.45,{steps:8});await alert.mouse.up();
   }
   const off=await (await alert.$(sel)).boundingBox();
   assert.ok(off.x+off.width<map.x || off.x>map.x+map.width);
   await snap(alert,'23-attack-off-camera');
-  await alert.click('#openPack');await alert.waitForSelector('#inventory[open] #breaches button');
-  await alert.click('#inventory #breaches button');await alert.waitForSelector('#inventory:not([open])');
+  await alert.click('#openPack');await alert.waitForSelector('#inventory[open] .breach .show');
+  await alert.click('#inventory .breach .show');await alert.waitForSelector('#inventory:not([open])');
   await alert.waitForFunction(sel=>{
     const mark=document.querySelector(sel).getBoundingClientRect(), map=document.querySelector('#map').getBoundingClientRect();
     return Math.abs(mark.x+mark.width/2-map.x-map.width/2)<3;
@@ -162,7 +162,7 @@ export async function inspectWalls({open,folder,summary}) {
   await alert.reload({waitUntil:'domcontentloaded'});
   await alert.waitForSelector(warning);
   await step(alert,14);
-  assert.equal(await alert.$('#breaches:not([hidden])'),null);
+  assert.equal(await alert.$('.breach:not([hidden])'),null);
   assert.match(await alert.$eval('#log',e=>e.textContent),/breaks/);
   await snap(alert,'25-breached');
   await alert.close();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {tsImport} from 'tsx/esm/api';
-import {capture,frames} from './capture.mjs';
+import {capture,showStrip,frames} from './capture.mjs';
 const {createGame}=await tsImport('../src/sim/index.ts',import.meta.url);
 const {generate}=await tsImport('../src/sim/floorgen.ts',import.meta.url);
 const {defaults}=await tsImport('../src/sim/floorData.ts',import.meta.url);
@@ -90,7 +90,7 @@ await capture('p19-workbench',19,{v:15,state:createGame(1)},async({open,folder,s
       assert.deepEqual(rows.map(r=>r[0]),columns(a));
       assert.deepEqual(rows.map(r=>r[1]),columns(b));
     }
-    if(keyboard)await key('Backquote');else await click('#dev');
+    await showStrip(page);await click('#dev');
     await page.waitForSelector(room(0));await ready();
     const problems=async n=>{
       const label=n+(n===1?' problem':' problems');
@@ -375,7 +375,7 @@ await capture('p19-workbench',19,{v:15,state:createGame(1)},async({open,folder,s
     // cannot save a frame of normal play before the old-version check.
     await page.$eval('.wb-leave',leave=>leave.addEventListener('click',
       ()=>window.__game.setSpeed(0),{once:true}));
-    await click('.wb-leave');
+    await showStrip(page);await click('.wb-leave');
     assert.equal(await save(),raw);
     assert.doesNotMatch(await text('#build'),/tuned/);
     await selection(0,'start room · 1 of 1');assert.equal(await text('#editing'),'Deep study');

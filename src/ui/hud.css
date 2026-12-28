@@ -31,7 +31,7 @@ button{font-family:inherit;color:inherit;font-size:13px}
 #who strong{color:var(--text);margin-right:4px}
 #power{color:var(--accent)}
 #activity{grid-area:activity;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:32px}
-#doing{font-size:18px;font-weight:600;line-height:1.15}
+#doing{text-wrap:balance;font-size:18px;font-weight:600;line-height:1.15}
 #tired,#doing.danger{color:var(--bad)}
 #aiming{color:var(--accent)}
 #bars{grid-area:bars;display:grid;gap:4px}
@@ -43,7 +43,7 @@ button{font-family:inherit;color:inherit;font-size:13px}
 #actions,#carry,#tools{display:flex;align-items:center;gap:5px}
 #carry{grid-area:carry;min-width:0;font-size:13px}
 #supplies{white-space:nowrap}
-#tools{min-width:0;overflow:auto}
+#tools{min-width:0;flex-wrap:wrap;max-height:22vh;overflow:auto}
 #tools>*{flex:none;white-space:nowrap;padding-inline:6px}
 #actions{grid-area:actions}
 #build{right:var(--gap);bottom:var(--strip);font-size:11px;color:var(--mute);background:var(--ground);padding:0 4px;pointer-events:none}
@@ -186,7 +186,7 @@ h3{margin:6px 0 0;font-size:12px;font-weight:500;letter-spacing:.08em;text-trans
   #who{display:none}
   #actions{flex-direction:column;align-items:stretch}
   #actions button,#stop{padding-inline:6px}
-  #doing{font-size:16px}
+  #doing{font-size:15px}
   #mark{min-height:40px;min-width:40px;padding:0 3px}
   #strip{padding-left:46px;gap:3px}
   .testing,#dev-tools{gap:3px;flex-wrap:wrap}

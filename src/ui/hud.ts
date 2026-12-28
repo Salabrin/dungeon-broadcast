@@ -2,7 +2,7 @@ import {catalogOf} from '../sim/catalog';
 import {check, obstacleAt, perception, exhausted, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit,
   toolsInPack, usablePickaxe, searchPrice, RULES, xpNeed, type GameEvent, type GameState} from '../sim';
 import {drawParts2d, heroParts} from '../view/looks';
-import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, shellText, exhaustedHelp} from './strings';
+import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, shellText, exhaustedHelp, timedActivity} from './strings';
 import {alertLine} from './mapEdges';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
@@ -10,7 +10,7 @@ const clock = (t: number): string => Math.floor(t / 60) + ':' + String(Math.floo
 
 function activity(s:GameState) {
   const a=s.act;
-  const timed=(name:string,left:number)=>name+' · '+Math.ceil(Math.max(0,left-1e-8))+' s';
+  const timed=(name:string,left:number)=>timedActivity(name,Math.ceil(Math.max(0,left-1e-8)));
   if(s.swing) return timed(s.swing.method==='open'?ui.openingDoor:ui.closingDoor,s.swing.end-s.time);
   switch(a.type) {
     case 'work': return timed(walls.working(a.order.method,obstacleAt(s,a.order.from,a.order.to)!=='rubble'),a.duration-a.t);
@@ -34,6 +34,7 @@ export function createHud(host:{state():GameState}) {
   $('floor-chip').onclick=$('menu').onclick=()=>{menu.showModal();$('log').scrollTop=0;};
   $('sheet').onclick=()=>($('sheet-window') as HTMLDialogElement).showModal();
   $('portrait-pack').title=ui.portrait+' · '+ui.pack;
+  $('portrait-pack').setAttribute('aria-label',$('portrait-pack').title);
   $('portrait-pack').onclick=()=>$('openPack').click();
   $('tired').title=exhaustedHelp;
   let gearKey='',toolKey='',statsKey='';
@@ -72,6 +73,7 @@ export function createHud(host:{state():GameState}) {
       toolKey=next;
       const pick=$('pickaxe'),usable=usablePickaxe(s);
       $('tools').replaceChildren(pick);
+      // The simulation chooses the active pick. Spares are readouts only.
       for(const t of tools){
         const node=t===usable?pick:document.createElement('span');
         node.textContent=shortName(t.def,s.catalog)+' · '+t.usesLeft;

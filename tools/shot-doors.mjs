@@ -93,10 +93,10 @@ await capture('p16-doors',19,{v:12,roomFix:1,state:createGame(7)},async({open,fo
   const attacked=await open(s),sel=edgeSelector(a.id,b.id);
   await frameEdge(attacked,a.id,b.id,1.55);
   await attacked.click(sel);await frames(attacked);await attacked.click(choice('Close'));
-  await advance(attacked,2.6);await attacked.click('#breaches button');await frames(attacked);
+  await advance(attacked,2.6);await attacked.click('.breach .show');await frames(attacked);
   for(const [i,dt] of [1,3,4].entries()){
     await advance(attacked,dt);await snap(attacked,'splinters-'+(i+1));
-    assert.equal(await attacked.$eval('#breaches strong',n=>n.textContent),'Door under attack');
+    assert.equal(await attacked.$eval('.breach span',n=>n.textContent.split(' — ')[0]),'Door under attack');
   }
   await advance(attacked,2);assert.equal(await attacked.evaluate(({a,b})=>window.__game.state().edges.find(x=>x.a===a && x.b===b).door.state,e),'broken');
   await snap(attacked,'hound-through');await attacked.close();
@@ -105,7 +105,7 @@ await capture('p16-doors',19,{v:12,roomFix:1,state:createGame(7)},async({open,fo
     if(job==='camp') s.hero.step=3;
     const p=await open(s);await frameEdge(p,a.id,b.id,1.55);
     if(job==='boards') {await p.click(edgeSelector(a.id,b.id));await frames(p);await p.click(choice('Board up'));}
-    else if(job==='camp'){await p.click('#camp-button');await p.click('#make-camp');}
+    else if(job==='camp'){await p.keyboard.press('c');await p.click('#make-camp');}
     else await p.click('[data-thing="container-'+a.id+'-0"]');
     await approach(p);await advance(p,.8);await p.waitForSelector('.work-count:not([hidden])');
     assert.equal(await p.$eval('.work-count',n=>n.textContent),'');

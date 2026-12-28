@@ -118,12 +118,12 @@ await capture('p16-second-play',19,{v:12,state:createGame(7)},async({open,folder
     assert.ok(positions.length>=12 && positions.at(-1)>positions[0]);
     assert.ok(positions.every((x,i)=>!i || x>=positions[i-1]-.01),'no backwards frame on a repeated tap');
     await shot(pg,'repeated-walk',z);await approach(pg);
-    await selectRoom(pg,1,0);await approach(pg);assert.equal(await pg.$eval('#camp-button',e=>e.disabled),true);
-    await selectRoom(pg,1,1);await approach(pg);await pg.click('#camp-button');
-    assert.ok(await pg.$eval('#camp-question',e=>e.getBoundingClientRect().right<=document.querySelector('#map').getBoundingClientRect().right));
+    await selectRoom(pg,1,0);await approach(pg);await pg.keyboard.press('c');assert.equal(await pg.$eval('#make-camp',e=>e.disabled),true);
+    await selectRoom(pg,1,1);await approach(pg);await pg.keyboard.press('c');
+    assert.ok(await pg.$eval('.camp-choices',e=>e.getBoundingClientRect().right<=document.querySelector('#map').getBoundingClientRect().right));
     await shot(pg,'step-clear-camp-question',z);
     const before=(await read(pg)).hero;
-    await pg.click('#make-camp');await step(pg,1);await pg.click('#camp-button');
+    await pg.click('#make-camp');await step(pg,1);await pg.click('#stop');
     const after=(await read(pg)).hero;assert.deepEqual([after.stamina,after.supplies],[before.stamina,before.supplies]);
     await shot(pg,'camp-stopped',z);await pg.close();
   }

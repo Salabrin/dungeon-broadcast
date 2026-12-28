@@ -93,6 +93,27 @@ export async function capture(stage, version, legacy, inspect) {
 
 export const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 
+export async function showStrip(p) {
+  if(await p.$eval('#strip',el=>el.hidden)) await p.keyboard.press('Backquote');
+  await p.waitForSelector('#strip',{visible:true});
+  await frames(p);
+}
+
+// Click the room above Mara's feet, leaving the walking surface free.
+export async function pressRoom(p,touch=false) {
+  const {x,y}=await p.evaluate(()=>{
+    const g=window.__game,c=g.roomPoint(g.state().hero.at);
+    const z=+document.querySelector('#map').style.getPropertyValue('--map-zoom');
+    for(const dy of [15,10,0,-10,-30]) for(const dx of [0,30,-30,55,-55]){
+      const x=c.x+dx*z,y=c.y+dy*z;
+      if(document.elementFromPoint(x,y)?.matches('#map canvas')) return {x,y};
+    }
+    throw Error('No exposed room above Mara');
+  });
+  if(touch) await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);
+  await frames(p);
+}
+
 export async function selectRoom(p,id,step=4) {
   const coords=()=>p.evaluate(id=>{
     const b=document.querySelector('#map canvas').getBoundingClientRect(), c=window.__game.roomPoint(id);
@@ -106,15 +127,17 @@ export async function selectRoom(p,id,step=4) {
         const c=window.__game.roomPoint(id),rooms=window.__game.state().rooms;
         const other=rooms.find(r=>r.col!==rooms[id].col);
         const zoom=(window.__game.roomPoint(other.id).x-c.x)/((other.col-rooms[id].col)*246);
-        for(const dy of [-40,-12,0,20,45]) {
-          const dx=27+22*step-115;
+        // In Mara's own room target the walkable floor below the room choices.
+        const here=id===window.__game.state().hero.at;
+        for(const dy of here?[23,32,41,52,62,70]:[-40,-12,0,20,45]) for(const offset of [0,-7,7]){
+          const dx=27+22*step-115+offset;
           const x=a.l+c.x+dx*zoom,y=a.t+c.y+dy*zoom;
           if(document.elementFromPoint(x,y)?.matches('#map canvas')) return {x,y};
         }
       },{a,id,step});
       if(spot){await p.mouse.click(spot.x,spot.y);await frames(p);return;}
     }
-    const x=a.l+a.w*.5,y=a.t+32;
+    const x=a.l+a.w*.5,y=a.t+110;
     await p.mouse.move(x,y);await p.mouse.down();
     await p.mouse.move(x+Math.max(-a.w*.44,Math.min(a.w*.44,a.l+a.w/2-a.x)),
       y+Math.max(-20,Math.min(a.h*.68,a.t+a.h/2-a.y)),{steps:5});await p.mouse.up();await frames(p);
