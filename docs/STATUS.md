@@ -29,12 +29,12 @@ The watch tool, beside Dev: F lifts the fog, Home shows the whole floor, V frees
 ## Next
 
 - The planner researches and proposes one model of space for notes 1 to 4 (free positions, bodies that do not overlap, sight by rays, room and floor scale). Its choices go to Gilad as cards before any stage is briefed.
-- Two planning conversations are proposed and wait for his go: the player's screen (UI/UX) and the art face lift.
+- The [ART.0 room comparison](stages/ART.0/NOTE.md) is ready for review on `stage/art.0-trial`. The player's screen (UI/UX) conversation remains proposed.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
 
-- His go on the two separate conversations.
+- His judgment on ART.0 and his go on the player's screen conversation.
 - A pick on board 18 (the far view).
 - Bold play being simply better and surges being common ([review](stages/P1.1/REVIEW.md)).
 - The "+N" label on pack tiles.

@@ -1,6 +1,6 @@
 # ART.0 source ledger
 
-Every source below was generated on 2026-12-28 with OpenAI’s built-in `image_gen.imagegen` in Codex. Model name and version were not exposed by the tool. No external images, hand retouching or other generators. The prompts below are the complete submitted strings. Times are elapsed generation calls rounded to seconds, shared by the whole sheet. Seven calls, seven sheets used. The first B sheet’s third pose was too similar to its first, so only that cell comes from the second pass. Unused cells remain in the original sheets for reproducibility.
+Every source below was generated on 2026-12-28 with OpenAI’s built-in `image_gen.imagegen` in Codex. Model name and version were not exposed by the tool. No external images, hand retouching or other generators. The prompts below are the complete submitted prompts, with trailing whitespace trimmed. Times are elapsed generation calls rounded to seconds, shared by the whole sheet. Seven calls, seven sheets used. The first B sheet’s third pose was too similar to its first, so only that cell comes from the second pass. Unused cells remain in the original sheets for reproducibility.
 
 From the repository root with the locked dependencies installed (`npm ci`, Node 24) and Chrome available, run `node art/trial/process.mjs`. Set `CHROME` to the executable if outside the usual Windows or Linux location. The script uses the existing Puppeteer dependency, reads PAL from the mock and writes [A](a/) and [B](b/), including an eye highlight extracted from each guard. Open [room.html](room.html) directly. The PNGs are already built.
 
@@ -15,11 +15,11 @@ B uses nearest samples for the foreground. The first contact supplies the head f
 Kept [a-mara.png](source/a-mara.png). Attempt 1 of 1. 00:12:41–00:13:08 UTC (27 s). Transparency on. No image input.
 
 ```text
-Create ONE production cutout puppet parts sheet, landscape, transparent background, an evenly spaced 4 column by 2 row atlas. EXACTLY eight separate loose components of the SAME right-facing adult woman scavenger Mara for a side-view illustrated dungeon game. No assembled figure. All parts upright as worn, perfectly orthographic side view, centered individually, separated with generous clear space, no touching. Fill each cell independently, size will be adjusted in software. 
+Create ONE production cutout puppet parts sheet, landscape, transparent background, an evenly spaced 4 column by 2 row atlas. EXACTLY eight separate loose components of the SAME right-facing adult woman scavenger Mara for a side-view illustrated dungeon game. No assembled figure. All parts upright as worn, perfectly orthographic side view, centered individually, separated with generous clear space, no touching. Fill each cell independently, size will be adjusted in software.
 TOP ROW left to right:
-1. Head ONLY, in strict profile looking right, short neck, warm brown skin, sharp upturned nose, determined black almond eye, thick expressive eyebrows, dramatic dark espresso windblown bangs and a short high tied ponytail flicking to the left with a gold tie. 
+1. Head ONLY, in strict profile looking right, short neck, warm brown skin, sharp upturned nose, determined black almond eye, thick expressive eyebrows, dramatic dark espresso windblown bangs and a short high tied ponytail flicking to the left with a gold tie.
 2. Torso ONLY, headless armless and legless rust orange travel coat from shoulders to flared upper-thigh hem, chunky ochre scarf collar, dark leather belt and brass clasp, side profile facing right. No pack.
-3. One detached upper sleeve ONLY from shoulder to elbow, rust coat, vertical rounded shoulder cap and rounded elbow. 
+3. One detached upper sleeve ONLY from shoulder to elbow, rust coat, vertical rounded shoulder cap and rounded elbow.
 4. One forearm ONLY from elbow at LEFT to clenched gloved fist at RIGHT in horizontal position, orange sleeve, dark leather cuff, ochre glove gripping an imaginary vertical pole; pole absent.
 BOTTOM ROW left to right:
 1. One isolated upper leg in dark indigo trousers from hip to knee ONLY, vertical with rounded ends, no foot.
