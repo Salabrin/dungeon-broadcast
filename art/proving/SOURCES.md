@@ -1,0 +1,11 @@
+# Proving floor art
+
+Run `node tools/art/rebuild.mjs` after `npm ci` with Node 24 and Chrome (set CHROME if needed). No generation or network during rebuild. The original ART.0b mannequin is the only image input to each figure. The same people frame, palette, motion, cut and acceptance gates apply to everyone. The mannequin drawn by the build is a registration guide. The game loads only the processed art.
+
+OpenAI built-in Codex image_gen.imagegen, 2026-12-28. No model version reported. Transparency off. Original PNGs copied unchanged. Complete prompts below.
+
+## Mara
+
+[source](source/mara.png) · attempt 1 kept, 0 rejected
+
+> Paint directly over this exact square mannequin, a single whole fully clothed fantasy character cutout. Locked registration for animation: trace the grey silhouette closely in its exact location on the white canvas, preserve every angle, the negative spaces and margins. Complete figure in right-facing profile. Both arms straight and stretched diagonally down and out as shown, hands level. Near hand wraps around exactly the vertical rod shown, far hand clenched. Legs stretched apart, both boots point RIGHT, gap before the pole. Keep head, shoulders, elbows, fists, hip, knees, feet, rod at their original positions. No reframing. Replace all mannequin grey. A beautiful, expressive screen-printed storybook illustration: large interlocking shapes, bold angular cuts of flat colour, very limited earthy inks, a few purposeful tapered dark marks for the face and folds, graphic shapes with NO black contour around the silhouette, no joint lines. Neutral light, a darker value on the far arm and rear leg. No texture or gradients. Pure solid WHITE background, no floor, no cast shadow, no white in the character, no text, no other items. Short fitted clothes, nothing trails across a joint. Adult woman scavenger with a strong aquiline nose, warm brown skin, determined eyebrow, short swept dark auburn hair tucked into a small knot, golden yellow neckerchief. Cropped vivid burnt orange expedition coat, compact moss green backpack with brass clasp in the mannequin's rear pouch shape. Midnight trousers, chestnut boots, leather gloves. The rod is a slim wooden walking staff capped with a small amber gem.
