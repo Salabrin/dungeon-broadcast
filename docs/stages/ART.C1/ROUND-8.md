@@ -79,3 +79,33 @@ Anything under `src/`. Shared documents. New enemies or gatekeepers. Other rooms
 ## Results
 
 (the builder appends: figures, what was removed or varied, which candidate it would pick and what still looks wrong)
+
+### Builder's comparison
+
+[Full pick sheet](../../../art/concept/round8/pick-rooms.png) · [Half-size preview](../../../art/concept/round8/checks/preview.png) · [All figures, prompts and attempts](../../../art/concept/round8/SOURCES.md)
+
+**I would pick AA1.** In the quarter view I can find the little kitchen, follow both climbs and still see a much deeper hall beyond them. The repairs and the household things feel specific to the people who live here. The upper window competes for my first glance. AA2 has a better exchange between the cooks. I do not think the three pictures settle whether removing the five signs is enough.
+
+I took the middle landing to mean the supper walk at the head of the stair, as in X2 and the light study. The black figures for the four controls reproduced the planner's values exactly. The window applies to the source art at native size. Each row below is a complete room attempt. The sheet also shows the six alternatives in a strip below the three picks.
+
+| Picture | Quiet | Busy | Black | Mirror | Window |
+| --- | ---: | ---: | ---: | ---: | --- |
+| AA1 first wall | 0.0% | 76.0% | 1.2% | -0.032 | quiet low, busy high |
+| AA1 second wall | 6.0% | 54.3% | 0.4% | 0.063 | quiet low |
+| AA1 third wall | 13.3% | 57.0% | 2.1% | -0.168 | in range |
+| **AA1 final assembly** | 13.3% | 57.0% | 2.0% | -0.155 | in range |
+| AA2 first edit | 10.3% | 56.3% | 12.2% | -0.128 | in range |
+| **AA2 second edit** | 3.3% | 55.7% | 18.6% | -0.126 | quiet low |
+| **AA3 first painting** | 3.0% | 59.0% | 1.8% | 0.044 | quiet low |
+| AA3 second painting | 0.7% | 59.7% | 2.2% | 0.028 | quiet low |
+| AA3 third painting | 8.0% | 52.7% | 11.5% | 0.057 | quiet low |
+
+### Where to look and what still feels generated
+
+- **AA1** — the cooks under the bell lamp, then the patched window. I varied the supports, ladder woods and repairs, changed one lamp to a wall lantern and used an off-centre wheel with replacement panes. Fifteen furnishing groups include the clothesline, loaded shelf and a pot on a brazier on stone. Soft local light falls on the stone and floor. The far gallery loses contrast. The bridge bands still repeat, the kitchen shelf carries a conspicuous patch of wall, and the light pools look smoother than the brushwork. The stair endpoints fit better than the individual treads.
+- **AA2** — the pot between the squatters, then the wheel window. I removed the extra glows, statues, carved heads, gilding and animal panels. A missing rail section has a rope repair and the upper ladder has two lashed rungs. The second edit puts the lamp over supper and stops it shining straight through the deck. I preferred those changes despite losing quiet area. Some gallery openings disappeared. Similar capitals, the repeated arch rhythm and the precise radial window still look mechanical. The window can win over the cooks.
+- **AA3** — the bread table, then the bunk in the daylight. The loaded loft, uneven stores, worn banner and side gallery carry the detail without gilding. I chose the first painting for its continuous route. The second shifted the kitchen down and filled the distance with diners. The third lost the stair connection altogether. The first still has three similar socks and similar ladders, a sagging bridge, oversized people and a low landing with little visible support.
+
+### Checks
+
+AA1 uses the same 1920 × 960 plan, 72.1875 pixels per step and two 47 × 83 pixel squatters. It took 12 generations and four script assemblies. AA2 used its two edits and AA3 its three fresh paintings. I inspected the board, quarter views and plan overlays. The 17 generated PNGs match their originals and the full rebuild left all 26 PNG hashes unchanged. The palette, scale interpretation and measurement ranges are working assumptions for this test. These are concept pictures awaiting the director's verdict.
