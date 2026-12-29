@@ -6,7 +6,7 @@ Updated 2026-12-29. One screen. Replace lines; do not append history.
 
 **P0 to P1.19, UI.1 and UI.2 are on main** (P1.2 was replaced by P1.7). Gilad accepted P1.6 to P1.18 together on 2026-12-28 after playing, as the base for his six [play notes](stages/P1.18/PLAY-1.md): smooth, physical movement with nothing stacking; line of sight as a cone; much bigger rooms and floors with more room types; a redesign of the player's screen; an art face lift. Since then: [UI.1](stages/UI.1/NOTE.md), the new frame (accepted), and [P1.19](stages/P1.19/NOTE.md), the proving floor ("Seems OK for now, we can keep going"; [review](stages/P1.19/REVIEW.md)).
 
-- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (main plus P1.20, built, not accepted: footer `005fb79 (2026-12-29 08:55 UTC)`).
+- Play link (always the latest delivered build): https://claude.ai/artifact/4Yg44geCvWqFroinWurRDy (main plus P1.20 and UI.3, both built, not accepted: footer `ae2ffd9 (2026-12-29 09:40 UTC)`).
 - For agents republishing: artifact slug `1cb78a3d-c225-475c-a582-ed51f7bf5218`, files `index.html`, `assets/game.js`, `assets/index.css` from `dist/`.
 
 ## What to try (for Gilad)
@@ -30,7 +30,7 @@ Backquote opens the test strip. Proving floor, now in the dark: press a door to 
 ## Next
 
 - Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. Next on the proving floor: [P1.20](stages/P1.20/NOTE.md), what she sees, is built and waits for his play (his [three notes](stages/P1.19/PLAY-1.md) placed); then enemies that see, fights, the rest of the game, a generator of areas.
-- The player's screen: UI.1 and UI.2 (the gift opening) are accepted and on main ([rules and stages](reference/SCREEN-RULES.md)). Art: ART.1 is not accepted and not merged; concept art first, in its own conversation (the lead is chosen).
+- The player's screen: UI.1 and UI.2 (the gift opening) are accepted and on main ([rules and stages](reference/SCREEN-RULES.md)). Art, in its own conversation: ART.1 is not accepted or merged; the lead's motion is accepted (ART.A1); drawing him is next.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
