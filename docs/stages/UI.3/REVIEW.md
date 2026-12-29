@@ -51,3 +51,22 @@ Findings:
 2. A symbol runs outside the cells of a shape that is not a rectangle (the lamp cap's T).
 3. Phone: the Worn tab scrolls to reach feet and pockets.
 4. Carried: floor loot can overlap Mara's sprite.
+
+## Fix round 2, at `d25797e` (2026-12-29)
+
+Built from the [approved mock](../../reference/mocks/maras-window-2/), not accepted. The play link shows it merged locally with `stage/p1.20-sight` (`005fb79`): footer `4d08b92 (2026-12-29 15:15 UTC)`, a merge that exists only in the planner's worktree.
+
+Checked by the planner:
+
+- On `d25797e`: build pass; 588 of 588 tests; `git diff origin/main...HEAD -- src/sim` empty; `ui3-mara` pass; pictures read at 1440 (hover, fully dressed, stats) beside the mock.
+- On the merge with P1.20 (only `docs/DECISIONS.md` and `docs/STATUS.md` conflicted): build pass; 598 of 598 tests; `ui3-mara` pass. `p119-proving` not rerun: its failure is the capture race recorded as finding 7 in the P1.20 review.
+- Not rerun: bot 30, floors (no rules change; the builder reports both identical to main), 1280, 1920 and 390 pictures (the suite's assertions passed at those sizes; not read by eye).
+
+Against the mock at 1440 by 900: window 496 wide, ends above the screen's bottom (about 790 with an empty floor, 880 with something on it); loadout on top assembled like a person; pack cell 52 px across the full width; hover card on the map side with "If Mara wears it"; Gear and Stats tabs of equal height; Stop only on her card.
+
+Findings:
+
+1. Feet sit in the centre under the body and legs to the right; the mock has legs in the centre and feet to the right. Caused by the planner's check in FIX-2 ("feet slot below, on one axis"), which the builder followed.
+2. Items are still line symbols on tinted cells, not drawn pictures. Expected: pictures are the art work's.
+3. The Stats tab is mostly empty below its seven rows, because it keeps the Gear tab's height as asked.
+4. Carried: a pinned card can cover tiles on the phone; floor loot can overlap Mara's sprite.
