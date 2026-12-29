@@ -1,6 +1,6 @@
 # ART.A1: The veteran moves (animation proof of concept)
 
-For a new builder conversation. Branch `stage/art.a1-motion`, cut from `stage/art.c1-concept` once the veteran's model sheet (concept round 6, sheet U) is approved. Nothing under `src/` changes. This note is a draft until the two open points under "Waiting on the director" are answered.
+For a new builder conversation. Branch `stage/art.a1-motion`, cut from `stage/art.c1-concept` once the veteran's model sheet (concept round 6, sheet U) is approved. Nothing under `src/` changes. This note is a draft until the open point under "Waiting on the director" is answered.
 
 ## Fun question
 
@@ -10,6 +10,7 @@ Can the lead move convincingly, with arms, legs and a head that turns, in a way 
 
 - 2026-12-29: "I want you to make a plan on how to animate. Let's start with the main character. What do we need before we can animate him? How do we get a proof of concept for his locomotion? I want to see arms moving convincingly, legs, head turning, and the whole package - walking, running, climbing, swinging a weapon... what's the best approach here? Do some research into how profesionals do this and on whether there are effective methodologies for accomplishing this with generative tools and code"
 - 2026-12-29, on a card: "Both tracks, side by side".
+- 2026-12-29: "install any skill you need".
 - 2026-12-29, on gear: "this game has removable/switchable equipment so it's not going to stay on him always".
 - 2026-12-28, on ART.1's built figures: "the construction is entirely physically wrong, with the arms sticking out in a weird way and a bunch of layering issues".
 - Standing rule, 2026-12-28: everything "purely with generative tools and code".
@@ -55,8 +56,9 @@ Seven moves: idle, walk, run, climb a ladder, swing a weapon, flinch, and turn t
 
 ## Waiting on the director
 
-1. Which video generator track A uses. Codex's own sign-in makes pictures, not video.
-2. Whether Codex may install an open-source skill for track A (sprite-gen or Agent Sprite Forge), or writes the same steps itself.
+1. Which video generator track A uses. Codex cannot film: OpenAI closed Sora in 2026 (the API on 24 September), and Codex has no image-to-video tool. The planner recommended an xAI key for Grok's video model, which both open-source skills support. Asked on a card, 2026-12-29.
+
+Answered, 2026-12-29: "install any skill you need". Codex may install sprite-gen (github.com/aldegad/sprite-gen, Apache-2.0) or Agent Sprite Forge (github.com/0x0funky/agent-sprite-forge, MIT) for track A. It reads what the skill runs first and says so in the results. A key is never written into the repository, a prompt or a log; it is read from the environment.
 
 ## Assumed by the planner (say if any is wrong)
 
