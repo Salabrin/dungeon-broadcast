@@ -180,3 +180,28 @@ He chose "On his back, lying against it" on the card "Choose how the veteran car
 Shortened in the live file to make room: ART.1 is not accepted ("we went into production too quickly", 2026-12-28).
 
 As reported by the art conversation (not his words): no holder art per weapon; still assumed there are a short keeper on the chest strap, a rest angle of about 20 degrees, and the weapon passing behind the hair. Options and references are on `claude/project-thread-yin6js` at `e882542`.
+
+## Art, round 14: his words (2026-12-29, 10:53 PM, art conversation)
+
+```
+ART ROUND 14 ANSWERS
+
+AF. The hall with four arches and with six:
+  LOVE
+  - AF1, the hall with four wide arches
+  NO
+  - AF2, the hall with six narrower arches
+
+CHOICE 1, THE ARCHES: Yes, the arches are right now
+  Still or newly wrong: -
+CHOICE 2, HOW MANY ARCHES: Four wide arches, as in AF1
+CHOICE 3, NEXT: One more room round first
+
+Anything else: This is looking good, the only thing I'm missing now is some depth. The scene looks extremely flat, with an almost orthographic perspective - I want the world to feel a bit more alive, to make it feel like it's more of a real chamber/room
+```
+
+Not added to the live file, which is full: the clan hall has four wide, equal arches; the rooms still want depth, and another room round comes first.
+
+As reported by the art conversation (not his words): room rule 17 and the round 14 brief are on `claude/project-thread-yin6js` at `e21c415`; the round shows the hall as it is with relief and air, and also seen a little from above so that floors and decks show a band of their top.
+
+For the space work (planner's note, nothing decided): if he picks the view from a little above, a drawn floor has depth where the rules have a line. Where feet, dropped things and a press on a floor's band land would then need one rule; to weigh only once he has chosen.
