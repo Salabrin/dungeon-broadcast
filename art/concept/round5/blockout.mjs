@@ -111,6 +111,9 @@ for (const dir of ['layout', 'checks']) mkdirSync(join(import.meta.dirname, dir)
 const jobs = Object.entries(rooms).map(([id,room]) => ({
   file: 'layout/box-'+id+'.png', width, height, boxes: layout(room)
 }));
+// A second grey key for tracing, same rectangles. Indicate masonry joints
+// and divide each figure into smaller boxes to discourage white backplates.
+for (const job of jobs.slice()) jobs.push({...job, file:job.file.replace('box-','box-key-'), key:true});
 const attempts = process.argv.length>2 ? process.argv.slice(2) :
   readdirSync(join(import.meta.dirname,'source')).filter(n => /^s[1-4](-v\d+)?\.png$/.test(n)).map(n => n.slice(0,-4));
 for (const id of attempts) {
@@ -118,7 +121,7 @@ for (const id of attempts) {
   jobs.push({file:'checks/check-'+id+'.png', width, height,
     boxes: layout(rooms[id.slice(0,2)]), art: png('source/'+id+'.png')});
 }
-await render(jobs, async ({width,height,boxes,art}) => {
+await render(jobs, async ({width,height,boxes,art,key}) => {
   const c = Object.assign(document.createElement('canvas'), {width,height}).getContext('2d');
   if (art) {
     const img = new Image();
@@ -138,8 +141,27 @@ await render(jobs, async ({width,height,boxes,art}) => {
       c.strokeStyle = {prop:'#ffffffab',body:'#ffed29',stone:'#00f4ff',shaft:'#ff60d3'}[kind];
       c.strokeRect(x,y,w,h);
     } else {
-      c.fillStyle = 'rgb('+[grey,grey,grey].join(',')+')';
-      c.fillRect(x,y,w,h);
+      const fill = (tone, l=x, t=y, a=w, b=h) => {
+        c.fillStyle = 'rgb('+[tone,tone,tone].join(',')+')';
+        c.fillRect(l,t,a,b);
+      };
+      if (key && kind==='body') {
+        fill(45,x+24,y,w-48,52);
+        fill(70,x+4,y+52,w-8,h-112);
+        fill(45,x+10,y+h-60,31,60);
+        fill(45,x+w-41,y+h-60,31,60);
+        continue;
+      }
+      fill(grey);
+      if (key && kind==='stone') {
+        const vertical = h>w, n = Math.round((vertical?h:w)/155);
+        for (let i=0;i<n;i++) {
+          const a = Math.round(i*(vertical?h:w)/n), b = Math.round((i+1)*(vertical?h:w)/n);
+          if (vertical) fill(120,x+2,y+a+2,w-4,b-a-4);
+          else fill(120,x+a+2,y+2,b-a-4,h-4);
+        }
+        if (!vertical) fill(221,x,y,w,5);
+      }
       // Inset grey rectangles distinguish the ladder box from the furniture.
       if (name==='ladder') {
         c.fillStyle = '#303030';
