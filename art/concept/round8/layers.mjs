@@ -7,13 +7,12 @@ import { sizes, wall } from '../../../src/sim/provingFloor.ts';
 const here='../round8/';
 const scale=(plan.width-72)/(25+wall);
 const body=sizes.squatter.map(d=>Math.round(d*scale));
-const items=['kitchen','loft','span','stairs','rungs','lightwell','threshold','tenants'];
+const items=['kitchen','loft','span','stairs','rungs','lightwell','threshold','tenants','return8'];
 const sources=Object.fromEntries([...items,'w1','w2-v3','v1'].map(id=>[id,
   png((items.includes(id)?here:'../round6/')+'source/'+id+'.png')]));
-const jobs=[['back3','aa1']].map(([bg,id])=>({
-  file:here+'source/'+id+'.png',plan,body,sources:{...sources,bg:png(here+'source/'+bg+'.png')}
-}));
-await render(jobs,assemble);
+await render([{
+  file:here+'source/aa1.png',plan,body,sources:{...sources,bg:png(here+'source/back3.png')}
+}],assemble);
 
 async function assemble({plan,body,sources}) {
 
@@ -58,7 +57,7 @@ async function assemble({plan,body,sources}) {
         if(u<w-1)add(p+1);
         add(p-w); add(p+w);
       }
-      if(!edge&&n<900) for(let j=0;j<n;j++) a[4*queue[j]+3]=255;
+      if(!edge&&(id==='stairs'||n<900)) for(let j=0;j<n;j++) a[4*queue[j]+3]=255;
     }
     for(let i=3;i<a.length;i+=4) if(a[i]===1)a[i]=0;
     const out=canvas(r-l+1,b-t+1);
@@ -66,7 +65,7 @@ async function assemble({plan,body,sources}) {
     return out.canvas;
   }
   const art={};
-  for(const id of ['kitchen','loft','span','stairs','lightwell','threshold'])art[id]=cut(id);
+  for(const id of ['kitchen','loft','span','stairs','lightwell','threshold','return8'])art[id]=cut(id);
   Object.assign(art,{
     lamp:cut('w1',1200,0,336,495), shelf:cut('w1',765,560,417,379),
     bunk:cut('w2-v3',0,0,580,495), flag:cut('w2-v3',1139,0,397,486),
@@ -118,15 +117,20 @@ async function assemble({plan,body,sources}) {
     contact(x,y,w);
     put(id,x,y-h,w,h,flip);
   }
-  // In both backplates the front edge of the stone wall sits at 90%.
-  c.drawImage(raw.bg,0,0,width,height);
+  // Register the near pier's foot just behind the walk. Carry the last
+  // 55 px of paving to the bottom of the cut as a separate floor strip.
+  const sill=832, horizon=ground.y-7;
+  const bg=raw.bg;
+  if(bg.height!==887)throw Error('Recheck rear wall landmark');
+  c.drawImage(bg,0,0,bg.width,sill,0,0,width,horizon);
+  c.drawImage(bg,0,sill,bg.width,bg.height-sill,0,horizon,width,height-horizon);
   pool(469,733,780,135,shadow,.63);
   pool(430,526,554,97,shadow,.68);
   pool(968,317,198,106,shadow,.55);
   pool(277,278,218,198,shadow,.76);
   light(388,358,325,142,cool,.30,.73);
   light(278,272,261,232,cool,.23);
-  put('lightwell',159,154,233,240);
+  put('lightwell',165,151,229,230);
   // Cold reflected wash from the high window, then two separate local
   // warm pools. Clip the bounce on the wall between the two landings.
   light(378,331,300,99,cool,.23,.69);
@@ -140,35 +144,43 @@ async function assemble({plan,body,sources}) {
   light(141,774,106,116,amber,.60);
   light(155,880,167,31,amber,.34);
   light(144,906,70,104,amber,.27);
+  // A little bounce on the paving, broken by the joints in the flagstones.
+  for(const [x,y,w] of [[129,872,54],[140,881,76],[151,893,38],[148,912,58],[137,936,23]])
+    light(x,y,w,4,amber,.44);
   // Door, hanging lantern, sleeping stores in the undercroft.
   stand('threshold',door.x-25,ground.y,door.u-door.x+49,ground.y-top+32);
-  put('sconce',99,716,55,71);
+  put('sconce',95,716,55,71);
   light(139,765,51,53,amber,.46);
   stand('rack',173,ground.y,89,126);
-  stand('cargo',775,ground.y,86,100);
-  stand('cask',879,ground.y,66,84);
-  put('wash',474,730,206,94);
+  stand('cargo',779,ground.y,86,100);
+  stand('cask',860,ground.y,66,84);
+  put('wash',468,731,215,99);
   // Grounded stairs and three structurally independent walks. Clip the
   // notches BEFORE hanging the two differently made ladders through them.
   contact(293,ground.y,89); contact(986,ground.y,111);
   stand('stairs',stair.x-39,stair.v,stair.u-stair.x+39,stair.v-stair.y);
   put('kitchen',lo.x,lo.y,lo.u-lo.x,ground.y-lo.y);
   put('loft',mid.x,mid.y,mid.u-mid.x,90,false,first);
+  // The short west return has its own support behind the shaft.
+  put('return8',bridge.x-5,bridge.y+36,47,90);
   // Top of the deck is 473 / 540 of the way down the suspended part.
   put('span',bridge.x,bridge.y-315,width-bridge.x+16,360,false,last);
   stand('low',first.x-45,first.v,90,first.v-first.y+7);
   stand('high',last.x-39,last.v,78,last.v-last.y+11);
   // Rod, bunk and bedding against the upper bay, shelf supporting the kettle.
-  put('flag',510,250,134,184);
+  put('flag',516,225,126,180);
   stand('bunk',602,mid.y,156,134);
   stand('chest',130,mid.y,103,72);
   stand('quilts',146,mid.y-68,67,59);
-  put('shelf',259,521,109,86);
-  stand('kettle',281,547,51,35);
+  put('shelf',251,520,114,87);
+  stand('kettle',281,545,51,35);
+  // Different objects cast shadows at different depths on the rear wall.
+  pool(427,643,32,65,shadow,.34,-.47);
+  pool(556,636,39,59,shadow,.34,.37);
   // The shared pot sits on a stone slab directly below the hanging lamp.
   put('lamp',431,503,54,75);
   stand('crate',186,lo.y,65,60);
-  stand('table',277,lo.y,106,77);
+  stand('table',274,lo.y,106,74);
   stand('shears',389,lo.y,...body);
   stand('pot',440,lo.y,55,60);
   stand('thief',511,lo.y,...body,true);

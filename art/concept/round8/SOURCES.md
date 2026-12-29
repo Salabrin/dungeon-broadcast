@@ -2,7 +2,69 @@
 
 The built-in image generator (`image_gen.imagegen`) produced the opaque PNGs listed in the log. Each is an unmodified copy. The only other inputs were the project's own pictures, floor dimensions and scripts. Paths are relative to this folder. Each reference list is in submission order. No hand retouching, blur, noise or adjustment filters.
 
+## Rebuild
 
+Use Node 24, the installed repo dependencies and Chrome. The `CHROME` environment variable overrides the executable path. From the repo root run these commands in order.
+
+```sh
+node art/concept/round8/measure.mjs
+node art/concept/round8/layers.mjs
+node art/concept/round8/pick.mjs
+```
+
+The first command checks the four references in [the brief](../../../docs/stages/ART.C1/ROUND-8.md). It also accepts paths. It counts brightness strictly below 30 after the same exact area reduction to 600 pixels wide as round 7. This fraction includes the last rows of pixels. Quiet and busy use only whole 24 × 24 squares as before. The last command prints measurements, rebuilds the [board](pick-rooms.png), its [half-size copy](checks/preview.png) and the three overlays. The large room images are at native size. The cyan lines show walks and the pink ones show the door and climbs. Overlays are rendered in the 1920 × 960 coordinate system of the round 6 cut.
+
+## Attempts and selection
+
+The generator produced **17 images**. AA1 took 12 of them, including three separate wall paintings. AA2 used two edit passes. AA3 used three fresh paintings. Each picture in the log has a separate prompt. The four layered rooms are script outputs. Only the last assembly is rebuilt by the current script. The previous versions are retained on disk for comparison.
+
+- **AA1** should read as the cooks under the bell lamp, then the patched daylight window. The left room in [the original plan](../round6/layout/plan-x2.png) has supper on the walk at the head of the stair, just as in X2 and the light study. The [round 7 plan code](../round7/values.mjs) reads the walks. At 72.1875 pixels per step, the two 0.65 × 1.15 step squatters from V1 each occupy 47 × 83 pixels with gear. The script takes different objects from the original sheets and their grey-ground companions, including the two differently built ladders. No furnishing is placed twice.
+  - W1 supplies the hanging lamp and shelf. W2 supplies the bunk, table with bench, hanging cloth, crate, cask, chest and rack. The six new groups are the wall lantern, cooking assembly, bedding, washing line, kettle with cup and roped load. These are 15 separate furnishing placements. The slab below the pot is part of its painting.
+  - First assembly rejected for busy rear joints and hard reflections. Second rejected for the extra stair in the distance and apparent fourth light. Both had small remnants of neighbouring objects in the shelf and table cutouts. In the third I tightened those cuts, kept small neutral patches inside the painted objects and used the third wall. That version passed the numbers, but the foot of the painted wall came too far forward.
+  - Final assembly registers the wall and paving at the foot of the near pier, gives the bridge return a separate support and adjusts surface shadows and reflected light. All falloff comes from coloured pools drawn on the receiving surfaces. Contact shadows sit under objects. The chains, braces and repairs differ. The far gallery has less contrast. The shelf still carries its little patch of wall and the bridge straps still look regular.
+- **AA2** should read as the pot between the squatters, then the cold wheel window. I kept the second edit for the clearer repairs, changed rail, different ladders and improved lantern placement despite its low quiet share. Both edits retain the long vista, remove sculpture and gilding and extinguish the distant lights. Some gallery openings were lost. The great window can take first place.
+- **AA3** should read as the bread table, then the bunk in the window light. I kept the first painting. It has the strongest walk continuity of the three fresh attempts. Its timber loft, solid stair, uneven stores, cloth mends and side arcade take the place of rows of decoration. Three similar socks, big characters and the low landing still weaken it.
+
+## Measurements
+
+These are the figures for every source, comparison, room attempt, overlay and sheet. Only the complete room paintings are judged against the range. The direction of any miss is recorded beside the room.
+
+| Picture | Quiet | Busy | Black | Mirror | Room check |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [../round4/source/m3-v3.png](../round4/source/m3-v3.png) | 10.0% | 54.0% | 12.1% | 0.299 | in range |
+| [../round6/source/x2-v4.png](../round6/source/x2-v4.png) | 0.3% | 81.7% | 16.7% | -0.025 | quiet low, busy high |
+| [../round7/source/yc.png](../round7/source/yc.png) | 72.0% | 6.0% | 66.3% | -0.259 | quiet high, busy low, black high |
+| [../round6/source/w1.png](../round6/source/w1.png) | 33.8% | 47.3% | 2.5% | 0.337 | — |
+| [../round6/source/w2-v3.png](../round6/source/w2-v3.png) | 26.8% | 58.8% | 2.1% | 0.227 | — |
+| [../round6/source/v1.png](../round6/source/v1.png) | 29.6% | 60.0% | 2.6% | 0.209 | — |
+| [../round6/layout/plan-x2.png](../round6/layout/plan-x2.png) | 71.7% | 4.0% | 0.0% | 0.909 | — |
+| [../round7/layout/values-x2.png](../round7/layout/values-x2.png) | 71.0% | 2.7% | 61.6% | 0.046 | — |
+| [source/aa1-first.png](source/aa1-first.png) | 0.0% | 76.0% | 1.2% | -0.032 | quiet low, busy high |
+| [source/aa1-second.png](source/aa1-second.png) | 6.0% | 54.3% | 0.4% | 0.063 | quiet low |
+| [source/aa1-third.png](source/aa1-third.png) | 13.3% | 57.0% | 2.1% | -0.168 | in range |
+| [source/aa1.png](source/aa1.png) | 13.3% | 57.0% | 2.0% | -0.155 | in range |
+| [source/aa2.png](source/aa2.png) | 10.3% | 56.3% | 12.2% | -0.128 | in range |
+| [source/aa2b.png](source/aa2b.png) | 3.3% | 55.7% | 18.6% | -0.126 | quiet low |
+| [source/aa3.png](source/aa3.png) | 3.0% | 59.0% | 1.8% | 0.044 | quiet low |
+| [source/aa3b.png](source/aa3b.png) | 0.7% | 59.7% | 2.2% | 0.028 | quiet low |
+| [source/aa3c.png](source/aa3c.png) | 8.0% | 52.7% | 11.5% | 0.057 | quiet low |
+| [source/back.png](source/back.png) | 0.0% | 58.7% | 1.1% | 0.077 | — |
+| [source/back2.png](source/back2.png) | 25.0% | 22.3% | 0.3% | -0.106 | — |
+| [source/back3.png](source/back3.png) | 27.0% | 27.7% | 1.9% | -0.025 | — |
+| [source/kitchen.png](source/kitchen.png) | 67.0% | 31.5% | 0.9% | 0.772 | — |
+| [source/lightwell.png](source/lightwell.png) | 23.0% | 56.6% | 1.2% | 0.623 | — |
+| [source/loft.png](source/loft.png) | 67.0% | 19.0% | 1.4% | 0.628 | — |
+| [source/return8.png](source/return8.png) | 47.0% | 20.5% | 2.2% | 0.928 | — |
+| [source/rungs.png](source/rungs.png) | 43.0% | 44.4% | 2.5% | 0.165 | — |
+| [source/span.png](source/span.png) | 55.5% | 28.5% | 1.2% | 0.512 | — |
+| [source/stairs.png](source/stairs.png) | 41.1% | 51.6% | 3.4% | 0.148 | — |
+| [source/tenants.png](source/tenants.png) | 34.5% | 49.5% | 1.1% | 0.238 | — |
+| [source/threshold.png](source/threshold.png) | 15.5% | 31.7% | 8.0% | 0.769 | — |
+| [checks/check-aa1.png](checks/check-aa1.png) | 13.0% | 59.3% | 1.9% | -0.117 | — |
+| [checks/check-aa2.png](checks/check-aa2.png) | 4.3% | 58.0% | 18.0% | -0.100 | — |
+| [checks/check-aa3.png](checks/check-aa3.png) | 3.3% | 63.0% | 1.7% | 0.061 | — |
+| [pick-rooms.png](pick-rooms.png) | 4.7% | 76.4% | 5.3% | 0.604 | — |
+| [checks/preview.png](checks/preview.png) | 4.9% | 74.8% | 5.4% | 0.604 | — |
 
 ## Full prompts and attempts
 
@@ -53,7 +115,7 @@ Use the first reference for the blue-grey stone, dark oak and weathered metal ma
 
 ### stairs.png
 
-Kept. A pinned masonry crack and a store under the treads. The stock illustration gives more step edges than the plan.
+Kept. A pinned masonry crack and a store under the treads. The generated stair has more step edges than the plan.
 
 Input order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
 
@@ -195,4 +257,15 @@ An entirely new, richly hand-painted underground hall, as a strict 2:1 side elev
 Full-size world: noble blue-grey masonry rib vaults receding way back. Nearest arches have crisp weight and dressed joints, damp patches. In the right half, the sweeping scale of one great arch opens into another, then a much lower distant stone gallery. Muted navy and denim blues, palpable sense of SPACE. Broad peaceful fields of painted stone combining into large masses, in the distance no marks stronger than one value step from their surroundings, lit by diffuse bounce. No light visible at that end. In front, the worn edges of dark oak, worked iron, blue-grey stone each have characteristic broken brushwork. Uneven spacing, visibly different braces and ladder repairs, tools, folded cloth, one patched clan-red banner and dovetailed chest. Keep the richness. No sculpture, gold or scrollwork. No orange rim around everything. No mirror or rhythm of identical pieces. No empty black areas. No visual filters, grain, blur, fog, captions, lines from plan or borders.
 First focus is a steaming supper IN THE NARROW SLOT between the two left wooden decks, one warm pendant chained to the underside of the loft over the little camp. The tiny clan woman is offering a bowl to the hunchback thief by their little black pot on its enclosed brazier on a thick slab of stone. A rough table, low stool, bowl, washline, odd stores, each properly resting or nailed up. Only these TWO small inhabitants in the entire vast hall. The second focus is the one narrow tall pale cold daylight window in the upper left with a few mended panes. Its light falls on a sleeping bunk. Only other light a modest square lantern on an iron wall hook right by the bottom left door, shining onto the worn flagstones. ONLY THREE lights altogether.
 Ground 91 percent down; the long kitchen walk from left to the stair head at 64 percent across, standing line exactly 70 percent down. A continuous masonry stair slopes down right from that point to 87 percent across at ground. Sleeping loft halfway down from left to 49 percent across. Solid hooked wood ladders in two SHORT STAGGERED flights near centre going through two actual breaks, from supper to loft, loft to high level chain-suspended oak beam bridge. No rung goes to the ground. Bridge starts 42 percent across and 30 percent down the picture and extends off the right edge, exactly horizontal. Build strong but different timber and stone supports. Show every fastening and clear contact shadows.
+```
+
+### return8.png
+
+Kept. The short west lip of the opening in the bridge now bears on a bolted stone corbel instead of depending on the ladder.
+
+Input order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated usable short brace for the lip of a ladder opening in a beam. Strict front elevation. A narrow tall corbel of weathered blue-grey slate, like a stumpy inverted stone wedge, fully carved for load bearing and fixed against a dark wrought iron vertical backplate with two stout square anchor bolts visible at the foot. Width is half the height. Flat wide horizontal bearing surface on top, chunky blunt stone shelf, step inwards twice and taper down to one heavily bolted point. Silhouette like an upside down staircase in profile, no pillar beneath. No timber, no wall or floor and no ladder. An unglamorous practical little architectural part including its fastenings. Portrait.
+Use the first reference for the blue-grey stone, dark oak and weathered metal materials, the second reference for warm expressive outline and the tiny human details of wear and mending, the third for the hand painted finish and values. Fully rendered, bold dark tapering contours, chunky strokes following the material, broken planes of reflected colour. Specific dents and marks of use. Keep the detail of these examples. Broad cool ambient light from upper left, with no shine drawn on every edge. No gold trim, carved heads, statues, fancy ornaments, logos, words or extra objects. Clean isolation against perfectly uniform plain neutral mid-grey #808080 including the gaps. No floor, shadow on the grey, horizon, room, cast or backdrop. Leave a slim grey margin on every side and include every extremity.
 ```
