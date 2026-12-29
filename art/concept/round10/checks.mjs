@@ -1,25 +1,24 @@
-// Structural checks, fault probes, plan guides and a separate registration
-// test for the single flattened repaint. Node 24, Chromium as in measure.mjs.
+// Compare assembled parts with the plan and declared placement rules.
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
-import puppeteer from 'puppeteer-core';
+import {placement} from './placement.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {png,render} from '../round5/canvas.mjs';
 import {build,check,kit} from './layout.mjs';
 import {measure,numbers,windowCheck} from './measure.mjs';
 import {join} from 'node:path';
 
-const here='../round9/',home=import.meta.dirname;
+const here='../round10/',home=import.meta.dirname;
 const save=(file,data)=>writeFileSync(join(home,'checks',file+'.json'),JSON.stringify(data,(key,v)=>
   typeof v==='number'?Number(v.toFixed(6)):v,2)+'\n');
-const inputs=['timber','reveals','irons','returns9','repairs9','returnsill','ab1','ab2','ab1-u'];
-const files=inputs.map(id=>join(home,'source',id+'.png'));
-const metrics=await measure([...files,join(home,'../round4/source/m3-v3.png'),join(home,'../round8/source/aa1.png')]);
-const table=Object.fromEntries(metrics.map((d,i)=>[inputs[i]??(i===9?'m3-v3':'aa1'),
+const inputs=['courses','vaults','forgings','portals','stonework','joinery','ac1','ac2','ab1','ab2'];
+const files=inputs.map(id=>join(home,id.startsWith('ab')?'../round9':'','source',id+'.png'));
+const metrics=await measure(files);
+const table=Object.fromEntries(metrics.map((d,i)=>[inputs[i],
   {width:d.width,height:d.height,figures:numbers(d),window:windowCheck(d)}]));
 save('measurements',table);
 
 function probe(){
-  const s=build('ab1'), moves=structuredClone(s);
+  const s=build('ac1'), moves=structuredClone(s);
   const shift=moves.parts.find(p=>p.kind==='knee');
   shift.x+=5/moves.scale;
   assert(check(moves).bad&&check(moves).unsupported.length);
@@ -32,86 +31,80 @@ function probe(){
   const pier=structuredClone(s);
   pier.parts.push({kind:'column',plane:'wall',id:'dummy'});
   assert(check(pier).doubles.length);
-  const r=build('ab2');
+  const r=build('ac2');
   r.parts.find(p=>p.kind==='ladder').x+=6/r.scale;
   assert(check(r).bad&&check(r).plan.some(e=>!e.ok));
   console.log('Caught shifted knee, lost bearing, wrong plane, illegal wall column and displaced ladder');
 }
 probe();
 
-// The repaint has no parts. Estimate drift at each original joint independently.
-// Search a 33 px square at plan scale for the best normalized luma correlation
-// of a 25 px patch. This catches drift, not detachments inside a painted patch.
-async function compare({width,height,base,art,points,limit}){
-  async function load(url){
-    const img=new Image();img.src=url;await img.decode();
-    const c=Object.assign(document.createElement('canvas'),{width,height}).getContext('2d');
-    c.drawImage(img,0,0,width,height);
-    const a=c.getImageData(0,0,width,height).data;
-    return Float32Array.from({length:width*height},(_,j)=>.299*a[j*4]+.587*a[j*4+1]+.114*a[j*4+2]);
-  }
-  const a=await load(base),b=await load(art);
-  return points.map(({x,y,from,at})=>{
-    const pixels=[],vals=[];
-    let av=0,aa=0;
-    for(let v=Math.round(y)-12;v<=Math.round(y)+12;v++)for(let u=Math.round(x)-12;u<=Math.round(x)+12;u++){
-      if(u<16||u>=width-16||v<16||v>=height-16)continue;
-      const i=v*width+u;pixels.push(i);vals.push(a[i]);av+=a[i];
-    }
-    const n=vals.length;
-    av/=n;
-    for(let i=0;i<n;i++){vals[i]-=av;aa+=vals[i]*vals[i];}
-    let peak=-1,dx=0,dy=0;
-    for(let j=-16;j<=16;j++)for(let k=-16;k<=16;k++){
-      let dot=0,sum=0,sq=0;
-      for(let t=0;t<n;t++){
-        const z=b[pixels[t]+j*width+k];sum+=z;sq+=z*z;dot+=z*vals[t];
-      }
-      const score=dot/Math.sqrt(aa*(sq-sum*sum/n));
-      if(score>peak){peak=score;dx=k;dy=j;}
-    }
-    const drift=Math.hypot(dx,dy);
-    return {from,at,x,y,dx,dy,peak,drift,good:peak>=.65&&drift<=limit};
-  });
-}
 
+const get=name=>JSON.parse(readFileSync(join(home,'checks',name+'.json')));
 const jobs=[];
-for(const id of ['ab1','ab2']){
+for(const id of ['ac1','ac2']){
   const scene=build(id),{ox,oy,scale,width,height}=scene;
   const audit=check(scene),{joints,plan,good,bad,contacts,roots,walks,maxPx}=audit;
+  const feet=get('feet-'+id),tests=placement(scene,audit,feet);
   const points=joints.map(j=>({...j,x:ox+j.x*scale,y:oy+j.y*scale}));
   const art=png(here+'source/'+id+'.png');
   const data={art,ox,oy,scale,width,height,plan,points};
+  const world=get('world-'+id);
+  const result=world.after;
+  const standards={
+    sockets:bad===0&&audit.failed.length===0&&audit.unsupported.length===0&&audit.doubles.length===0,
+    plan:plan.every(e=>e.ok),placement:tests.bad===0,
+    world:result.ratio>=kit.light.limits.wallDetailRatio&&
+      Math.max(...result.spread)<=kit.light.limits.brightnessSpread&&result.planes[1].warm>0&&result.planes[3].cold>0,
+    window:table[id].window==='in range'
+  };
   console.log(id,good,'good',bad,'bad including',contacts,'sole contacts, max',maxPx,
     roots,'rooted paths checked,',walks,'walk parts,',plan.length,'plan edges',table[id].figures);
-  save(id,{scene,audit});
+  console.log('Placement',tests.good,tests.bad,tests.marks.filter(m=>!m.good),'checks',standards);
+  save(id,{scene,audit,standards,tests});
   jobs.push({...data,file:here+'checks/joints-'+id+'.png',dots:true},
-    {...data,file:here+'checks/plan-'+id+'.png'});
-  if(id==='ab1'){
-    const artU=png(here+'source/ab1-u.png');
-    const browser=await puppeteer.launch({executablePath:process.env.CHROME??
-      (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/google-chrome')});
-    let hits;
-    try{
-      hits=await (await browser.newPage()).evaluate(compare,{width,height,base:art,art:artU,points,limit:kit.scale.tolerancePx});
-    }finally{await browser.close();}
-    const aligned=hits.filter(t=>t.good).length;
-    console.log('AB1-U registration only',aligned,'within tolerance,',hits.length-aligned,'drift or uncertain',table['ab1-u'].figures);
-    save('ab1-u',{aligned,total:hits.length,hits});
-    jobs.push({...data,art:artU,points:hits,file:here+'checks/joints-ab1-u.png',dots:true,comparison:true},
-      {...data,art:artU,file:here+'checks/plan-ab1-u.png'});
-  }
+    {...data,file:here+'checks/plan-'+id+'.png'},
+    {...data,file:here+'checks/placement-'+id+'.png',marks:tests.marks},
+    {...data,file:here+'checks/feet-'+id+'.png',marks:tests.marks.filter(m=>
+      ['leg','stack','table gap','body','opening'].includes(m.test))});
+  // Exercise the red marks without touching the exported rooms.
+  const copy=structuredClone(scene);
+  copy.parts.find(p=>p.kind==='window').w=3.4;
+  copy.parts.find(p=>p.art==='table').x=copy.parts.find(p=>p.art==='bench').x;
+  const moved=structuredClone(feet);moved.find(p=>p.key==='rack').y-=5/scale;
+  if(id==='ac1')copy.parts.find(p=>p.kind==='knee').w=1.5;
+  const caught=placement(copy,audit,moved).marks.filter(m=>!m.good);
+  for(const t of ['opening','table gap','leg',...(id==='ac1'?['size']:[])])
+    assert(caught.some(m=>m.test===t),'missed '+t);
 }
-
-await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,comparison})=>{
+await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,marks})=>{
   const im=new Image();im.src=art;await im.decode();
-  const c=Object.assign(document.createElement('canvas'),{width,height}).getContext('2d');
+  const c=Object.assign(document.createElement('canvas'),{width,height}).getContext('2d',{willReadFrequently:true});
   c.drawImage(im,0,0,width,height);
   c.fillStyle=dots?'#040a1c61':'#040a1c3a';c.fillRect(0,0,width,height);
   function line(x,y,u,v,w=2){
     c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
-  if(dots){
+  if(marks){
+    for(const {test,good,points:[l,t,r,b]} of marks.toSorted((a,b)=>b.good-a.good)){
+      const x=ox+l*scale,y=oy+t*scale,u=ox+r*scale,v=oy+b*scale;
+      const color=good?'#69ffa4':'#ff3344';
+      const dot=(x,y)=>{
+        c.fillStyle=color;c.strokeStyle='#0d101d';c.lineWidth=1.5;
+        c.beginPath();c.arc(x,y,good?3.8:7,0,2*Math.PI);c.fill();c.stroke();
+      };
+      c.strokeStyle=color;
+      if(['owner','overlap','size','opening','clearance'].includes(test)){
+        c.globalAlpha=good?((test==='overlap'||test==='owner') ? .44 : .91):1;
+        c.lineWidth=good?1.7:4;
+        if(test==='clearance'||test==='overlap')c.setLineDash([6,5]);
+        c.strokeRect(x,y,u-x,v-y);
+        c.setLineDash([]);c.globalAlpha=1;
+        if(test==='owner'||test==='opening'||!good)dot(x,y);
+      }else{
+        line(x,y,u,v,good?1.8:4);dot(x,y);dot(u,v);
+      }
+    }
+  }else if(dots){
     const seen=new Map();
     for(const {x,y,good,dx,dy} of points.toSorted((a,b)=>b.good-a.good)){
       const key=Math.round(x)+'/'+Math.round(y);
@@ -120,9 +113,7 @@ await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,comparis
       c.strokeStyle='#03070e';c.lineWidth=1.8;
       c.fillStyle=good?'#54ff83':'#ff3a3a';
       c.beginPath();c.arc(x,y,n?2.1:5.1,0,Math.PI*2);c.fill();c.stroke();
-      if(comparison&&!good){
-        c.strokeStyle='#ff5252';line(x,y,x+dx,y+dy);
-      }
+
     }
   } else {
     for(const e of plan){

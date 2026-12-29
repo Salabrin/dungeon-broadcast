@@ -245,7 +245,12 @@ async function paint({scene,sources,kit}){
       if(hall){
         // Distinct masonry bays. Old smooth lime survives above the gate
         // and behind the water run. Exposed courses surround the window.
-        put('bluewash',15.54,-10.8,8.96,2.7,false,.83);
+        // Fit the sheltered plaster inside the last vault.
+        const bay=of('rib').at(-1);
+        c.save();c.beginPath();
+        c.ellipse(bay.x+bay.w/2,bay.y+bay.h,bay.w/2,bay.h*.94,0,Math.PI,2*Math.PI);
+        c.closePath();c.clip();
+        put('bluewash',bay.x,bay.y,bay.w,bay.h,false,.83);c.restore();
         put('tally',15.54,-8.1,8.96,5.4,false,.77);
         put('lime',7.55,-2.7,7.99,2.7,false,.77);
         shade(15,-8.3,11,3,.32);shade(11,-1.18,10,1.33,.26);
@@ -329,7 +334,7 @@ async function paint({scene,sources,kit}){
     }
   }
   // Timber heads span the passage and socket into the cut above it.
-  for(const [i,{x,y,w}] of of('doorway').entries())put('lintel',x-.06,y-.156,w+.12,.15,i%2===1);
+  for(const [i,{x,y,w}] of of('doorway').entries())put('lintel',x,y-.156,w,.15,i%2===1);
   for(const p of of('hatch')){
     const {x,y,w,h}=p;
     box(x,y,w,h,'#141624');

@@ -80,7 +80,10 @@ export function build(id){
     const r=rooms.find(r=>between(x,r.x,r.x+r.w)&&between(y,r.y,r.y+r.h));
     const window=kind==='window',daylight=window&&x<5;
     if(!window||!daylight)add('vista',x,y,w,h,{passage:!window});
-    const p=add(kind,x,y,w,h,{floor:r.y+r.h,shows:daylight?'glass':window?'distance':'passage',daylight});
+    // Measure from the nearest walk below the sill, including intermediate decks.
+    const floor=Math.min(r.y+r.h,...edges.filter(e=>['platform','bridge','floor'].includes(e.kind)&&
+      e.y>=y+h-eps&&e.x<x+w&&e.u>x).map(e=>e.y));
+    const p=add(kind,x,y,w,h,{floor,shows:daylight?'glass':window?'distance':'passage',daylight});
     link(p,'spring','wall','rim');link(p,'sill','wall','rim');
     if(daylight)lights.push({type:'cold',x:x+w*.5,y:y+h*.55,room:r});
     if(!window){
@@ -139,10 +142,10 @@ export function build(id){
     return p;
   }
   if(id==='ac1'){
-    arcade([.53,7.55,15.54,24.5],0,-7.89,2.85,.76);
+    arcade([.53,7.55,15.54,24.5],0,-8.18,2.56,.76);
     inset('recess',12.63,-7.15,1.66,2.17);
     inset('recess',8.25,-2.1,1.21,1.59);
-    inset('lintel',4.85,-9.46,1.99,.27);
+    inset('lintel',4.72,-9.56,1.81,.25);
   }else{
     arcade([.33,4.9],-pitch,-4.89,1.1,.42);
     arcade([12,16.4,22.23],-pitch,-4.93,1.05,.39);
@@ -247,9 +250,9 @@ export function build(id){
   if(id==='ac1'){
     const upper=-2*level,lower=-level;
     pendant(5.66,upper+types.deck.size[1]);torch(1.12,-1.89);
-    hang('banner',5.15,-9.41);hang('wash',4.63,-2.03);
+    hang('banner',4.93,-9.51);hang('wash',4.63,-2.03);
     const box=stand('chest',1.19,upper);
-    stand('quilts',1.19,box.y,false,box);stand('bunk',7.39,upper);
+    stand('quilts',1.19,box.y,false,box);stand('bunk',7.10,upper);
     stand('crate',1.02,lower);stand('bench',2.19,lower);
     stand('table',3.58,lower);stand('shears',4.88,lower);
     const hearth=stand('hearth',5.96,lower);stand('pot',5.96,hearth.y,false,hearth);
