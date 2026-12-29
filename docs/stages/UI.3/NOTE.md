@@ -108,4 +108,4 @@ Game `3544996` · Footer `3544996 (2026-12-29 15:06 UTC)`
 
 **Known limits.** A phone card can hide other tiles until dismissed. Existing glyphs can extend into unused corners of irregular shapes. Floor loot can overlap Mara’s sprite. Physical phone and director play review are pending.
 
-**Verdict**: not played yet
+**Verdict**: accepted by Gilad on 2026-12-29 (card "Accepted") after playing fix round 2 at `d25797e` on the play link, footer `4d08b92 (2026-12-29 15:15 UTC)`. Carried to a later pass: legs and feet swapped against the mock; drawn item pictures, which belong to the art work.

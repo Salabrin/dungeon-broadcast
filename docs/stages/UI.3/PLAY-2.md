@@ -32,3 +32,5 @@ Then, on the mock as updated (artifact version `1798549195-81d6`):
 > Approved
 
 The build note is [FIX-2](FIX-2.md).
+
+After playing fix round 2 (`d25797e`, footer `4d08b92`), on the verdict card: "Accepted".
