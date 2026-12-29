@@ -26,3 +26,9 @@ Then:
 > * Don't change the size of the window when switching tabs
 
 Done in the mock: the tab is "Stats" (planner's pick; from memory, "Character" is the usual name for a whole sheet and "Stats" for the numbers inside it), and the window keeps the Gear tab's size on both tabs.
+
+Then, on the mock as updated (artifact version `1798549195-81d6`):
+
+> Approved
+
+The build note is [FIX-2](FIX-2.md).
