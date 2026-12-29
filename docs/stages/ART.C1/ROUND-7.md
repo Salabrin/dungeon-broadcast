@@ -98,3 +98,37 @@ The barracks and the boss chamber (they follow once a method is chosen), the vet
 ## Results
 
 **Verdict**: not shown yet
+
+### Builder's comparison
+
+[Hall, control and checks](../../../art/concept/round7/pick-handmade.png) · [Gatekeepers](../../../art/concept/round7/pick-gatekeeper.png) · [All measurements, references, prompts and rebuild instructions](../../../art/concept/round7/SOURCES.md)
+
+I would take **Y-B** forward for the drawing and **Y-C** for the positions. At quarter size my eye goes to the cook, then to the window in B. The spoon, dropped mug and dry cuts around the window suggest someone chose where to spend their time. The black under the landing lets that small gesture carry. C has more quiet squares but looks more mechanical.
+
+I reran the five controls after updating the expected figures in `measure.mjs`. They match the table above. The area weighting, thresholds and mirror test are unchanged. All four room picks pass. The old hall is shown only as a control. The rightmost column compares each B attempt with the same [four-grey study](../../../art/concept/round7/layout/values-x2.png) at 64 × 32.
+
+| Hall or study | Quiet | Busy | Mirror | With study |
+| --- | ---: | ---: | ---: | ---: |
+| X2 control | 0.3% | 81.7% | -0.025 | |
+| A1 rejected | 56.3% | 24.3% | -0.146 | |
+| A2 pick | 62.3% | 16.7% | -0.162 | |
+| Value study | 71.0% | 2.7% | 0.046 | |
+| B1 rejected | 62.7% | 8.0% | -0.138 | 0.827 |
+| B2 rejected | 53.0% | 26.0% | 0.011 | 0.867 |
+| B3 pick | 54.0% | 18.0% | -0.025 | 0.866 |
+| C first assembly rejected | 75.3% | 6.3% | -0.233 | |
+| C second assembly pick | 72.0% | 6.0% | -0.259 | |
+| D single repaint | 43.7% | 14.0% | -0.067 | |
+
+### What still gives it away
+
+- **A, two fresh paintings.** The first broke the lower landing and put supper on the ground. The second has a clear slab and two ladder openings. The matching diners, even posts and thin bridge balanced on a ladder still look generated. The far half feels empty and the window competes with the camp.
+- **B, three fresh paintings over one study.** One extra request exceeded the five-reference limit and produced no image. The first painting left the bridge floating. The second scored slightly better than the third against the study but broke the walk under two oversized cooks. The third feels most drawn by hand. Its tidy repeated stairs still look generated and have no convincing support. The bridge sits high, the door is right of its mark, the long beams need better bearings and the pale window reads warm.
+- **C, nine separate generations, two script assemblies.** A rear wall, seven structural parts and a pot on a brazier and slab. The first assembly sampled the small cast poorly. The second places the walks, door and ladder openings closest to the guide. The treads differ from the drawn steps, the stair is hard to see and the window can win first glance. The two identical lamps, repeated knees, bright metal and sharp cones make the layering obvious. The reused squatters look busy beside the simpler masonry.
+- **D, one repaint.** The cooks' argument survives at small size. The regular bands across the bridge, soft patches behind both lamps, lost joints and incomplete arch make it look generated even with the ornament gone. The slab is no longer legible. The stair starts and ends left of its guide. I would drop this method.
+
+### Gatekeepers and checks
+
+One generation gave all three chained workers. **Z1** reads fastest because the glove says stop even when the list is just a line. **Z2** has a strong demand for payment up close but the box becomes a dark square at 31 × 37. **Z3** keeps the punch and loses the joke about the belt tied with string. All three have very similar boots and the same short length of loose chain. No anchor is visible. The sheet fits each figure and gear to the same 5 × 6 steps as Key breaker beside the veteran's 0.85 × 1.95 profile.
+
+I inspected both boards, the room originals and all four plan checks. The 16 generated files match their originals. Rebuilding the study, composite, overlays and boards left all 26 PNG hashes unchanged. These are still images. Movement, collision, the chain in use and the director's choices are open. The palette and lights remain test choices.
