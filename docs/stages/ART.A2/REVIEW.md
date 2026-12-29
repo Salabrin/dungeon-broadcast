@@ -1,6 +1,6 @@
 # ART.A2 review · the veteran drawn, two ways
 
-Planner's review of `stage/art.a2-drawn` at `8f06958` (bench build `0518a29`), 2026-12-29. **Built. Not accepted:** the director has not yet looked. The brief is [NOTE.md](NOTE.md); the builder's own results are appended to NOTE.md on its branch.
+Planner's review of `stage/art.a2-drawn` at `8f06958` (bench build `0518a29`), 2026-12-29. **Built. Not accepted.** The director chose the method on 2026-12-29 (card: "Painted parts, fix the joins first"); the fix round is [FIX-1.md](FIX-1.md). The brief is [NOTE.md](NOTE.md); the builder's own results are appended to NOTE.md on its branch.
 
 Bench (same link as before, now with the drawn veteran): https://claude.ai/artifact/W1ArYaatL7VxRZhdKHFoGY
 
