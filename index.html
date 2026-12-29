@@ -43,7 +43,6 @@
     <div id="carry"><span id="supplies"></span><div id="tools"><button class="ghost" id="pickaxe" aria-keyshortcuts="P" hidden></button></div></div>
     <div id="actions">
       <button class="ghost" id="openPack" aria-keyshortcuts="I" aria-haspopup="dialog"></button>
-      <button class="ghost" id="sheet" data-copy="sheet" aria-haspopup="dialog"></button>
     </div>
   </section>
   <button id="mark" aria-controls="strip" aria-expanded="false" aria-keyshortcuts="`" data-copy="mark"></button>
@@ -62,19 +61,16 @@
   <span id="build"></span>
 </div>
 <dialog class="panel window" id="session-window" aria-labelledby="menu-title">
-  <h2 id="menu-title" data-copy="menu"></h2>
+  <header class="window-head">
+    <h2 id="menu-title" data-copy="menu"></h2>
+    <form method="dialog"><button class="ghost close-mark">×</button></form>
+  </header>
   <div><span data-copy="time"></span> <strong id="clock"></strong></div>
   <h3 data-copy="history"></h3>
   <ol id="log"></ol>
   <p data-copy="saving"></p>
-  <form method="dialog"><button class="ghost" data-copy="close"></button></form>
 </dialog>
-<dialog class="panel window" id="sheet-window" aria-labelledby="sheet-title">
-  <h2 id="sheet-title" data-copy="hero"></h2>
-  <dl id="stats"></dl>
-  <form method="dialog"><button class="ghost" data-copy="close"></button></form>
-</dialog>
-<dialog id="inventory" aria-labelledby="packTitle"></dialog>
+<dialog id="inventory" class="panel" aria-labelledby="packTitle"></dialog>
 <div id="win" role="dialog" aria-labelledby="wt"><div><h2 id="wt" data-copy="won"></h2><p id="ws"></p><section id="win-viewers"></section><button type="button" class="btn" id="again" data-copy="fresh"></button></div></div>
 <script type="module" src="./src/main.ts"></script>
 </body>

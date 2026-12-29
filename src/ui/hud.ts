@@ -32,7 +32,7 @@ export function createHud(host:{state():GameState}) {
   const set=(id:string,value:string)=>{if($(id).textContent!==value) $(id).textContent=value;};
   const menu=$('session-window') as HTMLDialogElement;
   $('floor-chip').onclick=$('menu').onclick=()=>{menu.showModal();$('log').scrollTop=0;};
-  $('sheet').onclick=()=>($('sheet-window') as HTMLDialogElement).showModal();
+  menu.querySelector('button')!.setAttribute('aria-label',shellText.close);
   $('portrait-pack').title=ui.portrait+' · '+ui.pack;
   $('portrait-pack').setAttribute('aria-label',$('portrait-pack').title);
   $('portrait-pack').onclick=()=>$('openPack').click();

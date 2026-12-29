@@ -37,7 +37,8 @@ export const name=(i:Item,c=gameCatalog)=>itemName(i.def,c)+(i.level?' +'+i.leve
 export const dimensions=(shape:readonly (readonly [number,number])[])=>[1+Math.max(...shape.map(c=>c[0])),1+Math.max(...shape.map(c=>c[1]))];
 const keycap=(key:string,label:string)=>`<span><kbd>${key}</kbd> ${label}</span>`;
 
-export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:number,map=false) {
+export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:number,mode:'map'|'inline'|'floating'='floating') {
+  const map=mode==='map';
   const c=catalogOf(s),d=c.items[i.def], stat=headline(i,c), shape=footprint(i.def,i.turn,c), [w,h]=dimensions(shape);
   const big=i.def==='pouch'?RULES.pouchWidth*RULES.packHeight:stat?bonus(i,stat,c):d.restore==='hp'?RULES.healthDrink:d.restore==='stamina'?RULES.staminaDrink:i.usesLeft;
   const label=i.def==='pouch'?T.extraCells:stat?T.stats[stat]:d.restore==='hp'?T.health:d.restore==='stamina'?T.tonic:T.uses;
@@ -57,8 +58,11 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
   card.innerHTML=`<strong>${markup(name(i,c))}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
     ${stat || d.uses || !d.giftTier ? `<div class="headline"><b>${big}</b> ${label}</div>` : ''}${extras.map(t=>'<div>'+t+'</div>').join('')}
     ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(i=>markup(name(i,c))).join(', ')}</small>`:''}</section>`:''}
-    <footer>${keys.join('')}</footer>`;
-  placeCard(card,x,y);
+    ${mode==='inline'?'':'<footer>'+keys.join('')+'</footer>'}`;
+  if(mode==='inline'){
+    card.querySelector('.kind')!.append(' · '+T.place[i.place.type]);
+    card.hidden=false;
+  }else placeCard(card,x,y);
 }
 
 export function placeCard(card:HTMLElement,x:number,y:number) {

@@ -3,7 +3,7 @@ import { knownFloorItems, RULES, slots, carried, check, fits, footprint, headlin
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
 import { drawParts2d, equipmentFigure } from '../view/looks';
 import { giftInk, icon, name, dimensions, showItemCard } from './itemCard';
-import { giftEffect, markup, shortName, REFUSAL, roomLabel, SLOT, packText as T } from './strings';
+import { giftEffect, markup, shortName, REFUSAL, roomLabel, shellText, SLOT, packText as T } from './strings';
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
@@ -15,16 +15,43 @@ export function createPack(host:PackHost) {
   const dialog=document.querySelector<HTMLDialogElement>('#inventory')!;
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
   opener.textContent=T.open+' [I]';
-  dialog.innerHTML=`<header class="pack-head"><h2 id="packTitle">${T.title}</h2><button class="ghost" id="closePack">${T.close} ×</button></header>
-  <div class="pack-scroll"><div class="pack-columns"><section><h3>${T.worn} <output id="slotHint"></output></h3><div class="figure-scroll"><div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div></div>
-  <h3>${T.belt}</h3><div id="pockets"></div></section>
-  <section><div class="pack-caption"><h3>${T.storage}</h3><span id="spaceLeft"></span></div><div id="rack"><div id="items"></div><div id="ghost"></div></div>
-  <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div></section></div>
-  <div class="pack-foot"><span>${T.controlsHelp}</span><output id="packMsg" aria-live="polite"></output></div></div><div id="heldIcon"></div><div id="itemCard" class="item-card" role="tooltip" hidden></div>`;
+  dialog.innerHTML=`<header class="window-head">
+    <h2 id="packTitle">${shellText.hero}</h2>
+    <nav id="packTabs"><button class="ghost" data-tab="pack">${T.storage}</button><button class="ghost" data-tab="worn">${T.worn}</button><button class="ghost" data-tab="numbers">${T.numbers}</button></nav>
+    <button class="ghost close-mark" aria-label="${shellText.close}" id="closePack">×</button>
+    <div id="vitals"></div>
+  </header>
+  <div class="pack-scroll"><div class="pack-columns">
+    <section class="worn-pane"><h3>${T.worn} <output id="slotHint"></output></h3>
+      <div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div>
+      <h3>${T.belt}</h3><div id="pockets"></div>
+    </section>
+    <section class="pack-pane">
+      <div class="pack-caption"><h3>${T.storage}</h3><span id="spaceLeft"></span></div>
+      <div id="rack"><div id="items"></div><div id="ghost"></div></div>
+      <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div>
+    </section>
+    <section class="numbers-pane"><h3>${T.numbers}</h3><dl id="stats"></dl></section>
+  </div></div>
+  <div class="pack-foot">
+    <div id="itemCard" class="item-card" hidden></div>
+    <div id="itemActs"></div><output id="packMsg" aria-live="polite"></output>
+    <div class="pack-help">${T.select} <span>${T.controlsHelp}</span><span>${T.touchHelp}</span></div>
+  </div><div id="heldIcon"></div>`;
   function el(id:string){return dialog.querySelector<HTMLElement>('#'+id)!;}
   const rack=el('rack'), card=el('itemCard');
   let grabbed={x:0,y:0}, changed=false;
-  let held:Held|null=null, focusId:number|null=null, key='', pointer={x:0,y:0};
+  let held:Held|null=null, focusId:number|null=null, selected:number|null=null, key='';
+  const tabs=el('packTabs');
+  function tab(name:string) {
+    if(dialog.dataset.page===name) return;
+    dialog.dataset.page=name;
+    if(name==='numbers') details(null);
+    for(const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
+    dialog.querySelector('.pack-scroll')!.scrollTop=0;
+    sizeRack();
+  }
+  for(const b of tabs.querySelectorAll('button')) b.onclick=()=>tab(b.dataset.tab!);
   const itemById=(id:number)=>host.state().hero.items.find(i=>i.id===id);
   const itemElement=(target:EventTarget|null)=>(target instanceof Element?target.closest<HTMLElement>('[data-item]'):null);
   const cellSize=()=>rack.getBoundingClientRect().width/(RULES.packWidth+RULES.pouchWidth);
@@ -59,13 +86,17 @@ export function createPack(host:PackHost) {
       if (width > label.width) label = {x,y,width};
     }
     const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${markup(shortName(i.def,catalog()))} ${i.level?'<b>+'+i.level+'</b>':''}${upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':''}</span>`;
-    return `<div class="shape ${loose?'loose':''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
+    return `<div class="shape ${loose?(h>1?'loose tall':'loose'):''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
   }
-  new ResizeObserver(()=>dialog.style.setProperty('--unit',cellSize()+'px')).observe(rack);
+  function sizeRack(){
+    if(rack.offsetWidth) dialog.style.setProperty('--unit',cellSize()+'px');
+  }
+  new ResizeObserver(sizeRack).observe(rack);
   function refresh(force=false) {
     if(!dialog.open) return;
     const s=host.state();
-    const current=JSON.stringify([s.hero.items,s.hero.at,s.hero.pouch,s.act.type,s.won]);
+    const onFloor=knownFloorItems(s,s.hero.at);
+    const current=JSON.stringify([s.hero.items,s.hero.at,s.hero.pouch,s.act.type,s.won,onFloor.length]);
     if(!force && current===key) return;
     key=current;
     if(held && (!itemById(held.id) || !reachable(s,itemById(held.id)!))) held=null;
@@ -73,14 +104,13 @@ export function createPack(host:PackHost) {
     el('spaceLeft').textContent=T.free(width*RULES.packHeight-pack.reduce((v,i)=>v+cells(i).length,0));
     el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span>${T.locked}</span></div>`:'')+
       pack.map(i=>shapeHtml(i,false)).join('');
-    const onFloor=knownFloorItems(s,s.hero.at);
     el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
     el('floorName').textContent=roomLabel(s.rooms[s.hero.at]!,s.catalog);
     el('bodySlots').innerHTML=slots.map(slot=>{
       const i=wornAt(s,slot);
       const blocked=slot==='shield' && catalog().items[wornAt(s,'weapon')?.def ?? '']?.hands===2;
       const hint=[SLOT[slot],i?markup(name(i,catalog())):blocked?T.bothHands:''].filter(Boolean).join(' · ');
-      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="grid-area:${slot}">${socket(slot,i)}</button>`;
+      return `<button class="body-slot ${blocked?'hatched':''}" data-label="${SLOT[slot]}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="grid-area:${slot}">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
       const i=s.hero.items.find(i=>i.place.type==='pocket' && i.place.index===index);
@@ -90,13 +120,55 @@ export function createPack(host:PackHost) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();ctx.scale(canvas.width/100,canvas.height/100);
     drawParts2d(ctx,equipmentFigure,0,0,1);ctx.restore();
-    drawHeld(); if(!held && focusId!==null) showCard(focusId,pointer.x,pointer.y);
+    drawHeld();
+    details(selected);
   }
 
-  function showCard(id:number,x:number,y:number) {
-    const s=host.state(),i=itemById(id);
-    if(!i || !reachable(s,i) || held) {card.hidden=true;return;}
-    showItemCard(card,s,i,x,y);
+  function details(id:number|null) {
+    const s=host.state(),i=id===null?undefined:itemById(id);
+    const acts=el('itemActs');
+    acts.replaceChildren();
+    dialog.querySelectorAll('.selected,.compatible').forEach(e=>e.classList.remove('selected','compatible'));
+    selected=null;
+    card.hidden=true;
+    if(!i || !reachable(s,i)) return;
+    const tiles=dialog.querySelectorAll(`[data-item="${i.id}"]`);
+    if(!tiles.length) return;
+    selected=i.id;
+    tiles.forEach(e=>e.classList.add('selected'));
+    showItemCard(card,s,i,0,0,'inline');
+    const d=catalog().items[i.def]!;
+    function act(order:ItemOrder,label:keyof typeof T.actions){
+      const button=document.createElement('button');
+      button.className=acts.childElementCount?'ghost':'btn';
+      button.dataset.act=order.type;
+      button.textContent=T.actions[label];
+      button.onclick=()=>send(order);
+      acts.append(button);
+    }
+    const item=i.id;
+    if(i.place.type==='floor'){
+      act({type:'pickUp',item},'pickUp');
+      return;
+    }
+    if(i.place.type==='pack'){
+      if(slotFor(s,i)){
+        act({type:'wear',item},d.slot==='weapon'?'hold':'wear');
+        for(const slot of slots) if(slot===d.slot || slot==='ring2' && d.slot==='ring1')
+          dialog.querySelector(`[data-slot="${slot}"]`)!.classList.add('compatible');
+      }
+      if(d.slot==='draught'){
+        act({type:'pocket',item},'pocket');
+        act({type:'drink',item},'drink');
+        for(const pocket of el('pockets').querySelectorAll('.pocket:not(.hatched,[data-item])')) pocket.classList.add('compatible');
+      }
+    }else act({type:'takeOff',item},'takeOff');
+    act({type:'leave',item},'leave');
+    if(i.place.type==='pack'){
+      const turn=(i.turn+1)%4,shape=cells(i);
+      if(footprint(i.def,turn,catalog()).some(([x,y])=>!shape.some(([a,b])=>x===a&&y===b)))
+        act({type:'turn',item,turn},'turn');
+    }
   }
 
   function target():ItemOrder|null {
@@ -104,7 +176,7 @@ export function createPack(host:PackHost) {
     const i=itemById(held.id);
     if(!i) return null;
     const e=document.elementFromPoint(held.px,held.py);
-    const under=itemElement(e);
+    const under=dialog.contains(e) && itemElement(e);
     const other=under && itemById(Number(under.dataset.item));
     if(other && other.id!==i.id && other.def===i.def)
       return {type:'merge',item:i.id,target:other.id};
@@ -121,11 +193,6 @@ export function createPack(host:PackHost) {
     const ghost=el('ghost'), floating=el('heldIcon');
     ghost.innerHTML='';floating.innerHTML='';floating.classList.remove('snapped');
     dialog.querySelectorAll('.drag-source,.drop-good,.drop-bad').forEach(e=>e.classList.remove('drag-source','drop-good','drop-bad'));
-    const figureBox=el('bodyFigure');
-    const equipped=host.state().hero.items.filter(item=>item.place.type==='body');
-    const wide=equipped.some(item=>dimensions(cells(item))[0]>3) ||
-      !!held && dimensions(footprint(itemById(held.id)!.def,held.turn,catalog()))[0]>3;
-    figureBox.classList.toggle('wide-weapon',wide);
     if(!held) return;
     const i=itemById(held.id)!;
     dialog.querySelectorAll('[data-item="'+i.id+'"]').forEach(e=>e.classList.add('drag-source'));
@@ -138,8 +205,9 @@ export function createPack(host:PackHost) {
     }
     const under=document.elementFromPoint(held.px,held.py);
     const figure=under?.closest<HTMLElement>('#bodyFigure');
-    const unit=figure ? parseFloat(getComputedStyle(figure).getPropertyValue('--cell')) :
-      under?.closest('#floorStrip') ? 28 : cellSize();
+    const unit=o?.type==='wear' && o.slot?.startsWith('ring') ? 44 : figure ? parseFloat(getComputedStyle(figure).getPropertyValue('--cell')) :
+      under?.closest('#floorStrip') ? parseFloat(getComputedStyle(dialog).getPropertyValue('--loose')) :
+      cellSize() || parseFloat(dialog.style.getPropertyValue('--unit'));
     let left=held.px-(held.ax+.5)*unit, top=held.py-(held.ay+.5)*unit;
     if(o?.type==='wear' && !check(host.state(),o)) {
       const button=under!.closest<HTMLElement>('[data-slot]')!;
@@ -167,7 +235,7 @@ export function createPack(host:PackHost) {
     const edge=48, y=held.py;
     const speed=y<box.top+edge ? -Math.min(12,(box.top+edge-y)/3) :
       y>box.bottom-edge ? Math.min(12,(y-box.bottom+edge)/3) : 0;
-    if(speed) {pane.scrollTop+=speed;drawHeld();}
+    if(changed && speed) {pane.scrollTop+=speed;drawHeld();}
     scrollFrame=requestAnimationFrame(scrollDrag);
   }
   function rotate(dir:number) {
@@ -184,11 +252,42 @@ export function createPack(host:PackHost) {
   }
   function endDrag(commit:boolean) {
     const order=commit && changed?target():null;
+    const pick=commit && !changed ? held?.id : undefined;
     cancelAnimationFrame(scrollFrame);
     held=null;drawHeld();
     if(order) send(order);
+    if(pick!==undefined) {
+      el('packMsg').textContent='';
+      details(pick);
+      dialog.querySelector('.selected')?.closest('.shape,.pocket,.body-slot')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
   }
-  function open() { dialog.showModal();key='';focusId=null;el('packMsg').textContent='';refresh(); }
+  // Reuse the live HUD, including Stop. The non-modal dialog leaves the
+  // resized map interactive and outside the set of time-stopping windows.
+  const side=document.getElementById('side')!;
+  const vitals=['who','activity','bars'].map(id=>document.getElementById(id)!);
+  function open() {
+    selected=focusId=null;
+    el('packMsg').textContent='';
+    el('vitals').append(...vitals);
+    dialog.show();
+    tab('pack');
+    dialog.querySelector('.pack-scroll')!.scrollTop=0;
+    refresh(true);
+    sizeRack();
+    window.dispatchEvent(new Event('resize'));
+  }
+  function closed(){
+    if(dialog.open) return;
+    endDrag(false);
+    el('slotHint').textContent='';
+    side.querySelector('#carry')!.before(...vitals);
+    selected=focusId=null;
+    opener.focus({preventScroll:true});
+    window.dispatchEvent(new Event('resize'));
+    if(dialog.returnValue!=='breach') dialog.dispatchEvent(new Event('reframe'));
+    dialog.returnValue='';
+  }
   const slotHint=(target:EventTarget|null)=>{
     el('slotHint').textContent=target instanceof Element ? target.closest<HTMLElement>('[data-slot]')?.dataset.hint ?? '' : '';
   };
@@ -197,10 +296,11 @@ export function createPack(host:PackHost) {
   dialog.addEventListener('focusin',e=>slotHint(e.target));
   dialog.addEventListener('focusout',e=>slotHint(e.relatedTarget));
   opener.onclick=open;el('closePack').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{endDrag(false);card.hidden=true;focusId=null;opener.focus();});
+  dialog.addEventListener('close',closed);
   window.addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
-    if(!dialog.open && document.querySelector('dialog[open],#win.on')) return;
+    if(document.querySelector('dialog[open]:not(#inventory),#win.on')) return;
+    if(dialog.open && k==='escape'){e.preventDefault();dialog.close();return;}
     if(k==='i'&&!e.repeat && !e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();dialog.open?dialog.close():open();return;}
     if(!dialog.open) return;
     if(held && ['r','e',' ','q'].includes(k)){e.preventDefault();if(!e.repeat) rotate(k==='q'?-1:1);}
@@ -217,11 +317,12 @@ export function createPack(host:PackHost) {
     if(held && (e.button===1||e.button===2)) {e.preventDefault();rotate(1);return;}
     const node=itemElement(e.target);
     if(e.button!==0 || !node || held) return;
-    const i=itemById(Number(node.dataset.item))!;
+    const i=itemById(Number(node.dataset.item));
+    if(!i) return;
     const anchor=cells(i)[0]!;
     grabbed={x:e.clientX,y:e.clientY};changed=false;
     held={id:i.id,turn:i.turn,ax:Number(node.dataset.cx??anchor[0]),ay:Number(node.dataset.cy??anchor[1]),px:e.clientX,py:e.clientY};
-    focusId=null;card.hidden=true;drawHeld();
+    focusId=i.id;drawHeld();
     if(e.pointerType==='touch') scrollFrame=requestAnimationFrame(scrollDrag);
   });
   // Additional mouse buttons during a primary drag produce mousedown, not another pointerdown.
@@ -230,11 +331,15 @@ export function createPack(host:PackHost) {
   });
   window.addEventListener('pointermove',e=>{
     if(!dialog.open) return;
-    pointer={x:e.clientX,y:e.clientY};
-    if(held) {if(Math.hypot(e.clientX-grabbed.x,e.clientY-grabbed.y)>2) changed=true;held.px=e.clientX;held.py=e.clientY;drawHeld();return;}
+    if(held) {
+      if(Math.hypot(e.clientX-grabbed.x,e.clientY-grabbed.y)>2) changed=true;
+      held.px=e.clientX;held.py=e.clientY;
+      const over=document.elementFromPoint(held.px,held.py)?.closest<HTMLElement>('[data-tab]')?.dataset.tab;
+      if(over && over!=='numbers') tab(over);
+      drawHeld();return;
+    }
     const node=itemElement(e.target);
-    focusId=node?Number(node.dataset.item):null;
-    if(focusId!==null) showCard(focusId,e.clientX,e.clientY);else card.hidden=true;
+    focusId=node && dialog.contains(node)?Number(node.dataset.item):null;
   });
   window.addEventListener('pointerup',e=>{
     if(held && e.pointerType==='touch'){held.px=e.clientX;held.py=e.clientY;endDrag(true);}
@@ -243,23 +348,19 @@ export function createPack(host:PackHost) {
   dialog.addEventListener('pointercancel',()=>endDrag(false));
   window.addEventListener('blur',()=>{if(held) endDrag(false);});
   dialog.addEventListener('wheel',e=>{if(held){e.preventDefault();rotate(e.deltaY<0?-1:1);}}, {passive:false});
-  dialog.addEventListener('focusin',e=>{const n=itemElement(e.target); if(n && !held){const b=n.getBoundingClientRect();focusId=Number(n.dataset.item);pointer={x:b.right,y:b.top};showCard(focusId,pointer.x,pointer.y);}});
+  dialog.addEventListener('focusin',e=>{const n=itemElement(e.target);if(n) focusId=Number(n.dataset.item);});
+  dialog.addEventListener('click',e=>{
+    const n=itemElement(e.target);
+    if(n && !e.detail && !held) details(Number(n.dataset.item));
+  });
   dialog.addEventListener('dblclick',e=>{const n=itemElement(e.target),i=n&&itemById(Number(n.dataset.item));if(i?.place.type==='floor') send({type:'pickUp',item:i.id});else if(i && catalog().items[i.def]!.restore) send({type:'drink',item:i.id});});
   function showItem(id:number) {
     open();
     const tile=dialog.querySelector<HTMLElement>(`.piece[data-item="${id}"][tabindex="0"]`);
     if(!tile) return;
-    // Size the freshly opened rack before measuring it (ResizeObserver runs later).
-    dialog.style.setProperty('--unit',cellSize()+'px');
-    const shape=tile.closest<HTMLElement>('.shape')!;
-    shape.scrollIntoView({block:'center',inline:'nearest'});
+    details(id);
+    tile.closest('.shape')!.scrollIntoView({block:'center',inline:'nearest'});
     tile.focus({preventScroll:true});
-    const box=shape.getBoundingClientRect();
-    const right=box.right+18+card.offsetWidth<innerWidth;
-    const left=box.left>card.offsetWidth+24;
-    pointer={x:right?box.right:box.left,y:box.top};
-    if(!right && !left) pointer.y=box.top>card.offsetHeight+24?box.top-card.offsetHeight-24:box.bottom;
-    showCard(id,pointer.x,pointer.y);
   }
   return {refresh,showItem};
 }

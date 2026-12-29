@@ -58,6 +58,7 @@ export async function inspectSlots({open,folder,summary}) {
   await page.setViewport({width:420,height:800});
   await page.click('[data-tab=worn]');await page.mouse.move(1,1);
   assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
+  await page.waitForFunction(()=>window.__game.heroPoint().y<document.querySelector('#inventory').getBoundingClientRect().top);
   await page.screenshot({path:folder+'/show-slots-phone.png'});
   await page.close();
   // Drag from the phone pack to the head socket across tabs.

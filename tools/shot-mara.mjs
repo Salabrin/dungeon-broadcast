@@ -5,7 +5,7 @@ import {capture,frames,pressRoom} from './capture.mjs';
 const {createGame,grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
-  for(const width of [1440,390]){
+  for(const width of [390,1440]){
     const phone=width===390,height=phone?844:900;
     const s=createGame(4);
     function add(def,type='pickUp'){
@@ -56,7 +56,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
       await p.screenshot({path:folder+'/'+width+'-'+name+'.png'});
     };
     await wait(1200);await shot('01-closed',false);
-    await press('#portrait-pack');await wait(1300);
+    await press('#portrait-pack');await shot('02-opening');await wait(1300);
     assert.equal(await p.$('#sheet,#sheet-window,#inventory:modal'),null);
     assert.equal(await p.$eval('#side',e=>e.checkVisibility({visibilityProperty:true})),false);
     assert.equal(await p.$eval('#itemCard',e=>e.hidden),true);
@@ -96,7 +96,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     await press(tile(axe));await act('turn');assert.equal((await item(axe)).turn,1);
     await shot('10-moved');
     if(!phone){
-      await p.click(tile(ring),{clickCount:2});assert.equal((await item(ring)).place.type,'pack');
+      await p.click(tile(ring),{count:2});assert.equal((await item(ring)).place.type,'pack');
       await pressRoom(p);await p.waitForSelector('.camp-choices',{visible:true});
       const before=await p.evaluate(()=>window.__game.heroPoint().x);
       await p.mouse.move(400,200);await p.mouse.down();await p.mouse.move(340,200,{steps:5});await p.mouse.up();

@@ -51,7 +51,11 @@ export function createMapEdges(center:(a:number,b:number)=>void) {
         show.className='ghost show';
         show.textContent=shellText.show;
         show.onclick=()=>{
-          if(pack.open) pack.close();
+          if(pack.open) {
+            pack.close('breach');
+            // Center on the full map, before the asynchronous close event.
+            window.dispatchEvent(new Event('resize'));
+          }
           center(e.a,e.b);
         };
         row.firstElementChild!.after(show);

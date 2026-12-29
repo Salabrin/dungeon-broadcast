@@ -46,6 +46,16 @@ export function staysAtPeep(s:GameState,order:Order,refusal:Refusal|null) {
 }
 
 export function createRoomInput(map:HTMLElement,host:Host) {
+  // A viewport change can put her beyond the new edge before the usual
+  // follow eases in. Move once at the new size, then resume normal follow.
+  const inventory=document.querySelector<HTMLDialogElement>('#inventory')!;
+  function frameHero(){
+    const p=host.hero();
+    host.pan(map.clientWidth/2-p.x,map.clientHeight/2+75*host.zoom()-p.y);
+    document.getElementById('find')!.click();
+  }
+  inventory.addEventListener('reframe',frameHero);
+  window.addEventListener('resize',()=>{if(inventory.open)frameHero();});
   const layer=document.createElement('div'), line=document.createElement('div');
   const menu=document.createElement('div'), count=document.createElement('div');
   layer.className='thing-layer';line.className='thing-name';menu.className='door-choices';count.className='work-count';
