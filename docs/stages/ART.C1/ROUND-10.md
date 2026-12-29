@@ -96,3 +96,83 @@ Anything under `src/`; new rooms beyond these two; new people or enemies; a repa
 ## Results
 
 **Verdict**: not built yet
+
+### Builder delivery for director review
+
+[Full comparison](../../../art/concept/round10/pick-kit2.png) · [Smaller comparison](../../../art/concept/round10/checks/preview.png) · [AC1](../../../art/concept/round10/source/ac1.png) · [AC2](../../../art/concept/round10/source/ac2.png) · [Kit](../../../art/concept/round10/kit.json) · [Six full prompts, rejected arrangements and build steps](../../../art/concept/round10/SOURCES.md)
+
+**I would keep AC1 as the stronger example.** Follow the cool window down past the bunks to the warm meal, then along the landing to the gate. The ribs, beam ends and stair now describe the height of one hall. In AC2 the two dining pieces finally have visible air between their legs. Its five ribs make the bays look too evenly furnished.
+
+I merged the brief at 1b5cc6c. I committed the carried kit and rules at fc1ae51 before generating the six new sheets in 901e1ef. Six generations total, all used. The same cuts serve both rooms. No repaint. The comparison and checks are in 0a66d0c. Director judgment is pending.
+
+**I chose a barred, floor-height archway.** The paving beyond the 5.68 × 6.12 opening preserves the receding space. Iron bars reach the threshold behind the stairs because the plan has no route through this wall. I kept one surround. Its outsized lock could make a player look for a key. The two small blind niches are solid-backed wall recesses.
+
+### Geometry, placement and real things
+
+Green marks pass and red marks fail. The plan overlay uses cyan for walks, pink for doors and climbs and yellow for the lower hatch at the cut. All lengths below are game steps except where noted.
+
+| Evidence | AC1 • clan hall | AC2 • barracks |
+| --- | --- | --- |
+| Pictures | [Joints](../../../art/concept/round10/checks/joints-ac1.png) · [Plan](../../../art/concept/round10/checks/plan-ac1.png) · [Placement](../../../art/concept/round10/checks/placement-ac1.png) · [Feet](../../../art/concept/round10/checks/feet-ac1.png) · [Data](../../../art/concept/round10/checks/ac1.json) | [Joints](../../../art/concept/round10/checks/joints-ac2.png) · [Plan](../../../art/concept/round10/checks/plan-ac2.png) · [Placement](../../../art/concept/round10/checks/placement-ac2.png) · [Feet](../../../art/concept/round10/checks/feet-ac2.png) · [Data](../../../art/concept/round10/checks/ac2.json) |
+| Frame and scale | 1920 × 960 at 72.1875 px/step | 2172 × 724 at 88.2353 px/step |
+| Joints + sole contacts | 126 + 19 = 145 good, 0 bad. Worst 1.444 px | 88 + 21 = 109 good, 0 bad. Worst <0.001 px |
+| Support paths and walks | 97 rooted, 29 carried, 4 engaged piers, 0 doubles | 74 rooted, 8 carried, 9 engaged piers, 0 doubles |
+| Plan | 8/8 including both climb slots | 10/10 plus 1/1 margin hatch |
+| Placement | 113 good, 0 bad | 98 good, 0 bad |
+| Ladder centres, hooks, feet | 2 axes at zero error. 4 hooks and 4 feet clear butt seams. Nearest hook 1.10 from a seam | 1 axis at zero error. 2 hooks on hatch irons, 2 feet on unspliced stock |
+| Independent support clearance, min 0.43 | 0.440 and 1.041 | 0.704 |
+| Brackets and spans | 6 brackets. Max projection/span 15.30%, depth/span 14.73%, height/clear 22.51%. 4 neighbouring pairs, min gap 5.61 widths. All 11 spans have two end bearings | No bracketed deck or hanging bridge. Slabs meet the wall and hatch ends |
+| Openings | 3/3. Window 2.29 wide, sill 0.97 above bunk deck. One doorway and one barred arch at floor level | 6/6. Glass and far-view windows 1.17 and 2.03 wide, sills 0.94. Four doorways with thresholds |
+| Ownership and overlap | 18 uses and owners, 23 overlap checks, quilts on chest and pot on hearth | 19 uses and owners, 25 overlap checks, kettle on stand and pot on hearth |
+| Painted feet and bases | 23/23 plus 5/5 body soles. Table gap 0.125 | 24/24 plus 6/6 body soles. Table gap 0.215 |
+
+The hall climbs stay on the game axes at x = 10 and 11. That intentional offset is 1.16 ladder widths. Each stands on its own centre line. The cut is mortised into one beam. The 0.215 seam minimum applies to butt joints. Rails, the supporting lips and their irons touch by design. The 0.43 side clearance is measured from the rail lines to other structure, excluding the receiving surfaces and fittings. The visible hook ends project a little farther. No span is under three support widths. I kept the numeric limits. I moved the bunk clear of a splice, raised the ribs, and moved the flag with its fixing. Every declared foot band or single base touched its receiver within 2 px, with zero projected error at sample precision. A cut’s lowest opaque pixel cannot show whether the viewer believes the object has weight.
+
+### One light across the four planes
+
+[AC1 before and after](../../../art/concept/round10/checks/world-ac1.png) · [AC2 before and after](../../../art/concept/round10/checks/world-ac2.png) · [AC1 numbers](../../../art/concept/round10/checks/world-ac1.json) · [AC2 numbers](../../../art/concept/round10/checks/world-ac2.json)
+
+Each cell gives mean brightness / warm share / mean spread in 8 px squares. These use visible plane masks over each whole room. The planner's small AB1 patches are a different sample. The same mask is used on either side of the light pass. The pre-light view already contains contact shadows.
+
+| Plane | AC1 before | AC1 after | AC2 before | AC2 after |
+| --- | --- | --- | --- | --- |
+| far | .201 / 1.0% / .026 | .157 / 0.0% / .020 | .283 / 0.0% / .024 | .222 / 0.0% / .018 |
+| wall | .274 / 5.1% / .040 | .242 / 5.0% / .034 | .269 / 5.5% / .038 | .244 / 11.8% / .033 |
+| structure | .271 / 35.5% / .057 | .219 / 29.9% / .045 | .260 / 11.2% / .044 | .199 / 8.2% / .034 |
+| front | .336 / 79.5% / .106 | .306 / 70.8% / .091 | .341 / 77.2% / .107 | .307 / 68.5% / .092 |
+
+| Test | AC1 before → after | AC2 before → after |
+| --- | --- | --- |
+| Wall detail divided by front detail, aim ≥ 1/3 | .376 → .367 | .359 → .353 |
+| Brightness gap in shade / day / lamp, aim ≤ .100 | .133 / .043 / .047 → .098 / .046 / .048 | .081 / .137 / .085 → .071 / .042 / .057 |
+| Warm wall and cold front shares | 5.1% / 11.8% → 5.0% / 16.3% | 5.5% / 13.5% → 11.8% / 19.0% |
+
+The new drawing already reaches the detail threshold before lighting. The common light reduces the largest brightness gap in both rooms. It leaves a large colour split, especially in the hall where 70.8% of the front remains warm against 5.0% of the wall. The numbers support keeping both changes. They do not establish a single hand or simulate moving lights.
+
+| [Window readings](../../../art/concept/round10/checks/measurements.json) | Quiet 10–35% | Busy 40–65% | Black 10–25% | Mirror ≤ .6 |
+| --- | ---: | ---: | ---: | ---: |
+| AC1 | 10.7% | 57.0% | 21.1% | .139 |
+| AB1 reference | 17.0% | 41.3% | 17.7% | .197 |
+| AC2 | 12.5% | 50.5% | 23.0% | .439 |
+| AB2 reference | 11.5% | 43.0% | 21.9% | .407 |
+
+### Standing rules by picture
+
+| [Rule](ROOM-RULES.md) | AC1 • hall | AC2 • barracks |
+| --- | --- | --- |
+| 1. Approved look | Chipped slate, worn oak and red cloth hold. | Same sheets and finish. |
+| 2. Built to stand | Two bearings per span. Stair joins the walk and slab. | Hatch irons bear on solid lips. The lid is upright. |
+| 3. Materials | Iron reads separately from the stone surround. Some rib blocks stretch. | Wall plates, hearth and trough tie the materials together. |
+| 4. Lived in | Food, repairs, laundry, watch and stores. | Sleeping, watch, wash and supper bays have distinct uses. |
+| 5. Light and shadow | Three sources. The hot meal catches the eye. The gate foot gets dark. | Three sources. The high right bay is dim but readable. |
+| 6. Machine signs | Partial. Uneven spans help. Chain ends and tally marks repeat. | Partial. Arch rhythm and recurring chips show the kit. |
+| 7. True sizes | 0.65 × 1.15 squatters and 0.85 × 1.60 guards. | Same bodies at the second scale. |
+| 8. Depth | Three ribs, two niches, one deep barred passage. | Five ribs and the distant vault add depth. The slab still dominates. |
+| 9. Colour | Crimson repairs and cloth carry the accent. | Flag, blankets and painted clothing break up the blue. |
+| 10. People in light | Outlines hold. The cooks take a very strong amber. | The top pair takes blue. The guard at the lamp looks warmer than the wall. |
+| 11. Game plan | All 8 lines fit the cut. | 10 lines plus the margin hatch fit. |
+| 12. One world | Partial. The detail and light targets pass. The timber and people still run warm. | Partial. Better colour crossing. Faces and iron edges remain much sharper than the stone. |
+| 13. Placement | Staggered on purpose. Six small brackets clear the climb. | Centred through the hatch. The raised lid can look like a crate at quarter size. |
+| 14. Real things | Feet, stacks and openings pass. The padlock may promise an interaction. | Feet, stacks and openings pass. The narrow door cuts can look shut. |
+
+I inspected the finished board, both rooms, and the joint, plan, placement, foot and light pictures. The scripts caught deliberately broken cases and a repeat build matched all 38 PNG and JSON hashes. This is a concept review. No runtime integration or play test.
