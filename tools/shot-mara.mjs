@@ -75,7 +75,10 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     await shot('06-numbers');
     await tab('pack');await press(tile(helm));await act('leave');
     assert.deepEqual((await item(helm)).place,{type:'floor',room:s.hero.at});
-    await press(tile(helm));await buttons('Pick up');await shot('07-floor');
+    await press(tile(helm));await buttons('Pick up');
+    // The normal drop bounces across her sprite. Capture the settled tray.
+    await p.waitForSelector('.ground-item.hop',{hidden:true});
+    await shot('07-floor');
     await act('pickUp');assert.equal((await item(helm)).place.type,'pack');
     await press(tile(tonic));await buttons('Put in a pocket','Drink','Leave here');
     await act('pocket');assert.equal((await item(tonic)).place.type,'pack');
