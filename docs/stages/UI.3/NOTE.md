@@ -86,4 +86,26 @@ Game `aa00ca6` · Footer `aa00ca6 (2026-12-29 11:07 UTC)`
 - All seven changes fit. The desk panel grows with height (534, 606 and 696 px at the tested sizes). The map card stays at the lower right of the visible map. The phone borrows its activity and bars. One replaceable silhouette carries the anchors. Existing glyphs scale and turn with the footprint. Combat power means three times attack plus four times armour plus maximum health. All seven rows have a one-line explanation.
 - Limits. Worn scrolls on the phone to show the lower slots and pockets. Long or turned gear can need more scroll space. The glyphs span their boxes and can extend into empty corners of irregular shapes. Ground loot can still overlap Mara’s feet. Phone checks used Chrome touch emulation. Director review pending.
 
+### Fix 2 · 2026-12-29
+
+Branch `stage/ui.3-maras-window` merged main `7c0768c` at `fbff0fc` without conflicts. Git combined `docs/DECISIONS.md` automatically. [Fix brief](FIX-2.md), [play notes](PLAY-2.md), [research](../../reference/RESEARCH-2026-12-29-grid-packs.md) and [mock](../../reference/mocks/maras-window-2/index.html) match planner `a52ba8e` exactly. No planner merge.
+
+Game `3544996` · Footer `3544996 (2026-12-29 15:06 UTC)`
+
+- Both builds passed. 588/588 tests in 42 files with two workers. Docs check passed with the repository’s LF line endings. The Windows checkout’s CRLF bytes initially pushed DECISIONS over its limit. Its Git contents are unchanged.
+- No simulation diff against main. Bot 30 and floors matched main byte for byte. 158/180 runs finished, Rush 8/30 and all others 30/30. Across 200 seeds, 18 rebuilds, no emergency floors and no forced box fallbacks.
+- Played the mock at all three desk sizes, including hover, press, Wear, Pick up, Fully dressed, both tabs and closing and reopening. Compared Gear, hover, pinned, worn, equipped and Stats pictures side by side in `artifacts/r2-comparison/`. The 71 game PNGs are in `artifacts/shots/ui3-mara-2026-12-29T15-06-50-345Z/`. Reviewed the 390×844 sheet with Chrome touch emulation. The extended `ui3-mara` passed with and without the workbench, at 1.00× with zero console errors.
+- At 1280×720, 1440×900 and 1920×1080 the cells measured 41.6, 52 and 62.4 px. Heights rounded to 660, 825 and 990 px with floor items, 586, 732 and 878 without. Both tabs kept exactly the same height. The smallest bottom gap was about 12 px. Phone cells measured 44.75 px.
+- Regression checks passed for slots, the opening minute and pack controls, gifts, gift opening and the frame. Earlier captures caught a lingering pin after a drag, an obscured phone floor heading and a missed focus target for gifts left on the floor. Fixed and rechecked.
+- Checks moved with the layout. `ui3-mara` replaces the silhouette, socket hints and old spacing checks with the common axis, named tiles, scaled grid, equal heights, card states and clearances. `ui1-frame` checks controls on Gear, verifies they disappear on Stats and reads the seven table rows. `p08-slots` counts all eleven tiles, measures the empty Feet square and reads its name. It compares the drag preview with the actual worn cell and still checks the final snap. `p11-gifts` measures the temporary floor target after taking hold.
+
+#### Choices and differences from the mock
+
+- FIX-2’s axis check puts Feet under Head and Body, so Legs moved to the right. The mock centres Legs. Kept the 34 px slot unit at 900 high. The top inset has a 48 px minimum to clear the viewer count at 720 high, about 2 px lower than the mock. Fractional scaling accounts for up to a pixel of height difference. Width is capped on narrow screens and a surge can make the panel scroll.
+- The game keeps its fonts, outlined item pictures, continuous footprint edges, stack, use, upgrade and turn marks, slot highlights and pouch lock. Selection follows the occupied cells. Stats uses the seven live values and FIX-1 meanings, including the combat power formula. Card text, spacing and height follow real bonuses, comparisons, displaced gear, gift effects and available orders, including Turn. The live map reframes around the window. Low cards move up to clear Mara’s activity and Stop. Dragging over an empty floor uses the help area as a temporary drop target.
+- The matching grid has 17 free cells and the starter ladle. The fully equipped capture uses all eleven slots, including both rings, with a one-handed ladle and shield. The two-handed axe stays in the pack. This leaves 26 free cells against the mock’s 35 and gives different stats. The worn-card comparison uses the first helm equipped, with loot still on the floor. Mock-only size and loadout switches stay out of play.
+- The phone retains Pack, Worn and Stats, activity and meters. Press pins over part of the sheet above or below the item. Close the sheet for Stop. No new art or rules were needed and no line was skipped.
+
+**Known limits.** A phone card can hide other tiles until dismissed. Existing glyphs can extend into unused corners of irregular shapes. Floor loot can overlap Mara’s sprite. Physical phone and director play review are pending.
+
 **Verdict**: not played yet
