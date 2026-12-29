@@ -26,7 +26,12 @@ New script checks that make the rules measurable:
 
 ## Part B: fixes to the moves
 
-1. **The weapon exists.** He carries it slung on his back as a worn layer. Add two short moves, **Draw** and **Stow**, and an **armed** idle and walk in which the near hand holds it low and the far hand stays in its pocket. The swing starts and ends in the armed idle. In the blow the far arm leaves the pocket as a counterweight and goes back during the recovery.
+1. **The weapon exists, and stays out in combat** (the director, 2026-12-29: "He should keep the weapon out during combat, what you're describing is an additional animation state - taking out weapon, putting back weapon, not part of 'swing'").
+   - Two stances. **Unarmed**: hands in pockets, the weapon slung on his back as a worn layer. **Armed**: the near hand holds it low, the far hand stays in its pocket.
+   - **Draw** and **Stow** are their own states, played once when combat starts and ends. They are not part of the swing.
+   - **Swing** begins and ends in the armed stance with the weapon already in his hand. It contains no drawing and no putting away. Two swings in a row never pass through unarmed.
+   - Armed versions of idle, walk, run and flinch keep the weapon in his hand. They are the same body moves with the near arm carrying; do not author them twice.
+   - An **Armed** switch on the bench. In the blow the far arm leaves the pocket as a counterweight and goes back during the recovery.
 2. **Head turn becomes a look behind.** Eyes and head to the neck's limit, then shoulders, then hips, then the far foot pivots; back the same way, slower. No in-between head shape without hair (frames 29 to 30 and 71 to 72 were bald).
 3. **The face.** Still a stand-in; the real face comes with the art. Make the stand-in weary: heavy lids, level brows, flat mouth. No scowl in any move; effort in the swing, not rage.
 4. **Hair.** Gravity first. It hangs, lifts a little when he drops, trails when he speeds up, settles. On the ladder it never streams sideways.
@@ -52,7 +57,7 @@ Painted art, anything under `src/`, game integration, new dependencies, paid too
 
 ## Assumed by the planner (say if any is wrong)
 
-1. He carries the weapon on his back and draws it. Where it sits and how it is carried in the game is undecided.
+1. Out of combat he carries the weapon on his back. Where it sits is undecided. That it stays out during combat is the director's decision, not an assumption.
 2. Turning to face the other way is an authored move, not an instant mirror flip.
 3. The numbers: neck 60 degrees, 8-frame default join, 12 frames to catch balance, 0.02 steps of slide.
 4. Still open with the director and unchanged here: run pace stays at three times walking; the swing stays one-handed except for the counterweight arm.
