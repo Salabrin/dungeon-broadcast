@@ -51,6 +51,9 @@ await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summa
         const modal=document.querySelector('dialog[open]');
         const buttons=(modal??document).querySelectorAll(modal?'button':'.app button:not(.map-crate,.ground-item)');
         return [...buttons].filter(b=>{
+          // On Stats, Gear still supplies the panel height but must be hidden.
+          if(b.closest('#inventory[data-page=stats] .gear-pane'))
+            return b.checkVisibility({visibilityProperty:true});
           const r=b.getBoundingClientRect();
           return r.width && (r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||
             innerWidth===390&&r.height<40||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
@@ -93,7 +96,7 @@ await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summa
     await key('-');assert.ok(await p.$('[data-speed="1"][aria-pressed=true]'));
     await key('Space');await press('#mark');assert.equal(await bottom(),base);
     await press('#portrait-pack');assert.ok(await p.$('#inventory[open]'));await key('Escape');
-    await press('#openPack');await press('[data-tab=stats]');
+    await press('#openPack');await bounds();await press('[data-tab=stats]');
     assert.deepEqual(await p.$$eval('#stats th',es=>es.map(e=>e.textContent.trim())),
       ['Combat power','Attack','Armour','Sight','Scouting skill','Searching skill','Intuition']);
     assert.deepEqual(await p.$$eval('#stats .value',es=>es.map(e=>parseInt(e.textContent))),

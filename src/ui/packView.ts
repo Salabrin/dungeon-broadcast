@@ -136,7 +136,7 @@ export function createPack(host:PackHost) {
     el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span>${T.locked}</span></div>`:'')+
       pack.map(i=>tileHtml(i,true,occupied)).join('');
     el('floorStrip').innerHTML=onFloor.map(i=>
-      `<button class="floor-tile piece shape" ${place(i)}>${tileHtml(i)}</button>`).join('');
+      `<button class="floor-tile piece shape" tabindex="0" ${place(i)}>${tileHtml(i)}</button>`).join('');
     el('bodySlots').innerHTML=slots.map(slot=>{
       const i=wornAt(s,slot),[x,y,w,h]=layout[slot];
       const blocked=slot==='shield' && catalog().items[wornAt(s,'weapon')?.def ?? '']?.hands===2;
