@@ -62,5 +62,49 @@ For each, check and report against this list: surfaces match the block-out; ever
 `art/concept/round6/` on `stage/art.c1-concept`. Append results to this file under the line below. No changes to `src/`, the shared documents or `tools/shot.mjs`. No pull request. `npm run docs:check` passes. Look at every pick sheet before reporting.
 
 ---
-Built: not yet
-Results:
+Built: 2026-12-29 on `stage/art.c1-concept`. Round 6 awaits director review.
+
+## Results
+
+### [U · The veteran](../../../art/concept/round6/pick-model.png)
+
+**I see the same person from all four sides.** The heavy lids, long nose and stubble carry the front and turns. From behind, the elbows, split hem, two narrow shins and broad heels do the work. The front looks a little straighter. The hair sweeps differently at the back and hides the silver streak. I kept the approved starting clothes, bare neck and ordinary hair.
+
+U2 repeats the exact profile in U1. The highest curl sits 162 px above the chin and 733 px above the sole. That makes him **4.52 heads** tall in this stance. Shoulder, elbow, wrist, hip, knee and ankle are estimated under the clothes. The script samples the nine colours from this view.
+
+### [V · Fifteen enemy options](../../../art/concept/round6/pick-enemies.png)
+
+View at 100% for the small copies. The script fits the painted bounds, including carried objects, to both dimensions in [the floor data](../../../src/sim/provingFloor.ts). This squeezes some poses horizontally, especially the squatters. The original lineups in [SOURCES.md](../../../art/concept/round6/SOURCES.md) preserve the drawn proportions. The small strips all use the same scale.
+
+| Kind | Pixels at a 12 px veteran | My read |
+| --- | --- | --- |
+| Squatter | 4 × 7 | A’s red bundle and shears make her the clearest scavenger. B’s skillet looks like a breastplate. C has a great profile up close but the spoons, knife and loupe merge into the basket. All three are hard to tell apart this small. |
+| Armoured guard | 5 × 10 | B’s red coat survives and the empty purse explains the job. A could pass for another heavy fighter. C’s tall helmet works, but the clock and padlock vanish. |
+| Rat | 8 × 3 | B’s pale back separates best. Its trap disappears. A’s rusty body nearly merges with the strip. |
+| Slime | 8 × 5 | Both colours hold. A’s helmet gives it a victim. B has the stronger forward lunge, though the boot disappears and the orange can read as flame. |
+| Bat | 7 × 3 | Neither holds up at this distance. Blue fades into the strip and red loses the moustache and fangs. B’s raised wings are more distinct at medium size. |
+| Gatekeeper | 31 × 37 | A reads as a threat even before the broken key is visible. B could be mistaken for scenery in a stone room. C is bright, but the front fists obscure the legs and the teacup joke is lost. I used A in X3 for scale. |
+
+### [W · How things attach](../../../art/concept/round6/pick-props.png)
+
+W1 shows the two ladder hooks and shoes, hatch lid and hinges, door swing, pendant chain, ceiling plate, shelf braces and lever pivot. W2 shows the bunk, table, bench, banner fixings, stores and polearm sockets. The chest took three tries to get a hasp across the seam and keep the decorative straps clear of it. The painted views leave the door’s full swing and the opening clearance of the hatch untested.
+
+### [X · Three cuts through the proving floor](../../../art/concept/round6/pick-places.png)
+
+[blockout.mjs](../../../art/concept/round6/blockout.mjs) clips the actual spaces and lines, with solids supplying the doorway tops and hatch cut. It leaves the architecture to the painting. The overlay links below show the checks at plan resolution. Offsets are visual estimates. I treated ladders hooked over a clear front edge as reaching a surface.
+
+| Check | [X1 · Barracks](../../../art/concept/round6/checks/check-x1-v4.png) | [X2 · Clan hall](../../../art/concept/round6/checks/check-x2-v4.png) | [X3 · Boss chamber](../../../art/concept/round6/checks/check-x3-v8.png) |
+| --- | --- | --- | --- |
+| Window and surfaces | Upper two storeys of the first two columns. Both floors run a little high, about 10–20 px. Central and right openings align broadly. | First 25 steps of the hall, full 10.8 steps high. Both decks and the stair follow the plan. The high bridge sits about 20 px high and the ground about 15 px low. | All 90 × 19.5 steps. Both ledges line up closely. Stairs are steeper and shorter than the guide. Pit and bridge walking lines sit about 15–20 px low. |
+| Supports | Stone arches and piers carry the middle floor. The hatch cuts through the slab. | Braces land on the wall and piers. Stone carries the stairs. A pier and two pinned chains support the bridge. | Arches under both ledges. Four chains run from ceiling anchors to the bridge truss. |
+| Ladders and landings | Metal shoes sit on the floor. Both hooks meet the clear opening. The basket on the left leaves little room to step off that way. | Both staggered ladders have shoes and hooks. The step across the shared landing is tight. The top climb ends at the front lip of the bridge. | Both ladders stand on their ledges with hooks over clear ends of the bridge. They are wider than the guide and the bottom fasteners are hard to see. |
+| Hanging objects | Lamp chains reach ceiling plates. Banner rod has two mounts. The small hanging provisions have hooks but their pins are difficult to see. | I removed the two flags whose brackets hung in space. The remaining flag is bolted beside the window. | Pennants project from tower brackets. The ankle chain passes in front of the boots to the floor ring. |
+| Contact and layering | Rack behind chest, bench in front of table, hatch lid behind the climb. The door arches read as deep passages and the extra blue door suggests an unplanned exit. | Camp sits on the lower deck, clear of the next floor. The glowing pot on wood still looks risky. The rear galleries can look walkable. | The gatekeeper stands in front of the receding arcade. Blue doors sit inboard of the side boundaries. Bridge-end arches suggest extra routes. |
+
+The X3 plan gives about 45 px for the veteran and 138 px for the gatekeeper. The painting comes to roughly 48 and 149 px. The yellow rectangles show example positions for comparing heights. The veteran is on the left ledge.
+
+### Checks and remaining work
+
+I inspected all four sheets and the alignment checks. [The source log](../../../art/concept/round6/SOURCES.md) records the references, complete prompts and 19 rejections from 29 built-in generations. All 29 paintings matched the original output files byte for byte. Rebuilding with [pick.mjs](../../../art/concept/round6/pick.mjs) reproduced all four sheets, three guides and 16 overlays byte for byte here. I checked the 15 small samples against their 4× enlargements, all nine swatches against U1 and the quarter views against the larger paintings.
+
+The veteran is settled. The enemy choices and construction studies are for review. Actual movement clearance, occlusion in motion and legibility in the running game remain untested.
