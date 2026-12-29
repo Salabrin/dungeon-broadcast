@@ -30,7 +30,7 @@ Backquote opens the test strip. Proving floor, now in the dark: press a door to 
 ## Next
 
 - Space, notes 1 to 4 ([research, model and mock](reference/RESEARCH-2026-12-28-space.md)): he picked friends pass, foes block; a cone plus a short reach; floors mixed from areas with a purpose; and one hand-built floor first. Next on the proving floor: [P1.20](stages/P1.20/NOTE.md), what she sees, is built and waits for his play (his [three notes](stages/P1.19/PLAY-1.md) placed); then enemies that see, fights, the rest of the game, a generator of areas.
-- The player's screen: UI.1 and UI.2 (the gift opening) are accepted and on main ([rules and stages](reference/SCREEN-RULES.md)). Art: ART.1 is not accepted and not merged; concept art first, in its own conversation (the lead is chosen).
+- The player's screen: UI.1 and UI.2 (the gift opening) are accepted and on main ([rules and stages](reference/SCREEN-RULES.md)). Art, in its own conversation: ART.1 is not accepted or merged; the lead's motion is accepted (ART.A1); drawing him is next.
 - Held behind those: locks and keys, fights by reach, an audience stage, a pack stage ([ROADMAP](ROADMAP.md)); one round for the small findings of the P1.15 to P1.18 reviews.
 
 ## Waiting on the director
