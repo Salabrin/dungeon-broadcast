@@ -60,3 +60,34 @@ There are a lot more of these issues but I think the thrust is clear, do another
 ```
 
 As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `18c9535`; the method stands and the construction is rebuilt in ART.A2 fix round 2; his words and a standing list of drawing rules are on `claude/project-thread-yin6js` (`docs/stages/ART.A2/PLAY-FIX-1.md`, `DRAWING-RULES.md`). Nothing in `src/` or on the play link changed.
+
+## Art: the painted veteran after its second fix round, his words (2026-12-29, art conversation)
+
+6:46 PM:
+
+```
+* Pockets appear and disappear on the coat and aren't fixed in position
+* Wrong hand orientation when gripping the stick
+* Still layering issues with the boots
+* Layering issues when swinging, head over arm
+* Back coat flap is fixed and clips through legs
+* Hand doesn't pivot with the stick when swinging
+* Head layered over hand when putting back stick
+* Still angle issues between hand and forearm
+* Hand layered incorrectly, angled incorrectly, when gripping ladder
+* Head/neck clipping through coat
+* Lots of turning issues, clipping, incorrect arm angle, head angle, neck doesn't follow torso, etc.
+* Following a turn the pocket is in an incorrect spot and then shift over a single frame to the right position
+* The holster for the stick and the stick are awkward. I'm wondering if we can introduce physics based movements on it to make it feel better.
+
+
+Still loads of layering, angles, clipping issues.
+```
+
+6:47 PM: "The physics based movement also applies to the coat. Might be better to not have pockets and that type of interaction with it for now"
+
+6:47 PM: "And hair"
+
+Shortened in the live file to make room: the rooms as painted "read very much like AI generated assets"; he wants them "more handmade" (round 7).
+
+As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `8f46005`; fix round 3 is briefed on `claude/project-thread-yin6js`, side view only; a card is open with him on whether turning round is a plain flip or the drawn turn.
