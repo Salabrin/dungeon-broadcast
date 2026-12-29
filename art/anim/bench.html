@@ -1,3 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The veteran · ART.A1 motion study</title>
+<style>
+:root { color-scheme:dark; --ink:#12171c; --muted:#a0afb8; --rule:#303b43; --mint:#79e0c1 }
+* {box-sizing:border-box}
+body {margin:0; color:#edf1f3; background:#0b0f13; font:14px/1.35 system-ui,sans-serif}
+main {max-width:1176px; margin:auto; padding:20px 26px 28px}
+header,nav,.tools,.transport,.scale,.tags,footer {display:flex; align-items:center; gap:10px}
+header {justify-content:space-between; margin-bottom:16px}
+h1 {font-size:23px; letter-spacing:-.7px; margin:0; font-weight:600}
+strong,.label,output,.tag,footer,.readout {font:12px/1.3 Consolas,monospace; font-variant-numeric:tabular-nums}
+.label,strong {letter-spacing:1px; font-size:11px; text-transform:uppercase}
+strong {color:var(--mint); border:1px solid #437365; border-radius:4px; padding:5px 7px}
+.label,.tag,footer {color:var(--muted)}
+.tags {align-items:baseline;gap:14px}
+nav {gap:4px; padding:4px; background:#192027; border-radius:8px; margin-bottom:12px}
+button,select {font:inherit; font-weight:500; background:#222c34; color:inherit; border:1px solid #34404a; border-radius:5px; padding:7px 12px; cursor:pointer}
+button:hover,select:hover {background:#36434d}
+button:focus-visible,select:focus-visible {outline:2px solid var(--mint)}
+nav button {flex:1; border:0; background:transparent; color:#bfcbd2; white-space:nowrap}
+[aria-pressed="true"],[aria-pressed="true"]:hover {color:#0e211d; background:var(--mint)}
+.views {display:grid; grid-template-columns:minmax(0,1.8fr) minmax(318px,1fr); gap:12px}
+.panel,.deck {position:relative; background:var(--ink); border:1px solid var(--rule); border-radius:8px; overflow:hidden}
+.panel>.label {position:absolute; left:15px; top:12px}
+.readout {position:absolute; right:15px; top:12px; color:var(--mint)}
+canvas {display:block; width:100%; height:100%}
+.hero {height:466px}
+aside {display:grid; grid-template-rows:164px 116px 1fr; gap:12px}
+.scale {position:absolute; inset:36px 0 0; gap:0}
+.scale div {flex:1; min-width:0; position:relative; height:100%; border-right:1px solid #29323a}
+.scale div:last-child {border:0}
+.scale .tag {position:absolute; bottom:10px; width:100%; padding:3px; background:var(--ink); text-align:center}
+.deck {margin-top:12px; padding:14px 16px}
+.transport {gap:8px}
+#play {min-width:92px; background:var(--mint); color:#10261f; border-color:transparent; font-weight:600}
+#play:hover {background:#a7f3dc}
+#prev,#next {font:15px Consolas,monospace; height:35px}
+output {font-size:14px; padding-left:6px}
+.tools {margin-left:auto; gap:6px}
+.timeline {position:relative; margin:12px 0 4px; height:25px}
+input {cursor:pointer; position:relative; margin:0; width:100%; accent-color:var(--mint)}
+#marks {position:absolute; inset:15px 8px 0}
+#marks button {position:absolute; border:0; background:transparent; padding:0; width:16px; height:12px; transform:translateX(-50%)}
+#marks button:after {content:""; position:absolute; left:5px; top:4px; background:#efb674; width:6px; height:6px; transform:rotate(45deg)}
+#marks button:hover:after {background:white}
+footer {justify-content:space-between; margin-top:12px; flex-wrap:wrap}
+@media(max-height:790px){main{padding-top:10px}header{margin-bottom:9px}.deck{padding:9px 12px}.timeline{margin:7px 0 3px}}
+@media(max-width:910px){main{padding:12px}.views{grid-template-columns:minmax(0,1fr) 218px}.transport,nav{flex-wrap:wrap}.tools{margin-left:0}.tags .tag{display:none}}
+@media(max-width:715px){.views{display:block}aside{margin-top:8px;grid-template-rows:144px 108px;grid-template-columns:1fr 1fr;gap:8px}aside section:last-child{grid-column:span 2}header>.label{display:none}.hero{overflow-x:auto}.hero canvas{min-width:460px}nav button{padding:6px 10px}main{padding:8px}.tools button{padding:6px 9px}}
+</style>
+<main>
+<header>
+  <div class="tags"><strong>ART.A1</strong><h1>The veteran</h1><span class="tag">Motion study</span></div>
+  <span class="label">1.95 steps &nbsp; / &nbsp; 60 fps</span>
+</header>
+<nav aria-label="Move"></nav>
+<div class="views">
+  <section class="panel hero">
+    <canvas id="study" aria-label="Large mannequin"></canvas>
+    <span class="label">360 px</span><span class="readout" id="pace"></span>
+  </section>
+  <aside>
+    <section class="panel"><canvas id="room" aria-label="Room size"></canvas><span class="label">60 px</span></section>
+    <section class="panel"><canvas id="map" aria-label="Map size"></canvas><span class="label">12 px</span></section>
+    <section class="panel"><span class="label">Compare travel · 12 px</span>
+      <div class="scale">
+        <div><canvas id="walk"></canvas><span class="tag">Walk</span></div>
+        <div><canvas id="run"></canvas><span class="tag">Run</span></div>
+        <div><canvas id="climb"></canvas><span class="tag">Climb</span></div>
+      </div>
+    </section>
+  </aside>
+</div>
+<section class="deck" aria-label="Playback controls">
+  <div class="transport">
+    <button id="play">Pause</button>
+    <button id="prev" aria-label="Previous frame" title="Previous frame (Left)">◀│</button>
+    <button id="next" aria-label="Next frame" title="Next frame (Right)">│▶</button>
+    <select id="speed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <output id="time"></output>
+    <div class="tools">
+      <button id="bones" aria-pressed="false">Bones</button>
+      <button id="ghosts" aria-pressed="false">Key ghosts</button>
+      <button id="flip" aria-pressed="false">Mirror</button>
+    </div>
+  </div>
+  <div class="timeline"><input id="scrub" type="range" min="0" value="0" aria-label="Frame"><div id="marks"></div></div>
+</section>
+<footer><span>Space &nbsp;Play / pause &nbsp;&nbsp; ← → &nbsp;Step</span><span><span style="color:#efb674">◆</span> Jump to key pose</span></footer>
+</main>
 <script id="motion">
 // Side elevation, +x forward, +y up. Units are pixels of round5/source/p1.png,
 // before scaling. Estimated joint centres beneath the coat, not its outline.
@@ -71,11 +164,11 @@ const trunk = {
     [63,4,229,6,10,16,51,39,10,0,13], [96,-5,226,6,11,18,54,43,7,0,10],
     [122,-3,228,5,10,16,51,39,8,0,12], [144,0,230,5,9,15,50,38,9,0,14]],
   walk:[
-    [0,0,215,5,10,15,47,35,16,0,25], [9,0,207,6,9,13,43,31,12,0,31],
-    [20,0,220,6,11,18,48,34,0,0,23], [31,0,226,5,12,19,51,36,-12,0,18],
-    [40,0,215,5,10,15,47,35,-16,0,25], [49,0,207,6,9,13,43,31,-12,0,31],
-    [60,0,220,6,11,18,48,34,0,0,23], [71,0,226,5,12,19,51,36,12,0,18],
-    [80,0,215,5,10,15,47,35,16,0,25]],
+    [0,0,222,5,10,15,47,35,16,0,25], [9,0,212,6,9,13,43,31,12,0,31],
+    [20,0,223,6,11,18,48,34,0,0,23], [31,0,228,5,12,19,51,36,-12,0,18],
+    [40,0,222,5,10,15,47,35,-16,0,25], [49,0,212,6,9,13,43,31,-12,0,31],
+    [60,0,223,6,11,18,48,34,0,0,23], [71,0,228,5,12,19,51,36,12,0,18],
+    [80,0,222,5,10,15,47,35,16,0,25]],
   run:[
     [0,0,204,9,18,27,52,30,18,0,51], [7,0,193,11,16,25,48,29,14,0,65],
     [13,0,205,12,19,28,50,30,-3,0,55], [18,0,222,10,20,29,52,32,-13,0,43],
@@ -84,20 +177,20 @@ const trunk = {
     [42,0,222,10,20,29,52,32,13,0,43], [45,0,225,9,19,28,53,32,17,0,44],
     [48,0,204,9,18,27,52,30,18,0,51]],
   climb:[
-    [0,0,146,5,9,17,39,22,7,0,16], [5,6,137,6,10,17,40,21,9,0,12],
-    [16,10,152,5,7,13,38,17,1,0,8], [25,2,155,5,8,14,37,19,-6,0,11],
-    [30,0,146,5,9,17,39,22,-7,0,16], [35,6,137,6,10,17,40,21,-9,0,12],
-    [46,10,152,5,7,13,38,17,-1,0,8], [55,2,155,5,8,14,37,19,6,0,11],
-    [60,0,146,5,9,17,39,22,7,0,16]],
+    [0,0,146,5,6,10,20,5,7,0,16], [5,6,137,6,6,10,20,5,9,0,12],
+    [16,10,152,5,5,9,17,1,1,0,8], [25,2,155,5,5,9,18,2,-6,0,11],
+    [30,0,146,5,6,10,20,5,-7,0,16], [35,6,137,6,6,10,20,5,-9,0,12],
+    [46,10,152,5,5,9,17,1,-1,0,8], [55,2,155,5,5,9,18,2,6,0,11],
+    [60,0,146,5,6,10,20,5,7,0,16]],
   swing:[
-    [0,2,199,6,9,17,49,34,10,0,18], [12,-16,193,3,3,13,46,29,17,0,11],
-    [27,-36,174,0,-6,6,43,27,24,0,-4], [33,-24,183,3,-3,6,42,26,22,0,0],
-    [40,28,197,11,16,26,52,32,-13,0,35], [45,55,178,15,29,42,59,47,-24,0,58],
+    [0,2,199,6,9,17,49,34,10,0,18], [12,-16,193,3,3,13,40,24,10,0,11],
+    [27,-36,174,0,-6,6,34,22,7,0,-4], [33,-24,183,3,-3,6,35,21,3,0,0],
+    [40,28,197,11,16,26,48,30,-15,0,35], [45,55,178,15,29,42,59,47,-24,0,58],
     [51,63,162,17,35,49,67,55,-21,0,64], [63,46,168,13,24,36,60,48,-6,0,20],
     [78,9,194,7,11,20,49,36,8,0,13], [90,2,199,6,9,17,49,34,10,0,18]],
   flinch:[
     [0,0,230,5,9,15,50,38,9,0,14], [4,-9,207,2,0,12,50,55,19,0,12],
-    [9,-45,174,7,12,36,69,84,27,0,-6], [15,-48,168,9,20,43,74,86,25,0,-3],
+    [9,-45,174,7,12,36,69,84,36,0,-6], [15,-48,168,9,20,43,74,86,35,0,-3],
     [26,-34,185,8,16,32,65,65,20,0,23], [42,-2,216,5,10,22,56,46,13,0,16],
     [57,1,231,5,8,14,48,36,9,0,13], [66,0,230,5,9,15,50,38,9,0,14]],
   turn:[
@@ -118,13 +211,13 @@ const arms = {
   run:[[0,-58,63,2],[3,-63,58,2],[13,-19,77,2],[24,28,88,4],[27,31,91,5],
     [37,-11,82,3],[48,-58,63,2]],
   // Final channel sets the stick direction in the closed fist.
-  swing:[[0,1,69,0,-14,27,3,150],[12,18,85,3,-5,35,2,175],
-    [27,65,80,4,24,49,2,211],[33,76,72,4,17,34,1,224],
-    [40,100,32,-3,-45,14,1,177],[45,81,10,-10,-76,22,0,116],
-    [51,31,21,-5,-78,30,5,83],[63,14,26,-4,-51,20,7,97],
+  swing:[[0,1,69,0,-14,27,3,150],[12,28,68,3,-5,35,2,155],
+    [27,61,59,4,18,46,2,186],[33,78,49,4,7,34,1,201],
+    [40,94,31,-3,-45,14,1,181],[45,81,10,-10,-76,22,0,116],
+    [51,31,21,-5,-78,30,5,83],[63,23,36,-4,-51,20,7,97],
     [78,0,59,0,-20,25,4,142],[90,1,69,0,-14,27,3,150]],
-  flinch:[[0,-24,44,4,-5,24,0],[4,2,78,5,33,51,5],[9,43,81,-9,99,40,0],
-    [15,48,58,-11,112,35,2],[26,33,55,-8,86,32,3],[42,-9,48,3,14,43,0],
+  flinch:[[0,-24,44,4,-5,24,0],[4,2,78,5,33,51,5],[9,31,76,12,71,57,29],
+    [15,40,54,11,69,57,28],[26,30,53,4,73,47,23],[42,-9,48,3,14,43,0],
     [57,-26,42,4,-7,23,0],[66,-24,44,4,-5,24,0]],
   turn:[[0,-24,44,4,-5,24,0],[12,-23,43,4,-5,24,0],[32,-16,37,0,1,24,0],
     [42,-11,36,0,6,28,3],[60,-12,37,1,6,29,2],[74,-14,39,2,4,28,2],
@@ -143,30 +236,30 @@ function sole(x,y,pitch,toePitch) {
 }
 function ground(name,f,near) {
   if (name==='swing') {
-    const [roll]=curve([[0,-20],[27,-26],[33,-26],[40,-38],[51,-55],[63,-47],[78,-23],[90,-20]],f);
-    return near ? sole(106,0,0,0) : sole(-73,0,roll,0);
+    const [roll]=curve([[0,-20],[27,-38],[33,-38],[40,-41],[51,-57],[63,-48],[78,-23],[90,-20]],f);
+    return near ? sole(106,0,0,0) : sole(-119,0,roll,0);
   }
   if (name!=='walk' && name!=='run') return sole(near?-19:17,0,0,0);
   const {frames,speed}=moves[name], v=speed*step/fps, walk=name==='walk';
   const t=mod(f+(near?0:frames/2),frames);
   const [travel,air,angle,flex]=curve(walk ? [
     [0,0,0,14,0],[8,0,0,0,0],[33,0,0,0,0],[40,0,0,-17,17],[47,0,0,-42,42],
-    [52,13,19,-49,26],[60,91,31,-32,5],[69,235,26,-1,0],[76,308,9,16,0],
+    [52,22,17,-49,26],[60,126,28,-32,5],[69,258,22,-1,0],[76,308,9,16,0],
     [80,80*v,0,14,0]
   ] : [
     [0,0,0,5,0],[4,0,0,0,0],[9,0,0,0,0],[18,0,0,-38,38],
     [24,15,55,-72,13],[29,80,88,-73,4],[35,218,75,-45,0],
     [41,338,45,-3,0],[45,379,21,9,0],[48,48*v,0,5,0]
   ],t,true);
-  return sole((walk?78:77)+travel-v*t,air,angle,Math.max(angle+flex,-2*air));
+  return sole((walk?82:77)+travel-v*t,air,angle,Math.max(angle+flex,-2*air));
 }
 
 // Every half second the opposite pair arrives one rung higher. Both pairs
 // overlap while weight transfers. Hands peel off slightly before feet.
 function ladder(f,isFirst,hand) {
   const t=mod(f+(isFirst?0:30),60);
-  const [rise,away]=curve([[0,0,0],[hand?33:36,0,0],[42,.18,hand?27:33],
-    [50,.68,hand?35:38],[56,.96,hand?13:17],[60,1,0]],t);
+  const [rise,away]=curve([[0,0,0],[hand?33:36,0,0],[42,.18,hand?12:33],
+    [50,.68,hand?11:38],[56,.96,hand?4:17],[60,1,0]],t);
   return [rig.rail-away, rung*(.5+(hand?3:0)+2*rise-t/30)];
 }
 // Signed, analytic two-link solve. Positive elbow flexion brings the hand
@@ -234,3 +327,240 @@ function sample(name,f) {
   return {p, angles, face, yaw, order, lift:climb?(f/30+.5)*rung:0};
 }
 </script>
+<script>
+const ink='#12171c', accent='#79e0c1';
+function figure(c,pose,bones,tiny=false) {
+  const {p,angles,face,yaw}=pose;
+  const limb=(a,b,r,s,color)=>{
+    if (tiny) {r=Math.max(r,20); s=Math.max(s,18)}
+    const d=Math.atan2(b[1]-a[1],b[0]-a[0]), nx=-Math.sin(d), ny=Math.cos(d);
+    poly([add(a,[nx*r,ny*r]),add(b,[nx*s,ny*s]),add(b,[-nx*s,-ny*s]),add(a,[-nx*r,-ny*r])],color);
+    disc(a,r,color); disc(b,s,color);
+  };
+  function disc([x,y],r,col) {
+    c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+  }
+  function poly(points,col) {
+    c.fillStyle=col; c.beginPath();
+    for (const [x,y] of points) c.lineTo(x,y);
+    c.closePath(); c.fill();
+  }
+  function line(a,b,w,col) {
+    c.lineWidth=w; c.strokeStyle=col; c.lineCap='round';
+    c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+  }
+  function leg(s) {
+    const near=s==='near', color=near?'#c5c7c8':tiny?'#999da0':'#7c8186';
+    const hip=p[s+'Hip'], knee=p[s+'Knee'], ankle=p[s+'Ankle'];
+    const heel=p[s+'Heel'], ball=p[s+'Ball'], toe=p[s+'Toe'];
+    limb(hip,knee,26,17,color);
+    limb(knee,ankle,16,11,near?'#adb1b4':tiny?'#858a8d':'#686f75');
+    const mid=add(ankle,[(ball[0]-heel[0])*.26,(ball[1]-heel[1])*.26]);
+    const toeTop=add(toe,[-(toe[1]-ball[1])*.61,(toe[0]-ball[0])*.61]);
+    const back=add(heel,[-(ball[1]-heel[1])*.43,(ball[0]-heel[0])*.43]);
+    poly([heel,back,ankle,mid,toeTop,toe,ball],color);
+    limb(ankle,mid,13,10,color);
+    poly([heel,back,ankle,mid,ball],color);
+    disc(knee,11,near?'#bcbfc1':'#777d82');
+  }
+  function arm(s) {
+    const near=s==='near', cap=p[s+'Shoulder'], elbow=p[s+'Elbow'], wrist=p[s+'Wrist'], grip=p[s+'Grip'];
+    const color=near?'#d1d3d4':tiny?'#a6abae':'#858a90';
+    limb(cap,elbow,21,14,color);
+    limb(elbow,wrist,15,10,near?'#e1e2e3':'#95999d');
+    limb(wrist,grip,10,13,near?'#c3c6c8':'#777e84');
+    disc(elbow,9,near?'#c2c6c9':'#7b8288');
+  }
+  function body() {
+    limb(p.shoulder,p.nape,22,17,'#999fa3');
+    limb(p.nape,p.head,17,21,'#a9aeb1');
+    limb(p.hip,p.waist,37,31,'#959ba0');
+    limb(p.waist,p.shoulder,32,42,'#adb2b5');
+    limb(p.farShoulder,p.nearShoulder,24,24,'#adb2b5');
+  }
+  function coat() {
+    const widths=[21,30,38,43];
+    const back=[], front=[];
+    for(let j=0;j<4;j++) {
+      const a=p['coat'+Math.max(0,j-1)], b=p['coat'+Math.min(3,j+1)];
+      const phi=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      const normal=scale=>[-Math.sin(phi)*widths[j]*scale,Math.cos(phi)*widths[j]*scale];
+      back.push(add(p['coat'+j],normal(-1)));
+      front.push(add(p['coat'+j],normal(1)));
+    }
+    const seam=add(p.waist,[-24,6]), tip=add(p.coat3,[3,11]);
+    poly([seam,...back,tip,...front.reverse(),p.waist],'#747a80');
+    poly([seam,...back,tip,p.coat2,p.coat1,p.coat0],'#858b90');
+  }
+  function head() {
+    c.save();
+    c.translate(...p.head);
+    const tilt=angles.skull+angles.neck+angles.chest+angles.lumbar+angles.pelvis;
+    const dir=face==='reverse'?-1:1;
+    c.scale(dir,1);
+    c.rotate(-(dir===1?tilt-31:12-tilt)*rad*.69);
+    const color='#dadddf', quarter=face==='quarter';
+    const nose=quarter? 32-(yaw-34)*.98 : 38;
+    c.fillStyle=color;
+    c.beginPath(); c.ellipse(0,5,quarter?42:39,41,0,0,Math.PI*2); c.fill();
+    if (quarter) {
+      poly([[-38,1],[-26,-32],[-9,-42],[18,-40],[35,-27],[39,4]],color);
+      disc([nose-11,0],3.5,'#41494e');
+      disc([nose+12,0],3.5,'#41494e');
+      poly([[nose,0],[nose+3,-14],[nose-7,-13]],'#91989e');
+    } else {
+      poly([[-25,-10],[-13,-29],[24,-45],[33,-39],[37,4]],color);
+      poly([[36,5],[tiny?66:52,-14],[33,-16]],color);
+      disc([28,0],tiny?0:3.8,'#424a4e');
+      disc([-5,-6],7,'#adb2b5');
+    }
+    c.restore();
+  }
+  for(const part of pose.order) {
+    switch(part) {
+      case 'farArm': arm('far'); break;
+      case 'nearArm': arm('near'); break;
+      case 'farLeg': leg('far'); break;
+      case 'nearLeg': leg('near'); break;
+      case 'head': head(); break;
+      case 'body': body(); break;
+      case 'coat': coat(); break;
+      case 'stick': if(p.tip) line(p.butt,p.tip,tiny?24:12,'#f0f1f2'); break;
+    }
+  }
+  if (bones) {
+    const links=rig.links.concat([['nearShoulder','farShoulder'],['nearHip','farHip'],
+      ['coat0','coat1'],['coat1','coat2'],['coat2','coat3']]);
+    for(const [a,b] of links) line(p[a],p[b],5,'#253338');
+    for(const [a,b] of links) {
+      const col=a.startsWith('far')?'#ffbe77':accent;
+      line(p[a],p[b],2,col);
+      for(const k of [a,b]) {disc(p[k],5,'#203036'); disc(p[k],3,col)}
+    }
+  }
+}
+
+// Reuse the same view for playback, stepping and the film strips. The floor
+// phase is continuous across the loop even though the pose clock wraps.
+function draw(c,w,h,size,name,frame,{bones=false,ghosts=false,flip=false,grid=false}={}) {
+  const m=moves[name], t=mod(frame,m.frames), k=size/H, tiny=size===12;
+  const pose=sample(name,t);
+  c.save();
+  c.beginPath(); c.rect(0,0,w,h); c.clip();
+  c.fillStyle=ink; c.fillRect(0,0,w,h);
+  const base=Math.round(h/2+size*(name==='climb' ? .32 : .5))+(size>=300 && name!=='climb'?12:0);
+  const dx=name==='swing'?142:name==='climb'?41:0;
+  const centre=Math.round(w/2-(flip?-1:1)*dx*k);
+  if (grid) {
+    c.fillStyle='#1b2229';
+    for(let i=centre%40;i<w;i+=40) c.fillRect(i,0,1,h);
+    for(let i=base%40;i<h;i+=40) c.fillRect(0,i,w,1);
+    c.fillStyle='#36424a';
+    for(let i=base%8;i<h;i+=8)c.fillRect(centre,i,1,3);
+  }
+  c.translate(centre,base); c.scale(flip?-1:1,-1);
+  if (name==='climb') {
+    const r=k*rig.rail, gap=k*rung, half=Math.max(1.1,k*29);
+    c.fillStyle='#46535b';
+    const railWidth=Math.max(.6,7*k);
+    for(const x of [r-half,r+half]) c.fillRect(x-railWidth/2,-h,railWidth,2*h);
+    for(let y=-pose.lift*k-gap*Math.ceil((h-base)/gap);y<h;y+=gap) {
+      c.fillStyle='#697984';
+      c.fillRect(r-half-railWidth,y-Math.max(1,9*k),half*2+2*railWidth,Math.max(1,9*k));
+    }
+  } else {
+    c.fillStyle='#1d252c'; c.fillRect(-w,-h,2*w,h);
+    c.fillStyle='#586873'; c.fillRect(-w,-1,2*w,1);
+    const spacing=k*step/2, offset=mod(frame*m.speed/fps*step*k,spacing);
+    for(let x=-Math.ceil(w/spacing)*spacing-offset;x<=w;x+=spacing) {
+      c.fillStyle='#70818a'; c.fillRect(x,-Math.min(10,spacing*.24),1,Math.min(10,spacing*.24));
+      if(spacing>24) {
+        c.fillStyle='#46545e';
+        for(let j=1;j<5;j++) c.fillRect(x+j*spacing/5,-5,1,4);
+      }
+    }
+  }
+  c.scale(k,k);
+  if (ghosts && !tiny) {
+    let next=m.keys.findIndex(f=>f>t);
+    if(next<0) next=0;
+    const prev=mod(next-(m.keys.includes(t)?2:1),m.keys.length);
+    c.globalAlpha=.135;
+    for (const i of [prev,next]) figure(c,sample(name,m.keys[i]),false);
+    c.globalAlpha=1;
+  }
+  figure(c,pose,bones && size>=300,tiny);
+  c.restore();
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const options={bones:false,ghosts:false,flip:false};
+let move='walk', clock=0, playing=true, lastTime=performance.now();
+function render() {
+  const frame=Math.floor(clock), n=moves[move].frames, t=mod(frame,n);
+  for (const [id,size] of [['study',360],['room',60],['map',12],['walk',12],['run',12],['climb',12]]) {
+    const el=$(id), w=el.clientWidth, h=el.clientHeight;
+    if (el.width!==w || el.height!==h) { el.width=w; el.height=h }
+    draw(el.getContext('2d'),w,h,size,moves[id]?id:move,frame,{...options,grid:id==='study'});
+  }
+  $('scrub').value=t;
+  $('time').textContent='F '+String(t).padStart(3,'0')+' / '+String(n-1).padStart(3,'0');
+  $('play').textContent=playing?'Pause':'Play';
+}
+function choose(name) {
+  move=name; clock=0; lastTime=performance.now();
+  const m=moves[name];
+  $('scrub').max=m.frames-1;
+  $('pace').textContent=name==='climb'?'3 s / storey':m.speed?m.speed+' step'+(m.speed===1?'':'s')+' / s':'In place';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.move===name));
+  $('marks').replaceChildren(...m.keys.map(k=>{
+    const b=document.createElement('button');
+    b.title='Key pose · frame '+k;
+    b.style.left=(k/(m.frames-1)*100)+'%';
+    b.onclick=()=>seek(k);
+    return b;
+  }));
+  render();
+}
+function seek(f) {
+  playing=false;
+  clock=Math.floor(clock/moves[move].frames)*moves[move].frames+f;
+  render();
+}
+function single(dir) {playing=false; clock=Math.floor(clock)+dir; render()}
+function toggle() {playing=!playing; lastTime=performance.now(); render()}
+for (const [name,m] of Object.entries(moves)) {
+  const b=document.createElement('button');
+  b.dataset.move=name; b.textContent=m.title;
+  b.onclick=()=>choose(name);
+  document.querySelector('nav').append(b);
+}
+$('scrub').oninput=e=>seek(+e.target.value);
+$('prev').onclick=()=>single(-1);
+$('next').onclick=()=>single(1);
+$('play').onclick=toggle;
+for(const option of Object.keys(options)) $(option).onclick=()=>{
+  options[option]=!options[option];
+  $(option).setAttribute('aria-pressed',options[option]);
+  render();
+};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT') return;
+  if(e.code==='Space') {e.preventDefault(); if(!e.repeat) toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight') {e.preventDefault(); single(e.key==='ArrowLeft'?-1:1)}
+});
+function tick(now) {
+  if(playing) {
+    const old=Math.floor(clock);
+    clock+=Math.max(0,now-lastTime)*fps*Number($('speed').value)/1000;
+    if(Math.floor(clock)!==old) render();
+  }
+  lastTime=now;
+  requestAnimationFrame(tick);
+}
+addEventListener('resize',render);
+choose(move);
+requestAnimationFrame(tick);
+</script>
+</html>
