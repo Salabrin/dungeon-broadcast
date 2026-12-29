@@ -152,3 +152,90 @@ P pass, F fail, dash in R3 means no deliberate turn. R4 assesses coordinated eff
 - **Recommendation.** Build with B. It preserves the one-handed attack, arm timing, interruption path and swappable coat across every move. Use A for pose and material references. A reads better as a still, but even these 18 drawings need a new set for another coat, leave holes in the action and skip the return step. Before scaling B up, refine the eye lead, coat waist overlap, hand contact and small-size weapon silhouette.
 
 From art/anim, `node review.mjs` exercises both coats. Pass one argument per run, `audit`, `slide`, `controls`, `live`, `sheets`, `frames` or `preview`. `guides` captures current motion separately under sheets. The original guides are under source. Browser checks use the project Puppeteer Core and Chrome or CHROME. `node pack.cjs` rebuilds the embedded pictures and gear.png, and `node palette.cjs` repeats the palette census. These two authoring scripts used the available Sharp 0.35.5. No dependency added to the game.
+
+## ART.A2 FIX-1 · builder review · 2026-12-29
+
+**Yes. Keep the bench player for the next stage.** At Swing F52 the coat now bends from shoulder to hem with no waist line or opening. The veteran reads as one man through the strike. The remaining giveaways are a sleeve edge, a change of painted view, an awkward ladder release and overlapping boots. A mesh editor could make weight adjustment easier. These pictures give me no reason to install Spine for this bend. This is a bench judgment for one character, with director review pending.
+
+Open [bench.html](../../../art/anim/bench.html) directly in Chrome. Build `74c849d` on `stage/art.a2-drawn` follows `8f06958` and planner merge `201c4a5` (planner `ebc02c5`). Select **Parts → Before / After → Swing**, pause and step around [F52](../../../art/anim/sheets/fix1/compare.png) with the arrow keys. Left is A2, right is FIX-1 at the same time. Toggle Coat. Then try Walk F34/F82, Turn around F17–22 and Sequence F1616–1640. The open question for the director is whether the shoulder, pocket and foot overlaps still call attention to the pieces in motion.
+
+### Motion rules on FIX-1 Parts
+
+P means pass, F means miss. A dash in R3 means there is no deliberate turn. R4 includes counterweight, R5 includes hold and release on loops, R8 concerns moves joining each other, and R9 allows the deliberate low poses listed below. R10 asks whether the particular action can be identified at 12 px. The script covers the rig and drawing directions. Readability and the character judgments are mine.
+
+| Move | 1 Weary | 2 Balance | 3 Turn | 4 Body | 5 Snap | 6 Continuity | 7 Layers | 8 Joins | 9 Model | 10 Tiny |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Idle | P | P | — | P | P | P | P | P | P | P |
+| Armed idle | P | P | — | P | P | P | P | P | P | F |
+| Walk | P | P | — | P | P | P | P | P | F | P |
+| Run | P | P | — | P | P | P | P | P | P | P |
+| Climb | P | P | — | P | P | P | P | P | P | P |
+| Swing | P | P | — | P | P | P | P | P | P | P |
+| Flinch | P | P | — | P | P | P | P | P | F | P |
+| Look behind | P | P | P | P | P | P | P | P | P | F |
+| Draw | P | P | — | P | P | P | P | P | P | F |
+| Stow | P | P | — | P | P | P | P | P | P | F |
+| Turn around | P | P | P | P | P | P | P | P | P | P |
+| Sequence | P | P | P | P | P | P | P | P | F | F |
+
+### Drawing rules on FIX-1 Parts
+
+D1 checks the worn coat. D2 checks exposed joins, D3 checks whether tone identifies the far limb at study size, and D4 checks a held object or pocket. Free reaches are releases. D5 is the open-hand registration test on the resting body. Ordinary Idle has his hands in pockets. A dash means the neutral fixture does not occur in that action.
+
+| Move | D1 Whole garment | D2 Filled joins | D3 Depth | D4 Hold | D5 Neutral |
+| --- | --- | --- | --- | --- | --- |
+| Idle including fixture | P | P | P | P | P |
+| Armed idle | P | P | P | P | — |
+| Walk | P | P | P | P | — |
+| Run | P | P | P | P | — |
+| Climb | P | P | P | P | — |
+| Swing | P | P | P | P | — |
+| Flinch | P | P | P | P | — |
+| Look behind | P | P | P | P | — |
+| Draw | P | P | P | P | — |
+| Stow | P | P | P | P | — |
+| Turn around | P | P | P | P | — |
+| Sequence | P | P | P | P | — |
+
+### What changed
+
+- **Five of eight generations.** The built-in picture tool supplied two coat attempts (the second replaced the profile), one collar and waistcoat sheet, one trouser and boot sheet and one grip sheet. Depth and eyes used zero. [Originals, inputs, prompts and choices](../../../art/anim/source/SOURCES.md) are preserved. No hand retouching, keys, paid tools, animation packages or game dependencies.
+- **Coat.** One continuous picture per view passes through 33 cross sections making 32 strips. Each row interpolates the shoulder, waist, hip and lagging hem offsets in the tilted garment plane. The hem takes 82% of horizontal travel from the long side and 18% from the short side. The player submits one raster so adjacent triangles cannot leave a line of half-transparent pixels. A separate lining sits behind the legs. The foreground knee can cross the open front of the coat.
+- **Body.** Painted neck, linen and green waistcoat fill the lapels. Shoulder caps tuck behind the garment. A plain thigh overlaps a single gather at the knee. Pocket, rung and two club orientations get separate hands. Fingers register against the nearest reachable rung, then open down from the cuff. The rear arm, leg and boot use 73% brightness and trade sides as the body turns. Three pupil positions per head redistribute the original eye pixels between the lids using the existing gaze channel.
+- **Scope.** Compared with `8f06958`, the motion, projection and mannequin code match, all 54 previous embedded pictures match byte for byte and the 18 drawn frames and their timing remain intact. The bench now has 68 pictures. I compared 184 Before renders with the original A2 in the same offline browser across all moves and the Sequence with each coat setting. Zero bitmap differences. No changes under `src/`.
+
+### Measurements
+
+- **ART.A1** passed `node measure.mjs --browser` on a copy of the final bench and the unchanged scripts under `artifacts/fix1/a1/` to preserve previous sheets. 176,232 joint checks at 240 samples/s, 0 failures. Of 62,812 direction samples, 0 reversals. Head to chest peaked at 59° (Look behind F29), 53.28° in Turn around F17. Maximum chest to boot 43.333333° at F19. Balance counts were 14,247 supported, 1,733 caught, longest catch 12, and 2,636 ladder samples. Minimum 2 holds and 35.997337 rig units between hands.
+- **Timing and continuity.** Swing peaks F47, 49, 50, 52. Release F48, contact F52 held for 5 exposures, recovery 82/156, 12% maximum stick stretch at F50–51. Weapon 18,616 samples, 6,163 in hand and 12,453 slung. 306 joins over 5,454 samples, peak speed ratio 1.445629 against 1.5, slide 0. All 100 interrupts passed, including 10 flinches with 1 frame latency. Hair lag maxima 13.993063 horizontal and 12.077443 vertical, panel lag 24.641314°, 21 rest tests.
+- **Paint.** 7,166 posed samples over 10 moves, armed variants and Sequence with each coat state. 107,490 pairwise joint tests and 2,822 additional palm to club tests, 110,312 total, zero gaps. The original 25 px overlap search checks each pair in isolation. Painted heading difference at most 45°, zero reversals. 3,583 coats × 97 unique edges = 347,551 edges, including 111,073 shared edges. Checked monotone coverage, transform, bounds and source pixel equality across 1,433,200 raster rows (272,156,400 texels). Zero errors. This tests continuity in the submitted surface. Contact sheets cover the visible result.
+- **[Neutral](../../../art/anim/sheets/fix1/reassembly.png).** Same 360 px open-arm fixture, no slung prop. Alpha >127, 26,634 intersection, 30,051 union, 3,417 differing pixels. **11.37%** against ≤12%, previously 27.75%. Mean absolute RGB error on overlap 34.79/255 per channel. The new hand spread and hem are closer. The lapel opening, hair tips and trouser volume still differ.
+- **Source palette misses.** I repeated the earlier 5-bit RGB census excluding spread below 21. Exact coverage and worst Euclidean RGB distance by sheet were coats 99.97% / 8.0, profile 94.98% / 8.0, bibs 94.81% / 17.9, breeches 99.99% / 11.3 and grasps 99.98% / 11.3. Worst bib colour (244,116,28) was nearest (252,116,44). These figures precede compression and far-side shading.
+- **Offline Chrome 159.** ART.A1 passed 28 switch pairs, 16 stepped variants, the arm / two swings / stow path, rapid interrupts and 97 samples of the 1,813-frame Sequence. The 12 px Idle alpha comparison at F0 and F110 changed 18/49 pixels (36.73%) with coat and 16/42 (38.10%) without on the mannequin. Parts changed 21/44 (47.73%) and 13/35 (37.14%). All exceeded the 10% threshold.
+- **Switches.** 2,156 pairs across four drawing modes, ten moves and Sequence paused and playing, including Before / After in both supported modes. 660 switch and mode changes, three Run paces, 220 seeded button presses and 22 arrow presses. Zero console warnings, errors, page errors or network requests.
+- **Contact sheets.** 41 study poses per coat state at 360 px plus 94 per coat state at each of 60 and 12 px. The small sheets include every move and armed idle. All 16 FIX-1 evidence pictures are under [sheets/fix1](../../../art/anim/sheets/fix1/).
+- **Live playback.** All ten clips appeared and each run reached F1812. In the final headless run I saw 1,796 distinct exposures in 30.195 s for Parts on, 1,812 in 30.218 s off, and 1,235 in 30.225 s for Parts beside Frames. The side-by-side run skipped visible exposures under concurrent browser testing. These are observed presentation counts, with full pose coverage measured separately in the audit.
+- **Documentation.** `npm run docs:check` passed all seven size checks. STATUS, DESIGN and DECISIONS were near their caps. The stage note is append-only in this change.
+
+### Height at 360 px
+
+**Both bodies miss the 342–378 px band.** For a like-for-like measure I rendered each unarmed body without coat, sling or club onto transparent canvas at 360/H, using the same projected pose, floor and alpha threshold. This counts every occupied row from top to bottom, including hair, over 96 frames per move per renderer. The skeleton scale was unchanged. Walk is already 11 px short on the mannequin. Flinch already goes 5 px above the ceiling. The paint lowers the top of that range by 1 px and compresses the low pose by another 2 px.
+
+| Move | Mannequin range and extrema | Frames below / above | Parts range and extrema | Frames below / above |
+| --- | --- | --- | --- | --- |
+| Walk | 331–365, F7 / F77 | 23 / 0 | 331–360, F7 / F76 | 25 / 0 |
+| Flinch | 328–383, F56 / F14 | 21 / 4 | 326–382, F56 / F15 | 25 / 4 |
+
+The existing Parts test separately samples just the crown and soles from the painted masks over both coats and applicable armed variants. Those ranges in pixels, including deliberate low poses, are Idle 346–369, Walk 331–360, Run 305–340, Climb 312–364, Swing 267–361, Flinch 327–382, Look behind 346–377, Draw and Stow each 343–368, Turn around 344–367 and Sequence 267–377. The running crouch and flight (F31), ladder haul (F132) and low swing recovery (F68, Sequence F824) are deliberate. The Walk compression and Flinch overshoot remain R9 misses.
+
+### What I saw and where to look
+
+I read the contact sheets with the coat on and off. Frame numbers start at zero. The heavy lids and raised inner brows still look weary in profile, three-quarter and front views.
+
+- [Stride on](../../../art/anim/sheets/fix1/stride-on.png) and [off](../../../art/anim/sheets/fix1/stride-off.png) show Idle F0 and Walk F24, F34 and F82. The single gather stays with the knee. F34 has a separate dark passing shoe. At F82 the bright sole stacks almost exactly on the dark toe. Tone distinguishes the feet at 360 px but their outlines merge at map size.
+- [Swing on](../../../art/anim/sheets/fix1/swing-on.png) and [off](../../../art/anim/sheets/fix1/swing-off.png) show F38, F52 and F74. The raised thigh crosses the far flap. The lapel runs into the fold at impact and the fingers cross the shaft. The rear lining makes a second small point behind the hem at F52. The cuff and fist still meet at a narrow wrist at F74.
+- [Turns on](../../../art/anim/sheets/fix1/turns-on.png) and [off](../../../art/anim/sheets/fix1/turns-off.png) cover Turn around F17–22 and Look behind F45, F60 and F80. Shirt and neck fill the old hollow. The shoulder cap still shows a rounded edge at F17 and Look behind F60. The boots overlap at F18, snap to a different painted angle at F19 and swap depth around F20. The head switches at F21. The [eyes](../../../art/anim/sheets/fix1/eyes.png) first shift at F14 and reach full lead at F16 in Look behind, ahead of neck motion F19 and the view change F23. Turn around gives F3, F4, F6 and F10 respectively. This is subtle at 360 px.
+- [Exit on](../../../art/anim/sheets/fix1/exit-on.png) and [off](../../../art/anim/sheets/fix1/exit-off.png) cover all 25 frames F1616–1640. All 508 planted Climb hand samples overlapped the rung. Both painted hands overlap rungs through F1625, the near hand crosses the upright F1626–30 and opens clear at F1631. The far hand crosses the outside rail F1632–35 and a rung again F1636–40. These are mask contacts. The far reach still looks high around F1620–24 and the near fingers change shape in a single exposure at F1631. The low boot remains below landing level around F1628–32.
+- [Other moves](../../../art/anim/sheets/fix1/other.png), 60 px [on](../../../art/anim/sheets/fix1/all-60-on.png) and [off](../../../art/anim/sheets/fix1/all-60-off.png), 12 px [on](../../../art/anim/sheets/fix1/all-12-on.png) and [off](../../../art/anim/sheets/fix1/all-12-off.png). The 12 px rows follow the same order as 60 px. I can follow travel, the strike and the direction change. Armed idle F66/80, Look behind F45–80, Draw F21 and Stow F36–39 lose the specific gesture at 12 px. The earlier Frames comparison still skips the swing return step. It received no work this round.
+
+Checks can be repeated from `art/anim/` with `node review.mjs audit`, `node review.mjs controls`, `node review.mjs live`, `node review.mjs fix1` and `node palette.cjs`. Local logs are in `artifacts/fix1/`. The contact sheets and source records are in the branch.
