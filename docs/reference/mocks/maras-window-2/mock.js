@@ -33,7 +33,7 @@ const SLOTS = [ // id, label, tile w,h in slot units, x,y in px inside the worn 
   ['hands','Hands',2,2,28,228],['legs','Legs',2,2,166,228],['feet','Feet',2,2,304,228],
 ];
 const SU = 34, CELL = 52, PW = 6, PH = 6, POUCH = 2;
-let items, sel = null, hov = null, tab = 'gear', uid = 0, msg = '';
+let gearH = 0, items, sel = null, hov = null, tab = 'gear', uid = 0, msg = '';
 const mk = (def, place) => ({id: ++uid, def, place, count: DEFS[def].count || 0});
 function reset(full) {
   uid = 0; sel = null; msg = '';
@@ -105,6 +105,7 @@ function compare(it) { // what changes if she wears it, against what is in that 
 }
 function draw() {
   const root = document.getElementById('win');
+  if (tab === 'gear') root.style.minHeight = ''; else root.style.minHeight = gearH + 'px'; // the window keeps its size across tabs
   const slotHtml = SLOTS.map(([id, label, w, h, x, y]) => {
     const on = items.find(i => i.place.t === 'body' && i.place.s === id);
     const [iw, ih] = on ? dims(DEFS[on.def].shape) : [1, 1];
@@ -117,14 +118,14 @@ function draw() {
   const floor = items.filter(i => i.place.t === 'floor');
   const used = items.filter(i => i.place.t === 'pack').reduce((n, i) => n + DEFS[i.def].shape.length, 0);
   root.innerHTML = `
-    <header><strong>Mara</strong><span>Level 1</span><nav><button data-tab="gear" class="${tab === 'gear' ? 'on' : ''}">Gear</button><button data-tab="nums" class="${tab === 'nums' ? 'on' : ''}">Numbers</button></nav><button class="x" data-do="close" aria-label="Close">×</button></header>
+    <header><strong>Mara</strong><span>Level 1</span><nav><button data-tab="gear" class="${tab === 'gear' ? 'on' : ''}">Gear</button><button data-tab="nums" class="${tab === 'nums' ? 'on' : ''}">Stats</button></nav><button class="x" data-do="close" aria-label="Close">×</button></header>
     ${tab === 'nums' ? `<table class="numtab">${NUMS().map(([k, v, t], n) => `<tr class="${n ? '' : 'pow'}"><th>${k}</th><td>${v}</td><td>${t}</td></tr>`).join('')}</table>` : `
     <section class="wornwrap"><div class="worn">${slotHtml}<div class="pockets"><em>Pockets</em>${pk(0)}${pk(1)}${pk(2)}</div></div></section>
     <section><h4>Pack <small>${PW*PH - used} free</small></h4>
       <div class="pack" style="width:${(PW+POUCH)*CELL}px;height:${PH*CELL}px"><div class="pouch" style="left:${PW*CELL}px;width:${POUCH*CELL}px"><span>Side pouch</span></div>${packItems}</div></section>
     ${floor.length ? `<section><h4>On the floor here</h4><div class="floor">${floor.map(i => `<div class="fl ${i.id === sel ? 'sel' : ''}" data-it="${i.id}">${art(i.def, 40 / Math.max(...dims(DEFS[i.def].shape)) * 1.1)}</div>`).join('')}</div></section>` : ''}
     <footer>${msg || 'Hover a thing to read it. Press it to choose what to do. Drag to move it.'}</footer>`}`;
-  msg = ''; drawCard();
+  msg = ''; if (tab === 'gear') gearH = root.offsetHeight; drawCard();
 }
 function drawCard() {
   const root = document.getElementById('win'), card = document.getElementById('card');

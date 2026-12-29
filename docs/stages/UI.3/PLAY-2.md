@@ -19,3 +19,10 @@ Planner's errors, for the record: FIX-1 line 1 told the builder to grow the cont
 > Also I think we can move stats to a separate tab, right?
 
 Done in the mock the same hour: the worn slots are assembled like a person (helm on top with the neck beside it; main hand, body, off hand; ring, belt, ring; hands, legs, feet), the pack is below, a thing's details and what changes if she wears it show on hover, and the numbers are a tab of their own.
+
+Then:
+
+> * Instead of "numbers" let's call it something like "Stats" or "Character" or something (what's typical?)
+> * Don't change the size of the window when switching tabs
+
+Done in the mock: the tab is "Stats" (planner's pick; from memory, "Character" is the usual name for a whole sheet and "Stats" for the numbers inside it), and the window keeps the Gear tab's size on both tabs.

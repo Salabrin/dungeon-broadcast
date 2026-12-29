@@ -9,7 +9,7 @@ await p.click('[data-act=wear]');await p.locator('.fl').first().click();await p.
 await p.locator('.it').nth(0).click();await p.click('[data-act=wear]');await p.locator('.it').nth(1).click();await shot('worn');
 await p.click('[data-load=full]');await p.locator('.slot.full').nth(2).click();await shot('full');
 await p.click('[data-size="1280x720"]');await shot('720');
-await p.locator('.it').first().hover();await shot('hover');await p.click('[data-tab=nums]');await shot('nums');await p.click('[data-tab=gear]');
+await p.locator('.it').first().hover();await shot('hover');const h1=await p.evaluate(()=>document.getElementById('win').offsetHeight);await p.click('[data-tab=nums]');await shot('nums');const h2=await p.evaluate(()=>document.getElementById('win').offsetHeight);console.log('tab heights',h1,h2);await p.click('[data-tab=gear]');
 await p.click('[data-size="1920x1080"]');await shot('1080');
 const h=await p.evaluate(()=>document.getElementById('win').offsetHeight);
 console.log('errors',errs.length,errs.slice(0,3),'winHeight',h);await b.close()})();
