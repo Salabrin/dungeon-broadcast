@@ -9,6 +9,11 @@ const sheets={
  body:[['shirt0 shirt1 shirt2','vest0 vest1 vest2'],.47],
  coat:[['coat0 coat1 coat2','tail flap lining'],.45],
  repair:[['coat0 coat1 vest0','strap loop welt'],.47],
+ rest2:[['idle0 idle140']],
+ load:[['swing0 swing17','swing38 swing48'],.48],
+ blow:[['swing52 swing64','swing74 swing120'],.5],
+ stride:[['walk0 walk12','walk24 walk36'],.5],
+ step:[['walk48 walk60','walk72 walk84'],.5],
  side:[['neutral']],front:[['gear']]
 };
 async function key(file) {
@@ -42,7 +47,7 @@ async function pack() {
          await tile.resize(200,330,{fit:'contain',background:'#00000000'}).png().toFile('gear.png');
          continue;
        }
-       const bytes=await tile.resize({height:name==='neutral'?720:400,withoutEnlargement:true})
+       const bytes=await tile.resize({height:/^(neutral|idle|walk|swing)/.test(name)?720:400,withoutEnlargement:true})
          .webp({quality:96,alphaQuality:100}).toBuffer();
        tiles[name]=bytes.toString('base64');
      }

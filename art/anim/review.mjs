@@ -31,7 +31,11 @@ try {
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('guides')){
+ if(process.argv.includes('frames')){
+   for(const [name,keys] of Object.entries(await page.evaluate(()=>exposures))){
+     save('sheets/frames-'+name+'.png',await sheet(keys.map(f=>[name,f]),name==='idle'?2:4,285,'frames',name==='swing'?1.55:1));
+   }
+ } else if(process.argv.includes('guides')){
    for(const [n,name,keys] of [
      ['rest','idle',[0,140]],['stride','walk',[0,12,24,36]],['step','walk',[48,60,72,84]],
      ['load','swing',[0,17,38,48]],['blow','swing',[52,64,74,120]]
