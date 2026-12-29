@@ -36,3 +36,112 @@ As reported by the art conversation (not his words): the round 11 brief and fift
 His correction, 3:09 PM (art conversation), to the art conversation's reading that this was about where ladders go: "The first read is right the second isn't, what I meant is don't have a break in the wood just have the ladder come all the way up to the top, the gap for a ladder is not a real thing in the world". So it is a drawing rule: a timber floor is never cut for a ladder. The ladders stay where the plans have them.
 
 For the space work (planner's note, nothing decided): P1.20's sight rule lets her see through a thin floor in a gap one hatch wide where a ladder ends on it, and without that gap she cannot see a way down from the gallery. If floors are drawn whole there, the picture and the sight rule disagree. To be settled when the art reaches the proving floor: either the rule gives sight another reason (she sees down the ladder itself), or the opening is drawn as a framed hatch.
+
+## Art: the painted veteran after its first fix round, his words (2026-12-29, 5:10 PM, art conversation)
+
+```
+* The angle of the body doesn't make sense with the angle of the leges, it's like the torso is pointing in the opposite direction of the legs
+* When the coat is on the vest underneath sticks out of it in a way that doesn't make sense
+* Not sure what's happening with the groin/butt area but the proportions are all off
+* The way the stick is attched to the back looks bad and overlaps the hair, you can also see the loop the stick is meant to go through is layered on top of the stick instead of the stick going through it
+* The hands don't stick out of the shirt but are layered under it, they're also too small
+* The shoulder is angled incorrectly in a lot of poses
+* The legs don't go into the shoes but are layered under, the shoes are too big in proportion
+* The attachment between the forearm and the arm is off, clearly layered incorrectly and doesn't look anatomical
+* The shoe sprite breaks in some angles
+* There's a clear sheet between the head and the neck
+* When moving from walking to running suddenly the hands get a lot bigger in one frame and the back hand is layered on top of the body instead of being in the right layer
+* Layering issues between the back hand and the stick
+* Angle and layering issues between the hand and the forearm in run
+* Both hands layered on top when running (one arm needs to be in the back)
+* Wrong attachment point between the shoulder and the body, wrong proportions
+
+There are a lot more of these issues but I think the thrust is clear, do another frame by frame pass and look for these layering, proportions, attachment, joint, angles, issues.
+```
+
+As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `18c9535`; the method stands and the construction is rebuilt in ART.A2 fix round 2; his words and a standing list of drawing rules are on `claude/project-thread-yin6js` (`docs/stages/ART.A2/PLAY-FIX-1.md`, `DRAWING-RULES.md`). Nothing in `src/` or on the play link changed.
+
+## Art: the painted veteran after its second fix round, his words (2026-12-29, art conversation)
+
+6:46 PM:
+
+```
+* Pockets appear and disappear on the coat and aren't fixed in position
+* Wrong hand orientation when gripping the stick
+* Still layering issues with the boots
+* Layering issues when swinging, head over arm
+* Back coat flap is fixed and clips through legs
+* Hand doesn't pivot with the stick when swinging
+* Head layered over hand when putting back stick
+* Still angle issues between hand and forearm
+* Hand layered incorrectly, angled incorrectly, when gripping ladder
+* Head/neck clipping through coat
+* Lots of turning issues, clipping, incorrect arm angle, head angle, neck doesn't follow torso, etc.
+* Following a turn the pocket is in an incorrect spot and then shift over a single frame to the right position
+* The holster for the stick and the stick are awkward. I'm wondering if we can introduce physics based movements on it to make it feel better.
+
+
+Still loads of layering, angles, clipping issues.
+```
+
+6:47 PM: "The physics based movement also applies to the coat. Might be better to not have pockets and that type of interaction with it for now"
+
+6:47 PM: "And hair"
+
+Shortened in the live file to make room: the rooms as painted "read very much like AI generated assets"; he wants them "more handmade" (round 7).
+
+As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `8f46005`; fix round 3 is briefed on `claude/project-thread-yin6js`, side view only; a card is open with him on whether turning round is a plain flip or the drawn turn.
+
+## Art, round 12: his words (2026-12-29, 6:59 PM, art conversation)
+
+```
+ART ROUND 12 ANSWERS
+
+AD. Four new sheets and two rooms:
+  NO
+  - The four new sheets: The blue wood on the crates, bedsm and barrels, looks odd. I understand the reasonig but it's not working
+  - AD1, the clan hall with the faults mended: The materials are all over the place now, too many colors, textures, seams, etc. 
+  - AD2, the barracks with the faults mended: Same issues with the ladder as before, why don't they  go all the way to the top? Also same issues with the background materials and colors, doesn't look humogonous
+
+CHOICE 1, THE FAULTS I NAMED: Mostly, some remain
+  Still or newly wrong: -
+CHOICE 2, ONE WORLD: Better, but the way it was done looks wrong
+CHOICE 3, THE GATE: Either; it is only a concept room
+CHOICE 4, NEXT: One more room round first
+
+Anything else: -
+```
+
+The live line stands as it is: the rooms' richness is approved, front and back are not one world yet, and another room round comes first.
+
+As reported by the art conversation (not his words): room rules 3, 12 and 13 are sharpened on `claude/project-thread-yin6js` at `a9b484e`. Its reading of the ladder note is now that no floor of any material is cut, holed or hatched for a ladder and the ladder's sides reach the walking surface; it assumes the kit's stone drifted too blue and that grey stone mends the split.
+
+For the space work (planner's note, nothing decided): with that reading the clash with P1.20's sight rule covers every thin floor a ladder ends on. Still to be put to him once, when the kit and the proving floor meet.
+
+## Art, round 13: his words (2026-12-29, 9:41 PM, art conversation)
+
+```
+ART ROUND 13 ANSWERS
+
+AE. The hall in grey and blue, and the barracks:
+  LOVE
+  - AE2, the barracks in grey stone
+  FINE
+  - AE1, the clan hall in grey stone: This is OK with the exception of the way the arches are laid out. Look at some references and fix it, it looks stupid to have 3 different width of arches randomly
+  NO
+  - AE1-B, the same hall in last round's blue stone
+
+CHOICE 1, THE STONE: Grey, as in AE1
+CHOICE 2, THE WALL AND MATERIALS: Yes, this is right: one material, and rich enough
+  Still or newly wrong: -
+CHOICE 3, THE LADDERS: Yes, this is what I meant
+CHOICE 4, NEXT: One more room round first
+
+Anything else: -
+```
+
+Superseded in the live file: "front and back are not one world yet" (round 11). Shortened there to make room: worn things never carry who a character is ("removable/switchable equipment", round 5).
+
+As reported by the art conversation (not his words): "the ladders" he confirmed are drawn with no floor cut or holed and the ladder's sides reaching the walking surface; a new room rule 16 (architecture keeps a rhythm) and the round 13 brief are on `claude/project-thread-yin6js` at `6eab511`; that equal bays are the order he wants is that conversation's assumption.
+
+For the space work (planner's note): his "Yes, this is what I meant" on the ladders makes the clash with P1.20's sight rule real for every thin floor a ladder ends on. To be put to him once when the kit and the proving floor meet.
