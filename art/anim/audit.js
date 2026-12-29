@@ -27,7 +27,7 @@
      if(!['#f0f1f2','#747a80','#69727b'].includes(c.strokeStyle))stroke.apply(c,args);
    };
    c.drawImage=function(tile,...args){
-     if(![tiles.club,tiles.loop,tiles.strap].includes(tile))drawImage.call(c,tile,...args);
+     if(![tiles.club,tiles.loop,tiles.strap,tiles.r_loopBack,tiles.r_loopFront].includes(tile))drawImage.call(c,tile,...args);
    };
    render(c,pose,false,false);
    const data=c.getImageData(0,0,520,540).data;
@@ -40,9 +40,21 @@
  const measure=(pose,label,f)=>{
    const {p,view}=pose,marks={};
    let head,torso;
-   function trace(role,key,m,[x,y,w,h]){
+   function trace(role,key,m,[x,y,w,h],meta){
      const raw=masks[key],inv=m.inverse();
      const dir=m.a<0?-1:1;
+     if(meta){
+       if(meta.id==='head')head=meta.view*45;
+       if(meta.id==='vest'&&!pose.layer)torso=meta.view*45;
+       const id=meta.id==='club'?'weaponclub':meta.id==='neck'?'frontneck':meta.id.replace('bootBack','boot');
+       const inside=(a,b)=>{
+         const u=Math.floor((inv.a*a+inv.c*b+inv.e-x)*raw.w/w);
+         const v=Math.floor((inv.b*a+inv.d*b+inv.f-y)*raw.h/h);
+         return u>=0&&v>=0&&u<raw.w&&v<raw.h&&raw.data[4*(v*raw.w+u)+3]>127;
+       };
+       (marks[id]??=[]).push(inside);
+       return;
+     }
      if(key.endsWith('Head'))head=90-dir*({frontHead:0,quarterHead:45,sideHead:90}[key]);
      key=({plainThigh:'thigh',singleShin:'shin',laceBoot:'boot',squareBoot:'frontBoot',
        along:'grip',across:'grip',rungHand:'grip',tucked:'pocket'})[key]??key.replace(/^bib/,'vest');

@@ -63,4 +63,4 @@ async function pack() {
  const clean=html.replace(/<script id="paint"[^]*?<\/script>\s*/,'');
  fs.writeFileSync('bench.html',clean.replace('<script id="motion">',block+'\n<script id="motion">'));
 }
-pack();
+pack().then(()=>require('./cut.cjs'));
