@@ -104,14 +104,23 @@ async function build(){
  for(const [i,{name,face,neck,jaw,shoe,hand}] of masters.entries()){
    const sheet=data.masters[name].sheet;
    const head=await cut(sheet,[100,0,400,175],jaw,true);
-   await add('head'+i,head,[0,data.headHeight],{root:neck},'nape',{face});
+   const hair=(x,y)=>x<.42+.083*y;
+   const lock=(x,y)=>x>.807&&y<.66;
+   if(!i){
+     await add('hair',mask(head,(x,y)=>x<.47+.105*y),[0,data.headHeight],{root:[.45,.43]},'head');
+     await add('lock',mask(head,(x,y)=>x>.78&&y<.66),[0,data.headHeight],{root:[.794,.35]},'head');
+   }
+   await add('head'+i,i?head:mask(head,(x,y)=>!hair(x,y)&&!lock(x,y)),[0,data.headHeight],{root:neck},'nape',{face});
    const boot=await cut(sheet,[143,592,282,685],shoe,true);
    const ankle=[[.265,.31],[.25,.30],[.53,.31]][i];
    await split('boot'+i,boot,[0,49],{root:ankle},'Ankle',x=>.22+.10*Math.cos((x-ankle[0])*10));
    const open=await cut(sheet,[110,306,200,453],hand,true);
    await add('open'+i,open,[i===2?26:32],{root:[[.46,.13],[.31,.14],[.65,.14]][i]},'Wrist',{palm:i===2?1:.8125});
    const shell=await cut('f2-shell',[i*591,0,(i+1)*591,887]);
-   await add('coat'+i,shell,[0,318],{root:[[.70,.11],[.54,.11],[.5,.11]][i]},'shoulder');
+   // The narrow return seen through the vent belongs behind the legs.
+   // Share the original registration and overlap above the opening.
+   if(!i)await add('returnPanel',mask(shell,(x,y)=>x>.79&&y>.43),[0,318],{root:[.70,.11]},'shoulder');
+   await add('coat'+i,i?shell:mask(shell,(x,y)=>x<=.79||y<.56),[0,318],{root:[[.70,.11],[.54,.11],[.5,.11]][i]},'shoulder');
    const vest=await cut('f2-vest',[i*724,0,(i+1)*724,724]);
    const shoulder=[[.40,.21],[.28,.21],[.16,.21]][i];
    const far=[[.73,.2],[.73,.21],[.84,.21]][i];
@@ -130,7 +139,7 @@ async function build(){
    const centre=[[.36,.62],[.44,.62],[.50,.62]][i];
    const tip=[[.66,.19],[.58,.18],[.5,.16]][i];
    const splitAt=x=>[.51+.41*x,.52+.4*x,.55+.25*(1-Math.abs(x-.5)*2)][i];
-   await add('neck'+i,mask(shirt,(x,y)=>y<.73),[0,88],{root:centre,end:tip},'shoulder');
+   await add('neck'+i,mask(shirt,(x,y)=>y<(i?.73:.51+.41*x-.29*Math.abs(x-.36))||(!i&&Math.hypot(.68*(x-.36),y-.62)<.125)),[0,88],{root:centre,end:tip},'shoulder');
    await split('collar'+i,mask(shirt,(x,y)=>y>.5),[0,88],{root:centre},'shoulder',splitAt);
  }
  for(const [i,cloth] of ['coat','linen'].entries()){
@@ -175,18 +184,24 @@ async function build(){
  }
  await add('shin',sock,[0,138],{root:[.5,.122],end:[.5,.874]},'Knee');
  const seat=await cut('f2-breeches',[40,77,502,349]);
- await add('hips',mask(seat,(x,y)=>y<.58||Math.hypot((x-.5)/.5,(y-.58)/.42)<1),[69],{root:[.5,.55],near:[.67,.54],far:[.33,.54]},'hip');
- for(const [i,kind] of ['tuck','fist','rung','grip'].entries()){
-   const palm=await cut('f2-poses',[i*543,0,(i+1)*543,724]);
-   const breadth=[32,32,37,32][i];
-   await add(kind,kind==='tuck'?mask(palm,(x,y)=>y<.775-.14*x):palm,[breadth],{root:[.47,.22],grip:[.5,.65]},'Wrist',{palm:26/breadth});
+ await add('hips',mask(seat,(x,y)=>y<.56||y<.72+.14*x&&x>.07+(y-.56)*.21&&x<.93),[69],{root:[.5,.55],near:[.67,.54],far:[.33,.54]},'hip');
+ const fist=await cut('f2-poses',[543,0,1086,724]);
+ await add('fist',fist,[32],{root:[.47,.32],grip:[.5,.65]},'Wrist',{palm:26/32});
+ for(const [kind,box,width,root,grip] of [
+   ['stick',[0,0,1086,724],36,[.34,.29],[.51,.71]],
+   ['hook',[1086,0,2172,724],45,[.29,.77],[.62,.32]]
+ ]){
+   const tile=await cut('f3-hands',box);
+   const anchors={root,grip},measure={palm:26/width};
+   const fingers=kind==='hook'?(x,y)=>y<.41&&x>.32:(x,y)=>y>.44;
+   await add(kind+'Palm',mask(tile,(x,y)=>kind==='hook'?x<.77:y<.88),[width],anchors,'Wrist',measure);
+   // The wrist goes into the sleeve, the fingers lie over the shaft.
+   await add(kind,mask(tile,(x,y)=>fingers(x,y)||Math.hypot(x-root[0],y-root[1])<.25),[width],anchors,'Wrist',measure);
  }
- const loop=await cut('f2-tailor',[840,0,1300,887]);
- await split('loop',loop,[33],{root:[.5,.31]},'club',x=>.5-.27*x);
- const welt=await cut('f2-tailor',[1300,0,1774,887]);
- await split('pocket',welt,[47],{root:[.5,.37]},'hand',x=>.65-.48*x);
- const trouserWelt=await cut('f2-welt',[15,425,1230,835]);
- await split('innerPocket',trouserWelt,[43],{root:[.5,.55]},'hand',x=>.75-.40*x);
+ await add('belt',await cut('f3-sling',[0,0,590,887]),[0,132],{root:[.23,.05],end:[.9,.94]},'vest');
+ await add('sling',await cut('f3-sling',[600,0,1180,887]),[0,68],{root:[.5,.076],end:[.5,.925]},'vest');
+ const loop=await cut('f3-sling',[1190,0,1774,887]);
+ await split('loop',loop,[32],{root:[.5,.35]},'sling',x=>.51-.23*x);
  for(const [key,width,px,parent,root] of [['club',31.7,[64,400],'tip',[.5,.94]],['strap',12,[58,400],'shoulder',[.5,.15]],['lining',90,[312,400],'hip',[.5,.1]]]){
    const info=await sharp(Buffer.from(pictures[key],'base64')).metadata();
    const w=info.width,h=info.height;

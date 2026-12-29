@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core';
 import {existsSync,writeFileSync,readFileSync,mkdirSync} from 'node:fs';
 const url=p=>new URL(p,import.meta.url);
 const windows='C:/Program Files/Google/Chrome/Application/chrome.exe';
-const browser=await puppeteer.launch({protocolTimeout:1500000,args:['--disable-accelerated-2d-canvas'],executablePath:process.env.CHROME??(existsSync(windows)?windows:'/usr/bin/google-chrome')});
+const browser=await puppeteer.launch({protocolTimeout:3600000,args:['--disable-accelerated-2d-canvas'],executablePath:process.env.CHROME??(existsSync(windows)?windows:'/usr/bin/google-chrome')});
 const issues=[];
 try {
  const page=await browser.newPage();
@@ -13,7 +13,7 @@ try {
  await page.setOfflineMode(true);
  await page.goto(url('bench.html').href);
  await page.evaluate(async()=>{playing=false; await loaded});
- mkdirSync(url('sheets/fix2/'),{recursive:true});
+ mkdirSync(url('sheets/fix3/'),{recursive:true});
  const save=(path,data)=>writeFileSync(url(path),Buffer.from(data.split(',')[1],'base64'));
  const sheet=async(list,cols,size=220,art='parts',width=1.08)=>page.evaluate(({list,cols,size,art,width})=>{
    const el=document.createElement('canvas'),c=el.getContext('2d');
@@ -34,8 +34,8 @@ try {
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('fix2')){
-   const dir='sheets/fix2/';
+ if(process.argv.includes('fix3')){
+   const dir='sheets/fix3/';
    await page.evaluate(()=>document.querySelector('[data-art=parts]').click());
    const tiny=await page.evaluate(()=>[true,false].map(coat=>{
      function mask(f){
@@ -58,23 +58,21 @@ try {
    for(const coat of [true,false])for(const size of [12,60])
      save(dir+'all-'+size+(coat?'-on':'-off')+'.png',await sheet(cases.map(([n,f,,armed])=>[n,f,coat,armed]),8,size,'parts',size===60?2.4:5));
    console.log('key poses',cases.length);
-   for(const free of [false,true]){
-     const imgs=await page.evaluate(free=>{
-       if(options.free!==free)$('free').click();
-       if(options.free!==free)throw Error('free control');
-       return ['idle','walk'].flatMap(n=>[true,false].flatMap(coat=>{
-         if(options.coat!==coat)$('coat').click();
-         choose(n,true,false);playing=false;
-         return [0,n==='walk'?24:110].map(f=>{seek(f);return $('study').toDataURL()});
-       }));
-     },free);
-     for(const [i,img] of imgs.entries())save('../../artifacts/fix2/'+(free?'free':'pocket')+i+'.png',img);
+   for(const id of ['physics','turnFlip']){
+     const [a,b]=await page.evaluate(id=>{
+       choose(id==='physics'?'run':'pivot',true,false);playing=false;seek(id==='physics'?18:20);
+       const take=()=>$('study').toDataURL();
+       const a=take();$(id).click();const b=take();$(id).click();
+       if(a===b||take()!==a)throw Error(id+' replay');
+       return [a,b];
+     },id);
+     save(dir+id+'-default.png',a);save(dir+id+'-alternate.png',b);
    }
-   await page.evaluate(()=>{$('free').click();$('coat').click();choose('run',true,false);seek(18);$('compare').click()});
+   await page.evaluate(()=>{choose('run',true,false);seek(18);$('compare').click()});
    await page.screenshot({path:dir+'compare.png',fullPage:true});
    await page.evaluate(()=>{$('compare').click();$('layers').click();$('focusPart').value='near';$('focusPart').onchange()});
    await page.screenshot({path:dir+'depth.png',fullPage:true});
-   console.log('FIX-2 previews, browser issues',issues.length);
+   console.log('FIX-3 previews, browser issues',issues.length);
  } else if(process.argv.includes('fix1')){
    const dir='sheets/fix1/';
    const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
@@ -146,7 +144,7 @@ try {
    const count=await page.evaluate(()=>{
      document.querySelector('[data-art=parts]').click();
      $('closeup').click();
-     const ids=['coat','twos','effects','bones','ghosts','flip','armed','compare','layers','free'];
+     const ids=['coat','twos','effects','bones','ghosts','flip','armed','compare','layers','physics','turnFlip'];
      let count=0;
      for(const name of [...Object.keys(moves),'sequence'])for(const frame of
        name==='swing'?[34,36,38,52]:name==='sequence'?[792,808,1626]:[0]){
@@ -170,7 +168,7 @@ try {
        console.info('matrix '+name+' '+live);
        for(const art of states){
          view(art);
-         const keys=art==='parts'?[...ids,'closeup','layers','free']:art==='mannequin'?ids:ids.slice(0,-1);
+         const keys=art==='parts'?[...ids,'closeup','layers','physics','turnFlip']:art==='mannequin'?ids:ids.slice(0,-1);
          for(const [i,a] of keys.entries())for(const b of keys.slice(0,i)){
            playing=false;choose(name,true,false);seek(name==='sequence'?1619:current().keys[2]);
            playing=live;
@@ -198,7 +196,7 @@ try {
        choose(name,true,false);playing=live;
        for(const option of $('focusPart').options){
          $('focusPart').value=option.value;$('focusPart').onchange();
-         for(const id of [...ids,'layers','free']){
+         for(const id of [...ids,'layers','physics','turnFlip']){
            $(id).click();render();$(id).click();focusPairs++;
          }
        }
@@ -266,7 +264,7 @@ try {
    }
  } else if(process.argv.includes('audit')){
    const {result,picture}=await page.evaluate('('+readFileSync(url('audit.js'),'utf8').trim()+')()');
-   save('sheets/fix2/reassembly.png',picture);
+   save('sheets/fix3/reassembly.png',picture);
    console.log(JSON.stringify(result));
    if(Object.keys(result.gaps).length||result.mesh.errors||result.mesh.coats*2!==result.poses||
       result.ladder.misses||!result.ladder.holds||result.directions>60||result.reversals||

@@ -1,8 +1,14 @@
 // Frame ranges are separated by coat and carry state. Rebuild after both audits.
 import {readFileSync,writeFileSync} from 'node:fs';
-const read=n=>JSON.parse(readFileSync('../../artifacts/fix2/'+n+'.json'));
+const current=process.argv.includes('fix3')?3:2;
+const dir='../../artifacts/fix'+current+'/';
+const read=n=>JSON.parse(readFileSync(dir+n+'.json'));
 const before=read('baseline');
-const marked={
+const marked=current===3?{
+  walk:{10:[2],stack:[82],collar:[0],weight:[0]},
+  run:{wrist:[12],panel:[14]},climb:{grip:[50]},
+  swing:{depth:[37],grip:[49],wrist:[46],collar:[49]},stow:{depth:[27]},pivot:{12:[25]}
+}:{
   idle:{1:[0],2:[118],4:[0],5:[0],6:[0],7:[0]},
   walk:{1:[0],8:[6,12,18,82]},run:{3:[18,19,20],5:[12,18],8:[0,8]},
   flinch:{5:[16,24]},swing:{3:[49,52,64],5:[54,60,66]},draw:{2:[7],5:[12,28]},
@@ -11,7 +17,8 @@ const marked={
 let missed=0;
 for(const [name,tests] of Object.entries(marked))for(const [rule,frames] of Object.entries(tests)){
   const fails=before[name].bad[rule];
-  for(const f of frames)if(!fails.some(([i,coat,armed])=>i===f&&coat&&!armed)){
+  const [layer,carry]=current===3&&name==='walk'&&rule==='collar'?[0,1]:[1,0];
+  for(const f of frames)if(!fails.some(([i,coat,armed])=>i===f&&coat===layer&&armed===carry)){
     console.log('inspect baseline',name,rule,f);missed++;
   }
 }
@@ -21,7 +28,7 @@ const after=read('after');
 const names=Object.keys(before),rules=Object.keys(before.idle.bad);
 const rows=x=>'| '+x.join(' | ')+' |';
 const table=[rows(['Rule',...names]),rows(Array(names.length+1).fill('---'))];
-const ranges=['# FIX-2 pixel audit ranges','','Zero-based, inclusive. Each column is one render state. Sequence uses its own carry state. An empty cell means zero failures. See NOTE for the visual review boundary.',''];
+const ranges=['# FIX-'+current+' pixel audit ranges','','Zero-based, inclusive. Each column is one render state. Sequence uses its own carry state. An empty cell means zero failures. See NOTE for the visual review boundary.',''];
 function compact(values){
  const runs=[];
  for(const f of values){
@@ -36,10 +43,10 @@ for(const rule of rules){
  ranges.push('## '+rule,'',rows(['Build','Move','Coat','Off','Armed coat','Armed off']),rows(Array(6).fill('---')));
  for(const [i,doc] of [before,after].entries())for(const name of names){
    const data=doc[name].bad[rule];if(!data.length)continue;
-   ranges.push(rows(['FIX-'+(i+1),name,...[[1,0],[0,0],[1,1],[0,1]].map(([c,a])=>
+   ranges.push(rows(['FIX-'+(current-1+i),name,...[[1,0],[0,0],[1,1],[0,1]].map(([c,a])=>
       compact(data.filter(x=>x[1]===c&&x[2]===a).map(x=>x[0])))]));
  }
  ranges.push('');
 }
-writeFileSync('../../artifacts/fix2/table.md',table.join('\n')+'\n');
-writeFileSync('sheets/fix2/ranges.md',ranges.join('\n').trimEnd()+'\n');
+writeFileSync(dir+'table.md',table.join('\n')+'\n');
+writeFileSync('sheets/fix'+current+'/ranges.md',ranges.join('\n').trimEnd()+'\n');

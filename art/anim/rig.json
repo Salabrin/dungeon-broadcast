@@ -99,12 +99,15 @@
       "master": "side",
       "sign": 1,
       "rear": "far",
-      "depth": "depth",
+      "depth": "sideDepth",
       "pictures": {
+        "hair": "hair",
+        "lock": "lock",
         "head": "head0",
         "bootBack": "boot0Back",
         "bootFront": "boot0Front",
         "open": "open0",
+        "returnPanel": "returnPanel",
         "coat": "coat0",
         "vest": "vest0",
         "insert": "insert0",
@@ -124,16 +127,15 @@
         "kneeFront": "kneeFront",
         "shin": "shin",
         "hips": "hips",
-        "tuck": "tuck",
         "fist": "fist",
-        "rung": "rung",
-        "grip": "grip",
+        "stickPalm": "stickPalm",
+        "stick": "stick",
+        "hookPalm": "hookPalm",
+        "hook": "hook",
+        "belt": "belt",
+        "sling": "sling",
         "loopBack": "loopBack",
         "loopFront": "loopFront",
-        "pocketBack": "pocketBack",
-        "pocketFront": "pocketFront",
-        "innerPocketBack": "innerPocketBack",
-        "innerPocketFront": "innerPocketFront",
         "club": "club",
         "strap": "strap",
         "lining": "lining"
@@ -145,6 +147,9 @@
       "rear": "far",
       "depth": "depth",
       "pictures": {
+        "hair": "hair",
+        "lock": "lock",
+        "returnPanel": "returnPanel",
         "head": "head1",
         "bootBack": "boot1Back",
         "bootFront": "boot1Front",
@@ -168,16 +173,15 @@
         "kneeFront": "kneeFront",
         "shin": "shin",
         "hips": "hips",
-        "tuck": "tuck",
         "fist": "fist",
-        "rung": "rung",
-        "grip": "grip",
+        "stickPalm": "stickPalm",
+        "stick": "stick",
+        "hookPalm": "hookPalm",
+        "hook": "hook",
+        "belt": "belt",
+        "sling": "sling",
         "loopBack": "loopBack",
         "loopFront": "loopFront",
-        "pocketBack": "pocketBack",
-        "pocketFront": "pocketFront",
-        "innerPocketBack": "innerPocketBack",
-        "innerPocketFront": "innerPocketFront",
         "club": "club",
         "strap": "strap",
         "lining": "lining"
@@ -189,6 +193,9 @@
       "rear": "far",
       "depth": "depth",
       "pictures": {
+        "hair": "hair",
+        "lock": "lock",
+        "returnPanel": "returnPanel",
         "head": "head2",
         "bootBack": "boot2Back",
         "bootFront": "boot2Front",
@@ -212,16 +219,15 @@
         "kneeFront": "kneeFront",
         "shin": "shin",
         "hips": "hips",
-        "tuck": "tuck",
         "fist": "fist",
-        "rung": "rung",
-        "grip": "grip",
+        "stickPalm": "stickPalm",
+        "stick": "stick",
+        "hookPalm": "hookPalm",
+        "hook": "hook",
+        "belt": "belt",
+        "sling": "sling",
         "loopBack": "loopBack",
         "loopFront": "loopFront",
-        "pocketBack": "pocketBack",
-        "pocketFront": "pocketFront",
-        "innerPocketBack": "innerPocketBack",
-        "innerPocketFront": "innerPocketFront",
         "club": "club",
         "strap": "strap",
         "lining": "lining"
@@ -233,6 +239,9 @@
       "rear": "near",
       "depth": "depth",
       "pictures": {
+        "hair": "hair",
+        "lock": "lock",
+        "returnPanel": "returnPanel",
         "head": "head1",
         "bootBack": "boot1Back",
         "bootFront": "boot1Front",
@@ -256,16 +265,15 @@
         "kneeFront": "kneeFront",
         "shin": "shin",
         "hips": "hips",
-        "tuck": "tuck",
         "fist": "fist",
-        "rung": "rung",
-        "grip": "grip",
+        "stickPalm": "stickPalm",
+        "stick": "stick",
+        "hookPalm": "hookPalm",
+        "hook": "hook",
+        "belt": "belt",
+        "sling": "sling",
         "loopBack": "loopBack",
         "loopFront": "loopFront",
-        "pocketBack": "pocketBack",
-        "pocketFront": "pocketFront",
-        "innerPocketBack": "innerPocketBack",
-        "innerPocketFront": "innerPocketFront",
         "club": "club",
         "strap": "strap",
         "lining": "lining"
@@ -275,12 +283,15 @@
       "master": "side",
       "sign": -1,
       "rear": "near",
-      "depth": "depth",
+      "depth": "reverseDepth",
       "pictures": {
+        "hair": "hair",
+        "lock": "lock",
         "head": "head0",
         "bootBack": "boot0Back",
         "bootFront": "boot0Front",
         "open": "open0",
+        "returnPanel": "returnPanel",
         "coat": "coat0",
         "vest": "vest0",
         "insert": "insert0",
@@ -300,16 +311,15 @@
         "kneeFront": "kneeFront",
         "shin": "shin",
         "hips": "hips",
-        "tuck": "tuck",
         "fist": "fist",
-        "rung": "rung",
-        "grip": "grip",
+        "stickPalm": "stickPalm",
+        "stick": "stick",
+        "hookPalm": "hookPalm",
+        "hook": "hook",
+        "belt": "belt",
+        "sling": "sling",
         "loopBack": "loopBack",
         "loopFront": "loopFront",
-        "pocketBack": "pocketBack",
-        "pocketFront": "pocketFront",
-        "innerPocketBack": "innerPocketBack",
-        "innerPocketFront": "innerPocketFront",
         "club": "club",
         "strap": "strap",
         "lining": "lining"
@@ -324,10 +334,10 @@
     "rear.upper",
     "rear.lower",
     "rear.cuffBack",
-    "rear.pocketBack",
+    "rear.palm",
+    "rear.bar",
     "rear.hand",
     "rear.cuffFront",
-    "rear.pocketFront",
     "lining",
     "rear.bootBack",
     "rear.kneeBack",
@@ -347,29 +357,22 @@
     "neck",
     "collarFront",
     "coat",
+    "belt",
     "lead.upper",
     "lead.lower",
     "lead.cuffBack",
+    "lead.palm",
+    "lead.bar",
     "held",
-    "lead.pocketBack",
     "lead.hand",
     "lead.cuffFront",
-    "lead.pocketFront",
+    "hair",
+    "lock",
     "head"
   ],
   "exceptions": {
-    "draw": {
-      "behindHead": [],
-      "reason": "Carry and exchange pass under the hair and face."
-    },
-    "stow": {
-      "sameAs": "draw"
-    },
     "pivot": {
       "reason": "Exchange near and far at the frontal view."
-    },
-    "climb": {
-      "reason": "The head stays nearer than the rising hand."
     }
   },
   "openings": {
@@ -377,11 +380,6 @@
       "cuffBack",
       "hand",
       "cuffFront"
-    ],
-    "pocket": [
-      "pocketBack",
-      "hand",
-      "pocketFront"
     ],
     "boot": [
       "bootBack",
@@ -402,6 +400,16 @@
       "loopBack",
       "club",
       "loopFront"
+    ],
+    "stick": [
+      "lead.palm",
+      "held",
+      "lead.hand"
+    ],
+    "rung": [
+      "palm",
+      "bar",
+      "hand"
     ]
   },
   "parts": {
@@ -460,6 +468,56 @@
     "front": "depth"
   },
   "attachments": {
+    "hair": {
+      "key": "r_hair",
+      "source": "side",
+      "bounds": [
+        300,
+        53,
+        802,
+        351
+      ],
+      "px": [
+        503,
+        299
+      ],
+      "ratio": [
+        1.6823,
+        1
+      ],
+      "pivots": {
+        "root": [
+          226,
+          129
+        ]
+      },
+      "parent": "head"
+    },
+    "lock": {
+      "key": "r_lock",
+      "source": "side",
+      "bounds": [
+        300,
+        53,
+        802,
+        351
+      ],
+      "px": [
+        503,
+        299
+      ],
+      "ratio": [
+        1.6823,
+        1
+      ],
+      "pivots": {
+        "root": [
+          399,
+          105
+        ]
+      },
+      "parent": "head"
+    },
     "head0": {
       "key": "r_head0",
       "source": "side",
@@ -567,6 +625,31 @@
       "parent": "Wrist",
       "palm": 0.8125
     },
+    "returnPanel": {
+      "key": "r_returnPanel",
+      "source": "f2-shell",
+      "bounds": [
+        132,
+        44,
+        456,
+        866
+      ],
+      "px": [
+        325,
+        823
+      ],
+      "ratio": [
+        1.2659,
+        3.2056
+      ],
+      "pivots": {
+        "root": [
+          227,
+          91
+        ]
+      },
+      "parent": "shoulder"
+    },
     "coat0": {
       "key": "r_coat0",
       "source": "f2-shell",
@@ -625,6 +708,10 @@
         "collar": [
           153,
           68
+        ],
+        "strap": [
+          75,
+          81
         ]
       },
       "parent": "hip"
@@ -662,6 +749,10 @@
         "collar": [
           153,
           68
+        ],
+        "strap": [
+          75,
+          81
         ]
       },
       "parent": "hip"
@@ -1364,7 +1455,7 @@
       "pivots": {
         "root": [
           127,
-          373
+          351
         ],
         "end": [
           127,
@@ -1393,7 +1484,7 @@
       "pivots": {
         "root": [
           127,
-          373
+          351
         ],
         "end": [
           127,
@@ -1422,7 +1513,7 @@
       "pivots": {
         "root": [
           127,
-          373
+          351
         ],
         "end": [
           127,
@@ -1480,7 +1571,7 @@
       "pivots": {
         "root": [
           125,
-          371
+          349
         ],
         "end": [
           125,
@@ -1509,7 +1600,7 @@
       "pivots": {
         "root": [
           125,
-          371
+          349
         ],
         "end": [
           125,
@@ -1538,7 +1629,7 @@
       "pivots": {
         "root": [
           125,
-          371
+          349
         ],
         "end": [
           125,
@@ -1696,36 +1787,6 @@
       },
       "parent": "hip"
     },
-    "tuck": {
-      "key": "r_tuck",
-      "source": "f2-poses",
-      "bounds": [
-        149,
-        40,
-        403,
-        664
-      ],
-      "px": [
-        255,
-        625
-      ],
-      "ratio": [
-        0.3226,
-        0.7906
-      ],
-      "pivots": {
-        "root": [
-          122,
-          200
-        ],
-        "grip": [
-          128,
-          406
-        ]
-      },
-      "parent": "Wrist",
-      "palm": 0.8125
-    },
     "fist": {
       "key": "r_fist",
       "source": "f2-poses",
@@ -1756,215 +1817,233 @@
       "parent": "Wrist",
       "palm": 0.8125
     },
-    "rung": {
-      "key": "r_rung",
-      "source": "f2-poses",
+    "stickPalm": {
+      "key": "r_stickPalm",
+      "source": "f3-hands",
       "bounds": [
-        1186,
-        40,
-        1512,
-        622
+        393,
+        28,
+        781,
+        614
       ],
       "px": [
-        327,
-        583
+        389,
+        587
       ],
       "ratio": [
-        0.373,
-        0.665
+        0.3629,
+        0.5476
       ],
       "pivots": {
         "root": [
-          157,
-          187
+          132,
+          170
         ],
         "grip": [
-          164,
-          379
+          198,
+          417
         ]
       },
       "parent": "Wrist",
-      "palm": 0.7027027027027027
+      "palm": 0.7222222222222222
     },
-    "grip": {
-      "key": "r_grip",
-      "source": "f2-poses",
+    "stick": {
+      "key": "r_stick",
+      "source": "f3-hands",
       "bounds": [
-        1760,
-        39,
-        2037,
-        634
+        393,
+        28,
+        781,
+        614
       ],
       "px": [
-        278,
-        596
+        389,
+        587
       ],
       "ratio": [
-        0.3226,
-        0.6916
+        0.3629,
+        0.5476
       ],
       "pivots": {
         "root": [
-          133,
-          191
+          132,
+          170
         ],
         "grip": [
-          139,
-          387
+          198,
+          417
         ]
       },
       "parent": "Wrist",
-      "palm": 0.8125
+      "palm": 0.7222222222222222
+    },
+    "hookPalm": {
+      "key": "r_hookPalm",
+      "source": "f3-hands",
+      "bounds": [
+        1246,
+        99,
+        1784,
+        680
+      ],
+      "px": [
+        539,
+        582
+      ],
+      "ratio": [
+        0.4536,
+        0.4898
+      ],
+      "pivots": {
+        "root": [
+          156,
+          448
+        ],
+        "grip": [
+          334,
+          186
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777
+    },
+    "hook": {
+      "key": "r_hook",
+      "source": "f3-hands",
+      "bounds": [
+        1246,
+        99,
+        1784,
+        680
+      ],
+      "px": [
+        539,
+        582
+      ],
+      "ratio": [
+        0.4536,
+        0.4898
+      ],
+      "pivots": {
+        "root": [
+          156,
+          448
+        ],
+        "grip": [
+          334,
+          186
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777
+    },
+    "belt": {
+      "key": "r_belt",
+      "source": "f3-sling",
+      "bounds": [
+        203,
+        15,
+        465,
+        873
+      ],
+      "px": [
+        263,
+        859
+      ],
+      "ratio": [
+        0.4074,
+        1.3306
+      ],
+      "pivots": {
+        "root": [
+          60,
+          43
+        ],
+        "end": [
+          237,
+          807
+        ]
+      },
+      "parent": "vest"
+    },
+    "sling": {
+      "key": "r_sling",
+      "source": "f3-sling",
+      "bounds": [
+        853,
+        169,
+        930,
+        728
+      ],
+      "px": [
+        78,
+        560
+      ],
+      "ratio": [
+        0.0955,
+        0.6855
+      ],
+      "pivots": {
+        "root": [
+          39,
+          43
+        ],
+        "end": [
+          39,
+          518
+        ]
+      },
+      "parent": "vest"
     },
     "loopBack": {
       "key": "r_loopBack",
-      "source": "f2-tailor",
+      "source": "f3-sling",
       "bounds": [
-        901,
-        328,
-        1229,
-        617
+        1278,
+        309,
+        1582,
+        586
       ],
       "px": [
-        329,
-        290
+        305,
+        278
       ],
       "ratio": [
-        0.3327,
-        0.2932
+        0.3226,
+        0.294
       ],
       "pivots": {
         "root": [
-          165,
-          90
+          153,
+          97
         ]
       },
-      "parent": "club"
+      "parent": "sling"
     },
     "loopFront": {
       "key": "r_loopFront",
-      "source": "f2-tailor",
+      "source": "f3-sling",
       "bounds": [
-        901,
-        328,
-        1229,
-        617
+        1278,
+        309,
+        1582,
+        586
       ],
       "px": [
-        329,
-        290
+        305,
+        278
       ],
       "ratio": [
-        0.3327,
-        0.2932
+        0.3226,
+        0.294
       ],
       "pivots": {
         "root": [
-          165,
-          90
+          153,
+          97
         ]
       },
-      "parent": "club"
-    },
-    "pocketBack": {
-      "key": "r_pocketBack",
-      "source": "f2-tailor",
-      "bounds": [
-        1349,
-        368,
-        1705,
-        567
-      ],
-      "px": [
-        357,
-        200
-      ],
-      "ratio": [
-        0.4738,
-        0.2654
-      ],
-      "pivots": {
-        "root": [
-          179,
-          74
-        ]
-      },
-      "parent": "hand"
-    },
-    "pocketFront": {
-      "key": "r_pocketFront",
-      "source": "f2-tailor",
-      "bounds": [
-        1349,
-        368,
-        1705,
-        567
-      ],
-      "px": [
-        357,
-        200
-      ],
-      "ratio": [
-        0.4738,
-        0.2654
-      ],
-      "pivots": {
-        "root": [
-          179,
-          74
-        ]
-      },
-      "parent": "hand"
-    },
-    "innerPocketBack": {
-      "key": "r_innerPocketBack",
-      "source": "f2-welt",
-      "bounds": [
-        57,
-        478,
-        1199,
-        800
-      ],
-      "px": [
-        1143,
-        323
-      ],
-      "ratio": [
-        0.4335,
-        0.1225
-      ],
-      "pivots": {
-        "root": [
-          572,
-          178
-        ]
-      },
-      "parent": "hand"
-    },
-    "innerPocketFront": {
-      "key": "r_innerPocketFront",
-      "source": "f2-welt",
-      "bounds": [
-        57,
-        478,
-        1199,
-        800
-      ],
-      "px": [
-        1143,
-        323
-      ],
-      "ratio": [
-        0.4335,
-        0.1225
-      ],
-      "pivots": {
-        "root": [
-          572,
-          178
-        ]
-      },
-      "parent": "hand"
+      "parent": "sling"
     },
     "club": {
       "key": "club",
@@ -2039,11 +2118,6 @@
     "bootLift": 0,
     "landing": 376,
     "openAngle": 0.56,
-    "pocket": [
-      -8,
-      2
-    ],
-    "pocketRot": 0.17,
     "elbowBias": -10,
     "restArm": [
       -37,
@@ -2150,10 +2224,6 @@
     "slingDrop": 0.19,
     "stepHeight": 42,
     "legLimit": 23,
-    "rearAim": [
-      -30,
-      2
-    ],
     "scratch": 0.18
   },
   "allowance": {
@@ -2175,9 +2245,6 @@
     "linenUpper": {
       "end": 10,
       "root": 10
-    },
-    "tuck": {
-      "root": 9.75
     },
     "open0": {
       "root": 9.75
@@ -2231,6 +2298,259 @@
     "linenLower": {
       "end": 11,
       "root": 11
+    },
+    "hook": {
+      "root": 10
+    },
+    "stick": {
+      "root": 10
+    },
+    "hookPalm": {
+      "root": 10
+    },
+    "stickPalm": {
+      "root": 10
+    }
+  },
+  "grips": {
+    "stick": {
+      "picture": "stick",
+      "axis": [
+        [
+          0.25,
+          0.61
+        ],
+        [
+          0.77,
+          0.81
+        ]
+      ],
+      "side": "knuckles",
+      "plane": "bend",
+      "bend": 60,
+      "sideways": 25
+    },
+    "hook": {
+      "picture": "hook",
+      "axis": [
+        [
+          0.35,
+          0.32
+        ],
+        [
+          0.92,
+          0.32
+        ]
+      ],
+      "side": "palm",
+      "plane": "bend",
+      "bend": 60,
+      "sideways": 25
+    },
+    "open": {
+      "picture": "open",
+      "axis": null,
+      "side": "knuckles",
+      "plane": "sideways",
+      "bend": 60,
+      "sideways": 25
+    },
+    "fist": {
+      "picture": "fist",
+      "axis": null,
+      "side": "knuckles",
+      "plane": "sideways",
+      "bend": 60,
+      "sideways": 25
+    }
+  },
+  "swaps": [
+    {
+      "part": "hand",
+      "from": [
+        "r_open0",
+        "r_open1",
+        "r_open2",
+        "r_fist",
+        "r_hook",
+        "r_stick"
+      ],
+      "to": [
+        "r_open0",
+        "r_open1",
+        "r_open2",
+        "r_fist",
+        "r_hook",
+        "r_stick"
+      ],
+      "reason": "Close on the shaft or rung, curl for the counterstroke, release or scratch."
+    }
+  ],
+  "sideDepth": [
+    "strap",
+    "loopBack",
+    "slung",
+    "loopFront",
+    "rear.upper",
+    "rear.lower",
+    "rear.cuffBack",
+    "rear.palm",
+    "rear.bar",
+    "rear.hand",
+    "rear.cuffFront",
+    "lining",
+    "returnPanel",
+    "rear.bootBack",
+    "rear.kneeBack",
+    "rear.shin",
+    "rear.bootFront",
+    "rear.thigh",
+    "rear.kneeFront",
+    "hips",
+    "lead.bootBack",
+    "lead.kneeBack",
+    "lead.shin",
+    "lead.bootFront",
+    "lead.thigh",
+    "lead.kneeFront",
+    "vest",
+    "collarBack",
+    "neck",
+    "coat",
+    "belt",
+    "hair",
+    "lock",
+    "head",
+    "collarFront",
+    "lead.upper",
+    "lead.lower",
+    "lead.cuffBack",
+    "lead.palm",
+    "lead.bar",
+    "held",
+    "lead.hand",
+    "lead.cuffFront"
+  ],
+  "weight": {
+    "holder": {
+      "length": 58,
+      "gravity": 0.105,
+      "drag": 0.74,
+      "limit": 12,
+      "response": 0.53
+    },
+    "stick": {
+      "length": 145,
+      "gravity": 0.063,
+      "drag": 0.76,
+      "limit": 17,
+      "response": 0.82
+    },
+    "front": {
+      "length": 107,
+      "gravity": 0.112,
+      "drag": 0.73,
+      "limit": 16,
+      "response": 1.3
+    },
+    "back": {
+      "length": 146,
+      "gravity": 0.084,
+      "drag": 0.75,
+      "limit": 18,
+      "response": 1.1
+    },
+    "hem": {
+      "length": 65,
+      "gravity": 0.132,
+      "drag": 0.74,
+      "limit": 18,
+      "response": 0.65
+    },
+    "hair": {
+      "length": 86,
+      "gravity": 0.147,
+      "drag": 0.72,
+      "limit": 8,
+      "response": 0.41
+    },
+    "lock": {
+      "length": 31,
+      "gravity": 0.192,
+      "drag": 0.71,
+      "limit": 14,
+      "response": 0.32
+    }
+  },
+  "reverseDepth": [
+    "strap",
+    "loopBack",
+    "slung",
+    "loopFront",
+    "rear.upper",
+    "rear.lower",
+    "rear.cuffBack",
+    "rear.palm",
+    "rear.bar",
+    "held",
+    "rear.hand",
+    "rear.cuffFront",
+    "lining",
+    "returnPanel",
+    "rear.bootBack",
+    "rear.kneeBack",
+    "rear.shin",
+    "rear.bootFront",
+    "rear.thigh",
+    "rear.kneeFront",
+    "hips",
+    "lead.bootBack",
+    "lead.kneeBack",
+    "lead.shin",
+    "lead.bootFront",
+    "lead.thigh",
+    "lead.kneeFront",
+    "vest",
+    "collarBack",
+    "neck",
+    "coat",
+    "belt",
+    "hair",
+    "lock",
+    "head",
+    "collarFront",
+    "lead.upper",
+    "lead.lower",
+    "lead.cuffBack",
+    "lead.palm",
+    "lead.bar",
+    "lead.hand",
+    "lead.cuffFront"
+  ],
+  "farElbow": {
+    "coat": [
+      127,
+      373
+    ],
+    "linen": [
+      125,
+      371
+    ]
+  },
+  "reach": {
+    "coat": {
+      "upper": [
+        72,
+        450
+      ],
+      "lower": 327
+    },
+    "linen": {
+      "upper": [
+        72,
+        448
+      ],
+      "lower": 325
     }
   }
 }

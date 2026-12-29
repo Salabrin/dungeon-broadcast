@@ -5,11 +5,11 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const dir=resolve('../../artifacts/fix2');
+const dir=resolve('../../artifacts/fix3');
 mkdirSync(dir,{recursive:true});
 const base=process.argv.includes('base'),free=process.argv.includes('free');
 const path=base?dir+'/base.html':'bench.html';
-if(base)writeFileSync(path,execFileSync('git',['show','18c9535:art/anim/bench.html'],{maxBuffer:16e6}));
+if(base)writeFileSync(path,execFileSync('git',['show','8f46005:art/anim/bench.html'],{maxBuffer:16e6}));
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await puppeteer.launch({protocolTimeout:1200000,args:['--disable-accelerated-2d-canvas'],
  executablePath:process.env.CHROME??(existsSync(chrome)?chrome:'/usr/bin/google-chrome')});
@@ -48,7 +48,8 @@ try{
     const id=meta?.id??(side==='weapon'?key:side+(map[key]||key.replace(/^bib\d/,'vest')));
     pending={id,key,meta};
   };
-  trace.mesh=key=>{pending={id:'coat',key}};
+  trace.mesh=(key,mesh,cloth)=>{pending={id:key==='r_returnPanel'?'returnPanel':'coat',key,meta:{mesh,strip:cloth.el.width/cloth.w,view:currentView}}};
+  let currentView;
   const hue=(r,g,b)=>Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI;
   const tones=new Map();
   function tone(img){
@@ -101,27 +102,55 @@ try{
     return hits;
   }
   const frames=scene(options).frames;
-  const keys=['1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','P5'];
-  if(free){options.free=true;options.art='parts'}
+  const keys=['grip','wrist','depth','stack','collar','panel','10','12','weight','1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','P5'];
+  options.art='parts';options.physics=true;
+  const dynamics=['holder','stick','back','front','hem','hair','lock'];
+  function weight(name,n){
+    if(typeof stepWeight!=='function')return {ok:false,missing:dynamics};
+    const result={ok:true};
+    for(const id of dynamics){
+      const state={angle:0,v:0},values=[];
+      for(let f=0;f<=40;f++){
+        stepWeight(id,state,f===0?-6:0,0);
+        values.push(state.angle);
+      }
+      const cross=values.findIndex(x=>x*values[0]<0);
+      const last=values.findLastIndex(x=>Math.abs(x)>.1);
+      let seam=0,travel=0;
+      if(['walk','run'].includes(name)){
+        const cycle=weightsFor(dressed(name,0).cycle);
+        seam=Math.abs(cycle[n][id]-cycle[0][id])*rad*paper.weight[id].length*k;
+        const v=cycle.map(x=>x[id]);
+        travel=Math.max(...v)-Math.min(...v);
+      }
+      result[id]={cross,last,seam,travel};
+      if(cross<1||last>=40||seam>1||(['walk','run'].includes(name)&&!travel))result.ok=false;
+    }
+    return result;
+  }
   for(const name of [...Object.keys(moves),'sequence']){
     if(only&&name!==only)continue;
     const n=name==='sequence'?frames.length:timing(name,3).frames;
     const variants=['idle','walk','run','turn','pivot','flinch'].includes(name)?[false,true]:[false];
-    const out=file[name]={frames:n,checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
+    const out=file[name]={frames:n,side:0,detail:{},weight:weight(name,n),all:{},checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
     for(const armed of variants)for(const coat of [true,false]){
-      let prev={},prevSize={},prevPins={};
+      let last={},prev={},prevSize={},prevPins={};
       for(let f=0;f<n;f++){
         const raw=name==='sequence'?onPath(frames,f,coat):dressed(name,f,3,true,coat,armed);
         if(name==='climb')raw.q.ladder=true;
         const pose=project(raw),{p,q,view}=pose;
         out.checks++;owners.fill(0);partsList=[];byId={};
-        parts(c,pose,false,false,trace);
+        currentView=paintedViews(pose).torso;parts(c,pose,false,false,trace);
         const a=byId, rear=view.panel<0?'near':'far';
         const fails=new Set();
         function fail(rule,what){
           fails.add(String(rule));
           const reason=rule+' '+what;
-          out.why[reason]=(out.why[reason]||0)+1;
+          out.all[reason]=(out.all[reason]||0)+1;
+          if([0,4].includes(currentView)&&head.meta.view===currentView){
+            out.why[reason]=(out.why[reason]||0)+1;
+            (out.detail[reason]??=[]).push([f,+coat,+armed]);
+          }
         }
         const head=a.head,body=a.coat||a.vest;
         if(!head||!body||!a.hips)throw Error('missing head/body '+name);
@@ -137,14 +166,14 @@ try{
         for(const z of partsList){
           const {id,key,meta}=z;
           if(!z.count)fail(8,'empty '+id);
-          if(z.clipping||(!['coat','lining'].includes(id)&&Math.abs(z.sx/z.sy-1)>.001))fail(8,'clip/scale '+id);
+          if(z.clipping||(!['coat','lining','returnPanel'].includes(id)&&Math.abs(z.sx/z.sy-1)>.001))fail(8,'clip/scale '+id);
           if(a[id]!==z)fail(8,'multiple '+id);
           if(z.tint>6)fail('P3',id);
           out.maxHue=Math.max(out.maxHue,z.tint||0);
           // Measure in local picture axes, independent of screen rotation.
           // Calibrated palm breadth, not fingertip reach, survives a fist swap.
           const kind=id.replace(/^(near|far)/,'');
-          const size=kind==='hand'?[z.width*(meta?.palm??(key==='open'?.88:1))]:[z.width,z.height];
+          const size=(kind==='hand'||kind==='palm')?[z.width*(meta?.palm??(key==='open'?.88:1))]:[z.width,z.height];
           const expected=meta?.palm?[.27]:meta?.ratio??({boot:[.84,.50],hand:[.27],hips:[.65,.40],upper:[.42,.98],
             lower:[.43,.71],shin:[.35,.87],thigh:[.54,1.22],vest:[.66,1.65],neck:[.28,.57]}[kind]);
           if(expected&&id!=='coat'){
@@ -183,7 +212,7 @@ try{
         function insertion(id,back,item,front){
           const s=id.match(/^(near|far)/)?.[0]||'';
           const joint=({cuff:s+'Wrist',knee:s+'Knee',boot:s+'Ankle',collar:'shoulder'})[id.slice(s.length)];
-          const [x,y]=(joint?item.meta?.pins[joint]:null)??back.pos(.5,.38);
+          const [x,y]=(joint?item.meta?.pins[joint]:null)??(id.endsWith('fingers')?pin(back,'grip'):back.pos(.5,.38));
           for(let v=Math.round(y)-17;v<=y+17;v++)for(let u=Math.round(x)-17;u<=x+17;u++)
             if((u-x)**2+(v-y)**2<=17**2&&front.has(u,v)&&item.has(u,v)&&back.has(u,v))return true;
           return false;
@@ -256,17 +285,130 @@ try{
             }
           }
         }
+        // FIX-3. All distances below are on the actual 360 px raster.
+        const side=[0,4].includes(direction)&&direction===facing;
+        const front=rear==='near'?'far':'near';
+        const degrees=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad;
+        const difference=(a,b)=>Math.abs(mod(a-b+180,360)-180);
+        const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+        const defs=Object.fromEntries(Object.values(paper.attachments).map(d=>[d.key,d]));
+        const pin=(z,name='root')=>{
+          const d=defs[z.key],pt=d&&(z.meta?.pivots??d.pivots)[name];
+          return pt?z.pos(pt[0]/d.px[0],pt[1]/d.px[1]):z.pos(.5,.5);
+        };
+        const axis=z=>degrees(z.pos(.5,0),z.pos(.5,1));
+        const group=re=>partsList.filter(z=>re.test(z.id));
+        for(const s of sides){
+          const hand=a[s+'hand'],lower=a[s+'lower'],at=pin(hand);
+          const fore=degrees(pin(lower),pin(lower,'end'));
+          const bend=difference(hand.meta?.form&&paper.grips[hand.meta.form].axis?degrees(at,pin(hand,'grip')):axis(hand),fore);
+          // Only one visible plane. Radial deviation is measurable for
+          // the back-of-hand views; profile hands show flexion instead.
+          const limit=paper.grips?.[hand.meta?.form]?.plane==='sideways'||/^r_(rung|open)/.test(hand.key)?25:60;
+          if(bend>limit+.01)fail('wrist',s+' '+limit);
+          const [gx,gy]=p[s+'Grip'];
+          const planted=q.ladder&&Math.abs(gx-(q.railX??rig.rail))<.01&&
+            Math.abs((gy+pose.lift)/rung-Math.round((gy+pose.lift)/rung))<.001;
+          const club=q.inHand&&s==='near';
+          if(!club&&!planted)continue;
+          const item=club?a.club:a[s+'bar'],palm=a[s+'palm'];
+          const guide=paper.grips?.[hand.meta?.form]?.axis??(club?[[.5,.4],[.5,.9]]:[[.2,.6],[.8,.6]]);
+          const angle=degrees(...guide.map(pt=>hand.pos(...pt)));
+          const err=difference(angle,club?axis(item):0);
+          if(Math.min(err,180-err)>5.001)fail('grip',s+' axis');
+          if(!palm||!item||!(palm.n<item.n&&item.n<hand.n)||!insertion(s+'fingers',palm,item,hand))
+            fail('grip',s+' wrap');
+          if(!club){
+            if(!item||Math.abs(pin(item)[1]-item.height/2-(Y-k*gy))>3)fail('grip',s+' rung');
+            // Mere tangency at a knuckle is not a wrap. The painted
+            // fold must be over the nine-unit rung, between its edges.
+            if(!item||Math.abs(pin(hand,'grip')[1]-pin(item)[1])>item.height/2)fail('grip',s+' nail line');
+          }
+        }
+        const cranium=group(/^(head|hair|lock)$/);
+        const arm=s=>group(new RegExp('^'+s+'(upper|lower|cuff|hand|palm|bar)'));
+        for(const s of sides)for(const z of [...arm(s),...((s==='near'&&q.inHand)?[a.club]:[])])
+          for(const h of cranium)if((s===front?z.n<h.n:z.n>h.n)&&overlap(z,h))fail('depth',z.id);
+        for(const s of ['Back','Front'])for(const t of ['Back','Front']){
+          const z=a[front+'boot'+s],b=a[rear+'boot'+t];
+          if(z.n<b.n&&overlap(z,b))fail('depth','boot');
+        }
+        // A shoe may be correctly ordered but disappear in a stack.
+        const fb=a[rear+'bootBack'],nb=a[front+'bootBack'];
+        if(overlap(fb,nb)>.35*fb.count)fail('stack','boot');
+        const collar=a.collarFront;
+        for(const z of [a.neck,head]){
+          outer:for(let v=z.t;v<z.b;v++)for(let u=z.l;u<z.r;u++){
+            if(owners[v*W+u]!==z.n)continue;
+            const [x,y]=collar.uv(u,v);
+            if(y>.51+.41*x+.012&&y>.51){fail('collar',z.id);break outer}
+          }
+        }
+        if(coat){
+          const legs=group(/^(near|far)(thigh|shin|knee|boot)/);
+          for(const z of legs){
+            if(a.lining.n>z.n&&overlap(a.lining,z))fail('panel','lining');
+            if(a.returnPanel&&a.returnPanel.n>z.n&&overlap(a.returnPanel,z))fail('panel','return');
+            if(a.coat.n<z.n&&overlap(z,a.coat))fail('panel','front');
+          }
+          // The long return on the profile painting belongs behind
+          // the leg from the vent down. Test source UV, not screen x.
+          const cloth=a.coat,{mesh,strip}=cloth.meta;
+          for(const z of legs){
+            outer:for(let v=z.t;v<z.b;v++)for(let u=z.l;u<z.r;u++){
+              if(!z.has(u,v)||owners[v*W+u]!==cloth.n)continue;
+              const [x,y]=cloth.uv(u,v);
+              if(y<.60||y>=1)continue;
+              const row=y*32,j=Math.floor(row);
+              const offset=mix(mesh.rows[j].x,mesh.rows[j+1].x,row-j);
+              if((x*strip-1.5)-offset/mesh.width>.84){fail('panel','return');break outer}
+            }
+          }
+        }
+        const next={};
+        for(const z of partsList){
+          const {id,key}=z;
+          const s=id.match(/^(near|far)/)?.[0]||'',part=id.slice(s.length);
+          const parent=({upper:'vest',lower:s+'upper',hand:s+'lower',palm:s+'lower',bar:s+'hand',
+            thigh:'hips',shin:s+'thigh',bootBack:s+'shin',bootFront:s+'shin',head:'neck',neck:'vest',
+            hair:'head',lock:'head',coat:'vest',lining:'hips',returnPanel:'vest',club:q.inHand?'nearhand':'loopBack',
+            loopBack:'vest',strap:'vest',belt:'vest',vest:'hips'})[part]||
+            (/pocket/.test(part)?'vest':/cuff/.test(part)?s+'lower':/knee/.test(part)?s+'thigh':
+            /collar/.test(part)?'vest':id==='loopFront'?'loopBack':null);
+          const par=a[parent],anchor=z.meta?.mesh?pinMesh(z):pin(z);
+          function pinMesh(z){const [x,y]=z.meta.mesh.shoulder;return [X+k*x,Y-k*y]}
+          const uv=par?par.uv(...anchor):[0,0];
+          const rel=par?[uv[0]*par.width,uv[1]*par.height]:[0,0];
+          const prior=last[id],angle=axis(z);
+          next[id]={key,rel,angle,parent};
+          if(!prior)continue;
+          const shift=gap(rel,prior.rel),turn=difference(angle,prior.angle);
+          const swap=paper.swaps?.find(e=>e.part===part&&e.from.includes(prior.key)&&e.to.includes(key)&&prior.key!==key);
+          if((/pocket/.test(id)||id==='belt'||id==='strap'&&parent==='vest')&&shift>.3)fail(10,id+' slide');
+          if(!swap){
+            if(parent===prior.parent&&shift>6.001)fail(12,id+' move');
+            if(turn>20.001)fail(12,id+' turn');
+            if(key!==prior.key&&partsList.some(b=>b!==z&&overlap(z,b)))fail(12,id+' image');
+            for(const b of partsList)if(b.n<z.n&&prev[b.id]>prev[id]&&overlap(z,b))fail(12,id+' depth');
+          }
+        }
+        if(f)for(const id of new Set([...Object.keys(last),...Object.keys(next)]))
+          if(/pocket|belt|strap/.test(id)&&(!last[id]||!next[id]))fail(10,id+' missing');
+        last=next;
+        if(!out.weight.ok)fail('weight','response');
+        if(side)out.side++;
         let face=0,visible=0;
         const box=head.meta?.face??({sideHead:[.6,.29,.90,.94],quarterHead:[.40,.34,.77,.95],frontHead:[.38,.35,.68,.94]}[head.key]);
         for(let v=head.t;v<head.b;v++)for(let u=head.l;u<head.r;u++){
           const [x,y]=head.uv(u,v);
           if(x<box[0]||y<box[1]||x>box[2]||y>box[3]||!head.has(u,v))continue;
+          if(['coat','lining','collarFront'].includes(partsList[owners[v*W+u]-1]?.id))fail('collar','face');
           face++;if(owners[v*W+u]===head.n)visible++;
         }
         if(!face||visible<.6*face)fail('P5','face');
         out.minFace=Math.min(out.minFace,visible/face);
         prev=Object.fromEntries(Object.values(a).map(z=>[z.id,z.n]));prevSize=sizes;prevPins=pins;
-        for(const rule of fails)out.bad[rule].push([f,+coat,+armed]);
+        if(side)for(const rule of fails)out.bad[rule].push([f,+coat,+armed]);
       }
     }
   }
@@ -275,5 +417,5 @@ try{
  if(issues.length)throw Error(issues.join(' '));
  const label=base?'baseline':free?'free':'after';
  writeFileSync(dir+'/'+label+(Object.keys(report).length===1?'-'+Object.keys(report)[0]:'')+'.json',JSON.stringify(report));
- for(const [name,r] of Object.entries(report))console.log(name,r.checks,Object.values(r.bad).map(a=>a.length).join(' '),r.minFace.toFixed(3),r.maxHue.toFixed(2));
+ for(const [name,r] of Object.entries(report))console.log(name,r.side,r.checks,Object.values(r.bad).map(a=>a.length).join(' '),r.minFace.toFixed(3),r.maxHue.toFixed(2));
 }finally{await browser.close()}

@@ -306,3 +306,103 @@ R9 is a process check. I stepped the ten default clips and Sequence in both coat
 From `art/anim/`, run `node drawn.mjs base`, `node tally.mjs base`, `node drawn.mjs` and `node tally.mjs`. Use `node drawn.mjs free idle` and `node drawn.mjs free walk` for the alternatives. Use `node review.mjs` with each of `audit`, `controls`, `whole`, `live` and `fix2`. Use `node contacts.mjs`, `node sockets.mjs` and `node palette.cjs` for the sheets and palette. I ran `node measure.mjs --browser` from a copy with the current HTML and unchanged A1 scripts to preserve prior evidence. Logs and joint-cell sheets are local in `artifacts/fix2/`.
 
 `npm run docs:check` passed all seven files. STATUS, DESIGN and DECISIONS are near their limits. Rebuilding the cuts produced identical bench and rig file hashes.
+
+## FIX-3 — hands, depth and weight
+
+**No. The profile still breaks on some frames.** The club turns with the grip, the ladder fingers wrap over the bar and the hair, coat and sling now move independently. Draw and Stow trade the old hidden hand for a sleeve across the face. The transfer still snaps through the loop. The zero-failure target is missed. This is a review build for the director.
+
+Open [bench.html](../../../art/anim/bench.html) locally, reload if already open and select **Parts**. Pause and step through Swing F37–52, Draw F12–32, Stow F25–43, Climb F46–54 and Walk F80–86. Compare **Physics** on and off in Run, then **Turn: drawn** and **Turn: flip** in Turn around at F19–20. Try both coats and the depth colours. The flip changes the entire projected profile at F20 of 40 without a separate head lead. The drawn turn remains available. The switch compares the drawing modes without changing the motion keys.
+
+### Drawing checks by move
+
+FIX-2 on `8f46005` → FIX-3. Counts are **failing rendered frame variants**. One failure per rule per frame, coat state and carry state, irrespective of how many pixels or parts failed. Both coats, also both carry states where selectable, Run at 3×, effects on, drawn turn. Sequence uses its scripted carry. Head means Turn head, Around means Turn around. Of 7,166 renders per build, 6,620 have head and torso in the same profile. The other 546 are outside this round's totals. The first profile frame after a turned view still counts against its preceding frame. [Exact ranges by state](../../../art/anim/sheets/fix3/ranges.md) include the baseline. The old layer, joint and carry tests are separate from the new, narrower rows.
+
+| Rule | Idle | Walk | Run | Climb | Swing | Flinch | Head | Draw | Stow | Around | Seq | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Profile variants | 960→960 | 384→384 | 176→176 | 360→360 | 312→312 | 384→384 | 272→272 | 108→108 | 120→120 | 100→100 | 3444→3444 | 6620→6620 |
+| 1 Directions | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 2 Size | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 4→4 | 0→0 | 0→0 | 4→4 | 4→4 | 12→12 |
+| 3 Layers | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→2 | 0→2 | 0→2 | 0→3 | 2→8 | 2→17 |
+| 3 Arm, club, boots | 19→0 | 0→0 | 0→0 | 152→0 | 53→0 | 0→0 | 0→0 | 40→0 | 46→0 | 0→0 | 344→0 | 654→0 |
+| Boot overlap¹ | 960→960 | 36→12 | 0→0 | 12→12 | 70→70 | 204→204 | 272→272 | 108→108 | 120→120 | 84→84 | 1350→1298 | 3216→3140 |
+| 4 Insertion | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 5 Joints | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 2→2 | 2→2 |
+| 5 Grip and wrap | 480→0 | 192→0 | 88→0 | 360→0 | 312→0 | 192→0 | 136→0 | 66→0 | 72→0 | 50→0 | 1414→0 | 3362→0 |
+| 5 Wrist | 14→0 | 0→0 | 46→0 | 0→0 | 2→0 | 97→0 | 0→0 | 27→0 | 31→0 | 0→0 | 364→0 | 581→0 |
+| 6 Vest | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 7 Carry | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 7 Weight | 960→0 | 384→0 | 176→0 | 360→0 | 312→0 | 384→0 | 272→0 | 108→0 | 120→0 | 100→0 | 3444→0 | 6620→0 |
+| 8 Integrity | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 9 Enlarged rows² | 480 | 192 | 88 | 360 | 312 | 192 | 288 | 108 | 120 | 80 | 3626 | 5846 |
+| 10 Details | 264→0 | 192→0 | 130→0 | 276→0 | 90→0 | 182→0 | 72→4 | 56→0 | 60→0 | 50→4 | 1778→4 | 3150→12 |
+| 11 Collar and face | 169→0 | 50→0 | 176→0 | 272→0 | 159→0 | 165→0 | 20→0 | 6→0 | 9→0 | 0→0 | 996→0 | 2022→0 |
+| 11 Panels | 288→0 | 192→0 | 88→0 | 180→0 | 153→0 | 192→0 | 136→0 | 54→0 | 60→0 | 44→0 | 1656→0 | 3043→0 |
+| 12 Jumps | 8→2 | 0→8 | 40→36 | 3→12 | 14→10 | 6→8 | 4→4 | 32→38 | 28→34 | 12→12 | 191→194 | 338→358 |
+| P1 Garment | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P2 Hollow | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P3 Hue | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P4 Contact | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P5 Face | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→8 | 0→10 | 0→0 | 0→18 | 0→36 |
+| Any rule³ | 960→2 | 384→8 | 176→36 | 360→12 | 312→10 | 384→8 | 272→4 | 108→38 | 120→34 | 100→12 | 3444→194 | 6620→358 |
+
+¹ Informational. More than 35% of the far boot back picture overlaps the near one. Standing still often qualifies. FIX-2 already got boot order right at Walk F82. The extra overlap measure reproduced the visual problem there. It would be misleading to count that as an inverted layer.
+
+² Coverage of current sheets, including turns. [372 WebPs](../../../art/anim/sheets/fix3/) contain 2,923 frames twice, 29,230 crops in all. Each file starts at the numbered frame and runs down for up to 16 rows. Left to right are head and shoulders, near hand, far hand, hips and feet. Each 2,488 × 672 row comes from a 1,080 px figure (3 × 360). I checked page counts, dimensions, crop bounds and both coats. I stepped through the chronological contact sheets at reduced scale and examined selected problem areas at native 3×. I did not inspect all 29,230 crops at native resolution. The WebPs are lossy review copies. The pixel checks use the live canvas.
+
+³ Unique variants with any scripted failure, excluding the overlap diagnostic. The pulse test is shared across frames. FIX-2 had no such simulation, so all its profile rows fail weight by construction. That total cannot measure visual improvement. The jump count actually rose from 338 to 358. No zero-failure claim follows from the browser or A1 results.
+
+**How to read the tests.** The checks use transformed artwork, alpha masks, draw order and local picture coordinates at 360 px. The baseline probes catch Walk F2 detail movement, F82 overlap, armed coat-off Walk F0 and Swing F49 collar, Run F14 back panel, Run F12 wrist, Swing F37 and Stow F27 arm depth, Swing F49 and Climb F50 grip, and Turn around F25 jumps. On the older art there is no separate palm/bar sandwich and some hair belongs to the head mask. Grip and collar counts include those differences. The collar opening, face box and coat vent are calibrated masks, not a general cloth collision solver. Rule 10 tests separate attachments for disappearance and sliding over 0.3 px. Buttons and other fixed marks travel inside their texture. Occlusion can still hide them.
+
+The hand's drawn axis must agree with the shaft or bar within 5°. The grip needs actual palm/item/finger overlap. On the ladder the finger fold must also land between the rung edges. A single plane is measurable in a flat picture. Flexion uses 60° for the two holding views and sideways deviation uses 25° for open and fist. Rule 12 flags movement over 6 px relative to a parent, rotation over 20°, or image/depth changes during overlap. Only named hand picture swaps in `rig.json` are exempt. The turn boundary can change the parent picture. An abrupt angular change during the accepted swing can also fail. Both remain in the figures.
+
+### Thirteen notes and where to look
+
+| # | Director's concern | What to inspect |
+|---|---|---|
+| 1 | Pockets move or disappear | Idle F0 and Walk F2–10. Parts rests with both arms free. No interactive pocket, separate welt or Pocketed control. Historical mannequin and comparison drawings keep their original reference poses. |
+| 2 | Wrong grip direction | Armed Idle F0 and Swing F37. The knuckles follow the diagonal of the handle. The shaft sits behind the fingers and ahead of the palm. |
+| 3 | Boot order | Walk F82. The painted passing foot separates further and stays in front, but still reads close to the supporting shin. Overlap remains high at F33 and F85–86. |
+| 4 | Head over swinging arm | Swing F37–48. The near sleeve and weapon now pass in front of the hair. At least 66.8% of the measured face stays visible through Swing. |
+| 5 | Fixed back flap | Walk F34, Run F18 and Swing F52. The back return bends on the leg side of the vent, behind both legs. It gets thin enough to look like a cord between the legs. |
+| 6 | Hand does not turn with club | Swing F48–52. The grip follows the entire arc. It still turns very quickly through contact. |
+| 7 | Head hides hand at stow | Stow F26–28, F36 and F42–43. The hand is in front while holding. The sleeve hides nearly the whole face around F27. The club changes depth across the loop and hair at F36. Draw does the reverse at F21. |
+| 8 | Wrist to forearm | Run F12, Flinch F14–19 and Swing F50–52. The elbow now gives first. The wrist still looks heavily flexed at impact even inside the limit. |
+| 9 | Ladder grip | Climb F25, F50, F101 and Sequence F1531. The hooked fingers come over the rung. The hand stays curled between contacts and during departure around Sequence F1635–40. |
+| 10 | Head and neck through coat | Run F14, Swing F49 and Climb F101. The chest carries the collar back and front around the neck. The side jaw reads clearly against the lapel. |
+| 11 | Turning | Turn head F99, Turn around F19–27, Sequence F519 and F1678–93. The drawn angles and neck still change abruptly. Flip avoids the intermediate drawings but visibly reverses in one frame. No corrective turned artwork this round. |
+| 12 | Detail jumps after turn | Turn around F25 and Sequence F1678. The pocket jump is gone. The belt and strap still change registration against the returning profile vest. |
+| 13 | Awkward holder and stick | Walk F12–38, Run F18, Draw F20–21. The chest strap, short tether and split loop carry the stick. The tether looks stiff and almost horizontal. The buckle goes under the sleeve and the stick tip can disappear into the hair. |
+
+**Other things I saw.** Idle F145–160 reads like a fist near the mouth during the scratch. Run F30 coat off has a shorter, less round seat but a hard tan ledge below the vest. At Sequence F234–240 the far hand no longer floats ahead of the hip. It can disappear altogether behind the body. The line of the landing still cuts across the departing foot at Sequence F1610–25. The front sleeve crowding the face is most severe in Draw F14–15 and F28–29 and Stow F26–28 and F42–43. Minimum face visible is 4.2% and 0.5% respectively against the 60% test. Sequence repeats this at F585–586, F599–600, F1108–1110 and F1124–1125. The club transfer changes order at F592 and F1118. At F1693 the figure changes sides entering Walk and the shoulder and layer checks both fail. Check the far shin at Walk F34 and F38 and both arms at Run F9–12 and F31–34 for quick reversals.
+
+### Motion, drawings and replay
+
+I left the accepted skeleton, timing, ladder targets, stance keys, weapon keys and Frames alone. These are the visible adjustments in Parts.
+
+- Free hands ease out of the old rest targets. The wrist aim shifts back by 26 near and 22 far and drops 10 drawing units at full relaxation, with opposite arm swing in Walk. Elbows solve for the painted arm lengths, grip angle and wrist limits. The held club registers at the resulting hand. The ladder uses longer exposed sleeve lengths from the same painted overlaps and a separate contact pin on the rung.
+- I redirected the near arm around the nose during Draw F11–34 and the reverse interval in Stow (roughly F21–47), with upper-arm offsets between −18° and +24° and lower-arm offsets up to 32°. Swing F32–51 backs the elbow off by up to 6°. Climb caps the raised upper arm at 111° with local adjustments at F46–54 and F97–105 and turns the free forearm up to 20° at F21–32. Stow still obscures the face for three consecutive frames. Further rerouting would change the handoff substantially.
+- Walk widens the painted shoe spacing by up to 12 units per side when the ankles pass and lifts an airborne shoe by up to 11. This is a visible change to shoe placement. A1 slide measures the original contacts. It does not certify the painted soles.
+- Physics on is the default for Parts profiles. Seven bounded damped angular responses run at 60 Hz from anchor acceleration, with the stick following the holder and the hem following the back panel. The return also follows the rear knee. Walk and Run warm up for whole cycles covering at least 200 frames. Scrubbing reads the same cache. Physics off uses the earlier hang calculation with the new art. The drawn turns use their existing projection. Flip only mirrors the side view at the midpoint.
+- **Two of eight generations**, both first takes with the built-in tool. [Hands](../../../art/anim/source/f3-hands.png) supplied the club grip and ladder hook. [Sling](../../../art/anim/source/f3-sling.png) supplied strap, tether and loop. [Prompts and choices](../../../art/anim/source/SOURCES.md) are beside the originals. Existing paint supplied the scripted panel split, hair mass, lock and seat. No new external tool, service or key.
+
+| Loose part | First overshoot F | Settled by F | Walk range ° | Run range ° | Changed pixels from +4° at Walk / Run F0 |
+|---|---|---|---|---|---|
+| Holder | 12 | 30 | 11.36 | 24.00 | 3392 / 2974 |
+| Stick | 16 | 29 | 7.30 | 21.64 | 3378 / 2859 |
+| Back | 13 | 25 | 9.25 | 23.30 | 9532 / 9601 |
+| Front | 11 | 30 | 12.16 | 23.69 | 8821 / 8833 |
+| Hem | 10 | 28 | 6.88 | 27.43 | 9197 / 9278 |
+| Hair | 10 | 18 | 6.07 | 16.00 | 2702 / 2747 |
+| Lock | 8 | 23 | 11.98 | 28.00 | 555 / 561 |
+
+The stop test applies a single −6 horizontal acceleration pulse then zero input through F40. Settled means within 0.1° for the remainder. This tests each response independently. Worst extra-step displacement at the seam is below 0.000001 px in both cycles. At 360 px, substituting that actual extra physics step on the same F0 body changed zero pixels in both moves. Clearing and rebuilding the cache also changed zero. The last column tests whether the simulated values affect real drawn pixels.
+
+### Other checks and reproduction
+
+- A1 at 240 samples/s passed 176,232 joint-limit checks, zero violations, zero measured planted slide, at least two ladder contacts and 18,616 weapon checks (6,163 held and 12,453 slung). Chrome offline passed the original 28 switch pairs. Sequence has 1,813 frames.
+- The full offline matrix exercised 2,992 pairs, 748 view changes, 1,452 focus combinations, 220 seeded button clicks and 22 arrow presses. I repeated the matrix in six groups on the final art, including Physics and Turn. Whole-camera checks covered 352 cases. Zero browser errors, warnings or external requests. The small previews cover 88 keys. At 12 px Idle changes 21/42 mask pixels coat on and 17/35 off.
+- Reassembly differs by 3,396 of 30,020 silhouette pixels, **11.31%** against 12%. Intersection 26,624, mean RGB difference 28.30. The separate coverage audit found zero holes in 110,312 joint probes over 7,166 poses, 2,822 held samples, 508/508 rung contacts, 45 direction samples and zero reversals. Zero mesh errors on 3,583 coats and 3,349 returns, 672,404 edges and 214,892 shared edges. A covered joint can still change registration.
+- Height ranges at 360 px including low poses were Idle 347–362, Walk 330–357, Run 302–326, Climb 305–350, Swing 268–358, Flinch 325–367, Turn head 345–359, Draw and Stow 343–358, Turn around 342–358 and Sequence 268–362. The old height band flags 2,744 short and zero tall variants. This includes the crouch at Swing F68 and Sequence F824. Maximum measured shade hue change rounded to 0.02°.
+- From `art/anim/` run `node drawn.mjs base`, `node tally.mjs fix3 base`, `node drawn.mjs`, `node tally.mjs fix3`, then `node review.mjs` separately with `audit`, `controls`, `whole` and `fix3`. Use `node inspect.mjs` for all pages or append a move and start/end frame on 16-frame boundaries. I ran `node measure.mjs --browser` on an identical bench copy with the unchanged A1 scripts to preserve earlier sheets. Logs are local under `artifacts/fix3/`.
+- The implementation diff from the planner merge is confined to `art/anim/` and this note. The requested merge itself also carried the planner's ART.C1 review. No changes under `src/`.
+- `npm run docs:check` passed all seven files. STATUS, DESIGN and DECISIONS remain near their size limits. The staged diff passed the whitespace and path checks.

@@ -27,7 +27,7 @@
      if(!['#f0f1f2','#747a80','#69727b'].includes(c.strokeStyle))stroke.apply(c,args);
    };
    c.drawImage=function(tile,...args){
-     if(![tiles.club,tiles.loop,tiles.strap,tiles.r_loopBack,tiles.r_loopFront].includes(tile))drawImage.call(c,tile,...args);
+     if(![tiles.club,tiles.loop,tiles.strap,tiles.r_loopBack,tiles.r_loopFront,tiles.r_sling,tiles.r_belt].includes(tile))drawImage.call(c,tile,...args);
    };
    render(c,pose,false,false);
    const data=c.getImageData(0,0,520,540).data;
@@ -73,9 +73,10 @@
      (marks[id]??=[]).push(contains);
    }
    trace.mesh=(key,{rows,mirror,width,height},cloth,m)=>{
-     torso=90-mirror*(2-Number(key.at(-1)))*45;
+     if(key!=='r_returnPanel')torso=90-mirror*(2-Number(key.at(-1)))*45;
      const {source,w,h,el,pixels}=cloth,stats=result.mesh;
-     stats.coats++;
+     if(key==='r_returnPanel')stats.returns=(stats.returns||0)+1;
+     else stats.coats++;
      // All 33 cross edges and 32 left/right pairs. Traverse the entire
      // strip between adjacent edges, including transparent painted margins.
      if(rows.length!==33||!(height>0&&width>0&&Math.abs(m.a*m.d-m.b*m.c)>0))stats.errors++;
