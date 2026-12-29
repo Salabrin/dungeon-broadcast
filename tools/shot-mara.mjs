@@ -5,7 +5,7 @@ import {capture,frames,pressRoom} from './capture.mjs';
 const {createGame,grant,issue}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
-  for(const [width,height] of [[390,844],[1280,720],[1920,1080],[1440,900]]){
+  for(const [width,height] of [[390,844],[1280,720],[1440,900],[1920,1080]]){
     const phone=width===390;
     const s=createGame(4);
     function add(def,type='pickUp'){
@@ -24,7 +24,11 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
       if(phone)await p.tap(sel);else await p.click(sel);
       await frames(p);
     };
-    const tab=async name=>{if(phone)await press('[data-tab="'+name+'"]');};
+    const tab=async name=>{
+      if(!phone && name==='worn') return;
+      const sel='[data-tab="'+(!phone&&name==='pack'?'gear':name)+'"]';
+      if(await p.$eval(sel,b=>b.getAttribute('aria-pressed')!=='true')) await press(sel);
+    };
     const tile=id=>'#inventory [data-item="'+id+'"]';
     const act=name=>press('[data-act="'+name+'"]');
     const buttons=async(...expected)=>assert.deepEqual(await p.$$eval('#itemActs button',es=>es.map(e=>e.innerText)),expected);
@@ -33,40 +37,33 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
       if(opened){
         const layout=await p.evaluate(()=>{
           const panelNode=document.querySelector('#inventory');
-          const all=sel=>[...panelNode.querySelectorAll(sel)].filter(e=>e.getBoundingClientRect().width);
+          const all=sel=>[...panelNode.querySelectorAll(sel)].filter(e=>e.checkVisibility({visibilityProperty:true})&&e.getBoundingClientRect().width);
           const faults=[];
           const box=s=>document.querySelector(s).getBoundingClientRect();
           const panel=box('#inventory'),map=box('#map'),g=window.__game;
           const z=+document.querySelector('#map').style.getPropertyValue('--map-zoom');
           const hero=g.heroPoint(),x=hero.x+map.x,y=hero.y+map.y;
           const clear=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
-          if(innerWidth===390 && all('.pack-columns>section').length!==1) faults.push('inactive tab visible');
+          if(innerWidth===390 && all('.worn-pane,.pack-pane,.stats-pane').length!==1) faults.push('inactive tab visible');
           if(panelNode.querySelector('#stop')||!document.querySelector('#side #stop')) faults.push('Stop');
-          const labels=all('h2,#packLevel,h3,#stats dt,#stats dd,#itemActs button,#packTabs button,.item-marks,#spaceLeft,#floorName');
+          const labels=all('h2,#packLevel,h3,#stats th,#stats td,#itemActs button,#packTabs button,.item-marks,#spaceLeft,#floorName');
           for(const [j,e] of labels.entries())for(const other of labels.slice(j+1))
             if(!clear(e.getBoundingClientRect(),other.getBoundingClientRect())) faults.push([e.innerText,other.innerText]);
-          const bands=all('.window-head,h3,.body-slot,#pockets,#rack,#floorStrip .shape,#floorStrip>span:not(.shape),#stats>div,#statHint,.pack-help,#itemCard,#packMsg,#itemActs button')
-            .map(e=>e.getBoundingClientRect()).filter(b=>b.height&&b.top<panel.bottom&&b.bottom>panel.top).sort((a,b)=>a.top-b.top);
-          let edge=panel.top;
-          for(const b of [...bands,{top:panel.bottom,bottom:panel.bottom}]){
-            if(b.top-edge>48)faults.push(['gap',edge,b.top]);
-            edge=Math.max(edge,b.bottom);
+          const cell=box('#rack').width/8;
+          if(cell && cell<innerHeight*.05) faults.push(['small cell',cell]);
+          if(innerWidth>=700){
+            if(panel.bottom>innerHeight-8 || Math.abs(panel.width-496*innerHeight/900)>2) faults.push(['panel',panel.toJSON()]);
+            const axis=['head','body','feet'].map(slot=>box('[data-slot='+slot+']'));
+            const xs=axis.map(r=>r.x+r.width/2);
+            if(Math.max(...xs)-Math.min(...xs)>2||axis[0].bottom>axis[1].top||axis[1].bottom>axis[2].top) faults.push(['axis',xs]);
           }
-          // Anatomical regions in the silhouette's 106 x 160 viewBox, independent of slot placement.
-          const regions={head:[56,15],neck:[56,40],body:[56,65],belt:[56,90],legs:[56,116],feet:[56,144],
-            weapon:[22,78],shield:[87,78],hands:[87,92],ring1:[20,92],ring2:[96,92]};
-          const body=box('#bodyFigure>svg');
           const slots=all('.body-slot');
-          for(const [j,e] of slots.entries()){
-            const r=e.getBoundingClientRect(),[cx,cy]=regions[e.dataset.slot];
-            const x=(r.left+r.width/2-body.left)*106/body.width,y=(r.top+r.height/2-body.top)*160/body.height;
-            if(Math.abs(cx-x)>9||Math.abs(cy-y)>12)faults.push([e.dataset.slot,x,y]);
-            for(const other of slots.slice(j+1))if(!clear(e.querySelector('.socket').getBoundingClientRect(),other.querySelector('.socket').getBoundingClientRect()))
-              faults.push([e.dataset.slot,other.dataset.slot]);
-            const unit=parseFloat(panelNode.style.getPropertyValue('--unit'));
-            if(Math.abs(e.querySelector('.socket i').getBoundingClientRect().width-unit)>.1)faults.push('slot unit');
-          }
-          for(const e of all('.shape,.body-slot[data-item] .socket,.pocket[data-item] .socket')){
+          for(const [j,e] of slots.entries())for(const other of slots.slice(j+1))
+            if(!clear(e.getBoundingClientRect(),other.getBoundingClientRect()))faults.push([e.dataset.slot,other.dataset.slot]);
+          const card=box('#itemCard');
+          if(card.width && (card.top<0||card.bottom>innerHeight||card.left<0||card.right>innerWidth||
+            (innerWidth>=700 && (card.right>panel.left||!clear(card,box('#side')))))) faults.push(['card',card.toJSON()]);
+          for(const e of all('#rack .shape,.socket')){
             const r=e.getBoundingClientRect(),ink=e.querySelector('.item-picture path')?.getBoundingClientRect();
             if(!ink||ink.width<.7*r.width||ink.height<.7*r.height) faults.push(['picture',e.outerHTML.slice(0,110),ink?.width,ink?.height,r.width,r.height]);
           }
@@ -94,47 +91,54 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     assert.equal(await p.$('#sheet,#sheet-window,#inventory:modal'),null);
     assert.equal(await p.$eval('#side',e=>e.checkVisibility({visibilityProperty:true})),!phone);
     assert.equal(await p.$eval('#itemCard',e=>e.hidden),true);
-    assert.equal((await p.$eval('#inventory',e=>e.innerText)).includes('Right-click'),!phone);
+    assert.equal((await p.$eval('.pack-help',e=>e.innerText)).includes('Hover'),!phone);
+    assert.deepEqual(await p.$$eval('#packTabs button',es=>es.filter(e=>e.offsetWidth).map(e=>e.innerText)),phone?['Pack','Worn','Stats']:['Gear','Stats']);
+    const panelHeight=()=>p.$eval('#inventory',e=>e.getBoundingClientRect().height);
+    const withFloor=await panelHeight();
+    const cell=await p.$eval('#rack',e=>e.getBoundingClientRect().width/8);
+    assert.ok(cell>=.05*height);
     await shot('02-open');
     assert.equal(await p.$eval('#inventory',e=>e.querySelectorAll('.piece-name').length),0);
     assert.equal(await p.$eval('#packLevel',e=>e.textContent),'Level 1');
     assert.equal(await p.$eval('#who',e=>e.textContent.trim()),'Mara Level 1');
     if(!phone){
-      await p.hover(tile(axe));await frames(p);
-      assert.match(await p.$eval('#itemCard strong',e=>e.innerText),/axe/i);
-      await p.hover('[data-slot=feet]');await frames(p);
-      assert.equal(await p.$eval('#slotHint',e=>e.textContent),'Feet');
+      for(const id of [drink,ring,helm]){
+        await p.hover(tile(id));await frames(p);
+        assert.match(await p.$eval('#itemCard',e=>e.innerText),/Press to choose what to do/);
+        await buttons();
+      }
+      assert.match(await p.$eval('#itemCard strong',e=>e.innerText),/lamp cap/i);
+      await shot('02-hover');
+      await press(tile(helm));await buttons('Wear','Leave here','Turn');
+      await press('#packTitle');assert.equal(await p.$eval('#itemCard',e=>e.hidden),true);
+      await p.hover('[data-slot=feet]');assert.equal(await p.$eval('[data-slot=feet]',e=>e.innerText),'Feet');
     }
     if(phone){
       await tab('worn');await press('[data-slot=neck]');
-      assert.equal(await p.$eval('#slotHint',e=>e.textContent),'Neck');
+      assert.equal(await p.$eval('[data-slot=neck]',e=>e.innerText),'Neck');
       await shot('02-empty-worn');await tab('pack');
     }
     await clock(p);assert.ok((await state()).time>4);
     await press(tile(helm));await buttons('Wear','Leave here','Turn');
-    await tab('worn');assert.ok(await p.$('[data-slot=head].compatible'));
-    await tab('pack');await shot('03-pack');
+    await shot('03-pack');
+    if(!phone)assert.ok(await p.$('[data-slot=head].compatible'));
     await act('wear');assert.equal((await item(helm)).place.slot,'head');
-    await tab('worn');await press(tile(helm));await buttons('Take off','Leave here');await shot('04-worn');
-    await act('takeOff');assert.equal((await item(helm)).place.type,'pack');
-    await tab('worn');await press(tile(drink));await buttons('Take off','Leave here');await shot('05-pocket');
-    await tab('numbers');assert.equal(await p.$$eval('#stats dd',es=>es.filter(e=>e.offsetWidth).length),7);
-    assert.deepEqual(await p.$$eval('#stats dd',es=>es.slice(-3).map(e=>e.innerText)),['0 of 3','0 of 10','0 of 3']);
-    for(let j=1;j<=7;j++){
-      const row='#stats>div:nth-child('+j+') button';
-      if(!phone){await p.hover(row);assert.ok(await p.$eval('#statHint',e=>!!e.innerText));}
-      await press(row);
-      assert.ok(await p.$eval('#statHint',e=>{
-        const range=document.createRange();range.selectNodeContents(e);
-        return !!e.innerText && range.getClientRects().length===1;
-      }),'one-line explanation '+j);
+    await tab('worn');
+    if(phone) await press(tile(helm));
+    else {
+      await press('#packTitle');await p.hover(tile(helm));await buttons();await press(tile(helm));
     }
-    await press('#stats button');
-    assert.match(await p.$eval('#statHint',e=>e.innerText),/3.*4|4.*3/);
-    await shot('06-numbers');
+    await buttons('Take off','Leave here');await shot('04-worn');
+    await act('takeOff');assert.equal((await item(helm)).place.type,'pack');
+    await tab('worn');await press(tile(drink));await buttons('Back to the pack','Drink','Leave here');await shot('05-pocket');
+    await tab('stats');assert.equal(await panelHeight(),withFloor);
+    assert.deepEqual(await p.$$eval('#stats .value',es=>es.slice(-3).map(e=>e.innerText)),['0 of 3','0 of 10','0 of 3']);
+    assert.equal(await p.$$eval('#stats .meaning',es=>es.filter(e=>e.offsetWidth&&e.innerText).length),7);
+    assert.match(await p.$eval('#stats .meaning',e=>e.innerText),/3.*4|4.*3/);
+    await shot('06-stats');
     await tab('pack');await press(tile(helm));await act('leave');
     assert.deepEqual((await item(helm)).place,{type:'floor',room:s.hero.at});
-    await press(tile(helm));await buttons('Pick up');
+    await buttons('Pick up');
     // The normal drop bounces across her sprite. Capture the settled tray.
     await p.waitForSelector('.ground-item.hop',{hidden:true});
     await shot('07-floor');
@@ -145,7 +149,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     await act('pocket');assert.equal((await item(tonic)).place.type,'pack');
     assert.equal(await p.$eval('#packMsg',e=>e.innerText),'That item does not go there.');
     await shot('08-refused');await act('drink');assert.equal(await item(tonic),undefined);
-    await press(tile(axe));await buttons('Hold','Leave here','Turn');
+    await press(tile(axe));await buttons('Wear','Leave here','Turn');
     await shot('09-weapon');
     const start=await (await p.$(tile(axe))).boundingBox();
     const rack=await (await p.$('#rack')).boundingBox(),unit=rack.width/8;
@@ -174,7 +178,26 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     await press('#openPack');await p.keyboard.press('Escape');assert.equal(await p.$('#inventory[open]'),null);
     await press('#menu');await shot('11-menu',false);await press('#session-window button');
     assert.equal(await p.$('#session-window[open]'),null);
-    summary[width]={time:(await state()).time,rate:summary.rate};
+    summary[width]={cell,withFloor,time:(await state()).time,rate:summary.rate};
+    await p.close();
+    // Compare against the mock's starting arrangement with the live catalog.
+    const packed=structuredClone(s);
+    for(const [def,x,y] of [['vest',0,2],['boots',4,3],['gloves',0,5]]){
+      assert.equal(issue(packed,{type:'move',item:grant(packed,def).id,x,y,turn:0}),null);
+    }
+    for(let k=0;k<2;k++)assert.equal(issue(packed,{type:'pickUp',item:grant(packed,'tonic').id}),null);
+    grant(packed,'pendant');
+    p=await open(packed);
+    await p.setViewport({width,height,hasTouch:phone,isMobile:phone});
+    await wait(500);await press('#openPack');
+    assert.equal(await p.$eval('#spaceLeft',e=>e.innerText),'17 free');
+    await shot('14-grid');
+    if(!phone){
+      await p.hover(tile(helm));await buttons();await shot('15-hover');
+    }
+    await press(tile(helm));await buttons('Wear','Leave here','Turn');await shot('16-pin');
+    await press(tile(helm));assert.equal(await p.$eval('#itemCard',e=>e.hidden),true);
+    await press(tile(tonic));assert.match(await p.$eval('#itemCard',e=>e.innerText),/3 of 3/);
     await p.close();
     // Real orders, including both rings, a shield and a two-cell-high pair of gloves.
     for(const def of ['colander','pendant','plate','belt','trousers','boots','gauntlets','shield','ring','ring']){
@@ -182,6 +205,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
       assert.equal(issue(s,{type:'wear',item}),null);
     }
     assert.equal(s.hero.items.filter(i=>i.place.type==='body').length,11);
+    assert.equal(issue(s,{type:'pickUp',item:ring}),null);
     s.hero.step=s.rooms[s.hero.at].campStep;
     assert.equal(issue(s,{type:'rest',room:s.hero.at}),null);
     assert.equal(s.act.type,'rest');
@@ -191,10 +215,13 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     assert.equal(await p.$$eval('.body-slot[data-item]',es=>es.length),11);
     assert.equal(await p.$eval('#doing',e=>e.innerText),'Resting at camp');
     assert.equal(await p.$eval('#side #stop',e=>e.checkVisibility({visibilityProperty:true})),!phone);
+    assert.equal(await p.$eval('#floorStrip',e=>e.offsetHeight),0);
+    const empty=await panelHeight();
+    if(!phone)assert.ok(empty<withFloor);
     await shot('12-equipped');
-    if(phone){
-      await p.$eval('#pockets',e=>e.scrollIntoView({block:'nearest'}));await shot('13-equipped-feet');
-    }
+    await tab('stats');assert.equal(await panelHeight(),empty);
+    summary[width].empty=empty;
+    await shot('13-equipped-stats');await tab('pack');
     if(phone)await press('#closePack');
     await press('#stop');assert.equal((await state()).act.type,'idle');
     await p.close();

@@ -1,6 +1,6 @@
 import {gameCatalog,catalogOf} from '../sim/catalog';
 import { RULES, footprint, headline, bonus, statKeys, changeIfWorn, type GameState, type Item } from '../sim';
-import { giftText, giftEffect, itemName,markup, packText as T } from './strings';
+import { giftText, giftEffect, itemName,markup, numberText, packText as T } from './strings';
 
 const icons: Record<string,string> = {
   pouch:'M9 8h14l-2 5q8 9 3 14H8q-5-6 3-14z M10 13h12', ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
@@ -78,7 +78,7 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
   else if(!map && d.slot!=='tool' && d.slot!=='pouch') keys.push(keycap('RMB',d.slot==='draught'?T.controls.pocket:T.controls.wear));
   if(d.restore && i.place.type!=='floor') keys.push(keycap('D',T.controls.drink));
   if(!map && i.place.type==='floor') keys.push(keycap('2×',T.controls.pickUp));
-  const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?T.stack+' '+i.count+'/'+RULES.stackCap:''].filter(Boolean).join(' · ');
+  const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?(mode==='inline'?numberText.of(i.count,RULES.stackCap):T.stack+' '+i.count+'/'+RULES.stackCap):''].filter(Boolean).join(' · ');
   card.style.borderColor=giftInk(i.def,c)??'';
   if (d.giftTier) extras.unshift(giftText.tiers[d.giftTier],giftEffect[i.def]!);
   card.innerHTML=`<strong>${markup(name(i,c))}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
@@ -86,7 +86,8 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
     ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(i=>markup(name(i,c))).join(', ')}</small>`:''}</section>`:''}
     ${mode==='inline'?'':'<footer>'+keys.join('')+'</footer>'}`;
   if(mode==='inline'){
-    card.querySelector('.kind')!.append(' · '+T.place[i.place.type]);
+    // The window supplies its own full-size picture beside these details.
+    card.querySelector('.mini')!.remove();
     card.hidden=false;
   }else placeCard(card,x,y);
 }

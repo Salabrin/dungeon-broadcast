@@ -21,11 +21,11 @@ export async function inspectSlots({open,folder,summary}) {
   const captions=id=>'#items .shape:has([data-item="'+id+'"]) .item-marks';
   assert.match(await page.$eval(captions(axe.id),el=>el.textContent),/\+1.*↑/);
   assert.doesNotMatch(await page.$$eval(captions(ordinary.id),els=>els.map(el=>el.textContent).join('')),/\+0|↑/);
-  assert.equal(await page.$$eval('#bodySlots .socket',els=>els.length),11);
+  assert.equal(await page.$$eval('#bodySlots .body-slot',els=>els.length),11);
   assert.equal(await page.$$eval('[data-slot=head] .socket i',els=>els.length),footprint(head.def,head.turn).length);
-  assert.equal(await page.$$eval('[data-slot=feet] .socket i',els=>els.length),3);
+  assert.deepEqual(await page.$eval('[data-slot=feet]',e=>[e.offsetWidth,e.offsetHeight]),[68,68]);
   await page.hover('[data-slot=feet]');
-  await page.waitForFunction(()=>document.querySelector('#slotHint').textContent==='Feet');
+  assert.equal(await page.$eval('[data-slot=feet]',e=>e.innerText),'Feet');
   await page.screenshot({path:folder+'/show-slots-and-upgrade.png'});
   const first='#items .piece[data-item="'+axe.id+'"]';
   await page.hover(first);await page.mouse.down();
@@ -37,7 +37,7 @@ export async function inspectSlots({open,folder,summary}) {
   const box=await (await page.$('[data-slot=weapon]')).boundingBox();
   await page.mouse.move(box.x+3,box.y+3,{steps:8});
   assert.ok(box.width>=44 && box.height>=44,'the whole hand remains a drop target');
-  assert.equal(await heldCell(),await page.$eval('#items .piece',e=>e.getBoundingClientRect().width));
+  assert.equal(await heldCell(),await page.$eval('[data-slot=weapon] .socket i',e=>e.getBoundingClientRect().width));
   const positions=sel=>page.$$eval(sel,els=>els.map(e=>{
     const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);
   }));
