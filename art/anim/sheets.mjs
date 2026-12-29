@@ -69,113 +69,152 @@ try {
   assert(await image()===hit,'odd exposure moved on twos');
   await page.click('#twos');
   assert(await image()!==hit,'smooth was frozen on the same pixels');
-  const clips=await page.$$eval('nav button',bs=>bs.map(b=>b.dataset.move));
-  const cases=clips.flatMap(name=>name==='run'?[2,3,4].map(speed=>[name,speed]):[[name,3]]);
-  // Real-time replay with opposing switch states. Keep the old figure on
-  // its original clock when comparing the new run at all three paces.
-  for(const [pass,compare,twos,coat,effects,flip] of [
-    ['bare',false,false,false,false,false],
-    ['pair',true,true,true,false,false],
-    ['reverse',true,true,false,true,true],
-    ['guides',false,false,true,true,false],
-    ['normal',false,false,true,true,false]
-  ]) {
-    for(const [id,enabled] of Object.entries({compare,twos,coat,effects,flip,
-      bones:pass==='guides',ghosts:pass==='guides'})) {
-      if(await page.$eval('#'+id,el=>el.getAttribute('aria-pressed')==='true')!==enabled) await page.click('#'+id);
+  // Pair every switch on a paused walk, then exercise each move with both
+  // figures and both overlays. This reproduces the missed FIX-1 belt case.
+  const count=await page.evaluate(()=>{
+    choose('walk',true,false);
+    const switches=['armed','coat','compare','bones','ghosts','effects','twos','flip'];
+    let count=0;
+    for(let i=0;i<switches.length;i++) for(let j=0;j<i;j++) {
+      for(const k of [i,j,i,j]) {$(switches[k]).click(); render()}
+      count++;
     }
-    for(const [name,speed] of cases) {
-      const label=name==='run' && speed!==3?'run'+speed:name;
-      await page.select('#paceRun',String(speed));
-      await page.click('[data-move="'+name+'"]');
-      // Record a cycle at normal speed, then step every frame including wrap.
-      const result=await page.evaluate(async ([name,speed,pass])=>{
-        const m=current(), n=m.frames;
-        if(options.pace!==speed || name!==move) throw Error('selection mismatch');
-        const canvas=(w,h)=>{
-          const el=document.createElement('canvas');
-          el.width=w; el.height=h;
-          return el.getContext('2d',{willReadFrequently:true});
-        };
-        const screen=options.compare?496:264;
-        const playback=canvas(screen*4,3*328);
-        function copy(ctx,id,x,y,w,h,scale=1) {
-          const el=$(id);
-          ctx.drawImage(el, (el.width-w/scale)/2, (el.height-h/scale)/2,w/scale,h/scale,x,y,w,h);
+    for(const id of ['compare','bones','ghosts']) $(id).click();
+    for(const name of Object.keys(moves)) {
+      choose(name,true,false);
+      for(const f of current().keys) seek(f);
+    }
+    for(const id of ['compare','bones','ghosts']) $(id).click();
+    return count;
+  });
+  console.log(count,'switch pairs and comparison guides OK');
+  assert.deepEqual(issues,[]);
+  // Run the actual sequence at 1x. Sample the three canvases on the
+  // same animation frame. Save a compact review strip for each scene beat.
+  const sequence=await page.evaluate(async ()=>{
+    choose('sequence',true);
+    const plan=spans.flatMap(([f,title],j)=>{
+      const length=(spans[j+1]?.[0]??route.length)-f;
+      return Array.from({length:Math.min(5,Math.ceil(length/14))},(_,n)=>
+        [f+Math.floor(length*n/Math.min(5,Math.ceil(length/14))),title]);
+    });
+    for(const [i,q] of route.entries()) {
+      if(q.name==='swing' && (Math.abs(q.post-target)>.00001 || !q.inHand))
+        throw Error('swing continuity at '+i);
+    }
+    const canvas=document.createElement('canvas');
+    canvas.width=264*6;canvas.height=Math.ceil(plan.length/6)*304;
+    const g=canvas.getContext('2d');
+    let j=0,seen=0,last=-1;
+    const start=performance.now();
+    $('play').click();
+    while(playing) {
+      await new Promise(requestAnimationFrame);
+      if(performance.now()-start>48000) throw Error('sequence stalled');
+      const t=Math.floor(clock);
+      if(last!==t) {seen++;last=t}
+      while(j<plan.length && t>=plan[j][0]) {
+        const x=(j%6)*264,y=Math.floor(j/6)*304;
+        for(const [id,top,h,w] of [['study',0,201,650],['room',201,76,264],['map',277,27,264]]) {
+          const el=$(id),height=id==='study'?494:h;
+          g.drawImage(el,(el.width-w)/2,(el.height-height)/2,w,height,x,y+top,264,h);
         }
-        const live=new Set(), captured=new Set();
-        function capture(f) {
-          live.add(f);
-          const index=Math.floor(f*12/n);
-          if(captured.has(index)) return;
-          captured.add(index);
-          const x=(index%4)*screen,y=Math.floor(index/4)*328;
-          copy(playback,'study',x,y,screen,210,.435);
-          copy(playback,'room',x+(screen-300)/2+(options.compare?0:18),y+210,options.compare?300:264,86);
-          copy(playback,'map',x+(screen-300)/2+(options.compare?0:18),y+296,options.compare?300:264,32);
-          playback.fillStyle='#ffbe77'; playback.font='13px monospace';
-          playback.fillText(name+' '+f,x+6,y+14);
-        }
-        // A busy machine can skip frames, especially on short runs. Replay
-        // at 1× to fill any missing intervals from live canvases only.
-        for(let attempt=0;attempt<5 && captured.size<12;attempt++) {
-          if(attempt) document.querySelector('[data-move="'+name+'"]').click();
-          $('play').click();
-          const start=performance.now();
-          while(Math.floor(clock)<n) {
-            await new Promise(requestAnimationFrame);
-            if (performance.now()-start>6000) throw Error('stalled playback');
-            const f=Math.floor(clock);
-            if(f<n) capture(f);
-          }
-          $('play').click();
-        }
-        if(captured.size!==12) throw Error(name+' incomplete live review');
-        if(pass!=='normal') return {n,count:live.size,playback:playback.canvas.toDataURL()};
-        document.querySelector('[data-move="'+name+'"]').click();
-        const width=({idle:108,walk:144,run:152,climb:112,swing:204,flinch:154,turn:122})[name];
-        const sheet=canvas(width*n,310);
-        const probe=canvas(500,500);
-        const changes={};
-        for (let i=0;i<n;i++) {
-          if (+$('scrub').value!==i || playing) throw Error(name+' step '+i);
-          const x=i*width;
-          sheet.fillStyle='#192027';
-          sheet.fillRect(x,0,width,310);
-          sheet.font='13px monospace';
-          sheet.fillStyle=m.keys.includes(i)?'#ffbe77':'#b7c2ce';
-          sheet.fillText(name+' '+String(i).padStart(3,'0'),x+6,16);
-          copy(sheet,'study',x,24,width,172,.35);
-          copy(sheet,'room',x,196,width,84);
-          copy(sheet,'map',x,280,width,30);
-          sheet.fillStyle='#303b43'; sheet.fillRect(x,0,1,310);
-          for (const id of ['study','room','map']) {
-            const el=$(id), k=id==='study'?230:id==='room'?50:14;
-            probe.drawImage(el,k-(el.width>>1),k-(el.height>>1));
-            const pixels=probe.getImageData(0,0,k*2,k*2).data;
-            let bright=0;
-            for(let j=0;j<pixels.length;j+=4) if(pixels[j]>135) bright++;
-            if(!bright) throw Error(name+' blank '+id+' at '+i);
-            if (id==='study') {
-              const edge=sheet.getImageData(x,24,width,286).data;
-              for (let row=0;row<286;row++) {
-                const j=row*width*4;
-                if(edge[j]>125 || edge[j+width*4-4]>125) throw Error(name+' clipped at '+i);
-              }
+        g.fillStyle='#ffbe77';g.font='12px monospace';
+        g.fillText(t+' '+plan[j][1],x+4,y+12);
+        j++;
+      }
+    }
+    return {n:route.length,seen,url:canvas.toDataURL(),samples:j};
+  });
+  save('sheets/sequence.png',sequence.url);
+  console.log('Sequence live',sequence.seen,'/',sequence.n,'sampled',sequence.samples);
+  // Follow the buttons through real interruptions. The clips are one-shots.
+  const result=await page.evaluate(async ()=>{
+    const wait=async test=>{
+      const start=performance.now();
+      while(!test()) {
+        await new Promise(requestAnimationFrame);
+        if(performance.now()-start>6000) throw Error('interrupt stalled '+move);
+      }
+    };
+    const select=id=>document.querySelector('nav [data-move="'+id+'"]').click();
+    select('idle'); $('play').click();
+    $('armed').click();
+    await wait(()=>!route.length && visible().q.inHand);
+    select('swing');await wait(()=>move==='swing'&&!route.length && clock>=50);
+    select('swing');await wait(()=>move==='swing'&&!route.length && clock>=20);
+    if(!visible().q.inHand) throw Error('swing disarmed');
+    select('stow');await wait(()=>move==='idle'&&!route.length&&!visible().q.inHand);
+    select('draw');await wait(()=>move==='idle'&&!route.length&&visible().q.inHand);
+    for(const id of ['walk','run','flinch','turn','climb','pivot']) {
+      select(id);await new Promise(requestAnimationFrame);
+      if(!route.length) throw Error('did not interrupt '+id);
+    }
+    $('play').click();
+    return 'arm, swing twice, stow, draw and rapid interrupts OK';
+  });
+  console.log(result);
+  assert.deepEqual(issues,[]);
+  const cases=await page.evaluate(()=>Object.keys(moves).flatMap(name=>
+    name==='run'?[2,3,4].map(speed=>[name,speed,false]):[[name,3,false]]));
+  for(const name of ['idle','walk','run','flinch']) cases.push([name,3,true]);
+  for(const [name,speed,armed] of cases) {
+    const label=(armed?'armed-':'')+name+(speed===3?'':speed);
+    const data=await page.evaluate(([name,speed,armed])=>{
+      options.pace=speed;
+      choose(name,true,armed);
+      const m=current(),n=m.frames;
+      const canvas=(w,h)=>{
+        const el=document.createElement('canvas');
+        el.width=w; el.height=h;
+        return el.getContext('2d',{willReadFrequently:true});
+      };
+      function copy(ctx,id,x,y,w,h,scale=1) {
+        const el=$(id);
+        const lookAhead=name==='idle' && armed && id==='study'?48:0;
+        ctx.drawImage(el,lookAhead+(el.width-w/scale)/2,(el.height-h/scale)/2,w/scale,h/scale,x,y,w,h);
+      }
+      const width=({idle:136,walk:192,run:210,climb:132,swing:208,flinch:202,turn:166,pivot:170,draw:204,stow:204})[name];
+      const sheet=canvas(width*n,310);
+      const probe=canvas(500,500);
+      const changes={};
+      for (let i=0;i<n;i++) {
+        if (+$('scrub').value!==i || playing) throw Error(name+' step '+i);
+        const x=i*width;
+        sheet.fillStyle='#192027';
+        sheet.fillRect(x,0,width,310);
+        sheet.font='13px monospace';
+        sheet.fillStyle=m.keys.includes(i)?'#ffbe77':'#b7c2ce';
+        sheet.fillText(name+' '+String(i).padStart(3,'0'),x+6,16);
+        copy(sheet,'study',x,24,width,172,.35);
+        copy(sheet,'room',x,196,width,84);
+        copy(sheet,'map',x,280,width,30);
+        sheet.fillStyle='#303b43'; sheet.fillRect(x,0,1,310);
+        for (const id of ['study','room','map']) {
+          const el=$(id), k=id==='study'?230:id==='room'?50:14;
+          probe.clearRect(0,0,500,500);probe.drawImage(el,k-(el.width>>1),k-(el.height>>1));
+          const pixels=probe.getImageData(0,0,k*2,k*2).data;
+          let bright=0;
+          for(let j=0;j<pixels.length;j+=4) if(pixels[j]>135) bright++;
+          if(!bright) throw Error(name+' blank '+id+' at '+i);
+          if (id==='study') {
+            const edge=sheet.getImageData(x,24,width,286).data;
+            for (let row=0;row<286;row++) {
+              const j=row*width*4;
+              if(edge[j]>125 || edge[j+width*4-4]>125) throw Error(name+' clipped at '+i);
             }
-            (changes[id]??=new Set()).add(bright);
           }
-          $('next').click();
+          (changes[id]??=new Set()).add(bright);
         }
-        for (const id in changes) if(changes[id].size<2) throw Error(id+' frozen');
-        if(+$('scrub').value!==0) throw Error('wrap');
-        return {n,count:live.size,sheet:sheet.canvas.toDataURL(),playback:playback.canvas.toDataURL()};
-      },[name,speed,pass]);
-      assert(result.count>1);
-      if (pass==='normal') save('sheets/'+label+'.png',result.sheet);
-      if(process.argv.includes('--review')) save('review-'+pass+'-'+label+'.png',result.playback);
-      console.log(pass,label,result.count+'/'+result.n,'distinct live times'+(pass==='normal'?', all stepped':''));
-    }
+        $('next').click();
+      }
+      for (const id in changes) if(changes[id].size<2) throw Error(id+' frozen');
+      if(+$('scrub').value!==0) throw Error('wrap');
+
+      return {n,sheet:sheet.canvas.toDataURL()};
+    },[name,speed,armed]);
+    save('sheets/'+label+'.png',data.sheet);
+    console.log(label,data.n,'stepped');
   }
   assert.deepEqual(issues,[]);
 } finally {

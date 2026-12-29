@@ -2,10 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('bench.html', import.meta.url), 'utf8');
-const channels='sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target';
+const channels='sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,hang,onPath,defaults,interrupt,rigLinks,descriptor';
 const solver=html.split('<script id="motion">')[1].split('</script>')[0];
-const api=runInNewContext(solver+'\n;({'+channels+',tracks:[timing,planted,walk,run,climb,strike,core,sample]})');
-const {moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target}=api;
+const api=runInNewContext(solver+'\n;({'+channels+',tracks:[timing,grounded,walk,run,climb,before.climb,before.planted,before.strike,descriptor,oneHand.attack,oneHand.exchange,sample]})');
+const {moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,defaults,interrupt,rigLinks,descriptor}=api;
 
 const epsilon = 1e-6;
 const dist = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
@@ -27,20 +27,23 @@ function bend([x,y],[u,v],[a,b]) {
   return Math.atan2((u-x)*(b-v)-(v-y)*(a-u),(u-x)*(a-u)+(v-y)*(b-v))*180/Math.PI;
 }
 // Exercise all paces and both strike clocks against the same physical checks.
-const cases=Object.keys(moves).map(name=>[name,2,true]);
-cases.push(['run',3,true],['run',4,true],['swing',2,false]);
+const cases=Object.keys(moves).map(name=>[name,3,true,false]);
+cases.push(['run',2,true],['run',4,true],['swing',3,false]);
+for(const name of ['idle','walk','run','flinch','turn','pivot']) {
+  for(const pace of name==='run'?[2,3,4]:[3]) cases.push([name,pace,true,true]);
+}
 let tests=0;
-for (const [name, pace, effects] of cases) {
+for (const [name, pace, effects, armed] of cases) {
   const move=timing(name,pace,effects);
-  const sample=(id,f)=>api.sample(id,f,pace,effects);
-  const label=name==='run'?name+' '+pace+'x':effects?name:name+' bare';
+  const sample=(id,f)=>api.sample(id,f,pace,effects,armed);
+  const label=(armed?'armed ':'')+(name==='run'?name+' '+pace+'x':effects?name:name+' bare');
   const n = move.frames, first = sample(name,0), end = sample(name,n);
   const points = Object.keys(first.p);
   const maxGap = (a,b) => Math.max(...points.map(k => dist(a.p[k],b.p[k]))) / step;
   const seam = maxGap(first,end), last = maxGap(sample(name,n-1),first);
-  check(seam < epsilon && first.face === end.face, `${name} open endpoint`);
+  if(!move.once) check(seam < epsilon && first.face === end.face, `${name} open endpoint`);
   const prior=Math.max(...Array.from({length:n-1},(_,j)=>maxGap(sample(name,j),sample(name,j+1))));
-  check(last<=prior+epsilon, `${name} jumps on wrap`);
+  if(!move.once) check(last<=prior+epsilon, `${name} jumps on wrap`);
   let drift = 0, flight = 0, maxAir = 0, minHolds = 4, misses = 0, stretch = 0, low = Infinity;
   let biggest=0, handGap=Infinity;
   const flagged=[];
@@ -76,7 +79,7 @@ for (const [name, pace, effects] of cases) {
           if (Number.isInteger(f)) flagged.push(f);
         } else check(Math.abs(1-ratio)<epsilon, 'unflagged stretch '+f);
       }
-      for (const [a,b,len] of rig.links) {
+      for (const [a,b,len] of rigLinks) {
         stretch = Math.max(stretch, Math.abs(dist(p[a],p[b])-len));
       }
     }
@@ -151,7 +154,10 @@ for (const [name, pace, effects] of cases) {
   }
   if(name==='turn') {
     const swaps=frames.flatMap((a,i)=>a.face==='quarter'?[i]:[]);
-    check(swaps.length===4 && swaps[1]===swaps[0]+1 && swaps[3]===swaps[2]+1,'turn timing');
+    const starts=['eyes','turn','thorax','hips','pivotFoot'].map(k=>frames.findIndex(a=>a.q[k]>0));
+    check(starts.every((v,i)=>!i || v>starts[i-1]),'turn order');
+    check(swaps.length && frames.some(a=>a.face==='reverse'),'head never turns');
+    console.log('Eyes, neck, chest, hip, heel start',starts);
     console.log('Middle shape',swaps);
   }
   if (name==='swing') {
@@ -180,22 +186,20 @@ for (const [name, pace, effects] of cases) {
     const r = sides.map(s=>ranges[s+part]);
     return `${part} ${Math.min(...r.flat()).toFixed(1)}..${Math.max(...r.flat()).toFixed(1)}°`;
   });
-  console.log(`${label} ${n}f: closure ${fmt(seam)}, last→0 ${fmt(last)}, length error ${fmt(stretch/step)}, violations ${misses}, ${limits.join(', ')},`,
+  console.log(`${label} ${n}f: closure ${move.once?'one-shot':fmt(seam)}, last→0 ${move.once?'one-shot':fmt(last)}, length error ${fmt(stretch/step)}, violations ${misses}, ${limits.join(', ')},`,
     name==='climb' ? `min holds ${minHolds}, frames ${JSON.stringify(gripFrames)}` :
     `slide ${fmt(100*drift/H)}%, stance ${stance.near}/${stance.far}, flight ${flight}/${n} [${airFrames}], max clearance ${fmt(maxAir/step)}`);
   if (process.argv.includes('--ranges')) console.log(Object.entries(ranges).map(([k,v])=>k+' '+v.map(x=>x.toFixed(1)).join('..')).join(' '));
 }
-// No keyed cloth channels, even in the retained Before pose arrays. Static
-// tables, executable beat tracks and their returned channels are all checked.
-const inputs=[JSON.stringify([moves,before.keyData]),...api.tracks.map(fn=>fn.toString())];
-const forbidden=/coat|cape|garment|cloth|hem|skirt|wind(?!ow)|tail/i;
+// Both comparison tracks and the actual key sources must be clothing free.
+const inputs=[JSON.stringify(moves),...api.tracks.map(fn=>fn.toString())];
+const forbidden=/coat|cape|garment|cloth|hem|skirt|wind(?!ow)|tail|hair/i;
 let mentions=inputs.filter(text=>forbidden.test(text)).length;
-check(Object.values(before.keyData.trunk).flat().every(row=>row.length===10),'legacy trunk channel count');
 let comparisons=0, maxChange=0, pairs=0;
-for (const [name,pace,effects,legacy] of [...cases,...Object.keys(moves).map(k=>[k,2,true,true])]) {
-  const m=legacy?before.moves[name]:timing(name,pace,effects);
+for (const [name,pace,effects,armed] of cases) {
+  const m=timing(name,pace,effects);
   for(let f=0;f<m.frames;f++) {
-    const a=dressed(name,f,pace,effects,true,legacy), b=dressed(name,f,pace,effects,false,legacy);
+    const a=dressed(name,f,pace,effects,true,armed), b=dressed(name,f,pace,effects,false,armed);
     pairs++;
     check(a.layer && !b.layer && JSON.stringify(a.hair)===JSON.stringify(b.hair),'worn layer '+name);
     check(JSON.stringify(a.angles)===JSON.stringify(b.angles),'changed angles');
@@ -217,6 +221,237 @@ for(let f=0;f<moves.swing.frames;f++) {
   check(visible(a)===visible(b),'impact clock mismatch '+f);
 }
 console.log('Clothing mentions in move data',mentions,'| paired frames',pairs,'| points',comparisons,'| maximum change',maxChange);
+// Dempster segment shares from Winter, Biomechanics and Motor Control
+// of Human Movement, table 4.1. Proximal fractions. The ear is represented
+// by head, knuckle by grip and metatarsal by ball. No equipment mass.
+// https://holmeslab.ca/csb-scb/Archives/dempster.pdf
+function com({p}) {
+  const sum=[0,0];
+  function weigh(a,b,m,f) {
+    for(let i=0;i<2;i++) sum[i]+=m*(p[a][i]+(p[b][i]-p[a][i])*f);
+  }
+  weigh('hip','shoulder',.497,.5);
+  weigh('nape','head',.081,1);
+  for(const s of ['near','far']) {
+    weigh(s+'Shoulder',s+'Elbow',.028,.436);
+    weigh(s+'Elbow',s+'Wrist',.016,.430);
+    weigh(s+'Wrist',s+'Grip',.006,.506);
+    weigh(s+'Hip',s+'Knee',.100,.433);
+    weigh(s+'Knee',s+'Ankle',.0465,.433);
+    weigh(s+'Ankle',s+'Ball',.0145,.5);
+  }
+  return sum;
+}
+function support(a) {
+  const contacts=a.q.feet.filter(f=>Math.abs(f.y)<1e-6);
+  return [Math.min(...contacts.map(k=>k.Heel[0])),Math.max(...contacts.map(k=>k.Toe[0]))];
+}
+
+function peaks(poses) {
+ const peak={};
+ for(let i=1;i<poses.length;i++){
+ let {p:a}=poses[i-1],{p:b}=poses[i];
+ for(let k in a)peak[k]=Math.max(peak[k]||0,Math.hypot(a[k][0]-b[k][0],a[k][1]-b[k][1]));
+ }
+ return peak;
+}
+let balanced=0,caught=0,longest=0,ladderSamples=0,neck=0,continuity=0;
+let lag=0,lift=0,sway=0,settled=0,sling=0,hand=0,exchanges=0;
+function physics(a) {
+  const {q,p,mount,anchor}=a;
+  neck=Math.max(neck,Math.abs(q.turn));
+  check(Math.abs(q.turn)<=60,'neck yaw '+q.name);
+  check(dist(anchor,q.inHand?p.nearGrip:mount)<epsilon,q.name+' detached');
+  check(Math.abs(dist(p.butt,anchor)-23)<epsilon && Math.abs(dist(anchor,p.tip)-rig.stick*(1+q.stretch))<epsilon,q.name+' prop length');
+  check(q.stretch===0 || (q.name==='swing' && q.t>49 && q.t<52 && q.stretch<=.15),'unflagged stretch');
+  continuity++;
+  if(q.inHand) hand++; else sling++;
+}
+function balance(frames,i,label,held=false) {
+  const a=frames[i],q=a.q,[x,y]=com(a);
+  if(q.ladder) {
+    ladderSamples++;
+    const rail=rig.rail;
+    // A bent arm can reach a rung on either rail. For the actual climb
+    // the stronger opposite-contact assertion is checked above as well.
+    check(Math.abs(x-rail)<rig.upperArm+rig.forearm+rig.hand,label+' beyond ladder at '+i);
+    if(!q.join) {
+      const fixed=sides.flatMap(s=>['Grip','Ball'].map(k=>a.p[s+k])).filter(([u,v])=>
+        Math.abs(u-rail)<epsilon && Math.abs((v+q.lift)/rung-Math.round((v+q.lift)/rung))<epsilon);
+      check(fixed.length>=2 && y>Math.min(...fixed.map(k=>k[1])) && y<Math.max(...fixed.map(k=>k[1])),label+' outside ladder holds '+i);
+    }
+    return;
+  }
+  const [l,r]=support(a);
+  if(x>=l && x<=r) {balanced++;return}
+  check(!held,label+' unstable hold '+i);
+  for(let j=i+1;j<frames.length && j<=i+12;j++) {
+    const b=frames[j].q,old=frames[j-1].q;
+    const ahead=b.floor-q.floor;
+    if(b.feet.some((v,s)=>Math.abs(v.y)<epsilon && old.feet[s].y>epsilon &&
+        (x<l && l!==Infinity?v.Heel[0]+ahead<=x:v.Toe[0]+ahead>=x))) {
+      caught++; longest=Math.max(longest,j-i); return;
+    }
+  }
+  check(false,label+' uncaught at '+i+' '+[l,x,r].map(fmt));
+}
+function secondary(a) {
+  const {hair,layer,skull,body}=a;
+  const d=-hair.drag,h=hair.rise;
+  lag=Math.max(lag,Math.abs(d));lift=Math.max(lift,Math.abs(h));sway=Math.max(sway,Math.abs(a.sway));
+  check(d*skull[0]>=0 && h*skull[1]>=0 && a.sway*body[0]>=0,'lag direction');
+  check(Math.abs(d)<=14 && Math.abs(h)<=13 && Math.abs(a.sway)<=25,'unbounded lag');
+  check(Math.abs(layer.rear)<=74 && Math.abs(layer.front)<=59,'panel angle');
+}
+for(const [name,pace,effects,armed] of cases) {
+  const opts={pace,effects,armed};
+  const motion=clip(name,opts);
+  const n=motion.length,poses=motion.map(solve);
+  const test=poses.concat(clip(name,opts,n,12).map(solve));
+  const label=name+' '+pace+' '+!!armed;
+  const held=new Set();
+  for(let j=0;j+6<=n;j++) {
+    if(Object.keys(rig.limits).every(key=>{
+      const values=poses.slice(j,j+6).map(p=>p.angles[key]);
+      return Math.max(...values)-Math.min(...values)<1;
+    })) for(let k=j;k<j+6;k++) held.add(k);
+  }
+  for(let i=0;i<n;i++) {
+    const a=dressed(name,i,pace,effects,true,armed);
+    physics(a);balance(test,i,label,held.has(i));secondary(a);
+    if(name==='swing'||armed) check(a.q.inHand,label+' put away at '+i);
+    if(!armed && !['swing','draw','stow'].includes(name)) check(!a.q.inHand,label+' unexpected carry');
+    if(armed) {
+      const unarmed=api.sample(name,i,pace,effects);
+      for(const k in a.p) if(!['nearElbow','nearWrist','nearGrip','butt','tip'].includes(k))
+        check(dist(a.p[k],unarmed.p[k])===0,'duplicate body '+label);
+    }
+    if(i && a.q.inHand!==poses[i-1].q.inHand) {
+      check(['draw','stow'].includes(name) && dist(a.p.nearGrip,a.mount)<epsilon,'bad exchange '+label);
+      exchanges++;
+    }
+    if(name==='run' && a.q.feet.every(v=>v.y>0)) {
+      const prev=dressed(name,i-1,pace,effects,true,armed);
+      check(dist(a.p.nearGrip,prev.p.nearGrip)>epsilon && dist(a.layer.backHem,prev.layer.backHem)>epsilon &&
+        dist(a.p.nearAnkle,prev.p.nearAnkle)>epsilon && dist(a.p.farAnkle,prev.p.farAnkle)>epsilon,'frozen flight '+i);
+    }
+  }
+  const rest=api.hang(solve(motion[0]),()=>motion[0],true);
+  check(rest.hair.rise===0 && rest.hair.drag===0 && rest.layer.rear===6 && rest.layer.front===-6,'failed to settle');
+  settled++;
+}
+check(exchanges===2,'must draw and stow once each');
+const stance=api.sample('idle',0,3,true,true);
+for(const [name,f] of [['draw',53],['swing',0],['swing',155],['stow',0]]) {
+  const a=api.sample(name,f);
+  for(const k of Object.keys(a.p)) check(dist(a.p[k],stance.p[k])<epsilon,'armed stance seam '+name+' '+k);
+}
+check(dist(api.sample('swing',52).p.farGrip,api.sample('swing',52).p.hip)>75,'no counterweight');
+console.log('Loose layers | max horizontal and vertical hair lag',fmt(lag),fmt(lift),'| max panel lag °',fmt(sway),'| rest tests',settled);
+
+let slip=0,ratio=0,joins=0,joined=0,interrupts=0,reactions=0,latency=0;
+const rates=new Map();
+function speed(q,opts) {
+  const key=[q.name,opts.pace,opts.effects,q.inHand].join('-');
+  if(!rates.has(key)) rates.set(key,peaks(clip(q.name,{...opts,armed:q.inHand}).map(solve)));
+  return rates.get(key);
+}
+function checkJoin(P,i,j,opts,label) {
+  joins++;
+  const mx=speed(P[i].q,opts),my=speed(P[j].q,opts);
+  const actual=peaks(P.slice(i,j+1));
+  for(const k in actual) {
+    const bound=Math.max(mx[k],my[k]);
+    const factor=bound>epsilon?actual[k]/bound:actual[k]<epsilon?0:Infinity;
+    ratio=Math.max(ratio,factor);
+    check(factor<=1.5+epsilon,label+' speed '+k+' '+fmt(factor));
+  }
+  for(let f=i+1;f<=j;f++) {
+    const a=P[f-1],b=P[f];
+    joined++;
+    for(const k in rig.limits) {
+      const [lo,hi]=rig.limits[k];
+      check(b.angles[k]>=lo-epsilon && b.angles[k]<=hi+epsilon,label+' '+f+' '+k);
+    }
+    for(const [x,y,d] of rigLinks) check(Math.abs(dist(b.p[x],b.p[y])-d)<epsilon,label+' link '+x);
+    for(const s of sides) for(const part of ['Heel','Ball','Toe']) {
+      const k=s+part, [x,u]=a.p[k],[y,v]=b.p[k];
+      if(Math.abs(u+(a.q.level||0))<epsilon && Math.abs(v+(b.q.level||0))<epsilon) {
+        const delta=Math.abs(x+a.q.floor-y-b.q.floor)/step;
+        slip=Math.max(slip,delta);
+        check(delta<epsilon,label+' floor mismatch '+f);
+      }
+    }
+  }
+}
+function inspect(P,opts,label) {
+  for(let i=1;i<P.length;i++) {
+    if(!P[i].q.join) continue;
+    let j=i;
+    while(j<P.length && P[j].q.join) j++;
+    if(j<P.length) checkJoin(P,i-1,j,opts,label+' '+P[i].q.label);
+    i=j;
+  }
+}
+for(const pace of [2,3,4]) for(const effects of [false,true]) {
+  const opts={...defaults,pace,effects};
+  const {frames,spans}=scene(opts);
+  const poses=frames.map(solve);
+  let switches=0,swings=0;
+  for(let i=0;i<poses.length;i++) {
+    const a=poses[i];
+    physics(a);balance(poses,i,'scene '+pace);secondary(api.onPath(frames,i,true));
+    if(i && a.q.inHand!==frames[i-1].inHand) {
+      check(['draw','stow'].includes(a.q.name) && dist(a.anchor,a.p.nearGrip)<epsilon,'sequence exchange');
+      switches++;
+    }
+    if(a.q.name==='swing') {
+      check(a.q.inHand,'unarmed swing '+i);
+      if(a.q.f===0 && !a.q.join) swings++;
+    }
+  }
+  const turnEnd=frames.findLastIndex(q=>q.name==='pivot' && !q.join);
+  check(frames.slice(turnEnd+1).every(q=>q.facing===-1 && !q.rotation),'lost exit heading');
+  const exit=frames.slice(turnEnd+1);
+  check(exit.every((q,i)=>!i || Math.abs(q.railX-exit[i-1].railX+q.floor-exit[i-1].floor)<epsilon),'exit ladder drift');
+  check(switches===2 && swings===2,'combat sequence');
+  inspect(poses,opts,'sequence '+pace);
+  if(pace===3 && effects) console.log('Sequence',frames.length,spans.map(k=>k.join(' ')).join(' | '));
+}
+const names=Object.keys(moves);
+for(const src of names) for(const dst of names) {
+  // Interrupt at a pose inside each source. Include transient exchanges,
+  // a mid-step, high hand on the ladder and the actual impact.
+  const opts={...defaults};
+  const f=({walk:36,run:18,idle:142,climb:54,flinch:25,draw:25,stow:32,swing:52,turn:49,pivot:30})[src];
+  const a=clip(src,opts)[f];
+  opts.armed=a.inHand;
+  const result=interrupt(a,dst,opts);
+  const {path,then,armed,offset}=result;
+  const next=clip(then,{...opts,armed},0,14);
+  const start=offset??path.at(-1)?.floor??0;
+  const frames=[a,...path,...next.map(q=>({...q,floor:q.floor+start}))];
+  const poses=frames.map(solve),label=src+' '+f+' to '+dst;
+  inspect(poses,opts,label);
+  for(let i=1;i<=path.length;i++) {
+    const b=poses[i];
+    physics(b);balance(poses,i,label);
+    if(frames[i-1].inHand!==frames[i].inHand)
+      check(['draw','stow'].includes(b.q.name)&&dist(b.p.nearGrip,b.mount)<epsilon,label+' lost prop');
+  }
+  interrupts++;
+  if(dst==='flinch') {
+    const reacted=frames.findIndex((q,j)=>j>0 && Math.abs(q.skull-a.skull)>.01);
+    latency=Math.max(latency,reacted);
+    check(reacted>0 && reacted<=2,label+' delayed flinch');
+    reactions++;
+  }
+}
+check(slip<=.02,'excess join slide');
+console.log('Balance | supported',balanced,'caught',caught,'longest',longest,'ladder',ladderSamples,'neck max',fmt(neck));
+console.log('Weapon checks',continuity,'hand',hand,'slung',sling);
+console.log('Joins',joins,'samples',joined,'peak speed ratio',fmt(ratio),'slide',fmt(slip),'interrupts',interrupts,'flinches',reactions,'latency',latency);
+
 console.log(`${tests} joint limit checks at ${fps*4} samples/s, ${failures} total failures`);
 if (failures) {
   console.error(`${failures} failed checks`);
