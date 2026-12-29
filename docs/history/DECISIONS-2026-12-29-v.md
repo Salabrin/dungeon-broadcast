@@ -13,4 +13,17 @@
 - Gatekeepers: he loved the Doorman, the Toll collector and the Retired champion. "Keep several; a different gatekeeper on different floors".
 - Next: "One more room round in the method I chose, with my notes".
 
+## Art, round 9 and the swing: his words
+
+2026-12-29, 11:23 AM, on the lead's swing: "I think that's wrong for the swing. He should keep the weapon out during combat, what you're describing is an additional animation state - taking out weapon, putting back weapon, not part of \"swing\"".
+
+2026-12-29, 11:46 AM, round 9, the clan hall three ways:
+
+- "AA2, the round 6 hall edited: This is better but we're very much back in the \"Looks generated\" category".
+- "AA1, built from layers: The layering seems like the actual scalable solution, the issue here is that the attachment points all look bad. There's a pillar infront of a pillar, attachment points that are between planes, material mismatch, stairs that are built from nowhere into nowhere, etc."
+- "AA3, a fresh painting: The overly oil paint looking background doesn't fit the material, not a fan of the look".
+- Closest: "AA1, built from layers". Still AI-made: "Better, but something still gives it away". How dark: "Moodier with real shadow, like AA2 and the stone hall". Next: "One more room round with my notes".
+
+The art conversation keeps each note as a general rule in `docs/stages/ART.C1/ROOM-RULES.md` and `docs/stages/ART.A1/MOTION-RULES.md` on `claude/project-thread-yin6js`.
+
 As reported by the art conversation (not his words): the pictures are `art/concept/round7/source/z.png` on `stage/art.c1-concept`; the approved room look stays the round 4 stone hall and the round 6 rendering.
