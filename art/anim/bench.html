@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The veteran · ART.A1 motion study</title>
+<title>The veteran · ART.A2 · Drawn study</title>
 <style>
 :root { color-scheme:dark; --ink:#12171c; --muted:#a0afb8; --rule:#303b43; --mint:#79e0c1 }
 * {box-sizing:border-box}
@@ -32,6 +32,11 @@ canvas {display:block; width:100%; height:100%}
 .views.compare {grid-template-columns:100%}
 .compare aside {grid-template-columns:1fr 1fr 1fr;grid-template-rows:144px}
 .compare .hero canvas {min-width:1080px}
+.artrow,#looks {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.artrow {margin-bottom:12px;justify-content:space-between;gap:8px}
+#medium {color:#efb674}
+#looks button {font-size:13px}
+#looks button[aria-pressed=true]{color:#291d22;background:#f3b5bf}
 .switches {display:flex; flex-wrap:wrap; gap:8px;align-items:center;margin:0 0 12px}
 .switches button,.switches select {font-size:13px; padding:6px 12px}
 .switches label {margin-left:auto; color:var(--muted)}
@@ -65,9 +70,18 @@ footer {justify-content:space-between; margin-top:12px; flex-wrap:wrap}
 </style>
 <main>
 <header>
-  <div class="tags"><strong>ART.A1</strong><h1>The veteran</h1><span class="tag">Motion study · Fix 3</span></div>
+  <div class="tags"><strong>ART.A2</strong><h1>The veteran</h1><span class="tag">Drawing on motion</span></div>
   <span class="label" id="state"></span>
 </header>
+<div class="artrow">
+  <div role="group" aria-label="Drawing" id="looks">
+    <button data-art="mannequin" aria-pressed="true">Mannequin</button>
+    <button data-art="parts" aria-pressed="false" disabled>Parts</button>
+    <button data-art="frames" aria-pressed="false" disabled>Frames</button>
+    <button data-art="pair" aria-pressed="false" disabled>Parts beside Frames</button>
+  </div>
+  <span id="medium" class="tag"></span>
+</div>
 <nav aria-label="Move"></nav>
 <div class="switches">
   <button id="armed" aria-pressed="false" title="Draw or stow once, then resume the selected move">Armed</button>
@@ -1687,7 +1701,7 @@ function renderView(c,w,h,size,raw,opts,old=false) {
     c.save();
     if(old && view.q.rotation>=90) c.scale(-1,1);
     if(!old&&opts.art==='frames'&&exposure(view.q))cel(c,view,guide);
-    else if(!old&&opts.art==='parts') parts(c,view,guide,small);
+    else if(!old&&['parts','frames'].includes(opts.art)) parts(c,view,guide,small);
     else figure(c,view,guide,small);
     c.restore();
   }
@@ -1706,15 +1720,21 @@ function renderView(c,w,h,size,raw,opts,old=false) {
   c.restore();
 }
 function draw(c,w,h,size,pose,opts) {
-  if(!opts.compare) return renderView(c,w,h,size,pose,opts);
+  const pair=opts.art==='pair';
+  if(!pair&&!opts.compare) return renderView(c,w,h,size,pose,opts);
   const span=Math.floor(w/2);
-  renderView(c,span,h,size,pose,opts,true);
+  renderView(c,span,h,size,pose,pair?{...opts,art:'parts'}:opts,!pair);
   c.save();c.translate(span,0);
-  renderView(c,w-span,h,size,pose,opts);
+  renderView(c,w-span,h,size,pose,pair?{...opts,art:'frames'}:opts);
   c.restore();
   c.fillStyle='#36424a'; c.fillRect(span,0,1,h);
   if(size>=60) {
     c.font='12px Consolas,monospace';
+    if(pair){
+      c.fillStyle=accent;c.fillText('Parts',span*.5-15,20);
+      c.fillStyle='#f3b5bf';c.fillText(exposure(pose.q)?'Frames':'Parts',span*1.5-18,20);
+      return;
+    }
     const suffix=pose.q.name==='pivot' && !pose.q.join;
     c.fillStyle='#a0afb8'; c.fillText('FIX-2'+(suffix?' · F'+Math.round(pose.q.f*71/39):''),span*.5-38,20);
     c.fillStyle=accent;c.fillText('FIX-3'+(suffix?' · F'+pose.q.f:''),span*1.5-38,20);
@@ -1729,7 +1749,7 @@ const loaded=Promise.all(Object.entries(JSON.parse(document.getElementById('pain
     tiles[name]=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
   })).then(register);
 const $=id=>document.getElementById(id);
-const options={...defaults,bones:false,ghosts:false,flip:false,compare:false,twos:false,coat:true};
+const options={...defaults,art:'mannequin',bones:false,ghosts:false,flip:false,compare:false,twos:false,coat:true};
 let move='sequence',clock=0,playing=true,lastTime=performance.now();
 let route=[],spans=[],origin=0,direction=1,after='idle';
 const current=()=>route.length?{frames:route.length,keys:spans.map(s=>s[0])}:timing(move,options.pace,options.effects);
@@ -1760,6 +1780,10 @@ function visible() {
 }
 function render() {
   const pose=visible(),q=pose.q;
+  const a=options.art;
+  $('medium').textContent=a==='mannequin'?'Accepted rig · A2 refinements':a==='parts'?
+    'Painted layers · switch the coat':exposure(q)?
+    'Frames · '+exposure(q).key+' · coat baked in':'Parts shown · frames cover slung Idle, Walk and Swing only';
   const frame=Math.floor(clock), n=current().frames;
   const t=route.length?Math.min(n-1,Math.max(0,frame)):mod(frame,n);
   for (const [id,size] of [['study',360],['room',60],['map',12],['walk',12],['run',12],['climb',12]]) {
@@ -1839,6 +1863,22 @@ for(const [name,title] of [['sequence','Sequence'],...Object.entries(moves).map(
   b.onclick=()=>choose(name,false,playing?visible().q.inHand:options.armed);
   document.querySelector('nav').append(b);
 }
+function layout(){
+  document.querySelector('.views').classList.toggle('compare',options.compare||options.art==='pair');
+}
+loaded.then(()=>{
+  for(const b of document.querySelectorAll('[data-art]')){
+    b.disabled=false;
+    b.onclick=()=>{
+      options.art=b.dataset.art;
+      for(const el of document.querySelectorAll('[data-art]'))el.setAttribute('aria-pressed',el===b);
+      options.compare=false;
+      $('compare').setAttribute('aria-pressed',false);
+      $('compare').hidden=options.art!=='mannequin';
+      layout();render();
+    };
+  }
+});
 $('scrub').oninput=e=>seek(+e.target.value);
 $('prev').onclick=()=>single(-1);
 $('next').onclick=()=>single(1);
@@ -1854,7 +1894,7 @@ for(const option of ['compare','twos','coat','effects','bones','ghosts','flip'])
   $('twos').textContent=options.twos?'On twos':'Smooth';
   $('coat').textContent=options.coat?'Coat on':'Coat off';
   $('effects').textContent=options.effects?'Effects on':'Effects off';
-  document.querySelector('.views').classList.toggle('compare',options.compare);
+  layout();
   if(option==='effects' && move==='sequence') {
     const i=Math.floor(clock), current=route[i];
     choose('sequence',true);

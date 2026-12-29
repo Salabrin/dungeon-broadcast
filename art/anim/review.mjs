@@ -31,7 +31,12 @@ try {
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('frames')){
+ if(process.argv.includes('preview')){
+   await page.click('[data-art=pair]');
+   await page.click('[data-move=swing]');
+   await page.evaluate(()=>seek(52));
+   await page.screenshot({path:'sheets/bench-a2.png',fullPage:true});
+ } else if(process.argv.includes('frames')){
    for(const [name,keys] of Object.entries(await page.evaluate(()=>exposures))){
      save('sheets/frames-'+name+'.png',await sheet(keys.map(f=>[name,f]),name==='idle'?2:4,285,'frames',name==='swing'?1.55:1));
    }
