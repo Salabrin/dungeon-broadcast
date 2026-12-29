@@ -25,11 +25,11 @@ Extend `drawn.mjs`. Each must fail on `763ad40` at the places named before anyth
 | Rule | Check on the drawn picture | Must fail on FIX-4 at |
 | --- | --- | --- |
 | 12 no bare swap | Whenever a part's picture changes between two frames (hand shape, hand face, head view, body view, boot view), the change runs through an in-between picture, each picture on screen at least 2 frames and the whole change at least 3. A mirror flip is exempt. | Sequence F1429 to F1430; Draw F20 to F21; Stow F35 to F36; Turn around F13 to F14 and F26 to F27 |
-| 12 a hand closes | In the frames before a hand lands on a rung or a handle its fingers are already curling: the half-closed picture is on screen before contact and the closed one from contact. No frame has a flat open hand lying across the rung or the handle. | Climb F18 to F39; Sequence F1411 to F1430; Draw F16 to F20 |
+| 12 a hand closes | In the frames before a hand lands on a rung or a handle its fingers are already curling: the half-closed picture is on screen before contact and the closed one from contact. No frame has a flat open hand lying across the rung or the handle. | The frames before Sequence F1430, Draw F21 and Stow F36, and every rung in Climb |
 | P6 one skin | For each hand, the palm picture and the back picture agree: mean colour of the skin within a small step, and about the same amount of line. | The four FIX-4 palm pictures |
 | 8 clean cuts | No part picture shows a ragged, stepped or straight-cut edge where it can be seen. No pixel of a far leg's shin shows above its own trouser cuff. No purple or magenta pixel remains on skin. | The hips picture's left edge (Swing F34 to F70, Draw F11 to F16); Run F18 to F21 and F39 to F42 (the square stub behind the thigh); the open hand's fingertips |
-| 1 feet | As FIX-4, and in Walk the pushing boot lifts its heel before its toe leaves the ground. | Walk F0 to F12 and F48 to F60 (boots flat through the push-off) |
-| 7 the carry | In every view the handle of a put-away weapon rises over the shoulder of the hand that draws it. | Check Turn around F17 to F21 and Look behind F45 to F80; the planner believes the handle is over the other shoulder there. Confirm before changing. |
+| 1 feet | As FIX-4, and in Walk the pushing boot lifts its heel before its toe leaves the ground. | Both push-offs in Walk (boots flat through the push-off; the planner's eye, find the frames) |
+| 7 the carry | In every view the handle of a put-away weapon rises over the shoulder of the hand that draws it. | The front views of Turn around (drawn) and Look behind; the planner reads the handle over the other shoulder there. Confirm before changing. |
 
 ### Step 1. Turn around is a flip
 
@@ -43,7 +43,7 @@ Extend `drawn.mjs`. Each must fail on `763ad40` at the places named before anyth
 
 - Redraw the palm-side hands **from the approved hands**: same skin, same line, same amount of detail as the back-of-hand pictures already in the rig. The far side may be in shade (P3), never another skin.
 - Add the in-betweens: a half-closed hand for each face that is used, and a half-hook for the rung.
-- The rung: the hand approaches with fingers curling, the fingers pass over the rung and the palm behind it, and it is closed at contact. The stick: the fingers begin to curl as they near the handle; the five-frame flat hand at Draw F16 to F20 goes; the handle is taken through the half-closed picture. Stow reverses it.
+- The rung: the hand approaches with fingers curling, the fingers pass over the rung and the palm behind it, and it is closed at contact. The stick: the fingers begin to curl as they near the handle; the flat hand waiting on the handle before Draw F21 goes; the handle is taken through the half-closed picture. Stow reverses it.
 - Remove the purple fringe from the open hand.
 
 ### Step 3. Clean cuts and feet
