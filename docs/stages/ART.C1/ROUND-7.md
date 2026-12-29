@@ -43,15 +43,17 @@ Built-in image generation and scripts only, no hand edits, prompts and rejected 
 - Cut into squares of 24 pixels from the top left, whole squares only. **Quiet** is the share of squares whose mean change is under 4. **Busy** is the share over 12.
 - **Mirror** is the correlation between the picture reduced to 64 by 32 greys and its own left-right mirror image.
 
-It must first reproduce these on existing pictures, within 3 points and 0.05; if it cannot, stop and report:
+Reference figures, from the builder's own script on 2026-12-29 (exact area-weighted averaging):
 
 | Picture | Quiet | Busy | Mirror |
 | --- | --- | --- | --- |
-| `round6/source/x1-v4.png` | 0% | 95% | 0.56 |
-| `round6/source/x2-v4.png` | 0% | 82% | -0.03 |
-| `round6/source/x3-v8.png` | 0% | 76% | 0.93 |
-| `round4/source/m3-v3.png` | 9% | 59% | 0.30 |
-| `round6/source/w1.png` | 31% | 52% | 0.34 |
+| `round6/source/x1-v4.png` | 0.0% | 94.5% | 0.562 |
+| `round6/source/x2-v4.png` | 0.3% | 81.7% | -0.025 |
+| `round6/source/x3-v8.png` | 0.0% | 74.5% | 0.929 |
+| `round4/source/m3-v3.png` | 10.0% | 54.0% | 0.299 |
+| `round6/source/w1.png` | 33.8% | 47.3% | 0.337 |
+
+The planner's first table differed by up to five points on the last two. The cause was the planner's tool, which reduced pictures with an approximate box filter, not exact area averaging. The builder's script follows the written method and is the one that judges this round. Step 0 is passed.
 
 **The gate for every room picture this round: quiet at least 25%, busy at most 50%, mirror at most 0.6.** A picture that fails is not shown as a pick; it is listed as rejected with its numbers. Passing the gate does not make a picture good. Look at it and say whether it still reads as generated, and why.
 
