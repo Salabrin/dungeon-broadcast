@@ -30,6 +30,8 @@ Mistakes already paid for, so they are not paid for twice. Read the rows that ma
 | DB-8 | Floating controls over a map | Every button fit, yet the top-right alerts hid Mara on seed 1 and the card blocked a bottom-row item on phone. | Check the outer rooms with alerts and the strip up. Leave enough scroll room to reach the floor behind each corner. |
 | DB-9 | Generated walk sheets | [ART.0](stages/ART.0/NOTE.md) had two nearly identical contacts. A new stride moved the grip and shrinking lost an eye on alternate steps. | Compare each reduced pose at room size before accepting the sheet. Register repeated parts and check the foot, grip and eye across the loop. |
 | DB-10 | Cutting a whole figure | In [ART.0b](stages/ART.0b/NOTE.md) a near-perfect start pose hid grip gaps and sharp hips in motion. | Inspect the bent and crossing poses with the outer line on. Leave space above the tallest moving tool. |
+| DB-11 | Borrowing a rule from another game | [P1.20](stages/P1.20/PLAY-1.md) took "go to the nearest known place" from a game seen from above; with storeys stacked it sent her to the room above instead of the door beside. | Before briefing a borrowed rule, count it on our floor from the side: where does it send her, and how far is the walk still left? |
+| DB-12 | Handing a build over | The play link opened on the old floor and the stage sat behind a button; he saw no change. | The hand-over's first line says where the stage is and how to reach it. |
 
 ## Adding a row
 
