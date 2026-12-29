@@ -55,7 +55,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
           // Anatomical regions in the silhouette's 106 x 160 viewBox, independent of slot placement.
           const regions={head:[56,15],neck:[56,40],body:[56,65],belt:[56,90],legs:[56,116],feet:[56,144],
             weapon:[22,78],shield:[87,78],hands:[87,92],ring1:[20,92],ring2:[96,92]};
-          const body=box('#bodyFigure');
+          const body=box('#bodyFigure>svg');
           const slots=all('.body-slot');
           for(const [j,e] of slots.entries()){
             const r=e.getBoundingClientRect(),[cx,cy]=regions[e.dataset.slot];
@@ -77,7 +77,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
             return r.width && (innerWidth===390&&r.height<40 || r.left<0 || r.right>innerWidth+1);
           });
           return {faults,figure,visible:figure.left>=map.left&&figure.right<=map.right&&figure.top>=map.top&&y<=map.bottom&&
-            [panel,box('#session'),...chips].every(b=>clear(b,figure)),
+            [panel,box('#session'),...chips,...(innerWidth===390?[]:[box('#side')])].every(b=>clear(b,figure)),
             clear:chips.every(b=>clear(b,panel))&&clear(...chips),bad:bad.map(b=>b.outerHTML),
             bars:['#doing','#hp','#st'].every(k=>box((innerWidth===390?'#inventory ':'#side ')+k).width>0),
             accessible:[...document.querySelectorAll('#itemActs button,#closePack')].every(b=>{
@@ -96,6 +96,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     assert.equal(await p.$eval('#itemCard',e=>e.hidden),true);
     assert.equal((await p.$eval('#inventory',e=>e.innerText)).includes('Right-click'),!phone);
     await shot('02-open');
+    assert.equal(await p.$eval('#inventory',e=>e.querySelectorAll('.piece-name').length),0);
     assert.equal(await p.$eval('#packLevel',e=>e.textContent),'Level 1');
     assert.equal(await p.$eval('#who',e=>e.textContent.trim()),'Mara Level 1');
     if(!phone){
@@ -128,7 +129,8 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
         return !!e.innerText && range.getClientRects().length===1;
       }),'one-line explanation '+j);
     }
-    await press('#stats button');assert.match(await p.$eval('#statHint',e=>e.innerText),/3.*4|4.*3/);
+    await press('#stats button');
+    assert.match(await p.$eval('#statHint',e=>e.innerText),/3.*4|4.*3/);
     await shot('06-numbers');
     await tab('pack');await press(tile(helm));await act('leave');
     assert.deepEqual((await item(helm)).place,{type:'floor',room:s.hero.at});
@@ -137,6 +139,8 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
     await p.waitForSelector('.ground-item.hop',{hidden:true});
     await shot('07-floor');
     await act('pickUp');assert.equal((await item(helm)).place.type,'pack');
+    // The pickup flies to the title. Record the next card after it arrives.
+    await p.waitForSelector('.pickup-flight',{hidden:true});
     await press(tile(tonic));await buttons('Put in a pocket','Drink','Leave here');
     await act('pocket');assert.equal((await item(tonic)).place.type,'pack');
     assert.equal(await p.$eval('#packMsg',e=>e.innerText),'That item does not go there.');
