@@ -9,7 +9,7 @@ const win='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await puppeteer.launch({protocolTimeout:600000,
   executablePath:process.env.CHROME??(existsSync(win)?win:'/usr/bin/google-chrome'),
   args:['--disable-accelerated-2d-canvas']});
-const args=process.argv.slice(2),root='sheets/fix4',logs='../../artifacts/fix4';
+const args=process.argv.slice(2),root='sheets/fix5',logs='../../artifacts/fix5';
 const save=(path,data)=>{if(!data.startsWith('data:image/'))throw Error(path);
   writeFileSync(path,Buffer.from(data.split(',')[1],'base64'))};
 try{

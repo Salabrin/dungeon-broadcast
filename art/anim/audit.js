@@ -103,7 +103,7 @@
    ctx.clearRect(-350,-120,1000,750);
    parts(ctx,pose,false,false,trace);
    if(!Number.isFinite(head+torso))throw Error('missing heading');
-   if(pose.q.name==='pivot'&&!pose.q.join&&pose.q.t>=25&&head<180)result.reversals++;
+   if(pose.q.name==='pivot'&&!pose.q.join&&(pose.q.quick?pose.q.t>=4&&!pose.mirrored:pose.q.t>=25&&head<180))result.reversals++;
    result.directions=Math.max(result.directions,Math.abs(torso-head));
    function joint(point,a,b){
      result.joints++;
@@ -185,7 +185,7 @@
    for(const armed of variants)for(const coat of [true,false])for(let i=0;i<n;i++){
      const pose=name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,armed);
      if(name==='climb')pose.q.ladder=true;
-     const projected=project(pose);
+     const projected=partsPose(pose);
      measure(projected,name,i);
      if(!coat&&!armed&&['walk','flinch'].includes(name)){
        for(const draw of [figure,parts]){

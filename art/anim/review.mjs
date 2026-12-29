@@ -13,7 +13,7 @@ try {
  await page.setOfflineMode(true);
  await page.goto(url('bench.html').href);
  await page.evaluate(async()=>{playing=false; await loaded});
- mkdirSync(url('sheets/fix4/'),{recursive:true});
+ mkdirSync(url('sheets/fix5/'),{recursive:true});
  const save=(path,data)=>writeFileSync(url(path),Buffer.from(data.split(',')[1],'base64'));
  const sheet=async(list,cols,size=220,art='parts',width=1.08)=>page.evaluate(({list,cols,size,art,width})=>{
    const el=document.createElement('canvas'),c=el.getContext('2d');
@@ -34,8 +34,38 @@ try {
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('fix4')){
-   const dir='sheets/fix4/';
+ if(process.argv.includes('flip')){
+   const result=await page.evaluate(()=>{
+     document.querySelector('[data-art=parts]').click();
+     if(!quickTurn||timing('pivot').frames!==24)throw Error('flip default');
+     const frames=scene(options).frames;
+     camera(frames);
+     const start=frames.findIndex(q=>q.quick&&q.t===0);
+     const canvas=document.createElement('canvas');
+     canvas.width=1200;canvas.height=960;
+     const ctx=canvas.getContext('2d'),paint=parts;
+     let direction,head,body,count=0;
+     parts=(c,p,g,t,trace,neutral,o)=>paint(c,p,g,t,(role,key,m,r,meta)=>{
+       if(meta.id==='vest'){direction=Math.sign(m.a);body=meta.view}
+       if(meta.id==='head')head=meta.view;
+     },neutral,o);
+     for(const coat of [true,false])for(const flip of [true,false])for(const seq of [true,false]){
+       for(let i=0;i<(seq?frames.length-start:24);i++){
+         const pose=seq?onPath(frames,start+i,coat):dressed('pivot',i,3,true,coat,false);
+         direction=0;
+         draw(ctx,1200,960,360,pose,{...options,coat,flip});
+         if(direction!==(flip?-1:1)*(i>=4?-1:1)||i===3&&head===body)
+           throw Error('painted facing '+[seq,coat,flip,i,direction,head,body]);
+         count++;
+       }
+     }
+     $('turnFlip').click();
+     if(quickTurn||timing('pivot').frames!==40)throw Error('drawn comparison');
+     return {count,start,length:frames.length};
+   });
+   console.log('Flip and walk',result);
+ } else if(process.argv.includes('fix5')){
+   const dir='sheets/fix5/';
    await page.evaluate(()=>document.querySelector('[data-art=parts]').click());
    const tiny=await page.evaluate(()=>[true,false].map(coat=>{
      function mask(f){
@@ -72,7 +102,7 @@ try {
    await page.screenshot({path:dir+'compare.png',fullPage:true});
    await page.evaluate(()=>{$('compare').click();$('layers').click();$('focusPart').value='near';$('focusPart').onchange()});
    await page.screenshot({path:dir+'depth.png',fullPage:true});
-   console.log('FIX-4 previews, browser issues',issues.length);
+   console.log('FIX-5 previews, browser issues',issues.length);
  } else if(process.argv.includes('fix1')){
    const dir='sheets/fix1/';
    const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
@@ -142,6 +172,7 @@ try {
    console.log(JSON.stringify(await page.evaluate('('+readFileSync(url('slide.js'),'utf8').trim()+')()')));
  } else if(process.argv.includes('carry')){
    const report=await page.evaluate(()=>{
+     document.querySelector('[data-art=parts]').click();
      const c=document.createElement('canvas').getContext('2d');
      const frames=scene(options).frames,k=360/H,result={};
      c.setTransform(k,0,0,-k,0,0);
@@ -151,7 +182,7 @@ try {
        for(const name of [...Object.keys(moves),'sequence']){
          const n=name==='sequence'?frames.length:timing(name,3).frames;
          for(const coat of [true,false])for(let i=0;i<n;i++){
-           const pose=project(name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,false));
+           const pose=partsPose(name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,false));
            const exchange=name==='draw'&&i===21||name==='stow'&&i===35;
            if(pose.q.inHand&&!(weapon==='stick'&&exchange))continue;
            if(name==='climb')pose.q.ladder=true;
@@ -315,8 +346,9 @@ try {
      save('sheets/guide-'+n+'.png',data);
    }
  } else if(process.argv.includes('audit')){
+   await page.evaluate(()=>document.querySelector('[data-art=parts]').click());
    const {result,picture}=await page.evaluate('('+readFileSync(url('audit.js'),'utf8').trim()+')()');
-   save('sheets/fix4/reassembly.png',picture);
+   save('sheets/fix5/reassembly.png',picture);
    console.log(JSON.stringify(result));
    if(Object.keys(result.gaps).length||result.mesh.errors||result.mesh.coats*2!==result.poses||
       result.ladder.misses||!result.ladder.holds||result.directions>60||result.reversals||

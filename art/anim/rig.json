@@ -138,12 +138,21 @@
         "insideStick": "insideStick",
         "insideHookPalm": "insideHookPalm",
         "insideHook": "insideHook",
+        "half": "half",
+        "insideHalf": "insideHalf",
+        "halfHook": "halfHook",
+        "insideHalfHook": "insideHalfHook",
+        "halfCatchPalm": "halfCatchPalm",
+        "halfCatch": "halfCatch",
+        "insideHalfCatchPalm": "insideHalfCatchPalm",
+        "insideHalfCatch": "insideHalfCatch",
         "belt": "belt",
         "keeperBack": "keeperBack",
         "keeperFront": "keeperFront",
         "club": "club",
         "strap": "strap",
-        "lining": "lining"
+        "lining": "lining",
+        "hipsWide": "hipsWide"
       }
     },
     {
@@ -178,7 +187,7 @@
         "kneeBack": "kneeBack",
         "kneeFront": "kneeFront",
         "shin": "shin",
-        "hips": "hips",
+        "hips": "hipsWide",
         "fist": "fist",
         "stickPalm": "stickPalm",
         "stick": "stick",
@@ -190,12 +199,21 @@
         "insideStick": "insideStick",
         "insideHookPalm": "insideHookPalm",
         "insideHook": "insideHook",
+        "half": "half",
+        "insideHalf": "insideHalf",
+        "halfHook": "halfHook",
+        "insideHalfHook": "insideHalfHook",
+        "halfCatchPalm": "halfCatchPalm",
+        "halfCatch": "halfCatch",
+        "insideHalfCatchPalm": "insideHalfCatchPalm",
+        "insideHalfCatch": "insideHalfCatch",
         "belt": "belt",
         "keeperBack": "keeperBack",
         "keeperFront": "keeperFront",
         "club": "club",
         "strap": "strap",
-        "lining": "lining"
+        "lining": "lining",
+        "hipsWide": "hipsWide"
       }
     },
     {
@@ -230,7 +248,7 @@
         "kneeBack": "kneeBack",
         "kneeFront": "kneeFront",
         "shin": "shin",
-        "hips": "hips",
+        "hips": "hipsWide",
         "fist": "fist",
         "stickPalm": "stickPalm",
         "stick": "stick",
@@ -242,12 +260,21 @@
         "insideStick": "insideStick",
         "insideHookPalm": "insideHookPalm",
         "insideHook": "insideHook",
+        "half": "half",
+        "insideHalf": "insideHalf",
+        "halfHook": "halfHook",
+        "insideHalfHook": "insideHalfHook",
+        "halfCatchPalm": "halfCatchPalm",
+        "halfCatch": "halfCatch",
+        "insideHalfCatchPalm": "insideHalfCatchPalm",
+        "insideHalfCatch": "insideHalfCatch",
         "belt": "belt",
         "keeperBack": "keeperBack",
         "keeperFront": "keeperFront",
         "club": "club",
         "strap": "strap",
-        "lining": "lining"
+        "lining": "lining",
+        "hipsWide": "hipsWide"
       }
     },
     {
@@ -282,7 +309,7 @@
         "kneeBack": "kneeBack",
         "kneeFront": "kneeFront",
         "shin": "shin",
-        "hips": "hips",
+        "hips": "hipsWide",
         "fist": "fist",
         "stickPalm": "stickPalm",
         "stick": "stick",
@@ -294,12 +321,21 @@
         "insideStick": "insideStick",
         "insideHookPalm": "insideHookPalm",
         "insideHook": "insideHook",
+        "half": "half",
+        "insideHalf": "insideHalf",
+        "halfHook": "halfHook",
+        "insideHalfHook": "insideHalfHook",
+        "halfCatchPalm": "halfCatchPalm",
+        "halfCatch": "halfCatch",
+        "insideHalfCatchPalm": "insideHalfCatchPalm",
+        "insideHalfCatch": "insideHalfCatch",
         "belt": "belt",
         "keeperBack": "keeperBack",
         "keeperFront": "keeperFront",
         "club": "club",
         "strap": "strap",
-        "lining": "lining"
+        "lining": "lining",
+        "hipsWide": "hipsWide"
       }
     },
     {
@@ -345,12 +381,21 @@
         "insideStick": "insideStick",
         "insideHookPalm": "insideHookPalm",
         "insideHook": "insideHook",
+        "half": "half",
+        "insideHalf": "insideHalf",
+        "halfHook": "halfHook",
+        "insideHalfHook": "insideHalfHook",
+        "halfCatchPalm": "halfCatchPalm",
+        "halfCatch": "halfCatch",
+        "insideHalfCatchPalm": "insideHalfCatchPalm",
+        "insideHalfCatch": "insideHalfCatch",
         "belt": "belt",
         "keeperBack": "keeperBack",
         "keeperFront": "keeperFront",
         "club": "club",
         "strap": "strap",
-        "lining": "lining"
+        "lining": "lining",
+        "hipsWide": "hipsWide"
       }
     }
   ],
@@ -602,7 +647,73 @@
           57
         ]
       },
-      "parent": "Ankle"
+      "parent": "Ankle",
+      "sole": [
+        [
+          149.5,
+          150
+        ],
+        [
+          165.5,
+          149
+        ],
+        [
+          181.5,
+          148
+        ],
+        [
+          197.5,
+          147
+        ],
+        [
+          214.5,
+          146
+        ],
+        [
+          230.5,
+          145
+        ],
+        [
+          234.5,
+          144
+        ],
+        [
+          237.5,
+          143
+        ],
+        [
+          240.5,
+          142
+        ],
+        [
+          242.5,
+          141
+        ],
+        [
+          245.5,
+          140
+        ],
+        [
+          246.5,
+          139
+        ],
+        [
+          248.5,
+          138
+        ],
+        [
+          249.5,
+          137
+        ],
+        [
+          250.5,
+          135
+        ],
+        [
+          253.5,
+          134
+        ]
+      ]
     },
     "boot0Front": {
       "key": "r_boot0Front",
@@ -2035,25 +2146,25 @@
     },
     "insideOpen": {
       "key": "r_insideOpen",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        146,
-        36,
-        434,
-        677
+        142,
+        39,
+        415,
+        683
       ],
       "px": [
-        289,
-        642
+        274,
+        645
       ],
       "ratio": [
         0.3226,
-        0.7166
+        0.7594
       ],
       "pivots": {
         "root": [
-          123,
-          149
+          107,
+          153
         ]
       },
       "parent": "Wrist",
@@ -2062,25 +2173,25 @@
     },
     "insideFist": {
       "key": "r_insideFist",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        661,
-        36,
-        946,
-        595
+        651,
+        40,
+        948,
+        602
       ],
       "px": [
-        286,
-        560
+        298,
+        563
       ],
       "ratio": [
         0.3226,
-        0.6316
+        0.6094
       ],
       "pivots": {
         "root": [
-          137,
-          174
+          139,
+          175
         ]
       },
       "parent": "Wrist",
@@ -2089,29 +2200,29 @@
     },
     "insideStickPalm": {
       "key": "r_insideStickPalm",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        1177,
-        37,
-        1516,
-        619
+        1192,
+        39,
+        1488,
+        618
       ],
       "px": [
-        340,
-        583
+        297,
+        580
       ],
       "ratio": [
         0.3629,
-        0.6223
+        0.7087
       ],
       "pivots": {
         "root": [
-          139,
+          134,
           160
         ],
         "grip": [
-          173,
-          389
+          151,
+          406
         ]
       },
       "parent": "Wrist",
@@ -2120,29 +2231,29 @@
     },
     "insideStick": {
       "key": "r_insideStick",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        1177,
-        37,
-        1516,
-        619
+        1192,
+        39,
+        1488,
+        618
       ],
       "px": [
-        340,
-        583
+        297,
+        580
       ],
       "ratio": [
         0.3629,
-        0.6223
+        0.7087
       ],
       "pivots": {
         "root": [
-          139,
+          134,
           160
         ],
         "grip": [
-          173,
-          389
+          151,
+          406
         ]
       },
       "parent": "Wrist",
@@ -2151,29 +2262,29 @@
     },
     "insideHookPalm": {
       "key": "r_insideHookPalm",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        1660,
-        125,
-        2061,
-        653
+        1637,
+        115,
+        2074,
+        677
       ],
       "px": [
-        402,
-        529
+        438,
+        563
       ],
       "ratio": [
         0.4536,
-        0.5969
+        0.5831
       ],
       "pivots": {
         "root": [
-          98,
-          410
+          136,
+          436
         ],
         "grip": [
-          209,
-          143
+          263,
+          141
         ]
       },
       "parent": "Wrist",
@@ -2182,29 +2293,269 @@
     },
     "insideHook": {
       "key": "r_insideHook",
-      "source": "f4-palms",
+      "source": "f5-palms",
       "bounds": [
-        1660,
-        125,
-        2061,
-        653
+        1637,
+        115,
+        2074,
+        677
       ],
       "px": [
-        402,
-        529
+        438,
+        563
       ],
       "ratio": [
         0.4536,
-        0.5969
+        0.5831
       ],
       "pivots": {
         "root": [
-          98,
-          410
+          136,
+          436
         ],
         "grip": [
-          209,
+          263,
+          141
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "palm"
+    },
+    "half": {
+      "key": "r_half",
+      "source": "f5-between",
+      "bounds": [
+        83,
+        43,
+        448,
+        636
+      ],
+      "px": [
+        366,
+        594
+      ],
+      "ratio": [
+        0.3629,
+        0.589
+      ],
+      "pivots": {
+        "root": [
+          176,
           143
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.7222222222222222,
+      "surface": "back"
+    },
+    "insideHalf": {
+      "key": "r_insideHalf",
+      "source": "f5-between",
+      "bounds": [
+        620,
+        44,
+        983,
+        626
+      ],
+      "px": [
+        364,
+        583
+      ],
+      "ratio": [
+        0.3629,
+        0.5812
+      ],
+      "pivots": {
+        "root": [
+          175,
+          140
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.7222222222222222,
+      "surface": "palm"
+    },
+    "halfHook": {
+      "key": "r_halfHook",
+      "source": "f5-between",
+      "bounds": [
+        1077,
+        52,
+        1548,
+        675
+      ],
+      "px": [
+        472,
+        624
+      ],
+      "ratio": [
+        0.4536,
+        0.5997
+      ],
+      "pivots": {
+        "root": [
+          132,
+          462
+        ],
+        "grip": [
+          269,
+          179
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "back"
+    },
+    "insideHalfHook": {
+      "key": "r_insideHalfHook",
+      "source": "f5-between",
+      "bounds": [
+        1620,
+        52,
+        2108,
+        675
+      ],
+      "px": [
+        489,
+        624
+      ],
+      "ratio": [
+        0.4536,
+        0.5789
+      ],
+      "pivots": {
+        "root": [
+          137,
+          462
+        ],
+        "grip": [
+          279,
+          179
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "palm"
+    },
+    "halfCatchPalm": {
+      "key": "r_halfCatchPalm",
+      "source": "f5-catch",
+      "bounds": [
+        292,
+        57,
+        919,
+        690
+      ],
+      "px": [
+        628,
+        634
+      ],
+      "ratio": [
+        0.4536,
+        0.458
+      ],
+      "pivots": {
+        "root": [
+          188,
+          469
+        ],
+        "grip": [
+          371,
+          216
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "back"
+    },
+    "halfCatch": {
+      "key": "r_halfCatch",
+      "source": "f5-catch",
+      "bounds": [
+        292,
+        57,
+        919,
+        690
+      ],
+      "px": [
+        628,
+        634
+      ],
+      "ratio": [
+        0.4536,
+        0.458
+      ],
+      "pivots": {
+        "root": [
+          188,
+          469
+        ],
+        "grip": [
+          371,
+          216
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "back"
+    },
+    "insideHalfCatchPalm": {
+      "key": "r_insideHalfCatchPalm",
+      "source": "f5-catch",
+      "bounds": [
+        1235,
+        47,
+        1841,
+        689
+      ],
+      "px": [
+        607,
+        643
+      ],
+      "ratio": [
+        0.4536,
+        0.4805
+      ],
+      "pivots": {
+        "root": [
+          182,
+          476
+        ],
+        "grip": [
+          358,
+          174
+        ]
+      },
+      "parent": "Wrist",
+      "palm": 0.5777777777777777,
+      "surface": "palm"
+    },
+    "insideHalfCatch": {
+      "key": "r_insideHalfCatch",
+      "source": "f5-catch",
+      "bounds": [
+        1235,
+        47,
+        1841,
+        689
+      ],
+      "px": [
+        607,
+        643
+      ],
+      "ratio": [
+        0.4536,
+        0.4805
+      ],
+      "pivots": {
+        "root": [
+          182,
+          476
+        ],
+        "grip": [
+          358,
+          174
         ]
       },
       "parent": "Wrist",
@@ -2343,6 +2694,39 @@
           40
         ]
       }
+    },
+    "hipsWide": {
+      "key": "r_hipsWide",
+      "source": "f2-breeches",
+      "bounds": [
+        132,
+        80,
+        411,
+        348
+      ],
+      "px": [
+        280,
+        269
+      ],
+      "ratio": [
+        0.6956,
+        0.6682
+      ],
+      "pivots": {
+        "root": [
+          140,
+          148
+        ],
+        "left": [
+          59,
+          148
+        ],
+        "right": [
+          221,
+          148
+        ]
+      },
+      "parent": "hip"
     }
   },
   "fit": {
@@ -2482,8 +2866,6 @@
     "hips": {
       "near": 10,
       "far": 10,
-      "left": 10,
-      "right": 10,
       "root": 14
     },
     "coatUpper": {
@@ -2590,6 +2972,29 @@
     },
     "head2": {
       "root": 11
+    },
+    "half": {
+      "root": 10
+    },
+    "insideHalf": {
+      "root": 10
+    },
+    "halfHook": {
+      "root": 10
+    },
+    "insideHalfHook": {
+      "root": 10
+    },
+    "halfCatchPalm": {
+      "root": 10
+    },
+    "insideHalfCatchPalm": {
+      "root": 10
+    },
+    "hipsWide": {
+      "left": 10,
+      "right": 10,
+      "root": 10
     }
   },
   "grips": {
@@ -2666,6 +3071,71 @@
       "bend": 60,
       "sideways": 25,
       "inside": "insideFist"
+    },
+    "half": {
+      "picture": "half",
+      "axis": null,
+      "side": "back",
+      "plane": "sideways",
+      "bend": 60,
+      "sideways": 25,
+      "inside": "insideHalf"
+    },
+    "halfHook": {
+      "picture": "halfHook",
+      "axis": [
+        [
+          0.21,
+          0.287
+        ],
+        [
+          0.77,
+          0.287
+        ]
+      ],
+      "side": "back",
+      "plane": "bend",
+      "bend": 60,
+      "sideways": 25,
+      "inside": "insideHalfHook",
+      "palmAxis": [
+        [
+          0.21,
+          0.287
+        ],
+        [
+          0.77,
+          0.287
+        ]
+      ]
+    },
+    "halfCatch": {
+      "picture": "halfCatch",
+      "axis": [
+        [
+          0.4,
+          0.34
+        ],
+        [
+          0.78,
+          0.34
+        ]
+      ],
+      "side": "back",
+      "plane": "bend",
+      "bend": 60,
+      "sideways": 25,
+      "inside": "insideHalfCatch",
+      "palmAxis": [
+        [
+          0.4,
+          0.27
+        ],
+        [
+          0.78,
+          0.27
+        ]
+      ]
     }
   },
   "swaps": [
@@ -2887,10 +3357,10 @@
       },
       {
         "anchor": [
-          0.66,
+          0.18,
           0.153
         ],
-        "angle": -48,
+        "angle": 48,
         "depth": "behind"
       }
     ],

@@ -535,3 +535,151 @@ The head stays within the angular rule. I marked the full-body turn down for the
 From `art/anim/` run `node drawn.mjs base`, `node tally.mjs fix4 base`, `node drawn.mjs`, `node tally.mjs fix4`, `node inspect.mjs` and `node strips.mjs`. Run `node review.mjs` separately with `carry`, `audit`, `controls`, `whole` and `fix4`. I ran `node measure.mjs --browser` with identical bench and A1 scripts in a scratch directory so the old sheets stay intact. The audit exits with a failure on the mannequin probes. Read the actual per-rule counts even when a script exits successfully. Logs are local under `artifacts/fix4/`.
 
 The implementation diff from the merge is confined to `art/anim/` and this note. The required planner merge also brought ART.C1 documents. No `src/` changes. `npm run docs:check` and staged whitespace and path checks passed.
+
+## ART.A2 FIX-5 · flip and painted joins
+
+**No.** The turn now finishes facing the right way and the hands curl before contact. Look behind still changes face abruptly. The return arc of the running boot, some cuffs and the stick crossing the face still give him away at 3×. These are builder findings for the director to judge.
+
+### Motion rules on the painted result
+
+Each cell reads FIX-4 → FIX-5. P means I judge the rule met, F means a miss and – means the move has no such event. Head means Look behind, Around means Turn around, Seq means Sequence. All frames start at zero.
+
+| Rule | Idle | Walk | Run | Climb | Swing | Flinch | Head | Draw | Stow | Around | Seq |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Weary | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P |
+| 2 Balance | P→P | F→F | F→F | P→P | F→F | F→P | F→F | F→F | F→F | F→P | F→F |
+| 3 Shared turn | – | – | – | – | – | – | P→P | – | – | F→P | F→P |
+| 4 Counterweight | – | – | – | – | P→P | – | – | – | – | – | P→P |
+| 5 Hold and snap | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P |
+| 6 Prop continuity | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P |
+| 7 Loose layers | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P | P→P |
+| 8 Joins | – | – | – | – | – | – | – | – | – | – | F→F |
+| 9 Model | P→P | P→P | P→P | P→P | P→P | P→P | F→F | P→P | P→P | F→P | F→F |
+| 10 Small | P→P | P→P | P→P | P→P | P→P | P→P | F→F | F→F | F→F | P→P | F→F |
+
+The head leads the turn. The face still pops on the drawn look. The ladder entry and exit and the change of hand shape over the hair keep the Sequence from reading cleanly. At 12 px I still need the direction of playback to tell Draw from Stow.
+
+### Drawing rules and planner rules
+
+A cell counts failing frame variants in `763ad40` → FIX-5 for a single test. Each coat state counts separately, as do armed and unarmed versions where available. Sequence has its own state. Counts overlap. [Ranges by move, coat and carry](../../../art/anim/sheets/fix5/ranges.md) give the exact frames. P5 remains withdrawn. The new checks were run against the original FIX-4 bench before changing the drawing.
+
+| Rule | Idle | Walk | Run | Climb | Swing | Flinch | Head | Draw | Stow | Around | Seq | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Frame variants | 960→960 | 384→384 | 176→176 | 360→360 | 312→312 | 384→384 | 576→576 | 108→108 | 120→120 | 160→96 | 3626→3594 | 7166→7070 |
+| 1 Body views | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 1/5 Turn sockets | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 1 Feet | 0→0 | 112→120 | 136→104 | 278→278 | 108→108 | 72→72 | 0→0 | 0→0 | 0→0 | 68→0 | 1312→1260 | 2086→1942 |
+| 1 Push-off | 0→0 | 172→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 348→0 | 520→0 |
+| 2 Size | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 172→232 | 0→0 | 0→0 | 48→24 | 110→128 | 330→384 |
+| 3 Layers | 0→0 | 0→0 | 0→0 | 12→12 | 0→0 | 0→0 | 0→0 | 2→2 | 2→2 | 4→0 | 22→18 | 42→34 |
+| 3 Arm and boots | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 3 Waistcoat | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| Boot overlap¹ | 960→960 | 12→12 | 0→0 | 14→14 | 70→70 | 212→212 | 308→308 | 108→108 | 120→120 | 96→96 | 1306→1306 | 3206→3206 |
+| 4 Insertion | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 4 Cuff | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 5 Joints | 0→0 | 0→16 | 0→0 | 0→0 | 0→0 | 0→0 | 0→4 | 0→0 | 0→0 | 0→6 | 2→36 | 2→62 |
+| 5 Grip and wrap | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 5 Wrist | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 6 Vest under coat | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 10→10 | 0→0 | 0→0 | 2→0 | 6→5 | 18→15 |
+| 7 Carry order | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 7 Back mount | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 7 Handle | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 72→0 | 0→0 | 0→0 | 10→0 | 82→0 | 164→0 |
+| 7 Weight | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 8 Integrity | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→116 | 0→0 | 0→0 | 0→36 | 0→76 | 0→228 |
+| 8 Hair | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 8 Boot | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 8 Seat | 302→0 | 157→0 | 88→0 | 180→0 | 159→0 | 146→0 | 351→0 | 46→0 | 52→0 | 94→0 | 1496→0 | 3071→0 |
+| 8 Shin | 12→0 | 144→0 | 84→0 | 146→0 | 38→0 | 204→0 | 48→0 | 22→0 | 24→0 | 76→0 | 1018→0 | 1816→0 |
+| 8 Fringe | 370→0 | 192→0 | 88→0 | 110→0 | 0→0 | 192→0 | 360→0 | 42→0 | 48→0 | 126→0 | 2322→0 | 3850→0 |
+| 9 Exported rows² | 480→480 | 192→192 | 88→88 | 360→360 | 312→312 | 192→192 | 288→288 | 108→108 | 120→120 | 80→48 | 3626→3594 | 5846→5782 |
+| 10 Details | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→56 | 0→0 | 0→0 | 0→0 | 0→28 | 0→84 |
+| 11 Collar | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 11 Panels | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 12 Jumps | 2→10 | 24→8 | 90→82 | 48→46 | 22→22 | 16→12 | 32→32 | 34→34 | 30→32 | 56→8 | 436→326 | 790→612 |
+| 12 Bare change | 4→0 | 0→0 | 0→0 | 24→0 | 4→0 | 0→0 | 32→0 | 2→0 | 2→0 | 44→0 | 80→0 | 192→0 |
+| 12 Curl | 0→0 | 0→0 | 0→0 | 159→0 | 0→0 | 0→0 | 0→0 | 2→0 | 2→0 | 0→0 | 266→0 | 429→0 |
+| 12 Arrival | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 12 Turn order | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 2→0 | 2→0 |
+| 13 Palm or back | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| 14 Balance | 0→0 | 55→65 | 20→20 | 0→0 | 12→13 | 23→0 | 2→2 | 5→5 | 6→6 | 39→0 | 247→227 | 409→338 |
+| P1 Garment | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P2 Hollow | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P3 Hue | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P4 Contact | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 |
+| P6 Skin | 960→0 | 384→0 | 176→0 | 360→0 | 312→0 | 384→0 | 432→0 | 108→0 | 120→0 | 140→0 | 3544→0 | 6920→0 |
+| Any rule³ | 960→10 | 384→140 | 176→142 | 360→278 | 312→119 | 384→76 | 576→248 | 108→37 | 120→35 | 160→36 | 3626→1614 | 7166→2735 |
+
+¹ Boot silhouettes can overlap with correct depth. This row records the overlap separately from rule 3.
+
+² Rule 9 counts exported rows with five native crops each. The full-size read was partial. See the exact list below.
+
+³ The union counts each variant once across all failing tests except silhouette overlap. The stricter tests also apply to the old version. The old arrival diagnostic is retained for reference. Curl and the timing of each picture decide the new test.
+
+### Review strips
+
+Open [bench.html](../../../art/anim/bench.html) directly, choose **Parts**, keep physics on, pause and use the arrows. Use Turn to compare the default flip and the retained 40-frame drawing. Each strip has four rows in order, FIX-4 on, FIX-4 off, FIX-5 on, FIX-5 off. Inspect at original resolution.
+
+- [A · Picture changes](../../../art/anim/sheets/fix5/notes/01.webp) covers the lead, mirror, the old F26–27 via Sequence F1679–1680 and Look behind F44–45. Sequence columns compare clock times. The move is shorter now.
+- [B · Closing](../../../art/anim/sheets/fix5/notes/02.webp) shows the last reach, overhang, wrap and reverse release.
+- [C · Skin](../../../art/anim/sheets/fix5/notes/03.webp) shows both palms in shade and the swing counterweight.
+- [D · Cuts](../../../art/anim/sheets/fix5/notes/04.webp) shows the waist, rear shin and fingertips.
+- [E · Feet](../../../art/anim/sheets/fix5/notes/05.webp) shows both pushes, the return arc and the flinch.
+- [F · Shoulder](../../../art/anim/sheets/fix5/notes/06.webp) uses the drawn comparison for the last two columns so that both rows actually show the front mount.
+
+Across the default painted moves, 2,735 of 7,070 variants still trip at least one test. The broader jump count fell from 790 to 612. Walk regressed in balance (55 to 65) and foot direction (112 to 120). Thin joint overlaps increased from 2 to 62, including the near ankle in Walk F68–71 and wrists in Head F79–80 and Around F3–4. The new squeeze accounts for 228 scale flags and 84 belt flags. No blanket exception was added.
+
+### Where to look
+
+- **Turn around.** I prefer 24 frames at 60 fps. F2–5 briefly shows the next head view. The body narrows to 88% at F3–4, mirrors on F4, and recovers width by F9. The remaining time lets the lean, hair, coat and slung stick settle without the extra wait of a 40-frame turn. The mirror remains visible. Look at the cuff and hair on F3–6. The drawn comparison retains its own keys.
+- **Sequence.** Turn starts at F1653 and mirrors at F1657. Check F1676–1677, F1693 and F1700. The bridge now keeps his new direction. The turn and the bridge originally both applied the mirror in my first export. I fixed it and tested the final canvas transform through the last walk. The Sequence lasts 1,797 frames, down from 1,813.
+- **Look behind.** The pose holds, but I still see the substitution at F44–45 and F80–81. A four-frame squeeze (97.2%, 92.5%, 92.5%, 97.2%, taking the narrower value where changes meet) satisfies the new projection check. It does little to soften the nose and hair changing together. Rules 2 and 8 flag the scaling and 10 flags belt displacement during the squeeze. The vest still shows poorly at F44 and F81–84.
+- **Carry.** Confirmed the wrong shoulder by eye at old Turn around F20 and Look behind F64. Only the front attachment moves, from (0.66, 0.153) at −48° to (0.18, 0.153) at +48°. A literal reflection at 0.34 put the knob against his lip. It now clears the chin, though the shaft still passes close behind the jaw.
+- **Idle and Swing.** Check the fingers at Idle F118–122 and F177–181, the opposite palm at Swing F45–53, then F85–89. The waistcoat hides part of the curl at F45–46. The seat edge has rounded away at F34–70. The end of the exposed mauve trim still looks cut short at F53. Watch the support change at F57 and F98–102.
+- **Climb.** Compare F37–41 and Sequence F1426–1431. The fingertips bend over the bar before the grip closes. The palm stays behind it. At 3× the near fingers at F41 have a thin horizontal line beneath them. The jump from reaching to curling at F37–38 still feels fast. The far hand already approaches with bent fingers at Sequence F1395 and F1411. It looks held too long before F1427.
+- **Draw and Stow.** Draw F16–20 and Stow F36–41 show the middle drawing. The closed hand starts at Draw F21 and lasts through Stow F35. The fist still looks more deeply lined than the middle hand, and the wrist and weapon make a conspicuous jump over the hair at both exchanges. The missing face under the forearm is most obvious here. Check the rounded seat at Draw F11–16 with the coat off.
+- **Walk.** F0–24 and F49–66 are the two pushes detected from heel versus toe height. Compare F10, F24, F55 and F66. The raised heel rolls on the opaque sole. The other planted boot stays level. F25 and F67 are abrupt, the ankle overlap is thin at F68–71 and the balance test still flags the passing step.
+- **Run.** F18–21 and F39–42 no longer have the square top of the shin. The boot still tucks sharply against the calf. The 25° travel test misses F1–7, F14–15, F18–21, F23–29, F36–37 and F40–43. The ankle can move backwards relative to the body. I bounded the painting at about 69° either way to keep a forward-facing foot. **Run misses the cone.** Look behind has zero cone misses.
+- **Flinch.** The painted pelvis, chest and arms transfer forward together, by 5 drawing units at F16 and 40 at F55, falling to 34 at F59 and 6 at F65. Neither foot is translated by that correction. Balance misses fall from 23 to zero. The rear shin still meets the boot at a shallow angle on F55, and the return at F60 is quick.
+
+### Rule 9 · extent of the eye check
+
+I reviewed the six strips at reduced size and these detail windows at native 3× with both coat states. Each entry is a detail inside the corresponding crop. **Unread at full size** are every frame and part combination outside this list and the margins outside those windows. I did not read any complete five-column page edge to edge at 3×. The 368 pages cover 5,782 rows or 28,910 part crops. Automated coverage and reduced previews do not fill in those missing eye checks.
+
+| Move and detail | Zero-based frames for both coats |
+|---|---|
+| idle · near hand | 118, 119, 120, 121 |
+| climb · near hand | 37, 38, 40, 41 |
+| turn · head | 32, 44, 45, 64, 81 |
+| draw · near hand | 15, 16, 20, 21 |
+| stow · near hand | 35, 36, 41, 42 |
+| swing · far hand | 45, 46, 48, 53 |
+| swing · hip | 34, 38, 53, 70 |
+| draw · hip | 11, 14, 16 |
+| pivot · head | 1, 2, 3, 4, 5, 6 |
+| run · hip | 18, 21, 31, 39, 42 |
+| run · feet | 18, 21, 39, 42 |
+| flinch · hip | 16, 55, 59, 63 |
+| sequence · head | 1656, 1657, 1676, 1677, 1693, 1700 |
+| walk · near hand | 5, 12, 32, 58 |
+| sequence · far hand | 1395, 1400, 1411, 1426, 1427, 1429, 1430, 1431 |
+| idle · head | 0, 40, 105 |
+| climb · far hand | 17, 18, 63, 84, 161 |
+| flinch · feet | 16, 55, 63 |
+| walk · feet | 10, 24, 55, 66 |
+| pivot · hip | 0, 3, 4, 23 |
+| sequence · hip | 1395, 1430, 1677, 1700 |
+| turn · hip | 32, 45, 81 |
+
+### Evidence and limits
+
+- **Before repairs.** The original HTML came from `git show 763ad40:art/anim/bench.html`. The baseline assertions caught the swaps at Sequence F1430, Draw F21, Stow F36 and Around F14 and F27. Curl failed at those three hand changes and at Climb F18, 41, 48, 63, 68, 84, 97, 116, 123, 139, 144 and 161. The marked hips, both runs of shin frames, open fringe, both pushes and the front shoulder all registered. The tests measure the drawn image, with limitations. For example, the seat test finds exposed nearly straight 32-pixel chords, the shin test finds exposed upper cap pixels and the fringe test samples opaque hand pixels at a common scale. They cannot certify every edge.
+- **Hand timing.** The timeline checks both hands, both boots, vest and head, counts the first frame of a change and requires two frames of each drawing. A half shape or two narrowed frames on each side of a view change must carry the change, with a mirror exempt. The grip test separately checks approach, release, and flat overlap. Stow F36 is the first frame of release. Three frames of bent fingers help on the ladder, though they still look like a held pose up close.
+- **P6.** At 96 px palm breadth the bounds are 12 RGB units for mean skin distance and 0.90–1.10 for the ratio of local line contrast. Open, fist, stick and rung gave 16.71 / 1.147, 9.48 / 1.108, 29.99 / 1.001 and 18.06 / 0.990 in FIX-4. They now give 4.86 / 1.004, 9.40 / 1.007, 7.62 / 1.013 and 5.26 / 0.999. Half, approaching hook and catch give 4.18 / 1.009, 7.86 / 1.004 and 2.94 / 0.992. All seven pairs pass. The open back went from 1,280 flagged colour samples to zero.
+- **Three of six generations.** [Original sheets and prompts](../../../art/anim/source/SOURCES.md) record all three built-in attempts. The first supplied palm faces, the second supplied intermediate hand shapes, and the third put the bent fingers visibly over the bar before contact. All three contributed. Cuts, colour matching, line adjustment and overlap were scripted.
+- **Carry and physics.** Stick, sword, staff, bow and shield each passed 4,280 mount checks. Maximum offset below 0.000018 px, peak deviation 6°, zero depth errors. These are placement and keeper checks. The shoulder check in the table measures the stick. The other weapons retain placeholder pictures. All seven loose parts passed their response checks.
+- **Reassembly failed.** The legacy test searches within 25 px of the mannequin joints. It missed 458 of 108,840 samples in 7,070 poses. First misses were Run F31, Swing F45, Flinch F52, Head F32, Draw F21, Stow F34 and Sequence F275, F452, F592 and F801. Most were turned shin to boot (402). The painted six-pixel socket check in rule 5 is separate. [Neutral reassembly](../../../art/anim/sheets/fix5/reassembly.png) differed by 4,090 / 30,081 silhouette pixels (13.60%, limit 12%), mean RGB error 29.55. The 360 px height range was 271–367 with 2,582 short poses and zero tall ones, including crouches. Head to chest peaked at 45°, no reversed turn, 2,790 held samples. All 508 measured ladder holds passed. The 3,535 coats and returns had zero mapping errors over 5,876,898 rows and 2,063,045,936 texels.
+- **Standing solver.** The original motion suite uses the retained 40-frame turn. At 240 samples/s it passed 176,232 joint limits with zero failures and zero planted slide. Clothing changed none of 58,744 points over 2,098 paired frames. Weapon checks numbered 18,616 (6,163 held and 12,453 slung). The 306 joins covered 5,454 samples with peak speed ratio 1.445629. There were 100 interrupts and ten flinches at one-frame latency. Separately, 672 painted facing checks passed over the 24-frame flip and the Sequence through the end of the walk, both directions and both coats. The drawn switch restored 40 frames.
+- **Offline Chrome.** The original 28 pairs passed. The expanded bench passed 2,992 pairs, 748 art changes, 1,452 focus combinations, 1,320 menu combinations and 352 whole-camera cases. Six groups also ran 220 seeded presses and 22 arrows each, with no console warnings, errors or external requests. The matrix exercised the controls before final fabric and sole registration. I repeated the facing, previews and pixel checks on the affected renders. [12 px](../../../art/anim/sheets/fix5/all-12-on.png) and [60 px](../../../art/anim/sheets/fix5/all-60-off.png) previews cover 88 keys. Idle changes 20 / 40 pixels with the coat and 15 / 32 without.
+- **Reproduction.** From `art/anim/`, run `node drawn.mjs base`, `node tally.mjs fix5 base`, `node drawn.mjs`, `node tally.mjs fix5`, `node inspect.mjs` and `node strips.mjs`. Run `node review.mjs` separately with `fix5`, `flip`, `carry`, `controls`, `whole` and `audit`. The audit returns a failure for the misses above. I used an isolated copy of the bench and the A1 scripts for `node measure.mjs --browser` to protect earlier sheets. Local logs are in `artifacts/fix5/`.
+
+`npm run docs:check` passed. The implementation after the required planner merge changes only `art/anim/` and this note. The merge also carried planner documents for ART.C1. No changes to `src/`.

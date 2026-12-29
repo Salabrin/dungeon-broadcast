@@ -5,11 +5,11 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const dir=resolve('../../artifacts/fix4');
+const dir=resolve('../../artifacts/fix5');
 mkdirSync(dir,{recursive:true});
 const base=process.argv.includes('base'),free=process.argv.includes('free');
 const path=base?dir+'/base.html':'bench.html';
-if(base)writeFileSync(path,execFileSync('git',['show','1fe02e5:art/anim/bench.html'],{maxBuffer:16e6}));
+if(base)writeFileSync(path,execFileSync('git',['show','763ad40:art/anim/bench.html'],{maxBuffer:16e6}));
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await puppeteer.launch({protocolTimeout:1200000,args:['--disable-accelerated-2d-canvas'],
  executablePath:process.env.CHROME??(existsSync(chrome)?chrome:'/usr/bin/google-chrome')});
@@ -79,7 +79,7 @@ try{
     const n=partsList.length+1;
     const width=Math.hypot(m.a,m.b)*w,height=Math.hypot(m.c,m.d)*h;
     const a={id,key,meta,n,l,t,r,b,width,height,pos,clipping,
-      sx:width/img.width,sy:height/img.height,count:0,
+      compression:Math.hypot(m.a,m.c)/Math.hypot(m.b,m.d),sx:width/img.width,sy:height/img.height,count:0,
       has:(u,v)=>u>=l&&u<r&&v>=t&&v<b&&bytes[4*((v-t)*(r-l)+u-l)+3]>=128,
       uv:(u,v)=>[(inv.a*u+inv.c*v+inv.e-x)/w,(inv.b*u+inv.d*v+inv.f-y)/h]};
     if(/^(far|near)(upper|lower|thigh|shin|boot)/.test(id)&&tiles[key]&&img!==tiles[key]){
@@ -127,8 +127,64 @@ try{
     }
     dirty[d.key]=samples.some(Boolean);
   }
+  // Compare decoded, unshaded hand faces at a common palm breadth.
+  // Line contrast is the mean absolute local high-pass response in the skin.
+  function skin(id){
+    const d=paper.attachments[id],img=tiles[d.key],el=document.createElement('canvas');
+    const w=el.width=Math.round(96/d.palm),h=el.height=Math.round(w*img.height/img.width);
+    const g=el.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+    const bytes=g.getImageData(0,0,w,h).data;
+    let rgb=[0,0,0],n=0,ink=0,m=0,fringe=0;
+    for(let i=0;i<bytes.length;i+=4){
+      const r=bytes[i],green=bytes[i+1],b=bytes[i+2];
+      if(bytes[i+3]<160)continue;
+      if(b>green+9&&r>green+12)fringe++;
+      if(r<80||r-b<23)continue;
+      for(let j=0;j<3;j++)rgb[j]+=bytes[i+j];
+      n++;
+      if([i-8,i+8,i-8*w,i+8*w].every(p=>bytes[p+3]>200)){
+        ink+=Math.abs(green-(bytes[i-7]+bytes[i+9]+bytes[i-8*w+1]+bytes[i+8*w+1])/4);m++;
+      }
+    }
+    return {rgb:rgb.map(v=>v/n),ink:ink/m,fringe};
+  }
+  const skins={},mismatch=new Set(),purple=new Set();
+  for(const [id,d] of Object.entries(paper.attachments))if(d.surface&&d.palm){
+    const info=skins[id]=skin(id);
+    if(info.fringe)purple.add(d.key);
+    if(d.surface!=='palm'||id.endsWith('Palm'))continue;
+    const peer=id.slice(6).toLowerCase(),back=peer==='open'?'open0':peer==='halfhook'?'halfHook':peer==='halfcatch'?'halfCatch':peer;
+    if(!paper.attachments[back])throw Error('no matching hand '+id);
+    const ref=skin(back);
+    info.delta=Math.hypot(...ref.rgb.map((v,i)=>v-info.rgb[i]));
+    info.lines=info.ink/ref.ink;
+    if(info.delta>12||info.lines<.9||info.lines>1.1)mismatch.add(d.key);
+  }
+  // Examine the cut edge at atlas resolution, then intersect the suspect
+  // boundary with the visible owner mask instead of counting hidden seams.
+  function contour(id){
+    const {key,px:[w,h]}=paper.attachments[id],el=document.createElement('canvas');
+    el.width=w;el.height=h;
+    const g=el.getContext('2d');g.drawImage(tiles[key],0,0);
+    const alpha=g.getImageData(0,0,w,h).data;
+    const rows=[];
+    for(let x=0;x<w;x++){
+      let y=h-1;
+      while(y>=0&&alpha[(y*w+x)*4+3]<128)y--;
+      rows.push(y);
+    }
+    return {w,h,rows};
+  }
+  const seats={};
+  for(const key of ['hips','hipsWide'])if(paper.attachments[key]){
+    const seat=seats[paper.attachments[key].key]=contour(key);
+    seat.flat=seat.rows.map((v,x,a)=>x>=16&&x<a.length-16&&v>0&&
+    Math.abs(a[x+16]+a[x-16]-2*v)<=1&&Math.abs(a[x+16]-a[x-16])<15);
+  }
+  if(only==='skin')return {skins,summary:{}};
+  document.querySelector('[data-art=parts]').click();
   const frames=scene(options).frames;
-  const keys=['grip','wrist','depth','stack','collar','panel','10','12','weight','1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','13','copy','heel','cuff','arrival','sockets','steps','seam','feet','14','carry'];
+  const keys=['grip','wrist','depth','stack','collar','panel','10','12','weight','1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','13','copy','heel','cuff','arrival','sockets','steps','seam','feet','14','carry','swap','curl','P6','seat','stub','purple','push','shoulder'];
   options.art='parts';options.physics=true;
   const dynamics=['holder','stick','back','front','hem','hair','lock'];
   function weight(name,n){
@@ -158,14 +214,15 @@ try{
     if(only&&name!==only)continue;
     const n=name==='sequence'?frames.length:timing(name,3).frames;
     const variants=['idle','walk','run','turn','pivot','flinch'].includes(name)?[false,true]:[false];
-    const out=file[name]={frames:n,mount:0,sway:0,limits,side:0,detail:{},weight:weight(name,n),all:{},checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
+    const out=file[name]={frames:n,skins,mount:0,sway:0,limits,side:0,detail:{},weight:weight(name,n),all:{},checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
     for(const armed of variants)for(const coat of [true,false]){
+      const timeline=[];
       let lastFeet={},stage=null,since=0,lastDepth=null;
       let last={},prev={},prevSize={},prevPins={};
       for(let f=0;f<n;f++){
         const raw=name==='sequence'?onPath(frames,f,coat):dressed(name,f,3,true,coat,armed);
         if(name==='climb')raw.q.ladder=true;
-        const pose=project(raw),{p,q,view}=pose;
+        const pose=typeof partsPose==='function'?partsPose(raw,options):project(raw),{p,q,view}=pose;
         out.checks++;owners.fill(0);partsList=[];byId={};
         currentView=paintedViews(pose).torso;parts(c,pose,false,false,trace);
         const a=byId, rear=view.panel<0?'near':'far';
@@ -406,6 +463,21 @@ try{
           const [x,y]=p[s+'Grip'];
           return Math.abs(x-(q.railX??rig.rail))<.01&&Math.abs((y+pose.lift)/rung-Math.round((y+pose.lift)/rung))<.001;
         };
+        const entry={mirror:(q.facing||1)*(pose.mirrored?-1:1)};
+        for(const id of ['head','vest','nearboot','farboot','nearhand','farhand']){
+          const z=a[id],form=z.meta.form;
+          entry[id]={key:z.key,half:/^half/.test(form),closed:['hook','stick'].includes(form),
+            scale:z.compression};
+          if(mismatch.has(z.key))fail('P6',z.key);
+          if(purple.has(z.key))fail('purple',z.key);
+        }
+        timeline.push(entry);
+        const seat=seats[a.hips.key];
+        if(anyPixel(a.hips,(u,v)=>{
+          if(owners[v*W+u]!==a.hips.n)return false;
+          const [x,y]=a.hips.uv(u,v),col=Math.floor(x*seat.w);
+          return seat.flat[col]&&seat.rows[col]-y*seat.h<7;
+        }))fail('seat','flat edge');
         const faceView=paper.views[direction],away=faceView.rear;
         const ladder=q.ladder||q.railX!=null&&q.join;
         for(const s of sides){
@@ -428,11 +500,13 @@ try{
             const bar=a[s+'bar'];
             const over=a[s+'rail'];
             const behind=over&&over.n>hand.n&&!anyPixel(hand,(u,v)=>Math.abs(u+.5-rail)<36*k&&mod(v+.5-Y-k*pose.lift,pitch)<9*k&&!over.has(u,v));
-            if(hit&&!behind&&(!bar||form!=='hook'||!(a[s+'palm']?.n<bar.n&&bar.n<hand.n)))fail('arrival',s+' rung');
+            if(hit&&form==='open')fail('curl',s+' flat across rung');
+            if(hit&&!behind&&(!bar||!['halfCatch','hook'].includes(form)||!(a[s+'palm']?.n<bar.n&&bar.n<hand.n)))fail('arrival',s+' rung');
             if(form==='hook'&&!bar&&!hooked)fail('arrival',s+' air');
           }
           if(s==='near'&&['draw','stow'].includes(q.name)){
             const stick=a.club;
+            if(form==='open'&&anyPixel(hand,(u,v)=>stick.has(u,v)&&stick.uv(u,v)[1]>.8))fail('curl','flat across stick');
             if(anyPixel(hand,(u,v)=>stick.has(u,v)&&stick.uv(u,v)[1]>.8)&&hand.n>stick.n&&
               !(form==='stick'&&a.nearpalm?.n<stick.n))fail('arrival','handle');
           }
@@ -443,14 +517,22 @@ try{
           const boot=a[s+'bootBack'],lip=a[s+'bootFront'],shin=a[s+'shin'];
           if(gap(pin(boot),pin(lip))>.01||difference(axis(boot),axis(lip))>.01)fail('heel',s+' offset');
           if(dirty[boot.key])fail('heel',s+' extra shin');
+          if(anyPixel(shin,(u,v)=>{
+            if(owners[v*W+u]!==shin.n)return false;
+            const uv=shin.uv(u,v),knee=pin(a[s+'thigh'],'end');
+            return uv[1]<.08||uv[1]<.18&&v<knee[1]-6;
+          }))fail('stub',s);
           const ankle=pin(shin,'end');
           shoePts[s]=ankle;
           const prevFoot=lastFeet[s],dx=prevFoot?ankle[0]-prevFoot[0]:0,dy=prevFoot?ankle[1]-prevFoot[1]:0;
           const low=Math.min(...['Heel','Toe','Ball'].map(id=>p[s+id][1]))+level(q);
           const planted=low<1&&!ladder;
           const toe=degrees(boot.pos(.2,.83),boot.pos(.8,.83));
+          if(name==='run'&&coat&&!armed&&!planted)(out.arc??=[]).push([s,f,dx,dy,toe,Math.atan2(dy,dx)/rad].map(v=>typeof v==='number'?Math.round(v*10)/10:v));
           const orient=boot.key.match(/boot(\d)/)?.[1];
-          if(planted&&Math.min(difference(toe,0),difference(toe,180))>3)fail('feet',s+' floor');
+          const push=q.name==='walk'&&planted&&p[s+'Heel'][1]>p[s+'Toe'][1]+6;
+          if(push&&toe<4)fail('push',s);
+          if(planted&&!push&&Math.min(difference(toe,0),difference(toe,180))>3)fail('feet',s+' floor');
           if(!planted&&Math.hypot(dx,dy)>.5&&difference(toe,Math.atan2(dy,dx)/rad)>25)fail('feet',s+' travel');
           if(Math.abs(Number(orient)-Math.min(2,Math.round(Math.acos(Math.abs(view.soles[+ (s==='far')].x))/rad/45)))>0)
             fail('feet',s+' view');
@@ -468,7 +550,7 @@ try{
           const socket=[[.56,.67],[.49,.694],[.50,.699]][Math.min(facing,4-facing)];
           if(gap(head.pos(...socket),pin(a.neck,'end'))>2)fail('sockets','nape');
         }
-        if(q.name==='pivot'||q.name==='turn'){
+        if((q.name==='pivot'&&!q.quick)||q.name==='turn'){
           const turned=direction!==stage;
           if(turned&&stage!=null&&(Math.abs(direction-stage)>1||f-since<3))fail('steps','view');
           if(turned){stage=direction;since=f}
@@ -494,14 +576,17 @@ try{
           const centre=sum/mass,ground=feet.filter(z=>z.planted);
           const l=Math.min(...ground.map(z=>z.l)),r=Math.max(...ground.map(z=>z.r));
           const catchStep=feet.some(z=>!z.planted&&((centre<l&&z.dx<-.05)||(centre>r&&z.dx>.05)));
+          if(name==='flinch'&&f>=12&&f<=66)(out.support??=[]).push([f,+coat,+armed,centre-l,r-centre]);
           if(!(centre>=l&&centre<=r||catchStep))fail('14',centre<l?'back':'forward');
         }
         for(const z of [a.hair,a.lock])if(z&&dirty[z.key])fail('copy',z.id);
         if(!q.inHand){
-          const mount=[[.114,.217],[.12,.192],[.66,.153]][ix];
+          const mount=[[.114,.217],[.12,.192],base?[.66,.153]:[.18,.153]][ix];
           const spec=paper.carry?.weapons.stick;
           const club=a.club,mark=club.pos(...(spec?.carry??[.5,.61]));
-          const want=chest.pos(...mount),rest=axis(chest)+180-sgn*[-12,-18,-48][ix];
+          const want=chest.pos(...mount),rest=axis(chest)+180-sgn*[-12,-18,base?-48:48][ix];
+          const grip=club.pos(...spec.grip),drawing=pin(a.nearupper),other=pin(a.farupper);
+          if(grip[1]>drawing[1]||ix===2&&Math.abs(grip[0]-drawing[0])>Math.abs(grip[0]-other[0]))fail('shoulder','grip');
           const off=gap(mark,want),err=difference(axis(club),rest);
           out.mount=Math.max(out.mount,off);out.sway=Math.max(out.sway,err);
           if(off>2)fail('carry','point');
@@ -561,12 +646,41 @@ try{
         prev=Object.fromEntries(Object.values(a).map(z=>[z.id,z.n]));prevSize=sizes;prevPins=pins;
         for(const rule of fails)out.bad[rule].push([f,+coat,+armed]);
       }
+      const mark=(rule,f,why)=>{
+        if(!out.bad[rule].some(([i,c,h])=>i===f&&c===+coat&&h===+armed)){
+          out.bad[rule].push([f,+coat,+armed]);
+          (out.detail[rule+' '+why]??=[]).push([f,+coat,+armed]);
+          out.why[rule+' '+why]=(out.why[rule+' '+why]||0)+1;
+        }
+      };
+      // Score whole runs, including the release side of a grip.
+      for(const id of ['head','vest','nearboot','farboot','nearhand','farhand']){
+        const at=i=>timeline[i]?.[id];
+        for(let i=1;i<n;i++){
+          const a=at(i-1),b=at(i);
+          if(a.key===b.key)continue;
+          let l=i-1,r=i;
+          while(at(l-1)?.key===a.key)l--;
+          while(at(r+1)?.key===b.key)r++;
+          const narrowed=[i-2,i-1,i,i+1].every(j=>at(j)?.scale<.99);
+          const mirror=timeline[i].mirror!==timeline[i-1].mirror;
+          const tween=a.half||b.half;
+          if(!mirror&&(!tween&&!narrowed||i-l<2||r-i<1))mark('swap',i,id);
+          if(!id.endsWith('hand'))continue;
+          if(b.closed&&!a.closed&&(!a.half||i-l<2))mark('curl',i,id+' close');
+          if(a.closed&&!b.closed&&(!b.half||r-i<1))mark('curl',i,id+' release');
+        }
+      }
     }
   }
   return file;
  },{base,free,only:process.argv.slice(2).find(v=>!['base','free'].includes(v))});
  if(issues.length)throw Error(issues.join(' '));
+ if(process.argv.includes('skin')){
+   console.log(JSON.stringify(report.skins));
+ }else{
  const label=base?'baseline':free?'free':'after';
  writeFileSync(dir+'/'+label+(Object.keys(report).length===1?'-'+Object.keys(report)[0]:'')+'.json',JSON.stringify(report));
  for(const [name,r] of Object.entries(report))console.log(name,r.side,r.checks,Object.values(r.bad).map(a=>a.length).join(' '),r.minFace.toFixed(3),r.maxHue.toFixed(2));
+ }
 }finally{await browser.close()}

@@ -77,9 +77,29 @@ async function add(name,tile,size,pin,parent,extra={}){
        }
      }
  }
+ // Match the local ink contrast of the approved backs in the same palette.
+ // Sample across a fixed fraction of a palm. The wrist and fingers of a
+ // split hand use exactly the same source samples before separation.
+ const strength=({insideOpen:.41,insideFist:.29,insideStick:.30,insideHook:.13,insideHalfHook:.23})[name.replace(/Palm$/,'')];
+ if(strength){
+   const base=tile.backing||tile.raw,r=Math.round(w*extra.palm*.024);
+   for(let y=r;y<h-r;y++)for(let x=r;x<w-r;x++){
+     const i=(y*w+x)*4;if(!raw[i+3])continue;
+     const around=[i-4*r,i+4*r,i-4*w*r,i+4*w*r].filter(j=>base[j+3]>220);
+     if(!around.length)continue;
+     const detail=(base[i+1]-around.reduce((v,j)=>v+base[j+1],0)/around.length)*strength;
+     const offset=name==='insideHalfHook'?[14,10,5]:[0,0,0];
+     for(let ch=0;ch<3;ch++)raw[i+ch]=Math.max(0,Math.min(255,Math.round(raw[i+ch]+detail+offset[ch])));
+   }
+ }
+ // Remove chroma-key spill from the skin, retaining the warm ink contour.
+ if(extra.palm)for(let i=0;i<raw.length;i+=4)if(raw[i+2]>raw[i+1]){
+   raw[i+2]=Math.round(raw[i+1]*.84);
+   raw[i]=Math.max(raw[i],Math.min(255,raw[i+1]*1.32));
+ }
  out[name]={key,source:sheet,bounds,px:[w,h],ratio,pivots,parent,...extra};
  pictures[key]=(await sharp(raw,{raw:{width:w,height:h,channels:4}})
-   .webp({quality:96,alphaQuality:100}).toBuffer()).toString('base64');
+   .webp({quality:96,alphaQuality:100,lossless:!!extra.palm}).toBuffer()).toString('base64');
 }
 async function split(name,tile,size,pins,parent,line,frontTop=false){
  await add(name+'Back',tile,size,pins,parent);
@@ -120,6 +140,17 @@ async function build(){
      i===1?!(x>.16&&x<.328&&y<.167):!(x>.61&&x<.83&&y<.127));
    const ankle=[[.265,.31],[.25,.30],[.53,.31]][i];
    await split('boot'+i,boot,[0,49],{root:ankle},'Ankle',x=>.22+.10*Math.cos((x-ankle[0])*10));
+   // Keep a support profile for toe rolls. The transparent corner of
+   // the rectangular tile is several pixels below the leather.
+   if(!i){
+     const sole=[];
+     for(let x=0;x<boot.w;x++){
+       let y=boot.h-1;
+       while(y>=0&&boot.raw[4*(y*boot.w+x)+3]<150)y--;
+       if(y>=0)sole.push([x+.5,y+1]);
+     }
+     out.boot0Back.sole=sole.filter(([x,y],j)=>!sole.slice(j+1).some(p=>p[1]>=y));
+   }
    const open=await cut(sheet,[110,306,200,453],hand,true);
    await add('open'+i,open,[i===2?26:32],{root:[[.46,.13],[.31,.14],[.65,.14]][i]},'Wrist',{palm:i===2?1:.8125});
    const shell=await cut('f2-shell',[i*591,0,(i+1)*591,887]);
@@ -196,9 +227,12 @@ async function build(){
    const sample=cap-1-(y-cap)%32;
    sock.raw.copy(sock.raw,y*stride,sample*stride,(sample+1)*stride);
  }
- await add('shin',mask(sock,(x,y)=>y<.82||Math.hypot((x-.5)/.37,Math.max(0,y-.87)/.069)<1),[0,138],{root:[.5,.122],end:[.5,.874]},'Knee');
+ await add('shin',mask(sock,(x,y)=>Math.hypot((x-.5)/.44,Math.max(0,.123-y)/.083)<1&&(y<.82||Math.hypot((x-.5)/.37,Math.max(0,y-.87)/.069)<1)),[0,138],{root:[.5,.122],end:[.5,.874]},'Knee');
+ // Side sockets that no longer belong to the turn must not grow lobes
+ // outside the seat. Both active leg roots have rounded fabric behind them.
+ data.allowance.hips={near:10,far:10,root:14};
  const seat=await cut('f2-breeches',[40,77,502,349]);
- await add('hips',mask(seat,(x,y)=>(y>.55||Math.hypot((x-.5)/.327,(y-.55)/.178)<1)&&(y<.56||y<.72+.14*x&&x>.07+(y-.56)*.21&&x<.93)),[69],{root:[.5,.55],near:[.67,.54],far:[.33,.54]},'hip');
+ await add('hips',mask(seat,(x,y)=>Math.hypot((x-.526)/.292,(y-.548)/.235)<1),[69],{root:[.5,.55],near:[.67,.54],far:[.33,.54]},'hip');
  const fist=await cut('f2-poses',[543,0,1086,724]);
  await add('fist',fist,[32],{root:[.47,.32],grip:[.5,.65]},'Wrist',{palm:26/32});
  for(const [kind,box,width,root,grip] of [
@@ -213,21 +247,43 @@ async function build(){
    await add(kind,mask(tile,(x,y)=>fingers(x,y)),[width],anchors,'Wrist',measure);
  }
  // Paired faces, registered on the wrist and finger crease, not a mirror.
- const palmSheet='f4-palms';
+ const palmSheet='f5-palms';
  for(const [label,column,width,root,grip] of [
-   ['insideOpen',0,32,[.425,.232]],
-   ['insideFist',1,32,[.48,.31]],
-   ['insideStick',2,36,[.41,.275],[.51,.667]],
-   ['insideHook',3,45,[.245,.775],[.52,.27]]
+   ['insideOpen',0,32,[.39,.237]],
+   ['insideFist',1,32,[.465,.31]],
+   ['insideStick',2,36,[.45,.275],[.51,.70]],
+   ['insideHook',3,45,[.31,.775],[.60,.25]]
  ]){
    const tile=await cut(palmSheet,[column*543,0,(column+1)*543,724]);
    const pins=grip?{root,grip}:{root},info={palm:26/width,surface:'palm'};
    if(grip){
      const hook=column===3;
-     await add(label+'Palm',mask(tile,(x,y)=>hook?y>.16:y<.83),[width],pins,'Wrist',info);
-     await add(label,mask(tile,(x,y)=>hook?y<.38:y>.47),[width],pins,'Wrist',info);
+     await add(label+'Palm',{...mask(tile,(x,y)=>hook?y>.16:y<.83),backing:tile.raw},[width],pins,'Wrist',info);
+     await add(label,{...mask(tile,(x,y)=>hook?y<.38:y>.47),backing:tile.raw},[width],pins,'Wrist',info);
    }else await add(label,tile,[width],pins,'Wrist',info);
  }
+ for(const [i,id] of ['half','insideHalf','halfHook','insideHalfHook'].entries()){
+   const edge=[0,540,1040,1590,2172];
+   const tile=await cut('f5-between',[edge[i],0,edge[i+1],724]);
+   const w=i<2?36:45;
+   const pins=i<2?{root:[.48,.24]}:{root:[.28,.74],grip:[.57,.287]};
+   const info={palm:26/w,surface:i%2?'palm':'back'};
+   data.allowance[id]={root:10};
+   await add(id,tile,[w],pins,'Wrist',info);
+ }
+ for(const [i,id] of ['halfCatch','insideHalfCatch'].entries()){
+   const tile=await cut('f5-catch',[1086*i,0,1086*(i+1),724]);
+   const pins={root:[.30,.74],grip:[.59,i?.27:.34]};
+   const info={palm:26/45,surface:i?'palm':'back'};
+   data.allowance[id+'Palm']={root:10};
+   await add(id+'Palm',tile,[45],pins,'Wrist',info);
+   await add(id,mask(tile,(x,y)=>i?y<.30:y<.48&&x>.46),[45],pins,'Wrist',info);
+ }
+ data.grips.halfCatch={...data.grips.hook,picture:'halfCatch',inside:'insideHalfCatch',
+   axis:[[.4,.34],[.78,.34]],palmAxis:[[.4,.27],[.78,.27]]};
+ data.grips.half={...data.grips.open,picture:'half',inside:'insideHalf'};
+ data.grips.halfHook={...data.grips.hook,picture:'halfHook',inside:'insideHalfHook',
+   axis:[[.21,.287],[.77,.287]],palmAxis:[[.21,.287],[.77,.287]]};
  for(const key of ['open0','open1','open2','fist','stick','stickPalm','hook','hookPalm'])out[key].surface='back';
  await add('belt',await cut('f3-sling',[0,0,590,887]),[0,132],{root:[.23,.05],end:[.9,.94]},'vest');
  // A short stitched tab cut from the strap, on the same chest register.
@@ -239,6 +295,13 @@ async function build(){
    const w=info.width,h=info.height;
    out[key]={key,px:[w,h],ratio:[width/data.headHeight,width*h/w/data.headHeight],parent,pivots:{root:at({w,h},...root)}};
  }
+ // The turned sockets are farther apart. Keep the same breeches and
+ // root but include the hidden fabric under both outside thigh roots.
+ data.allowance.hipsWide={left:10,right:10,root:10};
+ await add('hipsWide',{...mask(seat,(x,y)=>Math.hypot(x-.5,y-.55)<.16||
+   Math.hypot(x-.5,y-.49)<.18||
+   Math.hypot(Math.abs(x-.5)-.29,y-.55)<.16),backing:seat.raw},
+   [69],{root:[.5,.55],left:[.21,.55],right:[.79,.55]},'hip');
  for(const a of data.views){
    const i=masters.findIndex(b=>b.name===a.master);
    a.pictures={};
@@ -246,6 +309,7 @@ async function build(){
      const simple=key.replace(/\d/g,'');
      if(!/\d/.test(key)||key.includes(i))a.pictures[simple]=key;
    }
+   if(data.turnaround[a.master])a.pictures.hips='hipsWide';
  }
  fs.writeFileSync('rig.json',JSON.stringify(data,null,2)+'\n');
  const tags='<script id="paper" type="application/json">'+JSON.stringify(data)+'</script>\n';

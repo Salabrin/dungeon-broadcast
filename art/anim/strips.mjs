@@ -6,22 +6,16 @@ import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
-const root='sheets/fix4/notes',base='../../artifacts/fix4/base.html';
+const root='sheets/fix5/notes',base='../../artifacts/fix5/base.html';
 mkdirSync(root,{recursive:true});
-if(!readFileSync(base).equals(execFileSync('git',['show','1fe02e5:art/anim/bench.html'],{maxBuffer:16e6})))throw Error('Run drawn.mjs base first');
+if(!readFileSync(base).equals(execFileSync('git',['show','763ad40:art/anim/bench.html'],{maxBuffer:16e6})))throw Error('Run drawn.mjs base first');
 const cases=[
- ['Face crossing','head',584,672,['draw',14,15,28,29],['stow',26,27,42]],
- ['Look behind','whole',790,1250,['turn',32,44,45,64,81,99]],
- ['Grip at the cuff','nearhand',360,432,['swing',0,8,35,46,49,53]],
- ['Counterweight','farhand',470,490,['swing',50,53,56,60,64,76]],
- ['Temple and ear','head',584,516,['swing',37,46,48,49,50,51,52]],
- ['Heel','feet',816,440,['walk',33,37,80,82,85,86]],
- ['Balance','whole',850,1230,['flinch',18,26,29,34,40,56]],
- ['Far palm','farhand',484,450,['sequence',1393,1395,1398,1402,1408,1414]],
- ['First contact','contact',560,530,['sequence',1408,1411,1424,1426,1427,1428,1429,1430]],
- ['Turn around','whole',735,1220,['pivot',14,17,20,21,22,24,25,26,27]],
- ['Vest and seat','hip',476,472,['walk',87],['draw',11,16],['flinch',22,29],['swing',35,38]],
- ['Airborne toe','feet',836,505,['walk',0,6,12,32,82],['pivot',17,24]]
+ ['Picture changes','whole',720,1220,['pivot',2,3,4,5,13,14],['sequence',1657,1676,1677,1679,1680,1700],['turn',44,45]],
+ ['Closing','nearhand',358,360,['sequence',1426,1427,1429,1430],['climb',37,38,40,41],['draw',15,16,20,21],['stow',35,36,41,42]],
+ ['Skin','farhand',370,400,['sequence',1395,1426,1429,1430],['swing',45,47,53],['climb',30,42]],
+ ['Clean cuts','hip',560,620,['draw',11,16],['swing',34,53,70],['run',18,21,39,42],['walk',14]],
+ ['Boots and balance','feet',842,580,['walk',0,13,24,50,60,66],['run',17,35],['turn',99],['flinch',16,55,63]],
+ ['Shoulder','head',724,790,['turn',32,44,45,64,81],['pivot',17,20]]
 ];
 const browser=await puppeteer.launch({protocolTimeout:900000,args:['--disable-accelerated-2d-canvas'],
  executablePath:process.env.CHROME??(existsSync(chrome)?chrome:'/usr/bin/google-chrome')});
@@ -34,7 +28,7 @@ try{
    await page.setOfflineMode(true);
    await page.goto(pathToFileURL(resolve(path)).href);
    await page.evaluate(async()=>{
-     playing=false;await loaded;options.art='parts';
+     playing=false;await loaded;document.querySelector('[data-art=parts]').click();
      const frames=scene(options).frames;camera(frames);
      const source=document.createElement('canvas'),ctx=source.getContext('2d');
      source.width=3000;source.height=2700;
@@ -47,36 +41,44 @@ try{
          centres.hip=meta.pins.hip;
        },neutral,o);
      };
-     window.capture=([label,focus,width,height,...runs],row)=>{
+     window.capture=([label,focus,width,height,...runs],row,coat)=>{
        const cases=runs.flatMap(([name,...frames])=>frames.map(f=>[name,f]));
        const out=document.createElement('canvas');out.width=cases.length*width;out.height=height;
        const g=out.getContext('2d');
+       const compare=label==='Shoulder'&&row===1;
+       if(compare)$('turnFlip').click();
        for(const [i,[name,f]] of cases.entries()){
-         const pose=name==='sequence'?onPath(frames,f,false):dressed(name,f,3,true,false,false);
-         centres={};draw(ctx,3000,2700,1080,pose,{...options,coat:false,focus:'whole',closeup:true});
+         const pose=name==='sequence'?onPath(frames,f,coat):dressed(name,f,3,true,coat,false);
+         if(name==='climb')pose.q.ladder=true;
+         centres={};draw(ctx,3000,2700,1080,pose,{...options,coat,focus:'whole',closeup:true});
          const feet=lerp(centres.nearbootBack,centres.farbootBack,.5);
          const target=focus==='whole'?lerp(centres.head,feet,.485):focus==='feet'?feet:
-           focus==='contact'?centres.farhand:centres[focus];
+           name==='sequence'?centres.farhand:name==='walk'?centres.nearhand:[...centres[focus]];
+         if(focus==='hip'&&name==='run')target[1]+=146;
+         if(focus==='head')target[1]+=130;
          const l=Math.round(target[0]-width/2),t=Math.round(target[1]-height/2);
          if(l<0||t<0||l+width>3000||t+height>2700)throw Error('outside '+label);
          g.drawImage(source,l,t,width,height,i*width,0,width,height);
          g.fillStyle='#223039';g.fillRect(i*width,0,width,34);g.fillRect(i*width,0,2,height);
          g.fillStyle='#a8dcea';g.font='19px monospace';
-         g.fillText('FIX-'+(3+row)+'   '+name+' F'+f,i*width+10,24);
+         g.fillText('FIX-'+(4+row)+(coat?' on  ':' off ')+name+' F'+f,i*width+10,24);
        }
+       if(compare)$('turnFlip').click();
        return out.toDataURL('image/png');
      };
    });
  }
  for(const [i,item] of cases.entries()){
+   if(process.argv.length>2&&!process.argv.includes(String(i+1)))continue;
    const rows=[];
-   for(const [j,page] of pages.entries())rows.push(await page.evaluate((item,j)=>capture(item,j),item,j));
+   for(const [j,page] of pages.entries())for(const coat of [true,false])
+     rows.push(await page.evaluate((...args)=>capture(...args),item,j,coat));
    const data=await pages[1].evaluate(async rows=>{
      const el=document.createElement('canvas');
      for(const [i,src] of rows.entries()){
        const bytes=Uint8Array.from(atob(src.split(',')[1]),v=>v.charCodeAt(0));
        const img=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
-       if(!i){el.width=img.width;el.height=img.height*2}
+       if(!i){el.width=img.width;el.height=img.height*rows.length}
        el.getContext('2d').drawImage(img,0,i*img.height);
      }
      return el.toDataURL('image/webp',.93);

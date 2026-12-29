@@ -1,10 +1,16 @@
 // Frame ranges are separated by coat and carry state. Rebuild after both audits.
 import {readFileSync,writeFileSync} from 'node:fs';
-const current=process.argv.includes('fix4')?4:process.argv.includes('fix3')?3:2;
+const current=process.argv.includes('fix5')?5:process.argv.includes('fix4')?4:process.argv.includes('fix3')?3:2;
 const dir='../../artifacts/fix'+current+'/';
 const read=n=>JSON.parse(readFileSync(dir+n+'.json'));
 const before=read('baseline');
-const marked=current===4?{
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const marked=current===5?{
+  sequence:{swap:[1430],curl:[1430]},draw:{swap:[21],curl:[21],seat:range(11,16),purple:[14]},
+  stow:{swap:[36],curl:[36]},pivot:{swap:[14,27],shoulder:[17,20]},turn:{shoulder:[64]},
+  walk:{push:[15,65]},run:{stub:[...range(18,21),...range(39,42)]},swing:{seat:range(34,70)},
+  climb:{curl:[18,41,48,63,68,84,97,116,123,139,144,161]}
+}:current===4?{
   swing:{13:[53],copy:[49],cuff:[0]},walk:{heel:[82],feet:[12],seam:[87]},
   flinch:{14:[28]},sequence:{13:[1395],arrival:[1411]},
   turn:{sockets:[64],carry:[64]},pivot:{steps:[25],sockets:[17]}
@@ -21,10 +27,15 @@ const marked=current===4?{
 let missed=0;
 for(const [name,tests] of Object.entries(marked))for(const [rule,frames] of Object.entries(tests)){
   const fails=before[name].bad[rule];
-  const [layer,carry]=current===4?[0,0]:current===3&&name==='walk'&&rule==='collar'?[0,1]:[1,0];
+  const [layer,carry]=current>=4?[0,0]:current===3&&name==='walk'&&rule==='collar'?[0,1]:[1,0];
   for(const f of frames)if(!fails.some(([i,coat,armed])=>i===f&&coat===layer&&armed===carry)){
     console.log('inspect baseline',name,rule,f);missed++;
   }
+}
+if(current===5)for(const id of ['insideOpen','insideFist','insideStick','insideHook']){
+ const {delta,lines}=before.idle.skins[id];
+ console.log(id,delta,lines);
+ if(!(delta>12||lines<.9||lines>1.1))missed++;
 }
 if(missed)process.exitCode=1;
 if(process.argv.includes('base'))process.exit();
