@@ -29,7 +29,6 @@ button{font-family:inherit;color:inherit;font-size:13px}
 #portrait{width:100%;display:block}
 #who{grid-area:who;font-size:13px}
 #who strong{color:var(--text);margin-right:4px}
-#power{color:var(--accent)}
 #activity{grid-area:activity;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:32px}
 #doing{text-wrap:balance;font-size:18px;font-weight:600;line-height:1.15}
 #tired,#doing.danger{color:var(--bad)}
@@ -69,8 +68,7 @@ button{font-family:inherit;color:inherit;font-size:13px}
 .window::backdrop{background:#080c10c7}
 .window h2{font-size:21px;margin:0 0 12px}
 .window h3{margin-top:16px}
-#stats{display:grid;grid-template-columns:1fr auto;gap:6px}
-#stats dd,#clock{font-weight:600;text-align:right}
+#clock{font-weight:600;text-align:right}
 #clock{float:right}
 #log{max-height:45dvh;overflow:auto;list-style:none;margin:6px 0;padding:0}
 #log li{padding:4px 0}

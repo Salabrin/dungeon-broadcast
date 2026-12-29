@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The floor on a clock</title>
+<meta name="claude:search" content="An operable mock of a dungeon floor that closes on a clock, over a capture of the real game's whole floor: a time slider, the quiet first three quarters, the warning, the dark closing in from the lift toward the gate, leaving by the gate, and the two endings.">
+<style>
+/* Layout idea: mock controls and one time slider on top, then a game-size stage scaled to fit (a capture of the whole floor as backdrop, the frame's pieces, the proposed clock, alerts, the dark and the end windows above it); notes below. Dark only by choice: it stands in for a game screen. */
+:root{--panel:#191e27;--panel2:#222935;--line:#2d3644;--text:#e9ecf2;--mute:#a9b2c2;--accent:#f0b64a;--info:#62cfc4;--bad:#ff8d7c;--good:#6fcf8a;
+  --display:'Chakra Petch','Trebuchet MS',ui-sans-serif,sans-serif;--body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0d11;color:var(--text);font:14px/1.4 var(--body)}
+button{font:inherit;font-size:13px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1b1608;border-color:var(--accent);font-weight:700}
+#chrome{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#12151b;position:sticky;top:0;z-index:50}
+#chrome h1{font:700 16px var(--display);margin:0}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#time{flex:1 1 320px;display:flex;gap:10px;align-items:center;min-width:280px}
+#time input{flex:1;accent-color:var(--accent)}
+#time output{font:700 15px var(--display);min-width:9ch;font-variant-numeric:tabular-nums}
+#fit{padding:14px 16px 0;display:flex;justify-content:center}
+#scaler{transform-origin:top left}
+#stage{position:relative;width:1440px;height:900px;overflow:hidden;border:1px solid var(--line);background:#262b37;user-select:none}
+#bg{position:absolute;inset:0;background:url(img/floor-bg.png) 0 0/1440px 900px no-repeat}
+#stage.quake #bg,#stage.quake #dark{animation:quake .35s infinite}
+@keyframes quake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+#dark{position:absolute;left:0;top:240px;height:420px;width:0;pointer-events:none;
+  background:linear-gradient(90deg,#04050a 0,#04050a calc(100% - 70px),#04050ad0 calc(100% - 30px),transparent 100%)}
+#dark::after{content:"";position:absolute;right:26px;top:0;bottom:0;width:3px;background:var(--bad);box-shadow:0 0 18px 4px #ff8d7c88;opacity:.8}
+#dark.all{width:100%!important;top:0;height:100%;background:#04050a}
+#dark.all::after{display:none}
+#lost{position:absolute;top:668px;left:24px;font-size:12px;color:var(--bad);display:none;text-shadow:0 1px 4px #000}
+.panel{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px #08090d88}
+#chip{left:12px;top:12px;padding:7px 12px;display:flex;gap:10px;align-items:baseline}
+#chip strong{font:700 16px var(--display)}
+#chip span{color:var(--mute);font-size:13px}
+#clock{font:700 16px var(--display);font-variant-numeric:tabular-nums;display:none;color:var(--accent)}
+#chip.show #clock{display:inline}
+#chip.red{border-color:var(--bad)}#chip.red #clock{color:var(--bad);animation:beat 1s infinite}
+@keyframes beat{50%{opacity:.45}}
+.piece{position:absolute}
+#p-session{left:12px;top:54px}#p-viewers{right:12px;top:12px}#p-side{right:12px;bottom:18px}
+#vup{position:absolute;right:16px;top:50px;font-size:12px;color:var(--good);display:none;text-shadow:0 1px 4px #000}
+#alerts{position:absolute;right:12px;top:74px;width:320px;display:flex;flex-direction:column;gap:6px}
+.alert{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center}
+.alert.bad{border-color:var(--bad);background:#33211f}
+.alert span{flex:1}
+.alert button{padding:3px 8px;font-size:12px}
+#mara{pointer-events:none;z-index:2;position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--accent);border:2px solid #1b1608;box-shadow:0 0 0 3px #f0b64a55;transition:left .1s linear,top .3s}
+#mara::after{content:"Mara";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:11px;background:#000b;padding:1px 6px;border-radius:4px;white-space:nowrap}
+#gate{position:absolute;left:1236px;top:548px;width:86px;height:86px;border:2px dashed var(--accent);border-radius:8px;background:none;padding:0}
+#gate::after{content:"The gate";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:11px;background:#000b;padding:1px 6px;border-radius:4px;white-space:nowrap;color:var(--accent)}
+#pop{left:1090px;top:440px;width:230px;padding:8px;display:none;flex-direction:column;gap:6px;z-index:6}
+#pop.on{display:flex}
+#pop .t{font-size:12px;color:var(--mute)}
+#dim{position:absolute;inset:0;background:#080c10d8;display:none;z-index:10}
+.win{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;background:var(--panel);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 30px #000a;display:none;flex-direction:column}
+.win.on{display:flex}
+.win.dead{border-color:var(--bad)}
+.win header{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.win h2{font:700 21px var(--display);margin:0}
+.win h2 small{font:400 13px var(--body);color:var(--mute);margin-left:8px}
+.win .body{padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.win footer{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.nums div{font-size:12px;color:var(--mute)}
+.nums b{display:block;font:700 24px var(--display);color:var(--text)}
+h3{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.win ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.win li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:13px}
+.win li b{text-align:right;color:var(--good)}.win li b.dn{color:var(--bad)}
+.win p{margin:0;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){#stage.quake #bg,#stage.quake #dark,#chip.red #clock{animation:none}}
+main{max-width:1100px;margin:18px auto 60px;padding:0 16px;display:flex;flex-direction:column;gap:22px}
+main h2{font:700 18px var(--display);margin:0 0 4px}
+main p{margin:0 0 8px;color:var(--mute);max-width:80ch}
+main strong{color:var(--text);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="chrome">
+  <h1>The floor on a clock</h1>
+  <div id="time"><button id="play">Play</button><input id="t" type="range" min="0" max="900" step="1" value="180" aria-label="Time on the floor"><output id="tl"></output></div>
+  <div class="grp"><span class="lbl">Jump to</span>
+    <button data-jump="180">At rest</button><button data-jump="675">The warning</button><button data-jump="780">Closing in</button><button data-jump="840">Last minute</button>
+  </div>
+  <div class="grp"><span class="lbl">The floor closes</span>
+    <button data-close="in" aria-pressed="true">In from the lift</button><button data-close="all">All at once</button>
+  </div>
+  <div class="grp"><span class="lbl">Mara</span>
+    <button data-pace="fast" aria-pressed="true">Reaches the gate</button><button data-pace="slow">Is too slow</button>
+  </div>
+</div>
+<div id="fit"><div id="scaler"><div id="stage">
+  <div id="bg"></div>
+  <div id="dark"></div>
+  <div id="lost">Dark rooms are gone, with anything left in them.</div>
+  <button id="gate" aria-label="The gate"></button>
+  <div id="mara"></div>
+  <div class="panel" id="chip"><strong>Floor 1: The Undercroft</strong><span>0/25 cleared</span><b id="clock"></b></div>
+  <img class="piece" id="p-session" alt="" src="img/session-1440.png">
+  <img class="piece" id="p-viewers" alt="Viewers chip" src="img/viewer-chip-1440.png">
+  <div id="vup">▲ the crowd is growing</div>
+  <div id="alerts"></div>
+  <img class="piece" id="p-side" alt="" src="img/side-1440.png">
+  <div class="panel" id="pop"><div class="t" id="pop-t"></div><button class="primary" id="go">Go down</button><button id="stay">Stay on this floor</button></div>
+  <div id="dim"></div>
+  <section class="win" id="won"><header><h2>Floor 1 cleared <small>The Undercroft</small></h2></header>
+    <div class="body"><div class="nums"><div><b id="w-left"></b>Left on the clock</div><div><b>19 / 25</b>Rooms cleared</div><div><b>4</b>Mara's level</div><div><b>1,240</b>Most viewers</div></div>
+      <div><h3>What the audience came for</h3><ol><li><b>+310</b><span>Won a fight against the odds in the Cells</span></li><li><b id="w-close"></b><span id="w-closet"></span></li><li><b class="dn">−140</b><span>Knocked out in the Store room</span></li></ol></div>
+      <p>Left behind: 2 unopened crates and 3 things in rooms she did not go back for.</p></div>
+    <footer><button data-act="back">Back to the clock</button><button class="primary" data-act="back">Next floor</button></footer></section>
+  <section class="win dead" id="dead"><header><h2>The run ends <small id="d-how"></small></h2></header>
+    <div class="body"><div class="nums"><div><b>1</b>Floors reached</div><div><b>19 / 25</b>Rooms on the last floor</div><div><b>4</b>Mara's level</div><div><b>1,240</b>Most viewers</div></div>
+      <p id="d-why"></p></div>
+    <footer><button data-act="back">Back to the clock</button><button class="primary" data-act="back">New run</button></footer></section>
+</div></div></div>
+
+<main>
+  <section>
+    <h2>How to try it</h2>
+    <p>Drag the time slider or press Play (a 15-minute floor in about 20 seconds). Switch how the floor closes and whether Mara reaches the gate. Press the gate while she stands on it to leave. The backdrop is a capture of a whole floor in today's game; the lift is bottom left and the gate bottom right. Mara is a dot here and moves in a straight line. Every number and line of text is invented for the mock, including the 15 minutes.</p>
+  </section>
+  <section>
+    <h2>What the player sees, by the clock</h2>
+    <div class="scroll"><table><thead><tr><th>When</th><th>Floor chip</th><th>Alerts</th><th>The map</th><th>The audience</th></tr></thead><tbody>
+      <tr><td>First three quarters</td><td>No clock. The time left is in the menu.</td><td>None</td><td>As today</td><td>As today</td></tr>
+      <tr><td>The warning, a quarter left</td><td>The clock appears</td><td>One plain line that fades, naming the time and the way to the gate</td><td>As today</td><td>As today</td></tr>
+      <tr><td>Closing in</td><td>Clock counts</td><td>None new</td><td>With "In from the lift": rooms go dark from the lift side toward the gate, a red edge marks the front. With "All at once": nothing yet.</td><td>Starts to grow</td></tr>
+      <tr><td>Last minute</td><td>Clock turns red and beats</td><td>One red line that stays, with Show me on the gate</td><td>The floor shakes</td><td>Grows faster the closer she cuts it</td></tr>
+      <tr><td>She goes down</td><td colspan="4">The summary, with the time left on the clock as its first number.</td></tr>
+      <tr><td>The dark reaches her, or zero</td><td colspan="4">The run ends: one window, what the run was, New run.</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), stage=$('stage');
+const TOTAL=900, WARN=675, LAST=840, LIFT=127, GATE=1278, FX0=22, FX1=1425;
+const S={close:'in',pace:'fast',t:180,left:false,playing:false,popOpen:false};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function maraX(t){const arrive=S.pace==='fast'?800:1010;return LIFT+(GATE-LIFT)*Math.min(1,t/arrive);}
+function frontX(t){return S.close==='in'&&t>WARN?FX0+(FX1+60-FX0)*((t-WARN)/(TOTAL-WARN)):0;}
+function caughtAt(){ // first second the dark has her
+  for(let t=WARN;t<=TOTAL;t++){if(S.close==='in'&&frontX(t)-40>=maraX(t))return t;}return TOTAL;}
+function draw(){
+  const t=S.t,left=TOTAL-t,mx=maraX(t),atGate=mx>=GATE-1,dead=!S.left&&t>=caughtAt();
+  $('t').value=t;$('tl').textContent=fmt(left)+' left';
+  const fx=frontX(t);$('dark').className=(S.close==='all'&&t>=TOTAL)?'all':'';$('dark').style.width=fx+'px';
+  $('lost').style.display=fx>200&&fx<1300?'block':'none';
+  const m=$('mara');m.style.left=mx+'px';m.style.top=(544+(591-544)*Math.min(1,(mx-LIFT)/(GATE-LIFT)))+'px';
+  $('chip').className='panel'+(t>=WARN?' show':'')+(t>=LAST?' red':'');$('clock').textContent=fmt(left);
+  stage.classList.toggle('quake',t>=LAST&&!dead&&!S.left);
+  $('vup').style.display=t>=780&&!dead&&!S.left?'block':'none';
+  let a='';
+  if(t>=WARN&&t<WARN+45)a+=`<div class="alert"><span>The floor closes in ${fmt(left)}. The gate is to the right.</span></div>`;
+  if(t>=LAST&&!dead&&!S.left)a=`<div class="alert bad"><span>One minute. Get to the gate.</span><button>Show me</button></div>`+a;
+  $('alerts').innerHTML=a;
+  S.popOpen=S.popOpen&&atGate&&!dead&&!S.left;$('pop').classList.toggle('on',S.popOpen);
+  $('pop-t').textContent=`The gate · ${fmt(left)} left on the clock`;
+  const end=dead||S.left;$('dim').style.display=end?'block':'none';
+  $('won').classList.toggle('on',S.left);$('dead').classList.toggle('on',dead);
+  if(S.left){const l=TOTAL-S.leftAt;$('w-left').textContent=fmt(l);const close=l<=60;$('w-close').textContent=close?'+260':'+40';$('w-closet').textContent=close?'Went down with under a minute left':'Went down with time to spare';}
+  if(dead){const c=caughtAt();$('d-how').textContent=c<TOTAL?'The dark caught her':'The clock ran out';$('d-why').textContent=c<TOTAL?`The floor closed over Mara with ${fmt(TOTAL-c)} still on the clock; she was short of the gate.`:'The floor closed with Mara still on it.';if(S.playing)toggle();}
+  for(const b of document.querySelectorAll('#chrome button[data-close],#chrome button[data-pace]')){const k=Object.keys(b.dataset)[0];b.setAttribute('aria-pressed',String(S[k]===b.dataset[k]));}
+}
+let timer;
+function toggle(){S.playing=!S.playing;$('play').textContent=S.playing?'Stop':'Play';clearInterval(timer);if(S.playing)timer=setInterval(()=>{if(S.t>=TOTAL||S.left){toggle();return;}S.t=Math.min(TOTAL,S.t+4);draw();},90);}
+$('play').onclick=()=>{if(S.t>=TOTAL||S.left){S.t=0;S.left=false;}toggle();};
+$('t').oninput=e=>{S.t=+e.target.value;S.left=false;draw();};
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S.t=+b.dataset.jump;S.left=false;draw();});
+document.querySelectorAll('#chrome button[data-close],#chrome button[data-pace]').forEach(b=>b.onclick=()=>{const k=Object.keys(b.dataset)[0];S[k]=b.dataset[k];S.left=false;draw();});
+$('gate').onclick=()=>{if(maraX(S.t)>=GATE-1){S.popOpen=true;draw();}};
+$('stay').onclick=()=>{S.popOpen=false;draw();};
+$('go').onclick=()=>{S.left=true;S.leftAt=S.t;S.popOpen=false;if(S.playing)toggle();draw();};
+document.querySelectorAll('[data-act="back"]').forEach(b=>b.onclick=()=>{S.left=false;S.t=600;draw();});
+function fit(){const w=1442,h=902,k=Math.min(1,(innerWidth-32)/w);$('scaler').style.transform=`scale(${k})`;$('scaler').style.width=w*k+'px';$('scaler').style.height=h*k+'px';}
+addEventListener('resize',fit);fit();draw();
+</script>
+</body>
+</html>

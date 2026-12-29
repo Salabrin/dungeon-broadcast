@@ -12,14 +12,13 @@ type Projection = (room:Room) => {x:number;y:number};
 
 // Only the picture travels. Inventory and the floor already reflect the order.
 function flyToPack(s:GameState,item:Item,source:HTMLButtonElement) {
-  const pack=document.querySelector<HTMLElement>('#openPack')!;
+  const pack=document.querySelector<HTMLElement>('#inventory[open] #packTitle') ?? document.getElementById('openPack')!;
   const a=source.getBoundingClientRect(), b=pack.getBoundingClientRect();
   const flight=document.createElement('span');
   flight.className='pickup-flight'; flight.setAttribute('aria-hidden','true');
   flight.innerHTML=floorIcon(item,s.catalog);
   Object.assign(flight.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
-  // A modal Pack is in the browser's top layer. Its backdrop would cover a body child.
-  (document.querySelector('#inventory[open]') ?? document.body).append(flight);
+  document.body.append(flight);
   const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lift=Math.min(120,Math.hypot(dx,dy)*.25);

@@ -92,7 +92,7 @@ await capture('p08-pack-and-opening',20,legacy,async({open,folder,summary,clock}
   await page.waitForSelector('#inventory[open]');
   await shot('01-open-pack');
   const piece='#items .piece[data-item="'+axe+'"]';
-  await pos(piece);
+  await page.click(piece);
   await page.waitForSelector('#itemCard:not([hidden]) .gain');
   assert.ok(await page.$('#itemCard .loss'));
   await shot('02-two-handed-card');
@@ -181,6 +181,7 @@ await import('./shot-holes.mjs');
 await import('./shot-patrols.mjs');
 await import('./shot-watch.mjs');
 await import('./shot-frame.mjs');
+await import('./shot-mara.mjs');
 await import('./shot-proving.mjs');
 
 // Standalone art study, opt-in only. Does not load a game build.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
 import {tsImport} from 'tsx/esm/api';
 import {capture,frames,pressRoom,approach,boxes,belt,fixedFloor} from './capture.mjs';
-const {createGame,grant,issue,observe,advance,RULES,heroAtk,heroDef,perception}=await tsImport('../src/sim/index.ts',import.meta.url);
+const {createGame,grant,issue,observe,advance,RULES,heroPower,heroAtk,heroDef,perception}=await tsImport('../src/sim/index.ts',import.meta.url);
 
 function storeRoom(){
   const s=fixedFloor(7);
@@ -51,6 +51,9 @@ await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summa
         const modal=document.querySelector('dialog[open]');
         const buttons=(modal??document).querySelectorAll(modal?'button':'.app button:not(.map-crate,.ground-item)');
         return [...buttons].filter(b=>{
+          // On Stats, Gear still supplies the panel height but must be hidden.
+          if(b.closest('#inventory[data-page=stats] .gear-pane'))
+            return b.checkVisibility({visibilityProperty:true});
           const r=b.getBoundingClientRect();
           return r.width && (r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||
             innerWidth===390&&r.height<40||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
@@ -93,12 +96,12 @@ await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summa
     await key('-');assert.ok(await p.$('[data-speed="1"][aria-pressed=true]'));
     await key('Space');await press('#mark');assert.equal(await bottom(),base);
     await press('#portrait-pack');assert.ok(await p.$('#inventory[open]'));await key('Escape');
-    await press('#sheet');
-    assert.deepEqual(await p.$$eval('#stats dt',es=>es.map(e=>e.textContent.trim())),
-      ['Attack','Armour','Sight','Scouting skill','Searching skill','Intuition']);
-    assert.deepEqual(await p.$$eval('#stats dd',es=>es.map(e=>parseInt(e.textContent))),
-      [heroAtk(s),heroDef(s),perception(s),s.hero.scoutSkill,s.hero.searchSkill,s.hero.intuition]);
-    await shot('sheet');await press('#sheet-window button');
+    await press('#openPack');await bounds();await press('[data-tab=stats]');
+    assert.deepEqual(await p.$$eval('#stats th',es=>es.map(e=>e.textContent.trim())),
+      ['Combat power','Attack','Armour','Sight','Scouting skill','Searching skill','Intuition']);
+    assert.deepEqual(await p.$$eval('#stats .value',es=>es.map(e=>parseInt(e.textContent))),
+      [heroPower(s),heroAtk(s),heroDef(s),perception(s),s.hero.scoutSkill,s.hero.searchSkill,s.hero.intuition]);
+    await shot('numbers');await press('#closePack');await wait(1200);
     await press('#pickaxe');assert.ok(await p.$('#pickaxe[aria-pressed=true]'));
     assert.match(await text('#aiming'),/Aiming/);assert.ok(await p.$('#aiming:not([hidden])'));
     await shot('aim');await key('Escape');

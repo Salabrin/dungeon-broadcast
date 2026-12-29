@@ -1,6 +1,6 @@
 import {gameCatalog,catalogOf} from '../sim/catalog';
 import { RULES, footprint, headline, bonus, statKeys, changeIfWorn, type GameState, type Item } from '../sim';
-import { giftText, giftEffect, itemName,markup, packText as T } from './strings';
+import { giftText, giftEffect, itemName,markup, numberText, packText as T } from './strings';
 
 const icons: Record<string,string> = {
   pouch:'M9 8h14l-2 5q8 9 3 14H8q-5-6 3-14z M10 13h12', ladle:'M7 26 19 13 M18 13q-5-6 1-10 7-3 9 2 0 7-10 8z',
@@ -30,14 +30,41 @@ export function itemGlyph(id:string,c=gameCatalog){
 }
 export const markIcon=(def:string,c=gameCatalog)=>`<svg width="14" height="14" viewBox="0 0 32 32" class="gift-mark" style="color:${giftInk(def,c)}"><title>${markup(itemName(def,c))}</title><path d="${itemGlyph(def,c)}"/></svg>`;
 export function icon(item:Item,c=gameCatalog){
-  const d=c.items[item.def];
-  return `<svg style="color:${giftInk(item.def,c)??hues[d.art??item.def]??hues[d.slot]}" viewBox="0 0 32 32" aria-hidden="true"><path d="${itemGlyph(item.def,c)}" /></svg>`;
+  return `<svg style="color:${itemColor(item.def,c)}" viewBox="0 0 32 32" aria-hidden="true"><path d="${itemGlyph(item.def,c)}" /></svg>`;
+}
+// One picture per footprint. Measure the existing path once, then fit the ink
+// (not the 32px source canvas) to the turned box without scaling the stroke.
+const bounds=new Map<string,string>();
+export function itemColor(def:string,c=gameCatalog){
+  const d=c.items[def];
+  return giftInk(def,c)??hues[d.art??def]??hues[d.slot]??'#c4d6e8';
+}
+export function itemPicture(def:string,turn:number,shape:ReturnType<typeof footprint>,c=gameCatalog){
+  const [w,h]=dimensions(shape), path=itemGlyph(def,c);
+  if(!bounds.has(path)){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const p=document.createElementNS(svg.namespaceURI!,'path') as SVGPathElement;
+    p.setAttribute('d',path);
+    svg.append(p);document.body.append(svg);
+    const b=p.getBBox();
+    bounds.set(path,[b.x-b.width*.1,b.y-b.height*.1,b.width*1.2,b.height*1.2].join(' '));
+    svg.remove();
+  }
+  // Mirror the native diagonal for L shapes whose handle is on the right.
+  const mirror=c.items[def].slot==='weapon' && !c.items[def].shape.some(([x,y])=>x===0 && y===1);
+  return `<svg class="item-picture" style="color:${itemColor(def,c)}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <g transform="translate(${w/2} ${h/2}) rotate(${turn*90}) scale(${mirror?-1:1} 1)">
+      <svg x="${-(turn%2?h:w)/2}" y="${-(turn%2?w:h)/2}" width="${turn%2?h:w}" height="${turn%2?w:h}" viewBox="${bounds.get(path)}" preserveAspectRatio="none">
+        <path d="${path}" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </g></svg>`;
 }
 export const name=(i:Item,c=gameCatalog)=>itemName(i.def,c)+(i.level?' +'+i.level:'');
 export const dimensions=(shape:readonly (readonly [number,number])[])=>[1+Math.max(...shape.map(c=>c[0])),1+Math.max(...shape.map(c=>c[1]))];
 const keycap=(key:string,label:string)=>`<span><kbd>${key}</kbd> ${label}</span>`;
 
-export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:number,map=false) {
+export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:number,mode:'map'|'inline'|'floating'='floating') {
+  const map=mode==='map';
   const c=catalogOf(s),d=c.items[i.def], stat=headline(i,c), shape=footprint(i.def,i.turn,c), [w,h]=dimensions(shape);
   const big=i.def==='pouch'?RULES.pouchWidth*RULES.packHeight:stat?bonus(i,stat,c):d.restore==='hp'?RULES.healthDrink:d.restore==='stamina'?RULES.staminaDrink:i.usesLeft;
   const label=i.def==='pouch'?T.extraCells:stat?T.stats[stat]:d.restore==='hp'?T.health:d.restore==='stamina'?T.tonic:T.uses;
@@ -46,19 +73,23 @@ export function showItemCard(card:HTMLElement,s:GameState,i:Item,x:number,y:numb
   if(i.level) extras.push(T.mergedBonus(i.level));
   const change=changeIfWorn(s,i);
   const comparison=change?statKeys.filter(k=>change.delta[k]).map(k=>`<div class="${change.delta[k]>0?'gain':'loss'}">${T.stats[k]} <b>${change.delta[k]>0?'+':''}${change.delta[k]}</b></div>`).join(''):'';
-  const keys=map ? [keycap(T.tap,T.controls.pickUp)] : [keycap('Drag',T.controls.drag),keycap('R',T.controls.turn)];
+  const keys=map ? [keycap(T.tap,T.controls.pickUp)] : [keycap(T.dragKey,T.controls.drag),keycap('R',T.controls.turn)];
   if(!map && (i.place.type==='body'||i.place.type==='pocket')) keys.push(keycap('RMB',T.controls.takeOff));
   else if(!map && d.slot!=='tool' && d.slot!=='pouch') keys.push(keycap('RMB',d.slot==='draught'?T.controls.pocket:T.controls.wear));
   if(d.restore && i.place.type!=='floor') keys.push(keycap('D',T.controls.drink));
   if(!map && i.place.type==='floor') keys.push(keycap('2×',T.controls.pickUp));
-  const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?T.stack+' '+i.count+'/'+RULES.stackCap:''].filter(Boolean).join(' · ');
+  const kind=[T.family[d.slot],d.hands===2?T.two:d.hands===1?T.one:'',d.restore?(mode==='inline'?numberText.of(i.count,RULES.stackCap):T.stack+' '+i.count+'/'+RULES.stackCap):''].filter(Boolean).join(' · ');
   card.style.borderColor=giftInk(i.def,c)??'';
   if (d.giftTier) extras.unshift(giftText.tiers[d.giftTier],giftEffect[i.def]!);
   card.innerHTML=`<strong>${markup(name(i,c))}</strong><div class="kind">${kind}</div><div class="mini" style="width:${w*9}px;height:${h*9}px">${shape.map(([a,b])=>`<i style="left:${a*9}px;top:${b*9}px"></i>`).join('')}</div>
     ${stat || d.uses || !d.giftTier ? `<div class="headline"><b>${big}</b> ${label}</div>` : ''}${extras.map(t=>'<div>'+t+'</div>').join('')}
     ${change?`<section><h4>${T.compare}</h4>${comparison||T.unchanged}${change.removed.length?`<small>${T.off} · ${change.removed.map(i=>markup(name(i,c))).join(', ')}</small>`:''}</section>`:''}
-    <footer>${keys.join('')}</footer>`;
-  placeCard(card,x,y);
+    ${mode==='inline'?'':'<footer>'+keys.join('')+'</footer>'}`;
+  if(mode==='inline'){
+    // The window supplies its own full-size picture beside these details.
+    card.querySelector('.mini')!.remove();
+    card.hidden=false;
+  }else placeCard(card,x,y);
 }
 
 export function placeCard(card:HTMLElement,x:number,y:number) {
