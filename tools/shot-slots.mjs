@@ -18,9 +18,9 @@ export async function inspectSlots({open,folder,summary}) {
   const longWeapon=add('halberd');
   const page=await open(s);
   await page.click('#openPack');
-  const captions=id=>'#items .shape:has([data-item="'+id+'"]) .piece-name';
+  const captions=id=>'#items .shape:has([data-item="'+id+'"]) .item-marks';
   assert.match(await page.$eval(captions(axe.id),el=>el.textContent),/\+1.*↑/);
-  assert.doesNotMatch(await page.$eval(captions(ordinary.id),el=>el.textContent),/\+0|↑/);
+  assert.doesNotMatch(await page.$$eval(captions(ordinary.id),els=>els.map(el=>el.textContent).join('')),/\+0|↑/);
   assert.equal(await page.$$eval('#bodySlots .socket',els=>els.length),11);
   assert.equal(await page.$$eval('[data-slot=head] .socket i',els=>els.length),footprint(head.def,head.turn).length);
   assert.equal(await page.$$eval('[data-slot=feet] .socket i',els=>els.length),3);
@@ -37,7 +37,7 @@ export async function inspectSlots({open,folder,summary}) {
   const box=await (await page.$('[data-slot=weapon]')).boundingBox();
   await page.mouse.move(box.x+3,box.y+3,{steps:8});
   assert.ok(box.width>=44 && box.height>=44,'the whole hand remains a drop target');
-  assert.equal(await heldCell(),await page.$eval('#bodyFigure',e=>parseFloat(getComputedStyle(e).getPropertyValue('--cell'))));
+  assert.equal(await heldCell(),await page.$eval('#items .piece',e=>e.getBoundingClientRect().width));
   const positions=sel=>page.$$eval(sel,els=>els.map(e=>{
     const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);
   }));
@@ -45,7 +45,7 @@ export async function inspectSlots({open,folder,summary}) {
   await page.screenshot({path:folder+'/sight-held-socket.png'});
   await page.mouse.up();
   await page.waitForFunction(id=>document.querySelector('[data-slot=weapon]').dataset.item===String(id),{},axe.id);
-  assert.equal(await page.$$eval('[data-slot=weapon] .socket svg',els=>els.length),1);
+  assert.equal(await page.$$eval('[data-slot=weapon] .socket > svg.item-picture',els=>els.length),1);
   const equipped=await positions('[data-slot=weapon] .socket i');
   assert.deepEqual(equipped,snapped);
   // A four-cell weapon needs more height than the default hand socket.
@@ -57,7 +57,7 @@ export async function inspectSlots({open,folder,summary}) {
   assert.deepEqual(await positions('[data-slot=weapon] .socket i'),longPreview);
   await page.setViewport({width:420,height:800});
   await page.click('[data-tab=worn]');await page.mouse.move(1,1);
-  assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
+  assert.ok(await page.$eval('[data-slot=ring1]',e=>e.getBoundingClientRect().width>=44));
   await page.waitForFunction(()=>window.__game.heroPoint().y<document.querySelector('#inventory').getBoundingClientRect().top);
   await page.screenshot({path:folder+'/show-slots-phone.png'});
   await page.close();

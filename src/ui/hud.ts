@@ -2,7 +2,7 @@ import {catalogOf} from '../sim/catalog';
 import {check, obstacleAt, perception, exhausted, heroAtk, heroDef, heroPower, maxHp, staminaLimit, outfit,
   toolsInPack, usablePickaxe, searchPrice, RULES, xpNeed, type GameEvent, type GameState} from '../sim';
 import {drawParts2d, heroParts} from '../view/looks';
-import {roomLabel, walls, living, TITLE, ui, toolName, shortName, searchText, logLine, alertByEvent, shellText, exhaustedHelp, timedActivity} from './strings';
+import {roomLabel, walls, living, numberText as N, ui, toolName, shortName, searchText, logLine, alertByEvent, shellText, exhaustedHelp, timedActivity} from './strings';
 import {alertLine} from './mapEdges';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
@@ -55,18 +55,21 @@ export function createHud(host:{state():GameState}) {
     meter('hp',ui.health,h.hp,maxHp(h.level,s.catalog));
     meter('st',ui.stamina,h.stamina,staminaLimit(s));
     meter('xp',ui.experience,h.xp,xpNeed(h.level,s.catalog));
-    set('cls',ui.level+h.level+' '+(TITLE[h.level]??ui.floorBreaker));
-    set('power',ui.power+heroPower(s));
+    set('cls',ui.level+h.level);
+    set('packLevel',ui.level+h.level);
     set('supplies',ui.supplies+' '+h.supplies);
     const stats=[
-      [ui.attack,heroAtk(s)],[shellText.armour,heroDef(s)],[shellText.sight,perception(s)],
-      [shellText.scout,h.scoutSkill+' / '+RULES.maxScoutSkill],
-      [searchText.skill,h.searchSkill+' / '+catalogOf(s).mara.searchLimit],[living.intuition,h.intuition+' / 3'],
-    ];
+      [N.power,heroPower(s),N.formula],
+      [ui.attack,heroAtk(s),N.attack],[shellText.armour,heroDef(s),N.armour],[shellText.sight,perception(s),N.sight],
+      [shellText.scout,N.of(h.scoutSkill,RULES.maxScoutSkill),N.scouting],
+      [searchText.skill,N.of(h.searchSkill,catalogOf(s).mara.searchLimit),N.searching],
+      [living.intuition,N.of(h.intuition,RULES.hunchChance.length-1),N.intuition],
+    ] as const;
     const key=stats.join('|');
     if(key!==statsKey){
       statsKey=key;
-      $('stats').innerHTML=stats.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('');
+      $('stats').innerHTML=stats.map(([label,value,hint])=>
+        `<div><dt><button aria-description="${hint}">${label}</button></dt><dd>${value}</dd></div>`).join('');
     }
     const tools=toolsInPack(s), next=tools.map(t=>[t.id,t.def,t.usesLeft].join(':')).join('|');
     if(next!==toolKey){

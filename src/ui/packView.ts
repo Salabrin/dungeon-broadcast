@@ -1,9 +1,21 @@
 import {catalogOf} from '../sim/catalog';
 import { knownFloorItems, RULES, slots, carried, check, fits, footprint, headline, bonus, slotFor, packWidth, pockets,
   reachable, wornAt, type GameState, type Item, type ItemOrder, type Slot, type Refusal } from '../sim';
-import { drawParts2d, equipmentFigure } from '../view/looks';
-import { giftInk, icon, name, dimensions, showItemCard } from './itemCard';
-import { giftEffect, markup, shortName, REFUSAL, roomLabel, shellText, SLOT, packText as T } from './strings';
+import { itemPicture, itemColor, icon, name, dimensions, showItemCard } from './itemCard';
+import { giftEffect, markup, REFUSAL, roomLabel, shellText, SLOT, packText as T } from './strings';
+
+// One replaceable silhouette and its slot centres, in the same viewBox.
+const silhouette=`<svg viewBox="0 0 106 160" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M49 28 Q43 24 43 14 Q43 2 56 2 Q69 2 69 14 Q69 24 63 28
+    L63 35 L77 40 Q81 41 82 48 L91 77 Q97 96 89 98 Q82 99 81 82
+    L72 56 L69 83 L73 100 L69 149 L76 155 Q77 158 73 158 H61
+    L56 105 L51 158 H39 Q35 158 36 155 L43 149 L39 100 L43 83
+    L40 56 L31 82 Q30 99 23 98 Q15 96 21 77 L30 48 Q31 41 35 40 L49 35 Z"/>
+</svg>`;
+const anchors:Record<Slot,[number,number]>={
+  head:[54,16],neck:[54,40],body:[54,65],belt:[54,85.5],legs:[54,113],feet:[54,143],
+  weapon:[20.5,74],shield:[88,73],hands:[80,103],ring1:[21,103],ring2:[100,103],
+};
 
 type PackHost = {state():GameState; order(o:ItemOrder): Refusal | null};
 type Held = {id:number; turn:number; ax:number; ay:number; px:number; py:number};
@@ -16,14 +28,14 @@ export function createPack(host:PackHost) {
   const opener=document.querySelector<HTMLButtonElement>('#openPack')!;
   opener.textContent=T.open+' [I]';
   dialog.innerHTML=`<header class="window-head">
-    <h2 id="packTitle">${shellText.hero}</h2>
+    <h2 id="packTitle">${shellText.hero}</h2><span id="packLevel"></span>
     <nav id="packTabs"><button class="ghost" data-tab="pack">${T.storage}</button><button class="ghost" data-tab="worn">${T.worn}</button><button class="ghost" data-tab="numbers">${T.numbers}</button></nav>
     <button class="ghost close-mark" aria-label="${shellText.close}" id="closePack">×</button>
     <div id="vitals"></div>
   </header>
   <div class="pack-scroll"><div class="pack-columns">
     <section class="worn-pane"><h3>${T.worn} <output id="slotHint"></output></h3>
-      <div id="bodyFigure"><canvas width="360" height="480"></canvas><div id="bodySlots"></div></div>
+      <div id="bodyFigure">${silhouette}<div id="bodySlots"></div></div>
       <h3>${T.belt}</h3><div id="pockets"></div>
     </section>
     <section class="pack-pane">
@@ -31,15 +43,15 @@ export function createPack(host:PackHost) {
       <div id="rack"><div id="items"></div><div id="ghost"></div></div>
       <div class="pack-caption floor-caption"><h3>${T.floor}</h3><span id="floorName"></span></div><div id="floorStrip"></div>
     </section>
-    <section class="numbers-pane"><h3>${T.numbers}</h3><dl id="stats"></dl></section>
+    <section class="numbers-pane"><h3>${T.numbers}</h3><dl id="stats"></dl><output id="statHint"></output></section>
   </div></div>
   <div class="pack-foot">
     <div id="itemCard" class="item-card" hidden></div>
     <div id="itemActs"></div><output id="packMsg" aria-live="polite"></output>
-    <div class="pack-help">${T.select} <span>${T.controlsHelp}</span><span>${T.touchHelp}</span></div>
+    <div class="pack-help">${T.select} · <span>${T.controlsHelp}</span><span>${T.touchHelp}</span></div>
   </div><div id="heldIcon"></div>`;
   function el(id:string){return dialog.querySelector<HTMLElement>('#'+id)!;}
-  const rack=el('rack'), card=el('itemCard');
+  const rack=el('rack'), card=el('itemCard'), foot=card.parentElement!;
   let grabbed={x:0,y:0}, changed=false;
   let held:Held|null=null, focusId:number|null=null, selected:number|null=null, key='';
   const tabs=el('packTabs');
@@ -55,14 +67,42 @@ export function createPack(host:PackHost) {
   const itemById=(id:number)=>host.state().hero.items.find(i=>i.id===id);
   const itemElement=(target:EventTarget|null)=>(target instanceof Element?target.closest<HTMLElement>('[data-item]'):null);
   const cellSize=()=>rack.getBoundingClientRect().width/(RULES.packWidth+RULES.pouchWidth);
-  const place=(i:Item)=>`data-item="${i.id}" ${giftEffect[i.def]?'title="'+giftEffect[i.def]+'"':''} aria-label="${markup(name(i,catalog()))}${giftEffect[i.def]?' · '+giftEffect[i.def]:''}"`;
-  const badge=(i:Item,label=tag(i))=>`<i class="pack-icon">${icon(i,catalog())}<small>${label}</small></i>`;
-  function socket(slot:Slot,item:Item|undefined) {
-    const family=slot==='ring2' ? 'ring1' : slot;
-    const shape=item ? cells(item) : Object.values(catalog().items).find(d=>d.slot===family)?.shape??[[0,0]];
-    const [w,h]=dimensions(shape), anchor=Math.floor((shape.length-1)/2);
-    return `<span class="socket" style="--cols:${w};--rows:${h}" aria-hidden="true">${shape.map(([x,y],n)=>
-      `<i style="grid-column:${x+1};grid-row:${y+1}">${item && n===anchor?icon(item,catalog()):''}</i>`).join('')}</span>`;
+  const place=(i:Item)=>`data-item="${i.id}" aria-label="${markup(name(i,catalog()))}${giftEffect[i.def]?' · '+giftEffect[i.def]:''}"`;
+  // Only occupied cells receive pointer events. One continuous outer edge,
+  // tint and picture are shared by the pack, sockets, pockets and floor.
+  function tileHtml(def:string,i?:Item,interactive=false,occupied?:Set<string>) {
+    const turn=i?.turn??0,shape=footprint(def,turn,catalog()),[w,h]=dimensions(shape);
+    const anchor=Math.floor((shape.length-1)/2);
+    const blocks=shape.map(([x,y],n)=>{
+      const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
+      const style=`--x:${x};--y:${y};border-width:${edge}`;
+      return interactive && i ?
+        `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="${style}" tabindex="${n===anchor?0:-1}"></button>` :
+        `<i style="${style}"></i>`;
+    }).join('');
+    const p=i?.place;
+    const marks=i ? tag(i)+(i.place.type==='pack' && upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':'')+(turn?T.turnMark:'') : '';
+    const [x,y]=shape.find(([x,y])=>!shape.some(([a,b])=>a>x&&b===y))!;
+    const badge=marks?`<small class="item-marks" style="--x:${x};--y:${y}">${marks}</small>`:'';
+    // A concave item's box can contain another item. Keep its ink off
+    // occupied neighbours without shrinking either picture.
+    const cutouts:string[]=[];
+    if(occupied && p?.type==='pack'){
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        if(!shape.some(([a,b])=>a===x&&b===y) && occupied.has([p.x+x,p.y+y].join()))
+          cutouts.push(`M${x} ${y}h1v1h-1z`);
+      }
+    }
+    const mask=cutouts.length ? `<svg width="0" height="0"><clipPath id="cut-${i!.id}" clipPathUnits="objectBoundingBox">
+      <path clip-rule="evenodd" transform="scale(${1/w} ${1/h})" d="M0 0H${w}V${h}H0Z${cutouts.join('')}"/></clipPath></svg>` : '';
+    const kind=interactive?'shape'+(p?.type==='floor' && h>1?' loose tall':''):'socket';
+    return `<span class="${kind}" style="${mask?'--picture-clip:url(#cut-'+i!.id+');':''}--item-color:${itemColor(def,catalog())};--w:${w};--h:${h};--col:${p?.type==='pack'?p.x:0};--row:${p?.type==='pack'?p.y:0}">
+      ${blocks}${mask}${itemPicture(def,turn,shape,catalog())}${badge}</span>`;
+  }
+  function socket(slot:Slot,i?:Item){
+    const family=slot==='ring2'?'ring1':slot;
+    const def=i?.def??Object.values(catalog().items).find(d=>d.slot===family)!.id;
+    return tileHtml(def,i);
   }
   function upgrade(i:Item) {
     const s=host.state(),slot=slotFor(s,i),stat=headline(i,catalog());
@@ -70,28 +110,12 @@ export function createPack(host:PackHost) {
     const worn=wornAt(s,slot);
     return bonus(i,stat,catalog())>(worn?bonus(worn,stat,catalog()):0);
   }
-  function shapeHtml(i:Item,loose:boolean) {
-    const shape=cells(i), [w,h]=dimensions(shape);
-    const p=i.place;
-    const anchor=shape[Math.floor((shape.length-1)/2)]!;
-    const blocks=shape.map(([x,y])=>{
-      const edge=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>shape.some(([c,d])=>c===x+a!&&d===y+b!)?'0':'2px').join(' ');
-      return `<button class="piece" ${place(i)} data-cx="${x}" data-cy="${y}" style="--x:${x};--y:${y};border-width:${edge};border-color:${giftInk(i.def,catalog())??''}" tabindex="${x===anchor[0]&&y===anchor[1]?0:-1}">${x===anchor[0]&&y===anchor[1]?badge(i,!loose && tag(i).startsWith('+')?'':tag(i)):''}</button>`;
-    }).join('');
-    // Use the longest unbroken row so a label never covers another piece's cells.
-    let label = {x:0,y:0,width:0};
-    for (const [x,y] of shape) {
-      let width = 1;
-      while (shape.some(([a,b])=>a===x+width && b===y)) width++;
-      if (width > label.width) label = {x,y,width};
-    }
-    const caption = loose ? '' : `<span class="piece-name" style="--x:${label.x};--y:${label.y};--span:${label.width}">${markup(shortName(i.def,catalog()))} ${i.level?'<b>+'+i.level+'</b>':''}${upgrade(i)?'<b class="upgrade" aria-label="'+T.upgrade+'">↑</b>':''}</span>`;
-    return `<div class="shape ${loose?(h>1?'loose tall':'loose'):''}" style="--w:${w};--h:${h};--col:${p.type==='pack'?p.x:0};--row:${p.type==='pack'?p.y:0}">${blocks}${caption}</div>`;
-  }
   function sizeRack(){
-    if(rack.offsetWidth) dialog.style.setProperty('--unit',cellSize()+'px');
+    const size=cellSize() || (phone.matches?Math.min(44,Math.max(40,(innerWidth-70)/8)):0);
+    if(size) dialog.style.setProperty('--unit',size+'px');
   }
-  new ResizeObserver(sizeRack).observe(rack);
+  const sizes=new ResizeObserver(sizeRack);
+  sizes.observe(rack);sizes.observe(dialog);
   function refresh(force=false) {
     if(!dialog.open) return;
     const s=host.state();
@@ -101,25 +125,34 @@ export function createPack(host:PackHost) {
     key=current;
     if(held && (!itemById(held.id) || !reachable(s,itemById(held.id)!))) held=null;
     const pack=carried(s), width=packWidth(s);
+    const occupied=new Set<string>();
+    for(const i of pack){
+      const p=i.place;
+      if(p.type==='pack') for(const [x,y] of cells(i)) occupied.add([p.x+x,p.y+y].join());
+    }
     el('spaceLeft').textContent=T.free(width*RULES.packHeight-pack.reduce((v,i)=>v+cells(i).length,0));
     el('items').innerHTML=(!s.hero.pouch?`<div class="locked-cols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z M12 14v3"/></svg><span>${T.locked}</span></div>`:'')+
-      pack.map(i=>shapeHtml(i,false)).join('');
-    el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>shapeHtml(i,true)).join(''):`<span>${T.floorHint}</span>`;
+      pack.map(i=>tileHtml(i.def,i,true,occupied)).join('');
+    el('floorStrip').innerHTML=onFloor.length?onFloor.map(i=>tileHtml(i.def,i,true)).join(''):`<span>${T.floorHint}</span>`;
     el('floorName').textContent=roomLabel(s.rooms[s.hero.at]!,s.catalog);
+    const wornSize=(slot:Slot)=>{
+      const item=wornAt(s,slot);
+      return item?dimensions(cells(item)):[0,0];
+    };
+    const figure=el('bodyFigure');
+    figure.classList.toggle('tall-gear',wornSize('belt')[1]===3);
+    figure.classList.toggle('long-gear',wornSize('head')[1]===3 || wornSize('body')[1]===3);
+    figure.classList.toggle('wide-gear',wornSize('weapon')[0]>=3 || wornSize('shield')[0]>=3);
     el('bodySlots').innerHTML=slots.map(slot=>{
       const i=wornAt(s,slot);
       const blocked=slot==='shield' && catalog().items[wornAt(s,'weapon')?.def ?? '']?.hands===2;
       const hint=[SLOT[slot],i?markup(name(i,catalog())):blocked?T.bothHands:''].filter(Boolean).join(' · ');
-      return `<button class="body-slot ${blocked?'hatched':''}" data-label="${SLOT[slot]}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="grid-area:${slot}">${socket(slot,i)}</button>`;
+      return `<button class="body-slot ${blocked?'hatched':''}" data-slot="${slot}" data-hint="${hint}" aria-label="${hint}" ${i?'data-item="'+i.id+'"':''} style="left:${anchors[slot][0]/106*100}%;top:${anchors[slot][1]/160*100}%">${socket(slot,i)}</button>`;
     }).join('');
     el('pockets').innerHTML=Array.from({length:RULES.beltPockets},(_,index)=>{
       const i=s.hero.items.find(i=>i.place.type==='pocket' && i.place.index===index);
-      return `<button class="pocket ${index>=pockets(s)?'hatched':''}" data-pocket="${index}" ${i?place(i):''}>${i?badge(i):index>=pockets(s)?T.needsBelt:String(index+1)}</button>`;
+      return `<button class="pocket ${index>=pockets(s)?'hatched':''}" data-pocket="${index}" ${i?place(i):''}>${i?tileHtml(i.def,i):index>=pockets(s)?T.needsBelt:String(index+1)}</button>`;
     }).join('');
-    const canvas=dialog.querySelector('canvas')!,ctx=canvas.getContext('2d')!;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.save();ctx.scale(canvas.width/100,canvas.height/100);
-    drawParts2d(ctx,equipmentFigure,0,0,1);ctx.restore();
     drawHeld();
     details(selected);
   }
@@ -127,6 +160,8 @@ export function createPack(host:PackHost) {
   function details(id:number|null) {
     const s=host.state(),i=id===null?undefined:itemById(id);
     const acts=el('itemActs');
+    foot.style.height='';
+    acts.hidden=false;
     acts.replaceChildren();
     dialog.querySelectorAll('.selected,.compatible').forEach(e=>e.classList.remove('selected','compatible'));
     selected=null;
@@ -204,17 +239,12 @@ export function createPack(host:PackHost) {
       document.elementFromPoint(held.px,held.py)?.closest('button,#floorStrip')?.classList.add(check(host.state(),o)?'drop-bad':'drop-good');
     }
     const under=document.elementFromPoint(held.px,held.py);
-    const figure=under?.closest<HTMLElement>('#bodyFigure');
-    const unit=o?.type==='wear' && o.slot?.startsWith('ring') ? 44 : figure ? parseFloat(getComputedStyle(figure).getPropertyValue('--cell')) :
-      under?.closest('#floorStrip') ? parseFloat(getComputedStyle(dialog).getPropertyValue('--loose')) :
+    const unit=under?.closest('#floorStrip') ? parseFloat(getComputedStyle(dialog).getPropertyValue('--loose')) :
       cellSize() || parseFloat(dialog.style.getPropertyValue('--unit'));
     let left=held.px-(held.ax+.5)*unit, top=held.py-(held.ay+.5)*unit;
     if(o?.type==='wear' && !check(host.state(),o)) {
       const button=under!.closest<HTMLElement>('[data-slot]')!;
       const [w,h]=dimensions(shape);
-      // Let the grid reserve the incoming footprint before measuring its center.
-      button.style.setProperty('--preview-width',w*unit+'px');
-      button.style.setProperty('--preview-height',h*unit+'px');
       const socket=button.getBoundingClientRect();
       left=socket.left+(socket.width-w*unit)/2;
       top=socket.top+(socket.height-h*unit)/2;
@@ -256,21 +286,31 @@ export function createPack(host:PackHost) {
     cancelAnimationFrame(scrollFrame);
     held=null;drawHeld();
     if(order) send(order);
+    else if(el('itemActs').hidden) details(selected);
     if(pick!==undefined) {
       el('packMsg').textContent='';
       details(pick);
       dialog.querySelector('.selected')?.closest('.shape,.pocket,.body-slot')?.scrollIntoView({block:'nearest',inline:'nearest'});
     }
   }
-  // Reuse the live HUD, including Stop. The non-modal dialog leaves the
-  // resized map interactive and outside the set of time-stopping windows.
-  const side=document.getElementById('side')!;
-  const vitals=['who','activity','bars'].map(id=>document.getElementById(id)!);
+  // The desk card stays on the visible map. The sheet borrows only the
+  // activity line and meters, leaving Stop in its home on the map.
+  const phone=matchMedia('(width < 700px)');
+  const side=document.getElementById('side')!, activity=document.getElementById('activity')!;
+  const line=document.getElementById('doing')!.parentElement!, bars=document.getElementById('bars')!;
+  function placeVitals(){
+    if(dialog.open && phone.matches) el('vitals').append(line,bars);
+    else if(!side.contains(bars)){
+      activity.prepend(line);
+      activity.after(bars);
+    }
+  }
+  phone.addEventListener('change',placeVitals);
   function open() {
     selected=focusId=null;
     el('packMsg').textContent='';
-    el('vitals').append(...vitals);
     dialog.show();
+    placeVitals();
     tab('pack');
     dialog.querySelector('.pack-scroll')!.scrollTop=0;
     refresh(true);
@@ -281,20 +321,41 @@ export function createPack(host:PackHost) {
     if(dialog.open) return;
     endDrag(false);
     el('slotHint').textContent='';
-    side.querySelector('#carry')!.before(...vitals);
+    placeVitals();
+    el('statHint').textContent='';
     selected=focusId=null;
     opener.focus({preventScroll:true});
     window.dispatchEvent(new Event('resize'));
     if(dialog.returnValue!=='breach') dialog.dispatchEvent(new Event('reframe'));
     dialog.returnValue='';
   }
-  const slotHint=(target:EventTarget|null)=>{
-    el('slotHint').textContent=target instanceof Element ? target.closest<HTMLElement>('[data-slot]')?.dataset.hint ?? '' : '';
-  };
-  dialog.addEventListener('pointerover',e=>slotHint(e.target));
-  dialog.addEventListener('pointerout',e=>slotHint(e.relatedTarget));
-  dialog.addEventListener('focusin',e=>slotHint(e.target));
-  dialog.addEventListener('focusout',e=>slotHint(e.relatedTarget));
+  function explain(target:EventTarget|null){
+    if(!(target instanceof Element)) return;
+    const slot=target.closest<HTMLElement>('[data-slot]');
+    el('slotHint').textContent=slot?SLOT[slot.dataset.slot!]:'';
+    const row=target.closest('#stats>div');
+    if(row) el('statHint').textContent=row.querySelector('button')!.getAttribute('aria-description');
+  }
+  dialog.addEventListener('focusin',e=>explain(e.target));
+  dialog.addEventListener('click',e=>explain(e.target));
+  dialog.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||held)return;
+    explain(e.target);
+    const tile=itemElement(e.target);
+    const i=tile && itemById(Number(tile.dataset.item));
+    if(i && i.id===selected && el('itemActs').hidden) details(selected);
+    if(i && i.id!==selected){
+      // Don't move a pocket or socket away from the pointer while previewing.
+      foot.style.height=foot.offsetHeight+'px';
+      showItemCard(card,host.state(),i,0,0,'inline');
+      el('itemActs').hidden=true;
+    }
+  });
+  dialog.addEventListener('pointerout',e=>{
+    if(e.pointerType!=='mouse'||held)return;
+    if(itemElement(e.target) && !itemElement(e.relatedTarget) && el('itemActs').hidden) details(selected);
+    if(e.target instanceof Element && e.target.closest('[data-slot]')) el('slotHint').textContent='';
+  });
   opener.onclick=open;el('closePack').onclick=()=>dialog.close();
   dialog.addEventListener('close',closed);
   window.addEventListener('keydown',e=>{

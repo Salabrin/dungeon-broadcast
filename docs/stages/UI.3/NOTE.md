@@ -74,4 +74,16 @@ Game `833e304` · Build stamp `833e304 (2026-12-29 09:21 UTC)`
 - **Choices.** The panel is 560 px wide and the phone sheet uses 67.5% of viewport height. Dragging over a tab switches it. Opening and closing restore follow immediately. The live bars, action and Stop move with the window.
 - **Known limits.** Floor loot can overlap part of Mara’s sprite. Manual panning can take her out of view until Follow Mara. Phone checks used Chrome touch emulation. Director play review is pending.
 
+### Fix 1 · 2026-12-29
+
+[Play notes](PLAY-1.md) and [fix brief](FIX-1.md) copied unchanged from `baf8fe8`. Branch `stage/ui.3-maras-window` merged main `eadf111` at `6d11128`. Only `docs/DECISIONS.md` conflicted. Kept main’s condensed history and the director’s “In from the lift” direction.
+
+Game `aa00ca6` · Footer `aa00ca6 (2026-12-29 11:07 UTC)`
+
+- Both builds and docs check passed. 588/588 tests in 42 files with two workers. The first runs timed out in the workbench probe. Its file passed 10/10 alone and the full run passed with the original timeout. No simulation diff. Bot 30 and floors matched main byte for byte (158/180 finishes, Rush 8/30, all others 30/30, 200 floor seeds, 18 rebuilds, zero emergency floors).
+- Reviewed the window at 1280×720, 1440×900, 1920×1080 and 390×844. The final 54 PNGs are in `artifacts/shots/ui3-mara-2026-12-29T11-10-35-095Z`. The suite passed with and without the workbench, at 1.00× with no console errors. It checks the 48 px gap limit, label and socket separation, anatomical anchors, picture coverage of at least 70% on both axes, explanations and Stop while resting. The slot, pack and opening minute, frame and gift opening suites passed too.
+- Checks moved with the brief. `ui1-frame` includes Combat power above the original six values. `p08-slots` checks the upgrade and merge marks without captions, compares measured pack and preview cells, counts the outer picture and measures the ring’s touch target. Exact snap checks remain. `ui3-mara` checks the card and bars in their new homes and all seven rows.
+- All seven changes fit. The desk panel grows with height (534, 606 and 696 px at the tested sizes). The map card stays at the lower right of the visible map. The phone borrows its activity and bars. One replaceable silhouette carries the anchors. Existing glyphs scale and turn with the footprint. Combat power means three times attack plus four times armour plus maximum health. All seven rows have a one-line explanation.
+- Limits. Worn scrolls on the phone to show the lower slots and pockets. Long or turned gear can need more scroll space. The glyphs span their boxes and can extend into empty corners of irregular shapes. Ground loot can still overlap Mara’s feet. Phone checks used Chrome touch emulation. Director review pending.
+
 **Verdict**: not played yet

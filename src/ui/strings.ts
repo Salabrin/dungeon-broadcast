@@ -55,7 +55,7 @@ export const foundName = (id: string,c=gameCatalog): string => id === 'pickaxe' 
 export const ui = {
   openingDoor:'Opening',closingDoor:'Closing',
   health: 'Health', stamina: 'Stamina', experience: 'Experience', wearing: 'Wearing', pack: 'Pack', carried: 'Carried',
-  portrait: 'Mara, wearing her current gear', hero: 'Mara', power: 'Power ', floorBreaker: 'Floor breaker',
+  portrait: 'Mara, wearing her current gear', hero: 'Mara',
   attack: 'Attack ', armour: ' · Armour ', level: 'Level ', nothing: 'Nothing', empty: 'Empty', wear: 'Wear',
   better: ', better', supplies: 'Supplies', scout: 'Scouting', tool: 'Tool', noneYet: 'None yet',
   rest: 'Resting at camp', waiting: 'Waiting', exhaustedWalk: 'Trudging, exhausted', walk: 'Walking', dig: 'Digging',
@@ -107,7 +107,6 @@ export function foeName(id:string,c=gameCatalog,plural=false){
 export const foes = (kind:string,n:number,c=gameCatalog) => (n===1?'a ':n+' ')+foeName(kind,c,n!==1).toLowerCase();
 
 export const SLOT: Record<string, string> = { head: 'Head', body: 'Body', hands: 'Hands', weapon: 'Main hand', shield:'Off hand', neck:'Neck', legs:'Legs', feet:'Feet', belt:'Belt', ring1:'Ring', ring2:'Ring', draught:'Draught', tool:'Tool' };
-export const TITLE = ['', 'Scavenger', 'Scavenger', 'Tunnel hand', 'Tunnel hand', 'Delver', 'Delver', 'Deep delver', 'Deep delver', 'Floor breaker'];
 
 export const REFUSAL: Record<Refusal, string> = {
   blockedStep:'Choose a free step.',highCeiling:'The ceiling is too high.',stunned:'Stunned.',
@@ -260,8 +259,19 @@ export const living = {
     to.col > from.col ? '→' : to.col < from.col ? '←' : to.row > from.row ? '↓' : '↑',
 };
 
+export const numberText = {
+  power:'Combat power', of:(value:number,max:number)=>value+' of '+max,
+  formula:'3 × attack + 4 × armour + max health.',
+  attack:'Base damage before fatigue or rolls.',
+  armour:'Reduces damage from enemy hits.',
+  sight:'Helps reveal hidden passages.',
+  scouting:'Helps Mara judge enemy levels.',
+  searching:'Searches cost less time and stamina.',
+  intuition:'Raises the chance of a hunch.',
+};
+
 export const packText = {
-  upgrade:'Higher main stat than equipped',
+  upgrade:'Higher main stat than equipped', turnMark:'↻', dragKey:'Drag',
   extraCells:'Additional cells',tap:'Tap / click',open:'Pack', worn:'Worn', numbers:'Numbers', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
   belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
   free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
@@ -270,8 +280,8 @@ export const packText = {
   family:{head:'Helm',body:'Body armour',hands:'Gloves',weapon:'Weapon',shield:'Shield',neck:'Necklace',ring1:'Ring',ring2:'Ring',
     legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool',pouch:'Pack expansion'},
   controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
-  floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
-  select:'Press a thing to read it and choose what to do.', touchHelp:'Drag to move · Drag over a tab to switch',
+  floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while dragging',
+  select:'Press to inspect', touchHelp:'Drag to move or switch tabs',
   actions:{wear:'Wear',hold:'Hold',pocket:'Put in a pocket',drink:'Drink',leave:'Leave here',turn:'Turn',takeOff:'Take off',pickUp:'Pick up'},
   place:{pack:'In the pack',body:'Worn',floor:'On the floor',pocket:'In a pocket'},
   merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,
