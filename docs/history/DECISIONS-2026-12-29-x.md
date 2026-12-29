@@ -205,3 +205,13 @@ Not added to the live file, which is full: the clan hall has four wide, equal ar
 As reported by the art conversation (not his words): room rule 17 and the round 14 brief are on `claude/project-thread-yin6js` at `e21c415`; the round shows the hall as it is with relief and air, and also seen a little from above so that floors and decks show a band of their top.
 
 For the space work (planner's note, nothing decided): if he picks the view from a little above, a drawn floor has depth where the rules have a line. Where feet, dropped things and a press on a floor's band land would then need one rule; to weigh only once he has chosen.
+
+## Art: turning about (2026-12-29, 11:23 PM, art conversation)
+
+He chose "Fix round, turn around by flip" on the card "Choose the next step for the painted veteran after FIX-4". Beside it the card said: "FIX-5 mends the hand swaps, palms, feet and cut edges; turning around mirrors him with the head leading."
+
+So the painted veteran after its fourth fix round (`stage/art.a2-drawn` at `763ad40`, as reported by the art conversation) is not accepted yet, and turning to face the other way is a mirror of the side view with the head leading. The drawn turn gets no more work; looking behind keeps its drawn views (as reported).
+
+For the space work: this matches the rules as built (she faces about, and her sight with her, in one tick), so the planner's question above about sight during a long turn falls away.
+
+Shortened in the live file to make room: "concept art first" after ART.1 (2026-12-28).
