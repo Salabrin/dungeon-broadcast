@@ -40,6 +40,12 @@ The research, with sources and a list of reference sequences: https://claude.ai/
 
 1. **Stance and build**, measured again from the approved model sheet: straight legs, the stoop in the upper back and neck, hands in pockets as the default arm pose.
 2. **The coat as a coat**: hung from the shoulders, covering the torso, with separate front and back panels below the waist that swing late. No tail growing from the lower back. Add a mop of hair that lags the head.
+   **The coat is worn, not part of him** (the director, 2026-12-29: "because we have equipment in the game and we swap out what the character is wearing shouldn't the animation for the equipment be separate from the base animations?"). So:
+   - No move's key table holds a coat value. The coat and anything else worn is a separate layer that hangs from named points on the skeleton (shoulders, hips) and moves only because the body moves, by the same lag-and-settle code for every move.
+   - A **Coat on / Coat off** switch on the bench. Every move must read and keep its character with the coat off. Where a direction below mentions the coat, that is what the layer should end up doing, not something to key.
+   - Hair belongs to the body and stays on in both.
+   - Hands in pockets with the coat off means trouser pockets; the arm pose is the same.
+   - The script checks that no move's key data mentions the coat, and that with the coat off every body joint is in the same place, frame for frame, as with it on.
 3. **All seven moves rebuilt**:
    - *Idle*: weight on one leg; every few seconds a long breath lifts the shoulders and drops them like a sigh; he shifts to the other leg; now and then a hand comes out to scratch his jaw. The shift must be visible at 12 pixels.
    - *Walk*: hands in pockets, head leading and low, long loping steps; each shoe lands heel first, the body drops into the step and stays down a few frames before rising; one step heavier than the other; coat and hair trail.
