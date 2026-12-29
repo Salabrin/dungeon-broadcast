@@ -46,7 +46,7 @@ Give each hand shape (open, fist, stick grip, rung hook) a palm-side picture as 
 
 ### Step 3. One copy of each part
 
-- Recut the hair and the lock so they contain hair only. Today `r_lock` and `r_hair` include a strip of his face and ear, and it shows as a second face when they swing (note-04).
+- Recut the hair and the lock so they contain hair only. Today `r_lock` and `r_hair` include a strip of his face and ear; the planner believes that is the second face he saw when they swing (note-04). Confirm it on the frame before mending.
 - The boot: find why a second edge trails behind the heel (note-05) and mend it; one boot picture, back and front halves registered at every angle.
 - The far arm thrown back in the swing reads as a stub with a pale lump behind the back (planner, Swing F50 to F76): the far upper arm must show its length.
 - The coat's back return thins to a ribbon between the legs (planner, Swing F50 to F61): keep its width.
