@@ -4,7 +4,7 @@
 
 ## Why
 
-FIX-3 mended ten of his thirteen FIX-2 notes in the side view. He looked and gave twelve more, most of them where a part shows the wrong face, shows twice, or where the body is turned. He also settled two things: a move may hide his face (the planner's rule P5 is withdrawn; do not reroute arms for it), and the carry is chosen from options (below).
+FIX-3 mended ten of his thirteen FIX-2 notes in the side view. He looked and gave twelve more, most of them where a part shows the wrong face, shows twice, or where the body is turned. He also settled two things: a move may hide his face (the planner's rule P5 is withdrawn; do not reroute arms for it), and the stick is carried on his back, lying against it (Step 1).
 
 **Fun question:** with a weapon that lies on his back, hands that show the side you would really see, one copy of every part, and turned views pinned to the approved turnaround, does the veteran hold up in every frame, turned or not?
 
