@@ -160,6 +160,8 @@ export async function inspectWalls({open,folder,summary}) {
     return Math.abs(mark.x+mark.width/2-map.x-map.width/2)<3;
   },{},sel);
   await alert.setViewport({width:420,height:800,isMobile:true,hasTouch:true});
+  // Enabling mobile emulation reloads the page. Wait for the live attack to render again.
+  await alert.waitForSelector(warning,{visible:true});
   await alert.tap(warning);await wait(350);
   await snap(alert,'24-phone-attack');
   await alert.tap('.breach .dismiss');await wait(350);

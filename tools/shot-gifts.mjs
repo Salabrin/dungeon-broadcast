@@ -37,7 +37,7 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
       assert.equal(after.hero.items.at(-1).def,s.gifts.crates[0].def);
       await p.click('.gift-continue');await p.click('#openPack');
       const tile='#items .piece[data-item="'+after.hero.items.at(-1).id+'"]';
-      await p.hover(tile);await p.waitForSelector('#itemCard:not([hidden])');await shot(p,tier+'-tile-card');
+      await p.click(tile);await p.waitForSelector('#itemCard:not([hidden])');await shot(p,tier+'-tile-card');
     }
     await p.close();
     if(tier==='common') await shortBreath(open,s,folder+'/common-breath.png');
@@ -84,8 +84,9 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
   await pill.mouse.move(3,3);await wait(950);await shot(pill,'kill-landing');
   await pill.click('#openPack');
   const weapon=await pill.$('#bodySlots [data-slot=weapon]');
-  const origin=await weapon.boundingBox(),strip=await (await pill.$('#floorStrip')).boundingBox();
+  const origin=await weapon.boundingBox();
   await pill.mouse.move(origin.x+origin.width/2,origin.y+origin.height/2);await pill.mouse.down();
+  const strip=await (await pill.$('#floorStrip')).boundingBox();
   await pill.mouse.move(strip.x+strip.width-8,strip.y+strip.height/2,{steps:5});await pill.mouse.up();
   await pill.click('#closePack');await wait(900);
   const left=(await state(pill)).hero.items.find(i=>i.def==='ladle');

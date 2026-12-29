@@ -66,7 +66,9 @@ export async function inspectSight({open,folder,summary}) {
       assert.equal(await p.$('#floorStrip [data-item="'+helm.id+'"]'),null);
       await p.click('#closePack');
       await shot(p,'unentered-occupied');
-      await p.mouse.click(where.x,where.y);
+      // Closing Mara's window returns to follow. Press the same point in the room.
+      const entry=await point(p,target,0,-24);
+      await p.mouse.click(entry.x,entry.y);
       await p.evaluate(t=>window.__game.advance(t),RULES.walkTime); await settle(p);
       assert.equal(await p.evaluate(()=>window.__game.state().act.type),'fight');
       await p.hover('[data-thing="foe-2-0"]');

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mara's window: references and second mock</title><meta name="claude:search" content="A working mock of a character window for a dungeon game: a shape-grid backpack, worn gear slots, a strip of numbers and a floating item card. Below it, four reference screenshots of games with grid inventories and what was measured from them.">
+<style>
+:root{color-scheme:dark;--bg:#0d1016;--panel:#161b24;--line:#2a3140;--ink:#e8ecf2;--dim:#9aa5b5;--gold:#f2b84b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:44px 0 8px}p.lead{color:var(--dim);max-width:900px;margin:4px 0 16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.bar span{color:var(--dim);font-size:13px;margin-left:10px}.bar span:first-child{margin-left:0}
+.bar button{background:#1d2430;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}.bar button.on{background:var(--gold);color:#201400;border-color:var(--gold)}
+#wrap{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#000}
+#stage{position:relative;width:1440px;height:900px;background:#11141b url(img/backdrop.jpg) left top/100% auto no-repeat;overflow:hidden;--k:1}
+#openit{position:absolute;right:24px;top:70px;background:var(--gold);color:#201400;border:0;border-radius:6px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+#win{position:absolute;right:12px;top:57px;width:496px;transform-origin:top right;background:rgba(22,27,36,.97);border:1px solid var(--line);border-radius:10px;padding:0 16px 10px;zoom:var(--k);box-shadow:0 10px 40px #0009}
+#win header{display:flex;align-items:baseline;gap:10px;height:44px;padding-top:10px}#win header strong{font-size:20px}#win header span{color:var(--dim);font-size:13px}
+#win nav{margin-left:auto;display:flex;gap:4px}#win nav button{background:#1d2430;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font:600 13px system-ui;cursor:pointer}#win nav button.on{background:var(--gold);border-color:var(--gold);color:#201400}
+.numtab{margin:10px 0 6px;max-width:none}.numtab th{font-weight:600;color:var(--ink);font-size:14px;white-space:nowrap}.numtab td{font-size:13px;color:var(--dim)}.numtab td:nth-child(2){text-align:right;font:700 16px system-ui;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.numtab .pow td:nth-child(2),.numtab .pow th{color:var(--gold)}
+#card em{font:normal 12px system-ui;color:var(--dim)}#card .cmp{font-size:12px;color:var(--dim);margin:-4px 0 10px}#card .up{color:#7fdc9a}#card .down{color:#f08a8a}
+#win .x{margin-left:8px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;line-height:1}
+#win h4{margin:10px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+#win h4 small{letter-spacing:0;text-transform:none;font-size:12px}#win h4 button{all:unset;cursor:pointer}
+.worn{position:relative;height:296px;margin-top:8px}
+.slot{position:absolute;border:1px dashed #3a4456;border-radius:6px;display:grid;place-items:center;background:#10141b}
+.slot span{font-size:10px;color:#5f6b7d;text-align:center;line-height:1.1}.slot.full{border-style:solid;border-color:#46536a;cursor:pointer;background:#141a24}
+.pockets{position:absolute;left:400px;top:0;width:64px;display:grid;gap:6px}.pockets em{font:normal 10px system-ui;color:#5f6b7d;text-align:center}
+.pocket{position:relative;height:52px;border:1px solid #46536a;border-radius:6px;display:grid;place-items:center;background:#141a24;cursor:pointer}
+.pocket.locked{border-style:dashed;border-color:#333c4b;background:repeating-linear-gradient(135deg,#10141b 0 6px,#151a23 6px 12px)}.pocket i{font:normal 10px system-ui;color:#5f6b7d}
+.nums{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.nums div{background:#121720;padding:5px 2px 6px;text-align:center}.nums span{display:block;font-size:10px;color:var(--dim)}.nums b{font-size:15px;font-variant-numeric:tabular-nums}.nums .pow b{color:var(--gold)}
+.pack{position:relative;margin:0 auto;background:
+ linear-gradient(#2a3140 1px,transparent 1px) 0 0/52px 52px,linear-gradient(90deg,#2a3140 1px,transparent 1px) 0 0/52px 52px,#0f131a;border:1px solid #3a4456;border-top:0;border-left:0}
+.pouch{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#0c0f14 0 7px,#161b24 7px 14px);display:grid;place-items:center;border-left:1px solid #3a4456}
+.pouch span{font-size:11px;color:#667286;background:#0c0f14;padding:2px 6px;border-radius:4px}
+.it{position:absolute;cursor:pointer;line-height:0}.it svg,.slot svg,.fl svg,.pocket svg,.pic svg{display:block;overflow:visible}
+.it b,.pocket b{position:absolute;right:4px;bottom:3px;font:700 12px system-ui;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
+.it:hover,.slot.full:hover,.fl:hover,.pocket:hover{filter:brightness(1.25)}
+.sel{outline:2px solid var(--gold);outline-offset:1px;border-radius:5px}
+.floor{display:flex;gap:6px;border:1px dashed #3a4456;border-radius:6px;padding:6px;min-height:58px}.fl{width:46px;height:46px;display:grid;place-items:center;cursor:pointer}
+#win footer{margin-top:8px;font-size:12px;color:var(--dim);text-align:center;min-height:18px}
+#card{position:absolute;width:300px;background:#1a202b;border:1px solid #4a566c;border-radius:10px;padding:12px;display:flex;gap:12px;box-shadow:0 10px 30px #000a}#card[hidden],#win[hidden],#openit[hidden]{display:none}
+#card .pic{width:96px;height:96px;display:grid;place-items:center;background:#10141b;border-radius:8px;flex:none}
+#card strong{display:block;font-size:16px}#card small{color:var(--dim)}#card p{margin:6px 0 10px;font-size:13px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{background:#232b38;color:var(--ink);border:1px solid #4a566c;border-radius:6px;padding:6px 10px;font:600 13px system-ui;cursor:pointer}.btns .pri{background:var(--gold);border-color:var(--gold);color:#201400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:22px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}figure img{display:block;width:100%;cursor:zoom-in}
+figcaption{padding:12px 14px}figcaption b{display:block;font-size:16px}figcaption a{color:#8ec1ff;font-size:12px}
+figcaption ul{margin:8px 0 0;padding-left:18px}figcaption li{margin:3px 0}
+table{border-collapse:collapse;margin:10px 0;width:100%;max-width:900px}td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}th{color:var(--dim);font-weight:600;font-size:13px}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:#1a1f2a;border-left:3px solid var(--gold);padding:10px 14px;max-width:900px;border-radius:0 6px 6px 0}
+#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#zoom img{max-width:96vw;max-height:96vh}
+</style></head><body><main>
+<h1>Mara's window, second pass (updated: loadout shaped like a character)</h1>
+<p class="lead">You asked whether the window was built from a reference. It was not, and it shows. Below: a working mock rebuilt from four games that have this kind of pack, then the four pictures and what was measured from them.</p>
+
+<h2>The mock (press things)</h2>
+<div class="bar"><span>Screen</span><button data-size="1440x900" class="on">1440 × 900</button><button data-size="1280x720">1280 × 720</button><button data-size="1920x1080">1920 × 1080</button>
+<span>Start with</span><button data-load="start">A new run</button><button data-load="full">Fully dressed</button></div>
+<div id="wrap"><div id="stage"><button id="openit" hidden>Open Mara's window</button><div id="win"></div><div id="card" hidden></div></div></div>
+<p class="lead">The backdrop is a capture of today's game. The item pictures are quick stand-ins drawn for this mock; real ones are the art work's. Dragging is not in the mock (it stays as it is in the game): press a thing and use its buttons. Hover a thing for its details; press it for its buttons. Stats are on their own tab, and the window keeps its size when you switch.</p>
+
+<h2>What changed against today's window</h2>
+<table><tr><th></th><th>Today (fix round 1)</th><th>This mock</th><th>From</th></tr>
+<tr><td>Pack cell at 900 high</td><td class="n">30 px (3.3% of the screen's height)</td><td class="n">52 px (5.8%)</td><td>All four: 4.4% to 8.8%</td></tr>
+<tr><td>Pack's share of the window</td><td>about a quarter of its width</td><td>the full width, the largest thing in it</td><td>Stoneshard, Last Epoch</td></tr>
+<tr><td>Window</td><td>stretched to the bottom, 600 wide</td><td>as tall as its content, 496 wide (was 600)</td><td>Stoneshard</td></tr>
+<tr><td>Worn gear</td><td>a 320 × 620 body with slots on it</td><td>on top, slots assembled like a person: helm above, weapon and off hand at the sides, belt and rings at the waist, hands, legs and feet below</td><td>Last Epoch</td></tr>
+<tr><td>Stats</td><td>a table of seven tall rows in the same window</td><td>their own tab, each with its meaning written out</td><td>Last Epoch, Stoneshard</td></tr>
+<tr><td>Reading a thing</td><td>a card at the bottom of the window, on press</td><td>a card beside the thing on hover, with what changes if she wears it; press for its buttons</td><td>Stoneshard, Dredge</td></tr>
+<tr><td>Items</td><td>a line symbol stretched over the shape</td><td>a drawn picture that fills the shape</td><td>All four</td></tr></table>
+<p class="note"><b>Planner's assumptions in this mock:</b> no body picture is drawn behind the slots (the assembly itself reads as a person, and the art work can add a figure later); the card floats beside the window; "On the floor here" only appears when something lies there. Each is easy to change.</p>
+
+<h2>The references</h2>
+<p class="lead">Store screenshots, scaled to one size. Press a picture to enlarge it. Sizes below were measured on the 1920 × 1080 originals.</p>
+<div class="grid">
+<figure><img src="img/stoneshard.jpg" alt="Stoneshard inventory"><figcaption><b>Stoneshard</b><a href="https://store.steampowered.com/app/625960/">store.steampowered.com/app/625960</a>
+<ul><li>The closest match to ours: a window on the right, the world still visible and running beside it.</li><li>Worn gear on top as a compact block, each slot the size of its item, no body drawn.</li><li>The pack under it across the window's full width, cells about 54 px of 1080 (5%).</li><li>No numbers in this window at all; they have their own.</li><li>Take: the stacking, the slot block, a window about a third of the screen wide.</li></ul></figcaption></figure>
+<figure><img src="img/lastepoch.jpg" alt="Last Epoch inventory"><figcaption><b>Last Epoch</b><a href="https://store.steampowered.com/app/899770/">store.steampowered.com/app/899770</a>
+<ul><li>Gear slots as a tidy block above, the grid below across the full width, cells about 48 px of 1080 (4.4%).</li><li>The body is the character standing in the world, not a drawing inside the window.</li><li>Take: no body in the window; slots sized to what they hold; the grid as the base of the window.</li><li>Leave: the ornate frame and the second panel.</li></ul></figcaption></figure>
+<figure><img src="img/dredge.jpg" alt="Dredge cargo"><figcaption><b>Dredge</b><a href="https://store.steampowered.com/app/1562430/">store.steampowered.com/app/1562430</a>
+<ul><li>Cells about 60 px of 1080 (5.5%); every item is a picture drawn to its shape, including bent ones.</li><li>Three numbers in a short strip above the grid (boat speed, fishing speed, lights). No table.</li><li>Take: the number strip, drawn items, the quiet dark cells.</li></ul></figcaption></figure>
+<figure><img src="img/backpackhero.jpg" alt="Backpack Hero pack"><figcaption><b>Backpack Hero</b><a href="https://store.steampowered.com/app/1970580/">store.steampowered.com/app/1970580</a>
+<ul><li>The pack is the game: cells about 95 px of 1080 (8.8%), items fill them edge to edge, the hero stays visible below.</li><li>Take: how large and readable a shape pack can be; counts as small numbers on the item.</li><li>Leave: covering the middle of the screen, since our map is the show.</li></ul></figcaption></figure>
+</div>
+<h2>Today's window, for comparison</h2>
+<div class="grid"><figure><img src="img/ours-now.jpg" alt="Today's window"><figcaption><b>Ours after fix round 1</b><ul><li>The figure takes 320 × 620; the pack is the small grid at the top right.</li></ul></figcaption></figure></div>
+</main><div id="zoom"><img alt=""></div>
+<script src="mock.js"></script>
+<script>document.querySelectorAll('figure img').forEach(i=>i.onclick=e=>{e.stopPropagation();const z=document.getElementById('zoom');z.firstChild.src=i.src;z.style.display='grid'});document.getElementById('zoom').onclick=e=>e.currentTarget.style.display='none';</script>
+</body></html>

@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1540,height:1100}});const errs=[];
+p.on('console',m=>m.type()==='error'&&errs.push(m.text()));p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+__dirname+'/index.html');
+const shot=n=>p.locator('#wrap').screenshot({path:'/tmp/win/g-'+n+'.png'});
+await shot('start');
+await p.locator('.it').first().click();await shot('card');
+await p.click('[data-act=wear]');await p.locator('.fl').first().click();await p.click('[data-act=pickUp]');
+await p.locator('.it').nth(0).click();await p.click('[data-act=wear]');await p.locator('.it').nth(1).click();await shot('worn');
+await p.click('[data-load=full]');await p.locator('.slot.full').nth(2).click();await shot('full');
+await p.click('[data-size="1280x720"]');await shot('720');
+await p.locator('.it').first().hover();await shot('hover');const h1=await p.evaluate(()=>document.getElementById('win').offsetHeight);await p.click('[data-tab=nums]');await shot('nums');const h2=await p.evaluate(()=>document.getElementById('win').offsetHeight);console.log('tab heights',h1,h2);await p.click('[data-tab=gear]');
+await p.click('[data-size="1920x1080"]');await shot('1080');
+const h=await p.evaluate(()=>document.getElementById('win').offsetHeight);
+console.log('errors',errs.length,errs.slice(0,3),'winHeight',h);await b.close()})();
