@@ -91,3 +91,29 @@ Still loads of layering, angles, clipping issues.
 Shortened in the live file to make room: the rooms as painted "read very much like AI generated assets"; he wants them "more handmade" (round 7).
 
 As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `8f46005`; fix round 3 is briefed on `claude/project-thread-yin6js`, side view only; a card is open with him on whether turning round is a plain flip or the drawn turn.
+
+## Art, round 12: his words (2026-12-29, 6:59 PM, art conversation)
+
+```
+ART ROUND 12 ANSWERS
+
+AD. Four new sheets and two rooms:
+  NO
+  - The four new sheets: The blue wood on the crates, bedsm and barrels, looks odd. I understand the reasonig but it's not working
+  - AD1, the clan hall with the faults mended: The materials are all over the place now, too many colors, textures, seams, etc. 
+  - AD2, the barracks with the faults mended: Same issues with the ladder as before, why don't they  go all the way to the top? Also same issues with the background materials and colors, doesn't look humogonous
+
+CHOICE 1, THE FAULTS I NAMED: Mostly, some remain
+  Still or newly wrong: -
+CHOICE 2, ONE WORLD: Better, but the way it was done looks wrong
+CHOICE 3, THE GATE: Either; it is only a concept room
+CHOICE 4, NEXT: One more room round first
+
+Anything else: -
+```
+
+The live line stands as it is: the rooms' richness is approved, front and back are not one world yet, and another room round comes first.
+
+As reported by the art conversation (not his words): room rules 3, 12 and 13 are sharpened on `claude/project-thread-yin6js` at `a9b484e`. Its reading of the ladder note is now that no floor of any material is cut, holed or hatched for a ladder and the ladder's sides reach the walking surface; it assumes the kit's stone drifted too blue and that grey stone mends the split.
+
+For the space work (planner's note, nothing decided): with that reading the clash with P1.20's sight rule covers every thin floor a ladder ends on. Still to be put to him once, when the kit and the proving floor meet.
