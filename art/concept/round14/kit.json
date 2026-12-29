@@ -1,0 +1,173 @@
+{
+  "unit": "step, positive right and down. Local sockets are fractions of the fitted part from top left.",
+  "source": "src/sim/provingFloor.ts at origin/main eadf111, blob 40d23c336a832cb260c10fa6e1b71439ef2d86a2",
+  "scale": {
+    "clear": 2.7,
+    "wall": 0.6,
+    "pitch": 3.3,
+    "door": 2.2,
+    "hatch": 1.1,
+    "veteran": [0.85,1.95],
+    "ladder": 0.86,
+    "tolerancePx": 4
+  },
+  "planes": {
+    "far": {"label":"Distant silhouettes visible only inside designated openings. No sockets.","depth":5.6},
+    "wall": {"label":"Coursed backing with engaged piers, ribs, recesses and lintels. These return into the wall and never create a solid across a game route.","depth":2.2},
+    "structure": {"label":"Walks, their fittings and cut masonry. One pier per position across both planes.","depth":0},
+    "front": {"label":"Loose equipment and occupants. Check soles on the front edge of walks separately from load paths.","depth":0},
+    "near": {"depth":-1.65,"label":"Roof-mounted hoist and framing on the cut side of the chamber."}
+  },
+  "parts": {
+    "vista": {"plane":"far","size":[5.4,5.4],"sockets":{},"material":"dressed","depth":5.6},
+    "field": {"plane":"wall","size":[5.4,2.7],"sockets":{"pin":"any solid point outside reveals"},"material":"masonry","depth":2.2},
+    "window": {"plane":"wall","size":[3,4.3],"sockets":{"spring":[0.5,0],"sill":[0.5,1]},"material":"dressed","depth":3.15},
+    "masonry": {"plane":"structure","size":[0.6,2.7],"sockets":{"head":[0.5,0],"foot":[0.5,1]},"material":"dressed","depth":0},
+    "slab": {"plane":"structure","size":[4,0.6],"sockets":{"left":[0,0],"right":[1,0],"top":"along walk","soffit":"underside","landingL":"arrival minus half the ladder width at top","landingR":"arrival plus half the ladder width at top"},"material":"dressed","depth":0},
+    "deck": {"plane":"structure","size":[4,0.39],"sockets":{"left":[0,1],"right":[1,1],"top":"along walk","soffit":"underside","landingL":"arrival minus half the ladder width at top","landingR":"arrival plus half the ladder width at top"},"material":"oak","depth":0},
+    "bridge": {"plane":"structure","size":[4,0.34],"sockets":{"left":[0,1],"right":[1,1],"top":"along walk","landingL":"arrival minus half the ladder width at top","landingR":"arrival plus half the ladder width at top"},"material":"oak","depth":0},
+    "knee": {"plane":"structure","size":[0.78,0.81],"sockets":{"cap":[0.11,0],"bolt":[0.2,0.46]},"material":"iron","variants":["dressed","iron","oak","oak","oak","oak"],"depth":0},
+    "chain": {"plane":"structure","size":[0.18,2.7],"sockets":{"eye":[0.5,0],"hook":[0.5,1]},"material":"iron","depth":0},
+    "plate": {"plane":"structure","size":[0.5,0.27],"sockets":{"bolt":[0.5,0],"eye":[0.5,0.76]},"material":"iron","variants":["iron","oak","iron"],"depth":0},
+    "shoe": {"plane":"structure","size":[0.32,0.44],"sockets":{"eye":[0.5,0.1],"seat":[0.5,1]},"material":"iron","depth":0},
+    "tread": {"plane":"structure","size":[0.46,0.21],"sockets":{"lip":[0,0],"toe":[1,1],"bedL":[0.18,1],"bedR":[0.82,1]},"material":"oak","depth":0},
+    "stringer": {"plane":"structure","size":[4,0.32],"sockets":{"lip":[0,0],"foot":[1,1],"saw":"beneath each tread"},"material":"oak","depth":0},
+    "ladder": {"plane":"structure","size":[0.86,2.7],"sockets":{"pinL":[0,0],"pinR":[1,0],"footL":[0,1],"footR":[1,1]},"material":"oak","depth":0},
+    "lamp": {"plane":"structure","size":[0.63,0.87],"sockets":{"hook":[0.5,0]},"material":"iron","depth":0},
+    "sconce": {"plane":"wall","size":[0.73,0.94],"sockets":{"bolt":[0.18,0.23]},"material":"iron","depth":1.85},
+    "banner": {"plane":"front","size":[0.99,1.22],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]},"material":"cloth","depth":2.03},
+    "wash": {"plane":"front","size":[1.6,1.15],"sockets":{"pinL":[0.04,0.06],"pinR":[0.96,0.06]},"material":"cloth","depth":2.03},
+    "standing": {"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.51,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.91],"cargo":[1.1,1.22],"table":[1.36,1.07],"pot":[0.74,0.68],"kettle":[0.5,0.36],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6],"bench":[1.05,0.463],"hearth":[0.82,0.345],"trough":[1.64,0.73],"block":[0.52,0.51],"bucket":[0.57,0.69]},"material":"cloth","bodyMaterials":{"squatter":"cloth","armour":"iron"},"depth":0},
+    "archway": {"plane":"wall","size":[6.6,7.48],"sockets":{"spring":[0.5,0],"sill":[0.5,1],"lockL":[0.09,0.8],"lockR":[0.91,0.8]},"material":"dressed","depth":3.2},
+    "doorway": {"plane":"wall","size":[0.6,2.2],"sockets":{"head":[0.5,0],"sill":[0.5,1]},"material":"dressed","depth":3.25},
+    "plinth": {"plane":"wall","size":[0.84,0.45],"sockets":{"foot":[0.5,1],"cap":[0.5,0]},"material":"dressed","depth":1.48},
+    "pier": {"plane":"wall","size":[0.68,2.7],"sockets":{"foot":[0.5,1],"cap":[0.5,0]},"material":"dressed","depth":1.54},
+    "rib": {"plane":"wall","size":[5.4,2.2],"sockets":{"springL":[0,1],"springR":[1,1],"crown":[0.5,0]},"material":"dressed","depth":1.54},
+    "recess": {"plane":"wall","size":[1.55,1.88],"sockets":{"pinL":[0.1,0.48],"pinR":[0.9,0.48]},"material":"dressed","depth":2.95},
+    "pocket": {"plane":"wall","size":[0.49,0.54],"sockets":{"anchor":[0.5,0.5],"seat":[0.5,0.8]},"material":"dressed","depth":1.86},
+    "lintel": {"plane":"wall","size":[2.28,0.31],"sockets":{"tenonL":[0,0.5],"tenonR":[1,0.5]},"material":"oak","depth":1.7},
+    "threshold": {"plane":"structure","size":[0.6,0.075],"sockets":{"bedL":[0,1],"bedR":[1,1]},"material":"dressed","depth":0},
+    "grille": {"plane":"wall","size":[5.4,5.6],"sockets":{"boltL":[0,0.8],"boltR":[1,0.8]},"material":"iron","depth":2.6},
+    "block": {"plane":"front","size":[0.7,0.4],"sockets":{"sole":[0.5,1],"top":[0.5,0]},"material":"dressed","depth":1.3},
+    "shutter": {"plane":"wall","size":[0.73,1.15],"sockets":{"hingeA":[0.05,0.24],"hingeB":[0.05,0.79]},"material":"oak","depth":2.02}
+  },
+  "assembly": {
+    "source": "Clip spaces, lines and solids in the round 6 windows. Restore half the veteran width to blind-end floor and deck bearings. Continue solids into the cut margin. Merge shared solids. Never invent a solid. Engaged relief stays on the back wall.",
+    "tiling": "Use one continuous painted field. Dress the stone slabs in stock cut to length. Keep one timber across all spans of a timber run.",
+    "bearings": "Two end supports per span. Test each cut piece and the uninterrupted painted core independently.",
+    "span": [4.08,3.96,3.96,4],
+    "maxSpan": 5.5,
+    "climb": "Fill the two drawn stone throats, leaving simulation lines intact. Extend wooden stiles in front of the band to or above the top face.",
+    "stair": "Divide run by ceil(rise/maxRise). First riser at upper lip, last toe on lower walk. Seat each tread across a notch in the continuous raking stringer. Bed the final nosing on the floor.",
+    "maxRise": 0.22,
+    "depth": "Far through wall reveals, then wall shadows and supports, walks and stair, then equipment and people. Keep every joint visible for checks. Body contacts use front edge, wall pins use solid backing.",
+    "lights": ["cold high window left","warm hanging lamp at supper","warm door sconce low left"],
+    "cuts": {"lower":[4.08,8.04,12],"upper":[4.08,8.04],"bridge":[14.47,19.69,23.12]},
+    "stockBySpan": ["spur","deck","oak","deck","deck","spur","oak","oak","splice","spur","deck"]
+  },
+  "windows": {
+    "ag1": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"stone":"grey","materials":["masonry","dressed","oak","iron","cloth"],"run":{"order":"equal","count":4,"drawing":"wide"},"risePerStep":0},
+    "ag2": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"stone":"grey","materials":["masonry","dressed","oak","iron","cloth"],"run":{"order":"equal","count":4,"drawing":"wide"},"risePerStep":0.224}
+  },
+  "placement": {
+    "ladder": {"diametersOffset":1,"seamDistance":0.25,"clearance":0.5,"units":"Ladder widths. Test splices and clearance to independent supports. Both wooden stiles stand proud of the continuous walk.","alignment":"One rung axis per plan climb. Stay outside a splice, both feet bear on unbroken stock."},
+    "knee": {"maxDepthFraction":0.16666666666666666,"maxHeightFraction":0.3333333333333333,"gapWidths":2,"shortSpanWidths":3,"maxShortCount":2,"measure":"Test both depth below deck and horizontal projection. Use the lesser adjacent span for sizing. Use the larger width of each pair for spacing."},
+    "bearing": "No splice at a pin or foot. No walk is cut for a climb.",
+    "floorTolerancePx": 2,
+    "stackOverhang": 0,
+    "architecture": "Only engaged piers on designated wall beds. No duplicated position. Rib springs register on two caps. Anchor lintels at the ends and seat beam pockets on uninterrupted masonry. Blind recesses have solid backs."
+  },
+  "openingRules": {
+    "window": {"minSill":0.9,"maxWidth":3,"shows":["sky","glass","weather","farWall"],"walk":false},
+    "doorway": {"threshold":true,"continues":true,"sill":0,"walk":true},
+    "archway": {"threshold":true,"continues":true,"sill":0,"block":"iron grille if outside the walk graph","walk":false}
+  },
+  "furniture": {
+    "contact": "Every declared leg or base must hit the receiving walk at its own x. No painted floor strips. A group names a shared purpose, never permission to intersect table and bench.",
+    "stacks": [["pot","hearth"],["quilts","chest"],["kettle","block"]],
+    "groups": {"supper":["table","bench","pot","hearth","kettle","block","shears","thief","cook"],"stores":["crate","cargo","chest","quilts","cask","trough","bucket"],"watch":["watch","lock","bell","rack","banner","sconce","lamp"],"sleep":["bunk","wash","quilts","chest"]},
+    "props": {"bench":{"owner":"cooks","use":"seat","feet":[0.148,0.853],"material":"dressed","top":"oak","depth":0.62},"table":{"owner":"cooks","use":"prepare","feet":[0.204,0.803],"material":"dressed","top":"oak","depth":1.02},"hearth":{"owner":"cooks","use":"insulate","feet":[0.5],"material":"dressed","depth":0.88},"trough":{"owner":"watch","use":"water","feet":[0.19,0.81],"material":"dressed","depth":1.38},"pot":{"owner":"cooks","use":"stew","feet":[0.5],"material":"iron","depth":0.88},"kettle":{"owner":"watch","use":"tea","feet":[0.5],"material":"iron","depth":1.3},"block":{"owner":"watch","use":"stand","feet":[0.5],"material":"dressed","depth":1.3},"crate":{"owner":"steward","use":"rations","feet":[0.5],"material":"oak","depth":1.22},"cargo":{"owner":"steward","use":"stores","feet":[0.5],"material":"oak","depth":0.95},"chest":{"owner":"porter","use":"clothes","feet":[0.5],"material":"oak","depth":1.38},"quilts":{"owner":"porter","use":"sleep","feet":[0.5],"material":"cloth","depth":1.38},"cask":{"owner":"steward","use":"ale","feet":[0.5],"material":"oak","depth":0.76},"bunk":{"owner":"guards","use":"sleep","feet":[0.055,0.23,0.67,0.87,0.91,0.97],"material":"oak","depth":1.05},"rack":{"owner":"guards","use":"arms","feet":[0.059,0.942],"material":"oak","depth":1.25},"wash":{"owner":"porter","use":"dry","hung":true,"material":"cloth","depth":2.03},"banner":{"owner":"clan","use":"allegiance","hung":true,"material":"cloth","depth":2.03},"lamp":{"owner":"cooks","use":"light","hung":true,"material":"iron","depth":0},"sconce":{"owner":"watch","use":"light","hung":true,"material":"iron","depth":1.85},"bucket":{"owner":"watch","use":"draw","feet":[0.5],"material":"oak","depth":0.87}}
+  },
+  "light": {
+    "cold": "glazed high left",
+    "camp": "hanging lamp",
+    "door": "door sconce",
+    "apply": "One spatial light function and local occlusion on the four planes. Use visible ownership masks for plane statistics.",
+    "limits": {"quiet":[10,35],"busy":[40,65],"black":[10,25],"mirror":0.6}
+  },
+  "craft": {
+    "stretch": {"limit":0.02,"test":"Measure singular values of the final image-to-room transform for every art draw. Keep aspect, including reflections and rotations. Trim stock edges, repeat whole stones or links. Projections of shadows do not resize any object."},
+    "surface": {"wall":["banner","wash","sconce","knee","recess","shutter"],"underside":["lamp","plate"],"floor":["rack"],"rule":"One named support plane and carrier for all fixing points and the footprint. Require unbroken backing behind wall mounts. Check the footprint on the receiving face for brackets, standing and ceiling items.","joinery":"Only working shutters, lintels and mounts for the hanging rail and laundry."},
+    "gap": {"bands":["deck","bridge","slab"],"rule":"Keep an uninterrupted band through every ladder and to its sides. Measure each wooden stile relative to the top face."},
+    "loose": {"parts":["slab","deck","bridge","ladder","stringer","tread"],"bearings":2},
+    "bays": {"tolerancePx":2,"rule":"Test every centred window, gate and niche against the axis of its supporting bay. Plan doors have their own reveals."},
+    "views": {"sky":"window","glass":"window","farWall":"window","weather":"window","passage":["doorway","archway"]},
+    "crossing": {"excluded":["ladder","knee","plate","chain","shoe","stringer","tread","pier","plinth","deck","bridge","pocket","masonry","rib","slab","banner","wash","standing","sconce","lamp","recess"],"rule":"No projected intersection with the clear aperture. Test the actual stone silhouettes of ribs."},
+    "sourceView": {"gate":"passage","snow":"weather","frost":"glass","jamb":"passage","jambB":"passage"}
+  },
+  "stone": {
+    "grey": {"pigment":[0.982,1.002,1.036]},
+    "blue": {"pigment":[0.798,1.012,1.386]},
+    "finish": {"masonry":1.13,"dressed":1.06},
+    "reference": "round4/source/m3-v3.png for grey. Round 10 kit for blue. Keep cut, relief, wear and light fixed."
+  },
+  "stock": {
+    "masonry": "Dark slate backing, bonded and worn. One field for the entire crop.",
+    "dressed": "The same slate, lighter faces on architectural stone and furnishings.",
+    "oak": "Natural brown oak. All planks, shutter leaves, ladder rails, staves and furniture tops.",
+    "iron": "Wrought iron, including fittings and bindings.",
+    "cloth": "Textile accents, bedding and clothing."
+  },
+  "materialCuts": {
+    "masonry": ["slate"],
+    "dressed": ["stone","deep","long","repair","plinth","recess","pocket","corbel","trough","hearth","block","t1","t2","t3","table","bench","gate","snow","frost","cap","post","jamb","jambB","wide","close"],
+    "oak": ["step","stepB","deck","splice","oak","string","spur","wedge","plate2","head","shutterL","shutterR","plateOak","mealTop","seat","bunk","crate","cask","chest","bound","bucket","cargo","rack","knee0","knee1","knee2","shortA","shortB","tall","lintel"],
+    "iron": ["iron","plate","plate1","shoe","rim","lamp","sconce","chain","chain1","chain2","chain3","pot","kettle","watch","bell","lock"],
+    "cloth": ["quilts","wash","banner","shears","cook","thief"]
+  },
+  "wallTest": {
+    "spacing": 0.58,
+    "sample": 0.42,
+    "patchTolerance": 0.11,
+    "edgeJump": 0.105,
+    "maxRun": 2,
+    "description": "One pre-light substrate. Sample bare patches away from installed parts and compare with their room median. Test sustained two-sided field changes across the whole substrate, ignoring individual thin mortar joints."
+  },
+  "arcade": {
+    "leftSetback": 0.52,
+    "rightSetback": 0.41,
+    "spring": -9.24,
+    "base": 0,
+    "width": 0.59,
+    "relativeTolerance": 0.02,
+    "rule": "Divide the room between end offsets by the count. For an equal run require longest / shortest <= 1.02. Each pier has to match the layout marks. Fit the openings afterwards.",
+    "seats": "One drawing per run. Lower ends meet at the centre of the shared cap. Check both actual bearing strips and a one-pixel seating overlap.",
+    "clearance": "Keep the full ladder width clear, plus the kit ladder margin. Keep the feet and uprights of the bunk off the pier shafts.",
+    "bunkPosts": [[0,0.11],[0.19,0.27],[0.64,0.76],[0.825,1]],
+    "seatPx": 1,
+    "cuts": {"close":[60,455,1406,550]},
+    "keyed": {"wide":[2099,428],"close":[1055,379]}
+  },
+  "fitting": {
+    "axes": [{"kind":"window","bay":1,"y":-9.22,"w":1.69,"h":2.85},{"kind":"archway","bay":2,"y":-2.2,"w":1.21,"h":2.2},{"kind":"recess","bay":-2,"y":-7.15,"w":1.66,"h":2.17},{"kind":"recess","bay":-1,"y":-4.15,"w":1.21,"h":1.59}],
+    "banner": [5.04,-8.8],
+    "wash": [13.57,-2.03],
+    "bunk": 6.64,
+    "cask": 10.83,
+    "watch": [21.399,22.445]
+  },
+  "depth": {
+    "units": "Steps away from the player. Values are the front contact for a walk, the mounting face for relief and the back of a reveal for an opening. People walk at zero. Loose props use their own footprint depths.",
+    "face": 2.04,
+    "wall": 2.2,
+    "sky": 6.8,
+    "corridor": 5.6,
+    "lightDepth": {"cold":3.15,"camp":0,"door":1.85},
+    "slope": 0.28,
+    "softness": 0.067,
+    "side": 0.23,
+    "near": [{"key":"hoist","depth":-1.65,"material":"iron","carrier":"roof soffit","from":"left","inset":1.02,"length":3.44,"swing":0.066},{"key":"knee","depth":-1.65,"material":"oak","carrier":"roof corner","from":"right","inset":0,"length":1.74,"swing":0}],
+    "motion": {"seconds":7,"fps":16,"width":1200,"pan":1.42,"nearRate":0.34,"farRate":0.103},
+    "bands": {"width":6.6,"materials":{"slab":"dressed","deck":"oak","bridge":"oak","tread":"oak"}}
+  }
+}

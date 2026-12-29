@@ -1,0 +1,3421 @@
+{
+  "band": 36,
+  "placements": [
+    {
+      "id": "rib11",
+      "role": "rib",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "rib12",
+      "role": "rib",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "rib13",
+      "role": "rib",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "rib14",
+      "role": "rib",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "pier2",
+      "role": "pier",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "pier4",
+      "role": "pier",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "pier6",
+      "role": "pier",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "pier8",
+      "role": "pier",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "pier10",
+      "role": "pier",
+      "z": 1.54,
+      "up": 36
+    },
+    {
+      "id": "plinth1",
+      "role": "plinth",
+      "z": 1.48,
+      "up": 36
+    },
+    {
+      "id": "plinth3",
+      "role": "plinth",
+      "z": 1.48,
+      "up": 36
+    },
+    {
+      "id": "plinth5",
+      "role": "plinth",
+      "z": 1.48,
+      "up": 36
+    },
+    {
+      "id": "plinth7",
+      "role": "plinth",
+      "z": 1.48,
+      "up": 36
+    },
+    {
+      "id": "plinth9",
+      "role": "plinth",
+      "z": 1.48,
+      "up": 36
+    },
+    {
+      "id": "recess25",
+      "role": "recess",
+      "z": 2.04,
+      "up": 36
+    },
+    {
+      "id": "recess26",
+      "role": "recess",
+      "z": 2.04,
+      "up": 36
+    },
+    {
+      "id": "pocket28",
+      "role": "pocket",
+      "z": 1.86,
+      "up": 0
+    },
+    {
+      "id": "pocket37",
+      "role": "pocket",
+      "z": 1.86,
+      "up": 0
+    },
+    {
+      "id": "pocket42",
+      "role": "pocket",
+      "z": 1.86,
+      "up": 0
+    },
+    {
+      "id": "window15",
+      "role": "window",
+      "z": 2.04,
+      "up": 36
+    },
+    {
+      "id": "archway17",
+      "role": "archway",
+      "z": 2.04,
+      "up": 36
+    },
+    {
+      "id": "doorway22",
+      "role": "doorway",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "sconce79",
+      "role": "sconce",
+      "z": 1.85,
+      "up": 36
+    },
+    {
+      "id": "masonry19",
+      "role": "masonry",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "slab20",
+      "role": "slab",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "slab21",
+      "role": "slab",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "doorway22",
+      "role": "head",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "threshold23",
+      "role": "threshold",
+      "z": 2.04,
+      "up": 36
+    },
+    {
+      "id": "threshold24",
+      "role": "threshold",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee29",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee31",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee33",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee35",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee38",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "knee40",
+      "role": "knee",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "plate44",
+      "role": "plate",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "plate47",
+      "role": "plate",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "plate51",
+      "role": "plate",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "plate55",
+      "role": "plate",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "plate59",
+      "role": "plate",
+      "z": 0,
+      "up": 36
+    },
+    {
+      "id": "chain46",
+      "role": "chain",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "chain49",
+      "role": "chain",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "chain53",
+      "role": "chain",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "chain57",
+      "role": "chain",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "chain61",
+      "role": "chain",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck27",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck30",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck32",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck34",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck36",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck39",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "deck41",
+      "role": "deck",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "bridge43",
+      "role": "bridge",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "bridge50",
+      "role": "bridge",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "bridge54",
+      "role": "bridge",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "bridge58",
+      "role": "bridge",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "pocket28",
+      "role": "lip",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "pocket37",
+      "role": "lip",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "pocket42",
+      "role": "lip",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "shoe45",
+      "role": "shoe",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "shoe48",
+      "role": "shoe",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "shoe52",
+      "role": "shoe",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "shoe56",
+      "role": "shoe",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "shoe60",
+      "role": "shoe",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "stringer64",
+      "role": "stringer",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread65",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread66",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread67",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread68",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread69",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread70",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread71",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread72",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread73",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread74",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread75",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread76",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "tread77",
+      "role": "tread",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "ladder62",
+      "role": "ladder",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "ladder63",
+      "role": "ladder",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "lamp78",
+      "role": "lamp",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "banner80",
+      "role": "banner",
+      "z": 2.03,
+      "up": 36
+    },
+    {
+      "id": "wash81",
+      "role": "wash",
+      "z": 2.03,
+      "up": 36
+    },
+    {
+      "id": "standing82",
+      "role": "standing",
+      "z": 1.38,
+      "up": 22
+    },
+    {
+      "id": "standing83",
+      "role": "standing",
+      "z": 1.38,
+      "up": 22
+    },
+    {
+      "id": "standing84",
+      "role": "standing",
+      "z": 1.05,
+      "up": 17
+    },
+    {
+      "id": "standing85",
+      "role": "standing",
+      "z": 1.22,
+      "up": 20
+    },
+    {
+      "id": "standing86",
+      "role": "standing",
+      "z": 0.62,
+      "up": 10
+    },
+    {
+      "id": "standing87",
+      "role": "standing",
+      "z": 1.02,
+      "up": 16
+    },
+    {
+      "id": "standing88",
+      "role": "standing",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "standing89",
+      "role": "standing",
+      "z": 0.88,
+      "up": 14
+    },
+    {
+      "id": "standing90",
+      "role": "standing",
+      "z": 0.88,
+      "up": 14
+    },
+    {
+      "id": "standing91",
+      "role": "standing",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "standing92",
+      "role": "standing",
+      "z": 1.22,
+      "up": 20
+    },
+    {
+      "id": "standing93",
+      "role": "standing",
+      "z": 0.95,
+      "up": 15
+    },
+    {
+      "id": "standing94",
+      "role": "standing",
+      "z": 1.25,
+      "up": 20
+    },
+    {
+      "id": "standing95",
+      "role": "standing",
+      "z": 0.76,
+      "up": 12
+    },
+    {
+      "id": "standing96",
+      "role": "standing",
+      "z": 1.38,
+      "up": 22
+    },
+    {
+      "id": "standing97",
+      "role": "standing",
+      "z": 0.87,
+      "up": 14
+    },
+    {
+      "id": "standing98",
+      "role": "standing",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "standing99",
+      "role": "standing",
+      "z": 0,
+      "up": 0
+    },
+    {
+      "id": "standing100",
+      "role": "standing",
+      "z": 0,
+      "up": 0
+    }
+  ],
+  "shadows": [
+    {
+      "id": "rib11",
+      "role": "rib",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": 2.1769080573589218e-15,
+      "dy": -21.427483381700128,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "rib12",
+      "role": "rib",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": 12.155007853009517,
+      "dy": -15.104112085778288,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "rib13",
+      "role": "rib",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 11.49789272372497,
+      "dy": -17.19632478985228,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "rib14",
+      "role": "rib",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 12.527645377554355,
+      "dy": -15.093968132426085,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "pier2",
+      "role": "pier",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -4.0866989196406145,
+      "dy": -23.322981614246096,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "pier4",
+      "role": "pier",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 6.230745716029214,
+      "dy": -15.095851944257786,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "pier6",
+      "role": "pier",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 12.969134415390512,
+      "dy": -11.844030419258639,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "pier8",
+      "role": "pier",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 13.231199178469158,
+      "dy": -11.310576541195458,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "pier10",
+      "role": "pier",
+      "z": 1.54,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 13.2891760422894,
+      "dy": -11.109556401180473,
+      "sigma": 3.192131250000001
+    },
+    {
+      "id": "plinth1",
+      "role": "plinth",
+      "z": 1.48,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -10.368896418697227,
+      "dy": -1.993678783542574,
+      "sigma": 3.4823250000000012
+    },
+    {
+      "id": "plinth3",
+      "role": "plinth",
+      "z": 1.48,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 2.934612548221985,
+      "dy": 1.7247183535535946,
+      "sigma": 3.4823250000000012
+    },
+    {
+      "id": "plinth5",
+      "role": "plinth",
+      "z": 1.48,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 12.378828499298042,
+      "dy": -4.466449671980529,
+      "sigma": 3.4823250000000012
+    },
+    {
+      "id": "plinth7",
+      "role": "plinth",
+      "z": 1.48,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 13.819601057805963,
+      "dy": -7.364611389889612,
+      "sigma": 3.4823250000000012
+    },
+    {
+      "id": "plinth9",
+      "role": "plinth",
+      "z": 1.48,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 14.197573662446892,
+      "dy": -8.644634446444789,
+      "sigma": 3.4823250000000012
+    },
+    {
+      "id": "recess25",
+      "role": "recess",
+      "z": 2.04,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 3.1164356030357805,
+      "dy": -3.165567652493226,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "recess26",
+      "role": "recess",
+      "z": 2.04,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 3.2030524041019763,
+      "dy": -2.4117702004316945,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "window15",
+      "role": "window",
+      "z": 2.04,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": 0,
+      "dy": -2.9989961356177126,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "archway17",
+      "role": "archway",
+      "z": 2.04,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 2.332128600459425,
+      "dy": -0.7106953660632713,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "sconce79",
+      "role": "sconce",
+      "z": 1.85,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -2.8690520833333326,
+      "dy": -7.580585833333334,
+      "sigma": 1.6927968750000006
+    },
+    {
+      "id": "banner80",
+      "role": "banner",
+      "z": 2.03,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": 2.9213993228570034,
+      "dy": -3.5315801924165244,
+      "sigma": 0.8222156250000019
+    },
+    {
+      "id": "wash81",
+      "role": "wash",
+      "z": 2.03,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 3.1964220840275632,
+      "dy": -1.7316230749799826,
+      "sigma": 0.8222156250000019
+    },
+    {
+      "id": "pocket28",
+      "role": "pocket",
+      "z": 1.86,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -5.628391800007305,
+      "dy": -9.440880840041102,
+      "sigma": 1.6444312500000005
+    },
+    {
+      "id": "pocket37",
+      "role": "pocket",
+      "z": 1.86,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -2.7204677812791376,
+      "dy": -11.808632666593084,
+      "sigma": 1.6444312500000005
+    },
+    {
+      "id": "pocket42",
+      "role": "pocket",
+      "z": 1.86,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 6.528721051120951,
+      "dy": -6.464750956940471,
+      "sigma": 1.6444312500000005
+    },
+    {
+      "id": "doorway22",
+      "role": "doorway",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -32.309188948713924,
+      "dy": -32.32583859006068,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "doorway22",
+      "role": "doorway",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": -22.616432264099746,
+      "dy": -22.628087013042474,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "doorway22",
+      "role": "doorway",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": -21.73527256549846,
+      "dy": -21.746473233313548,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "threshold23",
+      "role": "threshold",
+      "z": 2.04,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 2.071332406406546,
+      "dy": -0.35423837461814944,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "threshold24",
+      "role": "threshold",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -29.356495773683196,
+      "dy": -16.769429924486417,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "threshold24",
+      "role": "threshold",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": -20.549547041578236,
+      "dy": -11.73860094714049,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "threshold24",
+      "role": "threshold",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": -19.748915338659604,
+      "dy": -11.281252858290863,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee29",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": -28.247405453182658,
+      "dy": -1.2309855514471977,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee29",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": -19.77318381722786,
+      "dy": -0.8616898860130355,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee29",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": -19.00280003214106,
+      "dy": -0.828117552791749,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee31",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 31.38824193645629,
+      "dy": -4.07579648950615,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee31",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 21.971769355519402,
+      "dy": -2.8530575426543017,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee31",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 21.115726393616047,
+      "dy": -2.7418994565768635,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee33",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 41.902983643333855,
+      "dy": -20.6911737214837,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee33",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.3320885503337,
+      "dy": -14.483821605038587,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee33",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.189279905515505,
+      "dy": -13.919516867179942,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee35",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.47478064345778,
+      "dy": -26.23044584468897,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee35",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.432346450420443,
+      "dy": -18.361312091282276,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee35",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.246670614689776,
+      "dy": -17.645936295518034,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee38",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": -42.68404457778257,
+      "dy": -48.0411927366136,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee38",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": -29.8788312044478,
+      "dy": -33.62883491562952,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee38",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": -28.714720897781003,
+      "dy": -32.318620568267335,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "knee40",
+      "role": "knee",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.22901035288874,
+      "dy": -45.99567069906926,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "knee40",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.26030724702212,
+      "dy": -32.196969489348476,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "knee40",
+      "role": "knee",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.08133423739788,
+      "dy": -30.94254210664659,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "plate44",
+      "role": "plate",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 24.856124492511274,
+      "dy": -72.44582706976674,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "plate44",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 17.39928714475789,
+      "dy": -50.712078948836705,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "plate44",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 16.721392840416673,
+      "dy": -48.7362836651158,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "plate47",
+      "role": "plate",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 35.902814061982646,
+      "dy": -61.8103583349653,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "plate47",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 25.131969843387846,
+      "dy": -43.2672508344757,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "plate47",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 24.152802187151956,
+      "dy": -41.58151378897665,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "plate51",
+      "role": "plate",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 40.41556185285692,
+      "dy": -54.11964413461817,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "plate51",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 28.290893296999837,
+      "dy": -37.88375089423271,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "plate51",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 27.188650701012833,
+      "dy": -36.40776059965222,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "plate55",
+      "role": "plate",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 41.72160969775074,
+      "dy": -50.95794749336308,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "plate55",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.205126788425517,
+      "dy": -35.67056324535415,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "plate55",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.06726470575959,
+      "dy": -34.28080104098971,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "plate59",
+      "role": "plate",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.191243163116496,
+      "dy": -49.61884092472307,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "plate59",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.533870214181544,
+      "dy": -34.73318864730614,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "plate59",
+      "role": "plate",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.38319994609655,
+      "dy": -33.379947531177336,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "chain46",
+      "role": "chain",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 28.660510023833446,
+      "dy": -69.5730253010839,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "chain46",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 20.06235701668341,
+      "dy": -48.70111771075874,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "chain46",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 19.280706743306137,
+      "dy": -46.803671566183716,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "chain49",
+      "role": "chain",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 38.39256389992298,
+      "dy": -58.009899657476,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "chain49",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 26.874794729946085,
+      "dy": -40.60692976023319,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "chain49",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 25.827724805402735,
+      "dy": -39.02484158775658,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "chain53",
+      "role": "chain",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 41.745570289070514,
+      "dy": -50.89280927129371,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "chain53",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.221899202349356,
+      "dy": -35.62496648990559,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "chain53",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.08338364901107,
+      "dy": -34.23698078250668,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "chain57",
+      "role": "chain",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.65190864419036,
+      "dy": -48.150694528278905,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "chain57",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.85633605093325,
+      "dy": -33.705486169795236,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "chain57",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.693102178818965,
+      "dy": -32.39228540993308,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "chain61",
+      "role": "chain",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.97098976972786,
+      "dy": -47.01308188885559,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "chain61",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.0796928388095,
+      "dy": -32.90915732219891,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "chain61",
+      "role": "chain",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.90775675418056,
+      "dy": -31.626982361593758,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck27",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": 7.393979038075571,
+      "dy": -59.536446965811635,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck27",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": 5.1757853266529,
+      "dy": -41.67551287606814,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck27",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": 4.974131352887202,
+      "dy": -40.051791595182365,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck30",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 10.061389474421244,
+      "dy": 7.740281687383508,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck30",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 7.0429726320948705,
+      "dy": 5.418197181168459,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck30",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 6.768571100974291,
+      "dy": 5.207098589694358,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck32",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 41.35860743276196,
+      "dy": -19.239247247886222,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck32",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 28.951025202933366,
+      "dy": -13.467473073520354,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck32",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 27.823063182039856,
+      "dy": -12.942766330396186,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck34",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.54890301383845,
+      "dy": -26.582248082754226,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck34",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.48423210968691,
+      "dy": -18.607573657927958,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck34",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.296534754764043,
+      "dy": -17.882603255671025,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck36",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": -42.92842664286436,
+      "dy": -47.171790402409215,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck36",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": -30.049898650005048,
+      "dy": -33.02025328168645,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck36",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": -28.87912337792693,
+      "dy": -31.733749907075286,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck39",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 16.833578679792836,
+      "dy": -76.73209987209353,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck39",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 11.783505075854986,
+      "dy": -53.71246991046547,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck39",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 11.324407475496997,
+      "dy": -51.61977627759019,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "deck41",
+      "role": "deck",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.38931122346932,
+      "dy": -45.30673999462225,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "deck41",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.372517856428527,
+      "dy": -31.714717996235574,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "deck41",
+      "role": "deck",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.189173004879358,
+      "dy": -30.479079632745876,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "bridge43",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 38.74529143963004,
+      "dy": -57.39511242600002,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "bridge43",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 27.121704007741027,
+      "dy": -40.17657869820001,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "bridge43",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 26.06501424120566,
+      "dy": -38.61125745021819,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "bridge50",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.29935255792574,
+      "dy": -49.2898058250437,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "bridge50",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.609546790548013,
+      "dy": -34.50286407753059,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "bridge50",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.455928084422766,
+      "dy": -33.15859664593849,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "bridge54",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.286473309854905,
+      "dy": -45.75436269713514,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "bridge54",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.30053131689843,
+      "dy": -32.028053887994595,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "bridge54",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.119991135720564,
+      "dy": -30.780207632618186,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "bridge58",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.59346051865223,
+      "dy": -44.347183929378765,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "bridge58",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.515422363056555,
+      "dy": -31.043028750565135,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "bridge58",
+      "role": "bridge",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.32650980345695,
+      "dy": -29.833560097945714,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "shoe45",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 33.63554840253171,
+      "dy": -64.66022422919391,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "shoe45",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 23.544883881772197,
+      "dy": -45.26215696043573,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "shoe45",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 22.627550743521333,
+      "dy": -43.49869629963953,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "shoe48",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 40.91017414555105,
+      "dy": -53.00145556960876,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "shoe48",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 28.637121901885738,
+      "dy": -37.10101889872613,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "shoe48",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 27.521389879734343,
+      "dy": -35.65552465591862,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "shoe52",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.95714601995432,
+      "dy": -47.06496001517382,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "shoe52",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.07000221396802,
+      "dy": -32.94547201062167,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "shoe52",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.898443686151086,
+      "dy": -31.66188219202602,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "shoe56",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.47451711950319,
+      "dy": -44.9187802262025,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "shoe56",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.43216198365223,
+      "dy": -31.443146158341744,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "shoe56",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.246493334938506,
+      "dy": -30.21808851580895,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "shoe60",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.65317449087505,
+      "dy": -44.04506328150229,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "shoe60",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.557222143612535,
+      "dy": -30.831544297051597,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "shoe60",
+      "role": "shoe",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.366681021134124,
+      "dy": -29.630315298465174,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "stringer64",
+      "role": "stringer",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.468088204271005,
+      "dy": -26.199360587429716,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "stringer64",
+      "role": "stringer",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.427661742989702,
+      "dy": -18.3395524112008,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "stringer64",
+      "role": "stringer",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.242168428327766,
+      "dy": -17.625024395179988,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread65",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.947556631905385,
+      "dy": -28.793821364044348,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread65",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.76328964233377,
+      "dy": -20.155674954831042,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread65",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.564719916009075,
+      "dy": -19.370388917629835,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread66",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.86258752315427,
+      "dy": -28.264282356777926,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread66",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.703811266207982,
+      "dy": -19.784997649744547,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread66",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.50755887921287,
+      "dy": -19.014153585468787,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread67",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.77914137844105,
+      "dy": -27.78007054070466,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread67",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.645398964908736,
+      "dy": -19.44604937849326,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread67",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.45142238186034,
+      "dy": -18.6884110910195,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread68",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.6977118639004,
+      "dy": -27.33576389573964,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread68",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.58839830473028,
+      "dy": -19.135034727017747,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread68",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.396642526623907,
+      "dy": -18.389513893497575,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread69",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.61861530170152,
+      "dy": -26.926748678789806,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread69",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.53303071119106,
+      "dy": -18.848724075152862,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread69",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.343432112053748,
+      "dy": -18.11435820209496,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread70",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.54204114253444,
+      "dy": -26.549078427385695,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread70",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.479428799774105,
+      "dy": -18.584354899169984,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread70",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.291918586795894,
+      "dy": -17.86028912387765,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread71",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.468088204271005,
+      "dy": -26.199360587429712,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread71",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.427661742989702,
+      "dy": -18.339552411200795,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread71",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.242168428327766,
+      "dy": -17.625024395179988,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread72",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.396790829318036,
+      "dy": -25.87466486987804,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread72",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.377753580522626,
+      "dy": -18.112265408914624,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread72",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.19420473972304,
+      "dy": -17.406592730645226,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread73",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.328137847780674,
+      "dy": -25.57244877562906,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread73",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.329696493446473,
+      "dy": -17.900714142940338,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread73",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.148020006688817,
+      "dy": -17.20328372178682,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread74",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.26208637101412,
+      "dy": -25.290496750770487,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread74",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.283460459709886,
+      "dy": -17.70334772553934,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread74",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.103585376864046,
+      "dy": -17.01360690506378,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread75",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.198571846863565,
+      "dy": -25.026870217857002,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread75",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.23900029280449,
+      "dy": -17.5188091524999,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread75",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.06085742425367,
+      "dy": -16.83625814655835,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread76",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.13751539623858,
+      "dy": -24.77986632984004,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread76",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.196260777366998,
+      "dy": -17.34590643088803,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread76",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.019783084742308,
+      "dy": -16.670091894619663,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "tread77",
+      "role": "tread",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.078829162635955,
+      "dy": -24.547983755388938,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "tread77",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.155180413845162,
+      "dy": -17.183588628772256,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "tread77",
+      "role": "tread",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.980303254864186,
+      "dy": -16.514098162716195,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "ladder62",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 44.43056497160631,
+      "dy": -33.76197004608888,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "ladder62",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 31.101395480124413,
+      "dy": -23.633379032262212,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "ladder62",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.889652799080604,
+      "dy": -22.712598031005243,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "ladder63",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 40.20579964203616,
+      "dy": -54.57011095446766,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "ladder63",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 28.144059749425313,
+      "dy": -38.19907766812736,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "ladder63",
+      "role": "ladder",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 27.047537941006144,
+      "dy": -36.7108019148237,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "lamp78",
+      "role": "lamp",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 0,
+      "dy": -69.96220000000008,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "lamp78",
+      "role": "lamp",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 0,
+      "dy": -48.97354000000006,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "lamp78",
+      "role": "lamp",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 0,
+      "dy": -47.06548000000005,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "standing82",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": -11.268294331502235,
+      "dy": -4.598893720630569,
+      "sigma": 3.965981250000002
+    },
+    {
+      "id": "standing82",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.54,
+      "light": "cold",
+      "dx": -2.198691576878486,
+      "dy": -0.897345116220599,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "standing82",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.48,
+      "light": "cold",
+      "dx": -1.3741822355490536,
+      "dy": -0.5608406976378746,
+      "sigma": 0.48365625000000045
+    },
+    {
+      "id": "standing83",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 2.2,
+      "light": "cold",
+      "dx": -12.544466789528101,
+      "dy": -8.043154589923649,
+      "sigma": 3.965981250000002
+    },
+    {
+      "id": "standing83",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.54,
+      "light": "cold",
+      "dx": -2.4477008369810944,
+      "dy": -1.5693960175460782,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "standing83",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.48,
+      "light": "cold",
+      "dx": -1.529813023113184,
+      "dy": -0.980872510966299,
+      "sigma": 0.48365625000000045
+    },
+    {
+      "id": "standing84",
+      "role": "standing",
+      "z": 1.05,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 8.63437559852494,
+      "dy": -38.093329795444596,
+      "sigma": 5.562046875000001
+    },
+    {
+      "id": "standing84",
+      "role": "standing",
+      "z": 1.05,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 3.6789948202410607,
+      "dy": -16.23107095631987,
+      "sigma": 2.369915625
+    },
+    {
+      "id": "standing84",
+      "role": "standing",
+      "z": 1.05,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 3.2285056585788894,
+      "dy": -14.243592880035802,
+      "sigma": 2.0797218749999997
+    },
+    {
+      "id": "standing85",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": -6.2923080920798,
+      "dy": -33.60305613258412,
+      "sigma": 4.739831250000002
+    },
+    {
+      "id": "standing85",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": -2.054631213740343,
+      "dy": -10.972426492272366,
+      "sigma": 1.5477000000000003
+    },
+    {
+      "id": "standing85",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": -1.6693878611640287,
+      "dy": -8.915096524971297,
+      "sigma": 1.25750625
+    },
+    {
+      "id": "standing86",
+      "role": "standing",
+      "z": 0.62,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": 7.905790746122531,
+      "dy": -50.26762457787633,
+      "sigma": 7.641768750000001
+    },
+    {
+      "id": "standing86",
+      "role": "standing",
+      "z": 0.62,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": 4.603371826856158,
+      "dy": -29.269756083320395,
+      "sigma": 4.449637500000001
+    },
+    {
+      "id": "standing86",
+      "role": "standing",
+      "z": 0.62,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": 4.303151925104668,
+      "dy": -27.360858947451675,
+      "sigma": 4.15944375
+    },
+    {
+      "id": "standing87",
+      "role": "standing",
+      "z": 1.02,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": -19.685614169333306,
+      "dy": -9.692076319241043,
+      "sigma": 5.707143750000001
+    },
+    {
+      "id": "standing87",
+      "role": "standing",
+      "z": 1.02,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": -8.675016413604508,
+      "dy": -4.271084479665542,
+      "sigma": 2.5150125
+    },
+    {
+      "id": "standing87",
+      "role": "standing",
+      "z": 1.02,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": -7.674052981265525,
+      "dy": -3.7782670397041342,
+      "sigma": 2.22481875
+    },
+    {
+      "id": "standing88",
+      "role": "standing",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": -28.182105105780245,
+      "dy": -1.1773794093554102,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "standing88",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": -19.727473574046172,
+      "dy": -0.8241655865487871,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "standing88",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": -18.95887070752489,
+      "dy": -0.7920552390209146,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "standing89",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 4.872009480142256,
+      "dy": 0.6527228028422947,
+      "sigma": 6.384262500000002
+    },
+    {
+      "id": "standing89",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 2.4360047400711276,
+      "dy": 0.32636140142114733,
+      "sigma": 3.1921312500000005
+    },
+    {
+      "id": "standing89",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 2.214549763701025,
+      "dy": 0.29669218311013523,
+      "sigma": 2.9019375000000003
+    },
+    {
+      "id": "standing90",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 6.3811744024957875,
+      "dy": -3.4345705103284843,
+      "sigma": 6.384262500000002
+    },
+    {
+      "id": "standing90",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 3.1905872012478933,
+      "dy": -1.7172852551642421,
+      "sigma": 3.1921312500000005
+    },
+    {
+      "id": "standing90",
+      "role": "standing",
+      "z": 0.88,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 2.900533819316266,
+      "dy": -1.5611684137856745,
+      "sigma": 2.9019375000000003
+    },
+    {
+      "id": "standing91",
+      "role": "standing",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 37.24847926974528,
+      "dy": -11.285950503563356,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "standing91",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 26.073935488821697,
+      "dy": -7.900165352494348,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "standing91",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 25.058067872374103,
+      "dy": -7.592366702397165,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "standing92",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 19.362723904771258,
+      "dy": -13.04637404946747,
+      "sigma": 4.739831250000002
+    },
+    {
+      "id": "standing92",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 6.32252209135388,
+      "dy": -4.26004050594856,
+      "sigma": 1.5477000000000003
+    },
+    {
+      "id": "standing92",
+      "role": "standing",
+      "z": 1.22,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 5.137049199225028,
+      "dy": -3.461282911083205,
+      "sigma": 1.25750625
+    },
+    {
+      "id": "standing93",
+      "role": "standing",
+      "z": 0.95,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 24.985939001870726,
+      "dy": -17.608851583555065,
+      "sigma": 6.045703125000001
+    },
+    {
+      "id": "standing93",
+      "role": "standing",
+      "z": 0.95,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 11.793363208882981,
+      "dy": -8.311377947437991,
+      "sigma": 2.8535718750000005
+    },
+    {
+      "id": "standing93",
+      "role": "standing",
+      "z": 0.95,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 10.594038136793186,
+      "dy": -7.466153071427348,
+      "sigma": 2.5633781250000003
+    },
+    {
+      "id": "standing94",
+      "role": "standing",
+      "z": 1.25,
+      "receiver": 2.2,
+      "light": "door",
+      "dx": 15.918965716554453,
+      "dy": -8.71559537237356,
+      "sigma": 4.594734375000002
+    },
+    {
+      "id": "standing94",
+      "role": "standing",
+      "z": 1.25,
+      "receiver": 1.54,
+      "light": "door",
+      "dx": 4.859473745053465,
+      "dy": -2.6605501663035076,
+      "sigma": 1.4026031250000002
+    },
+    {
+      "id": "standing94",
+      "role": "standing",
+      "z": 1.25,
+      "receiver": 1.48,
+      "light": "door",
+      "dx": 3.8540653840079195,
+      "dy": -2.1100915112062295,
+      "sigma": 1.112409375
+    },
+    {
+      "id": "standing95",
+      "role": "standing",
+      "z": 0.76,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 23.465663767398464,
+      "dy": -6.414031678255302,
+      "sigma": 6.964650000000002
+    },
+    {
+      "id": "standing95",
+      "role": "standing",
+      "z": 0.76,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 12.7105678740075,
+      "dy": -3.474267159054957,
+      "sigma": 3.7725187500000006
+    },
+    {
+      "id": "standing95",
+      "role": "standing",
+      "z": 0.76,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 11.73283188369923,
+      "dy": -3.207015839127651,
+      "sigma": 3.482325
+    },
+    {
+      "id": "standing96",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 14.035676758420234,
+      "dy": -4.958361157577503,
+      "sigma": 3.965981250000002
+    },
+    {
+      "id": "standing96",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 2.738668635789316,
+      "dy": -0.9674851039175614,
+      "sigma": 0.7738500000000007
+    },
+    {
+      "id": "standing96",
+      "role": "standing",
+      "z": 1.38,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 1.7116678973683226,
+      "dy": -0.6046781899484759,
+      "sigma": 0.48365625000000045
+    },
+    {
+      "id": "standing97",
+      "role": "standing",
+      "z": 0.87,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 23.953958412640674,
+      "dy": -9.599663821015227,
+      "sigma": 6.432628125000001
+    },
+    {
+      "id": "standing97",
+      "role": "standing",
+      "z": 0.87,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 12.067031681555829,
+      "dy": -4.835920872240753,
+      "sigma": 3.2404968750000003
+    },
+    {
+      "id": "standing97",
+      "role": "standing",
+      "z": 0.87,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 10.986401978729933,
+      "dy": -4.402853331443074,
+      "sigma": 2.950303125
+    },
+    {
+      "id": "standing98",
+      "role": "standing",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.62827158317002,
+      "dy": -48.230580031015535,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "standing98",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.839790108219006,
+      "dy": -33.761406021710876,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "standing98",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.677200883223463,
+      "dy": -32.446026566319546,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "standing99",
+      "role": "standing",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 42.83831479725624,
+      "dy": -47.50032976154772,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "standing99",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 29.98682035807936,
+      "dy": -33.2502308330834,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "standing99",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 28.818502681790555,
+      "dy": -31.9547672941321,
+      "sigma": 7.1581125000000005
+    },
+    {
+      "id": "standing100",
+      "role": "standing",
+      "z": 0,
+      "receiver": 2.2,
+      "light": "camp",
+      "dx": 43.666107307810144,
+      "dy": -27.169856448583793,
+      "sigma": 10.6404375
+    },
+    {
+      "id": "standing100",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.54,
+      "light": "camp",
+      "dx": 30.5662751154671,
+      "dy": -19.018899514008652,
+      "sigma": 7.448306250000001
+    },
+    {
+      "id": "standing100",
+      "role": "standing",
+      "z": 0,
+      "receiver": 1.48,
+      "light": "camp",
+      "dx": 29.375381279799548,
+      "dy": -18.277903429047278,
+      "sigma": 7.1581125000000005
+    }
+  ],
+  "returns": [
+    {
+      "id": "rib11",
+      "role": "rib",
+      "pixels": 11
+    },
+    {
+      "id": "rib12",
+      "role": "rib",
+      "pixels": 11
+    },
+    {
+      "id": "rib13",
+      "role": "rib",
+      "pixels": 11
+    },
+    {
+      "id": "rib14",
+      "role": "rib",
+      "pixels": 11
+    },
+    {
+      "id": "pier2",
+      "role": "pier",
+      "pixels": 11
+    },
+    {
+      "id": "pier4",
+      "role": "pier",
+      "pixels": 11
+    },
+    {
+      "id": "pier6",
+      "role": "pier",
+      "pixels": 11
+    },
+    {
+      "id": "pier8",
+      "role": "pier",
+      "pixels": 11
+    },
+    {
+      "id": "pier10",
+      "role": "pier",
+      "pixels": 11
+    },
+    {
+      "id": "plinth1",
+      "role": "plinth",
+      "pixels": 12
+    },
+    {
+      "id": "plinth3",
+      "role": "plinth",
+      "pixels": 12
+    },
+    {
+      "id": "plinth5",
+      "role": "plinth",
+      "pixels": 12
+    },
+    {
+      "id": "plinth7",
+      "role": "plinth",
+      "pixels": 12
+    },
+    {
+      "id": "plinth9",
+      "role": "plinth",
+      "pixels": 12
+    },
+    {
+      "id": "recess25",
+      "role": "recess",
+      "pixels": 3
+    },
+    {
+      "id": "recess26",
+      "role": "recess",
+      "pixels": 3
+    },
+    {
+      "id": "window15",
+      "role": "window",
+      "pixels": 3
+    },
+    {
+      "id": "archway17",
+      "role": "archway",
+      "pixels": 3
+    },
+    {
+      "id": "sconce79",
+      "role": "sconce",
+      "pixels": 6
+    },
+    {
+      "id": "pocket28",
+      "role": "pocket",
+      "pixels": 6
+    },
+    {
+      "id": "pocket37",
+      "role": "pocket",
+      "pixels": 6
+    },
+    {
+      "id": "pocket42",
+      "role": "pocket",
+      "pixels": 6
+    },
+    {
+      "id": "knee29",
+      "role": "knee",
+      "pixels": 5
+    },
+    {
+      "id": "knee31",
+      "role": "knee",
+      "pixels": 5
+    },
+    {
+      "id": "knee33",
+      "role": "knee",
+      "pixels": 5
+    },
+    {
+      "id": "knee35",
+      "role": "knee",
+      "pixels": 5
+    },
+    {
+      "id": "knee38",
+      "role": "knee",
+      "pixels": 5
+    },
+    {
+      "id": "knee40",
+      "role": "knee",
+      "pixels": 5
+    }
+  ],
+  "tops": [
+    {
+      "id": "slab21",
+      "l": 79,
+      "r": 1884,
+      "y": 0,
+      "front": 870,
+      "back": 834
+    },
+    {
+      "id": "bridge43",
+      "l": 801,
+      "r": 1124,
+      "y": -8.100000000000001,
+      "front": 285,
+      "back": 249
+    },
+    {
+      "id": "bridge50",
+      "l": 1124,
+      "r": 1501,
+      "y": -8.100000000000001,
+      "front": 285,
+      "back": 249
+    },
+    {
+      "id": "bridge54",
+      "l": 1501,
+      "r": 1748,
+      "y": -8.100000000000001,
+      "front": 285,
+      "back": 249
+    },
+    {
+      "id": "bridge58",
+      "l": 1748,
+      "r": 1919,
+      "y": -8.100000000000001,
+      "front": 285,
+      "back": 249
+    },
+    {
+      "id": "deck27",
+      "l": 79,
+      "r": 374,
+      "y": -2.7,
+      "front": 675,
+      "back": 639
+    },
+    {
+      "id": "deck30",
+      "l": 374,
+      "r": 660,
+      "y": -2.7,
+      "front": 675,
+      "back": 639
+    },
+    {
+      "id": "deck32",
+      "l": 660,
+      "r": 946,
+      "y": -2.7,
+      "front": 675,
+      "back": 639
+    },
+    {
+      "id": "deck34",
+      "l": 946,
+      "r": 1234,
+      "y": -2.7,
+      "front": 675,
+      "back": 639
+    },
+    {
+      "id": "deck36",
+      "l": 79,
+      "r": 374,
+      "y": -5.4,
+      "front": 480,
+      "back": 444
+    },
+    {
+      "id": "deck39",
+      "l": 374,
+      "r": 660,
+      "y": -5.4,
+      "front": 480,
+      "back": 444
+    },
+    {
+      "id": "deck41",
+      "l": 660,
+      "r": 946,
+      "y": -5.4,
+      "front": 480,
+      "back": 444
+    },
+    {
+      "id": "tread65",
+      "l": 1234,
+      "r": 1268,
+      "y": -2.4923076923076923,
+      "front": 690,
+      "back": 654
+    },
+    {
+      "id": "tread66",
+      "l": 1268,
+      "r": 1301,
+      "y": -2.2846153846153845,
+      "front": 705,
+      "back": 669
+    },
+    {
+      "id": "tread67",
+      "l": 1301,
+      "r": 1334,
+      "y": -2.076923076923077,
+      "front": 720,
+      "back": 684
+    },
+    {
+      "id": "tread68",
+      "l": 1334,
+      "r": 1368,
+      "y": -1.8692307692307695,
+      "front": 735,
+      "back": 699
+    },
+    {
+      "id": "tread69",
+      "l": 1368,
+      "r": 1401,
+      "y": -1.6615384615384616,
+      "front": 750,
+      "back": 714
+    },
+    {
+      "id": "tread70",
+      "l": 1401,
+      "r": 1434,
+      "y": -1.453846153846154,
+      "front": 765,
+      "back": 729
+    },
+    {
+      "id": "tread71",
+      "l": 1434,
+      "r": 1468,
+      "y": -1.2461538461538462,
+      "front": 780,
+      "back": 744
+    },
+    {
+      "id": "tread72",
+      "l": 1468,
+      "r": 1501,
+      "y": -1.0384615384615385,
+      "front": 795,
+      "back": 759
+    },
+    {
+      "id": "tread73",
+      "l": 1501,
+      "r": 1534,
+      "y": -0.8307692307692308,
+      "front": 810,
+      "back": 774
+    },
+    {
+      "id": "tread74",
+      "l": 1534,
+      "r": 1567,
+      "y": -0.6230769230769232,
+      "front": 825,
+      "back": 789
+    },
+    {
+      "id": "tread75",
+      "l": 1567,
+      "r": 1601,
+      "y": -0.41538461538461535,
+      "front": 840,
+      "back": 804
+    },
+    {
+      "id": "tread76",
+      "l": 1601,
+      "r": 1634,
+      "y": -0.20769230769230754,
+      "front": 855,
+      "back": 819
+    },
+    {
+      "id": "tread77",
+      "l": 1634,
+      "r": 1667,
+      "y": 3.0531133177191805e-16,
+      "front": 870,
+      "back": 834
+    }
+  ],
+  "apertures": [
+    {
+      "id": "recess25",
+      "u": 1164.5589593868824,
+      "v": 341.638846875,
+      "bw": 76.52348747623573,
+      "bh": 119.208271875,
+      "returnPx": 9.196687500000003,
+      "depth": 2.95,
+      "far": null
+    },
+    {
+      "id": "recess26",
+      "u": 1609.173881820342,
+      "v": 551.795428125,
+      "bw": 56.07020510931559,
+      "bh": 87.346153125,
+      "returnPx": 9.196687500000003,
+      "depth": 2.95,
+      "far": null
+    },
+    {
+      "id": "window15",
+      "u": 303.08592834771713,
+      "v": 202.39565624999997,
+      "bw": 62.89148635857462,
+      "bh": 138.87070312499998,
+      "returnPx": 11.217937500000001,
+      "depth": 3.15,
+      "far": 6.8
+    },
+    {
+      "id": "archway17",
+      "u": 739.3051911355998,
+      "v": 692.3105625,
+      "bw": 58.254461478800415,
+      "bh": 137.0551875,
+      "returnPx": 11.723250000000002,
+      "depth": 3.2,
+      "far": 5.6
+    },
+    {
+      "id": "doorway22",
+      "u": 44.66250000000033,
+      "v": 725.293125,
+      "bw": 26.85374999999974,
+      "bh": 134.990625,
+      "returnPx": 6.17636249999994,
+      "depth": 3.25,
+      "far": 5.6
+    }
+  ],
+  "clearance": {
+    "boxes": 23,
+    "covered": 0
+  },
+  "contrast": [
+    {
+      "plane": "play",
+      "pairs": 611977,
+      "mean": 6.699344088099293,
+      "composite": 6.699344088099293
+    },
+    {
+      "plane": "relief",
+      "pairs": 743667,
+      "mean": 6.070239417648904,
+      "composite": 6.070239417648904
+    },
+    {
+      "plane": "wall",
+      "pairs": 1731405,
+      "mean": 1.2810128670059944,
+      "composite": 1.2810128670059944
+    },
+    {
+      "plane": "far",
+      "pairs": 5193,
+      "mean": 0.686078390954846,
+      "composite": 1.6983225495859762
+    }
+  ],
+  "byPlane": [
+    {
+      "plane": "front",
+      "pairs": 165113,
+      "mean": 12.373074088660326,
+      "composite": 12.373074088660326
+    },
+    {
+      "plane": "structure",
+      "pairs": 886719,
+      "mean": 5.915331214296709,
+      "composite": 5.915331214296709
+    },
+    {
+      "plane": "wall",
+      "pairs": 2101394,
+      "mean": 2.148753969032162,
+      "composite": 2.148753969032162
+    },
+    {
+      "plane": "far",
+      "pairs": 12280,
+      "mean": 0.640016873884667,
+      "composite": 1.321154885993444
+    }
+  ]
+}

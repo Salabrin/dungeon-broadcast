@@ -1,0 +1,24 @@
+{
+  "ag1": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "11.0%",
+      "37.3%",
+      "21.0%",
+      "0.285"
+    ],
+    "window": "busy low"
+  },
+  "ag2": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "8.0%",
+      "38.0%",
+      "18.3%",
+      "0.251"
+    ],
+    "window": "quiet low, busy low"
+  }
+}

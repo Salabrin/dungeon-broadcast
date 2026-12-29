@@ -1,0 +1,707 @@
+{
+  "ag1": {
+    "frozenParts": 101,
+    "links": 147,
+    "depths": 101,
+    "projections": 235,
+    "band": 0,
+    "tops": 0,
+    "soles": [
+      {
+        "id": "standing82",
+        "key": "chest",
+        "leg": 1,
+        "x": 1.19,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing83",
+        "key": "quilts",
+        "leg": 1,
+        "x": 1.19,
+        "y": -6.3100000000000005,
+        "yScreen": 414.309375,
+        "expected": 414.309375,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 1,
+        "x": 5.52305,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 2,
+        "x": 5.9623,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 3,
+        "x": 7.0667,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 4,
+        "x": 7.5687,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 5,
+        "x": 7.6691,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 6,
+        "x": 7.819699999999999,
+        "y": -5.4,
+        "yScreen": 480,
+        "expected": 480,
+        "error": 0
+      },
+      {
+        "id": "standing85",
+        "key": "crate",
+        "leg": 1,
+        "x": 1.02,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing86",
+        "key": "bench",
+        "leg": 1,
+        "x": 1.8204,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing86",
+        "key": "bench",
+        "leg": 2,
+        "x": 2.56065,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing87",
+        "key": "table",
+        "leg": 1,
+        "x": 3.17744,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing87",
+        "key": "table",
+        "leg": 2,
+        "x": 3.99208,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing88",
+        "key": "shears",
+        "leg": 1,
+        "x": 4.88,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing89",
+        "key": "hearth",
+        "leg": 1,
+        "x": 5.959999999999999,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing90",
+        "key": "pot",
+        "leg": 1,
+        "x": 5.96,
+        "y": -3.045,
+        "yScreen": 650.0015625,
+        "expected": 650.0015625,
+        "error": 0
+      },
+      {
+        "id": "standing91",
+        "key": "thief",
+        "leg": 1,
+        "x": 7.12,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing92",
+        "key": "bound",
+        "leg": 1,
+        "x": 13.279999999999998,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing93",
+        "key": "cargo",
+        "leg": 1,
+        "x": 14.46,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing94",
+        "key": "rack",
+        "leg": 1,
+        "x": 2.3104899999999997,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing94",
+        "key": "rack",
+        "leg": 2,
+        "x": 3.2906199999999997,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing95",
+        "key": "cask",
+        "leg": 1,
+        "x": 10.83,
+        "y": -1.1102230246251565e-16,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing96",
+        "key": "trough",
+        "leg": 1,
+        "x": 11.6816,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing96",
+        "key": "trough",
+        "leg": 2,
+        "x": 12.6984,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing97",
+        "key": "bucket",
+        "leg": 1,
+        "x": 13.47,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      },
+      {
+        "id": "standing98",
+        "key": "watch",
+        "leg": 1,
+        "x": 21.399,
+        "y": -8.100000000000001,
+        "yScreen": 285.0937499999999,
+        "expected": 285.0937499999999,
+        "error": 0
+      },
+      {
+        "id": "standing99",
+        "key": "bell",
+        "leg": 1,
+        "x": 22.445,
+        "y": -8.100000000000001,
+        "yScreen": 285.0937499999999,
+        "expected": 285.0937499999999,
+        "error": 0
+      },
+      {
+        "id": "standing100",
+        "key": "cook",
+        "leg": 1,
+        "x": 24.635,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      }
+    ],
+    "contrast": [
+      {
+        "plane": "play",
+        "pairs": 618191,
+        "mean": 6.6730499117632665,
+        "composite": 6.6730499117632665
+      },
+      {
+        "plane": "relief",
+        "pairs": 460366,
+        "mean": 6.678138037997984,
+        "composite": 6.678138037997984
+      },
+      {
+        "plane": "wall",
+        "pairs": 1887592,
+        "mean": 1.2109299276532468,
+        "composite": 1.2109299276532468
+      },
+      {
+        "plane": "far",
+        "pairs": 5193,
+        "mean": 0.6872049027179767,
+        "composite": 1.697577315617175
+      }
+    ],
+    "byPlane": [
+      {
+        "plane": "front",
+        "pairs": 165113,
+        "mean": 12.388293774572366,
+        "composite": 12.388293774572366
+      },
+      {
+        "plane": "structure",
+        "pairs": 568499,
+        "mean": 5.742283935420158,
+        "composite": 5.742283935420158
+      },
+      {
+        "plane": "wall",
+        "pairs": 2281260,
+        "mean": 2.0606623593987385,
+        "composite": 2.0606623593987385
+      },
+      {
+        "plane": "far",
+        "pairs": 12280,
+        "mean": 0.6398803226334264,
+        "composite": 1.3357557003256912
+      }
+    ],
+    "depthsFall": false,
+    "compositeFalls": false,
+    "planesFall": true,
+    "planeCompositeFalls": true,
+    "protected": 23,
+    "frames": 112,
+    "durationMs": 7000,
+    "wrap": true,
+    "drift": 0,
+    "occlusions": 0
+  },
+  "ag2": {
+    "frozenParts": 101,
+    "links": 147,
+    "depths": 101,
+    "projections": 235,
+    "band": 36,
+    "tops": 25,
+    "soles": [
+      {
+        "id": "standing82",
+        "key": "chest",
+        "leg": 1,
+        "x": 1.19,
+        "y": -5.4,
+        "yScreen": 458,
+        "expected": 457.68539999999996,
+        "error": 0.3146000000000413
+      },
+      {
+        "id": "standing83",
+        "key": "quilts",
+        "leg": 1,
+        "x": 1.19,
+        "y": -6.3100000000000005,
+        "yScreen": 392.309375,
+        "expected": 391.99477499999995,
+        "error": 0.3146000000000413
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 1,
+        "x": 5.52305,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 2,
+        "x": 5.9623,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 3,
+        "x": 7.0667,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 4,
+        "x": 7.5687,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 5,
+        "x": 7.6691,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing84",
+        "key": "bunk",
+        "leg": 6,
+        "x": 7.819699999999999,
+        "y": -5.4,
+        "yScreen": 463,
+        "expected": 463.0215,
+        "error": 0.021500000000003183
+      },
+      {
+        "id": "standing85",
+        "key": "crate",
+        "leg": 1,
+        "x": 1.02,
+        "y": -2.7,
+        "yScreen": 654.90625,
+        "expected": 655.17885,
+        "error": 0.2726000000000113
+      },
+      {
+        "id": "standing86",
+        "key": "bench",
+        "leg": 1,
+        "x": 1.8204,
+        "y": -2.7,
+        "yScreen": 664.90625,
+        "expected": 664.88085,
+        "error": 0.02539999999999054
+      },
+      {
+        "id": "standing86",
+        "key": "bench",
+        "leg": 2,
+        "x": 2.56065,
+        "y": -2.7,
+        "yScreen": 664.90625,
+        "expected": 664.88085,
+        "error": 0.02539999999999054
+      },
+      {
+        "id": "standing87",
+        "key": "table",
+        "leg": 1,
+        "x": 3.17744,
+        "y": -2.7,
+        "yScreen": 658.90625,
+        "expected": 658.4128499999999,
+        "error": 0.4934000000000651
+      },
+      {
+        "id": "standing87",
+        "key": "table",
+        "leg": 2,
+        "x": 3.99208,
+        "y": -2.7,
+        "yScreen": 658.90625,
+        "expected": 658.4128499999999,
+        "error": 0.4934000000000651
+      },
+      {
+        "id": "standing88",
+        "key": "shears",
+        "leg": 1,
+        "x": 4.88,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing89",
+        "key": "hearth",
+        "leg": 1,
+        "x": 5.959999999999999,
+        "y": -2.7,
+        "yScreen": 660.90625,
+        "expected": 660.67665,
+        "error": 0.2296000000000049
+      },
+      {
+        "id": "standing90",
+        "key": "pot",
+        "leg": 1,
+        "x": 5.96,
+        "y": -3.045,
+        "yScreen": 636.0015625,
+        "expected": 635.7719625,
+        "error": 0.2296000000000049
+      },
+      {
+        "id": "standing91",
+        "key": "thief",
+        "leg": 1,
+        "x": 7.12,
+        "y": -2.7,
+        "yScreen": 674.90625,
+        "expected": 674.90625,
+        "error": 0
+      },
+      {
+        "id": "standing92",
+        "key": "bound",
+        "leg": 1,
+        "x": 13.279999999999998,
+        "y": -2.7,
+        "yScreen": 654.90625,
+        "expected": 655.17885,
+        "error": 0.2726000000000113
+      },
+      {
+        "id": "standing93",
+        "key": "cargo",
+        "leg": 1,
+        "x": 14.46,
+        "y": -2.7,
+        "yScreen": 659.90625,
+        "expected": 659.54475,
+        "error": 0.36149999999997817
+      },
+      {
+        "id": "standing94",
+        "key": "rack",
+        "leg": 1,
+        "x": 2.3104899999999997,
+        "y": 0,
+        "yScreen": 849.8125,
+        "expected": 849.6,
+        "error": 0.21249999999997726
+      },
+      {
+        "id": "standing94",
+        "key": "rack",
+        "leg": 2,
+        "x": 3.2906199999999997,
+        "y": 0,
+        "yScreen": 849.8125,
+        "expected": 849.6,
+        "error": 0.21249999999997726
+      },
+      {
+        "id": "standing95",
+        "key": "cask",
+        "leg": 1,
+        "x": 10.83,
+        "y": -1.1102230246251565e-16,
+        "yScreen": 857.8125,
+        "expected": 857.5233,
+        "error": 0.28920000000005075
+      },
+      {
+        "id": "standing96",
+        "key": "trough",
+        "leg": 1,
+        "x": 11.6816,
+        "y": 0,
+        "yScreen": 847.8125,
+        "expected": 847.4979,
+        "error": 0.3146000000000413
+      },
+      {
+        "id": "standing96",
+        "key": "trough",
+        "leg": 2,
+        "x": 12.6984,
+        "y": 0,
+        "yScreen": 847.8125,
+        "expected": 847.4979,
+        "error": 0.3146000000000413
+      },
+      {
+        "id": "standing97",
+        "key": "bucket",
+        "leg": 1,
+        "x": 13.47,
+        "y": 0,
+        "yScreen": 855.8125,
+        "expected": 855.7446,
+        "error": 0.06790000000000873
+      },
+      {
+        "id": "standing98",
+        "key": "watch",
+        "leg": 1,
+        "x": 21.399,
+        "y": -8.100000000000001,
+        "yScreen": 285.0937499999999,
+        "expected": 285.0937499999999,
+        "error": 0
+      },
+      {
+        "id": "standing99",
+        "key": "bell",
+        "leg": 1,
+        "x": 22.445,
+        "y": -8.100000000000001,
+        "yScreen": 285.0937499999999,
+        "expected": 285.0937499999999,
+        "error": 0
+      },
+      {
+        "id": "standing100",
+        "key": "cook",
+        "leg": 1,
+        "x": 24.635,
+        "y": 0,
+        "yScreen": 869.8125,
+        "expected": 869.8125,
+        "error": 0
+      }
+    ],
+    "contrast": [
+      {
+        "plane": "play",
+        "pairs": 611977,
+        "mean": 6.699344088099293,
+        "composite": 6.699344088099293
+      },
+      {
+        "plane": "relief",
+        "pairs": 743667,
+        "mean": 6.070239417648904,
+        "composite": 6.070239417648904
+      },
+      {
+        "plane": "wall",
+        "pairs": 1731405,
+        "mean": 1.2810128670059944,
+        "composite": 1.2810128670059944
+      },
+      {
+        "plane": "far",
+        "pairs": 5193,
+        "mean": 0.686078390954846,
+        "composite": 1.6983225495859762
+      }
+    ],
+    "byPlane": [
+      {
+        "plane": "front",
+        "pairs": 165113,
+        "mean": 12.373074088660326,
+        "composite": 12.373074088660326
+      },
+      {
+        "plane": "structure",
+        "pairs": 886719,
+        "mean": 5.915331214296709,
+        "composite": 5.915331214296709
+      },
+      {
+        "plane": "wall",
+        "pairs": 2101394,
+        "mean": 2.148753969032162,
+        "composite": 2.148753969032162
+      },
+      {
+        "plane": "far",
+        "pairs": 12280,
+        "mean": 0.640016873884667,
+        "composite": 1.321154885993444
+      }
+    ],
+    "depthsFall": true,
+    "compositeFalls": false,
+    "planesFall": true,
+    "planeCompositeFalls": true,
+    "protected": 23,
+    "frames": 112,
+    "durationMs": 7000,
+    "wrap": true,
+    "drift": 0,
+    "occlusions": 0
+  },
+  "projectionCases": 560
+}
