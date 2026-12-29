@@ -65,3 +65,90 @@ One bench file, the commit, what to try, the rule-against-move table for both wa
 ## Results
 
 **Verdict**: not built yet
+
+### Builder handoff · ART.A2 · 2026-12-29
+
+**Verdict for bench 0518a29** — Both methods are playable. I recommend **Parts** for the game. The measurements below include misses, so this is a comparison for director review. No acceptance claimed. Base c66a58e, planner e7d4c07, merge 0e022f5. The next commit only appends this report.
+
+Open [bench.html](../../../art/anim/bench.html) directly from disk in Chrome. It carries all its pictures. No server, build, account or key. [Bench at impact](../../../art/anim/sheets/bench-a2.png) · [gear window cutout, 200 × 330](../../../art/anim/gear.png) · [prompts and originals](../../../art/anim/source/SOURCES.md) · [sheets](../../../art/anim/sheets/).
+
+1. Select **Parts**. Restart Sequence. Toggle Coat while he walks, draws, hits twice and climbs. Pause near F1610, step to F1653, then watch the turn. Space plays or pauses, arrows step. The diamonds use the A1 clock.
+2. Pause and select **Parts beside Frames**. Try unarmed Idle, Walk, then Swing at ¼× and 1×. Try Bones at F38, F52 and F137 of Swing. Compare the near sleeve, the club tip and both shoes. Check 60 and 12 px too. Switch Armed off again for the slung drawings. Frames have their coat painted in. In joins, unsupported moves and armed Idle or Walk the status line identifies the Parts fallback. Before / After remains the historical mannequin comparison.
+3. Judge whether he looks tired through the changes of direction, whether the shortened passing step and exit feel better, and whether the gain in continuous costume changes outweighs the painted seams. No game code, other kits or shipping pipeline tested.
+
+### What was drawn
+
+| Step | Built-in calls | Selection and evidence |
+| --- | ---: | --- |
+| Neutral | 1 side + 1 front | Both first attempts retained. Side arms trail and lead, front hands clear both hips. Grey streak above the visible profile ear and stronger on viewer left from the front. [Side](../../../art/anim/source/side.png) and [front](../../../art/anim/source/front.png). |
+| B | 6 | Heads, arms, legs with boots and club, shirt and vest, coat, then closed shoulder replacements with sling and pocket trim. The first socket looked hollow at Swing F52. All six contribute. |
+| A | 6 of 30 | Two idle attempts, two four-cel walk sheets and two four-cel swing sheets. Rejected the extra arm in rest.png. Selected 2 + 8 + 8 cels. All five grey guides are the accepted mannequin before the three refinements. |
+| Controls and motion | 0 | 14 generations total. No hand touch-ups. The key, cell extraction, compression, registration, comparison and captures are scripted. |
+
+I used the third and first views of the approved sheet for profile and front. Round 5 informed the eyes, stoop and folds. The face keeps the high inner brows, heavy lids, stubble and grey temple through the three angles. By eye the man holds across all 18 cels. The drawn cuffs, prop and stance do vary.
+
+I compared landmark positions as percentages of crown-to-sole height. Approximate model → neutral, side then front, chin 22.24 → 21.33% and 22.30 → 21.12%, lowest coat point 85.13 → 85.16% and 84.46 → 84.25%. Within 1.2 points of stature. If measured as a relative change of head length, side is −4.1% and front is **−5.3%**, marginally outside five. Fine flyaway hair makes the crown a judgement call. The front passed my visual check at window scale.
+
+Parts use whole overlaps. Shirt, vest, coat torso, sleeves, lining and flaps are separate. Tails follow the existing hem response, an extra hair lock takes the hair lag, and the club spans the existing butt and tip. Most hair is baked into the head. Switchable clothing here means coat on/off. Sleeves replace each other at the same joints. The script mirrors the drawn views. The head has three angles plus reflections and no independent eye animation.
+
+Frames hold Idle F0 and F140, sampling the scratch at F130–173. Walk uses F0/12/24/36/48/60/72/84 and picks the nearest exposure across the wrap. Swing uses F0/17/38/48/52/64/74/120, reusing F0 at F137 as he settles. I used the first eight distinct attack keys and treated the closing rest as a repeat. The script finds boot runs in the bottom 4% of the keyed image, anchors the support to the moving floor and matches the F52 strike to the post. No extra drawings for a costume change or a join.
+
+### Checks and figures
+
+- **Original scripts unchanged.** Node 24 and offline Chrome 159. Ran `node measure.mjs --browser` on an identical copy under art/anim to preserve the A1 sheets. 176,232 limits at 240 samples/s, 0 failures. Balance 14,247 supported, 1,733 caught, longest 12 frames, 2,636 ladder. Climb ≥2 holds, minimum hand separation 36.00 rig units. Walk and run foot slide 0%. Walk hip drops 0.037904 and 0.006393 steps.
+- **Direction and timing.** A1 drawing calls across 62,812 poses, head/chest max 59° Look behind, 53.28° Turn around, chest/boot max 43.33°, 0 reversals. Strike peak frames 47/49/50/52, release 48, contact 52 for 5 exposures, recovery 82/156, stretch F50–51 only, 12% max. Prop 18,616 checks, 6,163 held and 12,453 slung, 0 detached on rig. 306 joins, 5,454 samples, peak speed ratio 1.445629 of 1.5, 0 slide, 100 interruptions and 10 flinch responses with 1-frame latency. Clothing references in move data 0, 2,098 paired frames and 58,744 points unchanged. 21 settle checks, peak hair lag 13.99 horizontal and 12.08 vertical, panel lag 24.64°.
+- **A1 browser.** Idle F0 vs F110 at 12 px changed 18/49 pixels coat on and 16/42 off. 28 switch pairs, full Sequence 1,813 frames with 97 sampled, arm, two swings, stow, rapid interruptions, and 16 stepped variants passed.
+- **B reassembly.** [360 px comparison](../../../art/anim/sheets/reassembly.png) uses a neutral arm fixture without the slung prop. 24,011 intersection / 33,231 union. 9,220 differing silhouette pixels (27.75% of union), mean absolute RGB difference 46.12/255 per channel on shared pixels. Same floor and height. The hands hang higher, the back hem flares wider and the torso-to-skirt seam is visible.
+- **B painted joints.** 7,166 poses at default pace with effects, both coats, all ten moves plus Sequence, also armed Idle, Walk, Run, Flinch, Look behind and Turn around. 15 joint pairs per pose, **0 gaps in 107,490**. Searched for common opaque pixels in the two independently transformed tiles within 25 px of each joint at 360. This catches disconnections even behind a coat. It cannot certify natural contours. Painted head and torso directions read from stamped views and reflection, maximum 45°, 0 reversals from pivot F25. Club tile present in 2,822 held samples. Occlusion is separate.
+- **Height misses.** The table below reports measured silhouette ranges at nominal 360 px. Target 342–378. B isolates crown and boot edges, including the rolling toe clip. A uses keyed height excluding the raised club at F38/48. Low poses include bends, lifted feet, flight and crouches. No vertical rescaling of the A1 skeleton to hide misses. Even outside deep crouches, Walk compresses and Flinch overshoots.
+- **Palette misses.** Using 5-bit RGB bins on source pixels with channel spread ≥21, exact model-bin coverage side 99.85%, front 99.93%, B sheets 98.66–99.99%, chosen A sheets 99.63–99.92%. Worst RGB distances to nearest occupied model bin, body 25.3 (244,116,20 → 252,116,44), rest2 24.0 (212,52,28 → 204,68,44), repair 22.6 (172,92,12 → 188,92,28). Mainly warm trim. This compares the source paint before compression, excluding grey, with no recolouring.
+- **A shoe motion at 60 px.** Peak floor-relative displacement between frames, measured from keyed contacts scaled to 60. Idle 0.025 px at F130 (480 comparisons), Walk 1.037 at F18 (176), Swing **14.395 at F137** (166). F38 changes supports without a common mark. The closing step at F127–137 has no airborne drawing. The toe jumps straight back. The ≤2 px check fails even though the club hits at F52.
+- **New browser matrix.** All eleven selections, paused and playing, 28 pairs on Mannequin and 21 on each other view, **2,002 cases**. Also 638 mode changes with switches and all 3 run paces. Zero console errors, warnings, page errors or network requests. Local HTML only. In separate 1× live runs, all 10 moves seen and Sequence reached F1812. Parts coat on 30.217 s / 1,802 distinct frame indices sampled, coat off 30.219 / 1,812, paired 30.220 / 1,060. The paired study skipped more visible frames on software Canvas. These counts include browser scheduling and sampling. Use Parts alone to judge timing.
+- **Visual review.** I read the Parts contact sheets for every move, armed idle, the Sequence and coat-off samples, all three Frames sheets and both 60 and 12 px sheets. The slouch, hair and mauve shape make him findable at 12. Face, gaze, fingers and equipment transfer do not survive reliably at that size. The club passes behind the torso in the turn. No judgement of director acceptance.
+- **Docs.** `npm run docs:check` passed all seven files. STATUS, DESIGN and DECISIONS are near their caps. Scope checked relative to the planner merge. Only art/anim and this append. No src changes.
+
+| Move | B min–max at 360 | B low / high F | A min–max at 360 |
+| --- | --- | --- | --- |
+| Idle | 346–369 | 67 / 47 | 360–361 |
+| Walk | 331–360 | 7 / 75 | 325–356 |
+| Run | 305–331 | 9 / 14 | — |
+| Climb | 314–366 | 132 / 25 | — |
+| Swing | 268–361 | 68 / 0 | 278–360 |
+| Flinch | 327–383 | 55 / 15 | — |
+| Look behind | 346–377 | 107 / 31 | — |
+| Draw | 343–368 | 39 / 19 | — |
+| Stow | 343–368 | 15 / 30 | — |
+| Turn around | 344–367 | 32 / 18 | — |
+| Sequence | 268–377 | 824 / 451 | — |
+
+### Against the standing rules
+
+P pass, F fail, dash in R3 means no deliberate turn. R4 assesses coordinated effort including counterweight where relevant. R5 assesses the characteristic hold/change rhythm on loops. R8 includes visible joins. R9 counts the height misses outside intentional low poses. R10 asks if the specific action reads at 12 px. For A, only three moves were drawn. Every other move and the complete Sequence are inapplicable to A. A cannot supply its own joins or separate clothing. These are my readings of the pictures alongside the script evidence above.
+
+| Way and move | 1 weary | 2 balance | 3 turn | 4 body | 5 snap | 6 continuity | 7 layers | 8 joins | 9 model | 10 tiny |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B Idle | P | P | — | P | P | P | P | P | P | P |
+| B Armed idle | P | P | — | P | P | P | P | P | P | F |
+| B Walk | P | P | — | P | P | P | P | P | F | P |
+| B Run | P | P | — | P | P | P | P | P | P | P |
+| B Climb | P | P | — | P | P | P | P | P | P | P |
+| B Swing | P | P | — | P | P | P | P | P | P | P |
+| B Flinch | P | P | — | P | P | P | P | P | F | P |
+| B Look behind | P | P | F | P | P | P | P | P | P | F |
+| B Draw | P | P | — | P | P | P | P | P | P | F |
+| B Stow | P | P | — | P | P | P | P | P | P | F |
+| B Turn around | P | P | F | P | P | P | P | P | P | P |
+| B Sequence | P | P | F | P | P | P | P | P | F | F |
+| A Idle | P | P | — | F | F | P | F | F | P | F |
+| A Walk | P | P | — | P | F | F | F | F | F | P |
+| A Swing | P | F | — | F | P | P | F | F | P | P |
+
+### Where to look and what is still wrong
+
+- [Parts Walk](../../../art/anim/sheets/parts-walk.png) F32–36 and F78–86. Lower pitch and clearance put the passing toe 7.47–10.01 rig units above ground across the two windows. The boots still merge in profile near F34 and F82. [Frames Walk](../../../art/anim/sheets/frames-walk.png) F36 almost hides the back shoe. The visible cuff and sling change at the sheet boundary F48. F84 retains the earlier tucked shoe.
+- [Exit](../../../art/anim/sheets/parts-sequence.png) F1610–1652. The far hand reaches about 22 units above the rail cap around F1620–23. The high foot crosses onto the landing by F1629, the other steps up by F1642. The lower shoe still shows below the landing line until about F1632. The open hand reads as a hook. [Armed Idle](../../../art/anim/sheets/parts-armed.png) F57–100 tests the weight twice, peaks at 66 and 80. That gesture largely disappears on the map.
+- [Look behind](../../../art/anim/sheets/parts-turn.png) F45–80 and [Turn around](../../../art/anim/sheets/parts-pivot.png) F17–25. He looks past the viewer and does not whip back. The painted heads do not move the eyes independently. Thus R3 fails the eye lead even though the direction cap passes. The changes between angles are visible, the shoulders crowd his chin, boots overlap near F18 and the back club is occluded around F19–23. The attachment continues. Draw F21 and Stow F36–39 lose the exchange at map size.
+- [Idle](../../../art/anim/sheets/frames-idle.png) F130 and F174. A cuts straight to and from a scratch. B F140 brings the hand up onto the cheek. [Swing](../../../art/anim/sheets/frames-swing.png) F48–52 skips most of the acceleration in A. F64–74 the painted shoes bunch up, then F137 loses the return step. [Parts Swing](../../../art/anim/sheets/parts-swing.png) F52 shows the coat seam and mitten-like grip. The full cel is much better at carrying the shoulder into the cloth.
+- **Recommendation.** Build with B. It preserves the one-handed attack, arm timing, interruption path and swappable coat across every move. Use A for pose and material references. A reads better as a still, but even these 18 drawings need a new set for another coat, leave holes in the action and skip the return step. Before scaling B up, refine the eye lead, coat waist overlap, hand contact and small-size weapon silhouette.
+
+From art/anim, `node review.mjs` exercises both coats. Pass one argument per run, `audit`, `slide`, `controls`, `live`, `sheets`, `frames` or `preview`. `guides` captures current motion separately under sheets. The original guides are under source. Browser checks use the project Puppeteer Core and Chrome or CHROME. `node pack.cjs` rebuilds the embedded pictures and gear.png, and `node palette.cjs` repeats the palette census. These two authoring scripts used the available Sharp 0.35.5. No dependency added to the game.
