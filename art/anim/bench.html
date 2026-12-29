@@ -1705,6 +1705,12 @@ function parts(c,pose,guide,tiny,trace,neutral=false,prior=false) {
         wrist[1]+=dy*reach*.72;
       }
       stamp(contact,palm,q.ladder?36:34,51,.53,.65,rot,dir);
+    } else if(!prior&&q.ladder&&q.edge!=null&&!i&&key==='open'){
+      // The released hand relaxes down from the cuff. Opening it along
+      // the old reach would put the fingertips back across a lower rung.
+      const relax=clamp(((q.railX??rig.rail)-grip[0]-27)/21);
+      if(relax<.5)stamp('rungHand',grip,36,51,.53,.65,angle(wrist,grip),dir);
+      else stamp('open',wrist,32,78,.64,.07,rot*ease((relax-.5)*2)*.4,dir);
     } else if(!prior&&pocket&&layer){
       stamp('tucked',wrist,33,46,.5,.1,rot,dir);
     } else if(!prior&&key==='open')stamp(key,wrist,i?29:32,78,i?.70:.64,.07,i?rot*.55:rot,i?-dir:dir);
