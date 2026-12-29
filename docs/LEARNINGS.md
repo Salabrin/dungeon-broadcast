@@ -32,6 +32,7 @@ Mistakes already paid for, so they are not paid for twice. Read the rows that ma
 | DB-10 | Cutting a whole figure | In [ART.0b](stages/ART.0b/NOTE.md) a near-perfect start pose hid grip gaps and sharp hips in motion. | Inspect the bent and crossing poses with the outer line on. Leave space above the tallest moving tool. |
 | DB-11 | Borrowing a rule from another game | [P1.20](stages/P1.20/PLAY-1.md) took "go to the nearest known place" from a game seen from above; with storeys stacked it sent her to the room above instead of the door beside. | Before briefing a borrowed rule, count it on our floor from the side: where does it send her, and how far is the walk still left? |
 | DB-12 | Handing a build over | The play link opened on the old floor and the stage sat behind a button; he saw no change. | The hand-over's first line says where the stage is and how to reach it. |
+| DB-13 | Reviewing drawn art | The planner's review of ART.A2 (the lead, drawn) passed a figure in which the director then found fifteen faults of layering, joints and proportion: frames were read in small grids, and the checks read the skeleton and one standing pose. | Read drawn art at twice the size he plays at, beside the approved picture, frame by frame. A check counts only if it reads the drawn picture. |
 
 ## Adding a row
 

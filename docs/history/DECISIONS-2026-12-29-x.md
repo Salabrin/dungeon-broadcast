@@ -36,3 +36,27 @@ As reported by the art conversation (not his words): the round 11 brief and fift
 His correction, 3:09 PM (art conversation), to the art conversation's reading that this was about where ladders go: "The first read is right the second isn't, what I meant is don't have a break in the wood just have the ladder come all the way up to the top, the gap for a ladder is not a real thing in the world". So it is a drawing rule: a timber floor is never cut for a ladder. The ladders stay where the plans have them.
 
 For the space work (planner's note, nothing decided): P1.20's sight rule lets her see through a thin floor in a gap one hatch wide where a ladder ends on it, and without that gap she cannot see a way down from the gallery. If floors are drawn whole there, the picture and the sight rule disagree. To be settled when the art reaches the proving floor: either the rule gives sight another reason (she sees down the ladder itself), or the opening is drawn as a framed hatch.
+
+## Art: the painted veteran after its first fix round, his words (2026-12-29, 5:10 PM, art conversation)
+
+```
+* The angle of the body doesn't make sense with the angle of the leges, it's like the torso is pointing in the opposite direction of the legs
+* When the coat is on the vest underneath sticks out of it in a way that doesn't make sense
+* Not sure what's happening with the groin/butt area but the proportions are all off
+* The way the stick is attched to the back looks bad and overlaps the hair, you can also see the loop the stick is meant to go through is layered on top of the stick instead of the stick going through it
+* The hands don't stick out of the shirt but are layered under it, they're also too small
+* The shoulder is angled incorrectly in a lot of poses
+* The legs don't go into the shoes but are layered under, the shoes are too big in proportion
+* The attachment between the forearm and the arm is off, clearly layered incorrectly and doesn't look anatomical
+* The shoe sprite breaks in some angles
+* There's a clear sheet between the head and the neck
+* When moving from walking to running suddenly the hands get a lot bigger in one frame and the back hand is layered on top of the body instead of being in the right layer
+* Layering issues between the back hand and the stick
+* Angle and layering issues between the hand and the forearm in run
+* Both hands layered on top when running (one arm needs to be in the back)
+* Wrong attachment point between the shoulder and the body, wrong proportions
+
+There are a lot more of these issues but I think the thrust is clear, do another frame by frame pass and look for these layering, proportions, attachment, joint, angles, issues.
+```
+
+As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `18c9535`; the method stands and the construction is rebuilt in ART.A2 fix round 2; his words and a standing list of drawing rules are on `claude/project-thread-yin6js` (`docs/stages/ART.A2/PLAY-FIX-1.md`, `DRAWING-RULES.md`). Nothing in `src/` or on the play link changed.
