@@ -1,0 +1,219 @@
+{
+  "zones": [
+    "shade",
+    "daylight",
+    "lamp"
+  ],
+  "before": {
+    "planes": [
+      {
+        "name": "far",
+        "pixels": 7312,
+        "brightness": 0.22113,
+        "warm": 0.06947,
+        "cold": 0.68818,
+        "lineShare": 0.08252,
+        "detail": 0.07152,
+        "cells": 126,
+        "zones": [
+          {
+            "pixels": 7312,
+            "brightness": 0.22113
+          },
+          {
+            "pixels": 0,
+            "brightness": null
+          },
+          {
+            "pixels": 0,
+            "brightness": null
+          }
+        ]
+      },
+      {
+        "name": "wall",
+        "pixels": 1185814,
+        "brightness": 0.24925,
+        "warm": 0.01844,
+        "cold": 0.97838,
+        "lineShare": 0.01083,
+        "detail": 0.02605,
+        "cells": 18677,
+        "zones": [
+          {
+            "pixels": 951600,
+            "brightness": 0.24628
+          },
+          {
+            "pixels": 148122,
+            "brightness": 0.27454
+          },
+          {
+            "pixels": 86092,
+            "brightness": 0.23844
+          }
+        ]
+      },
+      {
+        "name": "structure",
+        "pixels": 316764,
+        "brightness": 0.27236,
+        "warm": 0.39046,
+        "cold": 0.56847,
+        "lineShare": 0.05093,
+        "detail": 0.05967,
+        "cells": 4972,
+        "zones": [
+          {
+            "pixels": 286406,
+            "brightness": 0.26748
+          },
+          {
+            "pixels": 9449,
+            "brightness": 0.36379
+          },
+          {
+            "pixels": 20909,
+            "brightness": 0.29787
+          }
+        ]
+      },
+      {
+        "name": "front",
+        "pixels": 95688,
+        "brightness": 0.3384,
+        "warm": 0.79888,
+        "cold": 0.1273,
+        "lineShare": 0.15641,
+        "detail": 0.10982,
+        "cells": 1522,
+        "zones": [
+          {
+            "pixels": 53848,
+            "brightness": 0.33238
+          },
+          {
+            "pixels": 25524,
+            "brightness": 0.36221
+          },
+          {
+            "pixels": 16316,
+            "brightness": 0.32102
+          }
+        ]
+      }
+    ],
+    "ratio": 0.23721,
+    "spread": [
+      0.11125,
+      0.08925,
+      0.08258
+    ]
+  },
+  "after": {
+    "planes": [
+      {
+        "name": "far",
+        "pixels": 7312,
+        "brightness": 0.16335,
+        "warm": 0.00205,
+        "cold": 0.96417,
+        "lineShare": 0.02834,
+        "detail": 0.05262,
+        "cells": 126,
+        "zones": [
+          {
+            "pixels": 7312,
+            "brightness": 0.16335
+          },
+          {
+            "pixels": 0,
+            "brightness": null
+          },
+          {
+            "pixels": 0,
+            "brightness": null
+          }
+        ]
+      },
+      {
+        "name": "wall",
+        "pixels": 1185814,
+        "brightness": 0.22383,
+        "warm": 0.07841,
+        "cold": 0.91418,
+        "lineShare": 0.009,
+        "detail": 0.02297,
+        "cells": 18677,
+        "zones": [
+          {
+            "pixels": 951600,
+            "brightness": 0.19499
+          },
+          {
+            "pixels": 148122,
+            "brightness": 0.33581
+          },
+          {
+            "pixels": 86092,
+            "brightness": 0.34992
+          }
+        ]
+      },
+      {
+        "name": "structure",
+        "pixels": 316764,
+        "brightness": 0.22407,
+        "warm": 0.36388,
+        "cold": 0.58809,
+        "lineShare": 0.03648,
+        "detail": 0.04856,
+        "cells": 4972,
+        "zones": [
+          {
+            "pixels": 286406,
+            "brightness": 0.20939
+          },
+          {
+            "pixels": 9449,
+            "brightness": 0.3752
+          },
+          {
+            "pixels": 20909,
+            "brightness": 0.35685
+          }
+        ]
+      },
+      {
+        "name": "front",
+        "pixels": 95688,
+        "brightness": 0.32216,
+        "warm": 0.78009,
+        "cold": 0.12249,
+        "lineShare": 0.13215,
+        "detail": 0.09828,
+        "cells": 1522,
+        "zones": [
+          {
+            "pixels": 53848,
+            "brightness": 0.26162
+          },
+          {
+            "pixels": 25524,
+            "brightness": 0.37791
+          },
+          {
+            "pixels": 16316,
+            "brightness": 0.43475
+          }
+        ]
+      }
+    ],
+    "ratio": 0.23372,
+    "spread": [
+      0.09827,
+      0.0421,
+      0.08483
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "af1": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "4.0%",
+      "36.0%",
+      "19.9%",
+      "0.234"
+    ],
+    "window": "quiet low, busy low"
+  },
+  "af2": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "3.3%",
+      "37.3%",
+      "20.2%",
+      "0.182"
+    ],
+    "window": "quiet low, busy low"
+  }
+}

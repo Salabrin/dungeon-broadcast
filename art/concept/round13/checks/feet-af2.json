@@ -1,0 +1,198 @@
+[
+  {
+    "id": "standing88",
+    "key": "chest",
+    "leg": 1,
+    "x": 1.19,
+    "y": -5.4
+  },
+  {
+    "id": "standing89",
+    "key": "quilts",
+    "leg": 1,
+    "x": 1.19,
+    "y": -6.3100000000000005
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 1,
+    "x": 5.52305,
+    "y": -5.4
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 2,
+    "x": 5.9623,
+    "y": -5.4
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 3,
+    "x": 7.0667,
+    "y": -5.4
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 4,
+    "x": 7.5687,
+    "y": -5.4
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 5,
+    "x": 7.6691,
+    "y": -5.4
+  },
+  {
+    "id": "standing90",
+    "key": "bunk",
+    "leg": 6,
+    "x": 7.819699999999999,
+    "y": -5.4
+  },
+  {
+    "id": "standing91",
+    "key": "crate",
+    "leg": 1,
+    "x": 1.02,
+    "y": -2.7
+  },
+  {
+    "id": "standing92",
+    "key": "bench",
+    "leg": 1,
+    "x": 1.8204,
+    "y": -2.7
+  },
+  {
+    "id": "standing92",
+    "key": "bench",
+    "leg": 2,
+    "x": 2.56065,
+    "y": -2.7
+  },
+  {
+    "id": "standing93",
+    "key": "table",
+    "leg": 1,
+    "x": 3.17744,
+    "y": -2.7
+  },
+  {
+    "id": "standing93",
+    "key": "table",
+    "leg": 2,
+    "x": 3.99208,
+    "y": -2.7
+  },
+  {
+    "id": "standing94",
+    "key": "shears",
+    "leg": 1,
+    "x": 4.88,
+    "y": -2.7
+  },
+  {
+    "id": "standing95",
+    "key": "hearth",
+    "leg": 1,
+    "x": 5.959999999999999,
+    "y": -2.7
+  },
+  {
+    "id": "standing96",
+    "key": "pot",
+    "leg": 1,
+    "x": 5.96,
+    "y": -3.045
+  },
+  {
+    "id": "standing97",
+    "key": "thief",
+    "leg": 1,
+    "x": 7.12,
+    "y": -2.7
+  },
+  {
+    "id": "standing98",
+    "key": "bound",
+    "leg": 1,
+    "x": 13.279999999999998,
+    "y": -2.7
+  },
+  {
+    "id": "standing99",
+    "key": "cargo",
+    "leg": 1,
+    "x": 14.46,
+    "y": -2.7
+  },
+  {
+    "id": "standing100",
+    "key": "rack",
+    "leg": 1,
+    "x": 2.3104899999999997,
+    "y": 0
+  },
+  {
+    "id": "standing100",
+    "key": "rack",
+    "leg": 2,
+    "x": 3.2906199999999997,
+    "y": 0
+  },
+  {
+    "id": "standing101",
+    "key": "cask",
+    "leg": 1,
+    "x": 10.83,
+    "y": -1.1102230246251565e-16
+  },
+  {
+    "id": "standing102",
+    "key": "trough",
+    "leg": 1,
+    "x": 11.6816,
+    "y": 0
+  },
+  {
+    "id": "standing102",
+    "key": "trough",
+    "leg": 2,
+    "x": 12.6984,
+    "y": 0
+  },
+  {
+    "id": "standing103",
+    "key": "bucket",
+    "leg": 1,
+    "x": 13.47,
+    "y": 0
+  },
+  {
+    "id": "standing104",
+    "key": "watch",
+    "leg": 1,
+    "x": 21.399,
+    "y": -8.100000000000001
+  },
+  {
+    "id": "standing105",
+    "key": "bell",
+    "leg": 1,
+    "x": 22.445,
+    "y": -8.100000000000001
+  },
+  {
+    "id": "standing106",
+    "key": "cook",
+    "leg": 1,
+    "x": 24.635,
+    "y": 0
+  }
+]
