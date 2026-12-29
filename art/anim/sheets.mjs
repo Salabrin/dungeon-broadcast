@@ -46,7 +46,7 @@ try {
         const canvas=document.createElement('canvas');canvas.width=48;canvas.height=32;
         const ctx=canvas.getContext('2d',{willReadFrequently:true});
         ctx.translate(24,22);ctx.scale(12/H,-12/H);
-        figure(ctx,dressed('idle',f,2,true,coat),false,true);
+        figure(ctx,project(dressed('idle',f,2,true,coat)),false,true);
         const bytes=ctx.getImageData(0,0,48,32).data;
         return Array.from(bytes).filter((_,i)=>i%4===3).map(a=>a>=128);
       };
@@ -176,6 +176,10 @@ try {
       }
       const width=({idle:136,walk:192,run:210,climb:132,swing:208,flinch:202,turn:166,pivot:170,draw:204,stow:204})[name];
       const sheet=canvas(width*n,310);
+      // Separate full-size review grids in reading order, on even frames.
+      // Keep the three-scale strips on ones so no transition is skipped.
+      const cols=name==='turn'?8:name==='pivot'?5:0;
+      const grid=cols && canvas(cols*264,Math.ceil(n/(2*cols))*438);
       const probe=canvas(500,500);
       const changes={};
       for (let i=0;i<n;i++) {
@@ -189,6 +193,16 @@ try {
         copy(sheet,'study',x,24,width,172,.35);
         copy(sheet,'room',x,196,width,84);
         copy(sheet,'map',x,280,width,30);
+        if(grid && i%2===0) {
+          const left=(i/2%cols)*264, top=Math.floor(i/(2*cols))*438;
+          grid.fillStyle='#192027'; grid.fillRect(left,top,264,438);
+          copy(grid,'study',left,top+20,264,416);
+          grid.fillStyle='#ffbe77'; grid.font='bold 14px monospace';
+          grid.fillText('F'+String(i).padStart(3,'0'),left+10,top+15);
+          grid.fillStyle='#b7c2ce'; grid.font='13px monospace';
+          grid.fillText(m.title,left+71,top+15);
+          grid.fillStyle='#36424a'; grid.fillRect(left,top,1,438);
+        }
         sheet.fillStyle='#303b43'; sheet.fillRect(x,0,1,310);
         for (const id of ['study','room','map']) {
           const el=$(id), k=id==='study'?230:id==='room'?50:14;
@@ -211,9 +225,10 @@ try {
       for (const id in changes) if(changes[id].size<2) throw Error(id+' frozen');
       if(+$('scrub').value!==0) throw Error('wrap');
 
-      return {n,sheet:sheet.canvas.toDataURL()};
+      return {n,sheet:sheet.canvas.toDataURL(),grid:grid && grid.canvas.toDataURL()};
     },[name,speed,armed]);
     save('sheets/'+label+'.png',data.sheet);
+    if(data.grid) save('sheets/'+label+'-twos.png',data.grid);
     console.log(label,data.n,'stepped');
   }
   assert.deepEqual(issues,[]);

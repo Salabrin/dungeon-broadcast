@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('bench.html', import.meta.url), 'utf8');
-const channels='project,sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,hang,onPath,defaults,interrupt,rigLinks,descriptor';
+const channels='project,figure,sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,hang,onPath,defaults,interrupt,rigLinks,descriptor';
 const solver=html.split('<script id="motion">')[1].split('</script>')[0];
 const api=runInNewContext(solver+'\n;({'+channels+',tracks:[timing,grounded,walk,run,climb,before.climb,before.planted,before.strike,descriptor,oneHand.attack,oneHand.exchange,sample]})');
 const {moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,defaults,interrupt,rigLinks,descriptor}=api;
@@ -257,24 +257,44 @@ function peaks(poses) {
 }
 let balanced=0,caught=0,longest=0,ladderSamples=0,neck=0,continuity=0;
 let lag=0,lift=0,sway=0,settled=0,sling=0,hand=0,exchanges=0;
-// Read the projected drawing in its own coordinates, then undo the canvas
-// reflection. Headings go from right (0) through the camera (90) to left
-// (180). For FIX-2 use the silhouette selected by figure(), including the
-// sliding nose on the single intermediate face. No neck angles enter here.
-const degrees=x=>Math.acos(Math.max(-1,Math.min(1,Math.abs(x-1)<1e-9?1:x)))*180/Math.PI;
+// Capture the paths submitted by figure() before rasterisation. Keep the
+// head in its own (unpitched) plane. Its outline and the two ink strokes
+// at the end of each sole are under the same canvas mirror as the lapels.
+// These landmarks must exist even if an angle on the rig is still valid.
+const degrees=x=>Math.acos(Math.abs(Math.abs(x)-1)<1e-9?Math.sign(x):Math.max(-1,Math.min(1,x)))*180/Math.PI;
 function drawn(a) {
-  const view=api.project(a), {p,q,face,yaw}=view;
-  const mirrored=(q.facing||1)*(q.rotation>=90?-1:1)<0;
-  const world=v=>mirrored?180-v:v;
-  const head=world(face==='profile'?0:face==='reverse'?180:degrees((21-(yaw-37)*.78)/38));
-  // FIX-2 projects both torso and soles as side planes. Recover their
-  // foreshortening from the final points, excluding pitch and translation.
-  const foreshorten=(k,l)=>{
-    const span=a.p[k][0]-a.p[l][0];
-    return world(degrees(Math.abs(span)<epsilon?1:(p[k][0]-p[l][0])/span));
+  const image=api.project(api.hang({...a,p:{...a.p}},()=>a.q,true));
+  const {p,q}=image;
+  const world=v=>q.facing===-1?180-v:v;
+  let path,tip,opening;
+  const lapels=[],soles=[];
+  const pen={
+    save(){},restore(){},translate(){},rotate(){},rect(){},clip(){},
+    arc(){},ellipse(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},
+    beginPath(){path=[]},lineTo(x,y){path.push([x,y])},moveTo(x,y){path.push([x,y])},
+    stroke(){
+      if(this.strokeStyle==='#899196') tip=path[1];
+      if(this.strokeStyle==='#595f68' && this.lineWidth===5) opening=path[0];
+    },
+    fill(){
+      if(this.fillStyle==='#a6afb6') lapels.push(path[1][0]);
+      if(path.length===6 && ['#90989e','#5b636a'].includes(this.fillStyle))
+        soles.push(path[1][0]-path[0][0]);
+    }
   };
-  const chest=foreshorten('shoulder','waist');
-  const boots=sides.map(s=>foreshorten(s+'Ball',s+'Heel'));
+  api.figure(pen,image,false);
+  if(!tip || !opening || lapels.length!==2 || soles.length!==4)
+    throw Error('Missing drawing landmark at '+q.name+' '+q.f);
+  const head=world(degrees(tip[0]/52));
+  const chest=world(Math.atan2((lapels[1]-lapels[0])/62,(opening[0]-p.shoulder[0])/36)*180/Math.PI);
+  const boots=sides.map((s,i)=>{
+    // Two parallel sole edges per boot, far boot painted first. Divide
+    // out the pitched length to isolate the horizontal swivel.
+    const span=a.p[s+'Ball'][0]-a.p[s+'Heel'][0];
+    const index=i?0:2;
+    check(Math.abs(span)>epsilon && Math.abs(soles[index]-soles[index+1])<epsilon,'invalid sole');
+    return world(degrees(soles[index]/span));
+  });
   return {head,chest,boots};
 }
 const readings=new Map();
@@ -282,8 +302,10 @@ function directions(poses,label) {
   let previous,arrived=0;
   if(!readings.has(label)) readings.set(label,{count:0,h:-1,b:-1,back:0});
   const row=readings.get(label);
+  const path=[];
   for(const [i,a] of poses.entries()) {
     const v=drawn(a),{head,chest,boots}=v;
+    path.push(v);
     const h=Math.abs(head-chest),b=Math.max(...boots.map(u=>Math.abs(chest-u)));
     row.count++;
     if(h>row.h+epsilon) Object.assign(row,{h,hf:i});
@@ -292,9 +314,13 @@ function directions(poses,label) {
     check(b<=45+epsilon,label+' F'+i+' chest/boot '+fmt(b));
     if(previous) {
       const step=chest-previous.chest;
+      check(Math.abs(head-previous.head)<=20+epsilon,label+' head pop F'+i+' '+fmt(head-previous.head));
       if(Math.abs(step)>epsilon) arrived=0;
       if(Math.abs(step)>epsilon && (Math.abs(chest)<epsilon||Math.abs(chest-180)<epsilon))
         arrived=Math.sign(step);
+      // A fresh deliberate look may start after the previous movement
+      // settled. The old action ends on the first frame of the next one.
+      if(!a.q.join && a.q.f===0 && ['turn','pivot'].includes(a.q.name)) arrived=0;
       if(arrived && (head-previous.head)*arrived < -epsilon) {
         row.back++;
         row.firstBack??=i;
@@ -303,6 +329,28 @@ function directions(poses,label) {
     }
     previous=v;
     if(process.argv.includes('--headings')) console.log('frame',label,i,...[head,chest,...boots].map(fmt));
+  }
+  if(label==='turn' || label==='pivot') {
+    const pivot=label==='pivot';
+    const starts=[poses.findIndex(a=>a.q.eyes>0),path.findIndex(a=>a.head>epsilon),
+      path.findIndex(a=>a.chest>epsilon),poses.findIndex(a=>a.q.hips>0),
+      path.findIndex(a=>Math.max(...a.boots)>epsilon)];
+    check(starts[0]>=0 && starts.every((v,i)=>!i||v>starts[i-1]),label+' visible lead order');
+    const arrival=k=>path.findIndex(a=>Math.abs(a[k]-180)<epsilon);
+    const high=Math.max(...path.map(v=>v.head));
+    if(pivot) {
+      check(arrival('head')>=0 && arrival('head')<arrival('chest'),'head must arrive first');
+      check(path.every((v,i)=>!i || v.head+epsilon>=path[i-1].head),'pivot head doubles back');
+      for(const [index,side] of sides.entries()) {
+        const raised=poses.map(a=>a.q.feet[index].y>epsilon);
+        check(raised.some(Boolean) && !raised[0] && !raised.at(-1),side+' needs step');
+        const balls=poses.map(a=>api.project(a).p[side+'Ball']);
+        for(let i=1;i<balls.length;i++) if(!raised[i]&&!raised[i-1])
+          check(dist(balls[i-1],balls[i])<epsilon,side+' swivel slid at '+i);
+      }
+    } else check(high>105 && high<150,'missing three-quarter look');
+    console.log('Visible',label,'starts',starts,'peak',fmt(high),
+      pivot?'head and chest land '+arrival('head')+' '+arrival('chest'):'');
   }
 }
 function physics(a) {
@@ -480,7 +528,7 @@ for(const src of names) for(const dst of names) {
   const {path,then,armed,offset}=result;
   const next=clip(then,{...opts,armed},0,14);
   const start=offset??path.at(-1)?.floor??0;
-  const frames=[a,...path,...next.map(q=>({...q,floor:q.floor+start}))];
+  const frames=[a,...path,...next.map(q=>({...q,facing:result.facing,floor:q.floor+start}))];
   const poses=frames.map(solve),label=src+' '+f+' to '+dst;
   directions(poses,'interrupts');
   inspect(poses,opts,label);
@@ -496,6 +544,22 @@ for(const src of names) for(const dst of names) {
     latency=Math.max(latency,reacted);
     check(reacted>0 && reacted<=2,label+' delayed flinch');
     reactions++;
+  }
+}
+// The first bridge out of a turn is shared by the other destinations.
+// Sweep both possible exits from *each* exposure, also while carrying.
+// The complete destination-specific paths are exercised above.
+for(const src of ['turn','pivot']) for(const armed of [false,true]) {
+  const opts={...defaults,armed};
+  for(const a of clip(src,opts)) for(const dst of ['flinch','idle']) {
+    const {path,then,facing,offset}=interrupt(a,dst,opts);
+    const end=clip(then,opts,0,1)[0];
+    const poses=[a,...path,{...end,facing,floor:offset??path.at(-1).floor}].map(solve);
+    const before=failures;
+    directions(poses,'turn exits');
+    if(dst==='flinch') check(Math.abs(poses[1].q.skull-a.skull)>.01 ||
+      Math.abs(poses[2].q.skull-a.skull)>.01,'turn flinch latency');
+    if(failures>before && before<12) console.error(src,a.f,'armed',armed,'to',dst);
   }
 }
 check(slip<=.02,'excess join slide');
