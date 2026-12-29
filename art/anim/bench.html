@@ -1,0 +1,236 @@
+<script id="motion">
+// Side elevation, +x forward, +y up. Units are pixels of round5/source/p1.png,
+// before scaling. Estimated joint centres beneath the coat, not its outline.
+// Hip (251,255), waist (261,188), shoulders (278,124), nape (315,94),
+// skull (337,66), crown y20. Near shoulder (251,130), elbow (215,194),
+// wrist (247,242), grip (260,259). Knee (250,355), ankle (231,457),
+// heel (211,487), ball (257,487), toe (279,487). Use both legs at full length.
+const fps = 60, rad = Math.PI/180, sides = ['near','far'];
+const sin = a=>Math.sin(a*rad), cos = a=>Math.cos(a*rad);
+const add = ([x,y],[u,v])=>[x+u,y+v];
+const down = (a,d)=>[d*sin(a),-d*cos(a)];
+const up = (a,d)=>[d*sin(a),d*cos(a)];
+const rotate = (a,x,y)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)];
+const mod = (x,n)=>(x%n+n)%n;
+const rig = {
+  radius:46, rail:115, heel:20, sole:30, ball:26, toe:22,
+  lumbar:68, chest:66, neck:48, skull:36,
+  upperArm:73, forearm:58, hand:21, thigh:100, shin:104,
+  limits:{pelvis:[-18,20], lumbar:[-22,32], chest:[-18,34], neck:[-30,48],
+    skull:[-40,30], turn:[0,82], twist:[-30,45]},
+  links:[], order:['farArm','farLeg','coat','nearLeg','body','head','stick','nearArm']
+};
+rig.links.push(['hip','waist',rig.lumbar],['waist','shoulder',rig.chest],
+  ['shoulder','nape',rig.neck],['nape','head',rig.skull]);
+for (const s of sides) {
+  for (const [joint,bounds] of Object.entries({
+    Shoulder:[-65,178], Elbow:[0,150], Wrist:[-55,65],
+    Hip:[-35,135], Knee:[0,150], Ankle:[-55,36], Toe:[0,62]
+  })) rig.limits[s+joint]=bounds;
+  rig.links.push([s+'Shoulder',s+'Elbow',rig.upperArm],[s+'Elbow',s+'Wrist',rig.forearm],
+    [s+'Wrist',s+'Grip',rig.hand],[s+'Hip',s+'Knee',rig.thigh],[s+'Knee',s+'Ankle',rig.shin],
+    [s+'Ankle',s+'Ball',Math.hypot(rig.ball,rig.sole)],[s+'Ball',s+'Toe',rig.toe]);
+}
+const H = 230 + 68*cos(9) + 66*cos(15) + 48*cos(50) + 36*cos(38) + rig.radius;
+const step = H/1.95, rung = .45*step;
+const moves = {
+  idle:  {title:'Idle',frames:144,speed:0, keys:[0,35,63,96,122]},
+  walk:  {title:'Walk',frames:80,speed:1, keys:[0,9,20,31,40,49,60,71]},
+  run:   {title:'Run',frames:48,speed:2, keys:[0,7,13,18,21,24,31,37,42,45]},
+  climb: {title:'Climb',frames:60,speed:0, keys:[0,5,16,25,30,35,46,55]},
+  swing: {title:'Swing',frames:90,speed:0, keys:[0,12,27,33,40,45,51,63,78]},
+  flinch:{title:'Flinch',frames:66,speed:0, keys:[0,4,9,15,26,42,57]},
+  turn:  {title:'Head turn',frames:108,speed:0, keys:[0,12,22,32,42,60,74,86,98]}
+};
+
+// Shape-preserving cubic interpolation. Pause tangent at reversals; moving
+// contacts pass through intermediate poses without stopping at every key.
+function curve(keys,t,loop=false) {
+  const last=keys.length-1, span=keys[last][0]-keys[0][0];
+  if (loop && (t<keys[0][0] || t>keys[last][0])) t=keys[0][0]+mod(t-keys[0][0],span);
+  let i=0;
+  while (i<last-1 && t>keys[i+1][0]) i++;
+  const dt=keys[i+1][0]-keys[i][0], u=(t-keys[i][0])/dt, w=u*u*(3-2*u);
+  function tangent(j,k) {
+    if (!loop && (j===0 || j===last)) return 0;
+    const a=keys[j===0 ? last-1 : j-1], b=keys[j], c=keys[j===last ? 1 : j+1];
+    const l=(b[k]-a[k])/(b[0]-a[0]+(j===0?span:0));
+    const r=(c[k]-b[k])/(c[0]-b[0]+(j===last?span:0));
+    return l*r<=0 ? 0 : 2*l*r/(l+r);
+  }
+  return keys[i].slice(1).map((a,index)=>{
+    const k=index+1;
+    return a+(keys[i+1][k]-a)*w+dt*u*(1-u)*((1-u)*tangent(i,k)-u*tangent(i+1,k));
+  });
+}
+// Hip x, height, pelvis pitch, lower & upper spine, neck, skull, ribcage
+// yaw, neck yaw, coat sweep. Pitch is measured forward from vertical.
+const trunk = {
+  idle:[
+    [0,0,230,5,9,15,50,38,9,0,14], [35,3,231,5,8,13,47,35,11,0,15],
+    [63,4,229,6,10,16,51,39,10,0,13], [96,-5,226,6,11,18,54,43,7,0,10],
+    [122,-3,228,5,10,16,51,39,8,0,12], [144,0,230,5,9,15,50,38,9,0,14]],
+  walk:[
+    [0,0,215,5,10,15,47,35,16,0,25], [9,0,207,6,9,13,43,31,12,0,31],
+    [20,0,220,6,11,18,48,34,0,0,23], [31,0,226,5,12,19,51,36,-12,0,18],
+    [40,0,215,5,10,15,47,35,-16,0,25], [49,0,207,6,9,13,43,31,-12,0,31],
+    [60,0,220,6,11,18,48,34,0,0,23], [71,0,226,5,12,19,51,36,12,0,18],
+    [80,0,215,5,10,15,47,35,16,0,25]],
+  run:[
+    [0,0,204,9,18,27,52,30,18,0,51], [7,0,193,11,16,25,48,29,14,0,65],
+    [13,0,205,12,19,28,50,30,-3,0,55], [18,0,222,10,20,29,52,32,-13,0,43],
+    [21,0,225,9,19,28,53,32,-17,0,44], [24,0,204,9,18,27,52,30,-18,0,51],
+    [31,0,193,11,16,25,48,29,-14,0,65], [37,0,205,12,19,28,50,30,3,0,55],
+    [42,0,222,10,20,29,52,32,13,0,43], [45,0,225,9,19,28,53,32,17,0,44],
+    [48,0,204,9,18,27,52,30,18,0,51]],
+  climb:[
+    [0,0,146,5,9,17,39,22,7,0,16], [5,6,137,6,10,17,40,21,9,0,12],
+    [16,10,152,5,7,13,38,17,1,0,8], [25,2,155,5,8,14,37,19,-6,0,11],
+    [30,0,146,5,9,17,39,22,-7,0,16], [35,6,137,6,10,17,40,21,-9,0,12],
+    [46,10,152,5,7,13,38,17,-1,0,8], [55,2,155,5,8,14,37,19,6,0,11],
+    [60,0,146,5,9,17,39,22,7,0,16]],
+  swing:[
+    [0,2,199,6,9,17,49,34,10,0,18], [12,-16,193,3,3,13,46,29,17,0,11],
+    [27,-36,174,0,-6,6,43,27,24,0,-4], [33,-24,183,3,-3,6,42,26,22,0,0],
+    [40,28,197,11,16,26,52,32,-13,0,35], [45,55,178,15,29,42,59,47,-24,0,58],
+    [51,63,162,17,35,49,67,55,-21,0,64], [63,46,168,13,24,36,60,48,-6,0,20],
+    [78,9,194,7,11,20,49,36,8,0,13], [90,2,199,6,9,17,49,34,10,0,18]],
+  flinch:[
+    [0,0,230,5,9,15,50,38,9,0,14], [4,-9,207,2,0,12,50,55,19,0,12],
+    [9,-45,174,7,12,36,69,84,27,0,-6], [15,-48,168,9,20,43,74,86,25,0,-3],
+    [26,-34,185,8,16,32,65,65,20,0,23], [42,-2,216,5,10,22,56,46,13,0,16],
+    [57,1,231,5,8,14,48,36,9,0,13], [66,0,230,5,9,15,50,38,9,0,14]],
+  turn:[
+    [0,0,230,5,9,15,50,38,9,0,14], [12,1,228,5,10,17,50,42,9,4,14],
+    [22,0,230,4,8,14,34,23,13,44,13], [32,-4,229,3,5,10,15,1,28,76,10],
+    [42,-6,226,3,4,8,10,-6,40,81,9], [60,-6,225,4,5,10,12,-3,39,80,11],
+    [74,-4,228,4,6,11,30,17,29,39,12], [86,1,231,5,8,13,47,33,13,6,15],
+    [98,1,229,5,10,16,52,40,8,0,16], [108,0,230,5,9,15,50,38,9,0,14]]
+};
+
+// Upper arm (from down), elbow flexion and wrist on each side. Shoulders
+// hang from the ribcage. The free pendulum lags the driving leg.
+const arms = {
+  idle:[[0,-24,44,4,-5,24,0],[35,-21,46,5,-5,26,2],[63,-23,45,4,-6,25,0],
+    [96,-27,43,3,-8,23,-2],[122,-26,44,4,-7,24,0],[144,-24,44,4,-5,24,0]],
+  walk:[[0,-32,19,3],[5,-34,18,2],[20,-16,23,0],[40,11,33,3],[44,12,35,5],
+    [60,-8,30,4],[71,-23,23,3],[80,-32,19,3]],
+  run:[[0,-58,63,2],[3,-63,58,2],[13,-19,77,2],[24,28,88,4],[27,31,91,5],
+    [37,-11,82,3],[48,-58,63,2]],
+  // Final channel sets the stick direction in the closed fist.
+  swing:[[0,1,69,0,-14,27,3,150],[12,18,85,3,-5,35,2,175],
+    [27,65,80,4,24,49,2,211],[33,76,72,4,17,34,1,224],
+    [40,100,32,-3,-45,14,1,177],[45,81,10,-10,-76,22,0,116],
+    [51,31,21,-5,-78,30,5,83],[63,14,26,-4,-51,20,7,97],
+    [78,0,59,0,-20,25,4,142],[90,1,69,0,-14,27,3,150]],
+  flinch:[[0,-24,44,4,-5,24,0],[4,2,78,5,33,51,5],[9,43,81,-9,99,40,0],
+    [15,48,58,-11,112,35,2],[26,33,55,-8,86,32,3],[42,-9,48,3,14,43,0],
+    [57,-26,42,4,-7,23,0],[66,-24,44,4,-5,24,0]],
+  turn:[[0,-24,44,4,-5,24,0],[12,-23,43,4,-5,24,0],[32,-16,37,0,1,24,0],
+    [42,-11,36,0,6,28,3],[60,-12,37,1,6,29,2],[74,-14,39,2,4,28,2],
+    [86,-22,43,3,-2,25,0],[98,-25,44,4,-6,24,0],[108,-24,44,4,-5,24,0]]
+};
+
+// Foot track in floor space. X is the flat ankle projection. Pivot first
+// about the heel, then the ball. The toe unrolls in the air.
+function sole(x,y,pitch,toePitch) {
+  const heel = pitch>=0 ? [x-rig.heel,y] :
+    add([x+rig.ball,y],rotate(pitch,-rig.ball-rig.heel,0));
+  const ball = add(heel,rotate(pitch,rig.heel+rig.ball,0));
+  const toe = add(ball,rotate(toePitch,rig.toe,0));
+  const ankle = add(heel,rotate(pitch,rig.heel,rig.sole));
+  return {Heel:heel,Ball:ball,Toe:toe,Ankle:ankle,pitch,toePitch};
+}
+function ground(name,f,near) {
+  if (name==='swing') {
+    const [roll]=curve([[0,-20],[27,-26],[33,-26],[40,-38],[51,-55],[63,-47],[78,-23],[90,-20]],f);
+    return near ? sole(106,0,0,0) : sole(-73,0,roll,0);
+  }
+  if (name!=='walk' && name!=='run') return sole(near?-19:17,0,0,0);
+  const {frames,speed}=moves[name], v=speed*step/fps, walk=name==='walk';
+  const t=mod(f+(near?0:frames/2),frames);
+  const [travel,air,angle,flex]=curve(walk ? [
+    [0,0,0,14,0],[8,0,0,0,0],[33,0,0,0,0],[40,0,0,-17,17],[47,0,0,-42,42],
+    [52,13,19,-49,26],[60,91,31,-32,5],[69,235,26,-1,0],[76,308,9,16,0],
+    [80,80*v,0,14,0]
+  ] : [
+    [0,0,0,5,0],[4,0,0,0,0],[9,0,0,0,0],[18,0,0,-38,38],
+    [24,15,55,-72,13],[29,80,88,-73,4],[35,218,75,-45,0],
+    [41,338,45,-3,0],[45,379,21,9,0],[48,48*v,0,5,0]
+  ],t,true);
+  return sole((walk?78:77)+travel-v*t,air,angle,Math.max(angle+flex,-2*air));
+}
+
+// Every half second the opposite pair arrives one rung higher. Both pairs
+// overlap while weight transfers. Hands peel off slightly before feet.
+function ladder(f,isFirst,hand) {
+  const t=mod(f+(isFirst?0:30),60);
+  const [rise,away]=curve([[0,0,0],[hand?33:36,0,0],[42,.18,hand?27:33],
+    [50,.68,hand?35:38],[56,.96,hand?13:17],[60,1,0]],t);
+  return [rig.rail-away, rung*(.5+(hand?3:0)+2*rise-t/30)];
+}
+// Signed, analytic two-link solve. Positive elbow flexion brings the hand
+// forward. Positive knee flexion brings the heel back. No angle clipping.
+function chain([x,y],[u,v],a,b,sign) {
+  const d=Math.hypot(u-x,v-y);
+  const bend=Math.acos(Math.max(-1,Math.min(1,(d*d-a*a-b*b)/(2*a*b))))/rad;
+  const angle=Math.atan2(u-x,y-v)/rad-sign*Math.atan2(b*sin(bend),a+b*cos(bend))/rad;
+  return [angle,bend,angle+sign*bend];
+}
+function sample(name,f) {
+  const {frames}=moves[name], track=trunk[name];
+  const [x,y,pelvis,lower,upper,neck,skull,twist,turn]=curve(track,f,true);
+  const p={hip:[x,y]};
+  p.waist=add(p.hip,up(lower,rig.lumbar));
+  p.shoulder=add(p.waist,up(upper,rig.chest));
+  p.nape=add(p.shoulder,up(neck,rig.neck));
+  p.head=add(p.nape,up(skull,rig.skull));
+  const angles={pelvis,lumbar:lower-pelvis,chest:upper-lower,neck:neck-upper,
+    skull:skull-neck,turn,twist};
+  const gait=name==='walk'||name==='run', climb=name==='climb';
+  const arm=climb?null:curve(arms[name],f,true);
+  for (const s of sides) {
+    const near=s==='near', sign=near?1:-1;
+    const hip=p[s+'Hip']=add(p.hip,[sign*(gait?24*sin(twist):0),0]);
+    const shoulder=p[s+'Shoulder']=add(p.shoulder,[-sign*48*sin(twist),-sign*3]);
+    let foot;
+    if (climb) {
+      const [bx,by]=ladder(f,near,false);
+      foot=sole(bx-rig.ball,by,0,0);
+    } else foot=ground(name,f,near);
+    const [thigh,knee,shin]=chain(hip,foot.Ankle,rig.thigh,rig.shin,-1);
+    p[s+'Knee']=add(hip,down(thigh,rig.thigh));
+    for (const k of ['Ankle','Heel','Ball','Toe']) p[s+k]=foot[k];
+    angles[s+'Hip']=thigh+pelvis;
+    angles[s+'Knee']=knee;
+    angles[s+'Ankle']=foot.pitch-shin;
+    angles[s+'Toe']=foot.toePitch-foot.pitch;
+    let armAngle,elbow,wrist=0;
+    if (climb) {
+      [armAngle,elbow]=chain(shoulder,ladder(f,!near,true),rig.upperArm,rig.forearm+rig.hand,1);
+    } else {
+      [armAngle,elbow,wrist]=gait ? curve(arms[name],f+(near?0:frames/2),true) : arm.slice(near?0:3);
+    }
+    p[s+'Elbow']=add(shoulder,down(armAngle,rig.upperArm));
+    p[s+'Wrist']=add(p[s+'Elbow'],down(armAngle+elbow,rig.forearm));
+    p[s+'Grip']=add(p[s+'Wrist'],down(armAngle+elbow+wrist,rig.hand));
+    angles[s+'Shoulder']=armAngle+upper;
+    angles[s+'Elbow']=elbow;
+    angles[s+'Wrist']=wrist;
+  }
+  if (name==='swing') {
+    p.tip=add(p.nearGrip,down(arm[6],112));
+    p.butt=add(p.nearGrip,down(arm[6],-32));
+  }
+  // Three cloth links, delayed in time (also stable when scrubbing backwards).
+  p.coat0=add(p.hip,[-27,14]);
+  for (let j=1;j<=3;j++) {
+    const old=curve(track,f-j*3,true);
+    const sweep=old[9]+(x-old[0])*.35+4*(j-2);
+    p['coat'+j]=add(p['coat'+(j-1)],down(-sweep,55));
+  }
+  const yaw=turn+twist-9, face=yaw<34?'profile':yaw<88?'quarter':'reverse';
+  const order=climb?['coat','farLeg','farArm','body','head','nearLeg','nearArm']:rig.order;
+  return {p, angles, face, yaw, order, lift:climb?(f/30+.5)*rung:0};
+}
+</script>
