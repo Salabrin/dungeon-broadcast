@@ -182,3 +182,7 @@ await import('./shot-patrols.mjs');
 await import('./shot-watch.mjs');
 await import('./shot-frame.mjs');
 await import('./shot-proving.mjs');
+
+// Standalone art study, opt-in only. Does not load a game build.
+if (process.env.SHOT_SUITE==='art0') await import('../art/trial/shot.mjs');
+if (process.env.SHOT_SUITE==='art0b') await import('../art/trial2/shot.mjs');

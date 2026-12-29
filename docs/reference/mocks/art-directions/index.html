@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art face lift: three directions</title>
+<meta name="claude:search" content="Three art direction sketches for a side-view dungeon game, each showing the same room with a hero, two enemies, a door, a ladder and containers. A switch turns the lantern on and off, and a small strip shows each direction zoomed far out. Dark page with named reference games and links for each direction: inked storybook, lit pixel art, soft painted light.">
+<style>
+  :root { --bg:#14151c; --panel:#1c1e28; --line:#2c2f3d; --text:#e6e7ee; --dim:#a3a7b8; --accent:#e6b450; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:28px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; text-wrap:balance; }
+  h2 { font-size:21px; margin:0; }
+  p { margin:8px 0; max-width:74ch; }
+  .dim { color:var(--dim); }
+  a { color:#9cc4ff; }
+  .bar { position:sticky; top:0; z-index:2; background:rgba(20,21,28,.94); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bar span { color:var(--dim); font-size:14px; }
+  button { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 14px; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--accent); color:#1b1505; border-color:var(--accent); font-weight:600; }
+  section { margin-top:34px; border-top:1px solid var(--line); padding-top:22px; }
+  .tag { display:inline-block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:2px; }
+  canvas, img { display:block; width:100%; height:auto; border-radius:6px; border:1px solid var(--line); background:#000; }
+  .scene { margin:14px 0 12px; }
+  .cols { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+  .cols h3 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--dim); margin:0 0 4px; }
+  .cols ul { margin:0; padding-left:18px; }
+  .cols li { margin:4px 0; }
+  .refs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin:4px 0 16px; }
+  .refs figure { margin:0; }
+  .far4 { grid-template-columns:repeat(4, minmax(0,1fr)) !important; }
+  .two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin:12px 0; }
+  .two figure { margin:0; }
+  .far { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin-top:14px; }
+  .far figure, .today figure { margin:0; }
+  .far canvas { width:auto; max-width:100%; }
+  figcaption { font-size:13px; color:var(--dim); margin-top:6px; }
+  .today { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:22px; align-items:start; margin-top:16px; }
+  .tbl { overflow-x:auto; margin:12px 0; }
+  table { border-collapse:collapse; width:100%; min-width:720px; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid var(--line); }
+  thead th { color:var(--accent); font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+  tbody th { color:var(--dim); font-weight:600; width:150px; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin-top:16px; }
+  .pick { border-color:var(--accent); }
+  @media (max-width:820px) { .cols, .far, .today, .refs, .two { grid-template-columns:1fr; } .far4 { grid-template-columns:1fr !important; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>Lantern</span>
+  <button id="on" aria-pressed="true">Lit</button>
+  <button id="off" aria-pressed="false">Unlit</button>
+  <span>Switches all three scenes. Unlit leaves only cold light from the grate.</span>
+</div>
+<main>
+  <h1>Art face lift: three directions for the same room</h1>
+  <p class="dim">One room, drawn three ways: Mara, a slime, a goblin guard in the dark, a door, a ladder through a hatch, a chest, crates and a barrel. Same layout each time so only the manner changes. Under each sketch are real screenshots of the games it follows.</p>
+  <div class="note">
+    <strong>What these are.</strong> Sketches I drew in code to show a manner of drawing and lighting, not finished art. The real thing would be drawn or generated sprites, and better than this. Judge the manner: line or no line, flat or soft, how light and dark read. Do not judge the figure design, the room dressing or the colours; those are stand-ins.
+  </div>
+
+  <div class="today">
+    <figure>
+      <img src="today.jpg" alt="Today's game: rooms drawn in code with flat colours and no light">
+      <figcaption>Today, from the build on main. Flat fills, no outline, one brightness everywhere. A lit room and a dark room differ only by a tint.</figcaption>
+    </figure>
+    <div>
+      <h2>What a face lift has to fix</h2>
+      <p>Three things make today's screen look like a prototype: shapes have no edge treatment, nothing is lit by anything, and figures are the same visual weight as furniture. Each direction below answers all three in a different way.</p>
+      <p class="dim">Your standing rules still hold in all three: nothing written on the map, states are drawn, and it must read when the whole floor is on screen. The far-out strip at the bottom tests that.</p>
+    </div>
+  </div>
+
+  <section>
+    <span class="tag">Direction A</span>
+    <h2>Inked storybook</h2>
+    <p>Heavy dark outlines, flat colour with one shadow tone, and light that falls in hard-edged pools. Figures get the heaviest line, furniture a lighter one, the wall almost none.</p>
+    <canvas class="scene" data-style="ink" width="1920" height="1040"></canvas>
+    <div class="refs"><figure><img src="refs/dd.jpg" alt="Darkest Dungeon, official store screenshot" loading="lazy"><figcaption>Darkest Dungeon. <a href="https://store.steampowered.com/app/262060">Steam store screenshot</a></figcaption></figure><figure><img src="refs/oni.jpg" alt="Oxygen Not Included, official store screenshot" loading="lazy"><figcaption>Oxygen Not Included. <a href="https://store.steampowered.com/app/457140">Steam store screenshot</a></figcaption></figure><figure><img src="refs/twom.jpg" alt="This War of Mine, official store screenshot" loading="lazy"><figcaption>This War of Mine. <a href="https://store.steampowered.com/app/282070">Steam store screenshot</a></figcaption></figure></div>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Darkest Dungeon.</strong> Its art director: "Hard lines and edges reflect the uncompromising gameplay", "pooling blacks create the impression of being lost in the dark", "Like you were playing a (horrific) storybook" (<a href="https://80.lv/articles/red-hook-studios-talks-about-the-creation-of-darkest-dungeon">80.lv</a>).</li>
+        <li><strong>Oxygen Not Included.</strong> A fan's analysis of its outlines: "they increase in weight with the density/presence of the object they are outlining" (<a href="https://forums.kleientertainment.com/forums/topic/118425-visual-traits-of-the-oxygen-not-included-art-style/">Klei forum</a>, a player's post, not Klei's).</li>
+        <li><strong>This War of Mine.</strong> "a contrasty message with some form of simplification and a bit of washed colors" (<a href="https://techraptor.net/content/art-war-mine-interview-11-bit-studios">TechRaptor interview</a>).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>Reads best far out: an outline survives shrinking, a gradient does not.</li>
+        <li>Closest to your taste so far: quiet, flat, the important thing has the strongest edge.</li>
+        <li>Forgiving. A flat sprite with a line still looks right with no lighting at all, so the engine's light is a bonus and not a crutch.</li>
+        <li>Scales to any zoom and any screen without blur.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Line weight has to stay consistent across every asset or it looks like a collage. That is the main risk with generated art.</li>
+        <li>Soft engine lighting can fight a hard-edged drawing; light has to be kept simple.</li>
+        <li>The most common look for a cutaway management game, so the least surprising.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Direction B</span>
+    <h2>Lit pixel art</h2>
+    <p>Small sprites on a coarse grid, a limited palette, and light that steps down in bands from warm to cold. The picture is drawn at a third of the size and enlarged.</p>
+    <canvas class="scene" data-style="pixel" width="1920" height="1040"></canvas>
+    <div class="refs"><figure><img src="refs/dc.jpg" alt="Dead Cells, official store screenshot" loading="lazy"><figcaption>Dead Cells. <a href="https://store.steampowered.com/app/588650">Steam store screenshot</a></figcaption></figure><figure><img src="refs/dk.jpg" alt="Dome Keeper, official store screenshot" loading="lazy"><figcaption>Dome Keeper. <a href="https://store.steampowered.com/app/1637320">Steam store screenshot</a></figcaption></figure><figure><img src="refs/sh.jpg" alt="Sheltered, official store screenshot" loading="lazy"><figcaption>Sheltered. <a href="https://store.steampowered.com/app/356040">Steam store screenshot</a></figcaption></figure></div>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Dead Cells.</strong> "the background of the levels and the collisions have to contrast as much as possible"; threats get "high levels of saturation, contrast and brightness" (<a href="https://gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-">Game Developer</a>). Its sprites carry a second image that tells the light which way each surface faces (<a href="https://80.lv/articles/case-study-dead-cells-character-art-pipeline">80.lv</a>).</li>
+        <li><strong>Dome Keeper.</strong> "beautifully crafted pixel art alien planets" (<a href="https://godotengine.org/showcase/dome-keeper/">Godot showcase</a>; <a href="https://store.steampowered.com/app/1637320">Steam page</a>).</li>
+        <li><strong>Sheltered.</strong> A pixel bunker seen in cutaway, the nearest in layout to ours (<a href="https://store.steampowered.com/app/356040/Sheltered">Steam page</a>).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>Light looks best here. Banded light on small sprites is a known, cheap trick and hides rough art.</li>
+        <li>Small sprites are the fastest to make and to animate, and the easiest to keep alike.</li>
+        <li>The sprite tools in this workspace are built for it.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Does not survive free zoom. Pixels only look right at whole multiples; your whole-floor view and smooth camera would shimmer or blur.</li>
+        <li>Fine detail is gone: a worn item or a room state must read in a handful of pixels.</li>
+        <li>Sets the tone as "retro". Hard to grow out of later without redrawing everything.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Direction D, added after your note</span>
+    <h2>Painterly low resolution, in the manner of Sword &amp; Sworcery</h2>
+    <p>You said pixel art is fine if it is more like Sword &amp; Sworcery than the plain pixel art of B. This is what I take that to mean: big quiet painted shapes, no outlines, a few muted colours, light as soft steps and shafts, and figures that are tiny, tall and thin, read by silhouette and one warm colour. Tell me if I have the wrong idea of it.</p>
+    <canvas class="scene" data-style="haze" width="1920" height="1040"></canvas>
+    <div class="refs">
+      <figure><img src="refs/ss1.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>Superbrothers: Sword &amp; Sworcery EP. <a href="https://store.steampowered.com/app/204060">Steam store screenshot</a></figcaption></figure>
+      <figure><img src="refs/ss2.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>The same game: a figure is a few pixels wide in a large painted scene.</figcaption></figure>
+      <figure><img src="refs/ss3.jpg" alt="Sword and Sworcery, official store screenshot" loading="lazy"><figcaption>The same game, indoors: steps, a doorway, soft lamps.</figcaption></figure>
+    </div>
+    <div class="cols">
+      <div><h3>How it was made</h3><ul>
+        <li>Its artist: "All of the environments are basically just paintings, 512&times;512 or 1024&times;512", then "a zillion entities – shrubs, tree trunks, objects, particles, twinkles" on top (<a href="https://cdm.link/inside-handheld-game-art-the-art-style-and-making-of-swords-sworcery-superbrothers-pixel-cinema/">CDM interview</a>).</li>
+        <li>"The visual style is as much an engineering decision as it is an artistic inclination", chosen so a team of three could finish it.</li>
+        <li>He describes his earlier work as "painterly colors, sparse patterning &amp; expressive stick figure characters".</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>It suits generation unusually well. A room is one small painting, which image models do well, and code then reduces it to our palette.</li>
+        <li>It sidesteps the figure problem. A figure this small has limbs one pixel wide, so code can draw the limbs itself and only the head, body and gear are pictures.</li>
+        <li>It suits the bigger rooms you asked for: small figures in a large space is the whole look.</li>
+        <li>Mood without leaning on engine lighting.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Little room to show what a figure wears or carries. Gear would read on the character sheet, not on the map.</li>
+        <li>Enemy kinds must differ by silhouette and one colour, or they blur together.</li>
+        <li>Still pixel art, so the camera must zoom in whole steps to stay sharp. That is a rule we can adopt, not a blocker.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Direction C</span>
+    <h2>Soft painted light</h2>
+    <p>No outlines. Shapes are shaded smoothly, edges are found by light and dark, and the lantern glows into haze. Mood first.</p>
+    <canvas class="scene" data-style="paint" width="1920" height="1040"></canvas>
+    <div class="refs"><figure><img src="refs/hk.jpg" alt="Hollow Knight, official store screenshot" loading="lazy"><figcaption>Hollow Knight. <a href="https://store.steampowered.com/app/367520">Steam store screenshot</a></figcaption></figure><figure><img src="refs/fs.jpg" alt="Fallout Shelter, official store screenshot" loading="lazy"><figcaption>Fallout Shelter. <a href="https://store.steampowered.com/app/588430">Steam store screenshot</a></figcaption></figure></div>
+    <div class="cols">
+      <div><h3>Named games</h3><ul>
+        <li><strong>Hollow Knight</strong>: layered, hand-painted, lit by glow and haze, pictured above. It does keep a thin line on its figures, which is why they still read.</li>
+        <li><strong>Fallout Shelter</strong>: a cutaway building of softly shaded rooms, each lit from inside, pictured above (layout facts in <a href="https://fallout-archive.fandom.com/wiki/Vault_(Fallout_Shelter)">the wiki</a>).</li>
+        <li><strong>MIO: Memories in Orbit</strong>, a recent hand-painted example (<a href="https://www.creativebloq.com/3d/video-game-design/mio-memories-in-orbits-stunning-hand-drawn-art-direction-explained-by-its-creators">Creative Bloq</a>).</li>
+      </ul></div>
+      <div><h3>For it</h3><ul>
+        <li>The most atmosphere, and the most "finished" look in a screenshot.</li>
+        <li>Makes the most of the engine's lighting: the room really is dark where there is no light.</li>
+      </ul></div>
+      <div><h3>Against it</h3><ul>
+        <li>Weakest far out. Without a line, a goblin in the dark is two dots; look at the strip below.</li>
+        <li>Leans on lighting to look good at all. On a phone that is the costliest part.</li>
+        <li>The hardest to keep consistent, and the hardest for anyone but a painter to fix by hand.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Far out: the whole-floor test</h2>
+    <p class="dim">The same scenes at about a fifth of the size, as a room looks with the whole floor on screen. Ask of each: can you still tell the figure, the two enemies and the way out?</p>
+    <div class="far far4">
+      <figure><canvas data-far="ink" width="384" height="208"></canvas><figcaption>A. Inked</figcaption></figure>
+      <figure><canvas data-far="pixel" width="384" height="208"></canvas><figcaption>B. Pixel (not a whole multiple, so it smears)</figcaption></figure>
+      <figure><canvas data-far="paint" width="384" height="208"></canvas><figcaption>C. Painted</figcaption></figure>
+      <figure><canvas data-far="haze" width="384" height="208"></canvas><figcaption>D. Painterly low resolution (drawn at exactly this size, so it stays sharp)</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Can it be made with generative tools and code alone?</h2>
+    <p>You asked that whatever I recommend can be carried out to a high standard with no hand-drawing. This is my judgment of each direction against that, plus what the sprite tool's own guide says it can do. The table was written before any test; the trial results follow it.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>A. Inked</th><th>B. Pixel</th><th>C. Painted</th></tr></thead>
+      <tbody>
+        <tr><th>One good still</th><td>Good. Flat cartoon art is well within today's image models.</td><td>Good with a tool built for pixel art; general image models draw fake, uneven pixels.</td><td>Best. Painted light is what image models do most naturally.</td></tr>
+        <tr><th>Fifty assets that match</th><td>Good, because code can enforce it: snap every sprite to one palette and draw the outer line in code from the sprite's edge, so line weight is identical everywhere.</td><td>Best. A fixed palette and a small grid leave little room to drift.</td><td>Poor. Each picture bakes in its own light direction and brushwork, and code cannot repair that.</td></tr>
+        <tr><th>Movement</th><td>Good. Figures are made as parts and moved by code, as the game already does. Flat parts hide the joints. Smooth at any speed, which suits the physical movement you asked for.</td><td>Good. The tool makes walk, attack and idle frames for small side-view figures. Frame count is low, so motion is choppy by nature.</td><td>Poor. Generated frames flicker when shading is soft, and jointed parts show their seams.</td></tr>
+        <tr><th>Light</th><td>All code. Light is a layer over flat art, as in the sketch above; no extra images needed.</td><td>Code, plus a second generated image per sprite if we want surfaces to catch light.</td><td>Needs that second image for everything, and still fights the light already painted in.</td></tr>
+        <tr><th>Fixing a bad asset</th><td>Easy. Flat shapes can be regenerated, recoloured or redrawn in code.</td><td>Easy. Few pixels.</td><td>Hard. Usually means regenerating until lucky.</td></tr>
+        <tr><th>Overall</th><td><strong>Doable, and the one where code carries the most of the quality.</strong></td><td>Most push-button, but the far-out view problem remains.</td><td>Not safely doable without a painter.</td></tr>
+      </tbody>
+    </table></div>
+    <p>So the constraint strengthens A and rules out C. It also changes how A should be made: generate flat-coloured parts with no reliance on the generator's own line, and let code add the outline, the palette and the light. That is where consistency comes from.</p>
+    <p class="dim">From the sprite tool's guide: it makes pixel art up to 256 pixels and detailed art above that, takes up to ten of our own images as a style guide and a fixed colour list, and animates a still into 2 to 16 frames (pixel) or 2 to 24 (detailed). Whether its detailed mode holds a flat inked style across many assets is exactly what is unproven.</p>
+    <h2 style="margin-top:28px">What the generation trial showed</h2>
+    <p>Codex generated the six assets in A and in B with its built-in image tool and processed them with one script. These are its results, placed in the same room. Total generation time was a little over three minutes.</p>
+    <div class="two">
+      <figure><img src="trial/a-lit.png" alt="Codex trial, direction A, lit"><figcaption>A from generated art. The objects and the goblin hold together as one set.</figcaption></figure>
+      <figure><img src="trial/b-lit.png" alt="Codex trial, direction B, lit"><figcaption>B from generated art. Good stills; Codex reports the coat and pack flicker when she walks.</figcaption></figure>
+    </div>
+    <p>So single objects and creatures are solved in both directions. The weak point is the one you named: the figure built from parts.</p>
+
+    <h2 style="margin-top:28px">Figures built from parts: why they come out wrong, and a frame that fixes it</h2>
+    <div class="two">
+      <figure><img src="trial/a-parts.jpg" alt="The eight parts as generated"><figcaption>What the generator returned: eight parts, each drawn on its own, each at its own scale and angle.</figcaption></figure>
+      <figure><img src="trial/a-close.png" alt="Mara assembled from those parts"><figcaption>Assembled. The head is too big for the legs, the pack is as large as the torso, and every part carries its own outline, so lines cross at the joints. Codex placed each joint with hand-tuned numbers.</figcaption></figure>
+    </div>
+    <p><strong>How games do it.</strong> Nobody draws parts separately. The standard is to draw the figure whole in one pose and cut it up: Toon Boom's guide says "The main breakdown technique shown here is to trace your model", with "a master peg which connects to all of its parts" and layer order deciding what is in front (<a href="https://docs.toonboom.com/help/harmony-22/advanced/getting-started/character-building.html">Toon Boom</a>). Then one skeleton is shared by many characters: Spine's skins "allow a skeleton's animations to be reused with different sets of attachments", through fixed named places, and can cover "characters with different proportions" (<a href="https://fr.esotericsoftware.com/spine-skins">Spine</a>). A team that built such a system settled on "a strict naming convention for all slots and attachments" (<a href="https://team-peachy.itch.io/dark-discard/devlog/909927/overcoming-challenges-in-creating-a-dynamic-2d-character-system-in-spine-unity">Team Peachy</a>).</p>
+    <p><strong>Is it possible with generated art?</strong> Yes, but only if the frame comes first and the picture is made to fit it. Tools that take one generated picture and split it already exist, and they are honest about limits: "Results vary from run to run: a character can come out clean on one try and with a misassigned limb on the next", and "Limbs that are almost fully hidden behind the body are not filled in" (<a href="https://ludo.ai/tools/sprite-to-spine">Ludo</a>). Another checks structure before it writes anything, and says plainly "A pass is a structural fact about the data, not a verdict on how the character looks" (<a href="https://rig-c.org/">rig-c</a>).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Step</th><th>What it does</th><th>Which fault it removes</th></tr></thead>
+      <tbody>
+        <tr><th>1. One frame per body type</th><td>A skeleton written once in code: bone lengths, joint positions, which part is in front. One for people, one for blobs, one for four-legged things.</td><td>Attachment points and layering stop being per-character guesses.</td></tr>
+        <tr><th>2. Generate the figure whole</th><td>One picture, side view, in a fixed pose with limbs held clear of the body, with the frame's mannequin given to the generator as the reference to draw over.</td><td>Relative sizes. Parts drawn together agree with each other.</td></tr>
+        <tr><th>3. Cut by the frame</th><td>Code cuts the picture at the frame's joints with fixed shapes, leaving a round overlap at each joint.</td><td>No hand-placed pivots. Every character is cut the same way.</td></tr>
+        <tr><th>4. Check by reassembly</th><td>Code puts the parts back in the start pose and compares with the original picture. A mismatch rejects the figure and asks for another.</td><td>Bad figures are caught by a test, not by your eye in the game.</td></tr>
+        <tr><th>5. Outline last</th><td>The line is drawn round the whole assembled figure each frame, not round each part.</td><td>No lines across elbows and knees.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="dim">What stays hard: the far arm and leg hidden behind the body in a side view. The frame has to ask for a pose that shows them, or reuse the near limb, darkened, for the far one. And direction D avoids most of this, because its limbs are drawn by code.</p>
+    <h2 style="margin-top:28px">Second trial: the frame, and direction D, from generated art</h2>
+    <p>Codex ran both. Three different people were each generated whole over one mannequin and cut by the same frame, with no number set for any one of them, each on the first attempt.</p>
+    <figure style="margin:12px 0"><img src="trial/b2-stride.png" alt="Three figures built through the same frame, mid-stride"><figcaption>Mara, a goblin guard and an armoured guard, mid-stride, all through one frame. Compare with the first Mara above: the sizes agree and no lines cross the joints.</figcaption></figure>
+    <div class="two">
+      <figure><img src="trial/b2-d3.png" alt="Direction D from generated art at three times size" style="image-rendering:pixelated"><figcaption>Direction D from generated art, at three times its drawn size. The room is one generated painting reduced by code; the limbs are drawn by code.</figcaption></figure>
+      <figure><img src="trial/b2-d1.png" alt="Direction D at its drawn size" style="image-rendering:pixelated;width:384px;max-width:100%"><figcaption>The same at its drawn size, where a figure is about 30 pixels tall. The three people are hard to tell apart.</figcaption></figure>
+    </div>
+    <p><strong>My reading.</strong> The frame works for people of similar build, which answers your question about consistency for the common case. Codex is clear about what it cannot yet do: very different builds, long coats, overlapping limbs, other weapon grips, and clothing hidden behind a limb. One caution on its numbers: the reassembly figure proves that cutting loses nothing, not that a figure fits the frame, so a wrongly proportioned figure would still pass. That check needs a second test against the mannequin before it is trusted. D is better than I expected, and the painted room is the strongest single picture in either trial.</p>
+    <p><strong>What decides between A and D is zoom.</strong> The space rework now says a figure will often be 10 to 15 pixels tall with a large chamber on screen, and up to a third of the screen height up close. That is a range of about twenty to one. A is drawn from shapes and holds across it. D is drawn at one size: its figure is already hard to read at 30 pixels, would be a smudge at 12, and close up would be blocks the size of a fingernail.</p>
+  </section>
+
+  <section>
+    <h2>Is there a standard way?</h2>
+    <p>For a cutaway building you manage from a distance, yes: an outlined, flat-shaded drawing with a dark back wall is the common answer (Oxygen Not Included, Fallout Shelter's rooms, This War of Mine's sketch). Pixel art is the standard for small teams making action games seen close up. Painted light is the standard for mood-led exploration games where the camera stays near the hero. Our camera pulls back to a whole floor, which is why I lean the way I do.</p>
+    <div class="note pick">
+      <strong>My recommendation after both trials: A, inked storybook, with figures built through the frame.</strong> It is now shown to be makeable from generated art, three people came out consistent with nothing tuned by hand, and it is the only direction that reads both when a figure is 12 pixels tall and when it fills a third of the screen. From D I would keep two things: its muted palette, and the way its room is one quiet painting with soft light, as the model for A's backgrounds.
+    </div>
+    <p class="dim">Assumptions, to correct if wrong: figures are about a quarter of the room's height here, taken as a guess until the space rework fixes the real scale; the goblin and slime are stand-ins; one hanging lantern is the only lamp. Nothing here is specific to any one book.</p>
+  </section>
+</main>
+<script src="scene.js"></script>
+<script>
+  let lit = true;
+  const big = [...document.querySelectorAll('canvas[data-style]')], far = [...document.querySelectorAll('canvas[data-far]')];
+  function draw() {
+    for (const c of big) RENDER[c.dataset.style](c, lit);
+    for (const f of far) {
+      const src = big.find(c => c.dataset.style === f.dataset.far), x = f.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, f.width, f.height);
+    }
+    document.getElementById('on').setAttribute('aria-pressed', String(lit));
+    document.getElementById('off').setAttribute('aria-pressed', String(!lit));
+  }
+  document.getElementById('on').addEventListener('click', () => { lit = true; draw(); });
+  document.getElementById('off').addEventListener('click', () => { lit = false; draw(); });
+  draw();
+</script>
+</body>
+</html>

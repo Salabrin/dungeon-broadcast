@@ -28,6 +28,8 @@ Mistakes already paid for, so they are not paid for twice. Read the rows that ma
 | DB-6 | Citing a source for a design choice | A quote about monster counts (Dead Cells) was used to support a rule about loot, which the same article says is secret. The builder's review caught it. | Before a source carries a recommendation, check the quote is about the same thing. Say "no precedent found" when there is none. |
 | DB-7 | A trial before a brief | The planner's trial of floor budgets lost one automated floor; the brief went out with the loss noted and not explained. The cause (free repeats leave fewer different pieces, so less armour at the gate) stopped the build at its gate. | Before briefing a rule from a trial, explain every floor a player loses, and count what the player ends up wearing, not only what was placed. |
 | DB-8 | Floating controls over a map | Every button fit, yet the top-right alerts hid Mara on seed 1 and the card blocked a bottom-row item on phone. | Check the outer rooms with alerts and the strip up. Leave enough scroll room to reach the floor behind each corner. |
+| DB-9 | Generated walk sheets | [ART.0](stages/ART.0/NOTE.md) had two nearly identical contacts. A new stride moved the grip and shrinking lost an eye on alternate steps. | Compare each reduced pose at room size before accepting the sheet. Register repeated parts and check the foot, grip and eye across the loop. |
+| DB-10 | Cutting a whole figure | In [ART.0b](stages/ART.0b/NOTE.md) a near-perfect start pose hid grip gaps and sharp hips in motion. | Inspect the bent and crossing poses with the outer line on. Leave space above the tallest moving tool. |
 
 ## Adding a row
 
