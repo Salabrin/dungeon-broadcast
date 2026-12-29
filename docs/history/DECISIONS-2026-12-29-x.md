@@ -145,3 +145,30 @@ Superseded in the live file: "front and back are not one world yet" (round 11). 
 As reported by the art conversation (not his words): "the ladders" he confirmed are drawn with no floor cut or holed and the ladder's sides reaching the walking surface; a new room rule 16 (architecture keeps a rhythm) and the round 13 brief are on `claude/project-thread-yin6js` at `6eab511`; that equal bays are the order he wants is that conversation's assumption.
 
 For the space work (planner's note): his "Yes, this is what I meant" on the ladders makes the clash with P1.20's sight rule real for every thin floor a ladder ends on. To be put to him once when the kit and the proving floor meet.
+
+## Art: the painted veteran after its third fix round, his words (2026-12-29, 10:13 PM, art conversation)
+
+```
+* I don't have an issue with draw and stow hiding his face
+* A whole bunch of issues when he's turning - shoulder i nthe wrong place, stick holster doesn't rotate, legs placed awkwardly and wrong to the torso, head placed wrong on the neck
+* When holding the stick the hand clips into the sleeve
+* Back hand facing the wrong way when swinging (we should be seeing the palm not the back of the hand)
+* Seems like there's a second face texture at the peak of the swing 
+* Not sure what's going on with the shoe sprite, it's like it smears at the back
+* Center of gravity issue on flinch
+* Seeing the back of hand instead of palm of the back hand at the start of ladder
+* Hand is layered on top of ladder rung and then in a single frame clips to the right position instead of gripping it correctly
+* Some issues in the turn around, right shoulder out of socket, left shoulder out of socker, bottom of the body misalinged with the torso, stick holder not moving with the body. Also frame jumps from semi turned around to full turned around in one frame
+* Sometimes there's a layering issue between the vest and the legs
+* Feet aren't always pointing in the direction that the legs are walking in
+
+For the stick holster, find references and give me options that are executable with our workflow and usable for a wide variety of weapon types 
+
+Also, how are going to handle facial expressions?
+```
+
+Decided in it, kept here because the live file is full: a move may hide his face. The live line ("the painted veteran is not accepted yet") stands.
+
+As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `1fe02e5`. Asked by him and open there: how a put-away weapon is carried for many weapon kinds, and how faces change expression. That conversation reads his turn notes as wanting the drawn turn mended, not a flip, and closed its own card that way.
+
+For the space work (planner's note): if a drawn turn of about forty frames reaches the game, whether her sight swings round with her body is a rules question to put to him once at that stage. Today she faces about, and her cone with her, in one tick.
