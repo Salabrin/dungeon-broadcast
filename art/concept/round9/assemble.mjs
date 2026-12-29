@@ -18,7 +18,9 @@ await render(jobs,paint);
 async function paint({scene,sources,kit}){
   const {width,height,ox,oy,scale:S,parts,top,end,id,lights}=scene;
   const hall=id==='ab1';
-  const make=(width,height)=>Object.assign(document.createElement('canvas'),{width,height}).getContext('2d');
+  // Tiny variations on repeated exports of the wide crop. Request a CPU
+  // backing store throughout that job and retain the original hall.
+  const make=(width,height)=>Object.assign(document.createElement('canvas'),{width,height}).getContext('2d',{willReadFrequently:scene.width>2048});
   const c=make(width,height),raw={};
   await Promise.all(Object.entries(sources).map(async ([name,url])=>{
     const im=new Image();im.src=url;await im.decode();raw[name]=im;
