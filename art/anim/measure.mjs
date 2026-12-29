@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('bench.html', import.meta.url), 'utf8');
-const channels='sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,hang,onPath,defaults,interrupt,rigLinks,descriptor';
+const channels='project,sample,moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,hang,onPath,defaults,interrupt,rigLinks,descriptor';
 const solver=html.split('<script id="motion">')[1].split('</script>')[0];
 const api=runInNewContext(solver+'\n;({'+channels+',tracks:[timing,grounded,walk,run,climb,before.climb,before.planted,before.strike,descriptor,oneHand.attack,oneHand.exchange,sample]})');
 const {moves,rig,H,step,fps,rung,timing,before,dressed,hit,release,freeze,recovery,target,clip,scene,solve,defaults,interrupt,rigLinks,descriptor}=api;
@@ -257,6 +257,54 @@ function peaks(poses) {
 }
 let balanced=0,caught=0,longest=0,ladderSamples=0,neck=0,continuity=0;
 let lag=0,lift=0,sway=0,settled=0,sling=0,hand=0,exchanges=0;
+// Read the projected drawing in its own coordinates, then undo the canvas
+// reflection. Headings go from right (0) through the camera (90) to left
+// (180). For FIX-2 use the silhouette selected by figure(), including the
+// sliding nose on the single intermediate face. No neck angles enter here.
+const degrees=x=>Math.acos(Math.max(-1,Math.min(1,Math.abs(x-1)<1e-9?1:x)))*180/Math.PI;
+function drawn(a) {
+  const view=api.project(a), {p,q,face,yaw}=view;
+  const mirrored=(q.facing||1)*(q.rotation>=90?-1:1)<0;
+  const world=v=>mirrored?180-v:v;
+  const head=world(face==='profile'?0:face==='reverse'?180:degrees((21-(yaw-37)*.78)/38));
+  // FIX-2 projects both torso and soles as side planes. Recover their
+  // foreshortening from the final points, excluding pitch and translation.
+  const foreshorten=(k,l)=>{
+    const span=a.p[k][0]-a.p[l][0];
+    return world(degrees(Math.abs(span)<epsilon?1:(p[k][0]-p[l][0])/span));
+  };
+  const chest=foreshorten('shoulder','waist');
+  const boots=sides.map(s=>foreshorten(s+'Ball',s+'Heel'));
+  return {head,chest,boots};
+}
+const readings=new Map();
+function directions(poses,label) {
+  let previous,arrived=0;
+  if(!readings.has(label)) readings.set(label,{count:0,h:-1,b:-1,back:0});
+  const row=readings.get(label);
+  for(const [i,a] of poses.entries()) {
+    const v=drawn(a),{head,chest,boots}=v;
+    const h=Math.abs(head-chest),b=Math.max(...boots.map(u=>Math.abs(chest-u)));
+    row.count++;
+    if(h>row.h+epsilon) Object.assign(row,{h,hf:i});
+    if(b>row.b+epsilon) Object.assign(row,{b,bf:i});
+    check(h<=60+epsilon,label+' F'+i+' head/chest '+fmt(h));
+    check(b<=45+epsilon,label+' F'+i+' chest/boot '+fmt(b));
+    if(previous) {
+      const step=chest-previous.chest;
+      if(Math.abs(step)>epsilon) arrived=0;
+      if(Math.abs(step)>epsilon && (Math.abs(chest)<epsilon||Math.abs(chest-180)<epsilon))
+        arrived=Math.sign(step);
+      if(arrived && (head-previous.head)*arrived < -epsilon) {
+        row.back++;
+        row.firstBack??=i;
+        check(false,label+' F'+i+' head reversed after landing');
+      }
+    }
+    previous=v;
+    if(process.argv.includes('--headings')) console.log('frame',label,i,...[head,chest,...boots].map(fmt));
+  }
+}
 function physics(a) {
   const {q,p,mount,anchor}=a;
   neck=Math.max(neck,Math.abs(q.turn));
@@ -307,6 +355,7 @@ for(const [name,pace,effects,armed] of cases) {
   const opts={pace,effects,armed};
   const motion=clip(name,opts);
   const n=motion.length,poses=motion.map(solve);
+  directions(poses,name);
   const test=poses.concat(clip(name,opts,n,12).map(solve));
   const label=name+' '+pace+' '+!!armed;
   const held=new Set();
@@ -397,6 +446,7 @@ for(const pace of [2,3,4]) for(const effects of [false,true]) {
   const opts={...defaults,pace,effects};
   const {frames,spans}=scene(opts);
   const poses=frames.map(solve);
+  directions(poses,'sequence');
   let switches=0,swings=0;
   for(let i=0;i<poses.length;i++) {
     const a=poses[i];
@@ -432,6 +482,7 @@ for(const src of names) for(const dst of names) {
   const start=offset??path.at(-1)?.floor??0;
   const frames=[a,...path,...next.map(q=>({...q,floor:q.floor+start}))];
   const poses=frames.map(solve),label=src+' '+f+' to '+dst;
+  directions(poses,'interrupts');
   inspect(poses,opts,label);
   for(let i=1;i<=path.length;i++) {
     const b=poses[i];
@@ -448,6 +499,8 @@ for(const src of names) for(const dst of names) {
   }
 }
 check(slip<=.02,'excess join slide');
+for(const [name,r] of readings) console.log('Drawn',name,r.count,'head/chest',fmt(r.h),'F'+r.hf,
+  'chest/boot',fmt(r.b),'F'+r.bf,'reversals',r.back,r.back?'first F'+r.firstBack:'');
 console.log('Balance | supported',balanced,'caught',caught,'longest',longest,'ladder',ladderSamples,'neck max',fmt(neck));
 console.log('Weapon checks',continuity,'hand',hand,'slung',sling);
 console.log('Joins',joins,'samples',joined,'peak speed ratio',fmt(ratio),'slide',fmt(slip),'interrupts',interrupts,'flinches',reactions,'latency',latency);
