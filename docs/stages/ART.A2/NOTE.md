@@ -1,6 +1,6 @@
 # ART.A2: The veteran moves, with his art on (draft, held)
 
-For the existing ART.A1 builder conversation, same branch. HELD until two things are true: the director has judged the mannequin motion of ART.A1, and the veteran's model sheet (concept round 6, sheet U) is approved. Nothing under `src/` changes. This draft will be rewritten then; it was written before the director chose the route with no added cost.
+For the existing ART.A1 builder conversation, same branch. HELD until the director has judged the mannequin motion of ART.A1. The veteran's model sheet is approved (his words, 2026-12-29: "Approved, this is him"): `art/concept/round6/source/u1-v4.png` on `stage/art.c1-concept`. His hands are in his pockets in all four views, so this stage must first draw him in a neutral pose with his arms free. Nothing under `src/` changes. This draft will be rewritten then; it was written before the director chose the route with no added cost.
 
 **Changed by the director on 2026-12-29: "Let's try the route that doesn't add any cost and if that doesn't work we'll try the alternative".** So there is no video generator. Track A below becomes frames drawn one by one by Codex's picture tool over the mannequin's poses from ART.A1. Track B uses the mannequin's skeleton and motion directly. A paid video generator is the fallback only if this fails.
 
