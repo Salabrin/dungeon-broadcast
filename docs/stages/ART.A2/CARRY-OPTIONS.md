@@ -1,6 +1,6 @@
 # Carrying a put-away weapon: options
 
-Asked by the director on 2026-12-29: "For the stick holster, find references and give me options that are executable with our workflow and usable for a wide variety of weapon types". **Nothing here is decided.** Picture: project files, `art-anim/a2-carry/carry-options.jpg` (rough paste-ups by the planner on the FIX-3 figure; the sword, staff, bow and shield are stand-in shapes, not art).
+Asked by the director on 2026-12-29: "For the stick holster, find references and give me options that are executable with our workflow and usable for a wide variety of weapon types". **Decided by him the same evening (10:24 PM, card): option 1, "On his back, lying against it".** The details inside option 1 are still the planner's assumptions. Picture: project files, `art-anim/a2-carry/carry-options.jpg` (rough paste-ups by the planner on the FIX-3 figure; the sword, staff, bow and shield are stand-in shapes, not art).
 
 ## What was fetched
 

@@ -26,7 +26,7 @@ Given with ten pictures (project files, `art-anim/a2-fix3-notes/note-01.png` to 
 ## Decided by him here
 
 - **A move may hide his face.** The planner's rule P5 is withdrawn, and with it the planner's reason for moving the stick to the hip.
-- **The carry is to be chosen from options** that work with generated art and for many kinds of weapon. Options and references: [CARRY-OPTIONS](CARRY-OPTIONS.md).
+- **The carry: on his back, lying against it.** He asked for options that work with generated art and for many kinds of weapon ([CARRY-OPTIONS](CARRY-OPTIONS.md)) and chose this one on the card at 10:24 PM: one anchor on the chest carries every kind of weapon.
 
 ## Read by the planner, not said by him
 

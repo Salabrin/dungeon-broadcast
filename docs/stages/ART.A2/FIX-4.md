@@ -27,7 +27,9 @@ Extend `drawn.mjs`. Each new check must fail on `1fe02e5` where the director mar
 | 14 balance | On the painted figure, the middle of its opaque pixels (coat on and off) lies over the span of the planted feet, or a foot is in the air moving to catch it. | note-06 |
 | 7 the carry | See Step 1. | |
 
-### Step 1. The carry (as chosen by the director: on his back, lying against it)
+### Step 1. The carry: on his back, lying against it
+
+**Decided by the director** (2026-12-29, 10:24 PM, card): "On his back, lying against it". Options and references are in [CARRY-OPTIONS](CARRY-OPTIONS.md).
 
 Remove the level strap piece and the loop cup. In `rig.json` add a `carry` block: for each body view (side, three-quarter, front) one anchor on the chest, a rest angle and a depth. Each weapon has two marked points, grip and carry, and its length.
 
@@ -37,8 +39,6 @@ Remove the level strap piece and the loop cup. In `rig.json` add a `carry` block
 - Draw and Stow keep the accepted motion; the hand-over happens at the anchor.
 - **Prove it is general:** a bench menu **Put-away weapon** with the stick (our art) and four plain code-drawn stand-in shapes, clearly labelled as stand-ins: sword, staff, bow, shield. Each uses the same anchor and rule. No generations for these, and no held poses.
 - Check 7: carry point within 2 px of the anchor in every put-away frame of every move and view; axis within 6 degrees of the chest's carry angle; no depth change except at the hand-over frame.
-
-If the director picks another option, the planner replaces this step before the prompt goes out.
 
 ### Step 2. Hands that show the right side
 
@@ -85,4 +85,4 @@ One commit with the play-ready bench; the table of rules against moves with FIX-
 
 ## Assumed by the planner (not decided by the director)
 
-Every number. That his turn notes mean "mend the drawn turn" rather than "use a flip". The keeper on the chest strap, the 20 degree rest angle and "behind the hair". That the far hand should show its palm on the ladder's first rungs as well as in the swing. The three planner findings in Step 3. Stand-in shapes for other weapons. Twelve generations.
+Every number. That his turn notes mean "mend the drawn turn" rather than "use a flip". Within the carry he chose: the keeper on the chest strap, the 20 degree rest angle and "behind the hair". That the far hand should show its palm on the ladder's first rungs as well as in the swing. The three planner findings in Step 3. Stand-in shapes for other weapons. Twelve generations.
