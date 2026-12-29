@@ -13,10 +13,13 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:44px 0 8px}p.lead{colo
 #openit{position:absolute;right:24px;top:70px;background:var(--gold);color:#201400;border:0;border-radius:6px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
 #win{position:absolute;right:12px;top:57px;width:496px;transform-origin:top right;background:rgba(22,27,36,.97);border:1px solid var(--line);border-radius:10px;padding:0 16px 10px;zoom:var(--k);box-shadow:0 10px 40px #0009}
 #win header{display:flex;align-items:baseline;gap:10px;height:44px;padding-top:10px}#win header strong{font-size:20px}#win header span{color:var(--dim);font-size:13px}
-#win .x{margin-left:auto;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;line-height:1}
+#win nav{margin-left:auto;display:flex;gap:4px}#win nav button{background:#1d2430;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font:600 13px system-ui;cursor:pointer}#win nav button.on{background:var(--gold);border-color:var(--gold);color:#201400}
+.numtab{margin:10px 0 6px;max-width:none}.numtab th{font-weight:600;color:var(--ink);font-size:14px;white-space:nowrap}.numtab td{font-size:13px;color:var(--dim)}.numtab td:nth-child(2){text-align:right;font:700 16px system-ui;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.numtab .pow td:nth-child(2),.numtab .pow th{color:var(--gold)}
+#card em{font:normal 12px system-ui;color:var(--dim)}#card .cmp{font-size:12px;color:var(--dim);margin:-4px 0 10px}#card .up{color:#7fdc9a}#card .down{color:#f08a8a}
+#win .x{margin-left:8px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;line-height:1}
 #win h4{margin:10px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
 #win h4 small{letter-spacing:0;text-transform:none;font-size:12px}#win h4 button{all:unset;cursor:pointer}
-.worn{position:relative;height:220px}.fold .worn{display:none}
+.worn{position:relative;height:296px;margin-top:8px}
 .slot{position:absolute;border:1px dashed #3a4456;border-radius:6px;display:grid;place-items:center;background:#10141b}
 .slot span{font-size:10px;color:#5f6b7d;text-align:center;line-height:1.1}.slot.full{border-style:solid;border-color:#46536a;cursor:pointer;background:#141a24}
 .pockets{position:absolute;left:400px;top:0;width:64px;display:grid;gap:6px}.pockets em{font:normal 10px system-ui;color:#5f6b7d;text-align:center}
@@ -46,25 +49,25 @@ table{border-collapse:collapse;margin:10px 0;width:100%;max-width:900px}td,th{bo
 .note{background:#1a1f2a;border-left:3px solid var(--gold);padding:10px 14px;max-width:900px;border-radius:0 6px 6px 0}
 #zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#zoom img{max-width:96vw;max-height:96vh}
 </style></head><body><main>
-<h1>Mara's window, second pass</h1>
+<h1>Mara's window, second pass (updated: loadout shaped like a character)</h1>
 <p class="lead">You asked whether the window was built from a reference. It was not, and it shows. Below: a working mock rebuilt from four games that have this kind of pack, then the four pictures and what was measured from them.</p>
 
 <h2>The mock (press things)</h2>
 <div class="bar"><span>Screen</span><button data-size="1440x900" class="on">1440 × 900</button><button data-size="1280x720">1280 × 720</button><button data-size="1920x1080">1920 × 1080</button>
 <span>Start with</span><button data-load="start">A new run</button><button data-load="full">Fully dressed</button></div>
 <div id="wrap"><div id="stage"><button id="openit" hidden>Open Mara's window</button><div id="win"></div><div id="card" hidden></div></div></div>
-<p class="lead">The backdrop is a capture of today's game. The item pictures are quick stand-ins drawn for this mock; real ones are the art work's. Dragging is not in the mock (it stays as it is in the game): press a thing and use its buttons. Press "Worn" to fold the worn gear away.</p>
+<p class="lead">The backdrop is a capture of today's game. The item pictures are quick stand-ins drawn for this mock; real ones are the art work's. Dragging is not in the mock (it stays as it is in the game): press a thing and use its buttons. Hover a thing for its details; press it for its buttons. Numbers are on their own tab.</p>
 
 <h2>What changed against today's window</h2>
 <table><tr><th></th><th>Today (fix round 1)</th><th>This mock</th><th>From</th></tr>
 <tr><td>Pack cell at 900 high</td><td class="n">30 px (3.3% of the screen's height)</td><td class="n">52 px (5.8%)</td><td>All four: 4.4% to 8.8%</td></tr>
 <tr><td>Pack's share of the window</td><td>about a quarter of its width</td><td>the full width, the largest thing in it</td><td>Stoneshard, Last Epoch</td></tr>
-<tr><td>Window</td><td>stretched to the bottom, 600 wide</td><td>as tall as its content, 496 wide (was 600); shorter with the gear folded or the floor empty</td><td>Stoneshard</td></tr>
-<tr><td>Worn gear</td><td>a 320 × 620 body with slots on it</td><td>a compact block of slots in body order, no body drawn</td><td>Stoneshard, Last Epoch</td></tr>
-<tr><td>Numbers</td><td>a table of seven tall rows</td><td>one strip of seven, meaning on hover</td><td>Dredge</td></tr>
-<tr><td>Reading a thing</td><td>a card at the bottom of the window</td><td>a card beside the thing, outside the window</td><td>Stoneshard, Dredge</td></tr>
+<tr><td>Window</td><td>stretched to the bottom, 600 wide</td><td>as tall as its content, 496 wide (was 600)</td><td>Stoneshard</td></tr>
+<tr><td>Worn gear</td><td>a 320 × 620 body with slots on it</td><td>on top, slots assembled like a person: helm above, weapon and off hand at the sides, belt and rings at the waist, hands, legs and feet below</td><td>Last Epoch</td></tr>
+<tr><td>Numbers</td><td>a table of seven tall rows in the same window</td><td>their own tab, each with its meaning written out</td><td>Last Epoch, Stoneshard</td></tr>
+<tr><td>Reading a thing</td><td>a card at the bottom of the window, on press</td><td>a card beside the thing on hover, with what changes if she wears it; press for its buttons</td><td>Stoneshard, Dredge</td></tr>
 <tr><td>Items</td><td>a line symbol stretched over the shape</td><td>a drawn picture that fills the shape</td><td>All four</td></tr></table>
-<p class="note"><b>Planner's assumptions in this mock:</b> no body is drawn under the worn gear (the map already shows her wearing it); the numbers are a strip, not their own tab; the card floats beside the window; "On the floor here" only appears when something lies there. Each is easy to change.</p>
+<p class="note"><b>Planner's assumptions in this mock:</b> no body picture is drawn behind the slots (the assembly itself reads as a person, and the art work can add a figure later); the card floats beside the window; "On the floor here" only appears when something lies there. Each is easy to change.</p>
 
 <h2>The references</h2>
 <p class="lead">Store screenshots, scaled to one size. Press a picture to enlarge it. Sizes below were measured on the 1920 × 1080 originals.</p>

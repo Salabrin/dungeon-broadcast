@@ -11,3 +11,11 @@ His words, complete:
 Read by the planner as "not there yet". The answer to his question was no: the first mock and both briefs were written without looking at games that have a shape-grid pack. The references and a second mock are in [RESEARCH-2026-12-29-grid-packs](../../reference/RESEARCH-2026-12-29-grid-packs.md). No prompt goes to the builder until he has picked from that mock.
 
 Planner's errors, for the record: FIX-1 line 1 told the builder to grow the content to fill the height, where he had asked for the dead space to go, which a smaller window does; and it made the body larger at the pack's cost.
+
+## On the second mock, the same day
+
+> Give me a mock that's more Last epoch style with the grid at the bottom and the player loadout at the top in an assemlby resembling a character (i.e. helmet at the top, etc.)
+> I'm also missing details on hover on each item
+> Also I think we can move stats to a separate tab, right?
+
+Done in the mock the same hour: the worn slots are assembled like a person (helm on top with the neck beside it; main hand, body, off hand; ring, belt, ring; hands, legs, feet), the pack is below, a thing's details and what changes if she wears it show on hover, and the numbers are a tab of their own.

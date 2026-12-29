@@ -27,13 +27,13 @@ Fix round 1 at 1440 by 900: pack cell 30 px, 3.3% of the height; the pack about 
 
 - Pack cell 52 px at 900 high (5.8%), the pack across the window's full width and the largest thing in it.
 - The window is as tall as its content and 496 px wide (600 before). It is shorter when the worn gear is folded away or nothing lies on the floor.
-- Worn gear as a block of slots in body order, each sized to what it takes, no body drawn (Stoneshard, Last Epoch). The map already shows her wearing it.
-- Seven numbers as one strip, meaning on hover (Dredge).
-- A thing's card floats beside the thing, outside the window, with its buttons.
+- Worn gear on top, its slots assembled like a person: helm above with the neck beside it; main hand, body, off hand; ring, belt, ring; hands, legs, feet. Each slot is sized to what it takes. No body picture behind them (Last Epoch; his words in PLAY-2).
+- The numbers on a tab of their own, each with its meaning written out (his words; Last Epoch and Stoneshard keep them out of the pack's window too).
+- A thing's card floats beside the thing on hover, with what changes if she wears it; a press pins it and shows its buttons.
 - Items as pictures that fill their shape. The mock's pictures are quick stand-ins; real ones belong to the art work.
 
 Mock-only inventions: the item pictures, the slot block's exact arrangement, every pixel size. Dragging is not in the mock; it stays as built.
 
 ## Open, his to decide
 
-Whether the worn gear shows as slots without a body, or he wants a body there once the art work has one; whether the numbers are a strip or leave this window.
+Whether this mock is what gets built.
