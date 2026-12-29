@@ -82,3 +82,56 @@ Anything under `src/`. Shared documents. New enemies. Hiding a bad joint with a 
 ## Results
 
 (the builder appends: the kit's parts and joints, the joint check totals, the figures, the rule-against-picture table, what the kit could not build, what still looks wrong)
+
+### Two builds and one repaint
+
+[Pick sheet](../../../art/concept/round9/pick-kit.png) · [Smaller board](../../../art/concept/round9/checks/preview.png) · [Kit](../../../art/concept/round9/kit.json) · [Inputs, full prompts and checks](../../../art/concept/round9/SOURCES.md)
+
+**I would keep AB1.** I can follow the stair from the stone floor into the supper walk, see the two climbs through their slots and trace the bridge load up to the ceiling. The room gives up some of AA1's depth. The repeated knees and straight chains still look like stock pieces. **AB1-U brings some of the machine look back.** It seats the pot and the boxes better, but the faces blur together at quarter size and the metal takes on the same rounded finish as the timber. I would keep its shadow treatment as a reference.
+
+### Parts, joints and size
+
+I committed the four-plane plan in `e2ee929` before generating the sheets. All six kit calls supplied parts for both rooms. One further call was the single comparison pass. There was no barracks-only painting.
+
+| Plane | Parts and connections |
+| --- | --- |
+| Far | A receding vault behind a keyed opening. Nothing attaches to it. |
+| Wall | Flat stone and plaster, leaded window, recessed opening, passage and sconce. Rims, heads, sills and bolts register to backing. No wall pier, column or free arch. |
+| Structure | Slabs on solid beds, masonry at the actual partitions, landing ends on bolted knees. Bridge ends sit in iron saddles hung by chains from ceiling eyes. Each stair tread has two seats along the raking stringer or on the floor at the toe. Ladder hooks and feet meet the lips and lower walk. The hatch has two rim irons. The hanging lamp hooks to the underside. |
+| Front | The flag and laundry have paired wall pins. Furniture and the cast make base contacts on the front edge of each walk. Bedding rests on its chest or crate. |
+
+The game data here matched main at `eadf111`. AB1 uses 72.1875 px per step and AB2 uses 88.2353. Clear height is 2.7, slab and wall thickness 0.6, pitch 3.3, internal walks 2.7 apart, passages 2.2 high and hatches 1.1 wide. The 0.85 × 1.95 veteran sets blind-end clearance. The occupants are 0.65 × 1.15 squatters and 0.85 × 1.6 guards. I used the real body sizes with staged positions. The veteran is absent.
+
+**Size limits.** No numeric room dimension had to change for either cut. The kit tiles courses and varies beam spans, trimming the final course or fitting a beam to the remainder. The wall decoration and dressing were placed for these two views. The script does not generalize every crop, reverse a stair or build an arbitrary multi-storey climb. Fitting a short beam or a broad opening changes some painted proportions. I cannot certify all possible widths and heights from two builds.
+
+**Barracks.** It built all four cell floors, four through doors, the internal hatch and ladder, plus the opening at the bottom crop edge. The lower ladder continues outside this view. I couldn't make all four door cuts read clearly as passages at quarter size. The hatch lid has little apparent clearance over the hooks. Door swing, climbing clearance and movement are untested.
+
+### Script and visual checks
+
+| Picture | Quiet | Busy | Black | Mirror | Connections | Plan |
+| --- | --- | --- | --- | --- | --- | --- |
+| [AB1](../../../art/concept/round9/source/ab1.png) | 17.0% | 41.3% | 17.7% | 0.197 | [109 joints + 18 contacts good, 0 bad](../../../art/concept/round9/checks/joints-ab1.png) | [8 of 8](../../../art/concept/round9/checks/plan-ab1.png) |
+| [AB2](../../../art/concept/round9/source/ab2.png) | 11.5% | 43.0% | 21.9% | 0.407 | [48 joints + 16 contacts good, 0 bad](../../../art/concept/round9/checks/joints-ab2.png) | [10 of 10 + bottom cut](../../../art/concept/round9/checks/plan-ab2.png) |
+| [AB1-U](../../../art/concept/round9/source/ab1-u.png) | 17.0% | 48.3% | 20.1% | 0.130 | [121 local matches, 6 flagged](../../../art/concept/round9/checks/joints-ab1-u.png) | [Visual overlay at AB1 scale](../../../art/concept/round9/checks/plan-ab1-u.png) |
+
+All three are within the window. Maximum socket errors were 1.44 px and under 0.01 px respectively. All 30 checked walk or climb parts in AB1 and eight in AB2 have two bearings. All 87 and 40 supported parts trace to a root. Zero doubled piers. The tests caught a shifted knee, missing bearing, chain on the wrong plane, forbidden wall column and displaced ladder. Green dots check declared attachment geometry. I also looked at both maps, the plan overlays and the board.
+
+The repaint is a flattened 1774 × 887 image. I compared patches at the original anchors after mapping the picture back to plan size. All 109 joint locations matched. Four weak and two displaced matches concern front objects or people. The [match record](../../../art/concept/round9/checks/ab1-u.json) measures image agreement only. A new structural audit would require separate parts.
+
+### Standing rules against the three room pictures
+
+| Rule | AB1 | AB2 | AB1-U |
+| --- | --- | --- | --- |
+| 1. Approved look | Close in chipped stone, oak and red cloth. Less carved depth than the stone hall. | Same materials. The large fields look plainer. | Colours hold. The finish is softer. |
+| 2. Built to stand | Bearings pass. Two hangers crowd the little bridge end beside the hook. | Bearings pass. Rim irons meet the hooks, though the hinge is hard to read. | Stair and hangers still line up by eye. Support graph unavailable. |
+| 3. Materials | Oak joins oak. Some bolts look too bright for the shadow. | Iron, wood and stone stay distinct. Plaster brush marks stretch. | Timber seams improve. Iron loses its hard edges. |
+| 4. Lived in | Supper, laundry, sentries and a delivery by the stair. | The bunk, wash and tally marks work. The lower right end feels spare. | The supper group survives. Some small belongings merge. |
+| 5. Moody light | Three sources. Cool window competes with supper. | Three sources. The upper right is dim but readable. | Better contact under the pot. Warm pools are too round. |
+| 6. Machine signs | Partial. Repeated knees, chains and reversed bundles give the kit away. | Partial. The cell rhythm and recurring slab chips show. | Partial. Uniform edges and softened faces look generated. |
+| 7. True sizes | Checked against game boxes. | Same boxes at the larger scale. | Close by overlay. Exact body extents unverified. |
+| 8. Depth | The cavern recedes. Its surround reads a little like a picture frame. | Weakest here. The two partitions and slab dominate the recess. | Stronger arch shadow, still a framed view. |
+| 9. Colour | Red repairs, flag and headdress against slate. | Banner, painted hand and clothing hold the accent. | Red remains distinct. |
+| 10. People in light | Cooks catch amber. Guards look pasted on. | Crisp outlines. Window pair takes too much pale light. | Better shared light, weaker outlines. |
+| 11. Game plan | Both deck cuts, bridge, stair, floor and door align. | All routes covered. Some doorways can look shut. | Major edges hold by overlay. Individual painted rung spacing varies. |
+
+The kit solves the doubled pier in these views. It only partly solves the material mismatch. This is a concept comparison for the director. No game art or movement was integrated.
