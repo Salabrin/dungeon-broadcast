@@ -172,3 +172,11 @@ Decided in it, kept here because the live file is full: a move may hide his face
 As reported by the art conversation (not his words): this is about `stage/art.a2-drawn` at `1fe02e5`. Asked by him and open there: how a put-away weapon is carried for many weapon kinds, and how faces change expression. That conversation reads his turn notes as wanting the drawn turn mended, not a flip, and closed its own card that way.
 
 For the space work (planner's note): if a drawn turn of about forty frames reaches the game, whether her sight swings round with her body is a rules question to put to him once at that stage. Today she faces about, and her cone with her, in one tick.
+
+## Art: how a put-away weapon is carried (2026-12-29, 10:24 PM, art conversation)
+
+He chose "On his back, lying against it" on the card "Choose how the veteran carries a weapon that is put away". Beside it the card said: "One anchor on his chest carries every kind of weapon, held by a short keeper on his strap. Draw and stow stay as they are."
+
+Shortened in the live file to make room: ART.1 is not accepted ("we went into production too quickly", 2026-12-28).
+
+As reported by the art conversation (not his words): no holder art per weapon; still assumed there are a short keeper on the chest strap, a rest angle of about 20 degrees, and the weapon passing behind the hair. Options and references are on `claude/project-thread-yin6js` at `e882542`.
