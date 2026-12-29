@@ -1,0 +1,123 @@
+{
+  "timber": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "29.5%",
+      "43.3%",
+      "0.6%",
+      "0.534"
+    ],
+    "window": "black low"
+  },
+  "reveals": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "20.5%",
+      "14.3%",
+      "0.5%",
+      "0.037"
+    ],
+    "window": "busy low, black low"
+  },
+  "irons": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "46.3%",
+      "41.5%",
+      "1.1%",
+      "0.235"
+    ],
+    "window": "quiet high, black low"
+  },
+  "returns9": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "24.5%",
+      "8.3%",
+      "10.9%",
+      "0.404"
+    ],
+    "window": "busy low"
+  },
+  "repairs9": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "20.8%",
+      "48.5%",
+      "0.5%",
+      "0.117"
+    ],
+    "window": "black low"
+  },
+  "returnsill": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "37.5%",
+      "19.5%",
+      "0.0%",
+      "-0.350"
+    ],
+    "window": "quiet high, busy low, black low"
+  },
+  "ab1": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "17.0%",
+      "41.3%",
+      "17.7%",
+      "0.197"
+    ],
+    "window": "in range"
+  },
+  "ab2": {
+    "width": 2172,
+    "height": 724,
+    "figures": [
+      "13.0%",
+      "43.5%",
+      "22.1%",
+      "0.409"
+    ],
+    "window": "in range"
+  },
+  "ab1-u": {
+    "width": 1774,
+    "height": 887,
+    "figures": [
+      "17.0%",
+      "48.3%",
+      "20.1%",
+      "0.130"
+    ],
+    "window": "in range"
+  },
+  "m3-v3": {
+    "width": 1536,
+    "height": 1024,
+    "figures": [
+      "10.0%",
+      "54.0%",
+      "12.1%",
+      "0.299"
+    ],
+    "window": "in range"
+  },
+  "aa1": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "13.3%",
+      "57.0%",
+      "2.0%",
+      "-0.155"
+    ],
+    "window": "black low"
+  }
+}

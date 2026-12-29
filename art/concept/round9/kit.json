@@ -22,7 +22,7 @@
     "chain":{"plane":"structure","size":[0.18,2.7],"sockets":{"eye":[0.5,0],"hook":[0.5,1]}},
     "plate":{"plane":"structure","size":[0.55,0.2],"sockets":{"bolt":[0.5,0],"eye":[0.5,0.76]}},
     "shoe":{"plane":"structure","size":[0.32,0.44],"sockets":{"eye":[0.5,0.1],"seat":[0.5,1]}},
-    "tread":{"plane":"structure","size":[0.46,0.21],"sockets":{"lip":[0,0],"toe":[1,1],"bed":[0.5,1]}},
+    "tread":{"plane":"structure","size":[0.46,0.21],"sockets":{"lip":[0,0],"toe":[1,1],"bedL":[0.18,1],"bedR":[0.82,1]}},
     "stringer":{"plane":"structure","size":[4,0.32],"sockets":{"lip":[0,0],"foot":[1,1],"saw":"beneath each tread"}},
     "ladder":{"plane":"structure","size":[0.86,2.7],"sockets":{"hookL":[0,0],"hookR":[1,0],"footL":[0,1],"footR":[1,1]}},
     "hatch":{"plane":"structure","size":[1.1,0.6],"sockets":{"rimL":[0,0],"rimR":[1,0],"railL":[0.10909,1],"railR":[0.89091,1]}},
@@ -34,12 +34,12 @@
   },
   "assembly": {
     "source":"Clip spaces, lines and solids in the round 6 windows. Restore half the veteran width to blind-end floor and deck bearings. Continue solids into the cut margin. Merge shared solids. Never invent a solid. No pier without a corresponding solid.",
-    "tiling":"Tile masonry per clear storey, slabs at floor pitch and wall courses in staggered widths. Clip last tile to the exact remainder. Internal walks use line elevations, never storey pitch. Crop or repeat beam middles, rung bays and links between fixed ends.",
+    "tiling":"Tile masonry per clear storey, slabs at floor pitch and wall courses in staggered widths. Clip last tile to the exact remainder. Internal walks use line elevations, never storey pitch. Fit the stock strips to each limited span. Use one ladder per clear storey.",
     "bearings":"Slab ends bed in floor, ceiling or masonry. Subdivide walks at cuts, then vary spans up to maxSpan. Both deck ends sit on caps with knees bolted directly to uninterrupted rear stone. Share a cap at a seam. Hang both bridge ends from separate overhead eyes. No load on a window, a prop or a ladder.",
     "span":[4.5,3.3,5.25,4.15],
     "maxSpan":5.5,
     "climb":"Split open decks at ladder heads. Hook each rail over the nearest lip. Through a slab use the measured gap with two side irons joining the ladder to the rim. Both feet land on the lower walk. Leave shafts empty.",
-    "stair":"Divide run by ceil(rise/maxRise). First riser at upper lip, last toe on lower walk. Seat every tread on one continuous raking stringer from lip to floor, clipped at floor.",
+    "stair":"Divide run by ceil(rise/maxRise). First riser at upper lip, last toe on lower walk. Seat each tread across a notch in the continuous raking stringer. Bed the final nosing on the floor.",
     "maxRise":0.22,
     "depth":"Far through wall reveals, then wall shadows and supports, walks and stair, then equipment and people. Keep every joint visible for checks. Body contacts use front edge, wall pins use solid backing.",
     "lights":["cold high window left","warm hanging lamp at supper","warm door sconce low left"]

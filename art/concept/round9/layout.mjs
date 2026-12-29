@@ -164,7 +164,10 @@ export function build(id){
     const n=Math.ceil(p.h/a.maxRise);
     for(let i=0;i<n;i++){
       const step=add('tread',p.x+p.w*i/n,p.y+p.h*i/n,p.w/n,p.h/n,{variant:i});
-      link(step,'bed',p,'saw');
+      for(const at of ['bedL','bedR']){
+        if(i===n-1)link(step,at,surface(e.u,e.v),'top');
+        else link(step,at,p,'saw');
+      }
     }
   }
   function stand(art,x,y,flip=false,under=null){
@@ -228,8 +231,10 @@ function socket(p,name,X,Y){
   if(name==='topLeft'||name==='topRight')return [name==='topLeft'?x:x+w,y];
   if(name==='saw'){
     const u=clip(X,x,x+w);
-    // The raker meets the mid-bed half a rise below the pitch line.
-    return [u,y+(u-x)*h/w+h/(2*Math.ceil(h/a.maxRise))];
+    // A sawtooth seat has the width of one going, one rise below
+    // its leading riser. Test both sides of every tread.
+    const n=Math.ceil(h/a.maxRise);
+    return [u,y+Math.ceil((u-x)*n/w)*h/n];
   }
   const [u,v]=types[p.kind].sockets[name];
   return [x+w*(p.flip?1-u:u),y+h*v];
@@ -249,8 +254,10 @@ export function check(s){
     const root=!q&&['wall','floor','ceiling'].includes(l.target);
     const [u,v]=q?socket(q,l.to,x,y):[x,y];
     const err=Math.hypot(u-x,v-y)*s.scale;
-    const valid=root?rootOK(s,l.target,l.to,x,y):q&&(q.plane===p.plane||
-      (l.role==='contact'&&p.plane==='front'&&q.plane==='structure'));
+    // Loose objects make sole contacts, never structural connections.
+    // Keep these as a separate class in the output.
+    const valid=root?rootOK(s,l.target,l.to,x,y):q&&(l.role==='contact'?
+      p.plane==='front'&&['front','structure'].includes(q.plane):q.plane===p.plane);
     const good=!!valid&&err<=k.tolerancePx;
     joints.push({...l,x,y,u,v,errorPx:err,good});
     if(!good)issues.push(l.from+'.'+l.at+' to '+l.target+'.'+l.to);
@@ -264,7 +271,7 @@ export function check(s){
   }
   const paths=s.parts.filter(p=>!['field','vista'].includes(p.kind));
   const failed=paths.filter(p=>!rooted(p.id)).map(p=>p.id);
-  const walks=s.parts.filter(p=>['slab','deck','bridge','stringer','hatch','ladder'].includes(p.kind));
+  const walks=s.parts.filter(p=>['slab','deck','bridge','stringer','hatch','ladder','tread'].includes(p.kind));
   const unsupported=walks.filter(p=>{
     const links=outgoing(p.id);
     return !rooted(p.id)||links.length<2||new Set(links.map(l=>l.x.toFixed(4))).size<2||
@@ -274,9 +281,12 @@ export function check(s){
   for(const p of s.parts.filter(p=>p.kind==='masonry')){
     if(!s.blocks.some(b=>near(b.x,p.x)&&near(b.y,p.y)&&near(b.w,p.w)&&near(b.h,p.h)))doubles.push(p);
   }
+  for(const p of s.parts.filter(p=>p.kind==='pier'||p.kind==='column')){
+    if(!s.blocks.some(r=>near(r.x,p.x)&&near(r.w,p.w)&&between(p.y,r.y,r.y+r.h)))doubles.push(p);
+  }
   const plan=planCheck(s);
   const good=joints.filter(j=>j.good).length;
-  return {joints,good,bad:joints.length-good,issues,maxPx:Math.max(...joints.map(j=>j.errorPx)),
+  return {joints,good,contacts:joints.filter(l=>l.role==='contact').length,bad:joints.length-good,issues,maxPx:Math.max(...joints.map(j=>j.errorPx)),
     walks:walks.length,unsupported:unsupported.map(p=>p.id),roots:paths.length,failed,
     doubles:doubles.map(p=>p.id),plan};
 }

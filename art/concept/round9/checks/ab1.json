@@ -1,0 +1,3699 @@
+{
+  "scene": {
+    "id": "ab1",
+    "area": "hall",
+    "width": 1920,
+    "height": 960,
+    "ox": 79.3125,
+    "oy": 869.8125,
+    "scale": 72.1875,
+    "rooms": [
+      {
+        "x": 0,
+        "y": -10.8,
+        "w": 25,
+        "h": 10.8
+      }
+    ],
+    "blocks": [
+      {
+        "x": -0.6,
+        "y": -3.3,
+        "w": 0.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": 0,
+        "w": 0.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": -6.6,
+        "w": 0.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": -9.9,
+        "w": 0.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "x": -0.6,
+        "y": -6,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "x": -0.6,
+        "y": -9.3,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "x": -0.6,
+        "y": -10.8,
+        "w": 0.6,
+        "h": 8.6
+      },
+      {
+        "x": -0.6,
+        "y": -11.4,
+        "w": 25.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": 0,
+        "w": 25.6,
+        "h": 0.6
+      }
+    ],
+    "edges": [
+      {
+        "kind": "door",
+        "x": -0.6,
+        "y": 0,
+        "u": 0,
+        "v": 0,
+        "head": -2.2
+      },
+      {
+        "kind": "floor",
+        "x": 0,
+        "y": 0,
+        "u": 25,
+        "v": 0
+      },
+      {
+        "kind": "platform",
+        "x": 0.425,
+        "y": -2.7,
+        "u": 16,
+        "v": -2.7
+      },
+      {
+        "kind": "platform",
+        "x": 0.425,
+        "y": -5.4,
+        "u": 12,
+        "v": -5.4
+      },
+      {
+        "kind": "stairs",
+        "x": 16,
+        "y": -2.7,
+        "u": 22,
+        "v": 0
+      },
+      {
+        "kind": "ladder",
+        "x": 10,
+        "y": -5.4,
+        "u": 10,
+        "v": -2.7
+      },
+      {
+        "kind": "ladder",
+        "x": 11,
+        "y": -8.1,
+        "u": 11,
+        "v": -5.4
+      },
+      {
+        "kind": "bridge",
+        "x": 10,
+        "y": -8.1,
+        "u": 25,
+        "v": -8.1
+      }
+    ],
+    "openings": [
+      [
+        "window",
+        1.26,
+        -10.1,
+        3.15,
+        4.31
+      ],
+      [
+        "opening",
+        16.86,
+        -7.55,
+        6.7,
+        6.3
+      ]
+    ],
+    "top": -10.8,
+    "end": 25,
+    "parts": [
+      {
+        "id": "field0",
+        "kind": "field",
+        "plane": "wall",
+        "x": 0,
+        "y": -10.8,
+        "w": 25,
+        "h": 10.8
+      },
+      {
+        "id": "window1",
+        "kind": "window",
+        "plane": "wall",
+        "x": 1.26,
+        "y": -10.1,
+        "w": 3.15,
+        "h": 4.31
+      },
+      {
+        "id": "vista2",
+        "kind": "vista",
+        "plane": "far",
+        "x": 16.86,
+        "y": -7.55,
+        "w": 6.7,
+        "h": 6.3
+      },
+      {
+        "id": "opening3",
+        "kind": "opening",
+        "plane": "wall",
+        "x": 16.86,
+        "y": -7.55,
+        "w": 6.7,
+        "h": 6.3
+      },
+      {
+        "id": "masonry4",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -10.8,
+        "w": 0.6,
+        "h": 8.6
+      },
+      {
+        "id": "slab5",
+        "kind": "slab",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -11.4,
+        "w": 25.6,
+        "h": 0.6
+      },
+      {
+        "id": "slab6",
+        "kind": "slab",
+        "plane": "structure",
+        "x": -0.6,
+        "y": 0,
+        "w": 25.6,
+        "h": 0.6
+      },
+      {
+        "id": "door7",
+        "kind": "door",
+        "plane": "wall",
+        "x": -0.6,
+        "y": -2.2,
+        "w": 0.6,
+        "h": 2.2
+      },
+      {
+        "id": "deck8",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 0,
+        "y": -2.7,
+        "w": 4.5,
+        "h": 0.39,
+        "variant": 1
+      },
+      {
+        "id": "knee9",
+        "kind": "knee",
+        "plane": "structure",
+        "x": -0.0858,
+        "y": -2.31,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 0,
+        "flip": false,
+        "offset": 0.11
+      },
+      {
+        "id": "knee10",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 3.8058,
+        "y": -2.31,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 1,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck11",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 4.5,
+        "y": -2.7,
+        "w": 3.3,
+        "h": 0.39,
+        "variant": 2
+      },
+      {
+        "id": "knee12",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 7.1058,
+        "y": -2.31,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 2,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck13",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 7.8,
+        "y": -2.7,
+        "w": 5.25,
+        "h": 0.39,
+        "variant": 3
+      },
+      {
+        "id": "knee14",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 12.3558,
+        "y": -2.31,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 0,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck15",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 13.05,
+        "y": -2.7,
+        "w": 2.95,
+        "h": 0.39,
+        "variant": 4
+      },
+      {
+        "id": "knee16",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 15.3058,
+        "y": -2.31,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 1,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck17",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 0,
+        "y": -5.4,
+        "w": 4.5,
+        "h": 0.39,
+        "variant": 5
+      },
+      {
+        "id": "knee18",
+        "kind": "knee",
+        "plane": "structure",
+        "x": -0.0858,
+        "y": -5.01,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 2,
+        "flip": false,
+        "offset": 0.11
+      },
+      {
+        "id": "knee19",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 3.8058,
+        "y": -5.01,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 0,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck20",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 4.5,
+        "y": -5.4,
+        "w": 5.05,
+        "h": 0.39,
+        "variant": 6
+      },
+      {
+        "id": "knee21",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 8.8558,
+        "y": -5.01,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 1,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "deck22",
+        "kind": "deck",
+        "plane": "structure",
+        "x": 10.45,
+        "y": -5.4,
+        "w": 1.55,
+        "h": 0.39,
+        "variant": 7
+      },
+      {
+        "id": "knee23",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 10.3642,
+        "y": -5.01,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 2,
+        "flip": false,
+        "offset": 0.11
+      },
+      {
+        "id": "knee24",
+        "kind": "knee",
+        "plane": "structure",
+        "x": 11.3058,
+        "y": -5.01,
+        "w": 0.78,
+        "h": 0.81,
+        "variant": 0,
+        "flip": true,
+        "offset": 0.89
+      },
+      {
+        "id": "bridge25",
+        "kind": "bridge",
+        "plane": "structure",
+        "x": 10,
+        "y": -8.1,
+        "w": 0.55,
+        "h": 0.34,
+        "variant": 8
+      },
+      {
+        "id": "plate26",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 9.725,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe27",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 9.84,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain28",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 9.91,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "plate29",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 10.275,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe30",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 10.39,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain31",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 10.46,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "bridge32",
+        "kind": "bridge",
+        "plane": "structure",
+        "x": 11.45,
+        "y": -8.1,
+        "w": 4.5,
+        "h": 0.34,
+        "variant": 9
+      },
+      {
+        "id": "plate33",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 11.175,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe34",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 11.29,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain35",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 11.36,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "plate36",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 15.675,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe37",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 15.79,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain38",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 15.86,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "bridge39",
+        "kind": "bridge",
+        "plane": "structure",
+        "x": 15.95,
+        "y": -8.1,
+        "w": 3.3,
+        "h": 0.34,
+        "variant": 10
+      },
+      {
+        "id": "plate40",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 18.975,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe41",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 19.09,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain42",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 19.16,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "bridge43",
+        "kind": "bridge",
+        "plane": "structure",
+        "x": 19.25,
+        "y": -8.1,
+        "w": 4.35,
+        "h": 0.34,
+        "variant": 11
+      },
+      {
+        "id": "plate44",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 23.325,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe45",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 23.44,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain46",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 23.51,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "bridge47",
+        "kind": "bridge",
+        "plane": "structure",
+        "x": 23.6,
+        "y": -8.1,
+        "w": 1.4,
+        "h": 0.34,
+        "variant": 12
+      },
+      {
+        "id": "plate48",
+        "kind": "plate",
+        "plane": "structure",
+        "x": 24.725,
+        "y": -10.8,
+        "w": 0.55,
+        "h": 0.2
+      },
+      {
+        "id": "shoe49",
+        "kind": "shoe",
+        "plane": "structure",
+        "x": 24.84,
+        "y": -8.2,
+        "w": 0.32,
+        "h": 0.44
+      },
+      {
+        "id": "chain50",
+        "kind": "chain",
+        "plane": "structure",
+        "x": 24.91,
+        "y": -10.648,
+        "w": 0.18,
+        "h": 2.492
+      },
+      {
+        "id": "ladder51",
+        "kind": "ladder",
+        "plane": "structure",
+        "x": 9.57,
+        "y": -5.4,
+        "w": 0.86,
+        "h": 2.7,
+        "variant": 0
+      },
+      {
+        "id": "ladder52",
+        "kind": "ladder",
+        "plane": "structure",
+        "x": 10.57,
+        "y": -8.1,
+        "w": 0.86,
+        "h": 2.7,
+        "variant": 1
+      },
+      {
+        "id": "stringer53",
+        "kind": "stringer",
+        "plane": "structure",
+        "x": 16,
+        "y": -2.7,
+        "w": 6,
+        "h": 2.7
+      },
+      {
+        "id": "tread54",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 16,
+        "y": -2.7,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 0
+      },
+      {
+        "id": "tread55",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 16.461538,
+        "y": -2.492308,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 1
+      },
+      {
+        "id": "tread56",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 16.923077,
+        "y": -2.284615,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 2
+      },
+      {
+        "id": "tread57",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 17.384615,
+        "y": -2.076923,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 3
+      },
+      {
+        "id": "tread58",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 17.846154,
+        "y": -1.869231,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 4
+      },
+      {
+        "id": "tread59",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 18.307692,
+        "y": -1.661538,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 5
+      },
+      {
+        "id": "tread60",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 18.769231,
+        "y": -1.453846,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 6
+      },
+      {
+        "id": "tread61",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 19.230769,
+        "y": -1.246154,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 7
+      },
+      {
+        "id": "tread62",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 19.692308,
+        "y": -1.038462,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 8
+      },
+      {
+        "id": "tread63",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 20.153846,
+        "y": -0.830769,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 9
+      },
+      {
+        "id": "tread64",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 20.615385,
+        "y": -0.623077,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 10
+      },
+      {
+        "id": "tread65",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 21.076923,
+        "y": -0.415385,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 11
+      },
+      {
+        "id": "tread66",
+        "kind": "tread",
+        "plane": "structure",
+        "x": 21.538462,
+        "y": -0.207692,
+        "w": 0.461538,
+        "h": 0.207692,
+        "variant": 12
+      },
+      {
+        "id": "lamp67",
+        "kind": "lamp",
+        "plane": "structure",
+        "x": 5.345,
+        "y": -5.01,
+        "w": 0.63,
+        "h": 0.87
+      },
+      {
+        "id": "sconce68",
+        "kind": "sconce",
+        "plane": "wall",
+        "x": 0.94,
+        "y": -1.94,
+        "w": 0.73,
+        "h": 0.94
+      },
+      {
+        "id": "banner69",
+        "kind": "banner",
+        "plane": "front",
+        "x": 5.26,
+        "y": -9.89,
+        "w": 1.5,
+        "h": 2.11
+      },
+      {
+        "id": "wash70",
+        "kind": "wash",
+        "plane": "front",
+        "x": 4.54,
+        "y": -2.04,
+        "w": 2.6,
+        "h": 1.2
+      },
+      {
+        "id": "standing71",
+        "kind": "standing",
+        "plane": "front",
+        "x": 0.39,
+        "y": -6.31,
+        "w": 1.34,
+        "h": 0.91,
+        "art": "chest",
+        "flip": false
+      },
+      {
+        "id": "standing72",
+        "kind": "standing",
+        "plane": "front",
+        "x": 0.635,
+        "y": -7.032,
+        "w": 0.87,
+        "h": 0.74,
+        "art": "quilts",
+        "flip": false
+      },
+      {
+        "id": "standing73",
+        "kind": "standing",
+        "plane": "front",
+        "x": 6.335,
+        "y": -7.48,
+        "w": 2.51,
+        "h": 2.08,
+        "art": "bunk",
+        "flip": false
+      },
+      {
+        "id": "standing74",
+        "kind": "standing",
+        "plane": "front",
+        "x": 0.815,
+        "y": -3.55,
+        "w": 0.85,
+        "h": 0.85,
+        "art": "crate",
+        "flip": false
+      },
+      {
+        "id": "standing75",
+        "kind": "standing",
+        "plane": "front",
+        "x": 1.69,
+        "y": -3.99,
+        "w": 1.16,
+        "h": 1.29,
+        "art": "cargo",
+        "flip": false
+      },
+      {
+        "id": "standing76",
+        "kind": "standing",
+        "plane": "front",
+        "x": 13.955,
+        "y": -3.55,
+        "w": 0.85,
+        "h": 0.85,
+        "art": "crate",
+        "flip": true
+      },
+      {
+        "id": "standing77",
+        "kind": "standing",
+        "plane": "front",
+        "x": 13.935,
+        "y": -4.29,
+        "w": 0.87,
+        "h": 0.74,
+        "art": "quilts",
+        "flip": true
+      },
+      {
+        "id": "standing78",
+        "kind": "standing",
+        "plane": "front",
+        "x": 13.07,
+        "y": -3.72,
+        "w": 0.8,
+        "h": 1.02,
+        "art": "cask",
+        "flip": true
+      },
+      {
+        "id": "standing79",
+        "kind": "standing",
+        "plane": "front",
+        "x": 2.945,
+        "y": -3.85,
+        "w": 1.77,
+        "h": 1.15,
+        "art": "table",
+        "flip": false
+      },
+      {
+        "id": "standing80",
+        "kind": "standing",
+        "plane": "front",
+        "x": 4.715,
+        "y": -3.85,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "shears",
+        "body": "squatter",
+        "flip": false
+      },
+      {
+        "id": "standing81",
+        "kind": "standing",
+        "plane": "front",
+        "x": 5.45,
+        "y": -3.55,
+        "w": 0.8,
+        "h": 0.85,
+        "art": "pot",
+        "flip": false
+      },
+      {
+        "id": "standing82",
+        "kind": "standing",
+        "plane": "front",
+        "x": 6.585,
+        "y": -3.85,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "thief",
+        "body": "squatter",
+        "flip": true
+      },
+      {
+        "id": "standing83",
+        "kind": "standing",
+        "plane": "front",
+        "x": 2.255,
+        "y": -1.65,
+        "w": 1.11,
+        "h": 1.65,
+        "art": "rack",
+        "flip": false
+      },
+      {
+        "id": "standing84",
+        "kind": "standing",
+        "plane": "front",
+        "x": 10.32,
+        "y": -1.02,
+        "w": 0.8,
+        "h": 1.02,
+        "art": "cask",
+        "flip": false
+      },
+      {
+        "id": "standing85",
+        "kind": "standing",
+        "plane": "front",
+        "x": 11.27,
+        "y": -0.43,
+        "w": 0.6,
+        "h": 0.43,
+        "art": "kettle",
+        "flip": false
+      },
+      {
+        "id": "standing86",
+        "kind": "standing",
+        "plane": "front",
+        "x": 16.475,
+        "y": -9.7,
+        "w": 0.85,
+        "h": 1.6,
+        "art": "watch",
+        "body": "armour",
+        "flip": false
+      },
+      {
+        "id": "standing87",
+        "kind": "standing",
+        "plane": "front",
+        "x": 17.685,
+        "y": -9.7,
+        "w": 0.85,
+        "h": 1.6,
+        "art": "bell",
+        "body": "armour",
+        "flip": true
+      },
+      {
+        "id": "standing88",
+        "kind": "standing",
+        "plane": "front",
+        "x": 23.605,
+        "y": -1.15,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "cook",
+        "body": "squatter",
+        "flip": true
+      }
+    ],
+    "links": [
+      {
+        "from": "window1",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "window1",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "opening3",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "opening3",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "masonry4",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry4",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "slab5",
+        "at": "left",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab5",
+        "at": "right",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab6",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab6",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "door7",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "door7",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "knee9",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck8",
+        "at": "left",
+        "target": "knee9",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee10",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck8",
+        "at": "right",
+        "target": "knee10",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "deck11",
+        "at": "left",
+        "target": "knee10",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee12",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck11",
+        "at": "right",
+        "target": "knee12",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "deck13",
+        "at": "left",
+        "target": "knee12",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee14",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck13",
+        "at": "right",
+        "target": "knee14",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "deck15",
+        "at": "left",
+        "target": "knee14",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee16",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck15",
+        "at": "right",
+        "target": "knee16",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee18",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck17",
+        "at": "left",
+        "target": "knee18",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee19",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck17",
+        "at": "right",
+        "target": "knee19",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "deck20",
+        "at": "left",
+        "target": "knee19",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee21",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck20",
+        "at": "right",
+        "target": "knee21",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee23",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck22",
+        "at": "left",
+        "target": "knee23",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "knee24",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "deck22",
+        "at": "right",
+        "target": "knee24",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plate26",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain28",
+        "at": "eye",
+        "target": "plate26",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe27",
+        "at": "eye",
+        "target": "chain28",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge25",
+        "at": "left",
+        "target": "shoe27",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate29",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain31",
+        "at": "eye",
+        "target": "plate29",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe30",
+        "at": "eye",
+        "target": "chain31",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge25",
+        "at": "right",
+        "target": "shoe30",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate33",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain35",
+        "at": "eye",
+        "target": "plate33",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe34",
+        "at": "eye",
+        "target": "chain35",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge32",
+        "at": "left",
+        "target": "shoe34",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate36",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain38",
+        "at": "eye",
+        "target": "plate36",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe37",
+        "at": "eye",
+        "target": "chain38",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge32",
+        "at": "right",
+        "target": "shoe37",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "bridge39",
+        "at": "left",
+        "target": "shoe37",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate40",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain42",
+        "at": "eye",
+        "target": "plate40",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe41",
+        "at": "eye",
+        "target": "chain42",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge39",
+        "at": "right",
+        "target": "shoe41",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "bridge43",
+        "at": "left",
+        "target": "shoe41",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate44",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain46",
+        "at": "eye",
+        "target": "plate44",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe45",
+        "at": "eye",
+        "target": "chain46",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge43",
+        "at": "right",
+        "target": "shoe45",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "bridge47",
+        "at": "left",
+        "target": "shoe45",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "plate48",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "chain50",
+        "at": "eye",
+        "target": "plate48",
+        "to": "eye",
+        "role": "load"
+      },
+      {
+        "from": "shoe49",
+        "at": "eye",
+        "target": "chain50",
+        "to": "hook",
+        "role": "load"
+      },
+      {
+        "from": "bridge47",
+        "at": "right",
+        "target": "shoe49",
+        "to": "seat",
+        "role": "load"
+      },
+      {
+        "from": "ladder51",
+        "at": "hookL",
+        "target": "deck20",
+        "to": "topRight",
+        "role": "load"
+      },
+      {
+        "from": "ladder51",
+        "at": "footL",
+        "target": "deck13",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "ladder51",
+        "at": "hookR",
+        "target": "deck22",
+        "to": "topLeft",
+        "role": "load"
+      },
+      {
+        "from": "ladder51",
+        "at": "footR",
+        "target": "deck13",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "ladder52",
+        "at": "hookL",
+        "target": "bridge25",
+        "to": "topRight",
+        "role": "load"
+      },
+      {
+        "from": "ladder52",
+        "at": "footL",
+        "target": "deck22",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "ladder52",
+        "at": "hookR",
+        "target": "bridge32",
+        "to": "topLeft",
+        "role": "load"
+      },
+      {
+        "from": "ladder52",
+        "at": "footR",
+        "target": "deck22",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "stringer53",
+        "at": "lip",
+        "target": "deck15",
+        "to": "topRight",
+        "role": "load"
+      },
+      {
+        "from": "stringer53",
+        "at": "foot",
+        "target": "slab6",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "tread54",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread54",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread55",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread55",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread56",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread56",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread57",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread57",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread58",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread58",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread59",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread59",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread60",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread60",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread61",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread61",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread62",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread62",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread63",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread63",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread64",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread64",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread65",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread65",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load"
+      },
+      {
+        "from": "tread66",
+        "at": "bedL",
+        "target": "slab6",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "tread66",
+        "at": "bedR",
+        "target": "slab6",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "lamp67",
+        "at": "hook",
+        "target": "deck20",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "sconce68",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "banner69",
+        "at": "rodL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "banner69",
+        "at": "rodR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "wash70",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "wash70",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "standing71",
+        "at": "sole",
+        "target": "deck17",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing72",
+        "at": "sole",
+        "target": "standing71",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing73",
+        "at": "sole",
+        "target": "deck20",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing74",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing75",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing76",
+        "at": "sole",
+        "target": "deck15",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing77",
+        "at": "sole",
+        "target": "standing76",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing78",
+        "at": "sole",
+        "target": "deck15",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing79",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing80",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing81",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing82",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing83",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing84",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing85",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing86",
+        "at": "sole",
+        "target": "bridge39",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing87",
+        "at": "sole",
+        "target": "bridge39",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing88",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact"
+      }
+    ],
+    "lights": [
+      {
+        "type": "cold",
+        "x": 2.835,
+        "y": -7.7295
+      },
+      {
+        "type": "camp",
+        "x": 5.66,
+        "y": -4.227
+      },
+      {
+        "type": "door",
+        "x": 1.4875,
+        "y": -1.3478
+      }
+    ]
+  },
+  "audit": {
+    "joints": [
+      {
+        "from": "window1",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 2.835,
+        "y": -10.1,
+        "u": 2.835,
+        "v": -10.1,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "window1",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 2.835,
+        "y": -5.79,
+        "u": 2.835,
+        "v": -5.79,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "opening3",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 20.21,
+        "y": -7.55,
+        "u": 20.21,
+        "v": -7.55,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "opening3",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 20.21,
+        "y": -1.25,
+        "u": 20.21,
+        "v": -1.25,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry4",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -10.8,
+        "u": -0.3,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry4",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -2.2,
+        "u": -0.3,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab5",
+        "at": "left",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load",
+        "x": -0.6,
+        "y": -11.4,
+        "u": -0.6,
+        "v": -11.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab5",
+        "at": "right",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load",
+        "x": 25,
+        "y": -11.4,
+        "u": 25,
+        "v": -11.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab6",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": -0.6,
+        "y": 0,
+        "u": -0.6,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab6",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 25,
+        "y": 0,
+        "u": 25,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "door7",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -2.2,
+        "u": -0.3,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "door7",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": 0,
+        "u": -0.3,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee9",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 0.0702,
+        "y": -1.9374,
+        "u": 0.0702,
+        "v": -1.9374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck8",
+        "at": "left",
+        "target": "knee9",
+        "to": "cap",
+        "role": "load",
+        "x": 0,
+        "y": -2.31,
+        "u": 0,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee10",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 4.4298,
+        "y": -1.9374,
+        "u": 4.4298,
+        "v": -1.9374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck8",
+        "at": "right",
+        "target": "knee10",
+        "to": "cap",
+        "role": "load",
+        "x": 4.5,
+        "y": -2.31,
+        "u": 4.5,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck11",
+        "at": "left",
+        "target": "knee10",
+        "to": "cap",
+        "role": "load",
+        "x": 4.5,
+        "y": -2.31,
+        "u": 4.5,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee12",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 7.7298,
+        "y": -1.9374,
+        "u": 7.7298,
+        "v": -1.9374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck11",
+        "at": "right",
+        "target": "knee12",
+        "to": "cap",
+        "role": "load",
+        "x": 7.8,
+        "y": -2.31,
+        "u": 7.8,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck13",
+        "at": "left",
+        "target": "knee12",
+        "to": "cap",
+        "role": "load",
+        "x": 7.8,
+        "y": -2.31,
+        "u": 7.8,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee14",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 12.9798,
+        "y": -1.9374,
+        "u": 12.9798,
+        "v": -1.9374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck13",
+        "at": "right",
+        "target": "knee14",
+        "to": "cap",
+        "role": "load",
+        "x": 13.05,
+        "y": -2.31,
+        "u": 13.05,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck15",
+        "at": "left",
+        "target": "knee14",
+        "to": "cap",
+        "role": "load",
+        "x": 13.05,
+        "y": -2.31,
+        "u": 13.05,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee16",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 15.9298,
+        "y": -1.9374,
+        "u": 15.9298,
+        "v": -1.9374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck15",
+        "at": "right",
+        "target": "knee16",
+        "to": "cap",
+        "role": "load",
+        "x": 16,
+        "y": -2.31,
+        "u": 16,
+        "v": -2.31,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee18",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 0.0702,
+        "y": -4.6374,
+        "u": 0.0702,
+        "v": -4.6374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck17",
+        "at": "left",
+        "target": "knee18",
+        "to": "cap",
+        "role": "load",
+        "x": 0,
+        "y": -5.01,
+        "u": 0,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee19",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 4.4298,
+        "y": -4.6374,
+        "u": 4.4298,
+        "v": -4.6374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck17",
+        "at": "right",
+        "target": "knee19",
+        "to": "cap",
+        "role": "load",
+        "x": 4.5,
+        "y": -5.01,
+        "u": 4.5,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck20",
+        "at": "left",
+        "target": "knee19",
+        "to": "cap",
+        "role": "load",
+        "x": 4.5,
+        "y": -5.01,
+        "u": 4.5,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee21",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 9.4798,
+        "y": -4.6374,
+        "u": 9.4798,
+        "v": -4.6374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck20",
+        "at": "right",
+        "target": "knee21",
+        "to": "cap",
+        "role": "load",
+        "x": 9.55,
+        "y": -5.01,
+        "u": 9.55,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee23",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 10.5202,
+        "y": -4.6374,
+        "u": 10.5202,
+        "v": -4.6374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck22",
+        "at": "left",
+        "target": "knee23",
+        "to": "cap",
+        "role": "load",
+        "x": 10.45,
+        "y": -5.01,
+        "u": 10.45,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "knee24",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 11.9298,
+        "y": -4.6374,
+        "u": 11.9298,
+        "v": -4.6374,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "deck22",
+        "at": "right",
+        "target": "knee24",
+        "to": "cap",
+        "role": "load",
+        "x": 12,
+        "y": -5.01,
+        "u": 12,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate26",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 10,
+        "y": -10.8,
+        "u": 10,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain28",
+        "at": "eye",
+        "target": "plate26",
+        "to": "eye",
+        "role": "load",
+        "x": 10,
+        "y": -10.648,
+        "u": 10,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe27",
+        "at": "eye",
+        "target": "chain28",
+        "to": "hook",
+        "role": "load",
+        "x": 10,
+        "y": -8.156,
+        "u": 10,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge25",
+        "at": "left",
+        "target": "shoe27",
+        "to": "seat",
+        "role": "load",
+        "x": 10,
+        "y": -7.76,
+        "u": 10,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate29",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 10.55,
+        "y": -10.8,
+        "u": 10.55,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain31",
+        "at": "eye",
+        "target": "plate29",
+        "to": "eye",
+        "role": "load",
+        "x": 10.55,
+        "y": -10.648,
+        "u": 10.55,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe30",
+        "at": "eye",
+        "target": "chain31",
+        "to": "hook",
+        "role": "load",
+        "x": 10.55,
+        "y": -8.156,
+        "u": 10.55,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge25",
+        "at": "right",
+        "target": "shoe30",
+        "to": "seat",
+        "role": "load",
+        "x": 10.55,
+        "y": -7.76,
+        "u": 10.55,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate33",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 11.45,
+        "y": -10.8,
+        "u": 11.45,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain35",
+        "at": "eye",
+        "target": "plate33",
+        "to": "eye",
+        "role": "load",
+        "x": 11.45,
+        "y": -10.648,
+        "u": 11.45,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe34",
+        "at": "eye",
+        "target": "chain35",
+        "to": "hook",
+        "role": "load",
+        "x": 11.45,
+        "y": -8.156,
+        "u": 11.45,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge32",
+        "at": "left",
+        "target": "shoe34",
+        "to": "seat",
+        "role": "load",
+        "x": 11.45,
+        "y": -7.76,
+        "u": 11.45,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate36",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 15.95,
+        "y": -10.8,
+        "u": 15.95,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain38",
+        "at": "eye",
+        "target": "plate36",
+        "to": "eye",
+        "role": "load",
+        "x": 15.95,
+        "y": -10.648,
+        "u": 15.95,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe37",
+        "at": "eye",
+        "target": "chain38",
+        "to": "hook",
+        "role": "load",
+        "x": 15.95,
+        "y": -8.156,
+        "u": 15.95,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge32",
+        "at": "right",
+        "target": "shoe37",
+        "to": "seat",
+        "role": "load",
+        "x": 15.95,
+        "y": -7.76,
+        "u": 15.95,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge39",
+        "at": "left",
+        "target": "shoe37",
+        "to": "seat",
+        "role": "load",
+        "x": 15.95,
+        "y": -7.76,
+        "u": 15.95,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate40",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 19.25,
+        "y": -10.8,
+        "u": 19.25,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain42",
+        "at": "eye",
+        "target": "plate40",
+        "to": "eye",
+        "role": "load",
+        "x": 19.25,
+        "y": -10.648,
+        "u": 19.25,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe41",
+        "at": "eye",
+        "target": "chain42",
+        "to": "hook",
+        "role": "load",
+        "x": 19.25,
+        "y": -8.156,
+        "u": 19.25,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge39",
+        "at": "right",
+        "target": "shoe41",
+        "to": "seat",
+        "role": "load",
+        "x": 19.25,
+        "y": -7.76,
+        "u": 19.25,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge43",
+        "at": "left",
+        "target": "shoe41",
+        "to": "seat",
+        "role": "load",
+        "x": 19.25,
+        "y": -7.76,
+        "u": 19.25,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate44",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 23.6,
+        "y": -10.8,
+        "u": 23.6,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain46",
+        "at": "eye",
+        "target": "plate44",
+        "to": "eye",
+        "role": "load",
+        "x": 23.6,
+        "y": -10.648,
+        "u": 23.6,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe45",
+        "at": "eye",
+        "target": "chain46",
+        "to": "hook",
+        "role": "load",
+        "x": 23.6,
+        "y": -8.156,
+        "u": 23.6,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge43",
+        "at": "right",
+        "target": "shoe45",
+        "to": "seat",
+        "role": "load",
+        "x": 23.6,
+        "y": -7.76,
+        "u": 23.6,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge47",
+        "at": "left",
+        "target": "shoe45",
+        "to": "seat",
+        "role": "load",
+        "x": 23.6,
+        "y": -7.76,
+        "u": 23.6,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plate48",
+        "at": "bolt",
+        "target": "slab5",
+        "to": "soffit",
+        "role": "load",
+        "x": 25,
+        "y": -10.8,
+        "u": 25,
+        "v": -10.8,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "chain50",
+        "at": "eye",
+        "target": "plate48",
+        "to": "eye",
+        "role": "load",
+        "x": 25,
+        "y": -10.648,
+        "u": 25,
+        "v": -10.648,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shoe49",
+        "at": "eye",
+        "target": "chain50",
+        "to": "hook",
+        "role": "load",
+        "x": 25,
+        "y": -8.156,
+        "u": 25,
+        "v": -8.156,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "bridge47",
+        "at": "right",
+        "target": "shoe49",
+        "to": "seat",
+        "role": "load",
+        "x": 25,
+        "y": -7.76,
+        "u": 25,
+        "v": -7.76,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder51",
+        "at": "hookL",
+        "target": "deck20",
+        "to": "topRight",
+        "role": "load",
+        "x": 9.57,
+        "y": -5.4,
+        "u": 9.55,
+        "v": -5.4,
+        "errorPx": 1.44375,
+        "good": true
+      },
+      {
+        "from": "ladder51",
+        "at": "footL",
+        "target": "deck13",
+        "to": "top",
+        "role": "load",
+        "x": 9.57,
+        "y": -2.7,
+        "u": 9.57,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder51",
+        "at": "hookR",
+        "target": "deck22",
+        "to": "topLeft",
+        "role": "load",
+        "x": 10.43,
+        "y": -5.4,
+        "u": 10.45,
+        "v": -5.4,
+        "errorPx": 1.44375,
+        "good": true
+      },
+      {
+        "from": "ladder51",
+        "at": "footR",
+        "target": "deck13",
+        "to": "top",
+        "role": "load",
+        "x": 10.43,
+        "y": -2.7,
+        "u": 10.43,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder52",
+        "at": "hookL",
+        "target": "bridge25",
+        "to": "topRight",
+        "role": "load",
+        "x": 10.57,
+        "y": -8.1,
+        "u": 10.55,
+        "v": -8.1,
+        "errorPx": 1.44375,
+        "good": true
+      },
+      {
+        "from": "ladder52",
+        "at": "footL",
+        "target": "deck22",
+        "to": "top",
+        "role": "load",
+        "x": 10.57,
+        "y": -5.4,
+        "u": 10.57,
+        "v": -5.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder52",
+        "at": "hookR",
+        "target": "bridge32",
+        "to": "topLeft",
+        "role": "load",
+        "x": 11.43,
+        "y": -8.1,
+        "u": 11.45,
+        "v": -8.1,
+        "errorPx": 1.44375,
+        "good": true
+      },
+      {
+        "from": "ladder52",
+        "at": "footR",
+        "target": "deck22",
+        "to": "top",
+        "role": "load",
+        "x": 11.43,
+        "y": -5.4,
+        "u": 11.43,
+        "v": -5.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "stringer53",
+        "at": "lip",
+        "target": "deck15",
+        "to": "topRight",
+        "role": "load",
+        "x": 16,
+        "y": -2.7,
+        "u": 16,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "stringer53",
+        "at": "foot",
+        "target": "slab6",
+        "to": "top",
+        "role": "load",
+        "x": 22,
+        "y": 0,
+        "u": 22,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread54",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 16.083077,
+        "y": -2.492308,
+        "u": 16.083077,
+        "v": -2.492308,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread54",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 16.378462,
+        "y": -2.492308,
+        "u": 16.378462,
+        "v": -2.492308,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread55",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 16.544615,
+        "y": -2.284615,
+        "u": 16.544615,
+        "v": -2.284615,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread55",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 16.84,
+        "y": -2.284615,
+        "u": 16.84,
+        "v": -2.284615,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread56",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 17.006154,
+        "y": -2.076923,
+        "u": 17.006154,
+        "v": -2.076923,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread56",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 17.301538,
+        "y": -2.076923,
+        "u": 17.301538,
+        "v": -2.076923,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread57",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 17.467692,
+        "y": -1.869231,
+        "u": 17.467692,
+        "v": -1.869231,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread57",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 17.763077,
+        "y": -1.869231,
+        "u": 17.763077,
+        "v": -1.869231,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread58",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 17.929231,
+        "y": -1.661538,
+        "u": 17.929231,
+        "v": -1.661538,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread58",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 18.224615,
+        "y": -1.661538,
+        "u": 18.224615,
+        "v": -1.661538,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread59",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 18.390769,
+        "y": -1.453846,
+        "u": 18.390769,
+        "v": -1.453846,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread59",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 18.686154,
+        "y": -1.453846,
+        "u": 18.686154,
+        "v": -1.453846,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread60",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 18.852308,
+        "y": -1.246154,
+        "u": 18.852308,
+        "v": -1.246154,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread60",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 19.147692,
+        "y": -1.246154,
+        "u": 19.147692,
+        "v": -1.246154,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread61",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 19.313846,
+        "y": -1.038462,
+        "u": 19.313846,
+        "v": -1.038462,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread61",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 19.609231,
+        "y": -1.038462,
+        "u": 19.609231,
+        "v": -1.038462,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread62",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 19.775385,
+        "y": -0.830769,
+        "u": 19.775385,
+        "v": -0.830769,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread62",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 20.070769,
+        "y": -0.830769,
+        "u": 20.070769,
+        "v": -0.830769,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread63",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 20.236923,
+        "y": -0.623077,
+        "u": 20.236923,
+        "v": -0.623077,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread63",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 20.532308,
+        "y": -0.623077,
+        "u": 20.532308,
+        "v": -0.623077,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread64",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 20.698462,
+        "y": -0.415385,
+        "u": 20.698462,
+        "v": -0.415385,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread64",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 20.993846,
+        "y": -0.415385,
+        "u": 20.993846,
+        "v": -0.415385,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread65",
+        "at": "bedL",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 21.16,
+        "y": -0.207692,
+        "u": 21.16,
+        "v": -0.207692,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread65",
+        "at": "bedR",
+        "target": "stringer53",
+        "to": "saw",
+        "role": "load",
+        "x": 21.455385,
+        "y": -0.207692,
+        "u": 21.455385,
+        "v": -0.207692,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread66",
+        "at": "bedL",
+        "target": "slab6",
+        "to": "top",
+        "role": "load",
+        "x": 21.621538,
+        "y": 0,
+        "u": 21.621538,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "tread66",
+        "at": "bedR",
+        "target": "slab6",
+        "to": "top",
+        "role": "load",
+        "x": 21.916923,
+        "y": 0,
+        "u": 21.916923,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "lamp67",
+        "at": "hook",
+        "target": "deck20",
+        "to": "soffit",
+        "role": "load",
+        "x": 5.66,
+        "y": -5.01,
+        "u": 5.66,
+        "v": -5.01,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "sconce68",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 1.0714,
+        "y": -1.7238,
+        "u": 1.0714,
+        "v": -1.7238,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "banner69",
+        "at": "rodL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 5.41,
+        "y": -9.7634,
+        "u": 5.41,
+        "v": -9.7634,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "banner69",
+        "at": "rodR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 6.61,
+        "y": -9.7634,
+        "u": 6.61,
+        "v": -9.7634,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "wash70",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 4.644,
+        "y": -1.968,
+        "u": 4.644,
+        "v": -1.968,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "wash70",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 7.036,
+        "y": -1.968,
+        "u": 7.036,
+        "v": -1.968,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing71",
+        "at": "sole",
+        "target": "deck17",
+        "to": "top",
+        "role": "contact",
+        "x": 1.06,
+        "y": -5.4,
+        "u": 1.06,
+        "v": -5.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing72",
+        "at": "sole",
+        "target": "standing71",
+        "to": "top",
+        "role": "contact",
+        "x": 1.07,
+        "y": -6.292,
+        "u": 1.07,
+        "v": -6.31,
+        "errorPx": 1.299375,
+        "good": true
+      },
+      {
+        "from": "standing73",
+        "at": "sole",
+        "target": "deck20",
+        "to": "top",
+        "role": "contact",
+        "x": 7.59,
+        "y": -5.4,
+        "u": 7.59,
+        "v": -5.4,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing74",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact",
+        "x": 1.24,
+        "y": -2.7,
+        "u": 1.24,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing75",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact",
+        "x": 2.27,
+        "y": -2.7,
+        "u": 2.27,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing76",
+        "at": "sole",
+        "target": "deck15",
+        "to": "top",
+        "role": "contact",
+        "x": 14.38,
+        "y": -2.7,
+        "u": 14.38,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing77",
+        "at": "sole",
+        "target": "standing76",
+        "to": "top",
+        "role": "contact",
+        "x": 14.37,
+        "y": -3.55,
+        "u": 14.37,
+        "v": -3.55,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing78",
+        "at": "sole",
+        "target": "deck15",
+        "to": "top",
+        "role": "contact",
+        "x": 13.47,
+        "y": -2.7,
+        "u": 13.47,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing79",
+        "at": "sole",
+        "target": "deck8",
+        "to": "top",
+        "role": "contact",
+        "x": 3.83,
+        "y": -2.7,
+        "u": 3.83,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing80",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact",
+        "x": 5.04,
+        "y": -2.7,
+        "u": 5.04,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing81",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact",
+        "x": 5.85,
+        "y": -2.7,
+        "u": 5.85,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing82",
+        "at": "sole",
+        "target": "deck11",
+        "to": "top",
+        "role": "contact",
+        "x": 6.91,
+        "y": -2.7,
+        "u": 6.91,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing83",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact",
+        "x": 2.81,
+        "y": 0,
+        "u": 2.81,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing84",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact",
+        "x": 10.72,
+        "y": 0,
+        "u": 10.72,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing85",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact",
+        "x": 11.57,
+        "y": 0,
+        "u": 11.57,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing86",
+        "at": "sole",
+        "target": "bridge39",
+        "to": "top",
+        "role": "contact",
+        "x": 16.9,
+        "y": -8.1,
+        "u": 16.9,
+        "v": -8.1,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing87",
+        "at": "sole",
+        "target": "bridge39",
+        "to": "top",
+        "role": "contact",
+        "x": 18.11,
+        "y": -8.1,
+        "u": 18.11,
+        "v": -8.1,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing88",
+        "at": "sole",
+        "target": "slab6",
+        "to": "top",
+        "role": "contact",
+        "x": 23.93,
+        "y": 0,
+        "u": 23.93,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      }
+    ],
+    "good": 127,
+    "contacts": 18,
+    "bad": 0,
+    "issues": [],
+    "maxPx": 1.44375,
+    "walks": 30,
+    "unsupported": [],
+    "roots": 87,
+    "failed": [],
+    "doubles": [],
+    "plan": [
+      {
+        "kind": "door",
+        "x": -0.6,
+        "y": 0,
+        "u": 0,
+        "v": 0,
+        "head": -2.2,
+        "ok": true
+      },
+      {
+        "kind": "floor",
+        "x": 0,
+        "y": 0,
+        "u": 25,
+        "v": 0,
+        "ok": true
+      },
+      {
+        "kind": "platform",
+        "x": 0.425,
+        "y": -2.7,
+        "u": 16,
+        "v": -2.7,
+        "ok": true
+      },
+      {
+        "kind": "platform",
+        "x": 0.425,
+        "y": -5.4,
+        "u": 12,
+        "v": -5.4,
+        "ok": true
+      },
+      {
+        "kind": "stairs",
+        "x": 16,
+        "y": -2.7,
+        "u": 22,
+        "v": 0,
+        "ok": true
+      },
+      {
+        "kind": "ladder",
+        "x": 10,
+        "y": -5.4,
+        "u": 10,
+        "v": -2.7,
+        "ok": true
+      },
+      {
+        "kind": "ladder",
+        "x": 11,
+        "y": -8.1,
+        "u": 11,
+        "v": -5.4,
+        "ok": true
+      },
+      {
+        "kind": "bridge",
+        "x": 10,
+        "y": -8.1,
+        "u": 25,
+        "v": -8.1,
+        "ok": true
+      }
+    ]
+  }
+}
