@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1540,height:1100}});const errs=[];
+p.on('console',m=>m.type()==='error'&&errs.push(m.text()));p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+__dirname+'/index.html');
+const shot=n=>p.locator('#wrap').screenshot({path:'/tmp/win/e-'+n+'.png'});
+await p.waitForTimeout(700);await shot('arriving');await p.waitForTimeout(3500);await shot('centre');
+const v=await p.textContent('#vc');
+await p.click('[data-open]');await shot('opened');
+await p.click('[data-look]');await shot('look');await p.click('#back');
+await p.click('[data-lay=side]');await p.waitForTimeout(4000);await shot('side');
+await p.click('[data-size="1280x720"]');await shot('side720');await p.click('[data-lay=centre]');await p.waitForTimeout(4000);await shot('centre720');
+const fit=await p.evaluate(()=>{const s=document.getElementById('stage').getBoundingClientRect(),e=document.getElementById('end').getBoundingClientRect();return [Math.round(e.top-s.top),Math.round(s.bottom-e.bottom)]});
+console.log('errors',errs.length,errs.slice(0,3),'viewers',v,'margins720',fit);await b.close()})();
