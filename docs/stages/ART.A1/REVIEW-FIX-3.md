@@ -1,6 +1,6 @@
 # ART.A1 FIX-3: planner's review
 
-Reviewed 2026-12-29 against [FIX-3](FIX-3.md) and [rule 3](MOTION-RULES.md). Builder's branch `stage/art.a1-motion` at `c66a58e` (implementation `bf72514`). **Built, not accepted.** I judged from still frames and numbers, not from motion at speed.
+Reviewed 2026-12-29 against [FIX-3](FIX-3.md) and [rule 3](MOTION-RULES.md). Builder's branch `stage/art.a1-motion` at `c66a58e` (implementation `bf72514`). **Built. Accepted by the director on 2026-12-29** (card: "Accept, start drawing him"), which accepts the ART.A1 mannequin motion as the base for drawn art. I judged from still frames and numbers, not from motion at speed.
 
 ## What I checked, and how
 
@@ -29,4 +29,4 @@ A check has to measure the picture. FIX-2's neck check measured the skeleton and
 
 ## Next
 
-The director's verdict on the bench.
+[ART.A2](../ART.A2/NOTE.md): the veteran drawn on this motion.
