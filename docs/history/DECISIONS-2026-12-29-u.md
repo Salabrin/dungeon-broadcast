@@ -16,7 +16,9 @@ Round 5, on the lead: "F3, the veteran"; "how does he look without the oversized
 
 2026-12-29, 2:38 AM, round 6: "Yes, the veteran is the lead"; his mark "A, as he is"; room scale: "The scale is fine, but the painting went flat and boxy; bring back the depth and arches"; "Overall it looks fine but it is too samey, boxy, and such - we have a task in the main thread to address this and you can see in the proving floor rooms of various sizes"; "My comment on the physical space is about construction making logical sense. things beind layered correctly, attachment points being correct, physical space that actually works."
 
-As reported by the art conversation (not his words): ART.1 stays unmerged on `stage/art.1-first-assets`; concept work runs through the builder on `stage/art.c1-concept`.
+2026-12-29, 10:02 AM, round 7 (verbatim copy in `/mnt/project-files/art-concept/round7-answers-2026-12-29.md`): the model sheet: "Approved, this is him". Loved as concept: all three squatters, all three armoured guards, both rats, both slimes, both bats, and both prop sheets. Gatekeepers: A and C fine, B no. The three places (barracks, clan hall, boss chamber): fine; next for the rooms: "Close; one more round on the rooms with my notes"; "Overall these are getting there, my main issue is that these read very much like AI generated assets. I'm wondering if we can do some research into why that is and try to address it so everything looks more handmade".
+
+As reported by the art conversation (not his words): ART.1 stays unmerged on `stage/art.1-first-assets`; concept work runs through the builder on `stage/art.c1-concept`. The approved model sheet is `art/concept/round6/source/u1-v4.png` on that branch. On animating the lead, the art conversation reports his words as "Let's try the route that doesn't add any cost and if that doesn't work we'll try the alternative": no paid video generator, and the first animation stage (ART.A1) is a mannequin moved by code.
 
 ## Lines superseded
 
