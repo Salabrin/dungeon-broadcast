@@ -1,10 +1,14 @@
 // Frame ranges are separated by coat and carry state. Rebuild after both audits.
 import {readFileSync,writeFileSync} from 'node:fs';
-const current=process.argv.includes('fix3')?3:2;
+const current=process.argv.includes('fix4')?4:process.argv.includes('fix3')?3:2;
 const dir='../../artifacts/fix'+current+'/';
 const read=n=>JSON.parse(readFileSync(dir+n+'.json'));
 const before=read('baseline');
-const marked=current===3?{
+const marked=current===4?{
+  swing:{13:[53],copy:[49],cuff:[0]},walk:{heel:[82],feet:[12],seam:[87]},
+  flinch:{14:[28]},sequence:{13:[1395],arrival:[1411]},
+  turn:{sockets:[64],carry:[64]},pivot:{steps:[25],sockets:[17]}
+}:current===3?{
   walk:{10:[2],stack:[82],collar:[0],weight:[0]},
   run:{wrist:[12],panel:[14]},climb:{grip:[50]},
   swing:{depth:[37],grip:[49],wrist:[46],collar:[49]},stow:{depth:[27]},pivot:{12:[25]}
@@ -17,7 +21,7 @@ const marked=current===3?{
 let missed=0;
 for(const [name,tests] of Object.entries(marked))for(const [rule,frames] of Object.entries(tests)){
   const fails=before[name].bad[rule];
-  const [layer,carry]=current===3&&name==='walk'&&rule==='collar'?[0,1]:[1,0];
+  const [layer,carry]=current===4?[0,0]:current===3&&name==='walk'&&rule==='collar'?[0,1]:[1,0];
   for(const f of frames)if(!fails.some(([i,coat,armed])=>i===f&&coat===layer&&armed===carry)){
     console.log('inspect baseline',name,rule,f);missed++;
   }

@@ -5,11 +5,11 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const dir=resolve('../../artifacts/fix3');
+const dir=resolve('../../artifacts/fix4');
 mkdirSync(dir,{recursive:true});
 const base=process.argv.includes('base'),free=process.argv.includes('free');
 const path=base?dir+'/base.html':'bench.html';
-if(base)writeFileSync(path,execFileSync('git',['show','8f46005:art/anim/bench.html'],{maxBuffer:16e6}));
+if(base)writeFileSync(path,execFileSync('git',['show','1fe02e5:art/anim/bench.html'],{maxBuffer:16e6}));
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await puppeteer.launch({protocolTimeout:1200000,args:['--disable-accelerated-2d-canvas'],
  executablePath:process.env.CHROME??(existsSync(chrome)?chrome:'/usr/bin/google-chrome')});
@@ -48,7 +48,7 @@ try{
     const id=meta?.id??(side==='weapon'?key:side+(map[key]||key.replace(/^bib\d/,'vest')));
     pending={id,key,meta};
   };
-  trace.mesh=(key,mesh,cloth)=>{pending={id:key==='r_returnPanel'?'returnPanel':'coat',key,meta:{mesh,strip:cloth.el.width/cloth.w,view:currentView}}};
+  trace.mesh=(key,mesh,cloth)=>{pending={id:/^r_(returnPanel|vent)/.test(key)?'returnPanel':'coat',key,meta:{mesh,strip:cloth.el.width/cloth.w,view:currentView}}};
   let currentView;
   const hue=(r,g,b)=>Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI;
   const tones=new Map();
@@ -101,8 +101,34 @@ try{
       if((!visible||owners[v*W+u]===a.n)&&a.has(u,v)&&b.has(u,v))hits++;
     return hits;
   }
+  // Invariant UV tests also exercise the extrema of the loose cuts.
+  // Each forbidden pixel is transformed at both stops, in local pixels.
+  const dirty={},limits={};
+  for(const id of ['hair','lock','boot0Back','boot1Back','boot2Back']){
+    const d=paper.attachments[id],tile=tiles[d.key],[w,h]=d.px;
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const g=canvas.getContext('2d');g.drawImage(tile,0,0);
+    const src=g.getImageData(0,0,w,h).data;
+    const limit=paper.weight[id]?.limit??63;
+    const [cx,cy]=d.pivots.root;
+    const samples=limits[id]=[0,0];
+    for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+      const j=(v*w+u)*4,x=u/w,y=v/h;
+      if(src[j+3]<128)continue;
+      const leak=id==='hair'?x>.48&&y>.488&&src[j]-src[j+2]>49:
+        id==='lock'?x<.81&&y>.345&&src[j]-src[j+2]>50:
+        id==='boot0Back'?x>.17&&x<.32&&y<.174:
+        id==='boot1Back'?x>.17&&x<.31&&y<.15:x>.62&&x<.78&&y<.095;
+      if(!leak)continue;
+      for(const [i,t] of [-limit,limit].entries()){
+        const du=(u-cx)*cos(t)-(v-cy)*sin(t),dv=(u-cx)*sin(t)+(v-cy)*cos(t);
+        if(Math.abs(du)+Math.abs(dv)>0)samples[i]++;
+      }
+    }
+    dirty[d.key]=samples.some(Boolean);
+  }
   const frames=scene(options).frames;
-  const keys=['grip','wrist','depth','stack','collar','panel','10','12','weight','1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','P5'];
+  const keys=['grip','wrist','depth','stack','collar','panel','10','12','weight','1','2','3','4','5','6','7','8','9','P1','P2','P3','P4','13','copy','heel','cuff','arrival','sockets','steps','seam','feet','14','carry'];
   options.art='parts';options.physics=true;
   const dynamics=['holder','stick','back','front','hem','hair','lock'];
   function weight(name,n){
@@ -132,8 +158,9 @@ try{
     if(only&&name!==only)continue;
     const n=name==='sequence'?frames.length:timing(name,3).frames;
     const variants=['idle','walk','run','turn','pivot','flinch'].includes(name)?[false,true]:[false];
-    const out=file[name]={frames:n,side:0,detail:{},weight:weight(name,n),all:{},checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
+    const out=file[name]={frames:n,mount:0,sway:0,limits,side:0,detail:{},weight:weight(name,n),all:{},checks:0,bad:Object.fromEntries(keys.map(key=>[key,[]])),why:{},minFace:1,maxHue:0};
     for(const armed of variants)for(const coat of [true,false]){
+      let lastFeet={},stage=null,since=0,lastDepth=null;
       let last={},prev={},prevSize={},prevPins={};
       for(let f=0;f<n;f++){
         const raw=name==='sequence'?onPath(frames,f,coat):dressed(name,f,3,true,coat,armed);
@@ -147,21 +174,21 @@ try{
           fails.add(String(rule));
           const reason=rule+' '+what;
           out.all[reason]=(out.all[reason]||0)+1;
-          if([0,4].includes(currentView)&&head.meta.view===currentView){
+          {
             out.why[reason]=(out.why[reason]||0)+1;
             (out.detail[reason]??=[]).push([f,+coat,+armed]);
           }
         }
         const head=a.head,body=a.coat||a.vest;
         if(!head||!body||!a.hips)throw Error('missing head/body '+name);
-        const direction=body.meta?.view??(view.panel<0?4-Number(body.key.at(-1)):Number(body.key.at(-1)));
+        const direction=a.vest.meta?.view??body.meta?.view??(view.panel<0?4-Number(body.key.at(-1)):Number(body.key.at(-1)));
         const facing=head.meta?.view??(view.face.forward<0?4:0);
         if(head.meta&&Math.abs(direction-facing)>(name==='idle'&&!q.join?0:1))fail(1,'head and chest');
         const hip=a.hips.meta?.view??(view.hip<0?3:1);
         const dirs=[direction,hip,...sides.map((s,i)=>a[s+'boot'].meta?.view??(a[s+'boot'].key==='squareBoot'?2:view.soles[i].x<0?3:1))];
         if(Math.max(...dirs)-Math.min(...dirs)>(name==='idle'||(!q.join&&name==='walk')?0:1))fail(1,'views');
         // FIX-1 side torso is strict profile over a three-quarter pelvis.
-        if(base&&[0,4].includes(direction)&&hip!==direction)fail(1,'profile over quarter hips');
+        if([0,4].includes(direction)&&hip!==direction)fail(1,'profile over quarter hips');
         const sizes={},pins={};
         for(const z of partsList){
           const {id,key,meta}=z;
@@ -245,16 +272,17 @@ try{
           if(thin)fail(5,label);
         }
         for(const [i,s] of sides.entries()){
-          sandwich(s+'cuff',s+'hand');sandwich(s+'boot',s+'shin');sandwich(s+'knee',s+'shin');
+          const wristTile=a[s+'palm']&&a[s+'hand'].n>a[s+'cuffFront'].n?s+'palm':s+'hand';
+          sandwich(s+'cuff',wristTile);sandwich(s+'boot',s+'shin');sandwich(s+'knee',s+'shin');
           if(a[s+'hand'].meta?.pocket??(view.pockets[i]&&!(q.inHand&&!i)))sandwich(s+'pocket',s+'hand');
           joint(s+'Shoulder','vest',s+'upper');joint(s+'Elbow',s+'upper',s+'lower');
-          joint(s+'Wrist',s+'lower',s+'hand');joint(s+'Hip','hips',s+'thigh');
+          joint(s+'Wrist',s+'lower',wristTile);joint(s+'Hip','hips',s+'thigh');
           joint(s+'Knee',s+'thigh',s+'shin');joint(s+'Ankle',s+'shin',s+'boot');
         }
         joint('nape','neck','head');joint('shoulder','vest','neck');joint('hip','vest','hips');
         sandwich('collar','neck');
         if(!q.inHand){
-          sandwich('loop','club');
+          sandwich(paper.carry?'keeper':'loop','club');
           if(a.club.n>head.n&&overlap(a.club,head,true))fail(7,'hair');
         }else if(!overlap(a.nearhand,a.club))fail('P4','club');
         if(q.ladder&&!q.join)for(const s of sides){
@@ -312,7 +340,8 @@ try{
           const club=q.inHand&&s==='near';
           if(!club&&!planted)continue;
           const item=club?a.club:a[s+'bar'],palm=a[s+'palm'];
-          const guide=paper.grips?.[hand.meta?.form]?.axis??(club?[[.5,.4],[.5,.9]]:[[.2,.6],[.8,.6]]);
+          const rule=paper.grips?.[hand.meta?.form];
+          const guide=(defs[hand.key]?.surface==='palm'?rule?.palmAxis:rule?.axis)??(club?[[.5,.4],[.5,.9]]:[[.2,.6],[.8,.6]]);
           const angle=degrees(...guide.map(pt=>hand.pos(...pt)));
           const err=difference(angle,club?axis(item):0);
           if(Math.min(err,180-err)>5.001)fail('grip',s+' axis');
@@ -365,6 +394,128 @@ try{
             }
           }
         }
+        // Independent landmarks in the registered light-table pictures.
+        const ix=Math.min(direction,4-direction),sgn=direction>2?-1:1;
+        const chest=a.vest,basePt=pin(chest),shoePts={},feet=[];
+        const anyPixel=(z,predicate)=>{
+          for(let v=z.t;v<z.b;v++)for(let u=z.l;u<z.r;u++)
+            if(z.has(u,v)&&predicate(u,v))return true;
+          return false;
+        };
+        const onRung=(s)=>{
+          const [x,y]=p[s+'Grip'];
+          return Math.abs(x-(q.railX??rig.rail))<.01&&Math.abs((y+pose.lift)/rung-Math.round((y+pose.lift)/rung))<.001;
+        };
+        const faceView=paper.views[direction],away=faceView.rear;
+        const ladder=q.ladder||q.railX!=null&&q.join;
+        for(const s of sides){
+          const hand=a[s+'hand'],form=hand.meta.form,far=s===away;
+          const expected=far&&(direction!==2||ladder||q.counter>.4)?'palm':'back';
+          const actual=defs[hand.key]?.surface??'back';
+          if(actual!==expected)fail('13',s+' '+expected);
+          const hooked=!!q.ladder&&onRung(s),held=s==='near'&&q.inHand;
+          const cuff=a[s+'cuffFront'];
+          if(held||hooked){
+            if(anyPixel(hand,(u,v)=>{
+              if(cuff.n<hand.n||!cuff.has(u,v))return false;
+              const [x,y]=hand.uv(u,v);
+              return held?y>.44:y<.41&&x>.32;
+            }))fail('cuff',s);
+          }
+          if(ladder){
+            const rail=X+k*(q.railX??rig.rail),pitch=k*rung;
+            const hit=anyPixel(hand,(u,v)=>Math.abs(u+.5-rail)<36*k&&mod(v+.5-Y-k*pose.lift,pitch)<9*k);
+            const bar=a[s+'bar'];
+            const over=a[s+'rail'];
+            const behind=over&&over.n>hand.n&&!anyPixel(hand,(u,v)=>Math.abs(u+.5-rail)<36*k&&mod(v+.5-Y-k*pose.lift,pitch)<9*k&&!over.has(u,v));
+            if(hit&&!behind&&(!bar||form!=='hook'||!(a[s+'palm']?.n<bar.n&&bar.n<hand.n)))fail('arrival',s+' rung');
+            if(form==='hook'&&!bar&&!hooked)fail('arrival',s+' air');
+          }
+          if(s==='near'&&['draw','stow'].includes(q.name)){
+            const stick=a.club;
+            if(anyPixel(hand,(u,v)=>stick.has(u,v)&&stick.uv(u,v)[1]>.8)&&hand.n>stick.n&&
+              !(form==='stick'&&a.nearpalm?.n<stick.n))fail('arrival','handle');
+          }
+          if(ix){
+            const socket=chest.pos(...(ix===1?(far?[.80,.184]:[.192,.184]):[far?.873:.127,.185]));
+            if(gap(pin(a[s+'upper']),socket)>3)fail('sockets',s);
+          }
+          const boot=a[s+'bootBack'],lip=a[s+'bootFront'],shin=a[s+'shin'];
+          if(gap(pin(boot),pin(lip))>.01||difference(axis(boot),axis(lip))>.01)fail('heel',s+' offset');
+          if(dirty[boot.key])fail('heel',s+' extra shin');
+          const ankle=pin(shin,'end');
+          shoePts[s]=ankle;
+          const prevFoot=lastFeet[s],dx=prevFoot?ankle[0]-prevFoot[0]:0,dy=prevFoot?ankle[1]-prevFoot[1]:0;
+          const low=Math.min(...['Heel','Toe','Ball'].map(id=>p[s+id][1]))+level(q);
+          const planted=low<1&&!ladder;
+          const toe=degrees(boot.pos(.2,.83),boot.pos(.8,.83));
+          const orient=boot.key.match(/boot(\d)/)?.[1];
+          if(planted&&Math.min(difference(toe,0),difference(toe,180))>3)fail('feet',s+' floor');
+          if(!planted&&Math.hypot(dx,dy)>.5&&difference(toe,Math.atan2(dy,dx)/rad)>25)fail('feet',s+' travel');
+          if(Math.abs(Number(orient)-Math.min(2,Math.round(Math.acos(Math.abs(view.soles[+ (s==='far')].x))/rad/45)))>0)
+            fail('feet',s+' view');
+          let l=Infinity,r=-Infinity,bottom=-Infinity;
+          // Only the load-bearing sole counts, not the upturned heel.
+          for(let v=boot.b-1;v>=boot.t&&v>=bottom-2;v--)for(let u=boot.l;u<boot.r;u++)if(boot.has(u,v)&&boot.uv(u,v)[1]>.8){
+            bottom=Math.max(bottom,v);
+            l=Math.min(l,u);r=Math.max(r,u);
+          }
+          feet.push({l,r,planted,dx,x:ankle[0]});
+        }
+        lastFeet=shoePts;
+        if(ix||facing!==direction){
+          if(gap(pin(a.hips),chest.pos(.5,.86))>4)fail('sockets','hips');
+          const socket=[[.56,.67],[.49,.694],[.50,.699]][Math.min(facing,4-facing)];
+          if(gap(head.pos(...socket),pin(a.neck,'end'))>2)fail('sockets','nape');
+        }
+        if(q.name==='pivot'||q.name==='turn'){
+          const turned=direction!==stage;
+          if(turned&&stage!=null&&(Math.abs(direction-stage)>1||f-since<3))fail('steps','view');
+          if(turned){stage=direction;since=f}
+          if(q.name==='pivot'&&direction===4&&q.rotation<157.5)fail('steps','early profile');
+          if(q.name==='pivot'&&direction===0&&q.rotation>22.5)fail('steps','late profile');
+        }else stage=null;
+        if(!coat){
+          const trousers=[a.hips,a.nearthigh,a.farthigh];
+          if(!trousers.some(z=>overlap(z,chest)))fail('seam','gap');
+          for(const z of trousers)if(z.n>chest.n&&overlap(z,chest,true))fail('seam','order');
+          // The waistband is under the vest. A sliver escaping out the
+          // rear of the vest above its tails also reads as a broken hem.
+          if(anyPixel(a.hips,(u,v)=>{
+            if(owners[v*W+u]!==a.hips.n)return false;
+            const [x,y]=chest.uv(u,v);
+            return y<.84&&y>.58&&!chest.has(u,v);
+          }))fail('seam','waistband');
+        }
+        if(!ladder){
+          let mass=0,sum=0;
+          const member=[false,...partsList.map(z=>!z.id.endsWith('bar'))];
+          for(let j=0;j<owners.length;j++)if(member[owners[j]]){mass++;sum+=j%W}
+          const centre=sum/mass,ground=feet.filter(z=>z.planted);
+          const l=Math.min(...ground.map(z=>z.l)),r=Math.max(...ground.map(z=>z.r));
+          const catchStep=feet.some(z=>!z.planted&&((centre<l&&z.dx<-.05)||(centre>r&&z.dx>.05)));
+          if(!(centre>=l&&centre<=r||catchStep))fail('14',centre<l?'back':'forward');
+        }
+        for(const z of [a.hair,a.lock])if(z&&dirty[z.key])fail('copy',z.id);
+        if(!q.inHand){
+          const mount=[[.114,.217],[.12,.192],[.66,.153]][ix];
+          const spec=paper.carry?.weapons.stick;
+          const club=a.club,mark=club.pos(...(spec?.carry??[.5,.61]));
+          const want=chest.pos(...mount),rest=axis(chest)+180-sgn*[-12,-18,-48][ix];
+          const off=gap(mark,want),err=difference(axis(club),rest);
+          out.mount=Math.max(out.mount,off);out.sway=Math.max(out.sway,err);
+          if(off>2)fail('carry','point');
+          if(err>6.001)fail('carry','axis');
+          if(![chest,a.coat,a.belt].filter(Boolean).some(z=>{
+            for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)if(x*x+y*y<=16&&z.has(Math.round(mark[0]+x),Math.round(mark[1]+y)))return true;
+          }))fail('carry','daylight');
+          if(cranium.some(z=>z.n<club.n&&overlap(z,club))||club.n>chest.n||
+            lastDepth!=null&&lastDepth!==club.n)fail('carry','depth');
+          lastDepth=club.n;
+        }else{
+          lastDepth=null;
+          if(a.loopBack||a.strap)fail('carry','empty holder');
+        }
         const next={};
         for(const z of partsList){
           const {id,key}=z;
@@ -405,10 +556,10 @@ try{
           if(['coat','lining','collarFront'].includes(partsList[owners[v*W+u]-1]?.id))fail('collar','face');
           face++;if(owners[v*W+u]===head.n)visible++;
         }
-        if(!face||visible<.6*face)fail('P5','face');
+        // The director withdrew P5. Keep the measurement for comparison.
         out.minFace=Math.min(out.minFace,visible/face);
         prev=Object.fromEntries(Object.values(a).map(z=>[z.id,z.n]));prevSize=sizes;prevPins=pins;
-        if(side)for(const rule of fails)out.bad[rule].push([f,+coat,+armed]);
+        for(const rule of fails)out.bad[rule].push([f,+coat,+armed]);
       }
     }
   }

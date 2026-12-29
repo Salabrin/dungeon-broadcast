@@ -13,7 +13,7 @@ try {
  await page.setOfflineMode(true);
  await page.goto(url('bench.html').href);
  await page.evaluate(async()=>{playing=false; await loaded});
- mkdirSync(url('sheets/fix3/'),{recursive:true});
+ mkdirSync(url('sheets/fix4/'),{recursive:true});
  const save=(path,data)=>writeFileSync(url(path),Buffer.from(data.split(',')[1],'base64'));
  const sheet=async(list,cols,size=220,art='parts',width=1.08)=>page.evaluate(({list,cols,size,art,width})=>{
    const el=document.createElement('canvas'),c=el.getContext('2d');
@@ -34,8 +34,8 @@ try {
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('fix3')){
-   const dir='sheets/fix3/';
+ if(process.argv.includes('fix4')){
+   const dir='sheets/fix4/';
    await page.evaluate(()=>document.querySelector('[data-art=parts]').click());
    const tiny=await page.evaluate(()=>[true,false].map(coat=>{
      function mask(f){
@@ -72,7 +72,7 @@ try {
    await page.screenshot({path:dir+'compare.png',fullPage:true});
    await page.evaluate(()=>{$('compare').click();$('layers').click();$('focusPart').value='near';$('focusPart').onchange()});
    await page.screenshot({path:dir+'depth.png',fullPage:true});
-   console.log('FIX-3 previews, browser issues',issues.length);
+   console.log('FIX-4 previews, browser issues',issues.length);
  } else if(process.argv.includes('fix1')){
    const dir='sheets/fix1/';
    const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
@@ -140,6 +140,47 @@ try {
    console.log(report);
  } else if(process.argv.includes('slide')){
    console.log(JSON.stringify(await page.evaluate('('+readFileSync(url('slide.js'),'utf8').trim()+')()')));
+ } else if(process.argv.includes('carry')){
+   const report=await page.evaluate(()=>{
+     const c=document.createElement('canvas').getContext('2d');
+     const frames=scene(options).frames,k=360/H,result={};
+     c.setTransform(k,0,0,-k,0,0);
+     for(const weapon of Object.keys(paper.carry.weapons)){
+       const spec=paper.carry.weapons[weapon];
+       const row=result[weapon]={draws:0,views:Array(5).fill(0),offset:0,angle:0,errors:0,exchange:[]};
+       for(const name of [...Object.keys(moves),'sequence']){
+         const n=name==='sequence'?frames.length:timing(name,3).frames;
+         for(const coat of [true,false])for(let i=0;i<n;i++){
+           const pose=project(name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,false));
+           const exchange=name==='draw'&&i===21||name==='stow'&&i===35;
+           if(pose.q.inHand&&!(weapon==='stick'&&exchange))continue;
+           if(name==='climb')pose.q.ladder=true;
+           let club,vest,view,order=[];
+           parts(c,pose,false,false,(role,key,m,[x,y,w,h],meta)=>{
+             order.push(meta.id);
+             const at=([u,v])=>[m.a*(x+u*w)+m.c*(y+v*h)+m.e,m.b*(x+u*w)+m.d*(y+v*h)+m.f];
+             if(meta.id==='club'){
+               club=at;
+               if(key!==(weapon==='stick'?'club':weapon))row.errors++;
+             }
+             if(meta.id==='vest'){vest=at;view=meta.view}
+           },false,{...options,art:'parts',physics:true,weapon});
+           const a=club(spec.carry),mount=paper.carry.views[Math.min(view,4-view)];
+           const b=vest(mount.anchor);
+           const delta=Math.hypot(a[0]-b[0],a[1]-b[1]);
+           const angle=at=>{const [x,y]=at([.5,0]),[u,v]=at([.5,1]);return Math.atan2(v-y,u-x)/rad};
+           const err=Math.abs(mod(angle(club)-angle(vest)+paper.views[view].sign*mount.angle,360)-180);
+           if(exchange){row.exchange.push({name,i,coat,delta,err});continue}
+           row.draws++;row.views[view]++;
+           row.offset=Math.max(row.offset,delta);row.angle=Math.max(row.angle,err);
+           if(delta>2||err>6.001||order.indexOf('club')!==1||order[0]!=='keeperBack'||order[2]!=='keeperFront')row.errors++;
+         }
+       }
+     }
+     return result;
+   });
+   console.log(JSON.stringify(report));
+   if(Object.values(report).some(v=>v.errors))process.exitCode=1;
  } else if(process.argv.includes('whole')){
    const count=await page.evaluate(()=>{
      document.querySelector('[data-art=parts]').click();
@@ -159,12 +200,13 @@ try {
    console.log('whole camera cases', count,'browser issues',issues.length);
  } else if(process.argv.includes('controls')){
    page.on('console',m=>{if(m.type()==='info')console.log(m.text())});
-   const counts=await page.evaluate(()=>{
+   const counts=await page.evaluate(index=>{
+     const selected=['sequence',...Object.keys(moves)].filter((n,j)=>!Number.isInteger(index)||j%6===index);
      const states=['mannequin','parts','frames','pair'];
      const ids=['coat','twos','effects','bones','ghosts','flip','armed','compare'];
      let pairs=0,changes=0;
      const view=art=>document.querySelector('[data-art="'+art+'"]').click();
-     for(const name of ['sequence',...Object.keys(moves)])for(const live of [false,true]){
+     for(const name of selected)for(const live of [false,true]){
        console.info('matrix '+name+' '+live);
        for(const art of states){
          view(art);
@@ -189,11 +231,21 @@ try {
        $('paceRun').value=pace;$('paceRun').onchange({target:$('paceRun')});
        choose('run',true,false);seek(11);
      }
-     let focusPairs=0;
+     let focusPairs=0,menu=0;
      view('parts');
-     for(const name of ['sequence',...Object.keys(moves)])for(const live of [false,true]){
+     for(const name of selected)for(const live of [false,true]){
        console.info('focus '+name+' '+live);
        choose(name,true,false);playing=live;
+       const select=$('weapon');
+       if(select.options.length!==5)throw Error('missing put-away weapon');
+       for(const w of select.options){
+         select.value=w.value;select.dispatchEvent(new Event('change'));
+         if(options.weapon!==w.value)throw Error('menu failed');
+         for(const id of [...ids,'closeup','physics','turnFlip','layers']){
+           $(id).click();render();$(id).click();menu++;
+         }
+       }
+       select.value='stick';select.dispatchEvent(new Event('change'));
        for(const option of $('focusPart').options){
          $('focusPart').value=option.value;$('focusPart').onchange();
          for(const id of [...ids,'layers','physics','turnFlip']){
@@ -213,8 +265,8 @@ try {
        render();
      }
      playing=false;
-     return {pairs,changes,focusPairs,presses:220,arrows:22};
-   });
+     return {pairs,changes,focusPairs,menu,presses:220,arrows:22};
+   },Number(process.argv[3]));
    console.log(counts,'browser issues',issues.length);
  } else if(process.argv.includes('sheets')){
    const lists=await page.evaluate(()=>Object.fromEntries(Object.keys(moves).map(name=>[name,timing(name,3).keys])));
@@ -264,7 +316,7 @@ try {
    }
  } else if(process.argv.includes('audit')){
    const {result,picture}=await page.evaluate('('+readFileSync(url('audit.js'),'utf8').trim()+')()');
-   save('sheets/fix3/reassembly.png',picture);
+   save('sheets/fix4/reassembly.png',picture);
    console.log(JSON.stringify(result));
    if(Object.keys(result.gaps).length||result.mesh.errors||result.mesh.coats*2!==result.poses||
       result.ladder.misses||!result.ladder.holds||result.directions>60||result.reversals||

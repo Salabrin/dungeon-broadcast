@@ -27,7 +27,7 @@
      if(!['#f0f1f2','#747a80','#69727b'].includes(c.strokeStyle))stroke.apply(c,args);
    };
    c.drawImage=function(tile,...args){
-     if(![tiles.club,tiles.loop,tiles.strap,tiles.r_loopBack,tiles.r_loopFront,tiles.r_sling,tiles.r_belt].includes(tile))drawImage.call(c,tile,...args);
+     if(![tiles.club,tiles.loop,tiles.strap,tiles.r_loopBack,tiles.r_loopFront,tiles.r_sling,tiles.r_belt,tiles.r_keeperBack,tiles.r_keeperFront].includes(tile))drawImage.call(c,tile,...args);
    };
    render(c,pose,false,false);
    const data=c.getImageData(0,0,520,540).data;
@@ -53,6 +53,7 @@
          return u>=0&&v>=0&&u<raw.w&&v<raw.h&&raw.data[4*(v*raw.w+u)+3]>127;
        };
        (marks[id]??=[]).push(inside);
+       if(id.endsWith('palm'))(marks[role+'hand']??=[]).push(inside);
        return;
      }
      if(key.endsWith('Head'))head=90-dir*({frontHead:0,quarterHead:45,sideHead:90}[key]);
@@ -73,9 +74,9 @@
      (marks[id]??=[]).push(contains);
    }
    trace.mesh=(key,{rows,mirror,width,height},cloth,m)=>{
-     if(key!=='r_returnPanel')torso=90-mirror*(2-Number(key.at(-1)))*45;
+     if(!/^r_(returnPanel|vent)/.test(key))torso=90-mirror*(2-Number(key.at(-1)))*45;
      const {source,w,h,el,pixels}=cloth,stats=result.mesh;
-     if(key==='r_returnPanel')stats.returns=(stats.returns||0)+1;
+     if(/^r_(returnPanel|vent)/.test(key))stats.returns=(stats.returns||0)+1;
      else stats.coats++;
      // All 33 cross edges and 32 left/right pairs. Traverse the entire
      // strip between adjacent edges, including transparent painted margins.
