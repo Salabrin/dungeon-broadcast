@@ -117,3 +117,31 @@ The live line stands as it is: the rooms' richness is approved, front and back a
 As reported by the art conversation (not his words): room rules 3, 12 and 13 are sharpened on `claude/project-thread-yin6js` at `a9b484e`. Its reading of the ladder note is now that no floor of any material is cut, holed or hatched for a ladder and the ladder's sides reach the walking surface; it assumes the kit's stone drifted too blue and that grey stone mends the split.
 
 For the space work (planner's note, nothing decided): with that reading the clash with P1.20's sight rule covers every thin floor a ladder ends on. Still to be put to him once, when the kit and the proving floor meet.
+
+## Art, round 13: his words (2026-12-29, 9:41 PM, art conversation)
+
+```
+ART ROUND 13 ANSWERS
+
+AE. The hall in grey and blue, and the barracks:
+  LOVE
+  - AE2, the barracks in grey stone
+  FINE
+  - AE1, the clan hall in grey stone: This is OK with the exception of the way the arches are laid out. Look at some references and fix it, it looks stupid to have 3 different width of arches randomly
+  NO
+  - AE1-B, the same hall in last round's blue stone
+
+CHOICE 1, THE STONE: Grey, as in AE1
+CHOICE 2, THE WALL AND MATERIALS: Yes, this is right: one material, and rich enough
+  Still or newly wrong: -
+CHOICE 3, THE LADDERS: Yes, this is what I meant
+CHOICE 4, NEXT: One more room round first
+
+Anything else: -
+```
+
+Superseded in the live file: "front and back are not one world yet" (round 11). Shortened there to make room: worn things never carry who a character is ("removable/switchable equipment", round 5).
+
+As reported by the art conversation (not his words): "the ladders" he confirmed are drawn with no floor cut or holed and the ladder's sides reaching the walking surface; a new room rule 16 (architecture keeps a rhythm) and the round 13 brief are on `claude/project-thread-yin6js` at `6eab511`; that equal bays are the order he wants is that conversation's assumption.
+
+For the space work (planner's note): his "Yes, this is what I meant" on the ladders makes the clash with P1.20's sight rule real for every thin floor a ladder ends on. To be put to him once when the kit and the proving floor meet.
