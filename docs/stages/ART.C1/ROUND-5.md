@@ -50,5 +50,49 @@ The stone hall is redone too, because the one he loved is not at the game's scal
 `art/concept/round5/` on `stage/art.c1-concept`. Append results to this file under the line below. No changes to `src/`, the shared documents or `tools/shot.mjs`. No pull request. `npm run docs:check` passes. Look at every pick sheet before reporting.
 
 ---
-Built: not yet
-Results:
+Built: 2026-12-29 on `stage/art.c1-concept`. Awaiting director review.
+
+## Results
+
+Start with [T, the far view](../../../art/concept/round5/pick-place2.png) for a first look before reading where he is. View [P](../../../art/concept/round5/pick-noscarf.png) and [R](../../../art/concept/round5/pick-mark.png) at 100% for the 12 px tests.
+
+### P and R · What carries the veteran
+
+**He is still himself up close.** Removing the scarf exposes the angle from his stooped shoulders to his chin. The heavy lids, long nose, grey streak and rough jaw carry all six faces. All six actions and eight kits keep the same staging. The generator redrew small details around the hair, collar and lapels. The bare neck looks especially thin in plate.
+
+At 12 px I lose the face in every kit. The yellow chicken survives, the flask gives the alchemist away and the sneak almost vanishes. The old cyan scarf connected the kits at a glance.
+
+I would try **R-B, the broad white shock**. It leaves a light patch above the shoulder at 12 px. A is the starting look from P, redrawn in the lineup. C stretches his neck too far and the tall curls disappear when small. D puts turquoise in the hair behind his ear. That patch gets much darker in reduction. None carries as much colour as the scarf. T uses the original thin streak so the mark remains an open choice.
+
+### [S · Four rooms and the old stone hall](../../../art/concept/round5/pick-rooms3.png)
+
+[blockout.mjs](../../../art/concept/round5/blockout.mjs) reads [provingFloor.ts](../../../src/sim/provingFloor.ts) directly. I used 120 px per step on a 1536 × 1024 canvas. Clear width is 11.6 steps with walking lines at y = 476 and 872. The hatch centres for S1 through S4 are x = 456, 576, 430 and 966.
+
+| Measure | Steps | Pixels |
+| --- | --- | --- |
+| Clear storey, `level` | 2.7 | 324 |
+| Wall and floor, `wall` | 0.6 | 72 |
+| Floor spacing, `pitch` | 3.3 | 396 |
+| Upper person, `sizes.mara` | 0.85 × 1.95 | 102 × 234 |
+| Lower guard, `sizes.armour` | 0.85 × 1.6 | 102 × 192 |
+| Ladder, using the gap between solids | 1.1 × 2.7 | 132 × 324 |
+| Open hatch through the slab | 1.1 × 0.6 | 132 × 72 |
+
+I compared all 31 room attempts against fixed guides. Cyan shows masonry, pink the shaft, yellow the bodies and dashed white the big props. I judged stance by feet, torso and head, allowing for hair, weapons and the jokes on the helmets. The four selected rooms have clear openings over the ladders. These are visual estimates from the overlays.
+
+- [S1 stone hall](../../../art/concept/round5/checks/check-s1-v7.png) has the largest remaining floor offset. The guard’s boots and lower walking surface sit about 7 px low. The clerk’s hair crosses the top line. The new ladder is much narrower than M3’s. The old rail and its sense of depth are gone.
+- [S2 lava forge](../../../art/concept/round5/checks/check-s2-v8.png) holds the floors and both bodies closely. The ingots moved onto the bench. The glowing seam reaches the guard’s shoes and reads more like firelight than a flow of lava.
+- [S3 fungus cellar](../../../art/concept/round5/checks/check-s3-v10.png) clears the barrel and puts both guard boots inside the guide. The ladder rails flare a few pixels wide. The reader’s bun rises above the box. The lamp and giant fungus drift right, and the gills compete with the lamp.
+- [S4 market hall](../../../art/concept/round5/checks/check-s4-v6.png) leaves the landing clear. The lantern shifted left, the coloured lights spread apart, the spice counter grew and the rolled carpet sits above the baskets. The frog and the cellar’s helmet mushroom are easy to miss at quarter size.
+
+### T · Finding him
+
+**I found him first among the figures** in T2, about 51 px tall in 1024. The gap in the upper-right railing and the warm floor under an ordinary hanging lamp drew my eye. His forward lean and mauve coat separated him from the guards. I could not see his grey streak. The seated guard at the middle table competes. I knew the composition, so a fresh viewer should judge this too.
+
+In T1 he stands beside the table in the lamp’s spill with a dark edge against the wall. He is about 230 px tall. His soles sit a few pixels below the guard’s.
+
+### Checks and limits
+
+[SOURCES.md](../../../art/concept/round5/SOURCES.md) records all 46 built-in image generations, ordered references, full prompts and reasons for 35 rejections. All 46 source files match the original outputs byte for byte. I inspected all four pick sheets. Running [pick.mjs](../../../art/concept/round5/pick.mjs) again reproduced the four sheets, eight guides and 31 overlays byte for byte here. All 21 small samples measure 12 px high and their 4× copies repeat those pixels exactly.
+
+Concept review only. Walking clearance and recognition in motion remain untested. The lead and any permanent mark are still the director’s call.
