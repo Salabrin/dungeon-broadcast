@@ -1,0 +1,51 @@
+{
+  "unit": "step, positive right and down. Local sockets are fractions of the fitted part from top left.",
+  "source": "src/sim/provingFloor.ts at origin/main eadf111, blob 40d23c336a832cb260c10fa6e1b71439ef2d86a2",
+  "scale": {"clear":2.7,"wall":0.6,"pitch":3.3,"door":2.2,"hatch":1.1,"veteran":[0.85,1.95],"ladder":0.86,"deckCut":0.9,"tolerancePx":4},
+  "planes": {
+    "far":"Distant silhouettes visible only inside designated openings. No sockets.",
+    "wall":"Flush rear stone and shallow recesses or reveals only. No pier, column, free arch or shelf to walk on.",
+    "structure":"Load paths including masonry solids, floors, brackets bolted to wall and suspension from above.",
+    "front":"Loose equipment and occupants. Check soles on the front edge of walks separately from load paths."
+  },
+  "parts": {
+    "vista":{"plane":"far","size":[5.4,5.4],"sockets":{}},
+    "field":{"plane":"wall","size":[5.4,2.7],"sockets":{"pin":"any solid point outside reveals"}},
+    "window":{"plane":"wall","size":[3,4.3],"sockets":{"spring":[0.5,0],"sill":[0.5,1]}},
+    "opening":{"plane":"wall","size":[5.4,5.4],"sockets":{"spring":[0.5,0],"sill":[0.5,1]}},
+    "door":{"plane":"wall","size":[0.6,2.2],"sockets":{"head":[0.5,0],"sill":[0.5,1]}},
+    "masonry":{"plane":"structure","size":[0.6,2.7],"sockets":{"head":[0.5,0],"foot":[0.5,1]}},
+    "slab":{"plane":"structure","size":[4,0.6],"sockets":{"left":[0,0],"right":[1,0],"top":"along walk","soffit":"underside"}},
+    "deck":{"plane":"structure","size":[4,0.39],"sockets":{"left":[0,1],"right":[1,1],"top":"along walk","soffit":"underside"}},
+    "bridge":{"plane":"structure","size":[4,0.34],"sockets":{"left":[0,0],"right":[1,0],"top":"along walk"}},
+    "knee":{"plane":"structure","size":[0.78,0.81],"sockets":{"cap":[0.5,0],"bolt":[0.5,0.55]}},
+    "chain":{"plane":"structure","size":[0.18,2.7],"sockets":{"eye":[0.5,0],"hook":[0.5,1]}},
+    "plate":{"plane":"structure","size":[0.55,0.2],"sockets":{"bolt":[0.5,0],"eye":[0.5,1]}},
+    "shoe":{"plane":"structure","size":[0.32,0.44],"sockets":{"eye":[0.5,0],"seat":[0.5,1]}},
+    "tread":{"plane":"structure","size":[0.46,0.21],"sockets":{"lip":[0,0],"toe":[1,1],"bed":[0.5,1]}},
+    "stringer":{"plane":"structure","size":[4,0.32],"sockets":{"lip":[0,0],"foot":[1,1],"saw":"beneath each tread"}},
+    "ladder":{"plane":"structure","size":[0.86,2.7],"sockets":{"hookL":[0,0],"hookR":[1,0],"footL":[0,1],"footR":[1,1]}},
+    "hatch":{"plane":"structure","size":[1.1,0.6],"sockets":{"rimL":[0,0],"rimR":[1,0],"railL":[0.10909,1],"railR":[0.89091,1]}},
+    "lamp":{"plane":"structure","size":[0.63,0.87],"sockets":{"hook":[0.5,0]}},
+    "sconce":{"plane":"wall","size":[0.73,0.94],"sockets":{"bolt":[0.18,0.23]}},
+    "banner":{"plane":"front","size":[1.5,2.11],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]}},
+    "wash":{"plane":"front","size":[2.6,1.2],"sockets":{"pinL":[0.04,0.06],"pinR":[0.96,0.06]}},
+    "standing":{"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.51,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.91],"cargo":[1.16,1.29],"table":[1.77,1.15],"pot":[0.8,0.85],"kettle":[0.6,0.43],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6]}}
+  },
+  "assembly": {
+    "source":"Clip spaces, lines and solids in the round 6 windows. Restore half the veteran width to blind-end floor and deck bearings. Continue solids into the cut margin. Merge shared solids. Never invent a solid. No pier without a corresponding solid.",
+    "tiling":"Tile masonry per clear storey, slabs at floor pitch and wall courses in staggered widths. Clip last tile to the exact remainder. Internal walks use line elevations, never storey pitch. Crop or repeat beam middles, rung bays and links between fixed ends.",
+    "bearings":"Slab ends bed in floor, ceiling or masonry. Subdivide walks at cuts, then vary spans up to maxSpan. Both deck ends sit on caps with knees bolted directly to uninterrupted rear stone. Share a cap at a seam. Hang both bridge ends from separate overhead eyes. No load on a window, a prop or a ladder.",
+    "span":[4.5,3.3,5.25,4.15],
+    "maxSpan":5.5,
+    "climb":"Split open decks at ladder heads. Hook each rail over the nearest lip. Through a slab use the measured gap with two side irons joining the ladder to the rim. Both feet land on the lower walk. Leave shafts empty.",
+    "stair":"Divide run by ceil(rise/maxRise). First riser at upper lip, last toe on lower walk. Seat every tread on one continuous raking stringer from lip to floor, clipped at floor.",
+    "maxRise":0.22,
+    "depth":"Far through wall reveals, then wall shadows and supports, walks and stair, then equipment and people. Keep every joint visible for checks. Body contacts use front edge, wall pins use solid backing.",
+    "lights":["cold high window left","warm hanging lamp at supper","warm door sconce low left"]
+  },
+  "windows": {
+    "ab1":{"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"openings":[["window",1.26,-10.1,3.15,4.31],["opening",16.86,-7.55,6.7,6.3]]},
+    "ab2":{"plan":"x1","area":"barracks","columns":2,"storeys":2,"width":2172,"height":724,"openings":[["window",1.12,-5.67,1.44,1.94],["opening",18.9,-5.72,2.72,2.08]]}
+  }
+}
