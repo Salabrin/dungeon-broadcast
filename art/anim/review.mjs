@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core';
 import {existsSync,writeFileSync,readFileSync} from 'node:fs';
 const url=p=>new URL(p,import.meta.url);
 const windows='C:/Program Files/Google/Chrome/Application/chrome.exe';
-const browser=await puppeteer.launch({args:['--disable-accelerated-2d-canvas'],executablePath:process.env.CHROME??(existsSync(windows)?windows:'/usr/bin/google-chrome')});
+const browser=await puppeteer.launch({protocolTimeout:480000,args:['--disable-accelerated-2d-canvas'],executablePath:process.env.CHROME??(existsSync(windows)?windows:'/usr/bin/google-chrome')});
 const issues=[];
 try {
  const page=await browser.newPage();
@@ -18,6 +18,7 @@ try {
    const el=document.createElement('canvas'),c=el.getContext('2d');
    const w=Math.round(size*width),h=Math.round(size*1.4);
    el.width=w*cols;el.height=h*Math.ceil(list.length/cols);
+   c.fillStyle=ink;c.fillRect(0,0,el.width,el.height);
    const frames=scene(options).frames;
    camera(frames);
    for(const [i,[name,f,coat=true,armed=false]] of list.entries()){
@@ -26,12 +27,84 @@ try {
      c.save();c.translate(i%cols*w,Math.floor(i/cols)*h);
      draw(c,w,h,size,pose,{...options,art,coat,armed,compare:false});
      c.fillStyle='#aed6cb';c.font='12px monospace';
-     c.fillText(name+' '+f+(coat?'':' off')+(armed?' armed':''),6,17);
+     if(size>12)c.fillText(name+' '+f+(coat?'':' off')+(armed?' armed':''),6,17);
      c.restore();
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('preview')){
+ if(process.argv.includes('live')){
+   const report=await page.evaluate(async()=>{
+     const runs=[];
+     for(const [art,coat] of [['parts',true],['parts',false],['pair',true]]){
+       document.querySelector('[data-art="'+art+'"]').click();
+       if(options.coat!==coat)$('coat').click();
+       choose('sequence',true,false);
+       $('play').click();
+       const started=performance.now(),seen=new Set(),clips=new Set();
+       while(playing){
+         await new Promise(requestAnimationFrame);
+         seen.add(+$('scrub').value);clips.add(visible().q.name);
+         if(performance.now()-started>48000)throw Error('timed out');
+       }
+       if(+$('scrub').value!==route.length-1||clips.size!==Object.keys(moves).length)throw Error('incomplete');
+       runs.push({art,coat,seen:seen.size,end:route.length-1,seconds:(performance.now()-started)/1000});
+     }
+     return runs;
+   });
+   console.log(report);
+ } else if(process.argv.includes('slide')){
+   console.log(JSON.stringify(await page.evaluate('('+readFileSync(url('slide.js'),'utf8').trim()+')()')));
+ } else if(process.argv.includes('controls')){
+   const counts=await page.evaluate(()=>{
+     const states=['mannequin','parts','frames','pair'];
+     const ids=['coat','twos','effects','bones','ghosts','flip','armed','compare'];
+     let pairs=0,changes=0;
+     const view=art=>document.querySelector('[data-art="'+art+'"]').click();
+     for(const name of ['sequence',...Object.keys(moves)])for(const live of [false,true]){
+       for(const art of states){
+         view(art);
+         const keys=art==='mannequin'?ids:ids.slice(0,-1);
+         for(const [i,a] of keys.entries())for(const b of keys.slice(0,i)){
+           playing=false;choose(name,true,false);seek(name==='sequence'?1619:current().keys[2]);
+           playing=live;
+           $(a).click();$(b).click();render();
+           $(b).click();$(a).click();
+           pairs++;
+         }
+         for(const id of keys){
+           playing=false;choose(name,true,false);playing=live;
+           $(id).click();view(states[(states.indexOf(art)+1)%4]);view(art);
+           if(id!=='compare')$(id).click();
+           changes++;
+         }
+       }
+     }
+     playing=false;
+     for(const pace of [2,3,4]){
+       $('paceRun').value=pace;$('paceRun').onchange({target:$('paceRun')});
+       choose('run',true,false);seek(11);
+     }
+     return {pairs,changes};
+   });
+   console.log(counts,'browser issues',issues.length);
+ } else if(process.argv.includes('sheets')){
+   const lists=await page.evaluate(()=>Object.fromEntries(Object.keys(moves).map(name=>[name,timing(name,3).keys])));
+   lists.walk=[0,12,24,32,34,36,48,60,72,78,82,86];
+   lists.pivot=[0,6,11,14,16,18,19,20,21,22,23,25,26,28,32,39];
+   lists.sequence=[0,128,220,250,452,596,698,808,971,1114,1328,1440,1609,1614,1619,1624,1629,1634,1644,1652,1669,1701,1750,1812];
+   lists.armed=[0,57,66,74,80,100,140,185];
+   for(const [n,keys] of Object.entries(lists)){
+     const armed=n==='armed',name=armed?'idle':n;
+     const rows=keys.map(f=>[name,f,true,armed]);
+     save('sheets/parts-'+n+'.png',await sheet(rows,4,210,'parts',['sequence','swing','draw','stow'].includes(n)?1.56:1.1));
+   }
+   save('sheets/under.png',await sheet(Object.entries(lists).flatMap(([n,keys])=>keys.slice(2,4).map(f=>[n==='armed'?'idle':n,f,false,n==='armed'])),4,180,'parts',1.56));
+   for(const mode of ['parts','frames']){
+     const tiny=Object.entries(mode==='parts'?lists:await page.evaluate(()=>exposures)).flatMap(([n,keys])=>keys.map(f=>[n==='armed'?'idle':n,f,true,n==='armed']));
+     save('sheets/small-'+mode+'.png',await sheet(tiny,6,60,mode,2.2));
+     save('sheets/map-'+mode+'.png',await sheet(tiny,8,12,mode,5));
+   }
+ } else if(process.argv.includes('preview')){
    await page.click('[data-art=pair]');
    await page.click('[data-move=swing]');
    await page.evaluate(()=>seek(52));
@@ -57,7 +130,8 @@ try {
        });
        return el.toDataURL();
      },{name,keys});
-     save('source/guide-'+n+'.png',data);
+     // Preserve the accepted pre-refinement guides in source/.
+     save('sheets/guide-'+n+'.png',data);
    }
  } else if(process.argv.includes('audit')){
    const {result,picture}=await page.evaluate('('+readFileSync(url('audit.js'),'utf8').trim()+')()');

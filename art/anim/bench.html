@@ -32,6 +32,13 @@ canvas {display:block; width:100%; height:100%}
 .views.compare {grid-template-columns:100%}
 .compare aside {grid-template-columns:1fr 1fr 1fr;grid-template-rows:144px}
 .compare .hero canvas {min-width:1080px}
+@media(min-width:851px) and (max-height:960px){
+  .views.compare aside{grid-template-rows:116px}
+  .views.compare .scale{inset:24px 0 0}
+  .compare .hero{height:468px}
+  main:has(.compare){display:flex;flex-direction:column}
+  main:has(.compare) .deck{order:-1;margin:0 0 10px}
+}
 .artrow,#looks {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .artrow {margin-bottom:12px;justify-content:space-between;gap:8px}
 #medium {color:#efb674}
@@ -478,8 +485,8 @@ function walk(t) {
     twist:beat(u,0,14,9,19,35,-3,50,-9,61,-13,84,9,96,14)};
   root.foot=near=>{
     const a=mod(u-(near?0:50),96), off=near?65:61, land=near?104:99;
-    const pitch=beat(a,0,16,8,0,off-19,0,off,-59,off+8,-67,82,-37,91,19,96,16);
-    const air=beat(a,off,0,off+10,50,82,36,91,16,96,0);
+    const pitch=beat(a,0,16,8,0,off-19,0,off,-59,off+6,-54,80,-16,86,-5,91,19,96,16);
+    const air=beat(a,off,0,off+6,29,80,18,86,10,91,12,96,0);
     const advance=beat(a,off,0,off+5,11,82,182,93,96*v-3,96,96*v);
     return sole(land+advance-v*a+root.x,air,pitch,Math.max(pitch,-1.5*air));
   };
@@ -571,7 +578,9 @@ const oneHand={
   },
   carry(q) {
     const push=q.drive||0, guard=q.guard||0;
-    return [3-20*push+21*guard,34-8*push+32*guard,0,51-13*push+33*guard];
+    // A small double test of the weight in his palm during the idle.
+    const roll=q.name==='idle'?beat(q.t,0,0,57,0,66,1,74,.36,80,.69,100,0):0;
+    return [3-20*push+21*guard-4*roll,34-8*push+32*guard+12*roll,-9*roll,51-13*push+33*guard+21*roll];
   },
   arm(q,pocket) {
     const carry=this.carry(q);
@@ -734,8 +743,19 @@ function reposition(a,b,i,n,kind) {
     q.ladder=true;
     // Stay on the exit rung. The six completed rungs do not rewind.
     q.lift=q.level;
-    const reach=on?ease(t/.66):ease((t-.32)/.68);
-    q.arms=a.arms.map((arm,j)=>lerp(arm,b.arms[j],reach));
+    if(on) {
+      q.arms=a.arms.map((arm,j)=>lerp(arm,b.arms[j],ease(t/.66)));
+    } else {
+      // The landing is above the lower shoe. Step across with the high shoe,
+      // then bring the other one up. Keep the rail's phase continuous.
+      q.level-=.62*rung*(1-u);
+      q.edge=4*rung-q.lift;
+      q.arms=a.arms.map((arm,j)=>{
+        const over=beat(t,0,0,.23,1,.32,1,1,0);
+        const raised=lerp(arm,j?[126,36,-26,338]:[32,99,10,338],over);
+        return lerp(raised,b.arms[j],ease((t-(j?.31:.12))/(j?.69:.77)));
+      });
+    }
   }
   if(walk || stop || run || release) {
     q.y-=(run?3:5)*sin(180*t)**2;
@@ -757,7 +777,7 @@ function reposition(a,b,i,n,kind) {
   q.feet=a.feet.map((v,j)=>{
     const w=b.feet[j];
     const x0=v.x+a.floor, x1=w.x+b.floor;
-    const z0=v.y+level(a), z1=w.y+level(b);
+    const z0=v.y+level(a)-(off?.62*rung:0), z1=w.y+level(b);
     const shift=Math.abs(x1-x0)>1e-6;
     let r=t;
     if(walk) r=clamp(t/.94);
@@ -765,7 +785,7 @@ function reposition(a,b,i,n,kind) {
     else if(run) r=clamp((t-.74)/.26);
     else if(climb) {
       const at=on?t:1-t;
-      const s=j?clamp((at-.32)/.32):clamp((at-.6)/.4);
+      const s=off?(j?clamp((at-.26)/.47):clamp((at-.55)/.45)):j?clamp((at-.32)/.32):clamp((at-.6)/.4);
       r=on?s:1-s;
     } else if(kind==='Catch' || react) {
       const first=a.firstStep??(a.feet[0].y>0?0:1);
@@ -773,7 +793,7 @@ function reposition(a,b,i,n,kind) {
     }
     const travel=ease(r);
     const free=shift||v.y>0||w.y>0||climb;
-    const lift=free?(climb?23:run?5:Math.min(a.name==='run'?21:36,Math.abs(x1-x0)*.28))*sin(180*r)**2:0;
+    const lift=free?(off?(j?30:22):climb?23:run?5:Math.min(a.name==='run'?21:36,Math.abs(x1-x0)*.28))*sin(180*r)**2:0;
     const y=mix(z0,z1,travel)+lift-q.level;
     let roll=mix(v.pitch,w.pitch,free?travel:u);
     if(kind==='Catch' && shift && a.delay) roll-=Math.min(51,Math.max(0,-v.x*.54))*sin(180*t)**2;
@@ -1439,8 +1459,9 @@ function project(pose) {
 function paintedViews({yaw,view}) {
   const chest=Math.atan2(view.span,view.panel)/rad;
   const bound=(v,min,max)=>Math.min(max,Math.max(min,v));
-  const torso=bound(Math.round((chest< -90?360+chest:chest)/45),0,4);
-  const head=bound(Math.round(yaw/45),Math.max(0,torso-1),Math.min(4,torso+1));
+  const head=bound(Math.round(yaw/45),0,4);
+  const torso=bound(Math.round((chest< -90?360+chest:chest)/45),
+    Math.max(0,head-1),Math.min(4,head+1));
   return {torso,head};
 }
 function parts(c,pose,guide,tiny,trace,neutral=false) {
@@ -1487,9 +1508,9 @@ function parts(c,pose,guide,tiny,trace,neutral=false) {
   function arm(s,i) {
     role=s;
     const shoulder=p[s+'Shoulder'], elbow=p[s+'Elbow'], wrist=p[s+'Wrist'], grip=p[s+'Grip'];
-    const held=(!i&&q.inHand)||q.ladder;
+    const held=(!i&&q.inHand)||(q.ladder&&(!q.join||grip[0]>91));
     const pocket=!neutral&&view.pockets[i]&&!held;
-    const key=held?'grip':pocket?'pocket':i&&q.counter>.4?'fist':'open';
+    const key=held?(q.ladder&&!q.edge?'fist':'grip'):pocket?'pocket':i&&q.counter>.4?'fist':'open';
     const dir=view.panel<0?-1:1;
     link(layer?'upper':'shirtUpper',shoulder,elbow,layer?51:42,21,20,.5,dir);
     const rot=angle(wrist,grip);
@@ -1525,6 +1546,7 @@ function parts(c,pose,guide,tiny,trace,neutral=false) {
     const root=add(p.hip,[-16*view.hip,0]);
     link('tail',root,layer.backHem,57+29*side,25,20,.44,view.hip<0?-1:1);
   }
+  if(q.inHand&&!neutral&&rear==='near')prop();
   if(Math.abs(view.span)<.48)arm(rear,index(rear));
   role='';
   const width=79+29*Math.abs(view.span);
@@ -1539,7 +1561,7 @@ function parts(c,pose,guide,tiny,trace,neutral=false) {
   stamp('lock',add(p.head,[-60*view.face.forward-hair.drag,15+hair.rise]),38,66,.55,.2,tilt,sign);
   stamp(['sideHead','quarterHead','frontHead'][face],p.head,[171,151,139][face],101,
     [.70,.595,.51][face],.51,tilt,sign);
-  if(q.inHand&&!neutral)prop();
+  if(q.inHand&&!neutral&&front==='near')prop();
   arm(front,index(front));
   if(guide)boneGuide(c,p);
 }
@@ -1651,8 +1673,9 @@ function renderView(c,w,h,size,raw,opts,old=false) {
     const r=k*(raw.q.railX??rig.rail), gap=k*pitch, half=Math.max(1.1,k*29);
     c.fillStyle='#46535b';
     const railWidth=Math.max(.6,7*k);
-    for(const x of [r-half,r+half]) c.fillRect(x-railWidth/2,-h,railWidth,2*h);
-    for(let y=-pose.lift*k-gap*Math.ceil((h-base)/gap);y<h;y+=gap) {
+    const edge=raw.q.edge??(raw.q.railX!=null&&raw.q.height!=null?10*rung-raw.q.height:Infinity);
+    for(const x of [r-half,r+half]) c.fillRect(x-railWidth/2,-h,railWidth,h+Math.min(h,edge*k));
+    for(let y=-pose.lift*k-gap*Math.ceil((h-base)/gap);y<Math.min(h,edge*k+1);y+=gap) {
       c.fillStyle='#697984';
       c.fillRect(r-half-railWidth,y-Math.max(1,9*k),half*2+2*railWidth,Math.max(1,9*k));
     }

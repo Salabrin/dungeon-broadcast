@@ -14,13 +14,20 @@
  }
  const ctx=canvas(720,540);
  ctx.setTransform(k,0,0,-k,250,450);
- const result={poses:0,joints:0,gaps:{},directions:0,height:{},hidden:0};
+ const result={poses:0,joints:0,gaps:{},directions:0,height:{},reversals:0,held:0};
  const measure=(pose,label,f)=>{
    const {p,view}=pose,marks={};
+   let head,torso;
    function trace(role,key,m,[x,y,w,h]){
      const raw=masks[key],inv=m.inverse();
+     const dir=m.a<0?-1:1;
+     if(key.endsWith('Head'))head=90-dir*({frontHead:0,quarterHead:45,sideHead:90}[key]);
+     if(key.startsWith(pose.layer?'coat':'vest'))torso=90-dir*(2-Number(key.at(-1)))*45;
+     const toeHalf=key==='boot'&&!!marks[role+'boot'];
      const contains=(a,b)=>{
-       const u=Math.floor((inv.a*a+inv.c*b+inv.e-x)*raw.w/w);
+       const local=inv.a*a+inv.c*b+inv.e;
+       if(key==='boot'&&(toeHalf?local< -3:local>4))return false;
+       const u=Math.floor((local-x)*raw.w/w);
        const v=Math.floor((inv.b*a+inv.d*b+inv.f-y)*raw.h/h);
        return u>=0&&v>=0&&u<raw.w&&v<raw.h&&raw.data[4*(v*raw.w+u)+3]>127;
      };
@@ -31,8 +38,9 @@
    }
    ctx.clearRect(-350,-120,1000,750);
    parts(ctx,pose,false,false,trace);
-   const {torso,head}=paintedViews(pose);
-   result.directions=Math.max(result.directions,Math.abs(torso-head)*45);
+   if(!Number.isFinite(head+torso))throw Error('missing heading');
+   if(pose.q.name==='pivot'&&!pose.q.join&&pose.q.t>=25&&head<180)result.reversals++;
+   result.directions=Math.max(result.directions,Math.abs(torso-head));
    function joint(point,a,b){
      result.joints++;
      const x=Math.round(250+point[0]*k),y=Math.round(450-point[1]*k);
@@ -52,6 +60,10 @@
      joint(p[s+'Shoulder'],'vest',s+'upper');
      joint(p[s+'Elbow'],s+'upper',s+'lower');
      joint(p[s+'Wrist'],s+'lower',s+'hand');
+   }
+   if(pose.q.inHand){
+     result.held++;
+     if(!marks.weaponclub)throw Error('missing prop');
    }
    joint(p.hip,'hips','vest');
    joint(p.shoulder,'vest','frontneck');
@@ -78,8 +90,9 @@
  const frames=scene(options).frames;
  for(const name of [...Object.keys(moves),'sequence']){
    const n=name==='sequence'?frames.length:timing(name,3).frames;
-   for(const coat of [true,false])for(let i=0;i<n;i++){
-     const pose=name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat);
+   const variants=['idle','walk','run','flinch','turn','pivot'].includes(name)?[false,true]:[false];
+   for(const armed of variants)for(const coat of [true,false])for(let i=0;i<n;i++){
+     const pose=name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,armed);
      if(name==='climb')pose.q.ladder=true;
      measure(project(pose),name,i);
    }
