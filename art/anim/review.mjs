@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core';
-import {existsSync,writeFileSync,readFileSync} from 'node:fs';
+import {existsSync,writeFileSync,readFileSync,mkdirSync} from 'node:fs';
 const url=p=>new URL(p,import.meta.url);
 const windows='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await puppeteer.launch({protocolTimeout:480000,args:['--disable-accelerated-2d-canvas'],executablePath:process.env.CHROME??(existsSync(windows)?windows:'/usr/bin/google-chrome')});
@@ -13,26 +13,73 @@ try {
  await page.setOfflineMode(true);
  await page.goto(url('bench.html').href);
  await page.evaluate(async()=>{playing=false; await loaded});
+ mkdirSync(url('sheets/fix1/'),{recursive:true});
  const save=(path,data)=>writeFileSync(url(path),Buffer.from(data.split(',')[1],'base64'));
  const sheet=async(list,cols,size=220,art='parts',width=1.08)=>page.evaluate(({list,cols,size,art,width})=>{
    const el=document.createElement('canvas'),c=el.getContext('2d');
    const w=Math.round(size*width),h=Math.round(size*1.4);
-   el.width=w*cols;el.height=h*Math.ceil(list.length/cols);
+   const label=size===60?22:0;
+   el.width=w*cols;el.height=(h+label)*Math.ceil(list.length/cols);
    c.fillStyle=ink;c.fillRect(0,0,el.width,el.height);
    const frames=scene(options).frames;
    camera(frames);
    for(const [i,[name,f,coat=true,armed=false]] of list.entries()){
      const pose=name==='sequence'?onPath(frames,f,coat):dressed(name,f,3,true,coat,armed);
      if(name==='climb')pose.q.ladder=true;
-     c.save();c.translate(i%cols*w,Math.floor(i/cols)*h);
+     c.save();c.translate(i%cols*w,Math.floor(i/cols)*(h+label)+label);
      draw(c,w,h,size,pose,{...options,art,coat,armed,compare:false});
      c.fillStyle='#aed6cb';c.font='12px monospace';
-     if(size>12)c.fillText(name+' '+f+(coat?'':' off')+(armed?' armed':''),6,17);
+     if(size>12)c.fillText(name+' '+f+(coat?'':' off')+(armed?' armed':''),6,17-label);
      c.restore();
    }
    return el.toDataURL();
  },{list,cols,size,art,width});
- if(process.argv.includes('live')){
+ if(process.argv.includes('fix1')){
+   const dir='sheets/fix1/';
+   const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
+   const rows=(name,keys,coat=true)=>keys.map(f=>[name,f,coat]);
+   const keys=await page.evaluate(()=>Object.fromEntries(Object.keys(moves).map(name=>[name,timing(name,3).keys])));
+   keys.walk=[0,12,24,32,34,36,48,60,72,80,82,84];
+   keys.pivot=[0,4,9,15,17,18,19,20,21,22,25,39];
+   for(const coat of [true,false]){
+     const saveSheet=async(label,list,cols,width,size=360)=>save(dir+label+(coat?'-on':'-off')+'.png',
+       await sheet(list,cols,size,'parts',width));
+     await saveSheet('stride',[['idle',0,coat],...rows('walk',[24,34,82],coat)],4,.92);
+     await saveSheet('swing',rows('swing',[38,52,74],coat),3,1.94);
+     await saveSheet('turns',[...rows('pivot',range(17,22),coat),...rows('turn',[45,60,80],coat)],3,.95);
+     await saveSheet('exit',rows('sequence',range(1616,1640),coat),5,1.12);
+     const all=Object.entries(keys).flatMap(([name,list])=>rows(name,list,coat));
+     all.push(...[0,57,66,74,80,100].map(f=>['idle',f,coat,true]));
+     for(const size of [60,12])await saveSheet('all-'+size,all,8,size===60?2.4:5,size);
+   }
+   {
+     save(dir+'eyes.png',await sheet([...rows('turn',[12,15,17,22]),...rows('pivot',[0,3,5,9])],4,360,'parts',.88));
+     const rest=['run','climb','draw','stow','flinch'].flatMap(n=>rows(n,keys[n]));
+     save(dir+'other.png',await sheet(rest,6,182,'parts',1.44));
+   }
+   await page.click('[data-art=parts]');
+   await page.click('[data-move=swing]');
+   await page.click('#compare');
+   await page.evaluate(()=>{playing=false;seek(52)});
+   await page.screenshot({path:dir+'compare.png',fullPage:true});
+   // Repeat the ART.A1 map-scale idle silhouette test for the painted body.
+   const tiny=await page.evaluate(()=>[true,false].map(coat=>{
+     function mask(f){
+       const canvas=document.createElement('canvas');
+       canvas.width=48;canvas.height=32;
+       const c=canvas.getContext('2d',{willReadFrequently:true});
+       c.translate(24,22);c.scale(12/H,-12/H);
+       parts(c,project(dressed('idle',f,2,true,coat)),false,true);
+       return Array.from(c.getImageData(0,0,48,32).data).filter((_,i)=>i%4===3).map(a=>a>=128);
+     }
+     const a=mask(0),b=mask(110);
+     const union=a.filter((v,i)=>v||b[i]).length,changed=a.filter((v,i)=>v!==b[i]).length;
+     return {coat,union,changed,percent:100*changed/union};
+   }));
+   console.log('Parts Idle 12px F0 vs F110',tiny);
+   if(tiny.some(t=>!(t.percent>=10)))process.exitCode=1;
+   console.log('Saved FIX-1 contacts, browser issues',issues.length);
+ } else if(process.argv.includes('live')){
    const report=await page.evaluate(async()=>{
      const runs=[];
      for(const [art,coat] of [['parts',true],['parts',false],['pair',true]]){
@@ -63,7 +110,7 @@ try {
      for(const name of ['sequence',...Object.keys(moves)])for(const live of [false,true]){
        for(const art of states){
          view(art);
-         const keys=art==='mannequin'?ids:ids.slice(0,-1);
+         const keys=['mannequin','parts'].includes(art)?ids:ids.slice(0,-1);
          for(const [i,a] of keys.entries())for(const b of keys.slice(0,i)){
            playing=false;choose(name,true,false);seek(name==='sequence'?1619:current().keys[2]);
            playing=live;
@@ -84,7 +131,18 @@ try {
        $('paceRun').value=pace;$('paceRun').onchange({target:$('paceRun')});
        choose('run',true,false);seek(11);
      }
-     return {pairs,changes};
+     let seed=20261229;
+     const random=n=>Math.floor(((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)*n);
+     const buttons=[...document.querySelectorAll('button')].filter(b=>b.id!=='play');
+     for(let i=0;i<220;i++){
+       playing=true;
+       const enabled=buttons.filter(b=>!b.hidden&&!b.disabled);
+       enabled[random(enabled.length)].click();
+       if(i%10===0)window.dispatchEvent(new KeyboardEvent('keydown',{key:i%20?'ArrowLeft':'ArrowRight'}));
+       render();
+     }
+     playing=false;
+     return {pairs,changes,presses:220,arrows:22};
    });
    console.log(counts,'browser issues',issues.length);
  } else if(process.argv.includes('sheets')){
@@ -135,8 +193,11 @@ try {
    }
  } else if(process.argv.includes('audit')){
    const {result,picture}=await page.evaluate('('+readFileSync(url('audit.js'),'utf8').trim()+')()');
-   save('sheets/reassembly.png',picture);
+   save('sheets/fix1/reassembly.png',picture);
    console.log(JSON.stringify(result));
+   if(Object.keys(result.gaps).length||result.mesh.errors||result.mesh.coats*2!==result.poses||
+      result.ladder.misses||!result.ladder.holds||result.directions>60||result.reversals||
+      result.neutral.difference/result.neutral.union>.12)process.exitCode=1;
  } else if(process.argv.includes('quick')){
    save('quick.png',await sheet([['idle',0],['idle',0,false],['walk',16],['pivot',19],['run',7],['turn',44],['swing',52],['climb',31]],4,290,'parts',1.35));
  } else {

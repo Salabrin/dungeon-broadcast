@@ -3,6 +3,11 @@
 // register the alpha bounds. The HTML includes its own compressed atlas.
 const sharp=require('sharp'), fs=require('node:fs');
 const sheets={
+ 'f1-coats':[['mantle0 mantle1 mantle2']],
+ 'f1-profile':[['mantle0']],
+ 'f1-bibs':[['bib0 bib1 bib2']],
+ 'f1-breeches':[['plainThigh singleShin laceBoot squareBoot'],null,[0,518,990,1670,2172]],
+ 'f1-grasps':[['across rungHand along tucked']],
  heads:[['sideHead quarterHead frontHead','sideNeck frontNeck lock'],.52,[0,545,1035,1536]],
  arms:[['upper lower shirtUpper shirtLower','open fist grip pocket'],.5],
  legs:[['hips thigh shin','boot frontBoot club'],.5],

@@ -14,7 +14,29 @@
  }
  const ctx=canvas(720,540);
  ctx.setTransform(k,0,0,-k,250,450);
- const result={poses:0,joints:0,gaps:{},directions:0,height:{},reversals:0,held:0};
+ const result={poses:0,joints:0,gaps:{},directions:0,height:{},reversals:0,held:0,
+   mesh:{coats:0,edges:0,shared:0,rows:0,texels:0,errors:0},paired:{},
+   ladder:{holds:0,misses:0,exit:[]}};
+ // Render the two bodies with identical camera, scale, coat and alpha threshold.
+ // Exclude only the slung prop and harness from both silhouettes.
+ function span(pose,render){
+   const c=canvas(520,540);
+   c.setTransform(k,0,0,-k,250,450);
+   const {stroke,drawImage}=c;
+   c.stroke=function(...args){
+     if(!['#f0f1f2','#747a80','#69727b'].includes(c.strokeStyle))stroke.apply(c,args);
+   };
+   c.drawImage=function(tile,...args){
+     if(![tiles.club,tiles.loop,tiles.strap].includes(tile))drawImage.call(c,tile,...args);
+   };
+   render(c,pose,false,false);
+   const data=c.getImageData(0,0,520,540).data;
+   let a=3,b=data.length-1;
+   while(a<data.length&&data[a]<128)a+=4;
+   while(b>=0&&data[b]<128)b-=4;
+   if(a>b||a<2080||b>=data.length-2080)throw Error('empty or clipped height');
+   return Math.floor(b/2080)-Math.floor(a/2080)+1;
+ }
  const measure=(pose,label,f)=>{
    const {p,view}=pose,marks={};
    let head,torso;
@@ -22,7 +44,9 @@
      const raw=masks[key],inv=m.inverse();
      const dir=m.a<0?-1:1;
      if(key.endsWith('Head'))head=90-dir*({frontHead:0,quarterHead:45,sideHead:90}[key]);
-     if(key.startsWith(pose.layer?'coat':'vest'))torso=90-dir*(2-Number(key.at(-1)))*45;
+     key=({plainThigh:'thigh',singleShin:'shin',laceBoot:'boot',squareBoot:'frontBoot',
+       along:'grip',across:'grip',rungHand:'grip',tucked:'pocket'})[key]??key.replace(/^bib/,'vest');
+     if(!pose.layer&&key.startsWith('vest'))torso=90-dir*(2-Number(key.at(-1)))*45;
      const toeHalf=key==='boot'&&!!marks[role+'boot'];
      const contains=(a,b)=>{
        const local=inv.a*a+inv.c*b+inv.e;
@@ -36,6 +60,32 @@
        .replace(/^vest\d$/,'vest');
      (marks[id]??=[]).push(contains);
    }
+   trace.mesh=(key,{rows,mirror,width,height},cloth,m)=>{
+     torso=90-mirror*(2-Number(key.at(-1)))*45;
+     const {source,w,h,el,pixels}=cloth,stats=result.mesh;
+     stats.coats++;
+     // All 33 cross edges and 32 left/right pairs. Traverse the entire
+     // strip between adjacent edges, including transparent painted margins.
+     if(rows.length!==33||!(height>0&&width>0&&Math.abs(m.a*m.d-m.b*m.c)>0))stats.errors++;
+     let next=0;
+     for(const [i,a] of rows.entries()){
+       stats.edges++;
+       if(i&&i<32)stats.shared++;
+       if(!Number.isFinite(a.x+a.y)||Math.abs(a.y+32-a.v*height)>.0001)stats.errors++;
+       if(i===32)break;
+       const b=rows[i+1];
+       stats.edges+=2;
+       if(!(b.y>a.y)||Math.round(a.v*h)!==next)stats.errors++;
+       for(let y=Math.round(a.v*h);y<Math.round(b.v*h);y++){
+         const v=((y+.5)/h-a.v)/(b.v-a.v);
+         const x=Math.round(w*(1.5+((1-v)*a.x+v*b.x)/width));
+         if(x<0||x+w>el.width||y!==next++)stats.errors++;
+         for(let u=0;u<w;u++)if(pixels[y*el.width+x+u]!==source[y*w+u])stats.errors++;
+         stats.rows++;stats.texels+=w;
+       }
+     }
+     if(next!==h)stats.errors++;
+   };
    ctx.clearRect(-350,-120,1000,750);
    parts(ctx,pose,false,false,trace);
    if(!Number.isFinite(head+torso))throw Error('missing heading');
@@ -64,6 +114,33 @@
    if(pose.q.inHand){
      result.held++;
      if(!marks.weaponclub)throw Error('missing prop');
+     joint(p.nearGrip,'nearhand','weaponclub');
+   }
+   if(pose.q.ladder){
+     const rail=pose.q.railX??rig.rail;
+     const contact=s=>{
+       // Test the actual hand mask against the rung and both uprights
+       // separately. During the exit the actor intentionally lets go.
+       const [x,y]=p[s+'Grip'];
+       const level=Math.round((y+pose.lift)/rung)*rung-pose.lift;
+       const top=pose.q.edge??Infinity;
+       const hit=(a,b)=>marks[s+'hand'].some(fn=>fn(250+k*a,450-k*b));
+       if(level<=top+.001)for(let u=-34;u<=34;u++)for(let v=0;v<=9;v++){
+         if(hit(rail+u,level-v))return 'r';
+       }
+       for(const sign of [-1,1])for(let v=-40;v<=40;v++)for(let d=-2;d<=2;d++)
+         if(y+v<=top&&hit(rail+sign*29+d,y+v))return '|';
+       return '-';
+     };
+     if(label==='climb')for(const s of sides){
+       const [x,y]=p[s+'Grip'];
+       if(Math.abs(x-rail)<.01&&Math.abs((y+pose.lift)/rung-Math.round((y+pose.lift)/rung))<.001){
+         result.ladder.holds++;
+         if(contact(s)!=='r')result.ladder.misses++;
+       }
+     }
+     if(label==='sequence'&&pose.layer&&f>=1616&&f<=1640)
+       result.ladder.exit.push([f,...sides.map(contact)]);
    }
    joint(p.hip,'hips','vest');
    joint(p.shoulder,'vest','frontneck');
@@ -94,7 +171,19 @@
    for(const armed of variants)for(const coat of [true,false])for(let i=0;i<n;i++){
      const pose=name==='sequence'?onPath(frames,i,coat):dressed(name,i,3,true,coat,armed);
      if(name==='climb')pose.q.ladder=true;
-     measure(project(pose),name,i);
+     const projected=project(pose);
+     measure(projected,name,i);
+     if(!coat&&!armed&&['walk','flinch'].includes(name)){
+       for(const draw of [figure,parts]){
+         const value=span(projected,draw);
+         const s=result.paired[name+' '+draw.name]??={frames:0,min:999,max:0,short:0,tall:0};
+         s.frames++;
+         if(value<s.min){s.min=value;s.low=i}
+         if(value>s.max){s.max=value;s.high=i}
+         if(value<342)s.short++;
+         if(value>378)s.tall++;
+       }
+     }
    }
  }
  // Neutral is a registration fixture only. Drop both hands clear of the
