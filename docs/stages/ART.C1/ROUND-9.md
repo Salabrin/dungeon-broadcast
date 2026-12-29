@@ -32,6 +32,13 @@ Read [ROOM-RULES.md](ROOM-RULES.md). Apply every rule to every picture and repor
 - **Part types with sizes in steps** (the game's unit) and **named joints**: for example a pier has a foot (stands on floor) and a cap (carries a beam end); a landing section has two ends (each rests on a cap or a wall bracket) or hanger points (each takes a chain from a ceiling plate); a stair run has a top lip (flush with the upper floor) and a foot (on the lower floor) and is solid or carried by stringers along its whole length; a ladder has hooks (over a landing edge) and feet; a wall bracket needs wall directly behind it.
 - **Assembly rules** that turn a plan from the game into a list of parts: where piers go, when a landing hangs, how a stair meets a floor.
 
+**Sizes come from the game** (`src/sim/provingFloor.ts` on main: `level=2.7, wall=.6`; reported by the space thread, the two constants checked by the planner). All in steps:
+
+- A storey is 2.7 clear; walls and floors are 0.6 thick, so floors repeat every 3.3. Platforms inside a tall room sit at multiples of 2.7. A doorway is 2.2 high through a 0.6 wall. The veteran is 0.85 by 1.95.
+- Rooms today run from barracks cells 11 by 2.7 to the clan hall 70 by 10.8 and the boss chamber 90 by 19.5, and a generator of areas comes later. So **parts tile to any width and to heights in whole storeys**; no part is made for one room.
+- **Never draw something that reads as walkable or solid where the game has none**: no ledge, wall, pillar or stair without a line in the plan. In the game, walls, floors and shut doors also stop sight.
+- **Every walkable line in the plan has a part that visibly carries it.**
+
 ### Step 2: the kit sheets
 
 Generate the kit as **sheets, several parts in one picture**, in the manner of `round6/source/w1.png` and `w2-v3.png`, with `round4/source/m3-v3.png` as the style reference: one sheet of structure parts, one of wall parts (plain wall, window, door, vista opening), and one of fittings (brackets, hangers, caps, lamps). Flat even light on the sheets; the script lights the room. Reuse the round 8 furnishings and the prop sheets for the front plane. Six generations at most for the whole kit. Cut the parts by script.
