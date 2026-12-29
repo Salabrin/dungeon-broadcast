@@ -139,7 +139,7 @@ export async function inspectSenses({open,folder,summary}) {
   await full.hover(blocked);
   await full.waitForSelector('.thing-name:not([hidden])');
   await shot(full,'11a-equipment-card');
-  await full.click(blocked);
+  await full.click(blocked);await turn(full);
   assert.match(await full.$eval('.thing-name',el=>el.textContent),/no room/i);
   assert.deepEqual(await full.evaluate(()=>window.__game.state()),before);
   await shot(full,'11-no-room');

@@ -56,6 +56,7 @@ await capture('ui3-mara',20,{v:19},async({open,folder,summary,clock})=>{
       await p.screenshot({path:folder+'/'+width+'-'+name+'.png'});
     };
     await wait(1200);await shot('01-closed',false);
+    if(process.env.VITE_WORKBENCH==='0') assert.equal(await p.$('#dev,#workbench,#dev-gifts'),null);
     await press('#portrait-pack');await shot('02-opening');await wait(1300);
     assert.equal(await p.$('#sheet,#sheet-window,#inventory:modal'),null);
     assert.equal(await p.$eval('#side',e=>e.checkVisibility({visibilityProperty:true})),false);
