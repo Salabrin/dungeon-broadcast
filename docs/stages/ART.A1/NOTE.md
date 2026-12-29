@@ -69,4 +69,35 @@ Everything lives under `art/anim/`. No generated pictures in this stage: code on
 
 ## Results
 
-**Verdict**: not played yet
+**Built and checked at `3e30798`. Director review pending.** My strongest reads are the walk and swing. I would judge the ladder handoffs and the head turn before using this rig for painted parts.
+
+Open [bench.html](../../../art/anim/bench.html) directly from disk at 100% zoom. It starts on Walk at 1×. Space pauses, arrows step, amber diamonds jump to keys. Bones shows both chains on the large figure. Key ghosts shows the surrounding poses at 360 and 60. Mirror reverses travel. Watch the three 12 px travellers together, then compare Swing 33–51 and Climb 14–19 with and without bones.
+
+### What I saw
+
+Offline headless Chrome 159 played all seven at 1×, at 360, 60 and 12 px together. I inspected sequences captured from that playback and the stepped sheets linked below. Each sheet runs left to right from frame 0, with a reduced copy of the large view above the two small views. The final capture observed 596 distinct frames in playback and stepped all 596 through the controls. No missing figures, browser errors, console warnings or network requests. The script also checked wrap in both directions, a key jump and the three switches. This is a bench review only.
+
+| Move and sheet | Frames | My read |
+| --- | ---: | --- |
+| [Idle](../../../art/anim/sheets/idle.png) | 144 | Tired, with a visible inhale at 35 and sag at 96. Almost still at 12 px, especially 122–143. |
+| [Walk](../../../art/anim/sheets/walk.png) | 80 | The heel roll and opposed arms sell the weight at 0–9 and 40–49. The far shin disappears briefly at 20–23. |
+| [Run](../../../art/anim/sheets/run.png) | 48 | Lean, raised heel and bent arms make it distinct. The drop into landing at 22–24 and 46–0 feels abrupt. Flight is hard to see at 12 px. |
+| [Climb](../../../art/anim/sheets/climb.png) | 60 | The pulls read at 360. At 14–19 and 44–49 the hands overlap in profile and the level feet look mechanical, especially at 12 px. |
+| [Swing](../../../art/anim/sheets/swing.png) | 90 | The load at 27–33, drive at 40–45 and low finish at 51 read well. The back leg blends into the coat at 47–53. No target or hit reaction. |
+| [Flinch](../../../art/anim/sheets/flinch.png) | 66 | Fast collapse at 4–9 and slower recovery at 26–57 work. The far guard crowds the nose at 9–17. |
+| [Head turn](../../../art/anim/sheets/turn.png) | 108 | The backward look at 42–60 reads. The nose pops at the shape changes on 20, 30, 68 and 80. The direction is weak at 12 px. |
+
+### Measurements
+
+`node art/anim/measure.mjs` checks the page's own solver at quarter-frame intervals (240 samples/s). `--ranges` prints every joint. `node art/anim/sheets.mjs` repeats playback and writes the strips with Chrome and the existing Puppeteer dependency. The capture keeps Canvas 2D on software so repeated readback uses the same rasterizer. `npm run docs:check` passed.
+
+- All seven closed at 0 steps of endpoint error and 0 bone-length error to six decimals. Frame N meets 0. Playback uses 0 through N−1. The largest point displacement on a displayed wrap was 0.042792 steps (run), within that move's ordinary frame-to-frame travel.
+- 0 violations in 50,064 joint-limit checks. Elbows flexed 10.0–118.1°, knees 3.8–138.9°. The signed bends measured from the actual endpoints agreed with the solver. No foot penetrated the floor.
+- Maximum drift of any planted heel, ball or toe in floor coordinates was 0.000000% of height, including across the seam. Walk had 48 contact frames per foot and 0/80 airborne. Run had 19 per foot and 10/48 airborne (19–23, 43–47), with 0.062720 steps peak clearance of the lower foot.
+- Climb held at least two contacts at every sample, always including a hand and the opposite foot. Each hand held 34/60 frames and each foot 37/60. Each cycle gains two 0.45-step rungs. Three cycles cover 2.7 steps in three seconds.
+
+### Builder choices and limits
+
+I estimated joint centres under the coat from [p1](../../../art/concept/round5/source/p1.png), recorded them in the embedded rig and scaled the stooped idle to 1.95 steps. The 0.85-step body width describes the game's box. Limbs and the stick can reach beyond it. I used eased cubic pose tracks, two-link solves for legs and climbing arms, three delayed coat segments and a profile / three-quarter / reverse head. The run uses 2 steps/s against the game's walk of 1. All sizes share 60 Hz timing, with slightly thicker limbs at 12 px.
+
+The browser review caught a cropped climbing foot, a hand and stick crossing the face, and a recovery arc grazing the front knee. I reframed the climb, redid the reach and windup and lifted the recovery. These checks cover projected joints and contacts only. No physical cloth or collision simulation, painted parts, generated art, game integration, extra dependencies, publication or pull request. ART.A2 remains held.
