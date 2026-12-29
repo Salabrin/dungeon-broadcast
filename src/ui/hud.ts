@@ -69,7 +69,7 @@ export function createHud(host:{state():GameState}) {
     if(key!==statsKey){
       statsKey=key;
       $('stats').innerHTML=stats.map(([label,value,hint])=>
-        `<div><dt><button aria-description="${hint}">${label}</button></dt><dd>${value}</dd></div>`).join('');
+        `<tr><th scope="row">${label}</th><td class="value">${value}</td><td class="meaning">${hint}</td></tr>`).join('');
     }
     const tools=toolsInPack(s), next=tools.map(t=>[t.id,t.def,t.usesLeft].join(':')).join('|');
     if(next!==toolKey){
