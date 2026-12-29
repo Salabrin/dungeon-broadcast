@@ -10,6 +10,17 @@ As reported by the art conversation (not his words): the motion is built at `sta
 
 For the game later: combat needs an armed state, with draw and stow at its start and end; each weapon kind gets its own moves.
 
+## Art, round 10: his words
+
+2026-12-29, 1:07 PM (art conversation). He loved the kit ("six sheets of parts"), the clan hall and the barracks built from it, and the hall after one light repaint.
+
+- The joins: "Yes, the construction reads as built". The look: "Built right but too plain and flat; bring back architecture, depth and variety". The repaint: "I see no real difference". Next: "One more room round: keep the joints, make it richer".
+- "The front layer feels detached from the back layer in selection of materials. The joint system works well and this definetly feels more well constructed but the front layer and the back layer feel like 2 different worlds. Maybe this can be addressed with lighting later? Other thoughts on why this is?"
+- "I want more thoughtfulness on how we place some things, for instance in AB1, below the top ladder, the ladder isn't centered and the bracing joints below the platform are too big relative to the platform and almost touch eachother - we need some rules on alignemnts and such here"
+- "Some props don't make sense. The arch is basically treated like a big window, but that's not a thing. It either goes all the way down and is access to another room in the background or it's smaller and is a window, what we have here is an in-between thing that doesn't exist. Also, look at the table and bench - the table isn't sitting on the floor, and they're stacked in an odd way. Need more attention to detail here."
+
+As reported by the art conversation (not his words): these became room rules 12 to 14 in `docs/stages/ART.C1/ROOM-RULES.md` on `claude/project-thread-yin6js`; rule 13 writes placement as data in the kit (stacked ladders share a centre line, supports sized to their span, typed openings), meant to be the rules a generator of areas follows when it places kit parts.
+
 ## P1.19: rules and numbers chosen by agents (stand as built)
 
 - 2026-12-28, [P1.19 builder choices](stages/P1.19/NOTE.md#results): 0.1 s ticks, one speed on all ways, shortest clear route at the press, stop at contact and press again. Patrols wait one second and reverse in file. Leave the low tunnels and high gallery clear through the blocks. The proving button opens a temporary run with its own controls, seed 13 and no saves. Sizes, placements, timing and controls are in the note.
