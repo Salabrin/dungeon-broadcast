@@ -236,7 +236,7 @@ export const provingText={
 };
 export const shellText = {
   hero:ui.hero, stop:'Stop', tired:'Tired', aiming:'Aiming · Press a wall or floor. Esc cancels.',
-  menu:'Menu', sheet:'Sheet', history:'History', saving:'Progress is kept in this browser only.',
+  menu:'Menu', history:'History', saving:'Progress is kept in this browser only.',
   time:'Time on this floor', close:'Close', resume:'Resume', testing:'TESTING', mark:'` Test',
   toggle:'Testing strip (backquote)', dismiss:'Dismiss', show:'Show me', gift:'A gift arrived from the audience.',
   sight:'Sight', armour:'Armour', scout:'Scouting skill',
@@ -262,7 +262,7 @@ export const living = {
 
 export const packText = {
   upgrade:'Higher main stat than equipped',
-  extraCells:'Additional cells',tap:'Tap / click',open:'Pack', title:'Mara’s pack', close:'Close', worn:'Equipment', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
+  extraCells:'Additional cells',tap:'Tap / click',open:'Pack', worn:'Worn', numbers:'Numbers', storage:'Pack', floor:'On the floor', empty:'Nothing left here',
   belt:'Belt pockets', locked:'Side pouch', needsBelt:'Needs a belt', bothHands:'Both hands full',
   free:(n:number)=>n+' free cells', compare:'If Mara wears it', unchanged:'Her stats stay the same.',
   off:'Comes off', one:'One-handed', two:'Two-handed', stack:'Stack', uses:'Uses left', health:'Health restored',
@@ -271,6 +271,9 @@ export const packText = {
     legs:'Trousers',feet:'Boots',belt:'Belt',draught:'Draught',tool:'Tool',pouch:'Pack expansion'},
   controls:{drag:'move',turn:'turn held item',wear:'wear',takeOff:'take off',drink:'drink', pocket:'to belt',pickUp:'pick up'},
   floorHint:'Drop here to leave an item in this room.', controlsHelp:'Drag to move · Right-click to wear · R to turn while held',
+  select:'Press a thing to read it and choose what to do.', touchHelp:'Drag to move · Drag over a tab to switch',
+  actions:{wear:'Wear',hold:'Hold',pocket:'Put in a pocket',drink:'Drink',leave:'Leave here',turn:'Turn',takeOff:'Take off',pickUp:'Pick up'},
+  place:{pack:'In the pack',body:'Worn',floor:'On the floor',pocket:'In a pocket'},
   merged:'Combined twins.', mergedBonus:(n:number)=>'Merge bonus +'+n,
 };
 

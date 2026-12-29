@@ -36,7 +36,8 @@ export async function inspectSlots({open,folder,summary}) {
   // Drop on the old rectangle, outside the occupied cells of the socket.
   const box=await (await page.$('[data-slot=weapon]')).boundingBox();
   await page.mouse.move(box.x+3,box.y+3,{steps:8});
-  assert.ok(await heldCell()>=44);
+  assert.ok(box.width>=44 && box.height>=44,'the whole hand remains a drop target');
+  assert.equal(await heldCell(),await page.$eval('#bodyFigure',e=>parseFloat(getComputedStyle(e).getPropertyValue('--cell'))));
   const positions=sel=>page.$$eval(sel,els=>els.map(e=>{
     const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);
   }));
@@ -55,11 +56,12 @@ export async function inspectSlots({open,folder,summary}) {
   await page.mouse.up();
   assert.deepEqual(await positions('[data-slot=weapon] .socket i'),longPreview);
   await page.setViewport({width:420,height:800});
-  await page.mouse.move(1,1);
+  await page.click('[data-tab=worn]');await page.mouse.move(1,1);
   assert.ok(await page.$eval('[data-slot=ring1] .socket i',e=>e.getBoundingClientRect().width>=44));
+  await page.waitForFunction(()=>window.__game.heroPoint().y<document.querySelector('#inventory').getBoundingClientRect().top);
   await page.screenshot({path:folder+'/show-slots-phone.png'});
   await page.close();
-  // Drag from the phone pack to the head socket across the scrolling panel.
+  // Drag from the phone pack to the head socket across tabs.
   const phone=await open(s);
   await phone.setViewport({width:390,height:800,hasTouch:true,isMobile:true});
   await phone.tap('#openPack');
@@ -67,8 +69,9 @@ export async function inspectSlots({open,folder,summary}) {
   await phone.$eval(piece,e=>e.scrollIntoView({block:'center'}));
   const source=await (await phone.$(piece)).boundingBox();
   const finger=await phone.touchscreen.touchStart(source.x+source.width/2,source.y+source.height/2);
-  const panel=await (await phone.$('.pack-scroll')).boundingBox();
-  await finger.move(panel.x+panel.width/2,panel.y+8);
+  const tab=await (await phone.$('[data-tab=worn]')).boundingBox();
+  await finger.move(tab.x+tab.width/2,tab.y+tab.height/2);
+  await phone.waitForSelector('[data-slot=head]',{visible:true});
   await phone.waitForFunction(()=>document.querySelector('.pack-scroll').scrollTop===0);
   const headBox=await (await phone.$('[data-slot=head]')).boundingBox();
   await finger.move(headBox.x+headBox.width/2,headBox.y+headBox.height/2);
@@ -76,5 +79,5 @@ export async function inspectSlots({open,folder,summary}) {
   await finger.end();
   await phone.waitForFunction(id=>window.__game.state().hero.items.find(i=>i.id===id).place.slot==='head',{},ordinary.id);
   await phone.close();
-  summary.slots={labelledUpgrade:true,emptyHover:true,outerDrop:true,phoneScrollEquip:true};
+  summary.slots={labelledUpgrade:true,emptyHover:true,outerDrop:true,phoneTabEquip:true};
 }

@@ -93,12 +93,12 @@ await capture('ui1-frame',20,{v:18,state:createGame(1)},async({open,folder,summa
     await key('-');assert.ok(await p.$('[data-speed="1"][aria-pressed=true]'));
     await key('Space');await press('#mark');assert.equal(await bottom(),base);
     await press('#portrait-pack');assert.ok(await p.$('#inventory[open]'));await key('Escape');
-    await press('#sheet');
+    await press('#openPack');if(phone)await press('[data-tab=numbers]');
     assert.deepEqual(await p.$$eval('#stats dt',es=>es.map(e=>e.textContent.trim())),
       ['Attack','Armour','Sight','Scouting skill','Searching skill','Intuition']);
     assert.deepEqual(await p.$$eval('#stats dd',es=>es.map(e=>parseInt(e.textContent))),
       [heroAtk(s),heroDef(s),perception(s),s.hero.scoutSkill,s.hero.searchSkill,s.hero.intuition]);
-    await shot('sheet');await press('#sheet-window button');
+    await shot('numbers');await press('#closePack');await wait(1200);
     await press('#pickaxe');assert.ok(await p.$('#pickaxe[aria-pressed=true]'));
     assert.match(await text('#aiming'),/Aiming/);assert.ok(await p.$('#aiming:not([hidden])'));
     await shot('aim');await key('Escape');

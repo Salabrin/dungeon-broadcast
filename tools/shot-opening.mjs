@@ -176,6 +176,10 @@ await capture('ui2-opening',20,{v:19,roomFix:2,state:old},async({open,folder,sum
         const b=tile.closest('.shape').getBoundingClientRect(), card=document.querySelector('#itemCard').getBoundingClientRect();
         return b.top>=0 && b.bottom<=innerHeight && (b.right<=card.left || b.left>=card.right || b.bottom<=card.top || b.top>=card.bottom);
       }),tag+' pack tooltip clears the gift');
+      if(full) assert.ok(await p.$eval('#alerts .alert span',e=>{
+        const b=e.getBoundingClientRect();
+        return b.width>150 && b.height<60 && b.right<=document.querySelector('#inventory').getBoundingClientRect().left;
+      }),'the overflow notice is readable beside the window');
       await shot(p,tag+'-pack');
     } else await click('.gift-continue');
     assert.equal(await p.$(root),null);

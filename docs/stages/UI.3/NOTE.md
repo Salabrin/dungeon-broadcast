@@ -65,4 +65,13 @@ A refusal shows its reason beside the buttons, as the pack's message line does t
 
 ## Results
 
+Game `833e304` · Build stamp `833e304 (2026-12-29 09:21 UTC)`
+
+- **Checks.** Both builds and the docs check passed. 588/588 tests passed in 42 files with two workers after one workbench timeout on the first parallel run. Against fetched main `eff5aa7`, `src/sim` has no diff and both reports matched byte for byte. Bot 30 finished 158/180 runs (Rush 8/30, each other player 30/30). Floors covered 200 seeds with 18 rebuilds and no emergency floors.
+- **Browser.** All 13 suites passed across runs. On `833e304` the 55-order replay and gift overflow checks passed. Mara’s window passed with and without the workbench. At both sizes time ran at 1.00× with zero console errors. Real presses wore, removed, dropped and recovered gear and showed a refusal. Dragging, right-click, R, double-click and map input worked.
+- **Pictures.** Reviewed 24 PNGs at 1440×900 and 390×844 in `artifacts/shots/ui3-mara-2026-12-29T09-25-07-417Z`. The window cleared Mara and both chips. The surge and overflow checks caught layout problems that were fixed and rechecked.
+- **Moved assertions.** `ui1-frame` checks all six labels and values in Mara’s window (Numbers on phone) and closes with ×. `p08-pack-and-opening` and `p11-gifts` press for comparisons and gift cards. `p08-slots` checks 44 px on the whole hand target, matches preview cells to the compact socket grid, retains exact snap checks, measures phone rings under Worn and drags via Worn to the head. `p08-sight` projects the same room point again after close. `p08-walls` waits for the breach control after mobile reload and `p08-senses` waits for the refusal to paint. Added surge clearance in `p08-actions` and overflow notice bounds in `ui2-opening`.
+- **Choices.** The panel is 560 px wide and the phone sheet uses 67.5% of viewport height. Dragging over a tab switches it. Opening and closing restore follow immediately. The live bars, action and Stop move with the window.
+- **Known limits.** Floor loot can overlap part of Mara’s sprite. Manual panning can take her out of view until Follow Mara. Phone checks used Chrome touch emulation. Director play review is pending.
+
 **Verdict**: not played yet

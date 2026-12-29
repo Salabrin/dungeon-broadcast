@@ -37,7 +37,7 @@ await capture('p11-gifts',20,{v:10,state:old},async({open,folder,summary,clock})
       assert.equal(after.hero.items.at(-1).def,s.gifts.crates[0].def);
       await p.click('.gift-continue');await p.click('#openPack');
       const tile='#items .piece[data-item="'+after.hero.items.at(-1).id+'"]';
-      await p.hover(tile);await p.waitForSelector('#itemCard:not([hidden])');await shot(p,tier+'-tile-card');
+      await p.click(tile);await p.waitForSelector('#itemCard:not([hidden])');await shot(p,tier+'-tile-card');
     }
     await p.close();
     if(tier==='common') await shortBreath(open,s,folder+'/common-breath.png');

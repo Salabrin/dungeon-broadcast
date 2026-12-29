@@ -78,7 +78,15 @@ export async function playFloor(open,folder,summary) {
   for(const {o,face,t,room,step,act} of plan.steps){
     await elapse(t);
     if(o.type==='wear'){
-      await p.click('#openPack');await p.click('#inventory .piece[data-item="'+o.item+'"]',{button:'right'});await p.click('#closePack');
+      await p.click('#openPack');
+      await p.click('#inventory .piece[data-item="'+o.item+'"]',{button:'right'});
+      if(!summary.surgeWindow && await p.$('.surge-bar:not([hidden])')){
+        assert.ok(await p.$eval('#inventory',el=>el.getBoundingClientRect().top>
+          document.querySelector('.surge-bar').getBoundingClientRect().bottom));
+        await p.screenshot({path:folder+'/09-surge-window.png'});
+        summary.surgeWindow=true;
+      }
+      await p.click('#closePack');
       assert.equal(await p.evaluate(id=>window.__game.state().hero.items.find(i=>i.id===id).place.type,o.item),'body');
     } else {
       // Fast-forward moves Mara at once. Wait for the projected map to settle before aiming.
