@@ -51,6 +51,10 @@ Standard practice in skeleton animation is a short crossfade by default and auth
 
 Before / After now compares FIX-1 with FIX-2. The original body from `77c1f6d` can go.
 
+## Kept in mind, not built now
+
+The director, 2026-12-29: "this is single handed swing for single handed weapon, but we'll have two handed swing for two handed weapons, or single handed plus shield, etc. Not sure if worth addressing now but just to keep in mind". So this swing is the one-handed set. Later sets (two-handed, one hand and shield) will each bring their own armed stance, draw, stow and attacks, on the same legs and trunk. Do not build them now. Keep what belongs to the weapon (the carrying arm, draw, stow, swing) apart from what belongs to the body (idle, walk, run, climb, flinch, look), so a second set can be added without touching the body moves.
+
 ## Out of scope
 
 Painted art, anything under `src/`, game integration, new dependencies, paid tools, shared documents, a pull request.
