@@ -10,6 +10,18 @@ The Round 4 comparisons use the actual [J2](../round4/source/j2-v2.png), [K2](..
 
 [blockout.mjs](blockout.mjs) imports [provingFloor.ts](../../../src/sim/provingFloor.ts). Each [layout](layout/) is 1536 × 1024 at 120 px per step. The plain `box-s*` guides were fixed before painting. The `box-key-s*` guides subdivide those same rectangles into grey masonry blocks and body parts after the first attempts left bright patches behind people. No coordinates were moved to fit a painting. Each [check](checks/) draws the same edges over the unaltered attempt. Cyan marks masonry, pink the hatch and ladder, yellow the two bodies and dashed white the large props. The upper figure uses the player dimensions for scale. The lower figure uses the armour dimensions. Hats, loose hair, things held out and the two helmet jokes can cross the body frame.
 
+## Rebuilding the sheets
+
+From the repository root, use Node 24, the existing dependencies from `npm ci` and Chrome. Set `CHROME` to its executable if necessary. Run `node art/concept/round5/pick.mjs` to rebuild the guides, overlays and all four comparisons. For just the guides and a particular check, run e.g. `node art/concept/round5/blockout.mjs s1-v7`. The scripts use [canvas.mjs](canvas.mjs) and the repository’s Puppeteer dependency. They never write to the original paintings.
+
+- [P](pick-noscarf.png) and [R](pick-mark.png) show the complete lineups. For the 12 px samples only, [pick.mjs](pick.mjs) finds shapes on the grey field, ignoring pixels within 18 levels of mid-grey in all channels and specks smaller than 32 pixels. It assigns each connected shape by its horizontal centre of mass, then averages the visible colour and coverage over 12 rows from the highest to lowest mark, including equipment. The dark strip shows the result at actual size and at 4× by nearest neighbour. Fine hair and tips can disappear. View at 100%.
+- [S](pick-rooms3.png) pairs each 960 × 640 painting with a 240 × 160 copy. The grey guides and alignment checks below each new room share the same framing. Full 1536 × 1024 checks are linked with each attempt.
+- [T](pick-place2.png) puts the far view first, with no location cue. Both paintings are at their original size.
+
+## Attempt log
+
+46 calls, 11 selections and 35 rejections. Each S attempt has its own overlay. A rejected attempt may be an input for a correction.
+
 ## [p1.png](source/p1.png)
 
 Kept. All six actions stay in place. The empty space above the swinging arm makes the weight of the hatchet easier to see.
@@ -195,6 +207,26 @@ Inputs in order — [box-key-s2.png](layout/box-key-s2.png), [m3-v3.png](../roun
 Retexture only. The first picture is a grey cutaway. Keep its exact shape, size and structure. Preserve every single brick, rung and black band precisely. The two small block people retain their exact head and shoe positions. Keep the upper floor beam strictly CENTRED vertically in the picture, midway point of the whole picture crossing through the middle of these bricks. Two IDENTICAL rooms 324 pixels high. The dark rectangle is an OPEN hatch with no lid. Paint colour and light directly onto this layout. Second picture for colour, surface brushwork and line ONLY. Do not use any of its proportions or composition. Rich materials and colours like it. No words or lines. No railing. No extra objects. No spare characters. A deep purple lava forge, orange fire on a cross little guard's face. Above: oak wheel, open landing, tall soot-stained forge hand in leather apron, bronze relief of a bull snorting steam, red leather bellows and green apron. Below: glowing furnace with grate, stout little helmeted guard toasting a white marshmallow with tongs in its heat, ladder, anvil, pail, rack of hammers and bench with teal pots and metal ingots. Trickle of lava underfoot. Third picture is the same ground plan as the first to confirm the sizes. Both figures are standing adults exactly head-to-foot the height of the lightest rectangles there, unbroken back wall behind them. Use the first picture for layout. Absolutely keep both black bands 80 pixels tall. Frame as in picture FOUR, same exact size of upper and lower spaces. The furnace and wheel fill exactly the allotted shapes only. Keep a lean upper worker in his box and a tiny guard in his box, both with lots of headroom.
 ```
 
+## [s2-v7.png](source/s2-v7.png)
+
+[Check against boxes](checks/check-s2-v7.png) · Rejected. The guard comes down to scale but the smith is still about 15 px too tall.
+
+Inputs in order — [s2-v6.png](source/s2-v6.png), [box-key-s2.png](layout/box-key-s2.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+Tiny correction to FIRST painting. Both men are just a little too tall. Reduce the height of the blacksmith upstairs by ten percent, keeping his shoes in place. Top of his hair should now align with the axle-side top of the wood wheel (just a little below the wheel's very top). The guard toasting a white marshmallow downstairs needs to be five percent smaller, feet unchanged. Preserve their outlines, faces, hands, clothing and poses. Keep the EXACT positions of all the stone floors and walls and ladder. Every other object stays identical including the light, materials, surfaces and colours. Image two for body scale, last for surface reference only. Absolutely no other changes. 3:2 complete art no writing.
+```
+
+## [s2-v8.png](source/s2-v8.png)
+
+[Check against boxes](checks/check-s2-v8.png) · Kept. Both pairs of boots rest on the floor lines. The smith clears the top of the box by about 4 px and the helmet reaches the line. The ingots have jumped up onto the bench and the fire runs right up to the guard’s soles.
+
+Inputs in order — [s2-v7.png](source/s2-v7.png), [box-key-s2.png](layout/box-key-s2.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+Single very small correction to first painted illustration. The upper floor blacksmith is still too tall. Shrink JUST HIM by about 6 percent, to match the little man's height in image two. The highest point of his dark hair should be two finger widths BELOW the top of the wheel. Feet stay planted on the same line. Nothing else changes. Identical guard with his marshmallow by the fire. Exact same room, all the colours, light and materials intact. Keep all structural lines and outlines and both black bands precisely. Second image for scale only, third for texture only. No writing, landscape 3:2.
+```
+
 ## [s3.png](source/s3.png)
 
 [Check against boxes](checks/check-s3.png) · Rejected. The wall still shows pale rectangles. The hatch lid is much too wide and a new door occupies the barrel space.
@@ -203,6 +235,16 @@ Inputs in order — [box-s3.png](layout/box-s3.png), [m3-v3.png](../round4/sourc
 
 ```text
 This is a constrained recolour of the FIRST image. Draw on that exact image preserving all its rectangle sizes and clearances. Use the SECOND reference for rich hand-painted stone, surface wear, expressive little ink-outlined people and light. The LAST is a loose example for identifying objects and local colours ONLY, completely disregard the scale in it. The FIRST picture is the absolute source of truth. Keep outer dark framing bands 80px top and bottom. Retain thick straight 72px bands exactly including all flat floors & walls, texture with chipped dark stone. No perspective view of the top of floors. The open rooms are EXACTLY the two rectangular light grey areas, both 324 pixels high. Feet at y=476 and y=872. No change to the ladder whatsoever except wood grain. The black opening is an open hatch, same width as ladder; never add a lid. The two pale placeholders are tiny people, replace them with characters painted into the room. Very important: fit the ENTIRE PEOPLE INSIDE the two corresponding pale rectangles from head to toe. No white or outlines around them, just more background. Never enlarge a person to show detail. Scale matters most. Small props, spacious interiors, rough lively brush strokes, quiet areas and vivid colour. NO labels, letters or diagram. 3:2 straight side-on. Fungus cellar. Rich blackberry stone walls, shallow archwork. One small cask, shelf with little vials, herb bundles, a basket and mushroom clump upstairs. One lean herbalist with an open ledger in the upper pale box. Below, spear rack, ladder, ONE stern short guard in the lower pale rectangle, funny small pink mushroom sprouting from his helmet as he glares up at it. He has a hatchet. One shaded hanging lantern casts amber light on his face. Table, mortar, low stools, copper still, boots right. Above the table and still a magnificent crimson mushroom with luminous yellow-green gills against the rear wall. Keep the ladder exactly centred at x430.
+```
+
+## [s3-v10.png](source/s3-v10.png)
+
+[Check against boxes](checks/check-s3-v10.png) · Kept. Feet together inside the guide, helmet on the line, barrel clear of the landing. His mushroom, axe and the reader’s bun extend beyond the body boxes. The lamp and fan of fungus have moved right.
+
+Inputs in order — [s3-v6.png](source/s3-v6.png), [s3-v9.png](source/s3-v9.png), [box-key-s3.png](layout/box-key-s3.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+First picture exactly, only turn the little guard on the lower floor to face the viewer, standing at attention with boots TOGETHER. His helmet stays right where it already is in the FIRST picture, at the same height. Keep the pink mushroom exactly where it already is. Put his nose and belt buckle and the gap between his feet directly below this little mushroom. Chest and boots face front, heels tightly TOGETHER. Short axe held neatly across him, eyes glance upwards. The second image shows the desired front view of the same guard but feet must be together as he stands at attention. Match everything in first painting very closely. The third image sets scale, last image is surface reference only. Preserve entire painting including all exact colours, floor heights, the same wooden ladder, the bright cask and reader, placement and margins. No text. Landscape 3:2.
 ```
 
 ## [s3-v2.png](source/s3-v2.png)
@@ -243,6 +285,46 @@ Inputs in order — [s3-v4.png](source/s3-v4.png), [box-key-s3.png](layout/box-k
 
 ```text
 Follow the FIRST painting precisely. Only dimensional corrections as below. Use the SECOND image as a strict tracing for all edges, beams, boxes, ladder and both silhouettes. The last image is a surface reference only. Keep the full 1536x1024 canvas and all colours and materials, absolutely no writing or diagrams. The cask is blocking the exit! Completely REMOVE the blue door with its lantern above and move that entire brown barrel, stand included, LEFT into the exact place formerly occupied by the blue door. Leave the entire landing over that ladder and to the right of the barrel EMPTY. Keep the open hatch, the perfectly straight vertical ladder centred on it and the entire upper room otherwise identical. Thicken the bottom course of stone upwards 12 pixels, raise that bottom floor and everything standing on it by that amount. Adjust that guard: shift him a hair right, downsize him by 10 percent, his helmet top should be level with the top of the axe. Keep his funny pink mushroom and the other little details. No extraneous hanging block beside the lamp.
+```
+
+## [s3-v6.png](source/s3-v6.png)
+
+[Check against boxes](checks/check-s3-v6.png) · Rejected. About 20 px right of centre. One boot crosses the right edge and crowds the table.
+
+Inputs in order — [s3-v5.png](source/s3-v5.png), [box-key-s3.png](layout/box-key-s3.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+Change ONLY the position of the guard holding the axe on the lower floor of the FIRST painting. Move him one half of his head width to the right, towards the mortar and pestle, centred at x667 like the second guide, so he is standing under the leftmost end of the pool of warm light. Keep his axe, tiny pink mushroom sprouting out of the helmet, height, expression, the hatchet position relative to his own body and the shadows the same. Keep the exact same floors and ladder and all other objects exactly where they are including the barrel at far left on the top storey. Third image for surface feel only. Same brushwork and textured detail as first. 3:2 landscape, no text.
+```
+
+## [s3-v7.png](source/s3-v7.png)
+
+[Check against boxes](checks/check-s3-v7.png) · Rejected. The guard moved back too far to the left. His left boot is well outside the guide.
+
+Inputs in order — [s3-v6.png](source/s3-v6.png), [s3-v5.png](source/s3-v5.png), [box-key-s3.png](layout/box-key-s3.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+Make an almost invisible adjustment in the FIRST illustration: centre the little axe guard downstairs exactly halfway between his positions in the first and second images. Shift him 20 pixels left, exactly one boot width over, and his toes should be just alongside the centre line of the herbalist overhead. Keep his stance and size. His beard, tiny pink helmet mushroom, and boots stay as in the first. All else the same as the FIRST painting, no other changes. The blockout in the third picture shows his position, mood and surface reference last. Keep every edge of the floors and ladder. Same full frame and proportions. No lettering.
+```
+
+## [s3-v8.png](source/s3-v8.png)
+
+[Check against boxes](checks/check-s3-v8.png) · Rejected. Similar overshoot. The guard is roughly a third of a body width left of centre.
+
+Inputs in order — [s3-v6.png](source/s3-v6.png), [box-key-s3.png](layout/box-key-s3.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+First picture as is. The bearded guard with the tiny mushroom sprouting from his helmet should stand only a tiny nudge, 18 pixels, more to the left. Line up his RIGHTMOST BOOT directly under the centre of the woman above him. His left boot should be a little to the left of hers. Move his whole body as one. The gap between him and the table will be a tiny bit wider. Keep the identical size and look, pink helmet mushroom, axe, bright light, all other objects and positions and structures identical. Second image is for alignment and last is brushwork reference, keep all the textures and colours in the first. No words, full 3:2 painting.
+```
+
+## [s3-v9.png](source/s3-v9.png)
+
+[Check against boxes](checks/check-s3-v9.png) · Rejected. The front view makes the sprout very clear, but the wide stance puts a whole boot outside the box.
+
+Inputs in order — [s3-v6.png](source/s3-v6.png), [check-s3-v6.png](checks/check-s3-v6.png), [box-key-s3.png](layout/box-key-s3.png), [m3-v3.png](../round4/source/m3-v3.png).
+
+```text
+Keep the first painting exactly. Only change the stance of the man in armour. He should stand squarely facing us, hips square to viewer, both boots planted INSIDE the lower yellow frame in the second guide, one foot to either side of the centre of this frame. Widen his stance toward the ladder with his leftmost boot, tuck his right boot in a fraction. Shift his centre of gravity along with it just a hair to the left. Torso and helmet centred on the tiny pink mushroom on his helmet. His eyes still glance up toward it. Same axe held diagonally across him. Leave his scale alone. Same little pool of amber behind him. All other aspects of first picture identical. The guide edges are strictly invisible in final output. Third picture exact block-out for positions, fourth the surface reference. Keep first image colour and light. Landscape 3:2 full picture, no lettering or visible boxes.
 ```
 
 ## [s4.png](source/s4.png)
@@ -294,6 +376,46 @@ Inputs in order — [s4-v4.png](source/s4-v4.png), [box-key-s4.png](layout/box-k
 
 ```text
 Follow the FIRST painting precisely. Only dimensional corrections as below. Use the SECOND image as a strict tracing for all edges, beams, boxes, ladder and both silhouettes. The last image is a surface reference only. Keep the full 1536x1024 canvas and all colours and materials, absolutely no writing or diagrams. ONLY change the contents of the bottom room to match the layout of objects in the second picture. On the lower left, directly under that canopy, put the small table of potion bottles in place of the left fruit baskets. Put the orange lantern over the potion bottles, hanging in place of the protruding grey rectangular stone amid the gorgeous red drapes. Shift the guard with a tiny frog on his helmet a little right, still inspecting his vial, to stand a step to the right of the new potions table nearer the middle, his body centred at x578 just under 192 pixels tall without the frog. Leave open floor between him and the ladder. Move the rolled rug to the bottom right next to the remaining fruit baskets. Keep all else from picture 1, same perfect ladder, hatch, wall sizes, room heights, same trader holding an abacus above him and all three hanging rugs.
+```
+
+## [s4-v6.png](source/s4-v6.png)
+
+[Check against boxes](checks/check-s4-v6.png) · Kept. Clear landing, both sets of feet in their frames, the turban and helmet within a few pixels of the top. The frog came back. The lantern moved left and the coloured lamps spread out across the ceiling.
+
+Inputs in order — [s4-v5.png](source/s4-v5.png), [box-key-s4.png](layout/box-key-s4.png), [m3-v3.png](../round4/source/m3-v3.png), [s4-v4.png](source/s4-v4.png).
+
+```text
+Make one TINY addition to the FIRST painting, and keep everything else identical. Perch a single little bright green frog looking at the potion on top of the potion-inspecting guard's metal helmet, as in the last reference image. Same guard looking at his vial. DO NOT move this guard or change any part of him except to add that frog on his helmet. Do not move anything else. Second and third are references for scale and surfaces only. Maintain the first painting's exact beautiful colours, light, shapes, body sizes, stone structure, floor and ladder positions and empty space either side of the landing. Keep the full 3:2 image, no text.
+```
+
+## [t1.png](source/t1.png)
+
+Rejected. At roughly 320 px the veteran towers over the guard and crowds the lamp.
+
+Inputs in order — [s1-v7.png](source/s1-v7.png), [p1.png](source/p1.png), [p2.png](source/p2.png), [p3.png](source/p3.png).
+
+```text
+Edit the FIRST painting. Keep the entire side-on cutaway at exactly this size and position. Remove the clerk with the scroll on the upper floor, leaving only the dark wall visible in his place. Keep the armoured guard downstairs poking at the socks. Add exactly one person DOWNSTAIRS under the existing lamp, in front of the mess table, boots on the SAME floor line as the guard, standing a little left of the lamp centre. He is the lanky older man with the weary sardonic face, from the top left pose of the SECOND reference, drawn about 234 pixels tall or about 1.25 times the height of the short guard. He looks towards the guard and the dripping socks, a tired wry half smile. Keep him instantly legible by a crisp dark ink contour, warm reflected amber light on the long face, shoulders and flapping lapel and a grounded shadow. Same dark tousled hair with thin grey streak, long hooked nose, sunken eyes, gaunt stubble, slouched skinny build and bony shins. Bare neck, NO SCARF or neckwear. Hands buried in the pockets of his long dusty mauve coat, olive waistcoat, rolled straw coloured trousers and old brown lace up shoes. Exactly as reference two, with face from the third and clothes from the first figure only in the last image. Two people in the entire scene. No other changes. No symbols or text. Keep full frame 1536x1024.
+```
+
+## [t1-v2.png](source/t1-v2.png)
+
+Rejected. Still about 270 px tall against a 234 px body guide. His feet sit below the guard’s.
+
+Inputs in order — [t1.png](source/t1.png), [s1-v7.png](source/s1-v7.png), [p1.png](source/p1.png).
+
+```text
+Fix scale in the FIRST painting. The man in the mauve coat is much too big. Scale him DOWN to 73 percent of his current height. His head must come just up to the lower lip of the hanging lamp, his toes line up with the toes of the guard. His height equals the clerk in the second picture. Put him 100 pixels more to the right in front of the table under the warm glow, crisply inked, warm light on his face. His signature stooped pose, bare neck, hair, streak, tired half smile and lovely brushwork as they are. Leave only him and the exact same short guard with his long spear poking the socks. Keep all room contents, ladder, hatch, eye level, framing, drawing quality, 3:2 format of image one. No other changes, no scarf, no text.
+```
+
+## [t1-v3.png](source/t1-v3.png)
+
+Kept. About 230 px from hair to boots. The veteran has a clean outline against the blue wall and picks up orange light along his face. His feet still sit a few pixels below the guard’s.
+
+Inputs in order — [t1-v2.png](source/t1-v2.png).
+
+```text
+Repaint this exact scene. One small change. Make the man in the long mauve coat a little smaller, 15 percent smaller. He is to be very slightly taller than the man holding a spear. The TOP of his hair should now be just above the height of the top plank of the little cupboard just behind him. Put the soles of his brown shoes at precisely the level of the soles of the guard's shoes. Same expression, same pose and shaggy hair with silver streak, hands in pockets, warm reflected light on jaw, same crisp outline and bare neck. Everything else unchanged. Preserve all of the texture of this picture, no alterations to the framing, light or the architecture. Same landscape 3:2. No lettering.
 ```
 
 ## [t2.png](source/t2.png)
