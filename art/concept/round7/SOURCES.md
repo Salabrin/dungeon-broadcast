@@ -36,7 +36,7 @@ The bottom storey (below the stair head) MUST be EMPTY DARK AIR behind supportin
 
 ### yb.png
 
-First painting on the value plan. Very close to the large shapes but the bridge stops unsupported in the air and the cooks repeat the same raised mug pose from A. Door too far right.
+Rejected. Very close to the large shapes but the bridge stops unsupported in the air and the cooks repeat the same raised mug pose from A. Door too far right.
 
 Reference order — `layout/values-x2.png`, `../round6/layout/plan-x2.png`, `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
 
@@ -82,4 +82,113 @@ Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `..
 Paint one isolated component, to be cut out for a layered side-view painting. A single short dark oak ladder seen dead straight on. Parallel upright stiles, eight simple rungs, two little iron crook hooks gripping thin air at top and two steel foot caps on one level. Full object, about 3 times taller than wide. Empty grey in the gaps. No crossbeam or floor. Portrait 1:2.
 Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
 A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### stair.png
+
+Kept. A continuous stone web carries the treads, with a single patch. The number of rises differs from the guide.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. One long shallow flight of THIRTEEN equal stone stair steps seen exactly in side elevation. Solid triangular mass with vertical left end and horizontal baseline. Descending from upper LEFT to bottom RIGHT, proportions 2.22 times wider than high, no overhang, rail, perspective or posts. Whole side a flat very dark grey violet shadow. The treads are worn slabs with one repair. Wide landscape.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### bridge.png
+
+Kept. The chain and plate give a visible load path. The unintended red scrap is in the shadow of the vault.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. One single very long straight skinny horizontal dark timber footbridge in strict side elevation. Simple massive beam held by one wrought iron suspension strap curving up to a hook and taut vertical hanging chain at ONE end only, big chain links ending in a vertical anchor plate overhead. End to end flat narrow walkable timber top edge, heavy marks of repair at one end. Air under it. No posts, rails, stairs or walls. Landscape 3:1.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### pillar.png
+
+Kept. Broad foot, plain shaft and distinct top bearing.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. One single very tall grey violet square stone load bearing pier seen in flat elevation, ancient and husky, straight plain shaft blank in shadow. Narrow flat cap and broadened worn square foot. Sober silhouette about 7 times taller than wide. Just two irregular chipped joints near the base. Portrait 1:3.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### door.png
+
+Kept. Both strap hinges and threshold are visible.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. One small shut plain narrow oak door with black iron ring handle hung on two robust iron straps inside a thin, battered grey-violet stone surround. Just the complete arched doorway including frame down to flat threshold, seen exactly front on, twice as tall as wide. No adjacent wall or light. Portrait 2:3.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### window.png
+
+Kept. The bent iron divider is useful against the flat daylight.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. One very tall narrow gothic lancet window in a roughly hewn asymmetrical grey violet stone reveal, complete simple surround, chunky sill and dark splayed interior edge. No wall. Inside a solid flat patch of pale cold light with one crooked black vertical iron bar. No other light, rays, panes, tracery or ornament. Front elevation, about twice as tall as wide. Portrait.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### pot.png
+
+Kept. The slab, pot and unlit brazier read as one stack. This extra part avoids drawing in a fire on timber.
+
+Reference order — `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Paint one isolated component, to be cut out for a layered side-view painting. A single clan kitchen assembly in elevation. A little lidded black soup pot, seated firmly on a squat iron coal brazier on short sturdy legs standing on a thick pale flat stone slab. All three touching in correct order and seen as one object. One bent metal spoon hanging by the lid, no flame, no glow, no light, no steam, no ground. Give this particular small prop a little more detail as it is at the focal point. Square.
+Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+A few big deliberate broken brush cuts and a weighty uneven almost-black ink contour. Keep most shapes flat and still, very limited dark oak and purple slate shadows, violet black iron. Quiet unlit colour, matte, no grain, blur, reflected glow, rim highlights, gold, carvings, statues, symmetry of decoration or scrollwork. No labels, other assets, cast shadow or horizon. Show the entire object on absolutely uniform plain mid-grey #808080 with a little breathing room, no border.
+```
+
+### yb-referror (no file)
+
+Tool validation refused six reference paths before generation. No picture to measure. The second submission uses the value study itself for the floor lines.
+
+Reference order — `layout/values-x2.png`, `../round6/layout/plan-x2.png`, `../round6/source/v1.png`, `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+A finished hand-drawn underground clan hall in very broad flat shapes, warm and intimate on one small patch of it. Ink with a worn-out brush on coloured paper, angular shadows. Wide 2:1. Paint directly into image 1, the four-value study. Keep its big dark shapes, measured arrangement, colours of light by value, points of contact and ample EMPTY spaces exactly. Image 2 is the precise plan of the walkways. Image 3 gives the TWO tiny bickering clan cooks with the shears and stolen spoons, one bent double tasting from a ladle, the other impatiently holding out a cup. Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+The eye goes straight to that little story in the light triangle on the LOWER platform (26% across, 70% down). A patched clan red dishcloth, a bowl, the squat lidded pot on a closed black iron brazier standing on a thick grey stone slab, NO glow or fire. Ground under the kitchen completely dark and empty. Detail only here, and a few decisive chisel strokes on the tall narrow window reveal high at left. Three sources only. Cold pale main window light at upper left. One peach pendant hanging on a chain anchored to the middle beam over the cooks. One small peach lamp beside the door at the very bottom left. No more. A limited palette of grey-violet stone, violet-black shadows, dark oak, these two colours of light, clan red as sole accent. NO gold.
+Make it physically strong. From the unlit vault TWO weighty iron chains descend at unequal angles and bolt to the top-right footbridge to HOLD IT UP. Bridge continues off right edge. Support middle deck and lower deck on distinct big mortised timbers, one splinted with iron at the foot. TWO staggered short upright ladders near centre as diagrammed climbing from the supper shelf to the middle deck and on to the bridge, hooked through real gaps. Stair descends to the right from the supper shelf. Walk lines clear. Asymmetric overlapping masses disappearing into the quiet far hall. At least half the area featureless flat dark shapes, crisp rough silhouettes, uneven wandering lines. No soft edges, bevels, haze, speckles, glossy finish, polished edges, tiling or surface grain. No decorative faces, statues, scrolls, patterns, even rhythm, mirroring, text or border.
+```
+
+### yb2.png
+
+Rejected. The chain suspension is clearer but the cooks are far too tall and break through the landing onto a floating shelf. The door has a bright square in it.
+
+Reference order — `layout/values-x2.png`, `../round6/source/v1.png`, `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+A finished hand-drawn underground clan hall in very broad flat shapes, warm and intimate on one small patch of it. Ink with a worn-out brush on coloured paper, angular shadows. Wide 2:1. Paint directly into image 1, the four-value study. Keep its big dark shapes, measured arrangement, colours of light by value, points of contact and ample EMPTY spaces exactly. Its mid-grey lines are the precise plan of the walkways. Image 2 gives the TWO tiny bickering clan cooks with the shears and stolen spoons, one bent double tasting from a ladle, the other impatiently holding out a cup. Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+The eye goes straight to that little story in the light triangle on the LOWER platform (26% across, 70% down). A patched clan red dishcloth, a bowl, the squat lidded pot on a closed black iron brazier standing on a thick grey stone slab, NO glow or fire. Ground under the kitchen completely dark and empty. Detail only here, and a few decisive chisel strokes on the tall narrow window reveal high at left. Three sources only. Cold pale main window light at upper left. One peach pendant hanging on a chain anchored to the middle beam over the cooks. One small peach lamp beside the door at the very bottom left. No more. A limited palette of grey-violet stone, violet-black shadows, dark oak, these two colours of light, clan red as sole accent. NO gold.
+Make it physically strong. From the unlit vault TWO weighty iron chains descend at unequal angles and bolt to the top-right footbridge to HOLD IT UP. Bridge continues off right edge. Support middle deck and lower deck on distinct big mortised timbers, one splinted with iron at the foot. TWO staggered short upright ladders near centre as diagrammed climbing from the supper shelf to the middle deck and on to the bridge, hooked through real gaps. Stair descends to the right from the supper shelf. Walk lines clear. Asymmetric overlapping masses disappearing into the quiet far hall. At least half the area featureless flat dark shapes, crisp rough silhouettes, uneven wandering lines. No soft edges, bevels, haze, speckles, glossy finish, polished edges, tiling or surface grain. No decorative faces, statues, scrolls, patterns, even rhythm, mirroring, text or border.
+```
+
+### yb3.png
+
+Fresh third painting over the same study. Kept for B. A specific cook and the spilled cup carry a little story between two fields of shadow. Warm window, short stair treads with no clear bearer, high bridge and a long unsupported reach under the middle landing remain.
+
+Reference order — `layout/values-x2.png`, `../round6/layout/plan-x2.png`, `../round6/source/w1.png`, `../round6/source/w2-v3.png`, `../round4/source/m3-v3.png`.
+
+```text
+Reproduce reference 1 as an ink and gouache scene, preserving all shapes and values faithfully. It is an underpainting with three lights and a scaffold in a dark subterranean hall. Follow its horizontal lines across the WHOLE design. Reference 2 shows the same lines more clearly. Do not change their heights or interrupt the LOWER deck under any circumstances. A true 2:1 elevation. Use the first prop sheet for painted material shorthand (split oak, blunt chipped stone, dark iron), second prop sheet for the lively taper of ink contours and patched red cloth, last hall scene for depth and calm behind the walkable plane. Do not copy their composition, decoration, polish or density.
+Light and space: cut the cold pale window shape out of grey violet stone up left. Keep the long diagonal light wedge and make a few chisel cuts in the reveal. Keep that darker grey silhouette of a lone unlit distant arch. The pale triangle near centre-left is warm apricot light from one pendant fixed to the underside of the middle shelf. The tiniest lit patch below is the third and last light, one lamp beside the ground door on the very left edge. All other light is forbidden. Keep massive fields of plain flat violet-black. No texture overlay. No haze. No shiny material, patterns, gold, ornament, faces on walls, statues, arch lights, symmetry, words or borders. Boldly uneven ink marks, deliberate angular rough cut edges broken in shadow like a few scrapes with a dry flat brush. No uniform strokes or glow on edges.
+Structure: attach the top bridge to the vault with two big dark chain hangers bolted to the beam, not evenly spaced. Two different-sized square posts under each of the two landings hold them up from below. Leave narrow holes where the short wooden ladders arrive, fastened both ends. One triangular block of stairs down right as drawn. Keep everything under the lowest landing in solid shadow except that one door lamp.
+Story: focus the detail budget on a tiny makeshift kitchen inside the bright triangle. A single tiny squat old woman in a huge patched red head wrap and apron, with one elbow cocked out testing the soup, just the height of one of the upright grey blocks in that triangle. An overturned cup and one scuffed crate. One black iron brazier with pot on a very distinct stone slab standing ON TOP of the lower dark oak platform, no glow. Clan red is the only accent. A bit of rough paint and some broken sweeping linework here then stop. Keep her feet exactly 70 percent down the frame, only 9 percent of the frame tall, with one solid plank right across under her feet, unbroken to the stair head.
 ```
