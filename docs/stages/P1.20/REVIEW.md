@@ -7,7 +7,7 @@ Planner's review of `stage/p1.20-sight` at `005fb79`, 2026-12-29. **Built to the
 - **Build, tests:** clean build; `npm test` 598 of 598 in 43 files.
 - **The old game:** `npm run bot 30` and `npm run floors` are byte for byte the P1.18 baselines. A build with `VITE_WORKBENCH=0` holds none of the proving floor.
 - **The builder's walker** (`npx tsx tools/proving.ts`): 33 presses, 164.7 s, all six areas and the way out, as reported.
-- **Captures:** the `p119-proving` and `ui1-frame` suites pass here. I did not rerun the other 29; the stage changes no file the old floor uses, and the builder reports 31 of 31.
+- **Captures:** the `p119-proving` and `ui1-frame` suites passed here once (see finding 7). I did not rerun the other 29; the stage changes no file the old floor uses, and the builder reports 31 of 31.
 - **My own press-through** of the built game with real mouse presses, at 1440 by 900 (scripts and logs in the project files under `review/p1.20/`). The stage's own sight functions were loaded into the page so the probe could compare what the rules say she sees with what is painted:
   - At the start 4 of 18 doors are open, sight is 3, 14 and 60, and 768 patches are known, all in the way in.
   - **Nothing unseen is painted.** At close zoom, on every check, every patch the run does not know is the fog colour exactly (about 20,000 patches a check, none wrong).
@@ -28,6 +28,7 @@ Planner's review of `stage/p1.20-sight` at `005fb79`, 2026-12-29. **Built to the
 4. **The fog's edge is stepped** at close zoom: a patch is a fifth of a step, 7 px at the close view. The builder says so too.
 5. **On a phone** the header takes 204 px of 844 and the three fields are 27 px high. The builder says so too.
 6. An area's name shows on the whole-floor view as soon as one patch of it is known. Fine for a desk view.
+7. **The proving capture can fail by timing.** `tools/shot-proving.mjs` reads the "Blocked" label and then, in a second call with the game still running, Mara's gap to the brute. On a slow run the brute has stepped back by then and the gap reads 2.0 to 2.4 steps instead of 0. It passed here once and failed twice for the screen conversation on this same commit. For the fix round: pause before reading, or read both in one call.
 
 ## The builder's choices
 
