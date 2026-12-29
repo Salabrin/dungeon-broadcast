@@ -8,8 +8,9 @@ import {join} from 'node:path';
 import puppeteer from 'puppeteer-core';
 const here='../round11/';
 const sheets=['timber','reveals','irons','returns9','repairs9','returnsill','courses','vaults','forgings','portals','stonework','joinery'];
-const sources=Object.fromEntries([...sheets,'w1','w2-v3','v1','v2','tenants'].map(name=>
-  [name,png((sheets.includes(name)?here:name==='tenants'?'../round8/':'../round6/')+'source/'+name+'.png')]));
+const fresh=['springers','weather','ash','oakwall'];
+const sources=Object.fromEntries([...fresh,...sheets,'w1','w2-v3','v1','v2','tenants'].map(name=>
+  [name,png((fresh.includes(name)?here:sheets.includes(name)?'../round10/':name==='tenants'?'../round8/':'../round6/')+'source/'+name+'.png')]));
 const jobs=['ad1','ad2'].map(id=>{
   const scene=build(id);
   const {good,bad,unsupported,failed,doubles,plan}=check(scene);
@@ -77,7 +78,7 @@ async function paint({scene,sources,kit}){
         if(u<w-1)add(p+1);
         add(p-w); add(p+w);
       }
-      if(!edge&&(n<400||['vaults','stonework'].includes(id)||id==='reveals'||id==='returnsill'||((id==='timber'||id==='repairs9')&&w>720))) for(let j=0;j<n;j++) a[4*queue[j]+3]=255;
+      if(!edge&&(n<400||['vaults','stonework','springers','weather','oakwall'].includes(id)||id==='reveals'||id==='returnsill'||((id==='timber'||id==='repairs9')&&w>720))) for(let j=0;j<n;j++) a[4*queue[j]+3]=255;
     }
     for(let i=3;i<a.length;i+=4) if(a[i]===1)a[i]=0;
     if(id==='returnsill')for(let j=0;j<a.length;j+=4)
@@ -151,6 +152,37 @@ async function paint({scene,sources,kit}){
     art[key]=area(raw.courses,x,y,712,453);
   sheet('joinery',{table:[82,155,760,470],bench:[850,373,616,232],
     crate:[121,633,379,374],bound:[559,628,397,371],cask:[1017,615,370,389]});
+    sheet('springers',{
+    longRib:[0,33,1536,265],mediumRib:[6,333,692,216],flatRib:[704,325,825,233],roundRib:[6,571,610,382]
+  });
+  sheet('weather',{
+    gate:[7,8,585,1000],snow:[599,56,546,434],frost:[1180,5,325,493],
+    openA:[1118,520,198,490],openB:[1332,518,200,495]
+  });
+  sheet('oakwall',{
+    braceA:[12,8,1517,114],braceB:[12,126,1517,105],head:[4,286,490,141],mortiseEnd:[494,274,196,290],
+    shutterL:[706,242,236,352],shutterR:[979,240,231,352],leaf:[1251,228,253,371],
+    greyBeam:[10,594,1006,139],landing:[1038,597,485,145],bench:[6,781,430,227],
+    trap:[807,736,340,266],safe:[1157,759,371,238]
+  });
+  sheet('ash',{greyBunk:[5,504,533,493],paleBox:[542,666,265,309],table:[808,564,448,409],cask:[1256,641,272,352]});
+  // The drawing has a perspective stagger on the back legs. Square the
+  // stock to the shortest foot with one horizontal saw cut, then test all five.
+  art.bunk=area(art.greyBunk,0,0,art.greyBunk.width,414);
+  art.ochre=area(raw.ash,49,45,688,431);
+  art.haze=area(raw.ash,800,45,688,431);
+  // Cut timber to length from its own flat stock. No stretching the iron straps.
+  art.greyWalk=area(raw.oakwall,56,625,920,84);
+  art.cap=area(raw.vaults,1325,20,194,68);
+  art.post=area(raw.vaults,1357,92,131,822);
+  art.string=area(raw.timber,104,836,938,101);
+  art.jamb=area(raw.weather,1164,582,106,372);
+  art.jambB=area(raw.weather,1374,582,104,369);
+  art.rib=art.mediumRib;
+  art.plateOak=area(raw.oakwall,130,144,1155,58);
+
+  art.heartwood=area(raw.oakwall,242,144,446,58);
+  art.oldwood=area(raw.oakwall,232,47,519,58);
   const shadowCache=new Map();
   function ink(img){
     if(!shadowCache.has(img)){
@@ -221,52 +253,56 @@ async function paint({scene,sources,kit}){
   const of=kind=>parts.filter(p=>p.kind===kind);
 
 
-  // Only the opening in the engaged surround looks into the far plane.
-  function aperture({x,y,w,h,passage}){
-    const dx=passage?.396:.417,mid=passage?.424:.434;
-    c.beginPath();c.moveTo(x+w*(.5-dx),y+h*(passage?1:.972));
-    c.lineTo(x+w*(.5-dx),y+mid*h);
-    c.ellipse(x+.5*w,y+mid*h,w*dx,h*(mid-.074),0,Math.PI,2*Math.PI);
-    c.lineTo(x+w*(.5+dx),y+h*(passage?1:.972));c.closePath();
-  }
-  for(const p of of('vista')){
-    const {x,y,w,h,passage}=p;
-    c.save();aperture(p);c.clip();
-    put(passage?'hallway':'vista',x,y,w,h,!passage);
-    edge(x,y,w,h*.39,.55);edge(x,y,w*.25,h,.6,true);edge(x+w,y,-w*.25,h,.5,true);
+  // Separate the painted depth from its frame without shifting either.
+  const windows=parts.filter(p=>['window','archway'].includes(p.kind)).map(p=>{
+    const key=p.kind==='archway'?'gate':p.daylight?'frost':'snow';
+    const img=art[key],u=Math.min(p.w/img.width,p.h/img.height);
+    const w=img.width*u,h=img.height*u,x=p.x+(p.w-w)/2,y=p.y+p.h-h;
+    const gate=key==='gate';
+    const [l,t,r,b]=gate?[.171,.11,.83,.973]:[.15,.24,.84,.85];
+    trace.openings.push({id:p.id,centre:x+w/2,view:gate?'passage':p.daylight?'glass':'weather',
+      floor:gate,key,x,y,w,h});
+    return {key,x,y,w,h,far:!p.daylight,mask(){
+      const H=(gate?.318:.48)*h;
+      c.beginPath();c.moveTo(x+l*w,y+b*h);c.lineTo(x+l*w,y+H);
+      c.ellipse(x+(l+r)*w/2,y+H,(r-l)*w/2,H-t*h,0,Math.PI,2*Math.PI);
+      c.lineTo(x+r*w,y+b*h);c.closePath();
+    }};
+  });
+  for(const p of windows.filter(p=>p.far)){
+    c.save();p.mask();c.clip();put(p.key,p.x,p.y,p.w,p.h);
+    if(p.key==='snow'){
+      edge(p.x,p.y,p.w,p.h*.99,.53);
+      edge(p.x,p.y,.55*p.w,p.h,.47,true);
+      edge(p.x+p.w,p.y,-.55*p.w,p.h,.47,true);
+    }
     c.restore();
   }
   c=planes.wall;
   for(const [i,p] of of('field').entries()){
     const {x,y,h}=p,w=p.w+(hall?.51:0);
     region(x,y,w,h,()=>{
-      // Vary the bond between bays. Soot belongs in a lamp bay only.
       let row=0;
       for(let v=y;v<y+h-.01;v+=kit.scale.clear){
         const l=lights.find(l=>l.type!=='cold'&&l.x>=x&&l.x<=x+w&&l.y>=v&&l.y<v+2.7);
         let j=0;
         for(let u=l?l.x-2.56-Math.max(0,Math.ceil((l.x-2.56-x)/5.12))*5.12:x-(row%3)*1.17;u<x+w;){
           const span=l?5.12:[5.1,4.54,5.36,4.88][(row*3+i+j)%4];
-          const key=l&&Math.abs(u+span/2-l.x)<.1?'smoke':
+          const hot=l&&Math.abs(u+span/2-l.x)<.1;
+          const key=hall&&((v < -8.11&&u>15)||(v > -8.11&&v < -5.41&&u>4&&u<15))?'haze':hot?'haze':l&&Math.abs(u+span/2-l.x)<(hall?10.4:5.2)?'ochre':
             ['dry','wet','dry','mend','dry','wet','dry'][(i*3+row*2+j)%7];
-          put(key,u,v,span+.016,2.715,(i+j+row)%3===0);u+=span;j++;
+          fill(key,u,v,span+.016,2.715,(i+j+row)%3===0);u+=span;j++;
         }
         row++;
       }
-      put('lime',x,y,w,h,i%2===0,.15);
-      if(!hall&&i===0)put('patch',x,y,w,h,true,.43);
-      if(!hall&&i===3)put('tally',x,y,w,h,false,.41);
+      fill('lime',x,y,w,h,i%2===0,.13);
+      if(!hall&&i===0)fill('patch',x,y,w,h,true,.24);
+      if(!hall&&i===3)fill('tally',x,y,w,h,false,.4);
       if(hall){
-        // Distinct masonry bays. Old smooth lime survives above the gate
-        // and behind the water run. Exposed courses surround the window.
-        // Fit the sheltered plaster inside the last vault.
-        const bay=of('rib').at(-1);
-        c.save();c.beginPath();
-        c.ellipse(bay.x+bay.w/2,bay.y+bay.h,bay.w/2,bay.h*.94,0,Math.PI,2*Math.PI);
-        c.closePath();c.clip();
-        put('bluewash',bay.x,bay.y,bay.w,bay.h,false,.83);c.restore();
-        put('tally',15.54,-8.1,8.96,5.4,false,.77);
-        put('lime',7.55,-2.7,7.99,2.7,false,.77);
+        fill('bluewash',7,-10.8,14.45,2.7,false,.74);
+        fill('tally',14.28,-8.1,7.53,5.4,false,.83);
+        // The stone reveal of the niche meets the edge of worn plaster.
+        fill('lime',7.04,-2.7,14.59,2.7,false,.72);
         shade(15,-8.3,11,3,.32);shade(11,-1.18,10,1.33,.26);
       }
       edge(x,y,w,.53,.52);edge(x,y+h,w,-.32,.33);
@@ -274,36 +310,83 @@ async function paint({scene,sources,kit}){
       if(!hall)edge(x+w,y,-.65,h,.45,true);
     });
   }
-  for(const [i,p] of of('rib').entries()){
-    const {x,y,w,h}=p;
-    // Recess follows the intrados, rather than a rectangle behind the arch.
-    c.save();c.beginPath();c.ellipse(x+w*.5,y+h,w*.51,h,0,Math.PI,2*Math.PI);
-    c.lineTo(x+w,y+h+1.5);c.lineTo(x,y+h+1.5);c.closePath();c.clip();
-    shade(x+w*.5,y+h*.37,w*.67,h*1.39,.69);
-    c.restore();
-    cast('rib',x-w*.078,y,w*1.156,h,i%2!==0,.097);
-  }
-  for(const [i,{x,y,w,h}] of of('pier').entries()){
-    // Keep the ashlar near the same height through tall and short bays.
-    if(h<2.5)cast('pier',x,y,w,h,i%2===0);
-    else {
-      const n=Math.ceil(h/3.9);
-      for(let j=0;j<n;j++)cast(j?'shaft':'pier',x,y+j*h/n,w,h/n+.022,(i+j)%2===0,.082);
+  if(hall){
+    // Recessed timber lining in the back of the tall gate bay. Use full
+    // width oak boards behind the frame and behind the bridge.
+    for(const [x,y,w,h] of [[22.08,-7.95,2.29,4.11],[10,-8.8,11.57,.7],[7.0,-.96,14.58,.96]]){
+      region(x,y,w,h,()=>{
+        let n=0;
+        if(w<3){
+          c.save();c.translate(x+w,y);c.rotate(Math.PI/2);
+          for(let i=0;i<5;i++){
+            fill(i%3?'heartwood':'oldwood',0,i*w/5,h,w/5+.01,i%2===1);
+            edge(0,i*w/5,h,.054,.64);
+          }
+          c.restore();
+        }
+        else for(let u=y;u<y+h;u+=.34){
+          for(let v=x,i=0;v<x+w;v+=4.9,i++)
+            fill((i+n)%3?'heartwood':'oldwood',v,u,4.91,.35,(i+n)%2===0);
+          n++;
+        }
+        edge(x,y,w,h*.57,.68);edge(x,y+h,w,-h*.45,.48);
+        edge(x,y,.42,h,.58,true);edge(x+w,y,-.44,h,.46,true);
+      });
     }
   }
-  for(const {kind,x,y,w,h} of parts.filter(p=>['plinth','pocket','recess','lintel'].includes(p.kind)))
-    cast(kind,x,y,w,h,false,.062);
-  for(const p of of('vista')){
-    c.save();aperture(p);c.globalCompositeOperation='destination-out';c.fillStyle='black';c.fill();c.restore();
-    const {x,y,w,h}=p;
-    cast(p.passage?'grate':'arch',x,y,w,h,false,.063,.48);
+  // Wall plates run flush to the joint beds and end at the pier shafts.
+  const bands=hall?[[2.65,4.63,-6.37],[10.0,21.51,-7.80],[7.09,15.98,-2.68],[.86,6.4,-5.38],[7.09,11.98,-5.38],[22.16,24.26,-3.96]]:
+    [[.56,3.52,-4.19],[12.24,16.54,-3.52],[17.997,20.64,-4.24],[.55,4.39,-.245],[12.34,17,-.211]];
+  trace.inlays=[];
+  for(const [i,[l,r,y]] of bands.entries()){
+    const h=hall?.245:.16;
+    trace.inlays.push({id:'wallPlate'+i,x:l,y,w:r-l,h});
+    fill(i%3?'braceB':'braceA',l,y,r-l,h);
+    edge(l,y+h,r-l,.22,.54);
   }
-  for(const {x,y,w,h,daylight} of of('window'))if(daylight)cast('window',x,y,w,h,false,.048);
-  for(const [i,{x,y,w,h}] of of('doorway').entries()){
-    // Use the inner opening. The existing solid supplies the jamb edges.
-    put(['door0','door1','door2','door0'][i],x,y,w,h,i===3);
+  for(const [i,p] of of('rib').entries()){
+    const key=hall?['mediumRib','longRib','roundRib'][i]:['mediumRib','flatRib','flatRib','flatRib','flatRib'][i];
+    const seat={mediumRib:563,longRib:1399,flatRib:709,roundRib:466}[key];
+    const img=art[key],k=p.w/seat,w=k*img.width,h=k*img.height;
+    const x=p.x+(p.w-w)/2,spring=p.y+p.h,y=spring-h;
+    (trace.crowns??=[]).push({id:p.id,centre:x+w/2,spring,left:p.x,right:p.x+p.w});
+    const ox1=p.x;
+    c.save();c.beginPath();c.ellipse(ox1+p.w/2,spring,p.w*.51,h,0,Math.PI,2*Math.PI);
+    c.lineTo(ox1+p.w,spring+1.5);c.lineTo(ox1,spring+1.5);c.closePath();c.clip();
+    shade(ox1+p.w*.5,y+h*.37,p.w*.67,h*1.39,.69);c.restore();
+    cast(key,x,y,w,h,i%2!==0,.07);
+    const pixels=img.getContext('2d').getImageData(0,0,img.width,img.height).data;
+    // Column intervals on the silhouette distinguish curved masonry from open soffit.
+    for(let j=0;j<img.width;j+=3){
+      let a=img.height,b=-1;
+      for(let l=0;l<img.height;l++)if(pixels[(l*img.width+j)*4+3]>127){a=Math.min(a,l);b=l;}
+      if(b>=0)trace.ribs.push({id:p.id,x:x+k*(i%2?img.width-j-1:j),y:y+k*a,w:k*3,h:k*(b-a+1)});
+    }
+  }
+  for(const [i,{x,y,w,h}] of of('pier').entries()){
+    const capH=w*.35;
+    region(x,y,w,h,()=>{
+      for(let j=0;j<h;j+=w*4)fill('post',x+.062*w,y+j,.876*w,4*w+.03,(i+j)%2===0);
+      fill('cap',x,y,w,capH,i%2===0);edge(x,y+capH,w,.18,.57);
+    });
+  }
+  for(const {kind,x,y,w,h} of parts.filter(p=>['plinth','pocket','recess','lintel'].includes(p.kind))){
+    if(kind==='recess')cast(kind,x,y,w,h,false,.062);
+    else fill(kind,x,y,w,h);
+  }
+  for(const p of windows){
+    const {x,y,w,h,key}=p;
+    cast(key,x,y,w,h,false,.063,.48);
+    if(p.far){
+      c.save();p.mask();c.globalCompositeOperation='destination-out';c.fillStyle='black';c.fill();c.restore();
+    }
+  }
+  for(const p of of('shutter'))cast(p.flip?'shutterL':'shutterR',p.x,p.y,p.w,p.h);
+  for(const [i,p] of of('doorway').entries()){
+    const {x,y,w,h}=p;
+    fill(i%2?'jamb':'jambB',x,y,w,h,i===3);
     edge(x,y,w,.39,.5);
-
+    trace.openings.push({id:p.id,centre:x+w/2,view:'passage',floor:true,key:i%2?'jamb':'jambB',x,y,w,h});
   }
   for(const p of parts.filter(p=>['deck','bridge'].includes(p.kind))){
     const {x,y,w,h}=p;
@@ -318,7 +401,7 @@ async function paint({scene,sources,kit}){
     region(x,y,w,h,()=>{
       for(let u=x;u<x+w-.001;){
         const j=turn++,span=[4.38,5.56,4.15,5.87,3.83][j%5];
-        put(['long','deep','repair','stone','deep','long','stone'][j%7],u,y,span+.012,h,j%3===2);
+        fill(['long','deep','repair','stone','deep','long','stone'][j%7],u,y,span+.012,h,j%3===2);
         u+=span;
       }
       edge(x,y+h,w,-h*.82,.64);
@@ -328,15 +411,15 @@ async function paint({scene,sources,kit}){
     c.save();c.translate(p.x+p.w,p.y);c.rotate(Math.PI/2);course(0,0,p.h,p.w);c.restore();
   }
   for(const {x,y,w,h} of of('slab')){
-    const span=w+(hall?.51:0);
+    const span=w;
     // We see the unlit back of the roof course. Leave the chipped top
     // faces to the illuminated walks. Avoid another identical white seam.
     if(y<top){
       region(x,y,span,h,()=>{
-        put('bluewash',x,y,span,h);
+        fill('bluewash',x,y,span,h);
         for(let u=x,i=0;u<x+span;i++){
           const width=[7.82,6.2,5.41][i%3];
-          put(i%2?'long':'deep',u,y-.065,width,h+.07,i%3===0,.42);
+          fill(i%2?'long':'deep',u,y-.065,width,h+.07,i%3===0,.42);
           u+=width;
         }
         edge(x,y,span,.29,.56);
@@ -348,35 +431,45 @@ async function paint({scene,sources,kit}){
     }
   }
   // Timber heads span the passage and socket into the cut above it.
-  for(const [i,{x,y,w}] of of('doorway').entries())put('lintel',x,y-.156,w,.15,i%2===1);
+  for(const [i,{x,y,w}] of of('doorway').entries())fill('head',x,y-.156,w,.157,i%2===1);
   for(const p of of('hatch')){
     const {x,y,w,h}=p;
     box(x,y,w,h,'#141624');
+    for(const side of [0,1])fill('jamb',x+side*(w-.086),y,.086,h,!!side);
     if(!p.margin){
       trace.lid=true;
-      cast('lid',x,y-.97,w,.99,false,.044);
+      cast('trap',x,y-.767,w,.795,false,.044);
       // Return each hinge over the stone, out of the clear climbing gap.
       for(const side of [0,1])put('rim',x+(side?w-.24:-.09),y-.093,.33,.135,!side);
     }
     for(const side of [0,1]){
       const u=x+side*w;
-      put('rim',u-(side?.24:.06),y-.021,.3,h+.021,!!side);
+      fill('rim',u-(side?.24:.06),y-.021,.3,h+.021,!!side);
     }
   }
-  for(const {x,y,w,h} of of('threshold'))put('t2',x,y,w,h);
-  for(const {x,y,w,h,variant,flip} of of('knee'))
-    cast(['corbel','iron','wedge','knee2','knee1','knee0'][variant],x,y-.024,w,h+.024,flip,.044);
+  for(const {x,y,w,h} of of('threshold'))fill('t2',x,y,w,h);
+  for(const {x,y,w,h,variant,flip} of of('knee')){
+    const key=['corbel','iron','wedge','knee2','knee1','knee0'][variant];
+    const H=Math.min(h+.024,w*art[key].height/art[key].width);
+    cast(key,x,y-.008,w,H,flip,.044);
+  }
   for(const [i,{x,y,w,h}] of of('plate').entries())
-    cast(['plate1','plate2','plate'][i%3],x,y-.018,w,h+.026);
+    {
+      const key=['plate1','plate2','plate'][i%3],W=Math.min(w,(h+.025)*art[key].width/art[key].height);
+      cast(key,x+(w-W)/2,y-.018,W,W*art[key].height/art[key].width);
+    }
   for(const [i,{x,y,w,h}] of of('chain').entries())
-    cast(['chain1','chain3','chain','chain2','chain1'][i%5],x,y-.055,w,h+.107,i%2===1,.048);
+    {
+      const key=['chain1','chain3','chain','chain2','chain1'][i%5],W=(h+.107)*art[key].width/art[key].height;
+      cast(key,x+(w-W)/2,y-.055,W,h+.107,i%2===1,.048);
+    }
   for(const p of parts.filter(p=>['deck','bridge'].includes(p.kind))){
     const {x,y,h,variant:v}=p;
     const w=p.w+(p.x+p.w>end-.001?.51:0);
     const key=p.kind==='bridge'?(v===9?'splice':v%2?'mortise':'spur'):
       ['deck','mortise','spur','deck','oak'][v%5];
     c.save();
-    fill(key,x-.009,y,w+.018,h,v%3===0);
+    fill(v===2||v===4||v===7?'greyWalk':key,x-.009,y,w+.018,h,v%3===0);
     scanBeam(p);
     edge(x,y+h,w,-.14,.55);c.restore();
   }
@@ -384,13 +477,13 @@ async function paint({scene,sources,kit}){
     // Projecting lip of each wall socket grips the face of the incoming beam.
     put('rim',x<0?0:x,y+h*.13,x<0?w*.5:w,h*.68,x>0);
   }
-  for(const {x,y,w,h} of of('shoe'))put('shoe',x,y,w,h);
+  for(const {x,y,w,h} of of('shoe'))put('shoe',x,y-.046,w,w*.806);
   // Continuous raked stringer, then the exact number of steps in the guide.
   for(const {x,y,w,h} of of('stringer')){
     region(x-.03,y,w+.06,h,()=>{
       c.save();c.translate(x,y);c.rotate(Math.atan2(h,w));
-      cast('oak',0,.156,w,.35,false,.061);
-      edge(0,.506,w,-.19,.72);
+      fill('string',0,.078,Math.hypot(w,h)+.03,.35);
+      edge(0,.428,Math.hypot(w,h),-.19,.72);
       c.restore();
     });
     shade(x+w-.48,y+h,1.18,.09);
@@ -399,31 +492,48 @@ async function paint({scene,sources,kit}){
     // Top of the tread is one rise below the incoming line. The last
     // tread is flush with the slab. The nosing is keyed into the floor.
     if(y+1.5*h<0){
-      put('oak',x,y+h,w+.005,h+.015,i%2===0);
+      fill('oak',x,y+h,w+.005,h+.015,i%2===0);
       edge(x,y+h,w,h,.6);
     }
     if(i===0||y+1.5*h>0){
       const b=y+1.5*h>0;
       put('rim',b?x-.46:x-.38,b?y+.008:y+.015,.48,b?.20:.30,false);
     }
-    put(i===3?'t1':i%3?'t3':'t2',x-.008,y+h,w+.032,.099,i%4<2);
+    fill(i===3?'t1':i%3?'t3':'t2',x-.008,y+h,w+.032,.099,i%4<2);
   }
   for(const {x,y,w,h,variant} of of('ladder')){
     // Both rail centres sit just inboard of the hooks, which wrap over
     // the lips. The silhouette can extend beyond the width between rails.
     const key=['tied','rope','plain'][variant];
     trace.rails.push(of('ladder').find(p=>p.x===x&&p.y===y).id);
-    const outer=w*(key==='plain'?1.22:1.36);
-    cast(key,x+(w-outer)/2,y-.10,outer,h+.1,false,.065);
+    const img=art[key];
+    // Shorten the plain run by a whole number of rung pitches. Leave the
+    // hook and shoe pieces at the very same scale, joined between rungs.
+    const [cut,join]=[[300,302],[303,397],[147,257]][variant];
+    const start=y-.103,finish=y+h,f=(finish-start)/(img.height-cut);
+    const width=img.width*f,xx=x+(w-width)/2;
+    const drawEnd=(at,lines,offset)=>{
+      const name=key+':'+at;
+      art[name]=area(img,0,at,img.width,lines);
+      cast(name,xx,offset,width,f*lines,false,.035);
+    };
+    drawEnd(0,join+1,start);
+    drawEnd(join+cut,img.height-join-cut,start+f*join);
   }
-  for(const {x,y,w,h} of of('lamp'))cast('lamp',x,y-.02,w,h);
+  for(const {x,y,w,h} of of('lamp'))cast('lamp',x,y-.018,w,.744);
   c=planes.front;
   for(const {kind,x,y,w,h} of parts.filter(p=>['wash','banner'].includes(p.kind)))
-    cast(kind,x,y,w,h,false,.073);
+    {
+      fill('plateOak',x,y,w,.17);
+      cast(kind,x,y,w,h,false,.073);
+    }
   for(const p of of('standing')){
-    const {x,y,w,h,art:label,flip,body}=p;
-    const key=p.variant??label;
+    const {art:label,flip,body}=p;
+    const key=p.variant??({crate:'paleBox',chest:'safe'}[label]??label);
     const im=art[key],ctx=im.getContext('2d');
+    const factor=body?p.h/im.height:Math.min(p.w/im.width,p.h/im.height);
+    const w=im.width*factor,h=im.height*factor,x=p.x+(p.w-w)/2,y=p.y+p.h-h;
+    (trace.objects??=[]).push({id:p.id,key,x,y,w,h});
     const a=ctx.getImageData(0,0,im.width,im.height).data;
     const probes=body?[.5]:kit.furniture.props[label].feet;
     // Check the painted sole in a small band under each leg. For a flat
@@ -457,6 +567,7 @@ async function paint({scene,sources,kit}){
     }
     put(key,x,y,w,h,flip);
   }
+  trace.dimensions=Object.fromEntries(Object.entries(art).map(([k,im])=>[k,[im.width,im.height]]));
   return illuminate({scene,planes,canvas:make,feet});
   // One spatial light field in game coordinates. Every visible surface,
   // including the cast, receives the same incident RGB at a given position.

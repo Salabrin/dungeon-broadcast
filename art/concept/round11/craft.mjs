@@ -18,7 +18,7 @@ export function inspect(scene,audit,draw){
   const eyes=of('window','archway','doorway');
   const fields=of('field');
   const ribs=of('rib');
-  const solids=of('pier','plinth','pocket','recess','masonry',...Object.keys(kit.openingRules));
+  const solids=of('banner','wash','sconce','shutter','pier','plinth','pocket','recess','masonry',...Object.keys(kit.openingRules));
   // A rib occupies only its curved stone band. Its empty interior is wall.
   const ribHits=(p,r)=>draw.ribs.some(t=>t.id===r.id&&hit(p,t));
   for(const p of parts){
@@ -32,6 +32,16 @@ export function inspect(scene,audit,draw){
       q&&inside({x:t.x,y:t.y,w:0,h:0},q));
     const pass=q&&inside(footprint,q)&&!blocked.length&&anchored;
     add('surface',p,pass,{carrier:q?.id,plane:q?.plane,anchors:j.length,blocked:blocked.map(t=>t.id),footprint:box(footprint)});
+  }
+  for(const p of draw.inlays){
+    const q=fields.find(f=>inside(p,f));
+    const blocked=[...eyes,...of('pier','plinth','recess')].filter(t=>hit(t,p));
+    add('surface',p,q&&!blocked.length,{carrier:q?.id,plane:q?.plane,blocked:blocked.map(t=>t.id)});
+  }
+  for(const p of of('doorway')){
+    const beam={id:p.id+'Head',x:p.x,y:p.y-.156,w:p.w,h:.156};
+    const q=of('masonry').find(f=>inside(beam,f));
+    add('surface',beam,!!q,{carrier:q?.id,plane:q?.plane});
   }
   for(const p of of('ladder')){
     const hooks=joints(p).filter(t=>t.at.startsWith('hook')),q=by(hooks[0]?.target);
@@ -59,12 +69,14 @@ export function inspect(scene,audit,draw){
     const drawn=draw.openings.find(t=>t.id===p.id);
     const axes=door?[head&&mid(head)]:[r&&mid(r),piers.length===2?(mid(piers[0])+mid(piers[1]))/2:undefined];
     axes.push(mid(p),drawn?.centre);
+    if(!door)axes.push(draw.crowns.find(t=>t.id===r?.id)?.centre);
+    if(p.kind==='archway')axes.push(mid(of('grille')[0]));
     const error=(Math.max(...axes)-Math.min(...axes))*scale;
     add('bays',p,error<=rules.bays.tolerancePx,{axes,error,bay:door?head?.id:r?.id},
       [mid(p),door?head?.y:r?.y,mid(p),bottom(p)]);
     const vista=of('vista').find(t=>close(t.x,p.x)&&close(t.y,p.y));
     const permitted=[rules.views[drawn?.view]].flat().includes(p.kind);
-    add('views',p,permitted&&drawn.view===p.shows&&(!vista||vista.shows===p.shows)&&
+    add('views',p,permitted&&rules.sourceView[drawn.key]===drawn.view&&drawn.view===p.shows&&(!vista||vista.shows===p.shows)&&
       (p.kind==='window'?!drawn.floor:drawn.floor&&close(bottom(p),p.floor)),drawn);
     const crossed=of(...rules.crossing.excluded).filter(t=>t.kind==='rib'?ribHits(p,t):hit(p,t));
     add('crossing',p,!crossed.length,crossed.map(t=>t.id));

@@ -35,9 +35,9 @@
     "hatch": {"plane":"structure","size":[1.1,0.6],"sockets":{"rimL":[0,0],"rimR":[1,0],"railL":[0.10909,1],"railR":[0.89091,1]}},
     "lamp": {"plane":"structure","size":[0.63,0.87],"sockets":{"hook":[0.5,0]}},
     "sconce": {"plane":"wall","size":[0.73,0.94],"sockets":{"bolt":[0.18,0.23]}},
-    "banner": {"plane":"front","size":[1.1,1.4],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]}},
-    "wash": {"plane":"front","size":[2.48,1.05],"sockets":{"pinL":[0.04,0.06],"pinR":[0.96,0.06]}},
-    "standing": {"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.51,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.91],"cargo":[1.1,1.22],"table":[1.59,1.04],"pot":[0.74,0.68],"kettle":[0.61,0.47],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6],"bench":[0.98,0.49],"hearth":[1.12,0.34],"trough":[1.64,0.73],"block":[0.77,0.54],"bucket":[0.57,0.69]}},
+    "banner": {"plane":"front","size":[0.99,1.22],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]}},
+    "wash": {"plane":"front","size":[1.6,1.15],"sockets":{"pinL":[0.04,0.06],"pinR":[0.96,0.06]}},
+    "standing": {"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.42,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.69],"cargo":[1.1,1.22],"table":[1.29,1.04],"pot":[0.74,0.68],"kettle":[0.5,0.36],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6],"bench":[1.05,0.463],"hearth":[0.82,0.345],"trough":[1.64,0.73],"block":[0.52,0.51],"bucket":[0.57,0.69]}},
     "archway": {"plane":"wall","size":[6.6,7.48],"sockets":{"spring":[0.5,0],"sill":[0.5,1],"lockL":[0.09,0.8],"lockR":[0.91,0.8]}},
     "doorway": {"plane":"wall","size":[0.6,2.2],"sockets":{"head":[0.5,0],"sill":[0.5,1]}},
     "plinth": {"plane":"wall","size":[0.84,0.45],"sockets":{"foot":[0.5,1],"cap":[0.5,0]}},
@@ -48,7 +48,8 @@
     "lintel": {"plane":"wall","size":[2.28,0.31],"sockets":{"tenonL":[0,0.5],"tenonR":[1,0.5]}},
     "threshold": {"plane":"structure","size":[0.6,0.075],"sockets":{"bedL":[0,1],"bedR":[1,1]}},
     "grille": {"plane":"wall","size":[5.4,5.6],"sockets":{"boltL":[0,0.8],"boltR":[1,0.8]}},
-    "block": {"plane":"front","size":[0.7,0.4],"sockets":{"sole":[0.5,1],"top":[0.5,0]}}
+    "block": {"plane":"front","size":[0.7,0.4],"sockets":{"sole":[0.5,1],"top":[0.5,0]}},
+    "shutter": {"plane":"wall","size":[0.73,1.15],"sockets":{"hingeA":[0.05,0.24],"hingeB":[0.05,0.79]}}
   },
   "assembly": {
     "source": "Clip spaces, lines and solids in the round 6 windows. Restore half the veteran width to blind-end floor and deck bearings. Continue solids into the cut margin. Merge shared solids. Never invent a solid. Engaged relief stays on the back wall.",
@@ -64,11 +65,11 @@
     "cuts": {"lower":[4.35,8.47,12],"upper":[4.35,8.47],"bridge":[14.47,19.69,23.12]}
   },
   "windows": {
-    "ad1": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"openings":[["window",2.61,-9.46,2.05,3.09],["archway",22.14,-3.88,2.14,3.88]],"bays":[[[0.52,6.75,21.83,24.59],0,-8.18,[2.55,2.48,1.96],0.59]]},
-    "ad2": {"plan":"x1","area":"barracks","columns":2,"storeys":2,"width":2172,"height":724,"openings":[["window",1.485,-5.55,1.09,1.31],["window",18.49,-5.52,1.65,1.28]],"bays":[[[0.32,3.74],-3.3,-4.89,[1.1],0.39],[[12,16.4,22.23],-3.3,-4.93,[1.05,1.05],0.39],[[0.32,4.62],0,-1.69,[0.99],0.39],[[12.05,17.29],0,-1.54,[1.13],0.43]]}
+    "ad1": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"openings":[["window",2.79,-9.22,1.69,2.85],["archway",22.2,-3.68,2.02,3.68]],"bays":[[[0.52,6.75,21.83,24.59],0,-8.68,[1.7595,1.8971,1.7768],0.59]]},
+    "ad2": {"plan":"x1","area":"barracks","columns":2,"storeys":2,"width":2172,"height":724,"openings":[["window",1.7,-5.365,0.66,1.125],["window",18.625,-5.26,1.38,1.02]],"bays":[[[0.32,3.74],-3.3,-4.99,[0.966],0.39],[[12,16.77,21.86],-3.3,-4.93,[0.996,1.063],0.39],[[0.32,4.62],0,-1.69,[0.898],0.39],[[12.05,17.29],0,-1.54,[1.094],0.43]]}
   },
   "placement": {
-    "ladder": {"diametersOffset":1,"seamDistance":0.25,"clearance":0.5,"units":"ladder widths. Test solid abutment joints separately from the machined edges of the climbing slot. Rails, the receiving surface, side irons and hatch throat meet by design. Keep other supports out of the opening and its half-width side clearance throughout the climb.","alignment":"One rung axis per plan climb. Stay outside a splice, both feet bear on unbroken stock."},
+    "ladder": {"diametersOffset":1,"seamDistance":0.25,"clearance":0.5,"units":"Ladder widths. Keep independent supports clear of rails and check seams across continuous beams. The only throat is the framed trapdoor in a stone slab.","alignment":"One rung axis per plan climb. Stay outside a splice, both feet bear on unbroken stock."},
     "knee": {"maxDepthFraction":0.16666666666666666,"maxHeightFraction":0.3333333333333333,"gapWidths":2,"shortSpanWidths":3,"maxShortCount":2,"measure":"Test both depth below deck and horizontal projection. Use the lesser adjacent span for sizing. Use the larger width of each pair for spacing."},
     "bearing": "No splice at a hook or foot. Timber is never cut for a climb.",
     "floorTolerancePx": 2,
@@ -84,7 +85,7 @@
     "contact": "Every declared leg or base must hit the receiving walk at its own x. No painted floor strips. A group names a shared purpose, never permission to intersect table and bench.",
     "stacks": [["pot","hearth"],["quilts","chest"],["kettle","block"]],
     "groups": {"supper":["table","bench","pot","hearth","kettle","block","shears","thief","cook"],"stores":["crate","cargo","chest","quilts","cask","trough","bucket"],"watch":["watch","lock","bell","rack","banner","sconce","lamp"],"sleep":["bunk","wash","quilts","chest"]},
-    "props": {"bench":{"owner":"cooks","use":"seat","feet":[0.102,0.893]},"table":{"owner":"cooks","use":"prepare","feet":[0.12,0.88]},"hearth":{"owner":"cooks","use":"insulate","feet":[0.5]},"trough":{"owner":"watch","use":"water","feet":[0.19,0.81]},"pot":{"owner":"cooks","use":"stew","feet":[0.5]},"kettle":{"owner":"watch","use":"tea","feet":[0.5]},"block":{"owner":"watch","use":"stand","feet":[0.5]},"crate":{"owner":"steward","use":"rations","feet":[0.5]},"cargo":{"owner":"steward","use":"stores","feet":[0.5]},"chest":{"owner":"porter","use":"clothes","feet":[0.5]},"quilts":{"owner":"porter","use":"sleep","feet":[0.5]},"cask":{"owner":"steward","use":"ale","feet":[0.5]},"bunk":{"owner":"guards","use":"sleep","feet":[0.055,0.23,0.67,0.87,0.91,0.97]},"rack":{"owner":"guards","use":"arms","feet":[0.059,0.942]},"wash":{"owner":"porter","use":"dry","hung":true},"banner":{"owner":"clan","use":"allegiance","hung":true},"lamp":{"owner":"cooks","use":"light","hung":true},"sconce":{"owner":"watch","use":"light","hung":true},"bucket":{"owner":"watch","use":"draw","feet":[0.5]}}
+    "props": {"bench":{"owner":"cooks","use":"seat","feet":[0.148,0.853]},"table":{"owner":"cooks","use":"prepare","feet":[0.204,0.803]},"hearth":{"owner":"cooks","use":"insulate","feet":[0.5]},"trough":{"owner":"watch","use":"water","feet":[0.19,0.81]},"pot":{"owner":"cooks","use":"stew","feet":[0.5]},"kettle":{"owner":"watch","use":"tea","feet":[0.5]},"block":{"owner":"watch","use":"stand","feet":[0.5]},"crate":{"owner":"steward","use":"rations","feet":[0.5]},"cargo":{"owner":"steward","use":"stores","feet":[0.5]},"chest":{"owner":"porter","use":"clothes","feet":[0.5]},"quilts":{"owner":"porter","use":"sleep","feet":[0.5]},"cask":{"owner":"steward","use":"ale","feet":[0.5]},"bunk":{"owner":"guards","use":"sleep","feet":[0.075,0.229,0.694,0.895,0.955]},"rack":{"owner":"guards","use":"arms","feet":[0.059,0.942]},"wash":{"owner":"porter","use":"dry","hung":true},"banner":{"owner":"clan","use":"allegiance","hung":true},"lamp":{"owner":"cooks","use":"light","hung":true},"sconce":{"owner":"watch","use":"light","hung":true},"bucket":{"owner":"watch","use":"draw","feet":[0.5]}}
   },
   "light": {
     "cold": "glazed high left",
@@ -95,11 +96,12 @@
   },
   "craft": {
     "stretch": {"limit":0.02,"test":"Measure singular values of the final image-to-room transform for every art draw. Keep aspect, including reflections and rotations. Trim stock edges, repeat whole stones or links. Projections of shadows do not resize any object."},
-    "surface": {"wall":["banner","wash","sconce","knee","lintel","recess"],"underside":["lamp","plate"],"floor":["rack"],"rule":"One named support plane and carrier for all fixing points and the footprint. Require unbroken backing behind wall mounts. Check the footprint on the receiving face for brackets, standing and ceiling items."},
+    "surface": {"wall":["banner","wash","sconce","knee","recess","shutter"],"underside":["lamp","plate"],"floor":["rack"],"rule":"One named support plane and carrier for all fixing points and the footprint. Require unbroken backing behind wall mounts. Check the footprint on the receiving face for brackets, standing and ceiling items.","joinery":"Flush wall plates are part of the backing. Test each inlay and through lintel against its own wall and openings."},
     "gap": {"timber":["deck","bridge"],"throat":"hatch","rule":"No holes through any timber climb. Test the core in rendered alpha before drawing rails. Both hooks meet the continuous top."},
     "loose": {"parts":["slab","deck","bridge","ladder","hatch","stringer","tread"],"bearings":2},
     "bays": {"tolerancePx":2,"rule":"Match window and barred opening centre to rib and pier axes. Cut doors centred between their own reveals in a solid partition."},
     "views": {"sky":"window","glass":"window","farWall":"window","weather":"window","passage":["doorway","archway"]},
-    "crossing": {"excluded":["ladder","knee","plate","chain","shoe","stringer","tread","pier","plinth","deck","bridge","pocket","masonry","rib","slab"],"rule":"No projected intersection with the clear aperture. Test the actual stone silhouettes of ribs."}
+    "crossing": {"excluded":["ladder","knee","plate","chain","shoe","stringer","tread","pier","plinth","deck","bridge","pocket","masonry","rib","slab"],"rule":"No projected intersection with the clear aperture. Test the actual stone silhouettes of ribs."},
+    "sourceView": {"gate":"passage","snow":"weather","frost":"glass","jamb":"passage","jambB":"passage"}
   }
 }

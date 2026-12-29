@@ -46,7 +46,7 @@ function cut(id) {
   const blocks=[];
   for(const s of solids) {
     const x=Math.max(-wall,s.x-x0),y=Math.max(top-wall,s.y-y0);
-    const w=Math.min(end,s.x+s.w-x0)-x,h=Math.min(wall,s.y+s.h-y0)-y;
+    const w=Math.min(end+(area==='hall'?.49:0),s.x+s.w-x0)-x,h=Math.min(wall,s.y+s.h-y0)-y;
     if(w<eps||h<eps||blocks.some(b=>near(x,b.x)&&near(y,b.y)&&near(w,b.w)&&near(h,b.h)))continue;
     blocks.push({x,y,w,h});
   }
@@ -123,7 +123,7 @@ export function build(id){
   function arcade(xs,base,spring,rise,width){
     const posts=xs.map(x=>{
       const h=Math.min(.46,(base-spring)*.23);
-      const foot=add('plinth',x-width*.63,base-h,width*1.26,h);
+      const foot=add('plinth',x-width*.54,base-h,width*1.08,h);
       link(foot,'foot','wall','bedWall');
       const pier=add('pier',x-width/2,spring,width,base-h-spring);
       link(pier,'foot',foot,'cap');
@@ -146,6 +146,8 @@ export function build(id){
     inset('recess',12.63,-7.15,1.66,2.17);
     inset('recess',8.68,-2.1,1.21,1.59);
   }else{
+    inset('shutter',18.085,-5.09,.54,.85);
+    inset('shutter',20.005,-5.09,.54,.85).flip=true;
     inset('recess',19.94,-2.37,1.45,1.82);
   }
   const caps=new Map();
@@ -155,7 +157,7 @@ export function build(id){
     const hung=p.kind==='bridge';
     if(!caps.has(key)){
       if(hung){
-        const ph=types.plate.size[1],pw=p.arrival&&at==='left'?.27:types.plate.size[0];
+        const ph=types.plate.size[1],pw=p.arrival&&at==='left'?.48:types.plate.size[0];
         const plate=add('plate',x-pw/2,top,pw,ph);
         const sw=p.arrival&&at==='left'?.25:types.shoe.size[0],sh=types.shoe.size[1];
         const shoe=add('shoe',x-sw/2,y+p.h-sh,sw,sh);
@@ -244,7 +246,7 @@ export function build(id){
   if(id==='ad1'){
     const upper=-2*level,lower=-level;
     pendant(5.66,upper+types.deck.size[1]);torch(1.12,-1.89);
-    hang('banner',4.84,-8.72);hang('wash',3.74,-2.03);
+    hang('banner',4.74,-8.78);hang('wash',4.55,-2.03);
     const box=stand('chest',1.19,upper);
     stand('quilts',1.19,box.y,false,box);stand('bunk',7.10,upper);
     stand('crate',1.02,lower);stand('bench',2.19,lower);
@@ -254,13 +256,13 @@ export function build(id){
     stand('crate',13.28,lower,false,null,'bound');stand('cargo',14.46,lower);
     stand('rack',2.8,0);stand('cask',10.4,0);stand('trough',12.19,0);stand('bucket',13.47,0);
     stand('watch',17.04,-3*level);stand('bell',18.11,-3*level,true);
-    stand('cook',24.65,0,true);
+    stand('cook',24.635,0,true);
   }else{
     const upper=-pitch;
     pendant(15.22,-level);torch(9.94,-2.06);
     stand('bunk',3.92,upper);stand('shears',.95,upper);stand('thief',2.03,upper,true);
     stand('cargo',7.96,upper);stand('chest',9.53,upper);
-    hang('wash',13.13,-4.86);stand('quilts',13.2,upper);
+    hang('wash',13.81,-4.91);stand('quilts',13.2,upper);
     stand('cook',16.06,upper,true);
     const stone=stand('block',17.1,upper);stand('kettle',17.1,stone.y,false,stone);
     stand('cask',18.12,upper);

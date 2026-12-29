@@ -1,0 +1,7936 @@
+{
+  "scene": {
+    "id": "ad2",
+    "area": "barracks",
+    "width": 2172,
+    "height": 724,
+    "ox": 88.941176,
+    "oy": 626.705882,
+    "scale": 88.235294,
+    "rooms": [
+      {
+        "x": 0,
+        "y": -2.7,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "x": 11.6,
+        "y": -2.7,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "x": 0,
+        "y": -6,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "x": 11.6,
+        "y": -6,
+        "w": 11,
+        "h": 2.7
+      }
+    ],
+    "blocks": [
+      {
+        "x": -0.6,
+        "y": 0,
+        "w": 0.6,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": 0,
+        "w": 18.65,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "x": -0.6,
+        "y": -3.3,
+        "w": 6.05,
+        "h": 0.6
+      },
+      {
+        "x": -0.6,
+        "y": -6,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "x": -0.6,
+        "y": -6.6,
+        "w": 23.8,
+        "h": 0.6
+      },
+      {
+        "x": 6.55,
+        "y": -3.3,
+        "w": 16.65,
+        "h": 0.6
+      },
+      {
+        "x": 11,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "x": 11,
+        "y": -6,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "x": 19.15,
+        "y": 0,
+        "w": 4.05,
+        "h": 0.6
+      },
+      {
+        "x": 22.6,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "x": 22.6,
+        "y": -6,
+        "w": 0.6,
+        "h": 0.5
+      }
+    ],
+    "edges": [
+      {
+        "kind": "floor",
+        "x": 0.425,
+        "y": 0,
+        "u": 11,
+        "v": 0
+      },
+      {
+        "kind": "floor",
+        "x": 11.6,
+        "y": 0,
+        "u": 22.6,
+        "v": 0
+      },
+      {
+        "kind": "door",
+        "x": 11,
+        "y": 0,
+        "u": 11.6,
+        "v": 0,
+        "head": -2.2
+      },
+      {
+        "kind": "door",
+        "x": 22.6,
+        "y": 0,
+        "u": 23.2,
+        "v": 0,
+        "head": -2.2
+      },
+      {
+        "kind": "floor",
+        "x": 0.425,
+        "y": -3.3,
+        "u": 11,
+        "v": -3.3
+      },
+      {
+        "kind": "floor",
+        "x": 11.6,
+        "y": -3.3,
+        "u": 22.6,
+        "v": -3.3
+      },
+      {
+        "kind": "door",
+        "x": 11,
+        "y": -3.3,
+        "u": 11.6,
+        "v": -3.3,
+        "head": -5.5
+      },
+      {
+        "kind": "door",
+        "x": 22.6,
+        "y": -3.3,
+        "u": 23.2,
+        "v": -3.3,
+        "head": -5.5
+      },
+      {
+        "kind": "hatch",
+        "x": 18.6,
+        "y": 0,
+        "u": 18.6,
+        "v": 0.6,
+        "gap": 1.1,
+        "margin": true
+      },
+      {
+        "kind": "hatch",
+        "x": 6,
+        "y": -3.3,
+        "u": 6,
+        "v": -2.7,
+        "gap": 1.1,
+        "margin": false
+      },
+      {
+        "kind": "ladder",
+        "x": 6,
+        "y": -2.7,
+        "u": 6,
+        "v": 0
+      }
+    ],
+    "openings": [
+      [
+        "window",
+        1.7,
+        -5.365,
+        0.66,
+        1.125
+      ],
+      [
+        "window",
+        18.625,
+        -5.26,
+        1.38,
+        1.02
+      ]
+    ],
+    "top": -6,
+    "end": 23.2,
+    "parts": [
+      {
+        "id": "field0",
+        "kind": "field",
+        "plane": "wall",
+        "x": 0,
+        "y": -2.7,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "id": "field1",
+        "kind": "field",
+        "plane": "wall",
+        "x": 11.6,
+        "y": -2.7,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "id": "field2",
+        "kind": "field",
+        "plane": "wall",
+        "x": 0,
+        "y": -6,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "id": "field3",
+        "kind": "field",
+        "plane": "wall",
+        "x": 11.6,
+        "y": -6,
+        "w": 11,
+        "h": 2.7
+      },
+      {
+        "id": "window4",
+        "kind": "window",
+        "plane": "wall",
+        "x": 1.7,
+        "y": -5.365,
+        "w": 0.66,
+        "h": 1.125,
+        "floor": -3.3,
+        "shows": "glass",
+        "daylight": true
+      },
+      {
+        "id": "vista5",
+        "kind": "vista",
+        "plane": "far",
+        "x": 18.625,
+        "y": -5.26,
+        "w": 1.38,
+        "h": 1.02,
+        "passage": false,
+        "shows": "weather"
+      },
+      {
+        "id": "window6",
+        "kind": "window",
+        "plane": "wall",
+        "x": 18.625,
+        "y": -5.26,
+        "w": 1.38,
+        "h": 1.02,
+        "floor": -3.3,
+        "shows": "weather",
+        "daylight": false
+      },
+      {
+        "id": "slab7",
+        "kind": "slab",
+        "plane": "structure",
+        "x": -0.6,
+        "y": 0,
+        "w": 18.65,
+        "h": 0.6
+      },
+      {
+        "id": "masonry8",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "id": "slab9",
+        "kind": "slab",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -3.3,
+        "w": 6.05,
+        "h": 0.6
+      },
+      {
+        "id": "masonry10",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -6,
+        "w": 0.6,
+        "h": 2.7
+      },
+      {
+        "id": "slab11",
+        "kind": "slab",
+        "plane": "structure",
+        "x": -0.6,
+        "y": -6.6,
+        "w": 23.8,
+        "h": 0.6
+      },
+      {
+        "id": "slab12",
+        "kind": "slab",
+        "plane": "structure",
+        "x": 6.55,
+        "y": -3.3,
+        "w": 16.65,
+        "h": 0.6
+      },
+      {
+        "id": "masonry13",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": 11,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "id": "masonry14",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": 11,
+        "y": -6,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "id": "slab15",
+        "kind": "slab",
+        "plane": "structure",
+        "x": 19.15,
+        "y": 0,
+        "w": 4.05,
+        "h": 0.6
+      },
+      {
+        "id": "masonry16",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": 22.6,
+        "y": -2.7,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "id": "masonry17",
+        "kind": "masonry",
+        "plane": "structure",
+        "x": 22.6,
+        "y": -6,
+        "w": 0.6,
+        "h": 0.5
+      },
+      {
+        "id": "doorway18",
+        "kind": "doorway",
+        "plane": "wall",
+        "x": 11,
+        "y": -2.2,
+        "w": 0.6,
+        "h": 2.2,
+        "floor": 0,
+        "shows": "passage"
+      },
+      {
+        "id": "doorway19",
+        "kind": "doorway",
+        "plane": "wall",
+        "x": 22.6,
+        "y": -2.2,
+        "w": 0.6,
+        "h": 2.2,
+        "floor": 0,
+        "shows": "passage"
+      },
+      {
+        "id": "doorway20",
+        "kind": "doorway",
+        "plane": "wall",
+        "x": 11,
+        "y": -5.5,
+        "w": 0.6,
+        "h": 2.2,
+        "floor": -3.3,
+        "shows": "passage"
+      },
+      {
+        "id": "doorway21",
+        "kind": "doorway",
+        "plane": "wall",
+        "x": 22.6,
+        "y": -5.5,
+        "w": 0.6,
+        "h": 2.2,
+        "floor": -3.3,
+        "shows": "passage"
+      },
+      {
+        "id": "threshold22",
+        "kind": "threshold",
+        "plane": "structure",
+        "x": 11,
+        "y": -0.075,
+        "w": 0.6,
+        "h": 0.075,
+        "opening": "doorway18"
+      },
+      {
+        "id": "threshold23",
+        "kind": "threshold",
+        "plane": "structure",
+        "x": 22.6,
+        "y": -0.075,
+        "w": 0.6,
+        "h": 0.075,
+        "opening": "doorway19"
+      },
+      {
+        "id": "threshold24",
+        "kind": "threshold",
+        "plane": "structure",
+        "x": 11,
+        "y": -3.375,
+        "w": 0.6,
+        "h": 0.075,
+        "opening": "doorway20"
+      },
+      {
+        "id": "threshold25",
+        "kind": "threshold",
+        "plane": "structure",
+        "x": 22.6,
+        "y": -3.375,
+        "w": 0.6,
+        "h": 0.075,
+        "opening": "doorway21"
+      },
+      {
+        "id": "plinth26",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 0.1094,
+        "y": -3.6887,
+        "w": 0.4212,
+        "h": 0.3887
+      },
+      {
+        "id": "pier27",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 0.125,
+        "y": -4.99,
+        "w": 0.39,
+        "h": 1.3013
+      },
+      {
+        "id": "plinth28",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 3.5294,
+        "y": -3.6887,
+        "w": 0.4212,
+        "h": 0.3887
+      },
+      {
+        "id": "pier29",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 3.545,
+        "y": -4.99,
+        "w": 0.39,
+        "h": 1.3013
+      },
+      {
+        "id": "rib30",
+        "kind": "rib",
+        "plane": "wall",
+        "x": 0.32,
+        "y": -5.956,
+        "w": 3.42,
+        "h": 0.966
+      },
+      {
+        "id": "plinth31",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 11.7894,
+        "y": -3.6749,
+        "w": 0.4212,
+        "h": 0.3749
+      },
+      {
+        "id": "pier32",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 11.805,
+        "y": -4.93,
+        "w": 0.39,
+        "h": 1.2551
+      },
+      {
+        "id": "plinth33",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 16.5594,
+        "y": -3.6749,
+        "w": 0.4212,
+        "h": 0.3749
+      },
+      {
+        "id": "pier34",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 16.575,
+        "y": -4.93,
+        "w": 0.39,
+        "h": 1.2551
+      },
+      {
+        "id": "plinth35",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 21.6494,
+        "y": -3.6749,
+        "w": 0.4212,
+        "h": 0.3749
+      },
+      {
+        "id": "pier36",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 21.665,
+        "y": -4.93,
+        "w": 0.39,
+        "h": 1.2551
+      },
+      {
+        "id": "rib37",
+        "kind": "rib",
+        "plane": "wall",
+        "x": 12,
+        "y": -5.926,
+        "w": 4.77,
+        "h": 0.996
+      },
+      {
+        "id": "rib38",
+        "kind": "rib",
+        "plane": "wall",
+        "x": 16.77,
+        "y": -5.993,
+        "w": 5.09,
+        "h": 1.063
+      },
+      {
+        "id": "plinth39",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 0.1094,
+        "y": -0.3887,
+        "w": 0.4212,
+        "h": 0.3887
+      },
+      {
+        "id": "pier40",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 0.125,
+        "y": -1.69,
+        "w": 0.39,
+        "h": 1.3013
+      },
+      {
+        "id": "plinth41",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 4.4094,
+        "y": -0.3887,
+        "w": 0.4212,
+        "h": 0.3887
+      },
+      {
+        "id": "pier42",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 4.425,
+        "y": -1.69,
+        "w": 0.39,
+        "h": 1.3013
+      },
+      {
+        "id": "rib43",
+        "kind": "rib",
+        "plane": "wall",
+        "x": 0.32,
+        "y": -2.588,
+        "w": 4.3,
+        "h": 0.898
+      },
+      {
+        "id": "plinth44",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 11.8178,
+        "y": -0.3542,
+        "w": 0.4644,
+        "h": 0.3542
+      },
+      {
+        "id": "pier45",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 11.835,
+        "y": -1.54,
+        "w": 0.43,
+        "h": 1.1858
+      },
+      {
+        "id": "plinth46",
+        "kind": "plinth",
+        "plane": "wall",
+        "x": 17.0578,
+        "y": -0.3542,
+        "w": 0.4644,
+        "h": 0.3542
+      },
+      {
+        "id": "pier47",
+        "kind": "pier",
+        "plane": "wall",
+        "x": 17.075,
+        "y": -1.54,
+        "w": 0.43,
+        "h": 1.1858
+      },
+      {
+        "id": "rib48",
+        "kind": "rib",
+        "plane": "wall",
+        "x": 12.05,
+        "y": -2.634,
+        "w": 5.24,
+        "h": 1.094
+      },
+      {
+        "id": "shutter49",
+        "kind": "shutter",
+        "plane": "wall",
+        "x": 18.085,
+        "y": -5.09,
+        "w": 0.54,
+        "h": 0.85
+      },
+      {
+        "id": "shutter50",
+        "kind": "shutter",
+        "plane": "wall",
+        "x": 20.005,
+        "y": -5.09,
+        "w": 0.54,
+        "h": 0.85,
+        "flip": true
+      },
+      {
+        "id": "recess51",
+        "kind": "recess",
+        "plane": "wall",
+        "x": 19.94,
+        "y": -2.37,
+        "w": 1.45,
+        "h": 1.82
+      },
+      {
+        "id": "hatch52",
+        "kind": "hatch",
+        "plane": "structure",
+        "x": 18.05,
+        "y": 0,
+        "w": 1.1,
+        "h": 0.6,
+        "margin": true
+      },
+      {
+        "id": "hatch53",
+        "kind": "hatch",
+        "plane": "structure",
+        "x": 5.45,
+        "y": -3.3,
+        "w": 1.1,
+        "h": 0.6,
+        "margin": false
+      },
+      {
+        "id": "ladder54",
+        "kind": "ladder",
+        "plane": "structure",
+        "x": 5.57,
+        "y": -2.7,
+        "w": 0.86,
+        "h": 2.7,
+        "variant": 2
+      },
+      {
+        "id": "lamp55",
+        "kind": "lamp",
+        "plane": "structure",
+        "x": 14.905,
+        "y": -2.7,
+        "w": 0.63,
+        "h": 0.87
+      },
+      {
+        "id": "sconce56",
+        "kind": "sconce",
+        "plane": "wall",
+        "x": 9.94,
+        "y": -2.06,
+        "w": 0.73,
+        "h": 0.94
+      },
+      {
+        "id": "standing57",
+        "kind": "standing",
+        "plane": "front",
+        "x": 2.71,
+        "y": -5.38,
+        "w": 2.42,
+        "h": 2.08,
+        "art": "bunk",
+        "flip": false,
+        "group": "sleep",
+        "variant": null
+      },
+      {
+        "id": "standing58",
+        "kind": "standing",
+        "plane": "front",
+        "x": 0.625,
+        "y": -4.45,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "shears",
+        "body": "squatter",
+        "flip": false,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing59",
+        "kind": "standing",
+        "plane": "front",
+        "x": 1.705,
+        "y": -4.45,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "thief",
+        "body": "squatter",
+        "flip": true,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing60",
+        "kind": "standing",
+        "plane": "front",
+        "x": 7.41,
+        "y": -4.52,
+        "w": 1.1,
+        "h": 1.22,
+        "art": "cargo",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "standing61",
+        "kind": "standing",
+        "plane": "front",
+        "x": 8.86,
+        "y": -3.99,
+        "w": 1.34,
+        "h": 0.69,
+        "art": "chest",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "wash62",
+        "kind": "wash",
+        "plane": "front",
+        "x": 13.81,
+        "y": -4.91,
+        "w": 1.6,
+        "h": 1.15
+      },
+      {
+        "id": "standing63",
+        "kind": "standing",
+        "plane": "front",
+        "x": 12.765,
+        "y": -4.04,
+        "w": 0.87,
+        "h": 0.74,
+        "art": "quilts",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "standing64",
+        "kind": "standing",
+        "plane": "front",
+        "x": 15.735,
+        "y": -4.45,
+        "w": 0.65,
+        "h": 1.15,
+        "art": "cook",
+        "body": "squatter",
+        "flip": true,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing65",
+        "kind": "standing",
+        "plane": "front",
+        "x": 16.84,
+        "y": -3.81,
+        "w": 0.52,
+        "h": 0.51,
+        "art": "block",
+        "flip": false,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing66",
+        "kind": "standing",
+        "plane": "front",
+        "x": 16.85,
+        "y": -4.17,
+        "w": 0.5,
+        "h": 0.36,
+        "art": "kettle",
+        "flip": false,
+        "group": "supper",
+        "variant": null,
+        "under": "standing65"
+      },
+      {
+        "id": "standing67",
+        "kind": "standing",
+        "plane": "front",
+        "x": 17.72,
+        "y": -4.32,
+        "w": 0.8,
+        "h": 1.02,
+        "art": "cask",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "standing68",
+        "kind": "standing",
+        "plane": "front",
+        "x": 0.355,
+        "y": -1.65,
+        "w": 1.11,
+        "h": 1.65,
+        "art": "rack",
+        "flip": false,
+        "group": "watch",
+        "variant": null
+      },
+      {
+        "id": "standing69",
+        "kind": "standing",
+        "plane": "front",
+        "x": 1.605,
+        "y": -1.6,
+        "w": 0.85,
+        "h": 1.6,
+        "art": "watch",
+        "body": "armour",
+        "flip": false,
+        "group": "watch",
+        "variant": null
+      },
+      {
+        "id": "standing70",
+        "kind": "standing",
+        "plane": "front",
+        "x": 2.985,
+        "y": -1.6,
+        "w": 0.85,
+        "h": 1.6,
+        "art": "bell",
+        "body": "armour",
+        "flip": true,
+        "group": "watch",
+        "variant": null
+      },
+      {
+        "id": "standing71",
+        "kind": "standing",
+        "plane": "front",
+        "x": 7.495,
+        "y": -0.85,
+        "w": 0.85,
+        "h": 0.85,
+        "art": "crate",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "standing72",
+        "kind": "standing",
+        "plane": "front",
+        "x": 8.765,
+        "y": -1.6,
+        "w": 0.85,
+        "h": 1.6,
+        "art": "lock",
+        "body": "armour",
+        "flip": true,
+        "group": "watch",
+        "variant": null
+      },
+      {
+        "id": "banner73",
+        "kind": "banner",
+        "plane": "front",
+        "x": 12.36,
+        "y": -1.43,
+        "w": 0.94,
+        "h": 1.19
+      },
+      {
+        "id": "standing74",
+        "kind": "standing",
+        "plane": "front",
+        "x": 13.555,
+        "y": -0.463,
+        "w": 1.05,
+        "h": 0.463,
+        "art": "bench",
+        "flip": false,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing75",
+        "kind": "standing",
+        "plane": "front",
+        "x": 14.915,
+        "y": -1.04,
+        "w": 1.29,
+        "h": 1.04,
+        "art": "table",
+        "flip": false,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing76",
+        "kind": "standing",
+        "plane": "front",
+        "x": 16.77,
+        "y": -0.345,
+        "w": 0.82,
+        "h": 0.345,
+        "art": "hearth",
+        "flip": false,
+        "group": "supper",
+        "variant": null
+      },
+      {
+        "id": "standing77",
+        "kind": "standing",
+        "plane": "front",
+        "x": 16.81,
+        "y": -1.025,
+        "w": 0.74,
+        "h": 0.68,
+        "art": "pot",
+        "flip": false,
+        "group": "supper",
+        "variant": null,
+        "under": "standing76"
+      },
+      {
+        "id": "standing78",
+        "kind": "standing",
+        "plane": "front",
+        "x": 19.76,
+        "y": -0.73,
+        "w": 1.64,
+        "h": 0.73,
+        "art": "trough",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      },
+      {
+        "id": "standing79",
+        "kind": "standing",
+        "plane": "front",
+        "x": 21.645,
+        "y": -0.69,
+        "w": 0.57,
+        "h": 0.69,
+        "art": "bucket",
+        "flip": false,
+        "group": "stores",
+        "variant": null
+      }
+    ],
+    "links": [
+      {
+        "from": "window4",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "window4",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "window6",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "window6",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load"
+      },
+      {
+        "from": "slab7",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab7",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "masonry8",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry8",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "slab9",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab9",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "masonry10",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry10",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "slab11",
+        "at": "left",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab11",
+        "at": "right",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab12",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab12",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "masonry13",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry13",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry14",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry14",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "slab15",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "slab15",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load"
+      },
+      {
+        "from": "masonry16",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry16",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry17",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "masonry17",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway18",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway18",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway19",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway19",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway20",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway20",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway21",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "doorway21",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load"
+      },
+      {
+        "from": "threshold22",
+        "at": "bedL",
+        "target": "slab7",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold22",
+        "at": "bedR",
+        "target": "slab7",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold23",
+        "at": "bedL",
+        "target": "slab15",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold23",
+        "at": "bedR",
+        "target": "slab15",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold24",
+        "at": "bedL",
+        "target": "slab12",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold24",
+        "at": "bedR",
+        "target": "slab12",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold25",
+        "at": "bedL",
+        "target": "slab12",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "threshold25",
+        "at": "bedR",
+        "target": "slab12",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "plinth26",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier27",
+        "at": "foot",
+        "target": "plinth26",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth28",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier29",
+        "at": "foot",
+        "target": "plinth28",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib30",
+        "at": "springL",
+        "target": "pier27",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib30",
+        "at": "springR",
+        "target": "pier29",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth31",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier32",
+        "at": "foot",
+        "target": "plinth31",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth33",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier34",
+        "at": "foot",
+        "target": "plinth33",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth35",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier36",
+        "at": "foot",
+        "target": "plinth35",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib37",
+        "at": "springL",
+        "target": "pier32",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib37",
+        "at": "springR",
+        "target": "pier34",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib38",
+        "at": "springL",
+        "target": "pier34",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib38",
+        "at": "springR",
+        "target": "pier36",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth39",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier40",
+        "at": "foot",
+        "target": "plinth39",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth41",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier42",
+        "at": "foot",
+        "target": "plinth41",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib43",
+        "at": "springL",
+        "target": "pier40",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib43",
+        "at": "springR",
+        "target": "pier42",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth44",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier45",
+        "at": "foot",
+        "target": "plinth44",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "plinth46",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load"
+      },
+      {
+        "from": "pier47",
+        "at": "foot",
+        "target": "plinth46",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib48",
+        "at": "springL",
+        "target": "pier45",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "rib48",
+        "at": "springR",
+        "target": "pier47",
+        "to": "cap",
+        "role": "load"
+      },
+      {
+        "from": "shutter49",
+        "at": "hingeA",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "shutter49",
+        "at": "hingeB",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "shutter50",
+        "at": "hingeA",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "shutter50",
+        "at": "hingeB",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "recess51",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "recess51",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "hatch52",
+        "at": "rimL",
+        "target": "slab7",
+        "to": "right",
+        "role": "load"
+      },
+      {
+        "from": "hatch52",
+        "at": "rimR",
+        "target": "slab15",
+        "to": "left",
+        "role": "load"
+      },
+      {
+        "from": "hatch53",
+        "at": "rimL",
+        "target": "slab9",
+        "to": "right",
+        "role": "load"
+      },
+      {
+        "from": "hatch53",
+        "at": "rimR",
+        "target": "slab12",
+        "to": "left",
+        "role": "load"
+      },
+      {
+        "from": "ladder54",
+        "at": "hookL",
+        "target": "hatch53",
+        "to": "railL",
+        "role": "load"
+      },
+      {
+        "from": "ladder54",
+        "at": "footL",
+        "target": "slab7",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "ladder54",
+        "at": "hookR",
+        "target": "hatch53",
+        "to": "railR",
+        "role": "load"
+      },
+      {
+        "from": "ladder54",
+        "at": "footR",
+        "target": "slab7",
+        "to": "top",
+        "role": "load"
+      },
+      {
+        "from": "lamp55",
+        "at": "hook",
+        "target": "slab12",
+        "to": "soffit",
+        "role": "load"
+      },
+      {
+        "from": "sconce56",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load"
+      },
+      {
+        "from": "standing57",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing58",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing59",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing60",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing61",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "wash62",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "wash62",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "standing63",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing64",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing65",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing66",
+        "at": "sole",
+        "target": "standing65",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing67",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing68",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing69",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing70",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing71",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing72",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "banner73",
+        "at": "rodL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "banner73",
+        "at": "rodR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin"
+      },
+      {
+        "from": "standing74",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing75",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing76",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing77",
+        "at": "sole",
+        "target": "standing76",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing78",
+        "at": "sole",
+        "target": "slab15",
+        "to": "top",
+        "role": "contact"
+      },
+      {
+        "from": "standing79",
+        "at": "sole",
+        "target": "slab15",
+        "to": "top",
+        "role": "contact"
+      }
+    ],
+    "lights": [
+      {
+        "type": "cold",
+        "x": 2.03,
+        "y": -4.74625,
+        "room": {
+          "x": 0,
+          "y": -6,
+          "w": 11,
+          "h": 2.7
+        }
+      },
+      {
+        "type": "camp",
+        "x": 15.22,
+        "y": -1.917
+      },
+      {
+        "type": "door",
+        "x": 10.4875,
+        "y": -1.4678
+      }
+    ]
+  },
+  "audit": {
+    "joints": [
+      {
+        "from": "window4",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 2.03,
+        "y": -5.365,
+        "u": 2.03,
+        "v": -5.365,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "window4",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 2.03,
+        "y": -4.24,
+        "u": 2.03,
+        "v": -4.24,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "window6",
+        "at": "spring",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 19.315,
+        "y": -5.26,
+        "u": 19.315,
+        "v": -5.26,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "window6",
+        "at": "sill",
+        "target": "wall",
+        "to": "rim",
+        "role": "load",
+        "x": 19.315,
+        "y": -4.24,
+        "u": 19.315,
+        "v": -4.24,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab7",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": -0.6,
+        "y": 0,
+        "u": -0.6,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab7",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 18.05,
+        "y": 0,
+        "u": 18.05,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry8",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -2.7,
+        "u": -0.3,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry8",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": 0,
+        "u": -0.3,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab9",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": -0.6,
+        "y": -3.3,
+        "u": -0.6,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab9",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 5.45,
+        "y": -3.3,
+        "u": 5.45,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry10",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -6,
+        "u": -0.3,
+        "v": -6,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry10",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": -0.3,
+        "y": -3.3,
+        "u": -0.3,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab11",
+        "at": "left",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load",
+        "x": -0.6,
+        "y": -6.6,
+        "u": -0.6,
+        "v": -6.6,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab11",
+        "at": "right",
+        "target": "ceiling",
+        "to": "bed",
+        "role": "load",
+        "x": 23.2,
+        "y": -6.6,
+        "u": 23.2,
+        "v": -6.6,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab12",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 6.55,
+        "y": -3.3,
+        "u": 6.55,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab12",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 23.2,
+        "y": -3.3,
+        "u": 23.2,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry13",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -2.7,
+        "u": 11.3,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry13",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -2.2,
+        "u": 11.3,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry14",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -6,
+        "u": 11.3,
+        "v": -6,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry14",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -5.5,
+        "u": 11.3,
+        "v": -5.5,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab15",
+        "at": "left",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 19.15,
+        "y": 0,
+        "u": 19.15,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "slab15",
+        "at": "right",
+        "target": "floor",
+        "to": "bed",
+        "role": "load",
+        "x": 23.2,
+        "y": 0,
+        "u": 23.2,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry16",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -2.7,
+        "u": 22.9,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry16",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -2.2,
+        "u": 22.9,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry17",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -6,
+        "u": 22.9,
+        "v": -6,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "masonry17",
+        "at": "foot",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -5.5,
+        "u": 22.9,
+        "v": -5.5,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway18",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -2.2,
+        "u": 11.3,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway18",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": 0,
+        "u": 11.3,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway19",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -2.2,
+        "u": 22.9,
+        "v": -2.2,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway19",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": 0,
+        "u": 22.9,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway20",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -5.5,
+        "u": 11.3,
+        "v": -5.5,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway20",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 11.3,
+        "y": -3.3,
+        "u": 11.3,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway21",
+        "at": "head",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -5.5,
+        "u": 22.9,
+        "v": -5.5,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "doorway21",
+        "at": "sill",
+        "target": "wall",
+        "to": "solid",
+        "role": "load",
+        "x": 22.9,
+        "y": -3.3,
+        "u": 22.9,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold22",
+        "at": "bedL",
+        "target": "slab7",
+        "to": "top",
+        "role": "load",
+        "x": 11,
+        "y": 0,
+        "u": 11,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold22",
+        "at": "bedR",
+        "target": "slab7",
+        "to": "top",
+        "role": "load",
+        "x": 11.6,
+        "y": 0,
+        "u": 11.6,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold23",
+        "at": "bedL",
+        "target": "slab15",
+        "to": "top",
+        "role": "load",
+        "x": 22.6,
+        "y": 0,
+        "u": 22.6,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold23",
+        "at": "bedR",
+        "target": "slab15",
+        "to": "top",
+        "role": "load",
+        "x": 23.2,
+        "y": 0,
+        "u": 23.2,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold24",
+        "at": "bedL",
+        "target": "slab12",
+        "to": "top",
+        "role": "load",
+        "x": 11,
+        "y": -3.3,
+        "u": 11,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold24",
+        "at": "bedR",
+        "target": "slab12",
+        "to": "top",
+        "role": "load",
+        "x": 11.6,
+        "y": -3.3,
+        "u": 11.6,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold25",
+        "at": "bedL",
+        "target": "slab12",
+        "to": "top",
+        "role": "load",
+        "x": 22.6,
+        "y": -3.3,
+        "u": 22.6,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "threshold25",
+        "at": "bedR",
+        "target": "slab12",
+        "to": "top",
+        "role": "load",
+        "x": 23.2,
+        "y": -3.3,
+        "u": 23.2,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth26",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 0.32,
+        "y": -3.3,
+        "u": 0.32,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier27",
+        "at": "foot",
+        "target": "plinth26",
+        "to": "cap",
+        "role": "load",
+        "x": 0.32,
+        "y": -3.6887,
+        "u": 0.32,
+        "v": -3.6887,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth28",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 3.74,
+        "y": -3.3,
+        "u": 3.74,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier29",
+        "at": "foot",
+        "target": "plinth28",
+        "to": "cap",
+        "role": "load",
+        "x": 3.74,
+        "y": -3.6887,
+        "u": 3.74,
+        "v": -3.6887,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib30",
+        "at": "springL",
+        "target": "pier27",
+        "to": "cap",
+        "role": "load",
+        "x": 0.32,
+        "y": -4.99,
+        "u": 0.32,
+        "v": -4.99,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib30",
+        "at": "springR",
+        "target": "pier29",
+        "to": "cap",
+        "role": "load",
+        "x": 3.74,
+        "y": -4.99,
+        "u": 3.74,
+        "v": -4.99,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth31",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 12,
+        "y": -3.3,
+        "u": 12,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier32",
+        "at": "foot",
+        "target": "plinth31",
+        "to": "cap",
+        "role": "load",
+        "x": 12,
+        "y": -3.6749,
+        "u": 12,
+        "v": -3.6749,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth33",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 16.77,
+        "y": -3.3,
+        "u": 16.77,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier34",
+        "at": "foot",
+        "target": "plinth33",
+        "to": "cap",
+        "role": "load",
+        "x": 16.77,
+        "y": -3.6749,
+        "u": 16.77,
+        "v": -3.6749,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth35",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 21.86,
+        "y": -3.3,
+        "u": 21.86,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier36",
+        "at": "foot",
+        "target": "plinth35",
+        "to": "cap",
+        "role": "load",
+        "x": 21.86,
+        "y": -3.6749,
+        "u": 21.86,
+        "v": -3.6749,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib37",
+        "at": "springL",
+        "target": "pier32",
+        "to": "cap",
+        "role": "load",
+        "x": 12,
+        "y": -4.93,
+        "u": 12,
+        "v": -4.93,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib37",
+        "at": "springR",
+        "target": "pier34",
+        "to": "cap",
+        "role": "load",
+        "x": 16.77,
+        "y": -4.93,
+        "u": 16.77,
+        "v": -4.93,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib38",
+        "at": "springL",
+        "target": "pier34",
+        "to": "cap",
+        "role": "load",
+        "x": 16.77,
+        "y": -4.93,
+        "u": 16.77,
+        "v": -4.93,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib38",
+        "at": "springR",
+        "target": "pier36",
+        "to": "cap",
+        "role": "load",
+        "x": 21.86,
+        "y": -4.93,
+        "u": 21.86,
+        "v": -4.93,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth39",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 0.32,
+        "y": 0,
+        "u": 0.32,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier40",
+        "at": "foot",
+        "target": "plinth39",
+        "to": "cap",
+        "role": "load",
+        "x": 0.32,
+        "y": -0.3887,
+        "u": 0.32,
+        "v": -0.3887,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth41",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 4.62,
+        "y": 0,
+        "u": 4.62,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier42",
+        "at": "foot",
+        "target": "plinth41",
+        "to": "cap",
+        "role": "load",
+        "x": 4.62,
+        "y": -0.3887,
+        "u": 4.62,
+        "v": -0.3887,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib43",
+        "at": "springL",
+        "target": "pier40",
+        "to": "cap",
+        "role": "load",
+        "x": 0.32,
+        "y": -1.69,
+        "u": 0.32,
+        "v": -1.69,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib43",
+        "at": "springR",
+        "target": "pier42",
+        "to": "cap",
+        "role": "load",
+        "x": 4.62,
+        "y": -1.69,
+        "u": 4.62,
+        "v": -1.69,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth44",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 12.05,
+        "y": 0,
+        "u": 12.05,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier45",
+        "at": "foot",
+        "target": "plinth44",
+        "to": "cap",
+        "role": "load",
+        "x": 12.05,
+        "y": -0.3542,
+        "u": 12.05,
+        "v": -0.3542,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "plinth46",
+        "at": "foot",
+        "target": "wall",
+        "to": "bedWall",
+        "role": "load",
+        "x": 17.29,
+        "y": 0,
+        "u": 17.29,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "pier47",
+        "at": "foot",
+        "target": "plinth46",
+        "to": "cap",
+        "role": "load",
+        "x": 17.29,
+        "y": -0.3542,
+        "u": 17.29,
+        "v": -0.3542,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib48",
+        "at": "springL",
+        "target": "pier45",
+        "to": "cap",
+        "role": "load",
+        "x": 12.05,
+        "y": -1.54,
+        "u": 12.05,
+        "v": -1.54,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "rib48",
+        "at": "springR",
+        "target": "pier47",
+        "to": "cap",
+        "role": "load",
+        "x": 17.29,
+        "y": -1.54,
+        "u": 17.29,
+        "v": -1.54,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shutter49",
+        "at": "hingeA",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 18.112,
+        "y": -4.886,
+        "u": 18.112,
+        "v": -4.886,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shutter49",
+        "at": "hingeB",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 18.112,
+        "y": -4.4185,
+        "u": 18.112,
+        "v": -4.4185,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shutter50",
+        "at": "hingeA",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 20.518,
+        "y": -4.886,
+        "u": 20.518,
+        "v": -4.886,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "shutter50",
+        "at": "hingeB",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 20.518,
+        "y": -4.4185,
+        "u": 20.518,
+        "v": -4.4185,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "recess51",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 20.085,
+        "y": -1.4964,
+        "u": 20.085,
+        "v": -1.4964,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "recess51",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 21.245,
+        "y": -1.4964,
+        "u": 21.245,
+        "v": -1.4964,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "hatch52",
+        "at": "rimL",
+        "target": "slab7",
+        "to": "right",
+        "role": "load",
+        "x": 18.05,
+        "y": 0,
+        "u": 18.05,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "hatch52",
+        "at": "rimR",
+        "target": "slab15",
+        "to": "left",
+        "role": "load",
+        "x": 19.15,
+        "y": 0,
+        "u": 19.15,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "hatch53",
+        "at": "rimL",
+        "target": "slab9",
+        "to": "right",
+        "role": "load",
+        "x": 5.45,
+        "y": -3.3,
+        "u": 5.45,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "hatch53",
+        "at": "rimR",
+        "target": "slab12",
+        "to": "left",
+        "role": "load",
+        "x": 6.55,
+        "y": -3.3,
+        "u": 6.55,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder54",
+        "at": "hookL",
+        "target": "hatch53",
+        "to": "railL",
+        "role": "load",
+        "x": 5.57,
+        "y": -2.7,
+        "u": 5.569999,
+        "v": -2.7,
+        "errorPx": 0.000088,
+        "good": true
+      },
+      {
+        "from": "ladder54",
+        "at": "footL",
+        "target": "slab7",
+        "to": "top",
+        "role": "load",
+        "x": 5.57,
+        "y": 0,
+        "u": 5.57,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "ladder54",
+        "at": "hookR",
+        "target": "hatch53",
+        "to": "railR",
+        "role": "load",
+        "x": 6.43,
+        "y": -2.7,
+        "u": 6.430001,
+        "v": -2.7,
+        "errorPx": 0.000088,
+        "good": true
+      },
+      {
+        "from": "ladder54",
+        "at": "footR",
+        "target": "slab7",
+        "to": "top",
+        "role": "load",
+        "x": 6.43,
+        "y": 0,
+        "u": 6.43,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "lamp55",
+        "at": "hook",
+        "target": "slab12",
+        "to": "soffit",
+        "role": "load",
+        "x": 15.22,
+        "y": -2.7,
+        "u": 15.22,
+        "v": -2.7,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "sconce56",
+        "at": "bolt",
+        "target": "wall",
+        "to": "pin",
+        "role": "load",
+        "x": 10.0714,
+        "y": -1.8438,
+        "u": 10.0714,
+        "v": -1.8438,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing57",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact",
+        "x": 3.92,
+        "y": -3.3,
+        "u": 3.92,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing58",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact",
+        "x": 0.95,
+        "y": -3.3,
+        "u": 0.95,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing59",
+        "at": "sole",
+        "target": "slab9",
+        "to": "top",
+        "role": "contact",
+        "x": 2.03,
+        "y": -3.3,
+        "u": 2.03,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing60",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 7.96,
+        "y": -3.3,
+        "u": 7.96,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing61",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 9.53,
+        "y": -3.3,
+        "u": 9.53,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "wash62",
+        "at": "pinL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 13.874,
+        "y": -4.841,
+        "u": 13.874,
+        "v": -4.841,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "wash62",
+        "at": "pinR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 15.346,
+        "y": -4.841,
+        "u": 15.346,
+        "v": -4.841,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing63",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 13.2,
+        "y": -3.3,
+        "u": 13.2,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing64",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 16.06,
+        "y": -3.3,
+        "u": 16.06,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing65",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 17.1,
+        "y": -3.3,
+        "u": 17.1,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing66",
+        "at": "sole",
+        "target": "standing65",
+        "to": "top",
+        "role": "contact",
+        "x": 17.1,
+        "y": -3.81,
+        "u": 17.1,
+        "v": -3.81,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing67",
+        "at": "sole",
+        "target": "slab12",
+        "to": "top",
+        "role": "contact",
+        "x": 18.12,
+        "y": -3.3,
+        "u": 18.12,
+        "v": -3.3,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing68",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 0.91,
+        "y": 0,
+        "u": 0.91,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing69",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 2.03,
+        "y": 0,
+        "u": 2.03,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing70",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 3.41,
+        "y": 0,
+        "u": 3.41,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing71",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 7.92,
+        "y": 0,
+        "u": 7.92,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing72",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 9.19,
+        "y": 0,
+        "u": 9.19,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "banner73",
+        "at": "rodL",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 12.454,
+        "y": -1.3586,
+        "u": 12.454,
+        "v": -1.3586,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "banner73",
+        "at": "rodR",
+        "target": "wall",
+        "to": "pin",
+        "role": "pin",
+        "x": 13.206,
+        "y": -1.3586,
+        "u": 13.206,
+        "v": -1.3586,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing74",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 14.08,
+        "y": 0,
+        "u": 14.08,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing75",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 15.56,
+        "y": 0,
+        "u": 15.56,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing76",
+        "at": "sole",
+        "target": "slab7",
+        "to": "top",
+        "role": "contact",
+        "x": 17.18,
+        "y": 0,
+        "u": 17.18,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing77",
+        "at": "sole",
+        "target": "standing76",
+        "to": "top",
+        "role": "contact",
+        "x": 17.18,
+        "y": -0.345,
+        "u": 17.18,
+        "v": -0.345,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing78",
+        "at": "sole",
+        "target": "slab15",
+        "to": "top",
+        "role": "contact",
+        "x": 20.58,
+        "y": 0,
+        "u": 20.58,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      },
+      {
+        "from": "standing79",
+        "at": "sole",
+        "target": "slab15",
+        "to": "top",
+        "role": "contact",
+        "x": 21.93,
+        "y": 0,
+        "u": 21.93,
+        "v": 0,
+        "errorPx": 0,
+        "good": true
+      }
+    ],
+    "good": 111,
+    "contacts": 21,
+    "bad": 0,
+    "issues": [],
+    "maxPx": 0.000088,
+    "walks": 8,
+    "unsupported": [],
+    "roots": 75,
+    "failed": [],
+    "doubles": [],
+    "plan": [
+      {
+        "kind": "floor",
+        "x": 0.425,
+        "y": 0,
+        "u": 11,
+        "v": 0,
+        "ok": true
+      },
+      {
+        "kind": "floor",
+        "x": 11.6,
+        "y": 0,
+        "u": 22.6,
+        "v": 0,
+        "ok": true
+      },
+      {
+        "kind": "door",
+        "x": 11,
+        "y": 0,
+        "u": 11.6,
+        "v": 0,
+        "head": -2.2,
+        "ok": true
+      },
+      {
+        "kind": "door",
+        "x": 22.6,
+        "y": 0,
+        "u": 23.2,
+        "v": 0,
+        "head": -2.2,
+        "ok": true
+      },
+      {
+        "kind": "floor",
+        "x": 0.425,
+        "y": -3.3,
+        "u": 11,
+        "v": -3.3,
+        "ok": true
+      },
+      {
+        "kind": "floor",
+        "x": 11.6,
+        "y": -3.3,
+        "u": 22.6,
+        "v": -3.3,
+        "ok": true
+      },
+      {
+        "kind": "door",
+        "x": 11,
+        "y": -3.3,
+        "u": 11.6,
+        "v": -3.3,
+        "head": -5.5,
+        "ok": true
+      },
+      {
+        "kind": "door",
+        "x": 22.6,
+        "y": -3.3,
+        "u": 23.2,
+        "v": -3.3,
+        "head": -5.5,
+        "ok": true
+      },
+      {
+        "kind": "hatch",
+        "x": 18.6,
+        "y": 0,
+        "u": 18.6,
+        "v": 0.6,
+        "gap": 1.1,
+        "margin": true,
+        "ok": true
+      },
+      {
+        "kind": "hatch",
+        "x": 6,
+        "y": -3.3,
+        "u": 6,
+        "v": -2.7,
+        "gap": 1.1,
+        "margin": false,
+        "ok": true
+      },
+      {
+        "kind": "ladder",
+        "x": 6,
+        "y": -2.7,
+        "u": 6,
+        "v": 0,
+        "ok": true
+      }
+    ]
+  },
+  "standards": {
+    "sockets": true,
+    "plan": true,
+    "placement": true,
+    "world": true,
+    "window": true,
+    "stretch": true,
+    "surface": true,
+    "gap": true,
+    "loose": true,
+    "bays": true,
+    "views": true,
+    "crossing": true
+  },
+  "tests": {
+    "counts": {
+      "centre": {
+        "good": 1,
+        "bad": 0
+      },
+      "hook": {
+        "good": 2,
+        "bad": 0
+      },
+      "foot seam": {
+        "good": 2,
+        "bad": 0
+      },
+      "clearance": {
+        "good": 1,
+        "bad": 0
+      },
+      "pier": {
+        "good": 9,
+        "bad": 0
+      },
+      "opening": {
+        "good": 6,
+        "bad": 0
+      },
+      "owner": {
+        "good": 19,
+        "bad": 0
+      },
+      "overlap": {
+        "good": 25,
+        "bad": 0
+      },
+      "leg": {
+        "good": 23,
+        "bad": 0
+      },
+      "body": {
+        "good": 6,
+        "bad": 0
+      },
+      "stack": {
+        "good": 2,
+        "bad": 0
+      },
+      "table gap": {
+        "good": 1,
+        "bad": 0
+      }
+    },
+    "good": 97,
+    "bad": 0,
+    "marks": [
+      {
+        "test": "centre",
+        "part": "ladder54",
+        "good": true,
+        "value": 0,
+        "points": [
+          6,
+          -2.7,
+          6,
+          0
+        ]
+      },
+      {
+        "test": "hook",
+        "part": "ladder54",
+        "good": true,
+        "value": "unspliced",
+        "points": [
+          5.355,
+          -2.7,
+          5.785,
+          -2.7
+        ]
+      },
+      {
+        "test": "foot seam",
+        "part": "ladder54",
+        "good": true,
+        "value": "unspliced",
+        "points": [
+          5.355,
+          0,
+          5.785,
+          0
+        ]
+      },
+      {
+        "test": "hook",
+        "part": "ladder54",
+        "good": true,
+        "value": "unspliced",
+        "points": [
+          6.215,
+          -2.7,
+          6.645,
+          -2.7
+        ]
+      },
+      {
+        "test": "foot seam",
+        "part": "ladder54",
+        "good": true,
+        "value": "unspliced",
+        "points": [
+          6.215,
+          0,
+          6.645,
+          0
+        ]
+      },
+      {
+        "test": "clearance",
+        "part": "ladder54",
+        "good": true,
+        "value": 0.7394,
+        "points": [
+          5.14,
+          -2.7,
+          6.86,
+          0
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier27",
+        "good": true,
+        "value": true,
+        "points": [
+          0.32,
+          -4.99,
+          0.32,
+          -3.6887
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier29",
+        "good": true,
+        "value": true,
+        "points": [
+          3.74,
+          -4.99,
+          3.74,
+          -3.6887
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier32",
+        "good": true,
+        "value": true,
+        "points": [
+          12,
+          -4.93,
+          12,
+          -3.6749
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier34",
+        "good": true,
+        "value": true,
+        "points": [
+          16.77,
+          -4.93,
+          16.77,
+          -3.6749
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier36",
+        "good": true,
+        "value": true,
+        "points": [
+          21.86,
+          -4.93,
+          21.86,
+          -3.6749
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier40",
+        "good": true,
+        "value": true,
+        "points": [
+          0.32,
+          -1.69,
+          0.32,
+          -0.3887
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier42",
+        "good": true,
+        "value": true,
+        "points": [
+          4.62,
+          -1.69,
+          4.62,
+          -0.3887
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier45",
+        "good": true,
+        "value": true,
+        "points": [
+          12.05,
+          -1.54,
+          12.05,
+          -0.3542
+        ]
+      },
+      {
+        "test": "pier",
+        "part": "pier47",
+        "good": true,
+        "value": true,
+        "points": [
+          17.29,
+          -1.54,
+          17.29,
+          -0.3542
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "window4",
+        "good": true,
+        "value": {
+          "kind": "window",
+          "width": 0.66,
+          "sill": 0.94,
+          "shows": "glass",
+          "threshold": false,
+          "barred": false
+        },
+        "points": [
+          1.7,
+          -5.365,
+          2.36,
+          -4.24
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "window6",
+        "good": true,
+        "value": {
+          "kind": "window",
+          "width": 1.38,
+          "sill": 0.94,
+          "shows": "weather",
+          "threshold": false,
+          "barred": false
+        },
+        "points": [
+          18.625,
+          -5.26,
+          20.005,
+          -4.24
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "doorway18",
+        "good": true,
+        "value": {
+          "kind": "doorway",
+          "width": 0.6,
+          "sill": 0,
+          "shows": "passage",
+          "threshold": true,
+          "barred": false
+        },
+        "points": [
+          11,
+          -2.2,
+          11.6,
+          0
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "doorway19",
+        "good": true,
+        "value": {
+          "kind": "doorway",
+          "width": 0.6,
+          "sill": 0,
+          "shows": "passage",
+          "threshold": true,
+          "barred": false
+        },
+        "points": [
+          22.6,
+          -2.2,
+          23.2,
+          0
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "doorway20",
+        "good": true,
+        "value": {
+          "kind": "doorway",
+          "width": 0.6,
+          "sill": 0,
+          "shows": "passage",
+          "threshold": true,
+          "barred": false
+        },
+        "points": [
+          11,
+          -5.5,
+          11.6,
+          -3.3
+        ]
+      },
+      {
+        "test": "opening",
+        "part": "doorway21",
+        "good": true,
+        "value": {
+          "kind": "doorway",
+          "width": 0.6,
+          "sill": 0,
+          "shows": "passage",
+          "threshold": true,
+          "barred": false
+        },
+        "points": [
+          22.6,
+          -5.5,
+          23.2,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "lamp55",
+        "good": true,
+        "value": {
+          "owner": "cooks",
+          "use": "light",
+          "hung": true
+        },
+        "points": [
+          14.905,
+          -2.7,
+          15.535,
+          -1.83
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "lamp55",
+        "good": true,
+        "value": [],
+        "points": [
+          14.905,
+          -2.7,
+          15.535,
+          -1.83
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "sconce56",
+        "good": true,
+        "value": {
+          "owner": "watch",
+          "use": "light",
+          "hung": true
+        },
+        "points": [
+          9.94,
+          -2.06,
+          10.67,
+          -1.12
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "sconce56",
+        "good": true,
+        "value": [],
+        "points": [
+          9.94,
+          -2.06,
+          10.67,
+          -1.12
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "owner": "guards",
+          "use": "sleep",
+          "feet": [
+            0.075,
+            0.229,
+            0.694,
+            0.895,
+            0.955
+          ]
+        },
+        "points": [
+          2.71,
+          -5.38,
+          5.13,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "key": "bunk",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          2.8015,
+          -3.3,
+          2.9815,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "key": "bunk",
+          "leg": 2,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          3.17418,
+          -3.3,
+          3.35418,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "key": "bunk",
+          "leg": 3,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          4.29948,
+          -3.3,
+          4.47948,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "key": "bunk",
+          "leg": 4,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          4.7859,
+          -3.3,
+          4.9659,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing57",
+        "good": true,
+        "value": {
+          "key": "bunk",
+          "leg": 5,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          4.9311,
+          -3.3,
+          5.1111,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing57",
+        "good": true,
+        "value": [],
+        "points": [
+          2.71,
+          -5.38,
+          5.13,
+          -3.3
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing58",
+        "good": true,
+        "value": {
+          "key": "shears",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          0.86,
+          -3.3,
+          1.04,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing58",
+        "good": true,
+        "value": [],
+        "points": [
+          0.625,
+          -4.45,
+          1.275,
+          -3.3
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing59",
+        "good": true,
+        "value": {
+          "key": "thief",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          1.94,
+          -3.3,
+          2.12,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing59",
+        "good": true,
+        "value": [],
+        "points": [
+          1.705,
+          -4.45,
+          2.355,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing60",
+        "good": true,
+        "value": {
+          "owner": "steward",
+          "use": "stores",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          7.41,
+          -4.52,
+          8.51,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing60",
+        "good": true,
+        "value": {
+          "key": "cargo",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          7.87,
+          -3.3,
+          8.05,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing60",
+        "good": true,
+        "value": [],
+        "points": [
+          7.41,
+          -4.52,
+          8.51,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing61",
+        "good": true,
+        "value": {
+          "owner": "porter",
+          "use": "clothes",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          8.86,
+          -3.99,
+          10.2,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing61",
+        "good": true,
+        "value": {
+          "key": "chest",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          9.44,
+          -3.3,
+          9.62,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing61",
+        "good": true,
+        "value": [],
+        "points": [
+          8.86,
+          -3.99,
+          10.2,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "wash62",
+        "good": true,
+        "value": {
+          "owner": "porter",
+          "use": "dry",
+          "hung": true
+        },
+        "points": [
+          13.81,
+          -4.91,
+          15.41,
+          -3.76
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "wash62",
+        "good": true,
+        "value": [],
+        "points": [
+          13.81,
+          -4.91,
+          15.41,
+          -3.76
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing63",
+        "good": true,
+        "value": {
+          "owner": "porter",
+          "use": "sleep",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          12.765,
+          -4.04,
+          13.635,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing63",
+        "good": true,
+        "value": {
+          "key": "quilts",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          13.11,
+          -3.3,
+          13.29,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing63",
+        "good": true,
+        "value": [],
+        "points": [
+          12.765,
+          -4.04,
+          13.635,
+          -3.3
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing64",
+        "good": true,
+        "value": {
+          "key": "cook",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          15.97,
+          -3.3,
+          16.15,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing64",
+        "good": true,
+        "value": [],
+        "points": [
+          15.735,
+          -4.45,
+          16.385,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing65",
+        "good": true,
+        "value": {
+          "owner": "watch",
+          "use": "stand",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          16.84,
+          -3.81,
+          17.36,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing65",
+        "good": true,
+        "value": {
+          "key": "block",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          17.01,
+          -3.3,
+          17.19,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing65",
+        "good": true,
+        "value": [],
+        "points": [
+          16.84,
+          -3.81,
+          17.36,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing66",
+        "good": true,
+        "value": {
+          "owner": "watch",
+          "use": "tea",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          16.85,
+          -4.17,
+          17.35,
+          -3.81
+        ]
+      },
+      {
+        "test": "stack",
+        "part": "standing66",
+        "good": true,
+        "value": [
+          "kettle",
+          "block"
+        ],
+        "points": [
+          16.85,
+          -3.81,
+          17.35,
+          -3.81
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing66",
+        "good": true,
+        "value": {
+          "key": "kettle",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          17.01,
+          -3.81,
+          17.19,
+          -3.81
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing66",
+        "good": true,
+        "value": [],
+        "points": [
+          16.85,
+          -4.17,
+          17.35,
+          -3.81
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing67",
+        "good": true,
+        "value": {
+          "owner": "steward",
+          "use": "ale",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          17.72,
+          -4.32,
+          18.52,
+          -3.3
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing67",
+        "good": true,
+        "value": {
+          "key": "cask",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          18.03,
+          -3.3,
+          18.21,
+          -3.3
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing67",
+        "good": true,
+        "value": [],
+        "points": [
+          17.72,
+          -4.32,
+          18.52,
+          -3.3
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing68",
+        "good": true,
+        "value": {
+          "owner": "guards",
+          "use": "arms",
+          "feet": [
+            0.059,
+            0.942
+          ]
+        },
+        "points": [
+          0.355,
+          -1.65,
+          1.465,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing68",
+        "good": true,
+        "value": {
+          "key": "rack",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          0.33049,
+          0,
+          0.51049,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing68",
+        "good": true,
+        "value": {
+          "key": "rack",
+          "leg": 2,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          1.31062,
+          0,
+          1.49062,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing68",
+        "good": true,
+        "value": [],
+        "points": [
+          0.355,
+          -1.65,
+          1.465,
+          0
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing69",
+        "good": true,
+        "value": {
+          "key": "watch",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          1.94,
+          0,
+          2.12,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing69",
+        "good": true,
+        "value": [],
+        "points": [
+          1.605,
+          -1.6,
+          2.455,
+          0
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing70",
+        "good": true,
+        "value": {
+          "key": "bell",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          3.32,
+          0,
+          3.5,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing70",
+        "good": true,
+        "value": [],
+        "points": [
+          2.985,
+          -1.6,
+          3.835,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing71",
+        "good": true,
+        "value": {
+          "owner": "steward",
+          "use": "rations",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          7.495,
+          -0.85,
+          8.345,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing71",
+        "good": true,
+        "value": {
+          "key": "crate",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          7.83,
+          0,
+          8.01,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing71",
+        "good": true,
+        "value": [],
+        "points": [
+          7.495,
+          -0.85,
+          8.345,
+          0
+        ]
+      },
+      {
+        "test": "body",
+        "part": "standing72",
+        "good": true,
+        "value": {
+          "key": "lock",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          9.1,
+          0,
+          9.28,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing72",
+        "good": true,
+        "value": [],
+        "points": [
+          8.765,
+          -1.6,
+          9.615,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "banner73",
+        "good": true,
+        "value": {
+          "owner": "clan",
+          "use": "allegiance",
+          "hung": true
+        },
+        "points": [
+          12.36,
+          -1.43,
+          13.3,
+          -0.24
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "banner73",
+        "good": true,
+        "value": [],
+        "points": [
+          12.36,
+          -1.43,
+          13.3,
+          -0.24
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing74",
+        "good": true,
+        "value": {
+          "owner": "cooks",
+          "use": "seat",
+          "feet": [
+            0.148,
+            0.853
+          ]
+        },
+        "points": [
+          13.555,
+          -0.463,
+          14.605,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing74",
+        "good": true,
+        "value": {
+          "key": "bench",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          13.6204,
+          0,
+          13.8004,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing74",
+        "good": true,
+        "value": {
+          "key": "bench",
+          "leg": 2,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          14.36065,
+          0,
+          14.54065,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing74",
+        "good": true,
+        "value": [],
+        "points": [
+          13.555,
+          -0.463,
+          14.605,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing75",
+        "good": true,
+        "value": {
+          "owner": "cooks",
+          "use": "prepare",
+          "feet": [
+            0.204,
+            0.803
+          ]
+        },
+        "points": [
+          14.915,
+          -1.04,
+          16.205,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing75",
+        "good": true,
+        "value": {
+          "key": "table",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          15.115276,
+          0,
+          15.295276,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing75",
+        "good": true,
+        "value": {
+          "key": "table",
+          "leg": 2,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          15.833112,
+          0,
+          16.013112,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing75",
+        "good": true,
+        "value": [],
+        "points": [
+          14.915,
+          -1.04,
+          16.205,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing76",
+        "good": true,
+        "value": {
+          "owner": "cooks",
+          "use": "insulate",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          16.77,
+          -0.345,
+          17.59,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing76",
+        "good": true,
+        "value": {
+          "key": "hearth",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          17.09,
+          0,
+          17.27,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing76",
+        "good": true,
+        "value": [],
+        "points": [
+          16.77,
+          -0.345,
+          17.59,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing77",
+        "good": true,
+        "value": {
+          "owner": "cooks",
+          "use": "stew",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          16.81,
+          -1.025,
+          17.55,
+          -0.345
+        ]
+      },
+      {
+        "test": "stack",
+        "part": "standing77",
+        "good": true,
+        "value": [
+          "pot",
+          "hearth"
+        ],
+        "points": [
+          16.81,
+          -0.345,
+          17.55,
+          -0.345
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing77",
+        "good": true,
+        "value": {
+          "key": "pot",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          17.09,
+          -0.345,
+          17.27,
+          -0.345
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing77",
+        "good": true,
+        "value": [],
+        "points": [
+          16.81,
+          -1.025,
+          17.55,
+          -0.345
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing78",
+        "good": true,
+        "value": {
+          "owner": "watch",
+          "use": "water",
+          "feet": [
+            0.19,
+            0.81
+          ]
+        },
+        "points": [
+          19.76,
+          -0.73,
+          21.4,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing78",
+        "good": true,
+        "value": {
+          "key": "trough",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          19.9816,
+          0,
+          20.1616,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing78",
+        "good": true,
+        "value": {
+          "key": "trough",
+          "leg": 2,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          20.9984,
+          0,
+          21.1784,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing78",
+        "good": true,
+        "value": [],
+        "points": [
+          19.76,
+          -0.73,
+          21.4,
+          0
+        ]
+      },
+      {
+        "test": "owner",
+        "part": "standing79",
+        "good": true,
+        "value": {
+          "owner": "watch",
+          "use": "draw",
+          "feet": [
+            0.5
+          ]
+        },
+        "points": [
+          21.645,
+          -0.69,
+          22.215,
+          0
+        ]
+      },
+      {
+        "test": "leg",
+        "part": "standing79",
+        "good": true,
+        "value": {
+          "key": "bucket",
+          "leg": 1,
+          "delta": 0,
+          "seam": null
+        },
+        "points": [
+          21.84,
+          0,
+          22.02,
+          0
+        ]
+      },
+      {
+        "test": "overlap",
+        "part": "standing79",
+        "good": true,
+        "value": [],
+        "points": [
+          21.645,
+          -0.69,
+          22.215,
+          0
+        ]
+      },
+      {
+        "test": "table gap",
+        "part": "standing75",
+        "good": true,
+        "value": 0.31,
+        "points": [
+          14.605,
+          -0.363,
+          14.915,
+          -0.363
+        ]
+      }
+    ]
+  },
+  "craft": {
+    "stretch": {
+      "good": 135,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "stretch",
+          "part": "snow-0",
+          "good": true,
+          "value": {
+            "hi": 0.243529,
+            "lo": 0.243529,
+            "error": 0
+          },
+          "points": [
+            18.624999,
+            -5.25844,
+            20.004999,
+            -4.24
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "dry-1",
+          "good": true,
+          "value": {
+            "hi": 0.636484,
+            "lo": 0.636484,
+            "error": 0
+          },
+          "points": [
+            -2.3125,
+            -2.976354,
+            2.8235,
+            0.291354
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "ochre-2",
+          "good": true,
+          "value": {
+            "hi": 0.658687,
+            "lo": 0.658687,
+            "error": 0
+          },
+          "points": [
+            2.8075,
+            -2.951233,
+            7.9435,
+            0.266232
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "haze-3",
+          "good": true,
+          "value": {
+            "hi": 0.658687,
+            "lo": 0.658687,
+            "error": 0
+          },
+          "points": [
+            7.927499,
+            -2.951233,
+            13.063499,
+            0.266232
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lime-4",
+          "good": true,
+          "value": {
+            "hi": 1.053842,
+            "lo": 1.053842,
+            "error": 0
+          },
+          "points": [
+            0,
+            -3.57747,
+            11,
+            0.87747
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "patch-5",
+          "good": true,
+          "value": {
+            "hi": 1.058439,
+            "lo": 1.058439,
+            "error": 0
+          },
+          "points": [
+            0,
+            -3.515213,
+            11,
+            0.815213
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "ochre-6",
+          "good": true,
+          "value": {
+            "hi": 0.658687,
+            "lo": 0.658687,
+            "error": 0
+          },
+          "points": [
+            7.54,
+            -2.951233,
+            12.675999,
+            0.266232
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "haze-7",
+          "good": true,
+          "value": {
+            "hi": 0.658687,
+            "lo": 0.658687,
+            "error": 0
+          },
+          "points": [
+            12.659999,
+            -2.951233,
+            17.795999,
+            0.266232
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "ochre-8",
+          "good": true,
+          "value": {
+            "hi": 0.658687,
+            "lo": 0.658687,
+            "error": 0
+          },
+          "points": [
+            17.78,
+            -2.951233,
+            22.915999,
+            0.266232
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lime-9",
+          "good": true,
+          "value": {
+            "hi": 1.053842,
+            "lo": 1.053842,
+            "error": 0
+          },
+          "points": [
+            11.6,
+            -3.57747,
+            22.599999,
+            0.87747
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "dry-10",
+          "good": true,
+          "value": {
+            "hi": 0.666226,
+            "lo": 0.666226,
+            "error": 0
+          },
+          "points": [
+            0,
+            -6.352702,
+            5.376,
+            -2.932298
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "dry-11",
+          "good": true,
+          "value": {
+            "hi": 0.606742,
+            "lo": 0.606742,
+            "error": 0
+          },
+          "points": [
+            5.359999,
+            -6.200005,
+            10.255999,
+            -3.084994
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "wet-12",
+          "good": true,
+          "value": {
+            "hi": 0.634005,
+            "lo": 0.634005,
+            "error": 0
+          },
+          "points": [
+            10.239999,
+            -6.269991,
+            15.355999,
+            -3.015008
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lime-13",
+          "good": true,
+          "value": {
+            "hi": 1.053842,
+            "lo": 1.053842,
+            "error": 0
+          },
+          "points": [
+            0,
+            -6.87747,
+            11,
+            -2.42253
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "dry-14",
+          "good": true,
+          "value": {
+            "hi": 0.606742,
+            "lo": 0.606742,
+            "error": 0
+          },
+          "points": [
+            11.6,
+            -6.200005,
+            16.496,
+            -3.084994
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "mend-15",
+          "good": true,
+          "value": {
+            "hi": 0.634005,
+            "lo": 0.634005,
+            "error": 0
+          },
+          "points": [
+            16.479999,
+            -6.269991,
+            21.595999,
+            -3.015008
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "dry-16",
+          "good": true,
+          "value": {
+            "hi": 0.564607,
+            "lo": 0.564607,
+            "error": 0
+          },
+          "points": [
+            21.579999,
+            -6.091845,
+            26.135999,
+            -3.193155
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lime-17",
+          "good": true,
+          "value": {
+            "hi": 1.053842,
+            "lo": 1.053842,
+            "error": 0
+          },
+          "points": [
+            11.6,
+            -6.87747,
+            22.599999,
+            -2.42253
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "tally-18",
+          "good": true,
+          "value": {
+            "hi": 1.331397,
+            "lo": 1.331397,
+            "error": 0
+          },
+          "points": [
+            11.6,
+            -7.848903,
+            22.6,
+            -1.451097
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "braceA-19",
+          "good": true,
+          "value": {
+            "hi": 0.210711,
+            "lo": 0.210711,
+            "error": 0
+          },
+          "points": [
+            0.309851,
+            -4.19,
+            3.770149,
+            -4.03
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "braceB-20",
+          "good": true,
+          "value": {
+            "hi": 0.261844,
+            "lo": 0.261844,
+            "error": 0
+          },
+          "points": [
+            12.239999,
+            -3.53793,
+            16.539999,
+            -3.34207
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "braceB-21",
+          "good": true,
+          "value": {
+            "hi": 0.213904,
+            "lo": 0.213904,
+            "error": 0
+          },
+          "points": [
+            17.562135,
+            -4.24,
+            21.074862,
+            -4.08
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "braceA-22",
+          "good": true,
+          "value": {
+            "hi": 0.233833,
+            "lo": 0.233833,
+            "error": 0
+          },
+          "points": [
+            0.55,
+            -0.253779,
+            4.39,
+            -0.076222
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "braceB-23",
+          "good": true,
+          "value": {
+            "hi": 0.283766,
+            "lo": 0.283766,
+            "error": 0
+          },
+          "points": [
+            12.34,
+            -0.237128,
+            16.999999,
+            -0.024872
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "mediumRib-24",
+          "good": true,
+          "value": {
+            "hi": 0.535994,
+            "lo": 0.535994,
+            "error": 0
+          },
+          "points": [
+            0.061829,
+            -5.955861,
+            3.99817,
+            -4.99
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "flatRib-25",
+          "good": true,
+          "value": {
+            "hi": 0.593628,
+            "lo": 0.593628,
+            "error": 0
+          },
+          "points": [
+            11.727523,
+            -5.925712,
+            17.042474,
+            -4.93
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "flatRib-26",
+          "good": true,
+          "value": {
+            "hi": 0.633452,
+            "lo": 0.633452,
+            "error": 0
+          },
+          "points": [
+            16.479245,
+            -5.992511,
+            22.150755,
+            -4.93
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "flatRib-27",
+          "good": true,
+          "value": {
+            "hi": 0.535136,
+            "lo": 0.535136,
+            "error": 0
+          },
+          "points": [
+            0.074372,
+            -2.587602,
+            4.865628,
+            -1.69
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "flatRib-28",
+          "good": true,
+          "value": {
+            "hi": 0.65212,
+            "lo": 0.65212,
+            "error": 0
+          },
+          "points": [
+            11.750677,
+            -2.633822,
+            17.589322,
+            -1.54
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-29",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            0.14918,
+            -5.266863,
+            0.49082,
+            -3.123137
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-30",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            0.125,
+            -4.9901,
+            0.515,
+            -4.853399
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-31",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            3.56918,
+            -5.266863,
+            3.91082,
+            -3.123137
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-32",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            3.545,
+            -4.9901,
+            3.935,
+            -4.853399
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-33",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            11.82918,
+            -5.206863,
+            12.17082,
+            -3.063137
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-34",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            11.804999,
+            -4.9301,
+            12.194999,
+            -4.793399
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-35",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            16.59918,
+            -5.206863,
+            16.94082,
+            -3.063137
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-36",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            16.575,
+            -4.9301,
+            16.965,
+            -4.793399
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-37",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            21.68918,
+            -5.206863,
+            22.03082,
+            -3.063137
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-38",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            21.664999,
+            -4.9301,
+            22.054999,
+            -4.793399
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-39",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            0.14918,
+            -1.966863,
+            0.49082,
+            0.176863
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-40",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            0.125,
+            -1.690101,
+            0.515,
+            -1.5534
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-41",
+          "good": true,
+          "value": {
+            "hi": 0.230112,
+            "lo": 0.230112,
+            "error": 0
+          },
+          "points": [
+            4.44918,
+            -1.966863,
+            4.79082,
+            0.176863
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-42",
+          "good": true,
+          "value": {
+            "hi": 0.17738,
+            "lo": 0.17738,
+            "error": 0
+          },
+          "points": [
+            4.425,
+            -1.690101,
+            4.815,
+            -1.5534
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-43",
+          "good": true,
+          "value": {
+            "hi": 0.253714,
+            "lo": 0.253714,
+            "error": 0
+          },
+          "points": [
+            11.86166,
+            -1.846798,
+            12.23834,
+            0.516797
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-44",
+          "good": true,
+          "value": {
+            "hi": 0.195573,
+            "lo": 0.195573,
+            "error": 0
+          },
+          "points": [
+            11.835,
+            -1.540111,
+            12.265,
+            -1.389389
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "post-45",
+          "good": true,
+          "value": {
+            "hi": 0.253714,
+            "lo": 0.253714,
+            "error": 0
+          },
+          "points": [
+            17.101659,
+            -1.846798,
+            17.478339,
+            0.516797
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cap-46",
+          "good": true,
+          "value": {
+            "hi": 0.195573,
+            "lo": 0.195573,
+            "error": 0
+          },
+          "points": [
+            17.074998,
+            -1.540111,
+            17.504998,
+            -1.389389
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-47",
+          "good": true,
+          "value": {
+            "hi": 0.234911,
+            "lo": 0.234911,
+            "error": 0
+          },
+          "points": [
+            -0.261719,
+            -3.6887,
+            0.901719,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-48",
+          "good": true,
+          "value": {
+            "hi": 0.234911,
+            "lo": 0.234911,
+            "error": 0
+          },
+          "points": [
+            3.158281,
+            -3.6887,
+            4.321719,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-49",
+          "good": true,
+          "value": {
+            "hi": 0.226571,
+            "lo": 0.226571,
+            "error": 0
+          },
+          "points": [
+            11.438934,
+            -3.6749,
+            12.561066,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-50",
+          "good": true,
+          "value": {
+            "hi": 0.226571,
+            "lo": 0.226571,
+            "error": 0
+          },
+          "points": [
+            16.208934,
+            -3.6749,
+            17.331066,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-51",
+          "good": true,
+          "value": {
+            "hi": 0.226571,
+            "lo": 0.226571,
+            "error": 0
+          },
+          "points": [
+            21.298932,
+            -3.6749,
+            22.421064,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-52",
+          "good": true,
+          "value": {
+            "hi": 0.234911,
+            "lo": 0.234911,
+            "error": 0
+          },
+          "points": [
+            -0.261719,
+            -0.3887,
+            0.901719,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-53",
+          "good": true,
+          "value": {
+            "hi": 0.234911,
+            "lo": 0.234911,
+            "error": 0
+          },
+          "points": [
+            4.038281,
+            -0.3887,
+            5.201718,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-54",
+          "good": true,
+          "value": {
+            "hi": 0.214061,
+            "lo": 0.214061,
+            "error": 0
+          },
+          "points": [
+            11.519912,
+            -0.3542,
+            12.580086,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plinth-55",
+          "good": true,
+          "value": {
+            "hi": 0.214061,
+            "lo": 0.214061,
+            "error": 0
+          },
+          "points": [
+            16.759912,
+            -0.3542,
+            17.820086,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "recess-56",
+          "good": true,
+          "value": {
+            "hi": 0.305301,
+            "lo": 0.305301,
+            "error": 0
+          },
+          "points": [
+            19.974713,
+            -2.37,
+            21.355284,
+            -0.55
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "frost-57",
+          "good": true,
+          "value": {
+            "hi": 0.21893,
+            "lo": 0.21893,
+            "error": 0
+          },
+          "points": [
+            1.7,
+            -5.35406,
+            2.36,
+            -4.24
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "snow-58",
+          "good": true,
+          "value": {
+            "hi": 0.243529,
+            "lo": 0.243529,
+            "error": 0
+          },
+          "points": [
+            18.624999,
+            -5.25844,
+            20.004999,
+            -4.24
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "shutterR-59",
+          "good": true,
+          "value": {
+            "hi": 0.249461,
+            "lo": 0.249461,
+            "error": 0
+          },
+          "points": [
+            18.084998,
+            -5.083429,
+            18.624998,
+            -4.246571
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "shutterL-60",
+          "good": true,
+          "value": {
+            "hi": 0.249461,
+            "lo": 0.249461,
+            "error": 0
+          },
+          "points": [
+            20.004998,
+            -5.083429,
+            20.544998,
+            -4.246571
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jambB-61",
+          "good": true,
+          "value": {
+            "hi": 0.526064,
+            "lo": 0.526064,
+            "error": 0
+          },
+          "points": [
+            10.989973,
+            -2.2,
+            11.610027,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-62",
+          "good": true,
+          "value": {
+            "hi": 0.521822,
+            "lo": 0.521822,
+            "error": 0
+          },
+          "points": [
+            22.586558,
+            -2.2,
+            23.21344,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jambB-63",
+          "good": true,
+          "value": {
+            "hi": 0.526064,
+            "lo": 0.526064,
+            "error": 0
+          },
+          "points": [
+            10.989973,
+            -5.5,
+            11.610027,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-64",
+          "good": true,
+          "value": {
+            "hi": 0.521822,
+            "lo": 0.521822,
+            "error": 0
+          },
+          "points": [
+            22.586557,
+            -5.5,
+            23.213439,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "sconce-65",
+          "good": true,
+          "value": {
+            "hi": 0.25359,
+            "lo": 0.25359,
+            "error": 0
+          },
+          "points": [
+            9.939999,
+            -1.986614,
+            10.669999,
+            -1.193386
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-66",
+          "good": true,
+          "value": {
+            "hi": 0.494929,
+            "lo": 0.494929,
+            "error": 0
+          },
+          "points": [
+            -0.605701,
+            -2.7,
+            0.005701,
+            1.692
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-67",
+          "good": true,
+          "value": {
+            "hi": 0.588235,
+            "lo": 0.588235,
+            "error": 0
+          },
+          "points": [
+            -0.6,
+            -6.930667,
+            0,
+            0.502667
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "repair-68",
+          "good": true,
+          "value": {
+            "hi": 0.476948,
+            "lo": 0.476948,
+            "error": 0
+          },
+          "points": [
+            11,
+            -2.735217,
+            11.6,
+            1.497216
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "stone-69",
+          "good": true,
+          "value": {
+            "hi": 0.519031,
+            "lo": 0.519031,
+            "error": 0
+          },
+          "points": [
+            11,
+            -6.320765,
+            11.6,
+            0.202765
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-70",
+          "good": true,
+          "value": {
+            "hi": 0.588235,
+            "lo": 0.588235,
+            "error": 0
+          },
+          "points": [
+            22.6,
+            -4.495667,
+            23.2,
+            2.937667
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-71",
+          "good": true,
+          "value": {
+            "hi": 0.494929,
+            "lo": 0.494929,
+            "error": 0
+          },
+          "points": [
+            22.594299,
+            -6,
+            23.205701,
+            -1.608
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "stone-72",
+          "good": true,
+          "value": {
+            "hi": 0.519031,
+            "lo": 0.519031,
+            "error": 0
+          },
+          "points": [
+            -1.075765,
+            0,
+            5.447765,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-73",
+          "good": true,
+          "value": {
+            "hi": 0.485699,
+            "lo": 0.485699,
+            "error": 0
+          },
+          "points": [
+            4.885954,
+            0,
+            9.196045,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-74",
+          "good": true,
+          "value": {
+            "hi": 0.588235,
+            "lo": 0.588235,
+            "error": 0
+          },
+          "points": [
+            8.334333,
+            0,
+            15.767666,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "repair-75",
+          "good": true,
+          "value": {
+            "hi": 0.476948,
+            "lo": 0.476948,
+            "error": 0
+          },
+          "points": [
+            14.784783,
+            0,
+            19.017215,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "stone-76",
+          "good": true,
+          "value": {
+            "hi": 0.519031,
+            "lo": 0.519031,
+            "error": 0
+          },
+          "points": [
+            -1.665765,
+            -3.3,
+            4.857765,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-77",
+          "good": true,
+          "value": {
+            "hi": 0.588235,
+            "lo": 0.588235,
+            "error": 0
+          },
+          "points": [
+            2.849333,
+            -3.3,
+            10.282666,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "bluewash-78",
+          "good": true,
+          "value": {
+            "hi": 2.912621,
+            "lo": 2.912621,
+            "error": 0
+          },
+          "points": [
+            -0.6,
+            -12.373786,
+            23.199998,
+            -0.226214
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-79",
+          "good": true,
+          "value": {
+            "hi": 0.656863,
+            "lo": 0.656863,
+            "error": 0
+          },
+          "points": [
+            -0.840278,
+            -6.665,
+            7.460277,
+            -5.995
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-80",
+          "good": true,
+          "value": {
+            "hi": 0.69867,
+            "lo": 0.69867,
+            "error": 0
+          },
+          "points": [
+            7.22,
+            -6.761545,
+            13.419999,
+            -5.898454
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-81",
+          "good": true,
+          "value": {
+            "hi": 0.656863,
+            "lo": 0.656863,
+            "error": 0
+          },
+          "points": [
+            11.974721,
+            -6.665,
+            20.275277,
+            -5.995
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-82",
+          "good": true,
+          "value": {
+            "hi": 0.881226,
+            "lo": 0.881226,
+            "error": 0
+          },
+          "points": [
+            18.829999,
+            -6.874304,
+            26.649999,
+            -5.785696
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-83",
+          "good": true,
+          "value": {
+            "hi": 0.485699,
+            "lo": 0.485699,
+            "error": 0
+          },
+          "points": [
+            6.475954,
+            -3.3,
+            10.786045,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "stone-84",
+          "good": true,
+          "value": {
+            "hi": 0.519031,
+            "lo": 0.519031,
+            "error": 0
+          },
+          "points": [
+            10.379235,
+            -3.3,
+            16.902764,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "long-85",
+          "good": true,
+          "value": {
+            "hi": 0.485699,
+            "lo": 0.485699,
+            "error": 0
+          },
+          "points": [
+            16.335953,
+            -3.3,
+            20.646045,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "deep-86",
+          "good": true,
+          "value": {
+            "hi": 0.588235,
+            "lo": 0.588235,
+            "error": 0
+          },
+          "points": [
+            18.879333,
+            -3.3,
+            26.312666,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "repair-87",
+          "good": true,
+          "value": {
+            "hi": 0.627902,
+            "lo": 0.627902,
+            "error": 0
+          },
+          "points": [
+            19.149999,
+            -0.09495,
+            24.721998,
+            0.69495
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "head-88",
+          "good": true,
+          "value": {
+            "hi": 0.15742,
+            "lo": 0.15742,
+            "error": 0
+          },
+          "points": [
+            10.915528,
+            -2.356,
+            11.684471,
+            -2.199
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "head-89",
+          "good": true,
+          "value": {
+            "hi": 0.15742,
+            "lo": 0.15742,
+            "error": 0
+          },
+          "points": [
+            22.515527,
+            -2.356,
+            23.284471,
+            -2.199
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "head-90",
+          "good": true,
+          "value": {
+            "hi": 0.15742,
+            "lo": 0.15742,
+            "error": 0
+          },
+          "points": [
+            10.915528,
+            -5.656,
+            11.684471,
+            -5.499
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "head-91",
+          "good": true,
+          "value": {
+            "hi": 0.15742,
+            "lo": 0.15742,
+            "error": 0
+          },
+          "points": [
+            22.515527,
+            -5.656,
+            23.284471,
+            -5.499
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-92",
+          "good": true,
+          "value": {
+            "hi": 0.142315,
+            "lo": 0.142315,
+            "error": 0
+          },
+          "points": [
+            18.007516,
+            0,
+            18.178484,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-93",
+          "good": true,
+          "value": {
+            "hi": 0.142315,
+            "lo": 0.142315,
+            "error": 0
+          },
+          "points": [
+            19.021515,
+            0,
+            19.192483,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-94",
+          "good": true,
+          "value": {
+            "hi": 0.307832,
+            "lo": 0.307832,
+            "error": 0
+          },
+          "points": [
+            17.625407,
+            -0.021,
+            18.654593,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-95",
+          "good": true,
+          "value": {
+            "hi": 0.307832,
+            "lo": 0.307832,
+            "error": 0
+          },
+          "points": [
+            18.545406,
+            -0.021,
+            19.574592,
+            0.6
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-96",
+          "good": true,
+          "value": {
+            "hi": 0.142315,
+            "lo": 0.142315,
+            "error": 0
+          },
+          "points": [
+            5.407516,
+            -3.3,
+            5.578484,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "jamb-97",
+          "good": true,
+          "value": {
+            "hi": 0.142315,
+            "lo": 0.142315,
+            "error": 0
+          },
+          "points": [
+            6.421516,
+            -3.3,
+            6.592484,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "trap-98",
+          "good": true,
+          "value": {
+            "hi": 0.323258,
+            "lo": 0.323258,
+            "error": 0
+          },
+          "points": [
+            5.452292,
+            -4.067,
+            6.547707,
+            -3.272
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-99",
+          "good": true,
+          "value": {
+            "hi": 0.06692,
+            "lo": 0.06692,
+            "error": 0
+          },
+          "points": [
+            5.413132,
+            -3.393,
+            5.636868,
+            -3.258
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-100",
+          "good": true,
+          "value": {
+            "hi": 0.06692,
+            "lo": 0.06692,
+            "error": 0
+          },
+          "points": [
+            6.363132,
+            -3.393,
+            6.586868,
+            -3.258
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-101",
+          "good": true,
+          "value": {
+            "hi": 0.307832,
+            "lo": 0.307832,
+            "error": 0
+          },
+          "points": [
+            5.025407,
+            -3.321,
+            6.054592,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rim-102",
+          "good": true,
+          "value": {
+            "hi": 0.307832,
+            "lo": 0.307832,
+            "error": 0
+          },
+          "points": [
+            5.945407,
+            -3.321,
+            6.974592,
+            -2.7
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "t2-103",
+          "good": true,
+          "value": {
+            "hi": 0.118702,
+            "lo": 0.118702,
+            "error": 0
+          },
+          "points": [
+            11,
+            -0.105437,
+            11.6,
+            0.030437
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "t2-104",
+          "good": true,
+          "value": {
+            "hi": 0.118702,
+            "lo": 0.118702,
+            "error": 0
+          },
+          "points": [
+            22.599999,
+            -0.105437,
+            23.199999,
+            0.030437
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "t2-105",
+          "good": true,
+          "value": {
+            "hi": 0.118702,
+            "lo": 0.118702,
+            "error": 0
+          },
+          "points": [
+            11,
+            -3.405437,
+            11.6,
+            -3.269563
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "t2-106",
+          "good": true,
+          "value": {
+            "hi": 0.118702,
+            "lo": 0.118702,
+            "error": 0
+          },
+          "points": [
+            22.599999,
+            -3.405437,
+            23.199999,
+            -3.269563
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plain:0-107",
+          "good": true,
+          "value": {
+            "hi": 0.403464,
+            "lo": 0.403464,
+            "error": 0
+          },
+          "points": [
+            5.451288,
+            -2.803,
+            6.548711,
+            -1.623271
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plain:404-108",
+          "good": true,
+          "value": {
+            "hi": 0.403464,
+            "lo": 0.403464,
+            "error": 0
+          },
+          "points": [
+            5.451288,
+            -1.627843,
+            6.548711,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lamp-109",
+          "good": true,
+          "value": {
+            "hi": 0.187029,
+            "lo": 0.187029,
+            "error": 0
+          },
+          "points": [
+            14.90523,
+            -2.718,
+            15.534768,
+            -1.974
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plateOak-110",
+          "good": true,
+          "value": {
+            "hi": 0.258621,
+            "lo": 0.258621,
+            "error": 0
+          },
+          "points": [
+            12.917327,
+            -4.91,
+            16.302672,
+            -4.74
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "wash-111",
+          "good": true,
+          "value": {
+            "hi": 0.263881,
+            "lo": 0.263881,
+            "error": 0
+          },
+          "points": [
+            13.81,
+            -4.909205,
+            15.41,
+            -3.760794
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "plateOak-112",
+          "good": true,
+          "value": {
+            "hi": 0.258621,
+            "lo": 0.258621,
+            "error": 0
+          },
+          "points": [
+            11.137327,
+            -1.43,
+            14.522671,
+            -1.26
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "banner-113",
+          "good": true,
+          "value": {
+            "hi": 0.225998,
+            "lo": 0.225998,
+            "error": 0
+          },
+          "points": [
+            12.359999,
+            -1.413856,
+            13.299999,
+            -0.256144
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "bunk-114",
+          "good": true,
+          "value": {
+            "hi": 0.44209,
+            "lo": 0.44209,
+            "error": 0
+          },
+          "points": [
+            2.71,
+            -5.374286,
+            5.13,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "shears-115",
+          "good": true,
+          "value": {
+            "hi": 0.133866,
+            "lo": 0.133866,
+            "error": 0
+          },
+          "points": [
+            0.513819,
+            -4.45,
+            1.386181,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "thief-116",
+          "good": true,
+          "value": {
+            "hi": 0.134398,
+            "lo": 0.134398,
+            "error": 0
+          },
+          "points": [
+            1.55553,
+            -4.45,
+            2.50447,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cargo-117",
+          "good": true,
+          "value": {
+            "hi": 0.240284,
+            "lo": 0.240284,
+            "error": 0
+          },
+          "points": [
+            7.424888,
+            -4.52,
+            8.495111,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "safe-118",
+          "good": true,
+          "value": {
+            "hi": 0.353967,
+            "lo": 0.353967,
+            "error": 0
+          },
+          "points": [
+            8.860057,
+            -3.99,
+            10.199941,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "quilts-119",
+          "good": true,
+          "value": {
+            "hi": 0.158866,
+            "lo": 0.158866,
+            "error": 0
+          },
+          "points": [
+            12.811095,
+            -4.04,
+            13.588905,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cook-120",
+          "good": true,
+          "value": {
+            "hi": 0.155391,
+            "lo": 0.155391,
+            "error": 0
+          },
+          "points": [
+            15.572173,
+            -4.45,
+            16.547824,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "block-121",
+          "good": true,
+          "value": {
+            "hi": 0.145161,
+            "lo": 0.145161,
+            "error": 0
+          },
+          "points": [
+            16.840064,
+            -3.81,
+            17.359935,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "kettle-122",
+          "good": true,
+          "value": {
+            "hi": 0.096749,
+            "lo": 0.096749,
+            "error": 0
+          },
+          "points": [
+            16.85,
+            -4.169649,
+            17.35,
+            -3.81
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "cask-123",
+          "good": true,
+          "value": {
+            "hi": 0.312337,
+            "lo": 0.312337,
+            "error": 0
+          },
+          "points": [
+            17.719999,
+            -4.29823,
+            18.519999,
+            -3.3
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "rack-124",
+          "good": true,
+          "value": {
+            "hi": 0.26687,
+            "lo": 0.26687,
+            "error": 0
+          },
+          "points": [
+            0.355,
+            -1.412452,
+            1.465,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "watch-125",
+          "good": true,
+          "value": {
+            "hi": 0.185028,
+            "lo": 0.185028,
+            "error": 0
+          },
+          "points": [
+            1.483735,
+            -1.6,
+            2.576265,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "bell-126",
+          "good": true,
+          "value": {
+            "hi": 0.188235,
+            "lo": 0.188235,
+            "error": 0
+          },
+          "points": [
+            2.887333,
+            -1.6,
+            3.932667,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "paleBox-127",
+          "good": true,
+          "value": {
+            "hi": 0.295276,
+            "lo": 0.295276,
+            "error": 0
+          },
+          "points": [
+            7.535157,
+            -0.85,
+            8.304842,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "lock-128",
+          "good": true,
+          "value": {
+            "hi": 0.184786,
+            "lo": 0.184786,
+            "error": 0
+          },
+          "points": [
+            8.690523,
+            -1.6,
+            9.689476,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "bench-129",
+          "good": true,
+          "value": {
+            "hi": 0.238781,
+            "lo": 0.238781,
+            "error": 0
+          },
+          "points": [
+            13.555,
+            -0.462758,
+            14.605,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "table-130",
+          "good": true,
+          "value": {
+            "hi": 0.263692,
+            "lo": 0.263692,
+            "error": 0
+          },
+          "points": [
+            14.960804,
+            -1.04,
+            16.159195,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "hearth-131",
+          "good": true,
+          "value": {
+            "hi": 0.118448,
+            "lo": 0.118448,
+            "error": 0
+          },
+          "points": [
+            16.771905,
+            -0.345,
+            17.588092,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "pot-132",
+          "good": true,
+          "value": {
+            "hi": 0.159254,
+            "lo": 0.159254,
+            "error": 0
+          },
+          "points": [
+            16.809999,
+            -0.924366,
+            17.549999,
+            -0.345
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "trough-133",
+          "good": true,
+          "value": {
+            "hi": 0.186717,
+            "lo": 0.186717,
+            "error": 0
+          },
+          "points": [
+            19.759999,
+            -0.579819,
+            21.399999,
+            0
+          ]
+        },
+        {
+          "test": "stretch",
+          "part": "bucket-134",
+          "good": true,
+          "value": {
+            "hi": 0.166801,
+            "lo": 0.166801,
+            "error": 0
+          },
+          "points": [
+            21.658725,
+            -0.69,
+            22.201273,
+            0
+          ]
+        }
+      ]
+    },
+    "surface": {
+      "good": 17,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "surface",
+          "part": "shutter49",
+          "good": true,
+          "value": {
+            "carrier": "field3",
+            "plane": "wall",
+            "anchors": 2,
+            "blocked": [],
+            "footprint": [
+              18.085,
+              -5.09,
+              18.625,
+              -4.24
+            ]
+          },
+          "points": [
+            18.085,
+            -5.09,
+            18.625,
+            -4.24
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "shutter50",
+          "good": true,
+          "value": {
+            "carrier": "field3",
+            "plane": "wall",
+            "anchors": 2,
+            "blocked": [],
+            "footprint": [
+              20.005,
+              -5.09,
+              20.545,
+              -4.24
+            ]
+          },
+          "points": [
+            20.005,
+            -5.09,
+            20.545,
+            -4.24
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "recess51",
+          "good": true,
+          "value": {
+            "carrier": "field1",
+            "plane": "wall",
+            "anchors": 2,
+            "blocked": [],
+            "footprint": [
+              19.94,
+              -2.37,
+              21.39,
+              -0.55
+            ]
+          },
+          "points": [
+            19.94,
+            -2.37,
+            21.39,
+            -0.55
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "lamp55",
+          "good": true,
+          "value": {
+            "carrier": "slab12",
+            "plane": "structure",
+            "anchors": 1,
+            "blocked": [],
+            "footprint": [
+              14.905,
+              -2.7,
+              15.535,
+              -2.7
+            ]
+          },
+          "points": [
+            14.905,
+            -2.7,
+            15.535,
+            -1.83
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "sconce56",
+          "good": true,
+          "value": {
+            "carrier": "field0",
+            "plane": "wall",
+            "anchors": 1,
+            "blocked": [],
+            "footprint": [
+              9.94,
+              -2.06,
+              10.67,
+              -1.12
+            ]
+          },
+          "points": [
+            9.94,
+            -2.06,
+            10.67,
+            -1.12
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wash62",
+          "good": true,
+          "value": {
+            "carrier": "field3",
+            "plane": "wall",
+            "anchors": 2,
+            "blocked": [],
+            "footprint": [
+              13.81,
+              -4.91,
+              15.41,
+              -3.76
+            ]
+          },
+          "points": [
+            13.81,
+            -4.91,
+            15.41,
+            -3.76
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "standing68",
+          "good": true,
+          "value": {
+            "carrier": "slab7",
+            "plane": "structure",
+            "anchors": 1,
+            "blocked": [],
+            "footprint": [
+              0.355,
+              0,
+              1.465,
+              0
+            ]
+          },
+          "points": [
+            0.355,
+            -1.65,
+            1.465,
+            0
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "banner73",
+          "good": true,
+          "value": {
+            "carrier": "field1",
+            "plane": "wall",
+            "anchors": 2,
+            "blocked": [],
+            "footprint": [
+              12.36,
+              -1.43,
+              13.3,
+              -0.24
+            ]
+          },
+          "points": [
+            12.36,
+            -1.43,
+            13.3,
+            -0.24
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wallPlate0",
+          "good": true,
+          "value": {
+            "carrier": "field2",
+            "plane": "wall",
+            "blocked": []
+          },
+          "points": [
+            0.56,
+            -4.19,
+            3.52,
+            -4.03
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wallPlate1",
+          "good": true,
+          "value": {
+            "carrier": "field3",
+            "plane": "wall",
+            "blocked": []
+          },
+          "points": [
+            12.24,
+            -3.52,
+            16.54,
+            -3.36
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wallPlate2",
+          "good": true,
+          "value": {
+            "carrier": "field3",
+            "plane": "wall",
+            "blocked": []
+          },
+          "points": [
+            17.997,
+            -4.24,
+            20.64,
+            -4.08
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wallPlate3",
+          "good": true,
+          "value": {
+            "carrier": "field0",
+            "plane": "wall",
+            "blocked": []
+          },
+          "points": [
+            0.55,
+            -0.245,
+            4.39,
+            -0.085
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "wallPlate4",
+          "good": true,
+          "value": {
+            "carrier": "field1",
+            "plane": "wall",
+            "blocked": []
+          },
+          "points": [
+            12.34,
+            -0.211,
+            17,
+            -0.051
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "doorway18Head",
+          "good": true,
+          "value": {
+            "carrier": "masonry13",
+            "plane": "structure"
+          },
+          "points": [
+            11,
+            -2.356,
+            11.6,
+            -2.2
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "doorway19Head",
+          "good": true,
+          "value": {
+            "carrier": "masonry16",
+            "plane": "structure"
+          },
+          "points": [
+            22.6,
+            -2.356,
+            23.2,
+            -2.2
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "doorway20Head",
+          "good": true,
+          "value": {
+            "carrier": "masonry14",
+            "plane": "structure"
+          },
+          "points": [
+            11,
+            -5.656,
+            11.6,
+            -5.5
+          ]
+        },
+        {
+          "test": "surface",
+          "part": "doorway21Head",
+          "good": true,
+          "value": {
+            "carrier": "masonry17",
+            "plane": "structure"
+          },
+          "points": [
+            22.6,
+            -5.656,
+            23.2,
+            -5.5
+          ]
+        }
+      ]
+    },
+    "gap": {
+      "good": 1,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "gap",
+          "part": "ladder54",
+          "good": true,
+          "value": {
+            "receiver": "hatch53",
+            "trapdoor": true,
+            "aligned": true
+          },
+          "points": [
+            5.49,
+            -2.78,
+            6.51,
+            -2.32
+          ]
+        }
+      ]
+    },
+    "loose": {
+      "good": 8,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "loose",
+          "part": "slab7",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            -0.6,
+            0,
+            18.05,
+            0.6
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "slab9",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            -0.6,
+            -3.3,
+            5.45,
+            -2.7
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "slab11",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            -0.6,
+            -6.6,
+            23.2,
+            -6
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "slab12",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            6.55,
+            -3.3,
+            23.2,
+            -2.7
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "slab15",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            19.15,
+            0,
+            23.2,
+            0.6
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "hatch52",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            18.05,
+            0,
+            19.15,
+            0.6
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "hatch53",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            5.45,
+            -3.3,
+            6.55,
+            -2.7
+          ]
+        },
+        {
+          "test": "loose",
+          "part": "ladder54",
+          "good": true,
+          "value": {
+            "bearings": 2
+          },
+          "points": [
+            5.57,
+            -2.7,
+            6.43,
+            0
+          ]
+        }
+      ]
+    },
+    "bays": {
+      "good": 6,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "bays",
+          "part": "window4",
+          "good": true,
+          "value": {
+            "axes": [
+              2.03,
+              2.03,
+              2.03,
+              2.03,
+              2.03
+            ],
+            "error": 0,
+            "bay": "rib30"
+          },
+          "points": [
+            2.03,
+            -5.956,
+            2.03,
+            -4.24
+          ]
+        },
+        {
+          "test": "bays",
+          "part": "window6",
+          "good": true,
+          "value": {
+            "axes": [
+              19.315,
+              19.315,
+              19.315,
+              19.315,
+              19.315
+            ],
+            "error": 0,
+            "bay": "rib38"
+          },
+          "points": [
+            19.315,
+            -5.993,
+            19.315,
+            -4.24
+          ]
+        },
+        {
+          "test": "bays",
+          "part": "doorway18",
+          "good": true,
+          "value": {
+            "axes": [
+              11.3,
+              11.3,
+              11.3
+            ],
+            "error": 0,
+            "bay": "masonry13"
+          },
+          "points": [
+            11.3,
+            -2.7,
+            11.3,
+            0
+          ]
+        },
+        {
+          "test": "bays",
+          "part": "doorway19",
+          "good": true,
+          "value": {
+            "axes": [
+              22.9,
+              22.9,
+              22.9
+            ],
+            "error": 0,
+            "bay": "masonry16"
+          },
+          "points": [
+            22.9,
+            -2.7,
+            22.9,
+            0
+          ]
+        },
+        {
+          "test": "bays",
+          "part": "doorway20",
+          "good": true,
+          "value": {
+            "axes": [
+              11.3,
+              11.3,
+              11.3
+            ],
+            "error": 0,
+            "bay": "masonry14"
+          },
+          "points": [
+            11.3,
+            -6,
+            11.3,
+            -3.3
+          ]
+        },
+        {
+          "test": "bays",
+          "part": "doorway21",
+          "good": true,
+          "value": {
+            "axes": [
+              22.9,
+              22.9,
+              22.9
+            ],
+            "error": 0,
+            "bay": "masonry17"
+          },
+          "points": [
+            22.9,
+            -6,
+            22.9,
+            -3.3
+          ]
+        }
+      ]
+    },
+    "views": {
+      "good": 6,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "views",
+          "part": "window4",
+          "good": true,
+          "value": {
+            "id": "window4",
+            "centre": 2.03,
+            "view": "glass",
+            "floor": false,
+            "key": "frost",
+            "x": 1.7,
+            "y": -5.35406,
+            "w": 0.66,
+            "h": 1.11406
+          },
+          "points": [
+            1.7,
+            -5.365,
+            2.36,
+            -4.24
+          ]
+        },
+        {
+          "test": "views",
+          "part": "window6",
+          "good": true,
+          "value": {
+            "id": "window6",
+            "centre": 19.315,
+            "view": "weather",
+            "floor": false,
+            "key": "snow",
+            "x": 18.625,
+            "y": -5.25844,
+            "w": 1.38,
+            "h": 1.01844
+          },
+          "points": [
+            18.625,
+            -5.26,
+            20.005,
+            -4.24
+          ]
+        },
+        {
+          "test": "views",
+          "part": "doorway18",
+          "good": true,
+          "value": {
+            "id": "doorway18",
+            "centre": 11.3,
+            "view": "passage",
+            "floor": true,
+            "key": "jambB",
+            "x": 11,
+            "y": -2.2,
+            "w": 0.6,
+            "h": 2.2
+          },
+          "points": [
+            11,
+            -2.2,
+            11.6,
+            0
+          ]
+        },
+        {
+          "test": "views",
+          "part": "doorway19",
+          "good": true,
+          "value": {
+            "id": "doorway19",
+            "centre": 22.9,
+            "view": "passage",
+            "floor": true,
+            "key": "jamb",
+            "x": 22.6,
+            "y": -2.2,
+            "w": 0.6,
+            "h": 2.2
+          },
+          "points": [
+            22.6,
+            -2.2,
+            23.2,
+            0
+          ]
+        },
+        {
+          "test": "views",
+          "part": "doorway20",
+          "good": true,
+          "value": {
+            "id": "doorway20",
+            "centre": 11.3,
+            "view": "passage",
+            "floor": true,
+            "key": "jambB",
+            "x": 11,
+            "y": -5.5,
+            "w": 0.6,
+            "h": 2.2
+          },
+          "points": [
+            11,
+            -5.5,
+            11.6,
+            -3.3
+          ]
+        },
+        {
+          "test": "views",
+          "part": "doorway21",
+          "good": true,
+          "value": {
+            "id": "doorway21",
+            "centre": 22.9,
+            "view": "passage",
+            "floor": true,
+            "key": "jamb",
+            "x": 22.6,
+            "y": -5.5,
+            "w": 0.6,
+            "h": 2.2
+          },
+          "points": [
+            22.6,
+            -5.5,
+            23.2,
+            -3.3
+          ]
+        }
+      ]
+    },
+    "crossing": {
+      "good": 6,
+      "bad": 0,
+      "marks": [
+        {
+          "test": "crossing",
+          "part": "window4",
+          "good": true,
+          "value": [],
+          "points": [
+            1.7,
+            -5.365,
+            2.36,
+            -4.24
+          ]
+        },
+        {
+          "test": "crossing",
+          "part": "window6",
+          "good": true,
+          "value": [],
+          "points": [
+            18.625,
+            -5.26,
+            20.005,
+            -4.24
+          ]
+        },
+        {
+          "test": "crossing",
+          "part": "doorway18",
+          "good": true,
+          "value": [],
+          "points": [
+            11,
+            -2.2,
+            11.6,
+            0
+          ]
+        },
+        {
+          "test": "crossing",
+          "part": "doorway19",
+          "good": true,
+          "value": [],
+          "points": [
+            22.6,
+            -2.2,
+            23.2,
+            0
+          ]
+        },
+        {
+          "test": "crossing",
+          "part": "doorway20",
+          "good": true,
+          "value": [],
+          "points": [
+            11,
+            -5.5,
+            11.6,
+            -3.3
+          ]
+        },
+        {
+          "test": "crossing",
+          "part": "doorway21",
+          "good": true,
+          "value": [],
+          "points": [
+            22.6,
+            -5.5,
+            23.2,
+            -3.3
+          ]
+        }
+      ]
+    }
+  }
+}

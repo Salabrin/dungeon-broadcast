@@ -63,10 +63,32 @@ for(const id of ['ad1','ad2']){
   console.log('Placement',tests.good,tests.bad,tests.marks.filter(m=>!m.good),'checks',standards);
   const trace=get('trace-'+id);
   const craft=inspect(scene,audit,trace);
+  // Each mutation must trip the intended mark on its own. Use disposable
+  // copies with a fresh graph audit and never paint the probes as results.
+  function breaks(test,mutate){
+    const s=structuredClone(scene),ink=structuredClone(trace);
+    mutate(s,ink);
+    const altered=inspect(s,check(s),ink)[test];
+    assert(altered.bad>craft[test].bad,'missed '+test+' in '+id);
+  }
+  breaks('stretch',(_,d)=>{d.transfers[0].matrix[0]*=1.03;});
+  breaks('surface',s=>{
+    const b=s.parts.find(p=>p.kind==='banner'),pier=s.parts.find(p=>p.kind==='pier');
+    b.x=pier.x-.1;b.y=pier.y;
+  });
+  breaks('gap',(s,t)=>{if(id==='ad1')s.parts.find(p=>p.arrival).slot=true;else t.lid=false;});
+  breaks('loose',s=>s.links.splice(s.links.findIndex(t=>t.from.startsWith('slab')),1));
+  breaks('bays',(_,d)=>{d.openings[0].centre+=3/scale;});
+  breaks('views',(_,d)=>{d.openings[0].key='gate';});
+  breaks('crossing',s=>{
+    const p=s.parts.find(p=>p.kind==='window');
+    Object.assign(s.parts.find(q=>q.kind==='ladder'),{x:p.x,y:p.y});
+  });
   for(const [test,{good,bad,marks}] of Object.entries(craft)){
     standards[test]=!bad;
     console.log(test,good,bad,marks.filter(t=>!t.good).slice(0,5));
-    jobs.push({...data,file:here+'checks/'+test+'-'+id+'.png',marks});
+    const context=test==='crossing'?scene.parts.filter(p=>kit.craft.crossing.excluded.includes(p.kind)&&p.kind!=='rib'):null;
+    jobs.push({...data,file:here+'checks/'+test+'-'+id+'.png',marks,context,title:test});
   }
   save(id,{scene,audit,standards,tests,craft});
   jobs.push({...data,file:here+'checks/joints-'+id+'.png',dots:true},
@@ -84,7 +106,7 @@ for(const id of ['ad1','ad2']){
   for(const t of ['opening','table gap','leg',...(id==='ad1'?['size']:[])])
     assert(caught.some(m=>m.test===t),'missed '+t);
 }
-await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,marks})=>{
+await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,marks,context,title})=>{
   const im=new Image();im.src=art;await im.decode();
   const c=Object.assign(document.createElement('canvas'),{width,height}).getContext('2d',{willReadFrequently:true});
   c.drawImage(im,0,0,width,height);
@@ -93,7 +115,11 @@ await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,marks})=
     c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
   if(marks){
-    for(const {test,good,points:[l,t,r,b]} of marks.toSorted((a,b)=>b.good-a.good)){
+    if(context){
+      c.strokeStyle='#77d2ffbb';c.lineWidth=1.4;
+      for(const p of context)c.strokeRect(ox+scale*p.x,oy+scale*p.y,scale*p.w,scale*p.h);
+    }
+    for(const {test,part,good,value,points:[l,t,r,b]} of marks.toSorted((a,b)=>b.good-a.good)){
       const x=ox+l*scale,y=oy+t*scale,u=ox+r*scale,v=oy+b*scale;
       const color=good?'#69ffa4':'#ff3344';
       const dot=(x,y)=>{
@@ -108,9 +134,34 @@ await render(jobs,async ({art,width,height,ox,oy,scale,points,plan,dots,marks})=
         c.strokeRect(x,y,u-x,v-y);
         c.setLineDash([]);c.globalAlpha=1;
         if(test==='owner'||test==='opening'||!good)dot(x,y);
+        if(test==='views'){
+          c.font='bold 18px Arial';
+          const label=value.view.toUpperCase(),w=c.measureText(label).width+20;
+          const l=Math.max(2,Math.min(width-w-2,(x+u-w)/2));
+          c.fillStyle='#0d1525ec';c.fillRect(l,y-30,w,27);
+          c.fillStyle=color;c.fillText(label,l+10,y-10);
+        }
+        if(['surface','loose','gap'].includes(test))
+          for(const p of points.filter(j=>j.from===part))dot(p.x,p.y);
       }else{
         line(x,y,u,v,good?1.8:4);dot(x,y);dot(u,v);
       }
+    }
+    if(title){
+      const labels={
+        surface:'One bearing face    /    pins and footprints',
+        loose:'Support at both ends    /    bearings and load paths',
+        gap:'Timber continuity    /    ladder hooks and feet',
+        crossing:'Clear openings    /    blue marks the adjacent structure',
+        views:'Views    /    contents of each opening',
+        stretch:'Uniform scaling    /    source extents before trimming',
+        bays:'Bay axes    /    centre through head and sill'
+      };
+      const bad=marks.filter(t=>!t.good).length;
+      c.fillStyle='#111827';c.fillRect(0,0,width,38);
+      c.font='bold 21px Arial';c.fillStyle='#f9e6c7';c.fillText(labels[title],36,27);
+      c.textAlign='right';c.fillStyle=bad?'#ff5264':'#7fe4aa';
+      c.fillText((marks.length-bad)+' passed     /     '+bad+' failed',width-36,27);
     }
   }else if(dots){
     const seen=new Map();

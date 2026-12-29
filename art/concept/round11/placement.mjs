@@ -75,7 +75,7 @@ export function placement(scene,audit,paint){
       line(centre(p),p.y,centre(p),p.y+p.h));
   }
 
-  for(const p of parts.filter(p=>p.shows||p.kind in openingRules)){
+  for(const p of parts.filter(p=>(p.kind!=='vista'&&p.shows)||p.kind in openingRules)){
     const rule=openingRules[p.kind],sill=p.floor-p.y-p.h;
     const threshold=of('threshold').find(t=>t.opening===p.id&&near(p.floor,t.y+t.h));
     const barred=of('grille').some(g=>near(centre(p),centre(g))&&near(g.y+g.h,p.floor));
