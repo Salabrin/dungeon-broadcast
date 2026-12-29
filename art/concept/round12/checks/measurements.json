@@ -1,0 +1,35 @@
+{
+  "ae1": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "3.3%",
+      "37.0%",
+      "20.2%",
+      "0.220"
+    ],
+    "window": "quiet low, busy low"
+  },
+  "ae1-b": {
+    "width": 1920,
+    "height": 960,
+    "figures": [
+      "3.7%",
+      "36.7%",
+      "20.3%",
+      "0.218"
+    ],
+    "window": "quiet low, busy low"
+  },
+  "ae2": {
+    "width": 2172,
+    "height": 724,
+    "figures": [
+      "6.0%",
+      "51.0%",
+      "24.0%",
+      "0.357"
+    ],
+    "window": "quiet low"
+  }
+}
