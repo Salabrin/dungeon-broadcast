@@ -28,7 +28,7 @@
     "bridge": {"plane":"structure","size":[4,0.34],"sockets":{"left":[0,1],"right":[1,1],"top":"along walk"}},
     "knee": {"plane":"structure","size":[0.78,0.81],"sockets":{"cap":[0.11,0],"bolt":[0.2,0.46]}},
     "chain": {"plane":"structure","size":[0.18,2.7],"sockets":{"eye":[0.5,0],"hook":[0.5,1]}},
-    "plate": {"plane":"structure","size":[0.55,0.2],"sockets":{"bolt":[0.5,0],"eye":[0.5,0.76]}},
+    "plate": {"plane":"structure","size":[0.5,0.27],"sockets":{"bolt":[0.5,0],"eye":[0.5,0.76]}},
     "shoe": {"plane":"structure","size":[0.32,0.44],"sockets":{"eye":[0.5,0.1],"seat":[0.5,1]}},
     "tread": {"plane":"structure","size":[0.46,0.21],"sockets":{"lip":[0,0],"toe":[1,1],"bedL":[0.18,1],"bedR":[0.82,1]}},
     "stringer": {"plane":"structure","size":[4,0.32],"sockets":{"lip":[0,0],"foot":[1,1],"saw":"beneath each tread"}},
@@ -36,16 +36,16 @@
     "hatch": {"plane":"structure","size":[1.1,0.6],"sockets":{"rimL":[0,0],"rimR":[1,0],"railL":[0.10909,1],"railR":[0.89091,1]}},
     "lamp": {"plane":"structure","size":[0.63,0.87],"sockets":{"hook":[0.5,0]}},
     "sconce": {"plane":"wall","size":[0.73,0.94],"sockets":{"bolt":[0.18,0.23]}},
-    "banner": {"plane":"front","size":[1.5,2.11],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]}},
+    "banner": {"plane":"front","size":[1.38,1.86],"sockets":{"rodL":[0.1,0.06],"rodR":[0.9,0.06]}},
     "wash": {"plane":"front","size":[2.6,1.2],"sockets":{"pinL":[0.04,0.06],"pinR":[0.96,0.06]}},
-    "standing": {"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.51,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.91],"cargo":[1.16,1.29],"table":[1.59,1.04],"pot":[0.74,0.68],"kettle":[0.61,0.47],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6],"bench":[0.94,0.51],"hearth":[1.12,0.34],"trough":[1.64,0.73],"block":[0.77,0.54]}},
+    "standing": {"plane":"front","sockets":{"sole":[0.5,1]},"sizes":{"bunk":[2.51,2.08],"rack":[1.11,1.65],"crate":[0.85,0.85],"cask":[0.8,1.02],"chest":[1.34,0.91],"cargo":[1.1,1.22],"table":[1.59,1.04],"pot":[0.74,0.68],"kettle":[0.61,0.47],"quilts":[0.87,0.74],"squatter":[0.65,1.15],"armour":[0.85,1.6],"bench":[0.94,0.51],"hearth":[1.12,0.34],"trough":[1.64,0.73],"block":[0.77,0.54],"bucket":[0.57,0.69]}},
     "archway": {"plane":"wall","size":[6.6,7.48],"sockets":{"spring":[0.5,0],"sill":[0.5,1],"lockL":[0.09,0.8],"lockR":[0.91,0.8]}},
     "doorway": {"plane":"wall","size":[0.6,2.2],"sockets":{"head":[0.5,0],"sill":[0.5,1]}},
     "plinth": {"plane":"wall","size":[0.84,0.45],"sockets":{"foot":[0.5,1],"cap":[0.5,0]}},
     "pier": {"plane":"wall","size":[0.68,2.7],"sockets":{"foot":[0.5,1],"cap":[0.5,0]}},
     "rib": {"plane":"wall","size":[5.4,2.2],"sockets":{"springL":[0,1],"springR":[1,1],"crown":[0.5,0]}},
     "recess": {"plane":"wall","size":[1.55,1.88],"sockets":{"pinL":[0.1,0.48],"pinR":[0.9,0.48]}},
-    "pocket": {"plane":"wall","size":[0.49,0.54],"sockets":{"anchor":[0.5,0.5],"seat":[0.5,0.75]}},
+    "pocket": {"plane":"wall","size":[0.49,0.54],"sockets":{"anchor":[0.5,0.5],"seat":[0.5,0.8]}},
     "lintel": {"plane":"wall","size":[2.28,0.31],"sockets":{"tenonL":[0,0.5],"tenonR":[1,0.5]}},
     "threshold": {"plane":"structure","size":[0.6,0.075],"sockets":{"bedL":[0,1],"bedR":[1,1]}},
     "grille": {"plane":"wall","size":[5.4,5.6],"sockets":{"boltL":[0,0.8],"boltR":[1,0.8]}},
@@ -61,11 +61,12 @@
     "stair": "Divide run by ceil(rise/maxRise). First riser at upper lip, last toe on lower walk. Seat each tread across a notch in the continuous raking stringer. Bed the final nosing on the floor.",
     "maxRise": 0.22,
     "depth": "Far through wall reveals, then wall shadows and supports, walks and stair, then equipment and people. Keep every joint visible for checks. Body contacts use front edge, wall pins use solid backing.",
-    "lights": ["cold high window left","warm hanging lamp at supper","warm door sconce low left"]
+    "lights": ["cold high window left","warm hanging lamp at supper","warm door sconce low left"],
+    "cuts": {"lower":[4.35,8.47,12],"upper":[4.35,8.47],"bridge":[14.47,19.69,23.12]}
   },
   "windows": {
-    "ac1": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"openings":[["window",1.58,-9.82,2.53,3.49],["archway",16.72,-7.59,7.23,7.59]]},
-    "ac2": {"plan":"x1","area":"barracks","columns":2,"storeys":2,"width":2172,"height":724,"openings":[["window",1.14,-5.65,1.32,1.42],["window",18.93,-5.71,2.68,1.49]]}
+    "ac1": {"plan":"x2","area":"hall","span":25,"width":1920,"height":960,"openings":[["window",2.21,-9.48,2.29,3.11],["archway",18,-6.12,5.68,6.12]]},
+    "ac2": {"plan":"x1","area":"barracks","columns":2,"storeys":2,"width":2172,"height":724,"openings":[["window",1.44,-5.55,1.17,1.31],["window",18.68,-5.52,2.03,1.28]]}
   },
   "placement": {
     "ladder": {"diametersOffset":1,"seamDistance":0.25,"clearance":0.5,"units":"ladder widths. Test solid abutment joints separately from the machined edges of the climbing slot. Rails, the receiving surface, side irons and hatch throat meet by design. Keep other supports out of the opening and its half-width side clearance throughout the climb.","alignment":"Use game centres. If staggered, offset by at least one ladder width. The upper pair of feet bears symmetrically about its own line on a notched continuous beam."},
@@ -83,8 +84,8 @@
   "furniture": {
     "contact": "Every declared leg or base must hit the receiving walk at its own x. No painted floor strips. A group names a shared purpose, never permission to intersect table and bench.",
     "stacks": [["pot","hearth"],["quilts","chest"],["kettle","block"]],
-    "groups": {"supper":["table","bench","pot","hearth","kettle","block","shears","thief","cook"],"stores":["crate","cargo","chest","quilts","cask","trough"],"watch":["watch","lock","bell","rack","banner"],"sleep":["bunk","wash","quilts","chest"]},
-    "props": {"bench":{"owner":"cooks","use":"seat","feet":[0.14,0.86]},"table":{"owner":"cooks","use":"prepare","feet":[0.12,0.88]},"hearth":{"owner":"cooks","use":"insulate","feet":[0.5]},"trough":{"owner":"watch","use":"water","feet":[0.19,0.81]},"pot":{"owner":"cooks","use":"stew","feet":[0.5]},"kettle":{"owner":"watch","use":"tea","feet":[0.5]},"block":{"owner":"watch","use":"stand","feet":[0.5]},"crate":{"owner":"steward","use":"rations","feet":[0.5]},"cargo":{"owner":"steward","use":"stores","feet":[0.5]},"chest":{"owner":"porter","use":"clothes","feet":[0.5]},"quilts":{"owner":"porter","use":"sleep","feet":[0.5]},"cask":{"owner":"steward","use":"ale","feet":[0.5]},"bunk":{"owner":"guards","use":"sleep","feet":[0.08,0.92]},"rack":{"owner":"guards","use":"arms","feet":[0.13,0.87]},"wash":{"owner":"porter","use":"dry","hung":true},"banner":{"owner":"clan","use":"allegiance","hung":true},"lamp":{"owner":"cooks","use":"light","hung":true},"sconce":{"owner":"watch","use":"light","hung":true}}
+    "groups": {"supper":["table","bench","pot","hearth","kettle","block","shears","thief","cook"],"stores":["crate","cargo","chest","quilts","cask","trough","bucket"],"watch":["watch","lock","bell","rack","banner","sconce","lamp"],"sleep":["bunk","wash","quilts","chest"]},
+    "props": {"bench":{"owner":"cooks","use":"seat","feet":[0.102,0.893]},"table":{"owner":"cooks","use":"prepare","feet":[0.12,0.88]},"hearth":{"owner":"cooks","use":"insulate","feet":[0.5]},"trough":{"owner":"watch","use":"water","feet":[0.19,0.81]},"pot":{"owner":"cooks","use":"stew","feet":[0.5]},"kettle":{"owner":"watch","use":"tea","feet":[0.5]},"block":{"owner":"watch","use":"stand","feet":[0.5]},"crate":{"owner":"steward","use":"rations","feet":[0.5]},"cargo":{"owner":"steward","use":"stores","feet":[0.5]},"chest":{"owner":"porter","use":"clothes","feet":[0.5]},"quilts":{"owner":"porter","use":"sleep","feet":[0.5]},"cask":{"owner":"steward","use":"ale","feet":[0.5]},"bunk":{"owner":"guards","use":"sleep","feet":[0.055,0.23,0.67,0.87,0.91,0.97]},"rack":{"owner":"guards","use":"arms","feet":[0.059,0.942]},"wash":{"owner":"porter","use":"dry","hung":true},"banner":{"owner":"clan","use":"allegiance","hung":true},"lamp":{"owner":"cooks","use":"light","hung":true},"sconce":{"owner":"watch","use":"light","hung":true},"bucket":{"owner":"watch","use":"draw","feet":[0.5]}}
   },
   "light": {
     "cold": "glazed high left",

@@ -76,11 +76,17 @@ export function build(id){
   const link=(p,at,q,to,role='load')=>links.push({from:p.id,at,target:q?.id??q,to,role});
   const matching=(kind)=>edges.filter(e=>e.kind===kind);
   for(const r of rooms)add('field',r.x,r.y,r.w,r.h);
-  for(const [kind,x,y,w,h] of openings) {
-    if(kind==='opening')add('vista',x,y,w,h);
-    const p=add(kind,x,y,w,h);
+  for(const [kind,x,y,w,h] of openings){
+    const r=rooms.find(r=>between(x,r.x,r.x+r.w)&&between(y,r.y,r.y+r.h));
+    const window=kind==='window',daylight=window&&x<5;
+    if(!window||!daylight)add('vista',x,y,w,h,{passage:!window});
+    const p=add(kind,x,y,w,h,{floor:r.y+r.h,shows:daylight?'glass':window?'distance':'passage',daylight});
     link(p,'spring','wall','rim');link(p,'sill','wall','rim');
-    if(kind==='window')lights.push({type:'cold',x:x+w*.5,y:y+h*.55});
+    if(daylight)lights.push({type:'cold',x:x+w*.5,y:y+h*.55,room:r});
+    if(!window){
+      const gate=add('grille',x+w*.09,y,w*.82,h);
+      link(gate,'boltL',p,'lockL');link(gate,'boltR',p,'lockR');
+    }
   }
   // All visible masonry is derived from actual game solids. A room adjoining
   // the crop can contribute a small duplicate corner inside a longer slab.
@@ -97,11 +103,54 @@ export function build(id){
     }
   }
   for(const e of matching('door')){
-    const p=add('door',e.x,e.head,e.u-e.x,e.y-e.head);
+    const p=add('doorway',e.x,e.head,e.u-e.x,e.y-e.head,{floor:e.y,shows:'passage'});
     link(p,'head','wall','solid');link(p,'sill','wall','solid');
   }
   const surface=(x,y,underside=false)=>parts.find(p=>['deck','bridge','slab'].includes(p.kind)&&
     near(p.y+(underside?p.h:0),y)&&between(x,p.x,p.x+p.w));
+
+  for(const p of parts.filter(p=>['archway','doorway'].includes(p.kind))){
+    const h=types.threshold.size[1],y=p.y+p.h;
+    const t=add('threshold',p.x,y-h,p.w,h,{opening:p.id});
+    link(t,'bedL',surface(t.x,y),'top');link(t,'bedR',surface(t.x+t.w,y),'top');
+  }
+
+  // The game has no column in the walk. Engaged piers and their bases sit
+  // against the backing behind it. Each capital owns exactly one position.
+  function arcade(xs,base,spring,rise,width){
+    const posts=xs.map(x=>{
+      const h=Math.min(.46,(base-spring)*.23);
+      const foot=add('plinth',x-width*.63,base-h,width*1.26,h);
+      link(foot,'foot','wall','bedWall');
+      const pier=add('pier',x-width/2,spring,width,base-h-spring);
+      link(pier,'foot',foot,'cap');
+      return pier;
+    });
+    for(let i=1;i<posts.length;i++){
+      const actual=id==='ac1'?rise*[1,.72,.87][i-1]:rise;
+      const rib=add('rib',xs[i-1],spring-actual,xs[i]-xs[i-1],actual);
+      link(rib,'springL',posts[i-1],'cap');link(rib,'springR',posts[i],'cap');
+    }
+  }
+  function inset(kind,x,y,w,h){
+    const p=add(kind,x,y,w,h);
+    const pins=kind==='pocket'?['anchor']:Object.keys(types[kind].sockets);
+    for(const at of pins)link(p,at,'wall','pin');
+    return p;
+  }
+  if(id==='ac1'){
+    arcade([.53,7.55,15.54,24.5],0,-7.89,2.85,.76);
+    inset('recess',12.63,-7.15,1.66,2.17);
+    inset('recess',8.25,-2.1,1.21,1.59);
+    inset('lintel',4.85,-9.46,1.99,.27);
+  }else{
+    arcade([.33,4.9],-pitch,-4.89,1.1,.42);
+    arcade([12,16.4,22.23],-pitch,-4.93,1.05,.39);
+    arcade([.32,4.62],0,-1.69,.99,.39);
+    arcade([12.05,17.29],0,-1.54,1.13,.43);
+    inset('recess',19.94,-2.37,1.45,1.82);
+    inset('lintel',12.31,-5.42,2.86,.24);
+  }
   const caps=new Map();
   let seq=0;
   function support(p,at,x,y){
@@ -109,39 +158,43 @@ export function build(id){
     const hung=p.kind==='bridge';
     if(!caps.has(key)){
       if(hung){
-        const [pw,ph]=types.plate.size;
-        const plate=add('plate',x-pw/2,top);
-        const [sw,sh]=types.shoe.size;
-        const shoe=add('shoe',x-sw/2,y+p.h-sh);
+        const ph=types.plate.size[1],pw=p.slot&&at==='left'?.27:types.plate.size[0];
+        const plate=add('plate',x-pw/2,top,pw,ph);
+        const sw=p.slot&&at==='left'?.25:types.shoe.size[0],sh=types.shoe.size[1];
+        const shoe=add('shoe',x-sw/2,y+p.h-sh,sw,sh);
         const chain=add('chain',x-types.chain.size[0]/2,top+ph*.76,undefined,shoe.y+sh*.1-top-ph*.76);
         link(plate,'bolt',surface(x,top,true),'soffit');
         link(chain,'eye',plate,'eye');
         link(shoe,'eye',chain,'hook');
         caps.set(key,shoe);
       } else {
-        // At a wall or cut keep the bearing directly below the end grain.
-        const w=Math.min(types.knee.size[0],p.w*.77);
-        const flip=at==='right';
-        const offset=flip?1-types.knee.sockets.cap[0]:types.knee.sockets.cap[0];
-        const knee=add('knee',x-w*offset,y+p.h,w,undefined,{variant:caps.size%3,flip,offset});
-        link(knee,'bolt','wall','pin');
-        caps.set(key,knee);
+        if(near(x,0)||near(x,12)&&p.slot){
+          const w=near(x,0)?.55:.26;
+          const q=inset('pocket',x-w/2,y+p.h-.8*.52,w,.52);
+          caps.set(key,q);
+        }else{
+          const flip=at==='right', f=types.knee.sockets.cap[0];
+          const w=Math.min(.54,p.w*.14),h=Math.min(.52,p.w*.136);
+          const knee=add('knee',x-w*(flip?1-f:f),y+p.h,w,h,{variant:caps.size%6,flip});
+          link(knee,'bolt','wall','pin');
+          caps.set(key,knee);
+        }
       }
     }
-    link(p,at,caps.get(key),hung?'seat':'cap');
+    const q=caps.get(key);
+    link(p,at,q,q.kind==='knee'?'cap':'seat');
   }
   for(const e of edges.filter(e=>['platform','bridge'].includes(e.kind))){
-    const cuts=matching('ladder').filter(l=>near(l.y,e.y)&&between(l.x,e.x,e.u)).sort((a,b)=>a.x-b.x);
+    // The open climb is a notch cut into the face of a single reinforced
+    // span. There is no new butt splice at either hook and no third brace.
+    const cuts=matching('ladder').filter(l=>near(l.y,e.y)&&between(l.x,e.x,e.u));
     let x=near(e.x,k.veteran[0]/2)?0:e.x;
-    for(const gap of [...cuts,null]){
-      const stop=gap?gap.x-k.deckCut/2:e.u;
-      while(x<stop-eps){
-        const left=stop-x, span=a.span[seq++%a.span.length];
-        const w=left<=a.maxSpan?left:Math.min(span,left-1.4);
-        const p=add(e.kind==='bridge'?'bridge':'deck',x,e.y,w,undefined,{variant:seq});
-        support(p,'left',x,e.y);support(p,'right',x+w,e.y);x+=w;
-      }
-      if(gap)x=gap.x+k.deckCut/2;
+    const splices=a.cuts[e.kind==='bridge'?'bridge':near(e.y,-level)?'lower':'upper'];
+    for(const stop of [...splices,e.u]){
+      const gap=cuts.find(l=>between(l.x,x,stop));
+      const slot=gap?{x:gap.x,half:k.deckCut/2}:null;
+      const p=add(e.kind==='bridge'?'bridge':'deck',x,e.y,stop-x,undefined,{variant:++seq,slot});
+      support(p,'left',x,e.y);support(p,'right',stop,e.y);x=stop;
     }
   }
   for(const e of matching('hatch')){
@@ -149,11 +202,11 @@ export function build(id){
     link(p,'rimL',surface(p.x,p.y),'right');link(p,'rimR',surface(p.x+p.w,p.y),'left');
   }
   for(const [i,e] of matching('ladder').entries()){
-    const p=add('ladder',e.x-k.ladder/2,e.y,k.ladder,e.v-e.y,{variant:id==='ab2'?2:i});
+    const p=add('ladder',e.x-k.ladder/2,e.y,k.ladder,e.v-e.y,{variant:id==='ac2'?2:i});
     const throat=parts.find(t=>t.kind==='hatch'&&near(t.y+t.h,e.y)&&near(t.x+t.w/2,e.x));
     for(const [side,sign] of [['L',-1],['R',1]]){
       if(throat)link(p,'hook'+side,throat,'rail'+side);
-      else link(p,'hook'+side,surface(e.x+sign*k.deckCut/2,e.y),sign===-1?'topRight':'topLeft');
+      else link(p,'hook'+side,surface(e.x+sign*k.deckCut/2,e.y),sign===-1?'slotL':'slotR');
       link(p,'foot'+side,surface(e.x+sign*p.w/2,e.v),'top');
     }
   }
@@ -170,10 +223,11 @@ export function build(id){
       }
     }
   }
-  function stand(art,x,y,flip=false,under=null){
+  function stand(art,x,y,flip=false,under=null,variant=null){
     const body=({shears:'squatter',thief:'squatter',cook:'squatter',watch:'armour',bell:'armour',lock:'armour'})[art];
     const [w,h]=types.standing.sizes[body??art];
-    const p=add('standing',x-w/2,y-h,w,h,{art,body,flip});
+    const group=Object.keys(kit.furniture.groups).find(key=>kit.furniture.groups[key].includes(art));
+    const p=add('standing',x-w/2,y-h,w,h,{art,body,flip,group,variant,under:under?.id});
     link(p,'sole',under??surface(x,y),'top','contact');return p;
   }
   const hang=(kind,x,y)=>{
@@ -190,37 +244,38 @@ export function build(id){
     link(p,'bolt','wall','pin');
     lights.push({type:'door',x:x+p.w*.75,y:y+p.h*.63});
   }
-  if(id==='ab1'){
-    const upper=-2*level, lower=-level;
-    pendant(5.66,upper+types.deck.size[1]);torch(.94,-1.94);
-    hang('banner',5.26,-9.89);hang('wash',4.54,-2.04);
-    const box=stand('chest',1.06,upper);
-    stand('quilts',1.07,box.y+.018,false,box);
-    stand('bunk',7.59,upper);
-    stand('crate',1.24,lower);stand('cargo',2.27,lower);
-    const delivery=stand('crate',14.38,lower,true);
-    stand('quilts',14.37,delivery.y,true,delivery);
-    stand('cask',13.47,lower,true);
-    stand('table',3.83,lower);stand('shears',5.04,lower);
-    stand('pot',5.85,lower);stand('thief',6.91,lower,true);
-    stand('rack',2.81,0);stand('cask',10.72,0);stand('kettle',11.57,0);
-    stand('watch',16.9,-3*level);stand('bell',18.11,-3*level,true);
-    stand('cook',23.93,0,true);
-  } else {
+  if(id==='ac1'){
+    const upper=-2*level,lower=-level;
+    pendant(5.66,upper+types.deck.size[1]);torch(1.12,-1.89);
+    hang('banner',5.15,-9.41);hang('wash',4.63,-2.03);
+    const box=stand('chest',1.19,upper);
+    stand('quilts',1.19,box.y,false,box);stand('bunk',7.39,upper);
+    stand('crate',1.02,lower);stand('bench',2.19,lower);
+    stand('table',3.58,lower);stand('shears',4.88,lower);
+    const hearth=stand('hearth',5.96,lower);stand('pot',5.96,hearth.y,false,hearth);
+    stand('thief',7.12,lower,true);
+    stand('crate',13.28,lower,false,null,'bound');stand('cargo',14.46,lower);
+    stand('rack',2.8,0);stand('cask',10.4,0);stand('trough',12.19,0);stand('bucket',13.47,0);
+    stand('watch',17.04,-3*level);stand('bell',18.11,-3*level,true);
+    stand('cook',24.23,0,true);
+  }else{
     const upper=-pitch;
-    pendant(15.68,-level);torch(9.93,-1.99);
-    stand('bunk',3.99,upper);stand('shears',1.07,upper);stand('thief',2.06,upper,true);
-    stand('cargo',8.18,upper);stand('chest',9.49,upper);
-    hang('wash',12.24,-5.74);stand('quilts',13.37,upper);
-    stand('cook',16.68,upper,true);stand('kettle',17.39,upper);
-    stand('cask',18.4,upper);
-    stand('rack',.81,0);stand('watch',1.94,0);stand('bell',3.48,0,true);
-    stand('crate',8.16,0);stand('lock',9.29,0,true);
-    hang('banner',12.04,-2.48);stand('table',15.68,0);stand('pot',17.18,0);
+    pendant(15.22,-level);torch(9.94,-2.06);
+    stand('bunk',3.92,upper);stand('shears',.95,upper);stand('thief',2.03,upper,true);
+    stand('cargo',7.96,upper);stand('chest',9.53,upper);
+    hang('wash',12.43,-5.45);stand('quilts',13.2,upper);
+    stand('cook',16.06,upper,true);
+    const stone=stand('block',17.1,upper);stand('kettle',17.1,stone.y,false,stone);
+    stand('cask',18.12,upper);
+    stand('rack',.91,0);stand('watch',2.03,0);stand('bell',3.41,0,true);
+    stand('crate',7.92,0);stand('lock',9.19,0,true);
+    hang('banner',12.21,-2.32);
+    stand('bench',14.08,0);stand('table',15.56,0);
+    const hearth=stand('hearth',17.18,0);stand('pot',17.18,hearth.y,false,hearth);
+    stand('trough',20.58,0);stand('bucket',21.93,0);
   }
   return {...view,parts,links,lights};
 }
-
 // Resolve sockets from each final transform. Measure point-to-point or
 // point-to-segment distances. Anchors from the game are independent of art.
 const contains=(b,x,y)=>between(x,b.x,b.x+b.w)&&between(y,b.y,b.y+b.h);
@@ -228,6 +283,7 @@ const clip=(x,l,r)=>Math.max(l,Math.min(x,r));
 function socket(p,name,X,Y){
   const {x,y,w,h}=p;
   if(name==='top'||name==='soffit')return [clip(X,x,x+w),name==='top'?y:y+h];
+  if(name==='slotL'||name==='slotR')return [p.slot.x+(name==='slotL'?-1:1)*p.slot.half,y];
   if(name==='topLeft'||name==='topRight')return [name==='topLeft'?x:x+w,y];
   if(name==='saw'){
     const u=clip(X,x,x+w);
@@ -243,6 +299,7 @@ function rootOK(s,target,to,x,y){
   const b=s.blocks;
   if(to==='bed')return b.some(r=>near(r.h,wall)&&near(r.y,y)&&between(x,r.x,r.x+r.w)
     &&(target==='ceiling')===near(y,s.top-wall));
+  if(to==='bedWall')return s.rooms.some(r=>near(r.y+r.h,y)&&between(x,r.x,r.x+r.w));
   if(to==='solid')return b.some(r=>contains(r,x,y));
   return s.rooms.some(r=>contains(r,x,y)) && (to==='rim'||!s.openings.some(([,l,t,w,h])=>
     x>l&&x<l+w&&y>t&&y<t+h));
@@ -257,7 +314,7 @@ export function check(s){
     // Loose objects make sole contacts, never structural connections.
     // Keep these as a separate class in the output.
     const valid=root?rootOK(s,l.target,l.to,x,y):q&&(l.role==='contact'?
-      p.plane==='front'&&['front','structure'].includes(q.plane):q.plane===p.plane);
+      p.plane==='front'&&['front','structure'].includes(q.plane):q.plane===p.plane||(p.plane==='structure'&&q.kind==='pocket'&&q.plane==='wall'));
     const good=!!valid&&err<=k.tolerancePx;
     joints.push({...l,x,y,u,v,errorPx:err,good});
     if(!good)issues.push(l.from+'.'+l.at+' to '+l.target+'.'+l.to);
@@ -277,12 +334,14 @@ export function check(s){
     return !rooted(p.id)||links.length<2||new Set(links.map(l=>l.x.toFixed(4))).size<2||
       (['deck','bridge'].includes(p.kind)&&new Set(links.map(l=>l.target)).size<2);
   });
-  const doubles=s.parts.filter(p=>p.plane==='wall'&&!['window','opening','sconce','door','field'].includes(p.kind));
+  const doubles=s.parts.filter(p=>p.plane==='wall'&&types[p.kind]?.plane!=='wall');
   for(const p of s.parts.filter(p=>p.kind==='masonry')){
     if(!s.blocks.some(b=>near(b.x,p.x)&&near(b.y,p.y)&&near(b.w,p.w)&&near(b.h,p.h)))doubles.push(p);
   }
-  for(const p of s.parts.filter(p=>p.kind==='pier'||p.kind==='column')){
-    if(!s.blocks.some(r=>near(r.x,p.x)&&near(r.w,p.w)&&between(p.y,r.y,r.y+r.h)))doubles.push(p);
+  const piers=s.parts.filter(p=>['pier','column','masonry'].includes(p.kind));
+  for(const [i,p] of piers.entries()){
+    if(piers.slice(i+1).some(r=>Math.abs(p.x+p.w/2-r.x-r.w/2)<(p.w+r.w)*.5-eps&&
+      p.y<r.y+r.h-eps&&r.y<p.y+p.h-eps))doubles.push(p);
   }
   const plan=planCheck(s);
   const good=joints.filter(j=>j.good).length;
@@ -302,7 +361,7 @@ function planCheck(s){
     const {x,y,u,v,kind}=e;
     function exact(p,w,h){return pass(p.x-x)&&pass(p.y-y)&&pass(p.w-w)&&pass(p.h-h);}
     let ok;
-    if(kind==='door')ok=at('door').some(p=>pass(p.x-x)&&pass(p.w-u+x)&&pass(p.y-e.head)&&pass(p.y+p.h-y));
+    if(kind==='door')ok=at('doorway').some(p=>pass(p.x-x)&&pass(p.w-u+x)&&pass(p.y-e.head)&&pass(p.y+p.h-y));
     else if(kind==='hatch'||kind==='ladder')ok=at(kind).some(p=>pass(p.x+p.w/2-x)&&pass(p.y-y)&&pass(p.y+p.h-v)&&pass(p.w-(e.gap??k.ladder)));
     else if(kind==='stairs'){
       const n=Math.ceil((v-y)/a.maxRise);
@@ -315,7 +374,7 @@ function planCheck(s){
       ok=true;
       for(let a=x;a<=u+eps;a+=1/scale){
         const gap=gaps.some(l=>Math.abs(l.x-a)<(l.gap??k.deckCut)/2-eps);
-        if(gap===span.some(p=>between(a,p.x,p.x+p.w)))ok=false;
+        if(gap===span.some(p=>between(a,p.x,p.x+p.w)&&(!p.slot||Math.abs(a-p.slot.x)>=p.slot.half-eps)))ok=false;
       }
     }
     return {...e,ok};
