@@ -10,6 +10,12 @@ As reported by the art conversation (not his words): the motion is built at `sta
 
 For the game later: combat needs an armed state, with draw and stow at its start and end; each weapon kind gets its own moves.
 
+## Art: how characters are drawn
+
+2026-12-29, 2:45 PM (art conversation): he chose "Painted parts, fix the joins first" on the card "Pick how we draw characters from here, after trying both on the bench". Beside it the card said: "One fix round: the coat becomes one bending picture, front view, trousers and hands mended. Gear and weapons stay swappable."
+
+As reported by the art conversation (not his words): ART.A2 (`stage/art.a2-drawn` `8f06958`) is built and reviewed, not accepted, with a fix round out. Still assumed there: the coat is a swappable item, a side view in play, the weapon carried on the back, and the bench's own player rather than a tool such as Spine. A front-on figure for the worn-gear window exists but he has not judged its look.
+
 ## Art, round 10: his words
 
 2026-12-29, 1:07 PM (art conversation). He loved the kit ("six sheets of parts"), the clan hall and the barracks built from it, and the hall after one light repaint.
