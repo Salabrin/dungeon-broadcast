@@ -215,3 +215,30 @@ So the painted veteran after its fourth fix round (`stage/art.a2-drawn` at `763a
 For the space work: this matches the rules as built (she faces about, and her sight with her, in one tick), so the planner's question above about sight during a long turn falls away.
 
 Shortened in the live file to make room: "concept art first" after ART.1 (2026-12-28).
+
+## Art, round 15: his words (2026-12-30, 12:04 AM, art conversation)
+
+```
+ART ROUND 15 ANSWERS
+
+AG. The hall given depth two ways:
+  LOVE
+  - AG2, the same room seen a little from above
+  FINE
+  - AG1, straight on, with thickness, shadow and air
+
+CHOICE 1, THE DEPTH: Seen a little from above, as in AG2
+  Still or newly wrong: -
+CHOICE 2, SHAPES CLOSE TO THE CAMERA: Keep them, soft as they are
+CHOICE 3, HOW ALIVE: About right
+  What should move or stop: -
+CHOICE 4, NEXT: Go on: paint over a real game screen in this treatment, carrying my notes
+
+Anything else: This all looks fine, I think what I would like to see more of in the future is backgrounds that also give a sense of scale and depth but we'll have both types so let's move on to trying to create an actual scene now
+```
+
+Shortened in the live file to make room: rooms must look "more handmade" (round 7; the kit of parts answers it).
+
+As reported by the art conversation (not his words): the room concept rounds are over; next is ART.C2, one close screen and one far block of the normal floor rebuilt in the approved look on the game's own plan, pictures only, nothing under `src/`.
+
+For the space work (planner's note, nothing decided): seen a little from above, a drawn floor shows a band of its top where the rules have a line. Where feet stand, where dropped things lie and where a press on that band lands need one rule when this look reaches the game. He also wants, later, some places whose backgrounds give "a sense of scale and depth": one more kind of area for the generator's list.
